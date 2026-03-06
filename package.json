@@ -21,7 +21,6 @@
     "add": "bunx --bun shadcn@latest add"
   },
   "dependencies": {
-    "@better-auth/sso": "1.4.10",
     "@electric-sql/client": "1.5.10",
     "@lingui/core": "5.7.0",
     "@lingui/detect-locale": "5.7.0",

@@ -1,4 +1,3 @@
-import { ssoClient } from '@better-auth/sso/client';
 import {
   adminClient,
   emailOTPClient,
@@ -13,7 +12,6 @@ export const authClient = createAuthClient({
   baseURL: clientEnv.VITE_PUBLIC_AUTH_BASE_URL,
   plugins: [
     adminClient(),
-    ssoClient(),
     emailOTPClient(),
     inferAdditionalFields<typeof auth>(),
   ],

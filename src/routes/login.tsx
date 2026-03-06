@@ -6,10 +6,8 @@ import z from 'zod';
 
 import { authClient } from '@/auth-client';
 import { LanguageSwitcher } from '@/components/language-switcher';
-import { useTheme } from '@/components/theme-provider';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
-import { createSSOUrl } from '@/utils';
 import { getAuthClientErrorMessage } from '@/utils/auth-client-utils';
 import { useAppForm } from '@/utils/form';
 
@@ -23,28 +21,8 @@ export const Route = createFileRoute('/login')({
 });
 
 function RouteComponent() {
-  const { t, i18n } = useLingui();
-  const { theme } = useTheme();
+  const { t } = useLingui();
   const navigate = Route.useNavigate();
-
-  const { mutate: loginWithSSO } = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await authClient.signIn.sso({
-        providerId: 'microsoft',
-        callbackURL: '/dashboard',
-      });
-      if (error) throw new Error(error.code);
-      if (!data?.redirect || !data.url) throw new Error('Invalid SSO response');
-      window.location.href = createSSOUrl(
-        data.url,
-        i18n.locale ?? 'en',
-        theme ?? 'system'
-      );
-    },
-    onError: (error) => {
-      toast.error(getAuthClientErrorMessage(error.message));
-    },
-  });
 
   const { mutate: loginWithEmail } = useMutation({
     mutationFn: async (values: { email: string; password: string }) => {
@@ -133,23 +111,6 @@ function RouteComponent() {
                 <form.SubmitButton className='mt-4 w-full'>{t`Sign In`}</form.SubmitButton>
               </form.AppForm>
             </form>
-
-            <div className='relative'>
-              <div className='absolute inset-0 flex items-center'>
-                <div className='w-full border-border border-t' />
-              </div>
-              <div className='relative flex justify-center text-sm'>
-                <span className='bg-card px-4 font-medium text-muted-foreground uppercase'>{t`or`}</span>
-              </div>
-            </div>
-
-            <Button
-              variant='outline'
-              onClick={() => loginWithSSO()}
-              className='h-12 w-full font-medium text-base'
-              size='lg'>
-              {t`Sign in with SSO`}
-            </Button>
           </div>
         </div>
 

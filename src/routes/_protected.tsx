@@ -35,11 +35,6 @@ function RouteComponent() {
             {t`Dashboard`}
           </Button>
         </Route.Link>
-        <Route.Link to='/test'>
-          <Button variant='outline' type='button'>
-            {t`Test`}
-          </Button>
-        </Route.Link>
         <SignOutButton />
       </div>
       <Outlet />

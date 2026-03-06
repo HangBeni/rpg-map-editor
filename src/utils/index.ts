@@ -14,13 +14,6 @@ export function addTimeStringToDate(baseDate: Date, time: string) {
   return date;
 }
 
-export const createSSOUrl = (url: string, locale: string, theme: string) => {
-  const ssoUrl = new URL(url);
-  ssoUrl.searchParams.set('ui_locales', locale);
-  ssoUrl.searchParams.set('theme', theme);
-  return ssoUrl.toString();
-};
-
 export const formatDate = (date: string | Date | null, dateTime?: boolean) => {
   const timeOptions = {
     year: 'numeric',

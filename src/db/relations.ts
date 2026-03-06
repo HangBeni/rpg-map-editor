@@ -10,7 +10,6 @@ import {
   mapMember,
   note,
   session,
-  ssoProvider,
   tokenInstance,
   tokenTemplate,
   user,
@@ -19,7 +18,6 @@ import {
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
-  ssoProviders: many(ssoProvider),
   ownedMaps: many(map),
   mapMemberships: many(mapMember),
   assets: many(asset),
@@ -38,13 +36,6 @@ export const sessionRelations = relations(session, ({ one }) => ({
 export const accountRelations = relations(account, ({ one }) => ({
   user: one(user, {
     fields: [account.userId],
-    references: [user.id],
-  }),
-}));
-
-export const ssoProviderRelations = relations(ssoProvider, ({ one }) => ({
-  user: one(user, {
-    fields: [ssoProvider.userId],
     references: [user.id],
   }),
 }));

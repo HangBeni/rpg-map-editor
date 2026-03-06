@@ -14,7 +14,6 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
-import { Route as ProtectedTestRouteImport } from './routes/_protected/test'
 import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dashboard'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -43,11 +42,6 @@ const PublicIndexRoute = PublicIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PublicRoute,
 } as any)
-const ProtectedTestRoute = ProtectedTestRouteImport.update({
-  id: '/test',
-  path: '/test',
-  getParentRoute: () => ProtectedRoute,
-} as any)
 const ProtectedDashboardRoute = ProtectedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -73,7 +67,6 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/dashboard': typeof ProtectedDashboardRoute
-  '/test': typeof ProtectedTestRoute
   '/': typeof PublicIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -83,7 +76,6 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/dashboard': typeof ProtectedDashboardRoute
-  '/test': typeof ProtectedTestRoute
   '/': typeof PublicIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -96,7 +88,6 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/_protected/dashboard': typeof ProtectedDashboardRoute
-  '/_protected/test': typeof ProtectedTestRoute
   '/_public/': typeof PublicIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -108,7 +99,6 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/dashboard'
-    | '/test'
     | '/'
     | '/api/auth/$'
     | '/api/trpc/$'
@@ -118,7 +108,6 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/dashboard'
-    | '/test'
     | '/'
     | '/api/auth/$'
     | '/api/trpc/$'
@@ -130,7 +119,6 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/_protected/dashboard'
-    | '/_protected/test'
     | '/_public/'
     | '/api/auth/$'
     | '/api/trpc/$'
@@ -184,13 +172,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicIndexRouteImport
       parentRoute: typeof PublicRoute
     }
-    '/_protected/test': {
-      id: '/_protected/test'
-      path: '/test'
-      fullPath: '/test'
-      preLoaderRoute: typeof ProtectedTestRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
     '/_protected/dashboard': {
       id: '/_protected/dashboard'
       path: '/dashboard'
@@ -224,12 +205,10 @@ declare module '@tanstack/react-router' {
 
 interface ProtectedRouteChildren {
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
-  ProtectedTestRoute: typeof ProtectedTestRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedDashboardRoute: ProtectedDashboardRoute,
-  ProtectedTestRoute: ProtectedTestRoute,
 }
 
 const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
