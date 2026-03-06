@@ -30,10 +30,6 @@ export const auth = betterAuth({
         defaultValue: 'user',
         input: false,
       },
-      permissions: {
-        type: 'json',
-        input: false,
-      },
     },
   },
   session: {
@@ -71,6 +67,4 @@ export const auth = betterAuth({
 
 export type Session = (typeof auth.$Infer.Session)['session'];
 
-export type User = (typeof auth.$Infer.Session)['user'] & {
-  permissions: schema.Permissions;
-};
+export type User = (typeof auth.$Infer.Session)['user'];

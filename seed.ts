@@ -16,9 +16,6 @@ await db.transaction(async (tx) => {
       email: 'admin@justsapit.hu',
       emailVerified: true,
       role: 'admin',
-      permissions: {
-        showTodo: true,
-      },
     });
     await tx.insert(schema.account).values({
       id: ulid(),
@@ -33,9 +30,6 @@ await db.transaction(async (tx) => {
       email: 'user@justsapit.hu',
       emailVerified: true,
       role: 'user',
-      permissions: {
-        showTodo: true,
-      },
     });
     await tx.insert(schema.account).values({
       id: ulid(),

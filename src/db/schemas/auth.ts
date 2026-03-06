@@ -1,16 +1,5 @@
-import {
-  boolean,
-  index,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-} from 'drizzle-orm/pg-core';
+import { boolean, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
-
-export type Permissions = {
-  showTodo: boolean;
-};
 
 export const user = pgTable('user', {
   id: text('id').primaryKey().$defaultFn(ulid),
@@ -29,12 +18,6 @@ export const user = pgTable('user', {
   banned: boolean('banned').default(false),
   banReason: text('ban_reason'),
   banExpires: timestamp('ban_expires'),
-  permissions: jsonb('permissions')
-    .$type<Permissions>()
-    .default({
-      showTodo: false,
-    })
-    .notNull(),
 });
 
 export const session = pgTable(

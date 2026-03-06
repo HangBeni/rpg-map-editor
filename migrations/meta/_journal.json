@@ -36,6 +36,13 @@
       "when": 1772798061800,
       "tag": "0004_wet_gressill",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1772798705751,
+      "tag": "0005_jittery_the_leader",
+      "breakpoints": true
     }
   ]
 }
