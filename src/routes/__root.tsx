@@ -25,7 +25,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     return { auth };
   },
   loader: async ({ context: { i18n } }) => {
-    return { title: i18n._(msg`JUST SAP IT! Start`) };
+    return { title: i18n._(msg`RPG map editor`) };
   },
   head: ({ loaderData }) => ({
     meta: [
