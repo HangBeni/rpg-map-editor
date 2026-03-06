@@ -36,7 +36,7 @@ services:
     ports:
       - 3001:3000
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
       ELECTRIC_INSECURE: true
 
   app:
@@ -57,13 +57,13 @@ services:
     environment:
       NODE_ENV: development
       PORT: ${PORT}
-      POSTGRES_HOST: postgres
+      POSTGRES_HOST: ${POSTGRES_USER}
       POSTGRES_PORT: ${POSTGRES_PORT}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_SSL: ${POSTGRES_SSL}
-      ELECTRIC_URL: http://electric:3000
+      ELECTRIC_URL: ${ELECTRIC_URL}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL}
       MAIL_COMPANY_NAME: ${MAIL_COMPANY_NAME}
