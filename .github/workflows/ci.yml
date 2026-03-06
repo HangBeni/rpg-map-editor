@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ci-pr-${{ github.event.pull_request.number }}-${{ github.event.repository.name }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: [self-hosted, ci]
+    env:
+      GH_PACKAGES: ${{ secrets.GH_PACKAGES }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Run lint check
+        run: bun check
+
+      - name: Run type check
+        run: bun check:type
+
+      - name: Run build
+        run: bun run build
+
+  preview:
+    if: ${{ !github.event.pull_request.draft }}
+    needs:
+      - ci
+    uses: ./.github/workflows/preview.yml
+    secrets: inherit

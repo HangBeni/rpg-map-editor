@@ -1,0 +1,80 @@
+name: Preview
+
+on:
+  workflow_call:
+
+jobs:
+  deploy-preview:
+    runs-on: [self-hosted, macOS, ci]
+    env:
+      POSTGRES_HOST: pr-${{ github.event.pull_request.number }}-${{ github.event.repository.name }}-postgres
+      POSTGRES_PORT: ${{ secrets.POSTGRES_PORT }}
+      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+      POSTGRES_SSL: ${{ secrets.POSTGRES_SSL }}
+      BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+      BETTER_AUTH_URL: https://pr-${{ github.event.pull_request.number }}-${{ github.event.repository.name }}.preview.justsapit.hu
+      MAIL_COMPANY_NAME: JUST SAP IT! Zrt.
+      VITE_PUBLIC_AUTH_BASE_URL: https://pr-${{ github.event.pull_request.number }}-${{ github.event.repository.name }}.preview.justsapit.hu
+      COMPOSE_PROJECT_NAME: pr-${{ github.event.pull_request.number }}-${{ github.event.repository.name }}
+      DOCKER_IMAGE_TAG: pr-${{ github.event.pull_request.number }}
+      GH_PACKAGES: ${{ secrets.GH_PACKAGES }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}-${{ github.event.repository.name }}.preview.justsapit.hu
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy
+        run: |
+          docker network create preview 2>/dev/null || true
+          docker compose -f docker-compose.preview.yml down -v
+          docker compose -f docker-compose.preview.yml up -d --build --force-recreate --remove-orphans
+          docker image prune -a -f
+          docker exec "${COMPOSE_PROJECT_NAME}" bun db:migrate
+          docker exec "${COMPOSE_PROJECT_NAME}" bun db:seed
+
+      - name: Update PR description with preview URL
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const owner = context.repo.owner
+            const repo = context.repo.repo
+            const pull_number = Number(process.env.PR_NUMBER)
+            const url = process.env.PREVIEW_URL
+
+            if (!pull_number) {
+              core.setFailed("PR_NUMBER not set")
+              return
+            }
+            if (!url) {
+              core.setFailed("PREVIEW_URL not set")
+              return
+            }
+
+            const markerStart = "<!-- PREVIEW-LINK:START -->"
+            const markerEnd = "<!-- PREVIEW-LINK:END -->"
+
+            const block = `${markerStart}
+
+            ### <a href="${url}" target="_blank" rel="noopener noreferrer">🚀 Preview</a>
+
+            ${markerEnd}`
+
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number })
+
+            const body = pr.body || ""
+
+            let newBody
+            const startIdx = body.indexOf(markerStart)
+            const endIdx = body.indexOf(markerEnd)
+
+            if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+              newBody = body.slice(0, startIdx) + block + body.slice(endIdx + markerEnd.length)
+            } else {
+              const sep = body.trim().length ? "\n\n" : ""
+              newBody = body + sep + block
+            }
+
+            await github.rest.pulls.update({ owner, repo, pull_number, body: newBody })

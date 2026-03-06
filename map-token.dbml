@@ -1,0 +1,201 @@
+
+Enum map_role {
+  owner
+  gm
+  player
+  viewer
+}
+
+Enum note_visibility {
+  gm_only
+  players
+  custom
+}
+
+Enum token_visibility {
+  public
+  hidden
+  gm_only
+}
+
+Enum asset_type {
+  image
+  audio
+  video
+  link
+}
+
+Enum fog_state {
+  visible
+  hidden
+  explored
+}
+
+Enum roles {
+  user
+  admin
+}
+
+Table user {
+  id text [pk, not null]
+  name text [not null]
+  email text [not null, unique]
+  email_verified boolean [not null]
+  image text
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  username text [unique]
+  role roles
+  banned boolean
+  ban_reason text
+  ban_expires timestamp
+  signature text
+}
+
+Table account {
+  id text [pk, not null]
+  account_id text [not null]
+  provider_id text [not null]
+  user_id text [ref: - user.id, not null]
+  access_token text
+  refresh_token text
+  id_token text
+  access_token_expires_at timestamp
+  refresh_token_expires_at timestamp
+  scope text
+  password text
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table session {
+  id text [pk, not null]
+  expires_at timestamp [not null]
+  token text [not null, unique]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  ip_address text
+  user_agent text
+  user_id text [ref: > user.id, not null]
+  impersonated_by text
+}
+
+
+Table verification {
+  id text [pk, not null]
+  identifier text [not null]
+  value text [not null]
+  expires_at timestamp [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table map {
+  id uuid [pk]
+  owner_id uuid [ref: > user.id]
+  name text [not null]
+  width int [not null]
+  height int [not null]
+  chunk_size int [not null]
+  metadata jsonb [not null, default: '{}']
+  created_at timestampt [default: "now()"]
+  updated_at timestampt [default: "now()"]
+}
+
+Table map_member {
+  map_id uuid [ref: > map.id]
+  user_id uuid [ref: > user.id]
+  role map_role [not null, default: "player"]
+  joined_at timestampt [default: "now()"]
+
+  Indexes {
+    (map_id, user_id) [pk]
+  }
+}
+
+Table map_chunk {
+  map_id uuid [ref: > map.id]
+  chunk_x int [not null]
+  chunk_y int [not null]
+  layer text [not null]
+  tiles jsonb [not null, default: '{}']
+  version int [default: 1]
+
+  Indexes {
+    (map_id, chunk_x, chunk_y, layer) [pk]
+  }
+}
+
+Table map_fog_chunk {
+  map_id uuid [ref: > map.id]
+  chunk_x int [not null]
+  chunk_y int [not null]
+  state fog_state [not null, default: "hidden"]
+  version int [not null, default: 1]
+
+  Indexes {
+    (map_id, chunk_x, chunk_y) [pk]
+  }
+}
+
+Table asset {
+  id uuid [pk]
+  type asset_type[] [not null, default: '{}']
+  url text [not null]
+  mime_type text
+  size_bytes int
+  created_by uuid [ref: > user.id]
+  created_at timestampt [default: "now()"]
+  updated_at timestampt [default: "now()"]
+}
+
+Table token_template {
+  id uuid [pk]
+  name text
+  description text
+  icon_asset_id uuid [ref: > asset.id]
+  metadata jsonb
+  created_by uuid [ref: > user.id]
+  created_at timestampt [default: "now()"]
+  updated_at timestampt [default: "now()"]
+}
+
+Table token_instance {
+  id uuid [pk]
+  map_id uuid [ref: > map.id]
+  template_id uuid [ref: > token_template.id, not null]
+  name_override text
+  pos_x int
+  pos_y int
+  rotation int
+  visibility token_visibility
+  owner_id uuid [ref: > user.id, not null]
+  version int [not null, default: 1]
+  metadata jsonb [not null, default: '{}']
+  created_at timestampt [default: "now()"]
+  updated_at timestampt [default: "now()"]
+  Indexes {
+    (map_id, pos_x, pos_y)
+  }
+}
+
+Table note {
+  id uuid [pk]
+  map_id uuid [ref: > map.id]
+  owner_id uuid [ref: > user.id]
+  visibility note_visibility
+  visibility_rules jsonb
+  content jsonb
+  pos_x int
+  pos_y int
+  created_at timestampt [default: "now()"]
+  updated_at timestampt [default: "now()"]
+}
+
+Table map_event_log {
+  id bigint [pk]
+  map_id uuid
+  event_type text
+  payload jsonb
+  created_at timestampt [default: "now()"]
+}

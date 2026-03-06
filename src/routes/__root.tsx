@@ -1,0 +1,94 @@
+/// <reference types="vite/client" />
+
+import { msg } from '@lingui/core/macro';
+import { TanStackDevtools } from '@tanstack/react-devtools';
+import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools';
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Outlet,
+  Scripts,
+} from '@tanstack/react-router';
+import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
+import type * as React from 'react';
+
+import { ThemeProvider } from '@/components/theme-provider';
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import type { RouterAppContext } from '@/router';
+import appCss from '@/styles/index.css?url';
+import { getUserQueryOptions } from '@/utils/auth-utils';
+
+export const Route = createRootRouteWithContext<RouterAppContext>()({
+  beforeLoad: async ({ context: { queryClient } }) => {
+    const auth = await queryClient.ensureQueryData(getUserQueryOptions());
+    return { auth };
+  },
+  loader: async ({ context: { i18n } }) => {
+    return { title: i18n._(msg`JUST SAP IT! Start`) };
+  },
+  head: ({ loaderData }) => ({
+    meta: [
+      {
+        charSet: 'utf-8',
+      },
+      {
+        name: 'viewport',
+        content:
+          'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1',
+      },
+      {
+        title: loaderData?.title,
+      },
+    ],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      { rel: 'icon', href: '/favicon.ico' },
+    ],
+  }),
+  shellComponent: RootComponent,
+});
+
+function RootComponent() {
+  const { i18n } = Route.useRouteContext();
+  return (
+    <RootDocument locale={i18n.locale}>
+      <Outlet />
+    </RootDocument>
+  );
+}
+
+function RootDocument({
+  children,
+  locale,
+}: {
+  children: React.ReactNode;
+  locale: string;
+}) {
+  return (
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body className='antialiased'>
+        <ThemeProvider defaultTheme='system'>
+          <TooltipProvider>{children}</TooltipProvider>
+        </ThemeProvider>
+        <TanStackDevtools
+          plugins={[
+            {
+              name: 'TanStack Query',
+              render: <ReactQueryDevtoolsPanel />,
+            },
+            {
+              name: 'TanStack Router',
+              render: <TanStackRouterDevtoolsPanel />,
+            },
+          ]}
+        />
+        <Scripts />
+        <Toaster />
+      </body>
+    </html>
+  );
+}

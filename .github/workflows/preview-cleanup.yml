@@ -1,0 +1,24 @@
+name: Preview Cleanup
+
+on:
+  pull_request:
+    types:
+      - closed
+
+concurrency:
+  group: preview-cleanup-pr-${{ github.event.pull_request.number }}-${{ github.event.repository.name }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup-preview:
+    runs-on: [self-hosted, macOS, ci]
+    env:
+      COMPOSE_PROJECT_NAME: pr-${{ github.event.pull_request.number }}-${{ github.event.repository.name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stop and remove preview stack
+        run: |
+          docker compose -f docker-compose.preview.yml down --remove-orphans --volumes
+          docker image prune -a -f
