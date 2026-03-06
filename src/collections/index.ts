@@ -6,7 +6,6 @@ import { createMapEventLogCollection } from '@/collections/map_event_log';
 import { createMapFogChunkCollection } from '@/collections/map_fog_chunk';
 import { createMapMemberCollection } from '@/collections/map_member';
 import { createNoteCollection } from '@/collections/note';
-import { createTodoCollection } from '@/collections/todo';
 import { createTokenInstanceCollection } from '@/collections/token_instance';
 import { createTokenTemplateCollection } from '@/collections/token_template';
 
@@ -34,7 +33,6 @@ export const createCollections = (ctx: CollectionFactoryContext) => {
   >();
 
   return {
-    todo: createTodoCollection(ctx),
     map: createMapCollection(ctx),
     asset: createAssetCollection(ctx),
     tokenTemplate: createTokenTemplateCollection(ctx),

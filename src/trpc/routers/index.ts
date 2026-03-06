@@ -6,12 +6,10 @@ import { mapEventLogRouter } from '@/trpc/routers/map-event-log';
 import { mapFogChunkRouter } from '@/trpc/routers/map-fog-chunk';
 import { mapMemberRouter } from '@/trpc/routers/map-member';
 import { noteRouter } from '@/trpc/routers/note';
-import { todoRouter } from '@/trpc/routers/todo';
 import { tokenInstanceRouter } from '@/trpc/routers/token-instance';
 import { tokenTemplateRouter } from '@/trpc/routers/token-template';
 
 export const appRouter = router({
-  todo: todoRouter,
   map: mapRouter,
   mapMember: mapMemberRouter,
   mapChunk: mapChunkRouter,
