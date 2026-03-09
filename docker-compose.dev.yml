@@ -1,14 +1,6 @@
 services:
   postgres:
     image: postgres:18-alpine
-    command:
-      - postgres
-      - -c
-      - wal_level=logical
-      - -c
-      - max_replication_slots=10
-      - -c
-      - max_wal_senders=10
     restart: unless-stopped
     healthcheck:
       test: pg_isready
@@ -27,18 +19,6 @@ services:
     volumes:
       - postgres:/var/lib/postgresql
 
-  electric:
-    image: electricsql/electric:latest
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-    ports:
-      - 3001:3000
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
-      ELECTRIC_INSECURE: true
-
   app:
     image: rpg:${DOCKER_IMAGE_TAG}
     restart: unless-stopped
@@ -50,20 +30,17 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      electric:
-        condition: service_started
     ports:
       - ${PORT}:${PORT}
     environment:
       NODE_ENV: development
       PORT: ${PORT}
-      POSTGRES_HOST: ${POSTGRES_USER}
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
       POSTGRES_PORT: ${POSTGRES_PORT}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_SSL: ${POSTGRES_SSL}
-      ELECTRIC_URL: ${ELECTRIC_URL}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL}
       MAIL_COMPANY_NAME: ${MAIL_COMPANY_NAME}

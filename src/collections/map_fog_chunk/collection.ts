@@ -1,7 +1,6 @@
 import { createCollection } from '@tanstack/db';
-import { electricCollectionOptions } from '@tanstack/electric-db-collection';
+import { queryCollectionOptions } from '@tanstack/query-db-collection';
 
-import { getElectricShapeUrl } from '@/collections/_shared/electric';
 import { mapFogChunkKey } from '@/collections/_shared/keys';
 import type { CollectionFactoryContext } from '@/collections/_shared/types';
 import { mapFogChunkRowSchema } from '@/collections/map_fog_chunk/schema';
@@ -11,15 +10,11 @@ export const createMapFogChunkCollection = (
   input: { mapId: string }
 ) =>
   createCollection(
-    electricCollectionOptions({
+    queryCollectionOptions({
       id: `map-fog-chunk:${input.mapId}`,
-      shapeOptions: {
-        url: getElectricShapeUrl(),
-        params: {
-          table: 'map_fog_chunk',
-          mapId: input.mapId,
-        },
-      },
+      queryKey: ['collection', 'map-fog-chunk', input.mapId],
+      queryClient: ctx.queryClient,
+      queryFn: async () => await ctx.trpcClient.mapFogChunk.list.query(input),
       schema: mapFogChunkRowSchema,
       getKey: (item) =>
         mapFogChunkKey({
@@ -27,43 +22,54 @@ export const createMapFogChunkCollection = (
           chunkX: item.chunkX,
           chunkY: item.chunkY,
         }),
-      onInsert: async ({ transaction }) => {
-        const [mutation] = transaction.mutations;
-        const result = await ctx.trpcClient.mapFogChunk.upsert.mutate({
-          mapId: mutation.modified.mapId,
-          chunkX: mutation.modified.chunkX,
-          chunkY: mutation.modified.chunkY,
-          state: mutation.modified.state,
-          version: mutation.modified.version,
-        });
+      onInsert: async ({ transaction, collection }) => {
+        await Promise.all(
+          transaction.mutations.map(async (mutation) => {
+            await ctx.trpcClient.mapFogChunk.upsert.mutate({
+              mapId: mutation.modified.mapId,
+              chunkX: mutation.modified.chunkX,
+              chunkY: mutation.modified.chunkY,
+              state: mutation.modified.state,
+              version: mutation.modified.version,
+            });
+          })
+        );
 
-        return { txid: result.txid };
+        await collection.utils.refetch();
       },
-      onUpdate: async ({ transaction }) => {
-        const [mutation] = transaction.mutations;
-        const result = await ctx.trpcClient.mapFogChunk.upsert.mutate({
-          mapId: mutation.modified.mapId,
-          chunkX: mutation.modified.chunkX,
-          chunkY: mutation.modified.chunkY,
-          state: mutation.modified.state,
-          version: mutation.modified.version,
-        });
+      onUpdate: async ({ transaction, collection }) => {
+        await Promise.all(
+          transaction.mutations.map(async (mutation) => {
+            await ctx.trpcClient.mapFogChunk.upsert.mutate({
+              mapId: mutation.modified.mapId,
+              chunkX: mutation.modified.chunkX,
+              chunkY: mutation.modified.chunkY,
+              state: mutation.modified.state,
+              version: mutation.modified.version,
+            });
+          })
+        );
 
-        return { txid: result.txid };
+        await collection.utils.refetch();
       },
-      onDelete: async ({ transaction }) => {
-        const [mutation] = transaction.mutations;
-        const [mapId, chunkX, chunkY] = String(mutation.key).split(':');
-        if (!mapId || !chunkX || !chunkY) {
-          throw new Error(`Invalid map fog chunk key: ${String(mutation.key)}`);
-        }
-        const result = await ctx.trpcClient.mapFogChunk.delete.mutate({
-          mapId,
-          chunkX: Number(chunkX),
-          chunkY: Number(chunkY),
-        });
+      onDelete: async ({ transaction, collection }) => {
+        await Promise.all(
+          transaction.mutations.map(async (mutation) => {
+            const [mapId, chunkX, chunkY] = String(mutation.key).split(':');
+            if (!mapId || !chunkX || !chunkY) {
+              throw new Error(
+                `Invalid map fog chunk key: ${String(mutation.key)}`
+              );
+            }
+            await ctx.trpcClient.mapFogChunk.delete.mutate({
+              mapId,
+              chunkX: Number(chunkX),
+              chunkY: Number(chunkY),
+            });
+          })
+        );
 
-        return { txid: result.txid };
+        await collection.utils.refetch();
       },
     })
   );

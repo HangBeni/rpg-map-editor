@@ -21,7 +21,6 @@
     "add": "bunx --bun shadcn@latest add"
   },
   "dependencies": {
-    "@electric-sql/client": "1.5.10",
     "@lingui/core": "5.7.0",
     "@lingui/detect-locale": "5.7.0",
     "@lingui/react": "5.7.0",
@@ -39,7 +38,6 @@
     "@stepperize/react": "5.1.9",
     "@tanstack/db": "0.5.30",
     "@tanstack/devtools-vite": "0.4.1",
-    "@tanstack/electric-db-collection": "0.2.37",
     "@tanstack/nitro-v2-vite-plugin": "1.141.0",
     "@tanstack/query-db-collection": "1.0.27",
     "@tanstack/react-db": "0.1.74",

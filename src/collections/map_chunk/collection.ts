@@ -1,7 +1,6 @@
 import { createCollection } from '@tanstack/db';
-import { electricCollectionOptions } from '@tanstack/electric-db-collection';
+import { queryCollectionOptions } from '@tanstack/query-db-collection';
 
-import { getElectricShapeUrl } from '@/collections/_shared/electric';
 import { mapChunkKey } from '@/collections/_shared/keys';
 import type { CollectionFactoryContext } from '@/collections/_shared/types';
 import { mapChunkRowSchema } from '@/collections/map_chunk/schema';
@@ -11,15 +10,11 @@ export const createMapChunkCollection = (
   input: { mapId: string }
 ) =>
   createCollection(
-    electricCollectionOptions({
+    queryCollectionOptions({
       id: `map-chunk:${input.mapId}`,
-      shapeOptions: {
-        url: getElectricShapeUrl(),
-        params: {
-          table: 'map_chunk',
-          mapId: input.mapId,
-        },
-      },
+      queryKey: ['collection', 'map-chunk', input.mapId],
+      queryClient: ctx.queryClient,
+      queryFn: async () => await ctx.trpcClient.mapChunk.list.query(input),
       schema: mapChunkRowSchema,
       getKey: (item) =>
         mapChunkKey({
@@ -28,46 +23,57 @@ export const createMapChunkCollection = (
           chunkY: item.chunkY,
           layer: item.layer,
         }),
-      onInsert: async ({ transaction }) => {
-        const [mutation] = transaction.mutations;
-        const result = await ctx.trpcClient.mapChunk.upsert.mutate({
-          mapId: mutation.modified.mapId,
-          chunkX: mutation.modified.chunkX,
-          chunkY: mutation.modified.chunkY,
-          layer: mutation.modified.layer,
-          tiles: mutation.modified.tiles,
-          version: mutation.modified.version,
-        });
+      onInsert: async ({ transaction, collection }) => {
+        await Promise.all(
+          transaction.mutations.map(async (mutation) => {
+            await ctx.trpcClient.mapChunk.upsert.mutate({
+              mapId: mutation.modified.mapId,
+              chunkX: mutation.modified.chunkX,
+              chunkY: mutation.modified.chunkY,
+              layer: mutation.modified.layer,
+              tiles: mutation.modified.tiles,
+              version: mutation.modified.version,
+            });
+          })
+        );
 
-        return { txid: result.txid };
+        await collection.utils.refetch();
       },
-      onUpdate: async ({ transaction }) => {
-        const [mutation] = transaction.mutations;
-        const result = await ctx.trpcClient.mapChunk.upsert.mutate({
-          mapId: mutation.modified.mapId,
-          chunkX: mutation.modified.chunkX,
-          chunkY: mutation.modified.chunkY,
-          layer: mutation.modified.layer,
-          tiles: mutation.modified.tiles,
-          version: mutation.modified.version,
-        });
+      onUpdate: async ({ transaction, collection }) => {
+        await Promise.all(
+          transaction.mutations.map(async (mutation) => {
+            await ctx.trpcClient.mapChunk.upsert.mutate({
+              mapId: mutation.modified.mapId,
+              chunkX: mutation.modified.chunkX,
+              chunkY: mutation.modified.chunkY,
+              layer: mutation.modified.layer,
+              tiles: mutation.modified.tiles,
+              version: mutation.modified.version,
+            });
+          })
+        );
 
-        return { txid: result.txid };
+        await collection.utils.refetch();
       },
-      onDelete: async ({ transaction }) => {
-        const [mutation] = transaction.mutations;
-        const [mapId, chunkX, chunkY, layer] = String(mutation.key).split(':');
-        if (!mapId || !chunkX || !chunkY || !layer) {
-          throw new Error(`Invalid map chunk key: ${String(mutation.key)}`);
-        }
-        const result = await ctx.trpcClient.mapChunk.delete.mutate({
-          mapId,
-          chunkX: Number(chunkX),
-          chunkY: Number(chunkY),
-          layer,
-        });
+      onDelete: async ({ transaction, collection }) => {
+        await Promise.all(
+          transaction.mutations.map(async (mutation) => {
+            const [mapId, chunkX, chunkY, layer] = String(mutation.key).split(
+              ':'
+            );
+            if (!mapId || !chunkX || !chunkY || !layer) {
+              throw new Error(`Invalid map chunk key: ${String(mutation.key)}`);
+            }
+            await ctx.trpcClient.mapChunk.delete.mutate({
+              mapId,
+              chunkX: Number(chunkX),
+              chunkY: Number(chunkY),
+              layer,
+            });
+          })
+        );
 
-        return { txid: result.txid };
+        await collection.utils.refetch();
       },
     })
   );

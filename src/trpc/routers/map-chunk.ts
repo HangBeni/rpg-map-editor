@@ -8,7 +8,7 @@ import {
   mapChunkUpsertSchema,
 } from '@/db/schema';
 import { protectedProcedure, router } from '@/trpc/init';
-import { assertMapAccess, getCurrentTxid } from '@/trpc/routers/_shared';
+import { assertMapAccess } from '@/trpc/routers/_shared';
 
 export const mapChunkRouter = router({
   list: protectedProcedure
@@ -55,8 +55,7 @@ export const mapChunkRouter = router({
           })
           .returning();
 
-        const txid = await getCurrentTxid(tx);
-        return { txid, row: saved };
+        return { row: saved };
       });
     }),
   delete: protectedProcedure
@@ -77,8 +76,7 @@ export const mapChunkRouter = router({
           )
           .returning();
 
-        const txid = await getCurrentTxid(tx);
-        return { txid, row: deleted };
+        return { row: deleted };
       });
     }),
 });

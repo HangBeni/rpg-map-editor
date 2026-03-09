@@ -9,7 +9,6 @@ export const serverEnv = z
     POSTGRES_PASSWORD: z.string().min(1).trim(),
     POSTGRES_DB: z.string().min(1).trim(),
     POSTGRES_SSL: z.stringbool(),
-    ELECTRIC_URL: z.url().min(1).trim(),
     BETTER_AUTH_SECRET: z.string().min(1).trim(),
     BETTER_AUTH_URL: z.string().min(1).trim(),
   })
@@ -21,7 +20,6 @@ export const serverEnv = z
     POSTGRES_PASSWORD: process.env.POSTGRES_PASSWORD,
     POSTGRES_DB: process.env.POSTGRES_DB,
     POSTGRES_SSL: process.env.POSTGRES_SSL,
-    ELECTRIC_URL: process.env.ELECTRIC_URL,
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
     MAIL_COMPANY_NAME: process.env.MAIL_COMPANY_NAME,

@@ -17,7 +17,6 @@ import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dashboard'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as ApiElectricShapeSplatRouteImport } from './routes/api/electric/shape/$'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -57,11 +56,6 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiElectricShapeSplatRoute = ApiElectricShapeSplatRouteImport.update({
-  id: '/api/electric/shape/$',
-  path: '/api/electric/shape/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
@@ -70,7 +64,6 @@ export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
-  '/api/electric/shape/$': typeof ApiElectricShapeSplatRoute
 }
 export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
@@ -79,7 +72,6 @@ export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
-  '/api/electric/shape/$': typeof ApiElectricShapeSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -91,7 +83,6 @@ export interface FileRoutesById {
   '/_public/': typeof PublicIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
-  '/api/electric/shape/$': typeof ApiElectricShapeSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -102,7 +93,6 @@ export interface FileRouteTypes {
     | '/'
     | '/api/auth/$'
     | '/api/trpc/$'
-    | '/api/electric/shape/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forgot-password'
@@ -111,7 +101,6 @@ export interface FileRouteTypes {
     | '/'
     | '/api/auth/$'
     | '/api/trpc/$'
-    | '/api/electric/shape/$'
   id:
     | '__root__'
     | '/_protected'
@@ -122,7 +111,6 @@ export interface FileRouteTypes {
     | '/_public/'
     | '/api/auth/$'
     | '/api/trpc/$'
-    | '/api/electric/shape/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,7 +120,6 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
-  ApiElectricShapeSplatRoute: typeof ApiElectricShapeSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -193,13 +180,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/electric/shape/$': {
-      id: '/api/electric/shape/$'
-      path: '/api/electric/shape/$'
-      fullPath: '/api/electric/shape/$'
-      preLoaderRoute: typeof ApiElectricShapeSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -233,7 +213,6 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
-  ApiElectricShapeSplatRoute: ApiElectricShapeSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

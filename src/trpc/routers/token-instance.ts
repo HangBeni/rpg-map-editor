@@ -11,7 +11,7 @@ import {
   tokenInstanceUpdateSchema,
 } from '@/db/schema';
 import { protectedProcedure, router } from '@/trpc/init';
-import { assertMapAccess, getCurrentTxid } from '@/trpc/routers/_shared';
+import { assertMapAccess } from '@/trpc/routers/_shared';
 
 export const tokenInstanceRouter = router({
   list: protectedProcedure
@@ -46,8 +46,7 @@ export const tokenInstanceRouter = router({
           })
           .returning();
 
-        const txid = await getCurrentTxid(tx);
-        return { txid, row: created };
+        return { row: created };
       });
     }),
   update: protectedProcedure
@@ -78,8 +77,7 @@ export const tokenInstanceRouter = router({
           .where(eq(tokenInstance.id, input.id))
           .returning();
 
-        const txid = await getCurrentTxid(tx);
-        return { txid, row: updated };
+        return { row: updated };
       });
     }),
   delete: protectedProcedure
@@ -101,8 +99,7 @@ export const tokenInstanceRouter = router({
           .where(eq(tokenInstance.id, input.id))
           .returning();
 
-        const txid = await getCurrentTxid(tx);
-        return { txid, row: deleted };
+        return { row: deleted };
       });
     }),
   move: protectedProcedure
@@ -135,8 +132,7 @@ export const tokenInstanceRouter = router({
           .where(eq(tokenInstance.id, input.id))
           .returning();
 
-        const txid = await getCurrentTxid(tx);
-        return { txid, row: updated };
+        return { row: updated };
       });
     }),
 });
