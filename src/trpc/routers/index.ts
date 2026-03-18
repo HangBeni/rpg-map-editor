@@ -8,10 +8,8 @@ import { mapMemberRouter } from '@/trpc/routers/map-member';
 import { noteRouter } from '@/trpc/routers/note';
 import { tokenInstanceRouter } from '@/trpc/routers/token-instance';
 import { tokenTemplateRouter } from '@/trpc/routers/token-template';
-import { userRouter } from '@/trpc/routers/user';
 
 export const appRouter = router({
-  user: userRouter,
   map: mapRouter,
   mapMember: mapMemberRouter,
   mapChunk: mapChunkRouter,

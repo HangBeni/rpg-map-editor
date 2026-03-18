@@ -17,7 +17,6 @@ import {
 } from '@trpc/tanstack-react-query';
 import superjson from 'superjson';
 
-import { type AppCollections, createCollections } from '@/collections';
 import ErrorComponent from '@/components/error-component';
 import NotFoundComponent from '@/components/not-found';
 import { routeTree } from '@/routeTree.gen';
@@ -45,7 +44,6 @@ export const getRequestHeaders = createServerFn({ method: 'GET' }).handler(
 export interface RouterAppContext {
   queryClient: QueryClient;
   trpc: TRPCOptionsProxy<AppRouter>;
-  collections: AppCollections;
   auth: AuthType | null;
   i18n: I18n;
 }
@@ -79,11 +77,10 @@ export function getRouter() {
     client: trpcClient,
     queryClient,
   });
-  const collections = createCollections({ queryClient, trpc, trpcClient });
 
   const router = createTanStackRouter({
     routeTree,
-    context: { queryClient, trpc, collections, i18n, auth: null },
+    context: { queryClient, trpc, i18n, auth: null },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: ErrorComponent,
