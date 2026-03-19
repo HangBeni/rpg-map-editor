@@ -9,5 +9,4 @@ export * from './schemas/asset';
 export * from './schemas/token-template';
 export * from './schemas/token-instance';
 export * from './schemas/note';
-export * from './schemas/map-event-log';
 export * from './relations';
