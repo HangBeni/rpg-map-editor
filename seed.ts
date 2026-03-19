@@ -37,6 +37,8 @@ const ensureDemoUser = async (
           .insert(schema.user)
           .values({
             name: input.name,
+            username: input.email.split('@')[0],
+            displayUsername: input.name,
             email: input.email,
             emailVerified: true,
             role: input.role,
@@ -100,8 +102,7 @@ const buildDemoMaps = (input: {
         scene: 'Moonlit assault on the outer walls',
         ownerName: input.adminName,
         activity: 'Fog updates and token movement',
-        pulseCount: 3,
-        collaborators: [input.userName],
+        collaborators: [],
       },
     },
     {
@@ -117,8 +118,6 @@ const buildDemoMaps = (input: {
         summary: 'Admin-owned staging map for encounter pacing and initiative.',
         scene: 'Cargo cranes above a storm front',
         ownerName: input.adminName,
-        activity: 'Shared notes and route changes',
-        pulseCount: 1,
         collaborators: [input.userName],
       },
     },
@@ -136,9 +135,7 @@ const buildDemoMaps = (input: {
           'User-owned market district map shared back to admin for planning.',
         scene: 'Packed alleys, vendor stalls, rooftop chases',
         ownerName: input.userName,
-        activity: 'Pinned clues and visibility tweaks',
-        pulseCount: 2,
-        collaborators: [input.adminName],
+        collaborators: [],
       },
     },
     {
@@ -155,8 +152,6 @@ const buildDemoMaps = (input: {
           'User-owned archive map used to demo shared exploration state.',
         scene: 'Collapsed stacks under waist-deep water',
         ownerName: input.userName,
-        activity: 'Discovery log and pathfinding edits',
-        pulseCount: 4,
         collaborators: [input.adminName],
       },
     },
@@ -165,19 +160,9 @@ const buildDemoMaps = (input: {
 const buildDemoMemberships = (input: { adminId: string; userId: string }) =>
   [
     {
-      mapId: 'demo-map-admin-obsidian-keep',
-      userId: input.userId,
-      role: 'player' as const,
-    },
-    {
       mapId: 'demo-map-admin-sky-docks',
       userId: input.userId,
       role: 'viewer' as const,
-    },
-    {
-      mapId: 'demo-map-user-ember-market',
-      userId: input.adminId,
-      role: 'gm' as const,
     },
     {
       mapId: 'demo-map-user-sunken-archive',
