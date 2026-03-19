@@ -1,39 +1,4 @@
-import {
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-} from 'drizzle-orm/pg-core';
-import { ulid } from 'ulidx';
 import { z } from 'zod';
-
-import { user } from '@/db/schemas/auth';
-
-export const map = pgTable(
-  'map',
-  {
-    id: text('id').primaryKey().$defaultFn(ulid),
-    ownerId: text('owner_id')
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
-    name: text('name').notNull(),
-    width: integer('width').notNull(),
-    height: integer('height').notNull(),
-    chunkSize: integer('chunk_size').notNull(),
-    metadata: jsonb('metadata')
-      .$type<Record<string, unknown>>()
-      .default({})
-      .notNull(),
-    createdAt: timestamp('created_at').defaultNow().notNull(),
-    updatedAt: timestamp('updated_at')
-      .defaultNow()
-      .$onUpdate(() => new Date())
-      .notNull(),
-  },
-  (table) => [index('map_owner_id_idx').on(table.ownerId)]
-);
 
 export const mapSchema = z.object({
   id: z.string().min(1),
