@@ -11,7 +11,10 @@ function RouteComponent() {
 
   return (
     <div className='flex flex-col gap-2'>
+      {/* Head bar (Play, new map button) */}
       <h3>{t`Welcome Protected: ${auth?.user.name}`}</h3>
+      {/* Statistics: Owned and shared maps, Tokens, played sessions */}
+      {/* Maps and tokens, search bar with filters, ordering, limit */}
     </div>
   );
 }
