@@ -278,14 +278,6 @@ Table note {
   updated_at timestamp [default: "now()"]
 }
 
-Table map_event_log {
-  id bigint [pk]
-  map_id uuid [ref: > map.id]
-  event_type text
-  payload jsonb [not null, default: '{}']
-  created_at timestamp [default: "now()"]
-}
-
 Table game_session {
   id uuid [pk]
   scope game_session_scope [not null, default: "map"]
@@ -293,14 +285,10 @@ Table game_session {
   source_collection_id uuid [ref: > map_collection.id]
   active_map_id uuid [ref: > map.id, not null]
   status game_session_status [not null, default: "draft"]
+  snapshot jsonb [not null, default: '{}']
   created_by text [ref: > user.id]
-  launch_membership_snapshot jsonb [not null, default: '{}']
-  settings jsonb [not null, default: '{}']
-  resume_snapshot jsonb [not null, default: '{}']
   created_at timestamp [default: "now()"]
-  started_at timestamp
   last_activity_at timestamp [default: "now()"]
-  ended_at timestamp
 
   Indexes {
     (status, last_activity_at)
@@ -314,12 +302,10 @@ Table game_participant {
   user_id text [ref: > user.id]
   display_name text [not null]
   role game_participant_role [not null, default: "player"]
-  joined_via_role map_role
   permission_context jsonb [not null, default: '{}']
   visibility_snapshot jsonb [not null, default: '{}']
   joined_at timestamp [default: "now()"]
-  last_presence_at timestamp [default: "now()"]
-  removed_at timestamp
+  left_at timestamp [default: "now()"]
 
   Indexes {
     (game_session_id, role)
