@@ -1,9 +1,18 @@
-import { boolean, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  varchar,
+} from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
 export const user = pgTable('user', {
   id: text('id').primaryKey().$defaultFn(ulid),
   name: text('name').notNull(),
+  username: varchar('username', { length: 255 }).unique(),
+  displayUsername: text('display_username'),
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   image: text('image'),

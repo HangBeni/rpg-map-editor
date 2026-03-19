@@ -1,7 +1,7 @@
 import { hash, verify } from 'argon2';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { admin, openAPI } from 'better-auth/plugins';
+import { admin, openAPI, username } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { ulid } from 'ulidx';
 
@@ -35,7 +35,7 @@ export const auth = betterAuth({
       maxAge: 5 * 60, // 5 mins
     },
   },
-  plugins: [admin(), openAPI(), tanstackStartCookies()],
+  plugins: [admin(), username(), openAPI(), tanstackStartCookies()],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,

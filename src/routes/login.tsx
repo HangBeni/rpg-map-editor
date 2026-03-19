@@ -28,7 +28,6 @@ function RouteComponent() {
     mutationFn: async (values: { email: string; password: string }) => {
       const { error } = await authClient.signIn.email({
         ...values,
-        callbackURL: '/dashboard',
       });
       if (error) throw new Error(error.code);
     },
