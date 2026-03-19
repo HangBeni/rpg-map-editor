@@ -24,10 +24,18 @@ function RouteComponent() {
   const { t } = useLingui();
   const navigate = Route.useNavigate();
 
-  const { mutate: loginWithEmail } = useMutation({
-    mutationFn: async (values: { email: string; password: string }) => {
-      const { error } = await authClient.signIn.email({
-        ...values,
+  const { mutate: login } = useMutation({
+    mutationFn: async (values: { credential: string; password: string }) => {
+      if (!values.credential.trim() || !values.credential.includes('@')) {
+        const { error } = await authClient.signIn.email({
+          email: values.credential,
+          password: values.password,
+        });
+        if (error) throw new Error(error.code);
+      }
+      const { error } = await authClient.signIn.username({
+        username: values.credential,
+        password: values.password,
       });
       if (error) throw new Error(error.code);
     },
@@ -38,17 +46,19 @@ function RouteComponent() {
 
   const form = useAppForm({
     defaultValues: {
-      email: '',
+      credential: '',
       password: '',
     },
     validators: {
       onSubmit: z.object({
-        email: z.email(),
+        credential: z.string().min(1, {
+          message: t`The email or username is required in order to sign in`,
+        }),
         password: z.string().min(8),
       }),
     },
     onSubmit: async ({ value }) => {
-      loginWithEmail(value);
+      login(value);
     },
   });
 
@@ -60,8 +70,7 @@ function RouteComponent() {
       </div>
       <div className='w-full max-w-md'>
         <div className='mb-8 text-center'>
-          <h1 className='mb-2 text-balance font-bold text-3xl'>{t`Welcome to JUST SAP IT! Start`}</h1>
-          <p className='text-pretty text-muted-foreground'>{t`New apps made simple`}</p>
+          <h1 className='mb-2 text-balance font-bold text-3xl'>{t`Welcome to TTRPG map editor`}</h1>
         </div>
 
         <div className='rounded-2xl border border-border bg-card p-8 shadow-lg'>
@@ -77,11 +86,11 @@ function RouteComponent() {
               }}
               className='flex flex-col'>
               <form.AppForm>
-                <form.AppField name='email'>
+                <form.AppField name='credential'>
                   {(field) => (
                     <field.TextField
-                      placeholder={t`you@example.com`}
-                      label={t`Email`}
+                      placeholder={t`you@example.com or your-username`}
+                      label={t`Credential (Email or Username)`}
                     />
                   )}
                 </form.AppField>
@@ -97,10 +106,20 @@ function RouteComponent() {
                   type='button'
                   variant='link'
                   onClick={() => {
+                    if (
+                      !form.state.values.credential.trim() ||
+                      form.state.values.credential.includes('@')
+                    ) {
+                      toast.error(
+                        t`Please enter your email first to start the password reset procedure`
+                      );
+                      return;
+                    }
+
                     navigate({
                       to: '/forgot-password',
                       search: {
-                        email: form.state.values.email,
+                        email: form.state.values.credential,
                       },
                     });
                   }}
