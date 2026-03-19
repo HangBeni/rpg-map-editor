@@ -5,7 +5,6 @@ import {
   asset,
   map,
   mapChunk,
-  mapEventLog,
   mapFogChunk,
   mapMember,
   note,
@@ -50,7 +49,6 @@ export const mapRelations = relations(map, ({ one, many }) => ({
   fogChunks: many(mapFogChunk),
   tokenInstances: many(tokenInstance),
   notes: many(note),
-  eventLogs: many(mapEventLog),
 }));
 
 export const mapMemberRelations = relations(mapMember, ({ one }) => ({
@@ -124,12 +122,5 @@ export const noteRelations = relations(note, ({ one }) => ({
   owner: one(user, {
     fields: [note.ownerId],
     references: [user.id],
-  }),
-}));
-
-export const mapEventLogRelations = relations(mapEventLog, ({ one }) => ({
-  map: one(map, {
-    fields: [mapEventLog.mapId],
-    references: [map.id],
   }),
 }));
