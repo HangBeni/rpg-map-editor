@@ -26,7 +26,7 @@ function RouteComponent() {
 
   const { mutate: login } = useMutation({
     mutationFn: async (values: { credential: string; password: string }) => {
-      if (!values.credential.trim() || !values.credential.includes('@')) {
+      if (!values.credential.trim() && values.credential.includes('@')) {
         const { error } = await authClient.signIn.email({
           email: values.credential,
           password: values.password,
@@ -38,6 +38,10 @@ function RouteComponent() {
         password: values.password,
       });
       if (error) throw new Error(error.code);
+    },
+    onSuccess: () => {
+      toast.success(t`Successfully signed in! Redirecting...`);
+      navigate({ to: '/dashboard' });
     },
     onError: (error) => {
       toast.error(getAuthClientErrorMessage(error.message));
