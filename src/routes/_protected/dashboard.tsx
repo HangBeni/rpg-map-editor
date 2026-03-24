@@ -1,26 +1,31 @@
 import { Trans } from '@lingui/react/macro';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { Compass, LayoutPanelTop, Sparkles } from 'lucide-react';
 
 import UserHeadbar from '@/components/dashboard/user-headbar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { getUserQueryOptions } from '@/utils/auth-utils';
 
 export const Route = createFileRoute('/_protected/dashboard')({
+  beforeLoad: async ({ context: { queryClient } }) => {
+    const auth = await queryClient.ensureQueryData(getUserQueryOptions());
+    if (!auth?.user) {
+      throw redirect({ to: '/login' });
+    }
+    return { auth };
+  },
   component: RouteComponent,
 });
 
 function RouteComponent() {
   const { auth } = Route.useRouteContext();
-  const userName = auth?.user.name?.trim() || auth?.user.email;
 
   return (
     <div className='rounded-3xl border bg-muted/20 p-4 sm:p-6'>
-      <div className='flex flex-col gap-6'>
-        <div className='flex justify-end'>
-          <UserHeadbar />
-        </div>
+      <div className='relative flex flex-col gap-6'>
+        <UserHeadbar className='absolute top-2 -left-2' />
 
         <div className='grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]'>
           <Card className='border-border/70 bg-background shadow-none'>
@@ -38,7 +43,7 @@ function RouteComponent() {
                     <Trans>Workspace</Trans>
                   </p>
                   <h1 className='max-w-3xl font-semibold text-4xl tracking-tight sm:text-5xl lg:text-6xl'>
-                    {userName}
+                    {auth.user.name}
                   </h1>
                   <p className='max-w-2xl text-base text-muted-foreground leading-7'>
                     <Trans>
