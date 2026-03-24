@@ -1,5 +1,9 @@
 import { router } from '@/trpc/init';
 
-export const appRouter = router({});
+import { mapRouter } from './map';
+
+export const appRouter = router({
+  map: mapRouter,
+});
 
 export type AppRouter = typeof appRouter;

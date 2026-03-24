@@ -1,3 +1,4 @@
+import { getTableColumns } from 'drizzle-orm';
 import {
   index,
   integer,
@@ -28,3 +29,6 @@ export const mapChunk = pgTable(
     index('map_chunk_map_id_idx').on(table.mapId),
   ]
 );
+export const mapChunkColumns = getTableColumns(mapChunk);
+export const { mapId: _, ...mapChunkColumnsWithoutMapId } =
+  getTableColumns(mapChunk);
