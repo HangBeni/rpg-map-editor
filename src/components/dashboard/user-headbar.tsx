@@ -1,11 +1,12 @@
 import { Trans } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
-import { MapPlus, Swords } from 'lucide-react';
+import { MapPlus } from 'lucide-react';
 
 import { cn } from '@/utils';
 
 import { Button } from '../ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
+import GameSessionDialog from './game-session-dialog';
 
 export default function UserHeadbar({ className }: { className?: string }) {
   return (
@@ -13,15 +14,7 @@ export default function UserHeadbar({ className }: { className?: string }) {
       <div className='flex items-center gap-2 rounded-full border border-border/70 bg-background/80 p-1'>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
-              aria-label='Play'
-              className='rounded-full'
-              type='button'
-              variant='ghost'
-              size='icon'>
-              {/*TODO: This should be a dialog for setting the play session, map collection, players, tokens etc.*/}
-              <Swords className='size-4' />
-            </Button>
+            <GameSessionDialog />
           </TooltipTrigger>
           <TooltipContent>
             <p>
