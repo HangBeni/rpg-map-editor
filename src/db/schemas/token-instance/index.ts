@@ -9,7 +9,7 @@ import {
 import { ulid } from 'ulidx';
 
 import { user } from '@/db/schemas/auth';
-import { tokenVisibilityEnum } from '@/db/schemas/enums/map-domain-enums';
+import { tokenVisibilityEnum } from '@/db/schemas/enums';
 import { map } from '@/db/schemas/map';
 import { tokenTemplate } from '@/db/schemas/token-template';
 

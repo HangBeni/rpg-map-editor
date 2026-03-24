@@ -9,7 +9,7 @@ import {
 import { ulid } from 'ulidx';
 
 import { user } from '@/db/schemas/auth';
-import { noteVisibilityEnum } from '@/db/schemas/enums/map-domain-enums';
+import { noteVisibilityEnum } from '@/db/schemas/enums';
 import { map } from '@/db/schemas/map';
 
 export const note = pgTable(

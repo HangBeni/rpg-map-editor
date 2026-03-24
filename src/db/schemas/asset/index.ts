@@ -2,7 +2,7 @@ import { index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
 import { user } from '@/db/schemas/auth';
-import { assetTypeEnum } from '@/db/schemas/enums/map-domain-enums';
+import { assetTypeEnum } from '@/db/schemas/enums';
 
 export const asset = pgTable(
   'asset',

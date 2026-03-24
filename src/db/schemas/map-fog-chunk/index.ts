@@ -1,6 +1,6 @@
 import { index, integer, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
 
-import { fogStateEnum } from '@/db/schemas/enums/map-domain-enums';
+import { fogStateEnum } from '@/db/schemas/enums';
 import { map } from '@/db/schemas/map';
 
 export const mapFogChunk = pgTable(
