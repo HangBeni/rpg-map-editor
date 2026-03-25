@@ -7,7 +7,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import { user } from '@/db/schemas/auth';
-import { mapRoleEnum } from '@/db/schemas/enums/map-domain-enums';
+import { mapRoleEnum } from '@/db/schemas/enums';
 import { map } from '@/db/schemas/map';
 
 export const mapMember = pgTable(

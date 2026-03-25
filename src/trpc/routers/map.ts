@@ -1,117 +1,34 @@
 import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq, or } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
+import z from 'zod';
 
 import { db } from '@/db';
-import {
-  map,
-  mapDeleteSchema,
-  mapInsertSchema,
-  mapMember,
-  mapUpdateSchema,
-} from '@/db/schema';
-import { protectedProcedure, router } from '@/trpc/init';
-import { assertMapAccess } from '@/trpc/routers/_shared';
+import { map, mapChunk, mapChunkColumnsWithoutMapId } from '@/db/schema';
+
+import { protectedProcedure, router } from '../init';
 
 export const mapRouter = router({
-  list: protectedProcedure.query(async ({ ctx }) => {
-    return await db
-      .selectDistinct({
-        id: map.id,
-        ownerId: map.ownerId,
-        name: map.name,
-        width: map.width,
-        height: map.height,
-        chunkSize: map.chunkSize,
-        metadata: map.metadata,
-        createdAt: map.createdAt,
-        updatedAt: map.updatedAt,
-      })
-      .from(map)
-      .leftJoin(
-        mapMember,
-        and(eq(mapMember.mapId, map.id), eq(mapMember.userId, ctx.auth.user.id))
-      )
-      .where(
-        or(
-          eq(map.ownerId, ctx.auth.user.id),
-          eq(mapMember.userId, ctx.auth.user.id)
-        )
-      )
-      .orderBy(desc(map.updatedAt), asc(map.name));
-  }),
-  get: protectedProcedure
-    .input(mapDeleteSchema)
-    .query(async ({ input, ctx }) => {
-      await assertMapAccess(input.id, ctx.auth.user.id);
-      return await db.query.map.findFirst({
-        where: (table, { eq }) => eq(table.id, input.id),
-      });
-    }),
-  post: protectedProcedure
-    .input(mapInsertSchema)
-    .mutation(async ({ input, ctx }) => {
-      const [created] = await db
-        .insert(map)
-        .values({
-          id: input.id,
-          ownerId: ctx.auth.user.id,
-          name: input.name,
-          width: input.width,
-          height: input.height,
-          chunkSize: input.chunkSize,
-          metadata: input.metadata ?? {},
-        })
-        .returning();
-
-      return created;
-    }),
-  update: protectedProcedure
-    .input(mapUpdateSchema)
-    .mutation(async ({ input, ctx }) => {
-      const mapRow = await db.query.map.findFirst({
-        where: (table, { eq }) => eq(table.id, input.id),
-      });
-
-      if (!mapRow || mapRow.ownerId !== ctx.auth.user.id) {
+  getMapById: protectedProcedure
+    .input(z.string().nullish())
+    .query(async ({ input }) => {
+      if (!input) {
+        return;
+      }
+      const [selectedMap] = await db
+        .select()
+        .from(map)
+        .where(eq(map.id, input));
+      if (!selectedMap) {
         throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: 'Only map owners can update map settings',
+          code: 'NOT_FOUND',
+          message: `Map with id ${input} not found`,
         });
       }
+      const chunks = await db
+        .select(mapChunkColumnsWithoutMapId)
+        .from(mapChunk)
+        .where(eq(mapChunk.mapId, input));
 
-      const [updated] = await db
-        .update(map)
-        .set({
-          name: input.name,
-          width: input.width,
-          height: input.height,
-          chunkSize: input.chunkSize,
-          metadata: input.metadata,
-        })
-        .where(eq(map.id, input.id))
-        .returning();
-
-      return updated;
-    }),
-  delete: protectedProcedure
-    .input(mapDeleteSchema)
-    .mutation(async ({ input, ctx }) => {
-      const mapRow = await db.query.map.findFirst({
-        where: (table, { eq }) => eq(table.id, input.id),
-      });
-
-      if (!mapRow || mapRow.ownerId !== ctx.auth.user.id) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: 'Only map owners can delete maps',
-        });
-      }
-
-      const [deleted] = await db
-        .delete(map)
-        .where(eq(map.id, input.id))
-        .returning();
-
-      return deleted;
+      return { ...selectedMap, chunks };
     }),
 });

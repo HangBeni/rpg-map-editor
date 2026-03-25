@@ -1,11 +1,4 @@
-import {
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-} from 'drizzle-orm/pg-core';
+import { index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
 import { user } from '@/db/schemas/auth';
@@ -21,7 +14,6 @@ export const map = pgTable(
     width: integer().notNull(),
     height: integer().notNull(),
     chunkSize: integer().notNull(),
-    metadata: jsonb().$type<Record<string, unknown>>().default({}).notNull(),
     createdAt: timestamp().defaultNow().notNull(),
     updatedAt: timestamp()
       .defaultNow()
