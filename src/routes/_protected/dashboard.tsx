@@ -2,7 +2,7 @@ import { Trans } from '@lingui/react/macro';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { Compass, LayoutPanelTop, Sparkles } from 'lucide-react';
 
-import UserHeadbar from '@/components/dashboard/user-headbar';
+import UserHeadbar from '@/components/pages/dashboard/user-headbar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';

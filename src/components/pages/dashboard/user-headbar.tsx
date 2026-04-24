@@ -4,8 +4,8 @@ import { MapPlus } from 'lucide-react';
 
 import { cn } from '@/utils';
 
-import { Button } from '../ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
+import { Button } from '../../ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip';
 import GameSessionDialog from './game-session-dialog';
 
 export default function UserHeadbar({ className }: { className?: string }) {
