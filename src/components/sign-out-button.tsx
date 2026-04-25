@@ -1,4 +1,4 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 
@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 export default function SignOutButton() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { t } = useLingui();
   return (
     <Button
       type='button'
@@ -21,7 +20,7 @@ export default function SignOutButton() {
           },
         });
       }}>
-      {t`Sign out`}
+      <Trans>Sign out</Trans>
     </Button>
   );
 }

@@ -1,4 +1,4 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
@@ -16,7 +16,6 @@ export const Route = createFileRoute('/_protected')({
 });
 
 function RouteComponent() {
-  const { t } = useLingui();
   return (
     <div className='flex flex-col gap-2 p-2'>
       <h1 className='font-bold text-2xl'>JUST SAP IT! Start Protected</h1>
@@ -27,12 +26,12 @@ function RouteComponent() {
       <div className='flex gap-2'>
         <Route.Link to='/'>
           <Button variant='outline' type='button'>
-            {t`Public`}
+            <Trans>Public</Trans>
           </Button>
         </Route.Link>
         <Route.Link to='/dashboard'>
           <Button variant='outline' type='button'>
-            {t`Dashboard`}
+            <Trans>Dashboard</Trans>
           </Button>
         </Route.Link>
         <SignOutButton />

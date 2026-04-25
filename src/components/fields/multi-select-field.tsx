@@ -1,3 +1,6 @@
+import { useLingui } from '@lingui/react/macro';
+import type { StandardSchemaV1Issue } from '@tanstack/react-form';
+
 import { MultiSelect } from '@/components/multi-select';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/utils';
@@ -10,33 +13,44 @@ interface MultiSelectFieldProps {
     label: string;
   }[];
   disabled?: boolean;
+  maxCount?: number;
+  optional?: boolean;
 }
 
-export function MultiSelectField({
-  label,
-  items,
-  disabled,
-}: MultiSelectFieldProps) {
+export function MultiSelectField(props: MultiSelectFieldProps) {
+  const { t } = useLingui();
   const field = useFieldContext<string[]>();
+  const fieldError: StandardSchemaV1Issue | undefined =
+    field.state.meta.errors[0];
+  const formError: StandardSchemaV1Issue | undefined =
+    field.form.state.errors[0]?.[field.name]?.[0];
+  const error = fieldError?.message || formError?.message;
 
   return (
     <div className='flex flex-col gap-2'>
-      <Label className={cn(!field.state.meta.isValid && 'text-destructive')}>
-        {label}
-      </Label>
+      {props.label && (
+        <Label
+          className={cn(
+            'gap-1 font-medium text-sm leading-none',
+            error && 'text-destructive'
+          )}>
+          {props.label}
+          {!props.optional && <span className='text-destructive'>*</span>}
+        </Label>
+      )}
       <MultiSelect
-        options={items}
+        className={cn(
+          error && 'border-destructive focus-visible:ring-destructive'
+        )}
+        options={props.items}
         onValueChange={(value) => field.handleChange(value)}
         defaultValue={field.state.value}
-        placeholder='Válasszon a listából'
+        placeholder={t`Select a value`}
         variant='inverted'
-        disabled={disabled}
+        maxCount={props.maxCount}
+        disabled={props.disabled}
       />
-      {!field.state.meta.isValid && (
-        <p className='font-medium text-destructive text-sm'>
-          {field.state.meta.errors[0]?.message}
-        </p>
-      )}
+      {error && <p className='font-medium text-destructive text-sm'>{error}</p>}
     </div>
   );
 }

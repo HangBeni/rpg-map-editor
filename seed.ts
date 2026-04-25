@@ -204,7 +204,6 @@ await db.transaction(async (tx) => {
           width: demoMap.width,
           height: demoMap.height,
           chunkSize: demoMap.chunkSize,
-          metadata: demoMap.metadata,
         },
       });
   }

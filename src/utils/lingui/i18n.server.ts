@@ -1,61 +1,42 @@
 import { setupI18n } from '@lingui/core';
-import { setResponseHeader } from '@tanstack/react-start/server';
-import { parse, serialize } from 'cookie-es';
+import { parse } from 'cookie-es';
+import Negotiator from 'negotiator';
 
+import { isValidLocale } from '@/db/schemas/locale/validation';
 import { messages as en } from '@/locales/en.po';
 import { messages as hu } from '@/locales/hu.po';
-import { defaultLocale, isLocaleValid } from '@/utils/lingui/i18n';
+import { defaultLocale, type Locale, locales } from '@/utils/lingui/i18n';
 
-const messages = {
-  hu,
-  en,
-};
+const messages = { hu, en };
 
-export function getLocaleFromRequest(request?: Request) {
-  if (!request) {
-    return defaultLocale;
-  }
-
+const getLocaleFromCookies = (request: Request) => {
   const cookie = parse(request.headers.get('cookie') ?? '');
 
-  const url = new URL(request.url);
-  const queryLocale = url.searchParams.get('locale') ?? '';
+  return cookie.locale && isValidLocale(cookie.locale) ? cookie.locale : null;
+};
 
-  if (isLocaleValid(queryLocale)) {
-    setResponseHeader(
-      'Set-Cookie',
-      serialize('locale', queryLocale, {
-        maxAge: 30 * 24 * 60 * 60,
-        path: '/',
-      })
-    );
-
-    return queryLocale;
-  }
-
-  if (cookie.locale && isLocaleValid(cookie.locale)) {
-    return cookie.locale;
-  }
-
-  // Mostly used for API requests
+const getLocaleFromHeaders = (request: Request) => {
   const acceptLanguage = request.headers.get('accept-language');
-  if (acceptLanguage && isLocaleValid(acceptLanguage)) {
-    return acceptLanguage;
-  }
+  if (!acceptLanguage) return null;
 
-  setResponseHeader(
-    'Set-Cookie',
-    serialize('locale', defaultLocale, {
-      maxAge: 30 * 24 * 60 * 60,
-      path: '/',
-    })
+  const requestLocale = new Negotiator({
+    headers: { 'accept-language': acceptLanguage },
+  }).language([...locales]);
+
+  return requestLocale && isValidLocale(requestLocale) ? requestLocale : null;
+};
+
+export function getLocaleFromRequest(request: Request) {
+  return (
+    getLocaleFromCookies(request) ??
+    getLocaleFromHeaders(request) ??
+    defaultLocale
   );
-
-  return defaultLocale;
 }
 
-export const getI18n = (request?: Request) => {
-  const locale = getLocaleFromRequest(request);
+export const getI18n = (request?: Request, opts?: { override?: Locale }) => {
+  const locale =
+    opts?.override ?? (request ? getLocaleFromRequest(request) : defaultLocale);
   const i18n = setupI18n({ messages, locale });
   return i18n;
 };

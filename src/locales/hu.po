@@ -13,317 +13,186 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/todo-list.tsx:75
-msgid "{completedCount} of {totalCount} tasks completed"
-msgstr "{totalCount} feladatból {completedCount} teljesítve"
+msgid "A calm landing space for your maps, sessions, and future tools."
+msgstr "Egy nyugodt hely a térképeidnek, munkameneteidnek és jövőbeli eszközeidnek."
 
-#: emails/verify-address.tsx:102
-#: emails/verify-email.tsx:100
-msgid "2025 {companyName}. All rights reserved."
-msgstr "2025 {companyName}. Minden jog fenntartva."
+msgid "Activity area"
+msgstr "Aktivitási terület"
 
-#: src/components/todo-list.tsx:61
-msgid "Add a new task..."
-msgstr "Új feladat hozzáadása..."
+msgid "Add widgets here as the dashboard grows."
+msgstr "Adjuk hozzá a widgeteket ide, ahogy az irányítópult növekszik."
 
-#: src/components/todo-list.tsx:85
-msgid "Add your first task above to get started"
-msgstr "A kezdéshez add hozzá felül az első feladatodat"
-
-#: src/utils/auth-client-utils.ts:31
 msgid "An unexpected error occurred"
 msgstr "Váratlan hiba történt"
 
-#: src/components/forgot-password.tsx:57
-msgid "Back to Login"
-msgstr "Vissza a bejelentkezéshez"
-
-#: src/components/reset-password.tsx:62
-msgid "Change Password"
-msgstr "Jelszó módosítása"
-
-#: src/routes/login.tsx:94
 msgid "Choose your preferred sign-in method"
 msgstr "Válassza ki a kívánt bejelentkezési módot"
 
-#: emails/verify-address.tsx:83
-msgid "Click here"
-msgstr "Kattints ide"
-
-#: src/components/reset-password.tsx:58
-msgid "Confirm New Password"
-msgstr "Új jelszó megerősítése"
-
-#: src/components/send-verification-email.tsx:44
-#: src/components/verify-email.tsx:86
 msgid "Couldn't send verification email!"
 msgstr "Nem sikerült elküldeni az ellenőrző e-mailt!"
 
-#: src/components/verify-email.tsx:42
-msgid "Couldn't verify code!"
-msgstr "Nem sikerült ellenőrizni a kódot!"
+msgid "Create new map"
+msgstr "Új térkép létrehozása"
 
-#: src/components/theme-switcher.tsx:36
+msgid "Credential (Email or Username)"
+msgstr "Hitelesítő adat (E-mail vagy felhasználónév)"
+
 msgid "Dark"
 msgstr "Sötét"
 
-#: src/routes/_protected.tsx:35
-#: src/routes/_public/index.tsx:22
 msgid "Dashboard"
 msgstr "Irányítópult"
 
-#: src/components/verify-email.tsx:68
-msgid "Didn't receive the code?"
-msgstr "Nem kaptad meg a kódot?"
-
-#: src/routes/login.tsx:107
-msgid "Email"
-msgstr "E-mail"
-
-#: src/components/send-verification-email.tsx:64
 msgid "Email Address"
 msgstr "E-mail-cím"
 
-#: src/utils/auth-client-utils.ts:28
 msgid "Email already in use"
 msgstr "Az e-mail-cím már használatban van"
 
-#: src/utils/auth-client-utils.ts:20
 msgid "Email not verified"
 msgstr "Az e-mail-cím nincs megerősítve"
 
-#: src/components/send-verification-email.tsx:58
+msgid "Empty by design"
+msgstr "Üres a tervezés szerint"
+
 msgid "Enter your email address and we'll send you a verification code to reset your password."
 msgstr "Add meg az e-mail-címedet, és küldünk egy ellenőrzőkódot a jelszavad visszaállításához."
 
-#: src/components/forgot-password.tsx:61
-#: src/components/send-verification-email.tsx:70
+msgid "Extensions"
+msgstr "Kiegészítők"
+
 msgid "Forgot Password"
 msgstr "Elfelejtett jelszó"
 
-#: src/routes/login.tsx:131
 msgid "Forgot your password?"
 msgstr "Elfelejtetted a jelszavadat?"
 
-#: src/components/error-component.tsx:69
-#: src/components/not-found.tsx:39
 msgid "Go Back"
 msgstr "Vissza"
 
-#: src/components/error-component.tsx:59
-#: src/components/not-found.tsx:30
 msgid "Go Home"
 msgstr "Vissza a kezdőlapra"
 
-#: emails/verify-address.tsx:75
-#. placeholder {0}: user.email
-msgid "Hi there! We received a request to verify your email address ({0}). Use the verification link below to complete your verification."
-msgstr "Üdvözöljük! Kérés érkezett hozzánk az e-mail-címe ({0}) megerősítésére. A megerősítés befejezéséhez használja az alábbi hivatkozást."
-
-#: emails/verify-email.tsx:72
-msgid "Hi there! We received a request to verify your email address ({email}). Use the verification code below to complete your verification."
-msgstr "Szia! Kérést kaptunk az e-mail-címed ({email}) ellenőrzésére. Az alábbi ellenőrzőkódot használd az ellenőrzés befejezéséhez."
-
-#: src/components/error-component.tsx:80
 msgid "If this problem persists, please contact our support team with the error details above."
 msgstr "Ha a probléma továbbra is fennáll, kérjük, lépjen kapcsolatba ügyfélszolgálatunkkal a fenti hiba részleteivel."
 
-#: emails/verify-email.tsx:88
-msgid "If you didn't request this verification code, you can safely ignore this email. Someone else might have typed your email address by mistake."
-msgstr "Ha nem te kérted ezt az ellenőrzőkódot, nyugodtan hagyd figyelmen kívül ezt az e-mailt. Lehet, hogy valaki más véletlenül a te e-mail-címedet adta meg."
-
-#: emails/verify-address.tsx:90
-msgid "If you didn't request this verification link, you can safely ignore this email. Someone else might have typed your email address by mistake."
-msgstr "Ha nem Ön kérte ezt a megerősítő hivatkozást, nyugodtan hagyja figyelmen kívül ezt az e-mailt. Előfordulhat, hogy valaki más tévedésből az Ön e-mail-címét adta meg."
-
-#: src/utils/auth-client-utils.ts:17
 msgid "Invalid email or password"
 msgstr "Érvénytelen e-mail-cím vagy jelszó"
 
-#: src/utils/auth-client-utils.ts:18
 msgid "Invalid password"
 msgstr "Érvénytelen jelszó"
 
-#: src/routes/__root.tsx:28
-msgid "JUST SAP IT! Start"
-msgstr "JUST SAP IT! Start - HU"
+msgid "Keep this column ready for modules like recent maps, collaboration, notes, or live play controls."
+msgstr "Tartsa ezt az oszlopot készen a legújabb térképek, együttműködés, jegyzetek vagy élő játékvezérlők moduljai számára."
 
-#: src/components/language-switcher.tsx:29
 msgid "Language"
 msgstr "Nyelv"
 
-#: src/components/theme-switcher.tsx:31
+msgid "Leave room for recent sessions and quick actions."
+msgstr "Hagyjon helyet a legutóbbi munkameneteknek és gyors műveleteknek."
+
+msgid "Leave this side flexible."
+msgstr "Hagyja ezt az oldalt rugalmasan."
+
 msgid "Light"
 msgstr "Világos"
 
-#: src/components/not-found.tsx:49
 msgid "Looking for something specific?"
 msgstr "Valami konkrétat keres?"
 
-#: src/routes/login.tsx:157
+msgid "Maps area"
+msgstr "Térképek területe"
+
 msgid "Need help? Contact your administrator."
 msgstr "Segítségre van szüksége? Vegye fel a kapcsolatot a rendszergazdájával."
 
-#: src/components/error-component.tsx:77
 msgid "Need immediate assistance?"
 msgstr "Azonnali segítségre van szüksége?"
 
-#: src/routes/login.tsx:87
-msgid "New apps made simple"
-msgstr "Új alkalmazások egyszerűen"
+msgid "New"
+msgstr "Új"
 
-#: src/components/reset-password.tsx:54
-msgid "New Password"
-msgstr "Új jelszó"
+msgid "Open canvas"
+msgstr "Nyissa meg a vásznat"
 
-#: src/components/todo-list.tsx:83
-msgid "No tasks yet"
-msgstr "Még nincsenek feladatok"
-
-#: src/routes/login.tsx:142
-msgid "or"
-msgstr "vagy"
-
-#: src/components/not-found.tsx:20
 msgid "Page Not Found"
 msgstr "Az oldal nem található"
 
-#: src/routes/login.tsx:115
 msgid "Password"
 msgstr "Jelszó"
 
-#: src/components/forgot-password.tsx:98
-msgid "Password changed successfully!"
-msgstr "A jelszó sikeresen megváltozott!"
+msgid "Play"
+msgstr "Játék"
 
-#: src/routes/_protected.tsx:30
+msgid "Please enter your email first to start the password reset procedure"
+msgstr "Kérjük, először adja meg az e-mail címét a jelszó visszaállítási eljárás megkezdéséhez"
+
 msgid "Public"
 msgstr "Nyilvános"
 
-#: src/components/verify-email.tsx:93
-msgid "Resend Code"
-msgstr "Kód újraküldése"
+msgid "Reserved for collections, search, and filters."
+msgstr "Fenntartva gyűjtemények, keresés és szűrők számára."
 
-#: src/routes/_public/index.tsx:34
-#: src/routes/login.tsx:133
+msgid "RPG map editor"
+msgstr "TTRPG térkép szerkesztő"
+
+msgid "Set new session"
+msgstr "Állítsa be az új munkamenetet"
+
 msgid "Sign In"
 msgstr "Bejelentkezés"
 
-#: src/routes/login.tsx:93
 msgid "Sign in to your account"
 msgstr "Jelentkezzen be a fiókjába"
 
-#: src/routes/login.tsx:151
-msgid "Sign in with SSO"
-msgstr "Bejelentkezés SSO-val"
-
-#: src/components/sign-out-button.tsx:24
 msgid "Sign out"
 msgstr "Kijelentkezés"
 
-#: src/components/error-component.tsx:28
 msgid "Something went wrong"
 msgstr "Valami hiba történt"
 
-#: src/components/theme-switcher.tsx:41
+msgid "Successfully signed in! Redirecting..."
+msgstr "Sikeresen bejelentkezve! Átirányítás..."
+
 msgid "System"
 msgstr "Rendszer"
 
-#: src/routes/_protected.tsx:40
-msgid "Test"
-msgstr "Teszt"
-
-#: src/components/not-found.tsx:23
 msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
 msgstr "A keresett oldal nem létezik, vagy áthelyezték. Segítünk visszatalálni."
 
-#: src/components/theme-switcher.tsx:24
 msgid "Theme"
 msgstr "Téma"
 
-#: emails/verify-email.tsx:81
-msgid "This code will expire in {OTP_EXPIRATION_TIME} minutes."
-msgstr "Ez a kód {OTP_EXPIRATION_TIME} perc múlva lejár."
+msgid "This panel is intentionally quiet so future features have a natural place to land."
+msgstr "Ez a panel szándékosan csendes, hogy a jövőbeli funkcióknak természetes helye legyen."
 
-#: emails/verify-address.tsx:98
-#. placeholder {0}: user.email
-msgid "This email was sent to {0}. If you have any questions, please contact our support team."
-msgstr "Ezt az e-mailt a(z) {0} címre küldtük. Ha bármilyen kérdése van, kérjük, lépjen kapcsolatba ügyfélszolgálatunkkal."
-
-#: emails/verify-email.tsx:96
-msgid "This email was sent to {email}. If you have any questions, please contact our support team."
-msgstr "Ezt az e-mailt a következő címre küldtük: {email}. Ha bármilyen kérdésed van, vedd fel a kapcsolatot ügyfélszolgálatunkkal."
-
-#: src/components/error-component.tsx:50
 msgid "Try Again"
 msgstr "Próbálja újra"
 
-#: src/components/not-found.tsx:52
 msgid "Try searching from the homepage or check our navigation menu for all available pages."
 msgstr "Próbáljon a kezdőlapról keresni, vagy tekintse meg a navigációs menüt, ahol minden elérhető oldalt megtalál."
 
-#: src/utils/auth-client-utils.ts:19
 msgid "User already exists"
 msgstr "A felhasználó már létezik"
 
-#: src/utils/auth-client-utils.ts:29
 msgid "User has been deactivated"
 msgstr "A felhasználó deaktiválva lett"
 
-#: src/components/send-verification-email.tsx:40
-#: src/components/verify-email.tsx:83
 msgid "Verification email sent!"
 msgstr "Ellenőrző e-mail elküldve!"
 
-#: src/components/verify-email.tsx:66
-msgid "Verify Code"
-msgstr "Kód ellenőrzése"
-
-#: emails/verify-address.tsx:43
-#: emails/verify-address.tsx:72
-#: emails/verify-email.tsx:36
-#: emails/verify-email.tsx:69
-msgid "Verify your email address"
-msgstr "Erősítse meg e-mail-címét"
-
-#: src/components/error-component.tsx:31
 msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
 msgstr "Váratlan hiba történt. Ne aggódjon, csapatunk értesítést kapott, és dolgozunk a megoldásán."
 
-#: src/routes/_protected/dashboard.tsx:21
-#. placeholder {0}: auth?.user.name
-msgid "Welcome Protected: {0}"
-msgstr "Üdvözöljük a védett felületen: {0}"
-
-#: src/routes/_public/index.tsx:27
 #. placeholder {0}: auth.user.name
 msgid "Welcome Public {0}!"
 msgstr "Üdvözöljük a nyilvános felületen, {0}!"
 
-#: src/routes/_public/index.tsx:38
 msgid "Welcome Public!"
 msgstr "Üdvözöljük a nyilvános felületen!"
 
-#: src/routes/login.tsx:86
-msgid "Welcome to JUST SAP IT! Start"
-msgstr "Üdvözöljük a JUST SAP IT! Start-ban"
+msgid "Welcome to TTRPG map editor"
+msgstr "Üdvözöljük a TTRPG térkép szerkesztőben"
 
-#: src/routes/login.tsx:106
-msgid "you@example.com"
-msgstr "nev@pelda.hu"
-
-#: emails/verify-email.tsx:78
-msgid "Your verification code:"
-msgstr "Az ellenőrzőkódod:"
-
-#: emails/verify-email.tsx:61
-msgid "Your verification code: {otp}"
-msgstr "Az ellenőrzőkódod: {otp}"
-
-#: emails/verify-address.tsx:81
-msgid "Your verification link:"
-msgstr "Az Ön megerősítő hivatkozása:"
-
-#: emails/verify-address.tsx:64
-msgid "Your verification link: {url}"
-msgstr "Az Ön megerősítő hivatkozása: {url}"
+msgid "Workspace"
+msgstr "Munkaterület"

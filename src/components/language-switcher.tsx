@@ -10,13 +10,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/utils';
+import type { Locale } from '@/utils/lingui/i18n';
 import { changeLanguage } from '@/utils/lingui/update-language';
 
 export function LanguageSwitcher() {
   const navigate = useNavigate();
   const { i18n, t } = useLingui();
 
-  const switchLanguage = async (lang: string) => {
+  const switchLanguage = async (lang: Locale) => {
     await changeLanguage(lang);
     await navigate({ to: '.' });
   };

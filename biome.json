@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.8/schema.json",
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "ignoreUnknown": false,
@@ -8,7 +8,8 @@
       "!migrations",
       "!node_modules",
       "!src/routeTree.gen.ts",
-      "!src/styles/index.css"
+      "!src/styles/index.css",
+      "!src/locales"
     ]
   },
   "formatter": {
