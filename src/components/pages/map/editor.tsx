@@ -1,7 +1,7 @@
 interface MapEditorProps {
-  propName: type;
+  id: string | null;
 }
 
-export default function MapEditor({ propName }: MapEditorProps) {
-  return <div></div>;
+export default function MapEditor({ id }: MapEditorProps) {
+  return <div />;
 }
