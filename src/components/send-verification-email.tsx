@@ -1,4 +1,4 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
 import { toast } from 'sonner';
 import z from 'zod';
 
@@ -13,8 +13,6 @@ export default function SendVerificationEmail({
   email: string | undefined;
   nextStep: (email: string) => void;
 }) {
-  const { t } = useLingui();
-
   const form = useAppForm({
     defaultValues: {
       email,
@@ -37,11 +35,11 @@ export default function SendVerificationEmail({
             if (!value.email) {
               return;
             }
-            toast.success(t`Verification email sent!`);
+            toast.success(<Trans>Verification email sent!</Trans>);
             nextStep(value.email);
           },
           onError: ({ error }) => {
-            toast.error(t`Couldn't send verification email!`, {
+            toast.error(<Trans>Couldn't send verification email!</Trans>, {
               description: error.message,
             });
           },
@@ -55,19 +53,24 @@ export default function SendVerificationEmail({
         e.preventDefault();
         form.handleSubmit();
       }}>
-      <CardDescription className='mb-4 text-center'>{t`Enter your email address and we'll send you a verification code to reset your password.`}</CardDescription>
+      <CardDescription className='mb-4 text-center'>
+        <Trans>
+          Enter your email address and we'll send you a verification code to
+          reset your password.
+        </Trans>
+      </CardDescription>
       <form.AppForm>
         <div className='grid gap-4'>
           <form.AppField name='email'>
             {(field) => (
               <field.TextField
-                label={t`Email Address`}
+                label={<Trans>Email Address</Trans>}
                 placeholder='info@example.com'
               />
             )}
           </form.AppField>
           <form.SubmitButton type='submit' className='w-full'>
-            {t`Forgot Password`}
+            <Trans>Forgot Password</Trans>
           </form.SubmitButton>
         </div>
       </form.AppForm>

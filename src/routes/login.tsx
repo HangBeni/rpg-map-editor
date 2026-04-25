@@ -1,4 +1,4 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -21,7 +21,6 @@ export const Route = createFileRoute('/login')({
 });
 
 function RouteComponent() {
-  const { t } = useLingui();
   const navigate = Route.useNavigate();
 
   const { mutate: login } = useMutation({
@@ -40,7 +39,7 @@ function RouteComponent() {
       if (error) throw new Error(error.code);
     },
     onSuccess: () => {
-      toast.success(t`Successfully signed in! Redirecting...`);
+      toast.success(<Trans>Successfully signed in! Redirecting...</Trans>);
       navigate({ to: '/dashboard' });
     },
     onError: (error) => {
@@ -56,7 +55,7 @@ function RouteComponent() {
     validators: {
       onSubmit: z.object({
         credential: z.string().min(1, {
-          message: t`The email or username is required in order to sign in`,
+          message: 'The email or username is required in order to sign in',
         }),
         password: z.string().min(8),
       }),
@@ -74,14 +73,20 @@ function RouteComponent() {
       </div>
       <div className='w-full max-w-md'>
         <div className='mb-8 text-center'>
-          <h1 className='mb-2 text-balance font-bold text-3xl'>{t`Welcome to TTRPG map editor`}</h1>
+          <h1 className='mb-2 text-balance font-bold text-3xl'>
+            <Trans>Welcome to TTRPG map editor</Trans>
+          </h1>
         </div>
 
         <div className='rounded-2xl border border-border bg-card p-8 shadow-lg'>
           <div className='space-y-6'>
             <div className='space-y-2 text-center'>
-              <h2 className='font-semibold text-xl'>{t`Sign in to your account`}</h2>
-              <p className='text-muted-foreground text-sm'>{t`Choose your preferred sign-in method`}</p>
+              <h2 className='font-semibold text-xl'>
+                <Trans>Sign in to your account</Trans>
+              </h2>
+              <p className='text-muted-foreground text-sm'>
+                <Trans>Choose your preferred sign-in method</Trans>
+              </p>
             </div>
             <form
               onSubmit={(e) => {
@@ -93,8 +98,8 @@ function RouteComponent() {
                 <form.AppField name='credential'>
                   {(field) => (
                     <field.TextField
-                      placeholder={t`you@example.com or your-username`}
-                      label={t`Credential (Email or Username)`}
+                      placeholder='you@example.com or your-username'
+                      label={<Trans>Credential (Email or Username)</Trans>}
                     />
                   )}
                 </form.AppField>
@@ -102,7 +107,7 @@ function RouteComponent() {
                   {(field) => (
                     <field.PasswordField
                       placeholder='********'
-                      label={t`Password`}
+                      label={<Trans>Password</Trans>}
                     />
                   )}
                 </form.AppField>
@@ -115,7 +120,10 @@ function RouteComponent() {
                       form.state.values.credential.includes('@')
                     ) {
                       toast.error(
-                        t`Please enter your email first to start the password reset procedure`
+                        <Trans>
+                          Please enter your email first to start the password
+                          reset procedure
+                        </Trans>
                       );
                       return;
                     }
@@ -128,16 +136,20 @@ function RouteComponent() {
                     });
                   }}
                   className='self-end p-0 text-sm underline-offset-4 hover:underline'>
-                  {t`Forgot your password?`}
+                  <Trans>Forgot your password?</Trans>
                 </Button>
-                <form.SubmitButton className='mt-4 w-full'>{t`Sign In`}</form.SubmitButton>
+                <form.SubmitButton className='mt-4 w-full'>
+                  <Trans>Sign In</Trans>
+                </form.SubmitButton>
               </form.AppForm>
             </form>
           </div>
         </div>
 
         <div className='mt-8 text-center'>
-          <p className='text-muted-foreground text-sm'>{t`Need help? Contact your administrator.`}</p>
+          <p className='text-muted-foreground text-sm'>
+            <Trans>Need help? Contact your administrator.</Trans>
+          </p>
         </div>
       </div>
     </div>

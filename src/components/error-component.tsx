@@ -1,4 +1,4 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { Link, rootRouteId, useMatch, useRouter } from '@tanstack/react-router';
 import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
@@ -6,7 +6,6 @@ import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function ErrorComponent({ error }: ErrorComponentProps) {
-  const { t } = useLingui();
   const router = useRouter();
   const isRoot = useMatch({
     strict: false,
@@ -25,10 +24,13 @@ export default function ErrorComponent({ error }: ErrorComponentProps) {
         </div>
 
         <h1 className='mb-4 text-balance font-bold text-4xl text-foreground'>
-          {t`Something went wrong`}
+          <Trans>Something went wrong</Trans>
         </h1>
         <p className='mx-auto mb-8 max-w-md text-pretty text-lg text-muted-foreground'>
-          {t`We encountered an unexpected error. Don't worry, our team has been notified and we're working on it.`}
+          <Trans>
+            We encountered an unexpected error. Don't worry, our team has been
+            notified and we're working on it.
+          </Trans>
         </p>
 
         {process.env.NODE_ENV === 'development' && error.message && (
@@ -45,9 +47,9 @@ export default function ErrorComponent({ error }: ErrorComponentProps) {
               router.invalidate();
             }}
             size='lg'
-            className='flex min-w-40items-center gap-2'>
+            className='flex min-w-40 items-center gap-2'>
             <RefreshCw className='h-4 w-4' />
-            {t`Try Again`}
+            <Trans>Try Again</Trans>
           </Button>
           {isRoot ? (
             <Link to='/' className='flex items-center gap-2'>
@@ -56,7 +58,7 @@ export default function ErrorComponent({ error }: ErrorComponentProps) {
                 size='lg'
                 className='min-w-40 bg-transparent'>
                 <Home className='h-4 w-4' />
-                {t`Go Home`}
+                <Trans>Go Home</Trans>
               </Button>
             </Link>
           ) : (
@@ -66,7 +68,7 @@ export default function ErrorComponent({ error }: ErrorComponentProps) {
                 size='lg'
                 className='min-w-40 bg-transparent'>
                 <Home className='h-4 w-4' />
-                {t`Go Back`}
+                <Trans>Go Back</Trans>
               </Button>
             </Link>
           )}
@@ -74,10 +76,13 @@ export default function ErrorComponent({ error }: ErrorComponentProps) {
 
         <div className='mt-12 rounded-lg border border-border bg-muted/50 p-6'>
           <h3 className='mb-2 font-semibold text-foreground'>
-            {t`Need immediate assistance?`}
+            <Trans>Need immediate assistance?</Trans>
           </h3>
           <p className='text-muted-foreground text-sm'>
-            {t`If this problem persists, please contact our support team with the error details above.`}
+            <Trans>
+              If this problem persists, please contact our support team with the
+              error details above.
+            </Trans>
           </p>
         </div>
       </div>

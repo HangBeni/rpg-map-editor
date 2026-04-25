@@ -1,6 +1,6 @@
+import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { hash, verify } from 'argon2';
 import { betterAuth } from 'better-auth';
-import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin, openAPI, username } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { ulid } from 'ulidx';

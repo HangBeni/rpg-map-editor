@@ -1,5 +1,5 @@
 import { LucideEye, LucideEyeOff } from 'lucide-react';
-import { type ComponentProps, useState } from 'react';
+import { type ComponentProps, type ReactNode, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,7 +8,7 @@ import { cn } from '@/utils';
 import { useFieldContext } from '@/utils/form';
 
 interface PasswordFieldProps extends ComponentProps<typeof Input> {
-  label?: string;
+  label?: ReactNode;
 }
 
 export function PasswordField({ label, ...props }: PasswordFieldProps) {

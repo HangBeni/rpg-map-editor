@@ -1,4 +1,4 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
 import { Languages } from 'lucide-react';
 
@@ -14,7 +14,7 @@ import { changeLanguage } from '@/utils/lingui/update-language';
 
 export function LanguageSwitcher() {
   const navigate = useNavigate();
-  const { i18n, t } = useLingui();
+  const { i18n } = useLingui();
 
   const switchLanguage = async (lang: string) => {
     await changeLanguage(lang);
@@ -26,7 +26,9 @@ export function LanguageSwitcher() {
       <DropdownMenuTrigger asChild>
         <Button variant='ghost' size='icon' className='size-9'>
           <Languages className='size-4' />
-          <span className='sr-only'>{t`Language`}</span>
+          <span className='sr-only'>
+            <Trans>Language</Trans>
+          </span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>

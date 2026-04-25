@@ -1,4 +1,4 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
 import { createFileRoute } from '@tanstack/react-router';
 
 import SignOutButton from '@/components/sign-out-button';
@@ -9,7 +9,6 @@ export const Route = createFileRoute('/_public/')({
 });
 
 function RouteComponent() {
-  const { t } = useLingui();
   const { auth } = Route.useRouteContext();
 
   return (
@@ -19,23 +18,27 @@ function RouteComponent() {
           <div className='flex gap-2'>
             <Route.Link to='/dashboard'>
               <Button variant='outline' type='button'>
-                {t`Dashboard`}
+                <Trans>Dashboard</Trans>
               </Button>
             </Route.Link>
             <SignOutButton />
           </div>
-          <h3>{t`Welcome Public ${auth.user.name}!`}</h3>
+          <h3>
+            <Trans>Welcome Public {auth.user.name}!</Trans>
+          </h3>
         </>
       ) : (
         <>
           <div className='flex gap-2'>
             <Route.Link to='/login'>
               <Button type='button' variant='outline'>
-                {t`Sign In`}
+                <Trans>Sign In</Trans>
               </Button>
             </Route.Link>
           </div>
-          <h3>{t`Welcome Public!`}</h3>
+          <h3>
+            <Trans>Welcome Public!</Trans>
+          </h3>
         </>
       )}
     </div>

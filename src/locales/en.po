@@ -13,317 +13,186 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/todo-list.tsx:75
-msgid "{completedCount} of {totalCount} tasks completed"
-msgstr "{completedCount} of {totalCount} tasks completed"
+msgid "A calm landing space for your maps, sessions, and future tools."
+msgstr "A calm landing space for your maps, sessions, and future tools."
 
-#: emails/verify-address.tsx:102
-#: emails/verify-email.tsx:100
-msgid "2025 {companyName}. All rights reserved."
-msgstr "2025 {companyName}. All rights reserved."
+msgid "Activity area"
+msgstr "Activity area"
 
-#: src/components/todo-list.tsx:61
-msgid "Add a new task..."
-msgstr "Add a new task..."
+msgid "Add widgets here as the dashboard grows."
+msgstr "Add widgets here as the dashboard grows."
 
-#: src/components/todo-list.tsx:85
-msgid "Add your first task above to get started"
-msgstr "Add your first task above to get started"
-
-#: src/utils/auth-client-utils.ts:31
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
 
-#: src/components/forgot-password.tsx:57
-msgid "Back to Login"
-msgstr "Back to Login"
-
-#: src/components/reset-password.tsx:62
-msgid "Change Password"
-msgstr "Change Password"
-
-#: src/routes/login.tsx:94
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
 
-#: emails/verify-address.tsx:83
-msgid "Click here"
-msgstr "Click here"
-
-#: src/components/reset-password.tsx:58
-msgid "Confirm New Password"
-msgstr "Confirm New Password"
-
-#: src/components/send-verification-email.tsx:44
-#: src/components/verify-email.tsx:86
 msgid "Couldn't send verification email!"
 msgstr "Couldn't send verification email!"
 
-#: src/components/verify-email.tsx:42
-msgid "Couldn't verify code!"
-msgstr "Couldn't verify code!"
+msgid "Create new map"
+msgstr "Create new map"
 
-#: src/components/theme-switcher.tsx:36
+msgid "Credential (Email or Username)"
+msgstr "Credential (Email or Username)"
+
 msgid "Dark"
 msgstr "Dark"
 
-#: src/routes/_protected.tsx:35
-#: src/routes/_public/index.tsx:22
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: src/components/verify-email.tsx:68
-msgid "Didn't receive the code?"
-msgstr "Didn't receive the code?"
-
-#: src/routes/login.tsx:107
-msgid "Email"
-msgstr "Email"
-
-#: src/components/send-verification-email.tsx:64
 msgid "Email Address"
 msgstr "Email Address"
 
-#: src/utils/auth-client-utils.ts:28
 msgid "Email already in use"
 msgstr "Email already in use"
 
-#: src/utils/auth-client-utils.ts:20
 msgid "Email not verified"
 msgstr "Email not verified"
 
-#: src/components/send-verification-email.tsx:58
+msgid "Empty by design"
+msgstr "Empty by design"
+
 msgid "Enter your email address and we'll send you a verification code to reset your password."
 msgstr "Enter your email address and we'll send you a verification code to reset your password."
 
-#: src/components/forgot-password.tsx:61
-#: src/components/send-verification-email.tsx:70
+msgid "Extensions"
+msgstr "Extensions"
+
 msgid "Forgot Password"
 msgstr "Forgot Password"
 
-#: src/routes/login.tsx:131
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
-#: src/components/error-component.tsx:69
-#: src/components/not-found.tsx:39
 msgid "Go Back"
 msgstr "Go Back"
 
-#: src/components/error-component.tsx:59
-#: src/components/not-found.tsx:30
 msgid "Go Home"
 msgstr "Go Home"
 
-#. placeholder {0}: user.email
-#: emails/verify-address.tsx:75
-msgid "Hi there! We received a request to verify your email address ({0}). Use the verification link below to complete your verification."
-msgstr "Hi there! We received a request to verify your email address ({0}). Use the verification link below to complete your verification."
-
-#: emails/verify-email.tsx:72
-msgid "Hi there! We received a request to verify your email address ({email}). Use the verification code below to complete your verification."
-msgstr "Hi there! We received a request to verify your email address ({email}). Use the verification code below to complete your verification."
-
-#: src/components/error-component.tsx:80
 msgid "If this problem persists, please contact our support team with the error details above."
 msgstr "If this problem persists, please contact our support team with the error details above."
 
-#: emails/verify-email.tsx:88
-msgid "If you didn't request this verification code, you can safely ignore this email. Someone else might have typed your email address by mistake."
-msgstr "If you didn't request this verification code, you can safely ignore this email. Someone else might have typed your email address by mistake."
-
-#: emails/verify-address.tsx:90
-msgid "If you didn't request this verification link, you can safely ignore this email. Someone else might have typed your email address by mistake."
-msgstr "If you didn't request this verification link, you can safely ignore this email. Someone else might have typed your email address by mistake."
-
-#: src/utils/auth-client-utils.ts:17
 msgid "Invalid email or password"
 msgstr "Invalid email or password"
 
-#: src/utils/auth-client-utils.ts:18
 msgid "Invalid password"
 msgstr "Invalid password"
 
-#: src/routes/__root.tsx:28
-msgid "JUST SAP IT! Start"
-msgstr "JUST SAP IT! Start"
+msgid "Keep this column ready for modules like recent maps, collaboration, notes, or live play controls."
+msgstr "Keep this column ready for modules like recent maps, collaboration, notes, or live play controls."
 
-#: src/components/language-switcher.tsx:29
 msgid "Language"
 msgstr "Language"
 
-#: src/components/theme-switcher.tsx:31
+msgid "Leave room for recent sessions and quick actions."
+msgstr "Leave room for recent sessions and quick actions."
+
+msgid "Leave this side flexible."
+msgstr "Leave this side flexible."
+
 msgid "Light"
 msgstr "Light"
 
-#: src/components/not-found.tsx:49
 msgid "Looking for something specific?"
 msgstr "Looking for something specific?"
 
-#: src/routes/login.tsx:157
+msgid "Maps area"
+msgstr "Maps area"
+
 msgid "Need help? Contact your administrator."
 msgstr "Need help? Contact your administrator."
 
-#: src/components/error-component.tsx:77
 msgid "Need immediate assistance?"
 msgstr "Need immediate assistance?"
 
-#: src/routes/login.tsx:87
-msgid "New apps made simple"
-msgstr "New apps made simple"
+msgid "New"
+msgstr "New"
 
-#: src/components/reset-password.tsx:54
-msgid "New Password"
-msgstr "New Password"
+msgid "Open canvas"
+msgstr "Open canvas"
 
-#: src/components/todo-list.tsx:83
-msgid "No tasks yet"
-msgstr "No tasks yet"
-
-#: src/routes/login.tsx:142
-msgid "or"
-msgstr "or"
-
-#: src/components/not-found.tsx:20
 msgid "Page Not Found"
 msgstr "Page Not Found"
 
-#: src/routes/login.tsx:115
 msgid "Password"
 msgstr "Password"
 
-#: src/components/forgot-password.tsx:98
-msgid "Password changed successfully!"
-msgstr "Password changed successfully!"
+msgid "Play"
+msgstr "Play"
 
-#: src/routes/_protected.tsx:30
+msgid "Please enter your email first to start the password reset procedure"
+msgstr "Please enter your email first to start the password reset procedure"
+
 msgid "Public"
 msgstr "Public"
 
-#: src/components/verify-email.tsx:93
-msgid "Resend Code"
-msgstr "Resend Code"
+msgid "Reserved for collections, search, and filters."
+msgstr "Reserved for collections, search, and filters."
 
-#: src/routes/_public/index.tsx:34
-#: src/routes/login.tsx:133
+msgid "RPG map editor"
+msgstr "RPG map editor"
+
+msgid "Set new session"
+msgstr "Set new session"
+
 msgid "Sign In"
 msgstr "Sign In"
 
-#: src/routes/login.tsx:93
 msgid "Sign in to your account"
 msgstr "Sign in to your account"
 
-#: src/routes/login.tsx:151
-msgid "Sign in with SSO"
-msgstr "Sign in with SSO"
-
-#: src/components/sign-out-button.tsx:24
 msgid "Sign out"
 msgstr "Sign out"
 
-#: src/components/error-component.tsx:28
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
-#: src/components/theme-switcher.tsx:41
+msgid "Successfully signed in! Redirecting..."
+msgstr "Successfully signed in! Redirecting..."
+
 msgid "System"
 msgstr "System"
 
-#: src/routes/_protected.tsx:40
-msgid "Test"
-msgstr "Test"
-
-#: src/components/not-found.tsx:23
 msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
 msgstr "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
 
-#: src/components/theme-switcher.tsx:24
 msgid "Theme"
 msgstr "Theme"
 
-#: emails/verify-email.tsx:81
-msgid "This code will expire in {OTP_EXPIRATION_TIME} minutes."
-msgstr "This code will expire in {OTP_EXPIRATION_TIME} minutes."
+msgid "This panel is intentionally quiet so future features have a natural place to land."
+msgstr "This panel is intentionally quiet so future features have a natural place to land."
 
-#. placeholder {0}: user.email
-#: emails/verify-address.tsx:98
-msgid "This email was sent to {0}. If you have any questions, please contact our support team."
-msgstr "This email was sent to {0}. If you have any questions, please contact our support team."
-
-#: emails/verify-email.tsx:96
-msgid "This email was sent to {email}. If you have any questions, please contact our support team."
-msgstr "This email was sent to {email}. If you have any questions, please contact our support team."
-
-#: src/components/error-component.tsx:50
 msgid "Try Again"
 msgstr "Try Again"
 
-#: src/components/not-found.tsx:52
 msgid "Try searching from the homepage or check our navigation menu for all available pages."
 msgstr "Try searching from the homepage or check our navigation menu for all available pages."
 
-#: src/utils/auth-client-utils.ts:19
 msgid "User already exists"
 msgstr "User already exists"
 
-#: src/utils/auth-client-utils.ts:29
 msgid "User has been deactivated"
 msgstr "User has been deactivated"
 
-#: src/components/send-verification-email.tsx:40
-#: src/components/verify-email.tsx:83
 msgid "Verification email sent!"
 msgstr "Verification email sent!"
 
-#: src/components/verify-email.tsx:66
-msgid "Verify Code"
-msgstr "Verify Code"
-
-#: emails/verify-address.tsx:43
-#: emails/verify-address.tsx:72
-#: emails/verify-email.tsx:36
-#: emails/verify-email.tsx:69
-msgid "Verify your email address"
-msgstr "Verify your email address"
-
-#: src/components/error-component.tsx:31
 msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
 msgstr "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
 
-#. placeholder {0}: auth?.user.name
-#: src/routes/_protected/dashboard.tsx:21
-msgid "Welcome Protected: {0}"
-msgstr "Welcome Protected: {0}"
-
 #. placeholder {0}: auth.user.name
-#: src/routes/_public/index.tsx:27
 msgid "Welcome Public {0}!"
 msgstr "Welcome Public {0}!"
 
-#: src/routes/_public/index.tsx:38
 msgid "Welcome Public!"
 msgstr "Welcome Public!"
 
-#: src/routes/login.tsx:86
-msgid "Welcome to JUST SAP IT! Start"
-msgstr "Welcome to JUST SAP IT! Start"
+msgid "Welcome to TTRPG map editor"
+msgstr "Welcome to TTRPG map editor"
 
-#: src/routes/login.tsx:106
-msgid "you@example.com"
-msgstr "you@example.com"
-
-#: emails/verify-email.tsx:78
-msgid "Your verification code:"
-msgstr "Your verification code:"
-
-#: emails/verify-email.tsx:61
-msgid "Your verification code: {otp}"
-msgstr "Your verification code: {otp}"
-
-#: emails/verify-address.tsx:81
-msgid "Your verification link:"
-msgstr "Your verification link:"
-
-#: emails/verify-address.tsx:64
-msgid "Your verification link: {url}"
-msgstr "Your verification link: {url}"
+msgid "Workspace"
+msgstr "Workspace"
