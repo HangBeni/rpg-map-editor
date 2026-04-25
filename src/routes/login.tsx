@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -7,7 +7,6 @@ import z from 'zod';
 import { authClient } from '@/auth-client';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { ThemeSwitcher } from '@/components/theme-switcher';
-import { Button } from '@/components/ui/button';
 import { getAuthClientErrorMessage } from '@/utils/auth-client-utils';
 import { useAppForm } from '@/utils/form';
 
@@ -22,6 +21,7 @@ export const Route = createFileRoute('/login')({
 
 function RouteComponent() {
   const navigate = Route.useNavigate();
+  const { t } = useLingui();
 
   const { mutate: login } = useMutation({
     mutationFn: async (values: { credential: string; password: string }) => {
@@ -99,7 +99,7 @@ function RouteComponent() {
                   {(field) => (
                     <field.TextField
                       placeholder='you@example.com or your-username'
-                      label={<Trans>Credential (Email or Username)</Trans>}
+                      label={t`Credential (Email or Username)`}
                     />
                   )}
                 </form.AppField>
@@ -107,37 +107,11 @@ function RouteComponent() {
                   {(field) => (
                     <field.PasswordField
                       placeholder='********'
-                      label={<Trans>Password</Trans>}
+                      label={t`Password`}
                     />
                   )}
                 </form.AppField>
-                <Button
-                  type='button'
-                  variant='link'
-                  onClick={() => {
-                    if (
-                      !form.state.values.credential.trim() ||
-                      form.state.values.credential.includes('@')
-                    ) {
-                      toast.error(
-                        <Trans>
-                          Please enter your email first to start the password
-                          reset procedure
-                        </Trans>
-                      );
-                      return;
-                    }
 
-                    navigate({
-                      to: '/forgot-password',
-                      search: {
-                        email: form.state.values.credential,
-                      },
-                    });
-                  }}
-                  className='self-end p-0 text-sm underline-offset-4 hover:underline'>
-                  <Trans>Forgot your password?</Trans>
-                </Button>
                 <form.SubmitButton className='mt-4 w-full'>
                   <Trans>Sign In</Trans>
                 </form.SubmitButton>

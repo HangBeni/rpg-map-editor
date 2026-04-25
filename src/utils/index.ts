@@ -37,3 +37,25 @@ export const formatTime = (date: string | Date | null) => {
     return new Date(date).toLocaleTimeString('hu', timeOptions);
   return date ? date.toLocaleTimeString('hu', timeOptions) : '';
 };
+
+export const sanitizeMaskedNumber = (value: string) => {
+  return value.replace(/[\s\u00a0]/g, '').replace(',', '.');
+};
+
+export const formatMaskedNumber = (value: number | null | undefined) => {
+  if (value === null || value === undefined) return '';
+  if (!Number.isFinite(value)) return '';
+  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+};
+
+export function isSameDate(date1: Date, date2: Date) {
+  return (
+    date1.getFullYear() === date2.getFullYear() &&
+    date1.getMonth() === date2.getMonth() &&
+    date1.getDate() === date2.getDate()
+  );
+}
+
+export function isInReadonlyArray<T>(values: readonly T[], item: T) {
+  return values.includes(item);
+}

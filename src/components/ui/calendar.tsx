@@ -180,7 +180,6 @@ function Calendar({
         WeekNumber: CalendarWeekNumber,
         ...components,
       }}
-      weekStartsOn={1}
       {...props}
     />
   );

@@ -1,45 +1,61 @@
+import type { StandardSchemaV1Issue } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/utils';
+import { cn, formatMaskedNumber, sanitizeMaskedNumber } from '@/utils';
 import { useFieldContext } from '@/utils/form';
 
 interface NumberFieldProps extends ComponentProps<typeof Input> {
   label?: string;
+  optional?: boolean;
 }
 
-export function NumberField({ label, ...props }: NumberFieldProps) {
-  const { className, type: _, ...restOfProps } = props;
+export function NumberField({ label, optional, ...props }: NumberFieldProps) {
   const field = useFieldContext<number | null>();
+  const fieldError: StandardSchemaV1Issue | undefined =
+    field.state.meta.errors[0];
+  const formError: StandardSchemaV1Issue | undefined =
+    field.form.state.errors[0]?.[field.name]?.[0];
+  const error = fieldError?.message || formError?.message;
+  const { className, type: _, ...rest } = props;
 
+  const maskedValue = formatMaskedNumber(field.state.value);
   return (
-    <div className='flex w-full flex-col gap-2'>
+    <div className='flex flex-col gap-2'>
       {label && (
-        <Label className={cn(!field.state.meta.isValid && 'text-destructive')}>
+        <Label
+          className={cn(
+            'gap-1 font-medium text-sm leading-none',
+            error && 'text-destructive'
+          )}>
           {label}
+          {!optional && <span className='text-destructive'>*</span>}
         </Label>
       )}
       <Input
         className={cn(
-          !field.state.meta.isValid &&
-            'border-destructive web:focus-visible:ring-destructive',
+          'px-3 font-normal text-sm',
+          error && 'border-destructive focus-visible:ring-destructive',
           className
         )}
-        value={field.state.value ?? ''}
+        value={maskedValue}
         onChange={(event) => {
           const { value } = event.target;
-          if (value === '') field.handleChange(null);
-          else field.handleChange(Number(value));
+          const normalized = sanitizeMaskedNumber(value);
+          if (normalized === '') {
+            field.handleChange(null);
+            return;
+          }
+          const nextValue = Number(normalized);
+          if (!Number.isFinite(nextValue)) return;
+          if (Math.abs(nextValue) > Number.MAX_SAFE_INTEGER) return;
+          field.handleChange(nextValue);
         }}
-        type='number'
-        {...restOfProps}
+        type='text'
+        {...rest}
       />
-      {!field.state.meta.isValid && (
-        <p className='font-medium text-destructive text-sm'>
-          {field.state.meta.errors[0]?.message}
-        </p>
-      )}
+      {error && <p className='font-medium text-destructive text-sm'>{error}</p>}
     </div>
   );
 }

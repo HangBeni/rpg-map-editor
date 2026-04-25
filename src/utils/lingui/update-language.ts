@@ -2,21 +2,24 @@ import { createServerFn } from '@tanstack/react-start';
 import { setResponseHeader } from '@tanstack/react-start/server';
 import { serialize } from 'cookie-es';
 
-import { dynamicActivate } from '@/utils/lingui/i18n';
+import { localeSchema } from '@/db/schemas/locale/validation';
+import { dynamicActivate, type Locale } from '@/utils/lingui/i18n';
 
 const updateLanguage = createServerFn({ method: 'POST' })
-  .inputValidator((locale: string) => locale)
-  .handler(async ({ data }) => {
+  .inputValidator(localeSchema)
+  .handler(({ data }) => {
     setResponseHeader(
       'Set-Cookie',
       serialize('locale', data, {
-        maxAge: 30 * 24 * 60 * 60,
         path: '/',
+        maxAge: 60 * 60 * 24 * 365, // 1 year
+        sameSite: 'lax',
+        httpOnly: true,
       })
     );
   });
 
-export const changeLanguage = async (locale: string) => {
+export const changeLanguage = async (locale: Locale) => {
   await updateLanguage({ data: locale });
   await dynamicActivate(locale);
 };
