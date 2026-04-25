@@ -23,7 +23,7 @@ function RouteComponent() {
   );
   return (
     <div>
-      Hello "/_protected/map/$id"! {map?.name ?? <Trans>New</Trans>}
+      Hello "/_protected/map/$id"! {map?.map.name ?? <Trans>New</Trans>}
       <div>{/*TODO: Map editor*/}</div>
     </div>
   );
