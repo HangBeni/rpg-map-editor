@@ -31,8 +31,8 @@
     "forceConsistentCasingInFileNames": true,
 
     "paths": {
-      "@/*": ["./src/*"],
-    },
+      "@/*": ["./src/*"]
+    }
   },
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": [
@@ -42,6 +42,6 @@
     ".tanstack",
     ".nitro",
     "migrations",
-    "dist",
-  ],
+    "dist"
+  ]
 }
