@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { mapChunkSchema } from '../map-chunk/validation';
+
 export const mapSchema = z.object({
   id: z.string().min(1),
   ownerId: z.string().min(1),
@@ -11,9 +13,10 @@ export const mapSchema = z.object({
   updatedAt: z.date(),
 });
 
-export type Map = z.infer<typeof mapSchema>;
-
-export const mapInsertSchema = z.object({
+export const mapWithChunksSchema = mapSchema.extend({
+  chunks: z.array(mapChunkSchema.omit({ mapId: true })),
+});
+export const mapUpsertSchema = z.object({
   id: z.string().min(1).optional(),
   name: z.string().min(1),
   width: z.number().int().positive(),
@@ -21,14 +24,19 @@ export const mapInsertSchema = z.object({
   chunkSize: z.number().int().positive(),
 });
 
-export const mapUpdateSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1).optional(),
-  width: z.number().int().positive().optional(),
-  height: z.number().int().positive().optional(),
-  chunkSize: z.number().int().positive().optional(),
-});
-
 export const mapDeleteSchema = z.object({
   id: z.string().min(1),
 });
+
+export function getDefaultMapValues(): MapUpsert {
+  return {
+    name: '',
+    width: 24,
+    height: 18,
+    chunkSize: 8,
+  };
+}
+
+export type MapWithChunks = z.infer<typeof mapWithChunksSchema>;
+export type MapUpsert = z.infer<typeof mapUpsertSchema>;
+export type MapDelete = z.infer<typeof mapDeleteSchema>;
