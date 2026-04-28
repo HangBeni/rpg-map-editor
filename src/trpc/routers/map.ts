@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import z from 'zod';
 
 import { db } from '@/db';
-import { map, mapChunk, mapWithChunksColumns } from '@/db/schema';
+import { map, mapChunk, mapChunkColumnsWithoutMapId } from '@/db/schema';
 
 import { protectedProcedure, router } from '../init';
 
@@ -15,10 +15,18 @@ export const mapRouter = router({
         return;
       }
       const [selectedMap] = await db
-        .select(mapWithChunksColumns)
+        .select()
         .from(map)
-        .innerJoin(mapChunk, eq(mapChunk.mapId, map.id))
         .where(eq(map.id, input));
+
+      const mapChunks = await db
+        .select(mapChunkColumnsWithoutMapId)
+        .from(mapChunk)
+        .where(eq(mapChunk.mapId, input));
+
+      if (selectedMap) {
+        return { ...selectedMap, chunks: mapChunks };
+      }
 
       if (!selectedMap) {
         throw new TRPCError({
@@ -26,7 +34,5 @@ export const mapRouter = router({
           message: `Map with id ${input} not found`,
         });
       }
-
-      return selectedMap;
     }),
 });
