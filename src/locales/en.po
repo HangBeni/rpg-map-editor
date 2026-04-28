@@ -21,6 +21,9 @@ msgstr "{0} selected"
 msgid "+ {0} more"
 msgstr "+ {0} more"
 
+msgid "<0>Based on the width and height, a chunk size of <1>{suggestedChunkSize} </1>is recommended for optimal performance.</0>"
+msgstr "<0>Based on the width and height, a chunk size of <1>{suggestedChunkSize} </1>is recommended for optimal performance.</0>"
+
 msgid "12, 24..."
 msgstr "12, 24..."
 
@@ -39,9 +42,6 @@ msgstr "An unexpected error occurred"
 msgid "Apply"
 msgstr "Apply"
 
-msgid "Based on the width and height, a chunk size of<0>{suggestedChunkSize}</0> is recommended for optimal performance."
-msgstr "Based on the width and height, a chunk size of<0>{suggestedChunkSize}</0> is recommended for optimal performance."
-
 msgid "Builder"
 msgstr "Builder"
 
@@ -56,6 +56,9 @@ msgstr "Chunk size"
 
 msgid "Chunks"
 msgstr "Chunks"
+
+msgid "Collaboration panel"
+msgstr "Collaboration panel"
 
 msgid "Comments"
 msgstr "Comments"
@@ -195,6 +198,12 @@ msgstr "Only map owners can perform this action"
 msgid "Open canvas"
 msgstr "Open canvas"
 
+msgid "Open collaboration panel"
+msgstr "Open collaboration panel"
+
+msgid "Open tile library"
+msgstr "Open tile library"
+
 msgid "Page Not Found"
 msgstr "Page Not Found"
 
@@ -252,8 +261,8 @@ msgstr "Send comment"
 msgid "Set new session"
 msgstr "Set new session"
 
-msgid "Set up a blank map"
-msgstr "Set up a blank map"
+msgid "Set up a new map"
+msgstr "Set up a new map"
 
 msgid "Share"
 msgstr "Share"

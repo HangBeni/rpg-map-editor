@@ -21,6 +21,9 @@ msgstr ""
 msgid "+ {0} more"
 msgstr ""
 
+msgid "<0>Based on the width and height, a chunk size of <1>{suggestedChunkSize} </1>is recommended for optimal performance.</0>"
+msgstr ""
+
 msgid "12, 24..."
 msgstr ""
 
@@ -39,9 +42,6 @@ msgstr "Váratlan hiba történt"
 msgid "Apply"
 msgstr ""
 
-msgid "Based on the width and height, a chunk size of<0>{suggestedChunkSize}</0> is recommended for optimal performance."
-msgstr ""
-
 msgid "Builder"
 msgstr ""
 
@@ -55,6 +55,9 @@ msgid "Chunk size"
 msgstr ""
 
 msgid "Chunks"
+msgstr ""
+
+msgid "Collaboration panel"
 msgstr ""
 
 msgid "Comments"
@@ -195,6 +198,12 @@ msgstr ""
 msgid "Open canvas"
 msgstr "Nyissa meg a vásznat"
 
+msgid "Open collaboration panel"
+msgstr ""
+
+msgid "Open tile library"
+msgstr ""
+
 msgid "Page Not Found"
 msgstr "Az oldal nem található"
 
@@ -252,7 +261,7 @@ msgstr ""
 msgid "Set new session"
 msgstr "Állítsa be az új munkamenetet"
 
-msgid "Set up a blank map"
+msgid "Set up a new map"
 msgstr ""
 
 msgid "Share"
