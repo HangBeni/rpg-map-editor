@@ -41,6 +41,20 @@ export default function MapEditor({ map, mapId, newMap }: MapEditorProps) {
     [tileOptions, search]
   );
   const layerCount = new Set(cells.map((cell) => cell.layer)).size;
+  const sidebarProps = {
+    chunkCount,
+    layerCount,
+    mapHeight,
+    mapWidth,
+    selectedCell,
+    tileCount: cells.length,
+  };
+  const tileLibraryProps = {
+    categories: tileCategories,
+    search,
+    setSearch,
+    tileCount: tileOptions.length,
+  };
 
   return (
     <div
@@ -49,14 +63,7 @@ export default function MapEditor({ map, mapId, newMap }: MapEditorProps) {
       <EditorTopbar mapName={map?.name} newMap={newMap} />
 
       <div className='flex min-h-0 flex-1'>
-        <EditorSidebar
-          chunkCount={chunkCount}
-          layerCount={layerCount}
-          mapHeight={mapHeight}
-          mapWidth={mapWidth}
-          selectedCell={selectedCell}
-          tileCount={cells.length}
-        />
+        <EditorSidebar {...sidebarProps} />
 
         <main className='relative min-w-0 flex-1 overflow-hidden bg-[#030405]'>
           <div className='absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,197,94,0.12),transparent_42%)]' />
@@ -73,12 +80,7 @@ export default function MapEditor({ map, mapId, newMap }: MapEditorProps) {
           )}
         </main>
 
-        <TileLibrary
-          categories={tileCategories}
-          search={search}
-          setSearch={setSearch}
-          tileCount={tileOptions.length}
-        />
+        <TileLibrary {...tileLibraryProps} />
       </div>
 
       <EditorFooter />

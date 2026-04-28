@@ -16,7 +16,7 @@ export function NewMapShell() {
     validators: {
       onSubmit: mapUpsertSchema,
     },
-    onSubmit: (values) => {},
+    onSubmit: (_values) => {},
   });
 
   return (
@@ -27,7 +27,7 @@ export function NewMapShell() {
             <Trans>New map</Trans>
           </p>
           <h1 className='font-semibold text-2xl tracking-tight'>
-            <Trans>Set up a blank map</Trans>
+            <Trans>Set up a new map</Trans>
           </h1>
           <p className='text-sm text-zinc-500 leading-6'>
             <Trans>

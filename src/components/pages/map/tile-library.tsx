@@ -10,6 +10,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/utils';
 import type { TileCategoryGroup, TileOption } from '@/utils/editor-types';
 
 import { EmptyPanelText } from './empty-panel-text';
@@ -70,23 +71,27 @@ function TileCategory({
   );
 }
 
-export function TileLibrary({
+export function TileLibraryContent({
   categories,
+  className,
   search,
   setSearch,
+  scrollAreaClassName,
   tileCount,
 }: {
   categories: TileCategoryGroup[];
+  className?: string;
   search: string;
   setSearch: (value: string) => void;
+  scrollAreaClassName?: string;
   tileCount: number;
 }) {
   const { t } = useLingui();
 
   return (
-    <aside className='flex w-72 shrink-0 flex-col border-zinc-800 border-l bg-[#111418]'>
+    <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
       <div className='space-y-2 border-zinc-800 border-b p-3'>
-        <div className='flex items-center justify-between'>
+        <div className='flex w-10/12 items-center justify-between'>
           <div className='flex items-center gap-2 font-semibold text-sm'>
             <Layers className='size-4 text-emerald-400' />
             <Trans>Tile Library</Trans>
@@ -108,7 +113,7 @@ export function TileLibrary({
         </div>
       </div>
 
-      <ScrollArea className='h-[calc(100svh-144px)] min-h-0'>
+      <ScrollArea className={cn('min-h-0 flex-1', scrollAreaClassName)}>
         <div className='space-y-2 p-3'>
           {categories.length === 0 ? (
             <EmptyPanelText>
@@ -137,6 +142,23 @@ export function TileLibrary({
           Drag tiles onto the canvas, or click to select and inspect.
         </Trans>
       </div>
+    </div>
+  );
+}
+
+export function TileLibrary(
+  props: Omit<
+    React.ComponentProps<typeof TileLibraryContent>,
+    'className' | 'scrollAreaClassName'
+  >
+) {
+  return (
+    <aside className='hidden w-72 shrink-0 flex-col border-zinc-800 border-l bg-[#111418] lg:flex'>
+      <TileLibraryContent
+        className='h-full'
+        scrollAreaClassName='h-[calc(100svh-144px)]'
+        {...props}
+      />
     </aside>
   );
 }

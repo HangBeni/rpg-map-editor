@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
 
 import { EmptyPanelText } from './empty-panel-text';
@@ -79,27 +80,31 @@ function SidebarPanel({
   );
 }
 
-export function EditorSidebar({
+export function EditorSidebarContent({
   chunkCount,
+  className,
   layerCount,
   mapHeight,
   mapWidth,
+  scrollAreaClassName,
   selectedCell,
   tileCount,
 }: {
   chunkCount: number;
+  className?: string;
   layerCount: number;
   mapHeight: number;
   mapWidth: number;
+  scrollAreaClassName?: string;
   selectedCell: ParsedCell | null;
   tileCount: number;
 }) {
   const { t } = useLingui();
 
   return (
-    <aside className='flex w-64 shrink-0 flex-col border-zinc-800 border-r bg-[#111418]'>
-      <ScrollArea className='h-[calc(100svh-96px)] min-h-0'>
-        <div className='space-y-2 p-2'>
+    <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
+      <ScrollArea className={cn('min-h-0 flex-1', scrollAreaClassName)}>
+        <div className='mt-7 space-y-2 p-2 sm:mt-0'>
           <Accordion
             className='space-y-2'
             defaultValue={['shared-with', 'comments']}
@@ -152,6 +157,23 @@ export function EditorSidebar({
           <Send className='size-4' />
         </Button>
       </div>
+    </div>
+  );
+}
+
+export function EditorSidebar(
+  props: Omit<
+    React.ComponentProps<typeof EditorSidebarContent>,
+    'className' | 'scrollAreaClassName'
+  >
+) {
+  return (
+    <aside className='hidden w-64 shrink-0 flex-col border-zinc-800 border-r bg-[#111418] lg:flex'>
+      <EditorSidebarContent
+        className='h-full'
+        scrollAreaClassName='h-[calc(100svh-96px)]'
+        {...props}
+      />
     </aside>
   );
 }
