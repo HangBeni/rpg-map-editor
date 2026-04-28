@@ -13,6 +13,17 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. placeholder {0}: selectedValues.length
+msgid "{0} selected"
+msgstr ""
+
+#. placeholder {0}: selectedValues.length - maxCount
+msgid "+ {0} more"
+msgstr ""
+
+msgid "12, 24..."
+msgstr ""
+
 msgid "A calm landing space for your maps, sessions, and future tools."
 msgstr "Egy nyugodt hely a térképeidnek, munkameneteidnek és jövőbeli eszközeidnek."
 
@@ -25,14 +36,38 @@ msgstr "Adjuk hozzá a widgeteket ide, ahogy az irányítópult növekszik."
 msgid "An unexpected error occurred"
 msgstr "Váratlan hiba történt"
 
+msgid "Apply"
+msgstr ""
+
+msgid "Based on the width and height, a chunk size of<0>{suggestedChunkSize}</0> is recommended for optimal performance."
+msgstr ""
+
+msgid "Builder"
+msgstr ""
+
+msgid "Builder Mode"
+msgstr ""
+
 msgid "Choose your preferred sign-in method"
 msgstr "Válassza ki a kívánt bejelentkezési módot"
 
-msgid "Couldn't send verification email!"
-msgstr "Nem sikerült elküldeni az ellenőrző e-mailt!"
+msgid "Chunk size"
+msgstr ""
+
+msgid "Chunks"
+msgstr ""
+
+msgid "Comments"
+msgstr ""
+
+msgid "Create map"
+msgstr ""
 
 msgid "Create new map"
 msgstr "Új térkép létrehozása"
+
+msgid "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
+msgstr ""
 
 msgid "Credential (Email or Username)"
 msgstr "Hitelesítő adat (E-mail vagy felhasználónév)"
@@ -43,8 +78,17 @@ msgstr "Sötét"
 msgid "Dashboard"
 msgstr "Irányítópult"
 
-msgid "Email Address"
-msgstr "E-mail-cím"
+msgid "Decor"
+msgstr ""
+
+msgid "Delete all"
+msgstr ""
+
+msgid "Delete map"
+msgstr ""
+
+msgid "Drag tiles onto the canvas, or click to select and inspect."
+msgstr ""
 
 msgid "Email already in use"
 msgstr "Az e-mail-cím már használatban van"
@@ -55,23 +99,32 @@ msgstr "Az e-mail-cím nincs megerősítve"
 msgid "Empty by design"
 msgstr "Üres a tervezés szerint"
 
-msgid "Enter your email address and we'll send you a verification code to reset your password."
-msgstr "Add meg az e-mail-címedet, és küldünk egy ellenőrzőkódot a jelszavad visszaállításához."
+msgid "English"
+msgstr ""
+
+msgid "Erase"
+msgstr ""
+
+msgid "ex.: {example}"
+msgstr ""
 
 msgid "Extensions"
 msgstr "Kiegészítők"
 
-msgid "Forgot Password"
-msgstr "Elfelejtett jelszó"
-
-msgid "Forgot your password?"
-msgstr "Elfelejtetted a jelszavadat?"
+msgid "Go back"
+msgstr ""
 
 msgid "Go Back"
 msgstr "Vissza"
 
 msgid "Go Home"
 msgstr "Vissza a kezdőlapra"
+
+msgid "Height"
+msgstr ""
+
+msgid "Hungarian"
+msgstr ""
 
 msgid "If this problem persists, please contact our support team with the error details above."
 msgstr "Ha a probléma továbbra is fennáll, kérjük, lépjen kapcsolatba ügyfélszolgálatunkkal a fenti hiba részleteivel."
@@ -88,6 +141,9 @@ msgstr "Tartsa ezt az oszlopot készen a legújabb térképek, együttműködés
 msgid "Language"
 msgstr "Nyelv"
 
+msgid "Layers"
+msgstr ""
+
 msgid "Leave room for recent sessions and quick actions."
 msgstr "Hagyjon helyet a legutóbbi munkameneteknek és gyors műveleteknek."
 
@@ -103,14 +159,38 @@ msgstr "Valami konkrétat keres?"
 msgid "Maps area"
 msgstr "Térképek területe"
 
+msgid "Name"
+msgstr ""
+
+msgid "Nature"
+msgstr ""
+
 msgid "Need help? Contact your administrator."
 msgstr "Segítségre van szüksége? Vegye fel a kapcsolatot a rendszergazdájával."
 
 msgid "Need immediate assistance?"
 msgstr "Azonnali segítségre van szüksége?"
 
-msgid "New"
-msgstr "Új"
+msgid "New map"
+msgstr ""
+
+msgid "New Map"
+msgstr ""
+
+msgid "No comments yet."
+msgstr ""
+
+msgid "No results found."
+msgstr ""
+
+msgid "No shared users yet."
+msgstr ""
+
+msgid "No tiles found in this map yet."
+msgstr ""
+
+msgid "Only map owners can perform this action"
+msgstr ""
 
 msgid "Open canvas"
 msgstr "Nyissa meg a vásznat"
@@ -118,26 +198,68 @@ msgstr "Nyissa meg a vásznat"
 msgid "Page Not Found"
 msgstr "Az oldal nem található"
 
+msgid "Paint"
+msgstr ""
+
+msgid "Pan"
+msgstr ""
+
 msgid "Password"
 msgstr "Jelszó"
 
 msgid "Play"
 msgstr "Játék"
 
-msgid "Please enter your email first to start the password reset procedure"
-msgstr "Kérjük, először adja meg az e-mail címét a jelszó visszaállítási eljárás megkezdéséhez"
-
 msgid "Public"
 msgstr "Nyilvános"
+
+msgid "Redo"
+msgstr ""
 
 msgid "Reserved for collections, search, and filters."
 msgstr "Fenntartva gyűjtemények, keresés és szűrők számára."
 
+msgid "Roads"
+msgstr ""
+
 msgid "RPG map editor"
 msgstr "TTRPG térkép szerkesztő"
 
+msgid "Save"
+msgstr ""
+
+msgid "Search tiles..."
+msgstr ""
+
+msgid "Search..."
+msgstr ""
+
+msgid "Select"
+msgstr ""
+
+msgid "Select a cell first..."
+msgstr ""
+
+msgid "Select a date"
+msgstr ""
+
+msgid "Select a value"
+msgstr ""
+
+msgid "Send comment"
+msgstr ""
+
 msgid "Set new session"
 msgstr "Állítsa be az új munkamenetet"
+
+msgid "Set up a blank map"
+msgstr ""
+
+msgid "Share"
+msgstr ""
+
+msgid "Shared with"
+msgstr ""
 
 msgid "Sign In"
 msgstr "Bejelentkezés"
@@ -148,14 +270,23 @@ msgstr "Jelentkezzen be a fiókjába"
 msgid "Sign out"
 msgstr "Kijelentkezés"
 
+msgid "Size"
+msgstr ""
+
 msgid "Something went wrong"
 msgstr "Valami hiba történt"
+
+msgid "Structures"
+msgstr ""
 
 msgid "Successfully signed in! Redirecting..."
 msgstr "Sikeresen bejelentkezve! Átirányítás..."
 
 msgid "System"
 msgstr "Rendszer"
+
+msgid "Terrain"
+msgstr ""
 
 msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
 msgstr "A keresett oldal nem létezik, vagy áthelyezték. Segítünk visszatalálni."
@@ -166,11 +297,29 @@ msgstr "Téma"
 msgid "This panel is intentionally quiet so future features have a natural place to land."
 msgstr "Ez a panel szándékosan csendes, hogy a jövőbeli funkcióknak természetes helye legyen."
 
+msgid "Tile Library"
+msgstr ""
+
+msgid "Tiles"
+msgstr ""
+
+msgid "Toggle grid"
+msgstr ""
+
+msgid "Tokens"
+msgstr ""
+
 msgid "Try Again"
 msgstr "Próbálja újra"
 
 msgid "Try searching from the homepage or check our navigation menu for all available pages."
 msgstr "Próbáljon a kezdőlapról keresni, vagy tekintse meg a navigációs menüt, ahol minden elérhető oldalt megtalál."
+
+msgid "Uncategorized"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
 
 msgid "User already exists"
 msgstr "A felhasználó már létezik"
@@ -178,8 +327,8 @@ msgstr "A felhasználó már létezik"
 msgid "User has been deactivated"
 msgstr "A felhasználó deaktiválva lett"
 
-msgid "Verification email sent!"
-msgstr "Ellenőrző e-mail elküldve!"
+msgid "Water"
+msgstr ""
 
 msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
 msgstr "Váratlan hiba történt. Ne aggódjon, csapatunk értesítést kapott, és dolgozunk a megoldásán."
@@ -194,5 +343,17 @@ msgstr "Üdvözöljük a nyilvános felületen!"
 msgid "Welcome to TTRPG map editor"
 msgstr "Üdvözöljük a TTRPG térkép szerkesztőben"
 
+msgid "Width"
+msgstr ""
+
 msgid "Workspace"
 msgstr "Munkaterület"
+
+msgid "You do not have access to this map"
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""

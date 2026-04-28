@@ -13,6 +13,17 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. placeholder {0}: selectedValues.length
+msgid "{0} selected"
+msgstr "{0} selected"
+
+#. placeholder {0}: selectedValues.length - maxCount
+msgid "+ {0} more"
+msgstr "+ {0} more"
+
+msgid "12, 24..."
+msgstr "12, 24..."
+
 msgid "A calm landing space for your maps, sessions, and future tools."
 msgstr "A calm landing space for your maps, sessions, and future tools."
 
@@ -25,14 +36,38 @@ msgstr "Add widgets here as the dashboard grows."
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
 
+msgid "Apply"
+msgstr "Apply"
+
+msgid "Based on the width and height, a chunk size of<0>{suggestedChunkSize}</0> is recommended for optimal performance."
+msgstr "Based on the width and height, a chunk size of<0>{suggestedChunkSize}</0> is recommended for optimal performance."
+
+msgid "Builder"
+msgstr "Builder"
+
+msgid "Builder Mode"
+msgstr "Builder Mode"
+
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
 
-msgid "Couldn't send verification email!"
-msgstr "Couldn't send verification email!"
+msgid "Chunk size"
+msgstr "Chunk size"
+
+msgid "Chunks"
+msgstr "Chunks"
+
+msgid "Comments"
+msgstr "Comments"
+
+msgid "Create map"
+msgstr "Create map"
 
 msgid "Create new map"
 msgstr "Create new map"
+
+msgid "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
+msgstr "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
 
 msgid "Credential (Email or Username)"
 msgstr "Credential (Email or Username)"
@@ -43,8 +78,17 @@ msgstr "Dark"
 msgid "Dashboard"
 msgstr "Dashboard"
 
-msgid "Email Address"
-msgstr "Email Address"
+msgid "Decor"
+msgstr "Decor"
+
+msgid "Delete all"
+msgstr "Delete all"
+
+msgid "Delete map"
+msgstr "Delete map"
+
+msgid "Drag tiles onto the canvas, or click to select and inspect."
+msgstr "Drag tiles onto the canvas, or click to select and inspect."
 
 msgid "Email already in use"
 msgstr "Email already in use"
@@ -55,23 +99,32 @@ msgstr "Email not verified"
 msgid "Empty by design"
 msgstr "Empty by design"
 
-msgid "Enter your email address and we'll send you a verification code to reset your password."
-msgstr "Enter your email address and we'll send you a verification code to reset your password."
+msgid "English"
+msgstr "English"
+
+msgid "Erase"
+msgstr "Erase"
+
+msgid "ex.: {example}"
+msgstr "ex.: {example}"
 
 msgid "Extensions"
 msgstr "Extensions"
 
-msgid "Forgot Password"
-msgstr "Forgot Password"
-
-msgid "Forgot your password?"
-msgstr "Forgot your password?"
+msgid "Go back"
+msgstr "Go back"
 
 msgid "Go Back"
 msgstr "Go Back"
 
 msgid "Go Home"
 msgstr "Go Home"
+
+msgid "Height"
+msgstr "Height"
+
+msgid "Hungarian"
+msgstr "Hungarian"
 
 msgid "If this problem persists, please contact our support team with the error details above."
 msgstr "If this problem persists, please contact our support team with the error details above."
@@ -88,6 +141,9 @@ msgstr "Keep this column ready for modules like recent maps, collaboration, note
 msgid "Language"
 msgstr "Language"
 
+msgid "Layers"
+msgstr "Layers"
+
 msgid "Leave room for recent sessions and quick actions."
 msgstr "Leave room for recent sessions and quick actions."
 
@@ -103,14 +159,38 @@ msgstr "Looking for something specific?"
 msgid "Maps area"
 msgstr "Maps area"
 
+msgid "Name"
+msgstr "Name"
+
+msgid "Nature"
+msgstr "Nature"
+
 msgid "Need help? Contact your administrator."
 msgstr "Need help? Contact your administrator."
 
 msgid "Need immediate assistance?"
 msgstr "Need immediate assistance?"
 
-msgid "New"
-msgstr "New"
+msgid "New map"
+msgstr "New map"
+
+msgid "New Map"
+msgstr "New Map"
+
+msgid "No comments yet."
+msgstr "No comments yet."
+
+msgid "No results found."
+msgstr "No results found."
+
+msgid "No shared users yet."
+msgstr "No shared users yet."
+
+msgid "No tiles found in this map yet."
+msgstr "No tiles found in this map yet."
+
+msgid "Only map owners can perform this action"
+msgstr "Only map owners can perform this action"
 
 msgid "Open canvas"
 msgstr "Open canvas"
@@ -118,26 +198,68 @@ msgstr "Open canvas"
 msgid "Page Not Found"
 msgstr "Page Not Found"
 
+msgid "Paint"
+msgstr "Paint"
+
+msgid "Pan"
+msgstr "Pan"
+
 msgid "Password"
 msgstr "Password"
 
 msgid "Play"
 msgstr "Play"
 
-msgid "Please enter your email first to start the password reset procedure"
-msgstr "Please enter your email first to start the password reset procedure"
-
 msgid "Public"
 msgstr "Public"
+
+msgid "Redo"
+msgstr "Redo"
 
 msgid "Reserved for collections, search, and filters."
 msgstr "Reserved for collections, search, and filters."
 
+msgid "Roads"
+msgstr "Roads"
+
 msgid "RPG map editor"
 msgstr "RPG map editor"
 
+msgid "Save"
+msgstr "Save"
+
+msgid "Search tiles..."
+msgstr "Search tiles..."
+
+msgid "Search..."
+msgstr "Search..."
+
+msgid "Select"
+msgstr "Select"
+
+msgid "Select a cell first..."
+msgstr "Select a cell first..."
+
+msgid "Select a date"
+msgstr "Select a date"
+
+msgid "Select a value"
+msgstr "Select a value"
+
+msgid "Send comment"
+msgstr "Send comment"
+
 msgid "Set new session"
 msgstr "Set new session"
+
+msgid "Set up a blank map"
+msgstr "Set up a blank map"
+
+msgid "Share"
+msgstr "Share"
+
+msgid "Shared with"
+msgstr "Shared with"
 
 msgid "Sign In"
 msgstr "Sign In"
@@ -148,14 +270,23 @@ msgstr "Sign in to your account"
 msgid "Sign out"
 msgstr "Sign out"
 
+msgid "Size"
+msgstr "Size"
+
 msgid "Something went wrong"
 msgstr "Something went wrong"
+
+msgid "Structures"
+msgstr "Structures"
 
 msgid "Successfully signed in! Redirecting..."
 msgstr "Successfully signed in! Redirecting..."
 
 msgid "System"
 msgstr "System"
+
+msgid "Terrain"
+msgstr "Terrain"
 
 msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
 msgstr "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
@@ -166,11 +297,29 @@ msgstr "Theme"
 msgid "This panel is intentionally quiet so future features have a natural place to land."
 msgstr "This panel is intentionally quiet so future features have a natural place to land."
 
+msgid "Tile Library"
+msgstr "Tile Library"
+
+msgid "Tiles"
+msgstr "Tiles"
+
+msgid "Toggle grid"
+msgstr "Toggle grid"
+
+msgid "Tokens"
+msgstr "Tokens"
+
 msgid "Try Again"
 msgstr "Try Again"
 
 msgid "Try searching from the homepage or check our navigation menu for all available pages."
 msgstr "Try searching from the homepage or check our navigation menu for all available pages."
+
+msgid "Uncategorized"
+msgstr "Uncategorized"
+
+msgid "Undo"
+msgstr "Undo"
 
 msgid "User already exists"
 msgstr "User already exists"
@@ -178,8 +327,8 @@ msgstr "User already exists"
 msgid "User has been deactivated"
 msgstr "User has been deactivated"
 
-msgid "Verification email sent!"
-msgstr "Verification email sent!"
+msgid "Water"
+msgstr "Water"
 
 msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
 msgstr "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
@@ -194,5 +343,17 @@ msgstr "Welcome Public!"
 msgid "Welcome to TTRPG map editor"
 msgstr "Welcome to TTRPG map editor"
 
+msgid "Width"
+msgstr "Width"
+
 msgid "Workspace"
 msgstr "Workspace"
+
+msgid "You do not have access to this map"
+msgstr "You do not have access to this map"
+
+msgid "Zoom in"
+msgstr "Zoom in"
+
+msgid "Zoom out"
+msgstr "Zoom out"
