@@ -10,7 +10,7 @@ import { getOptimalChunkSize } from '@/utils/tile-data';
 
 export function NewMapShell() {
   const { t } = useLingui();
-
+  // TODO: It should accept size: 'L', 'M', 'S' and set width, height and chunk size based on that. The custom vlaues are overwhelming for new users and the optimal chunk size can be calculated based on width and height.
   const form = useAppForm({
     defaultValues: getDefaultMapValues(),
     validators: {
