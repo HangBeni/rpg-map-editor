@@ -1,7 +1,8 @@
 import { createMiddleware, createStart } from '@tanstack/react-start';
 
-import { dynamicActivate } from '@/utils/lingui/i18n';
 import { getLocaleFromRequest } from '@/utils/lingui/i18n.server';
+
+import { dynamicActivate } from './utils/lingui/i18n';
 
 const localeMiddleware = createMiddleware().server(
   async ({ request, next }) => {

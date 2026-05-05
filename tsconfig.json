@@ -6,7 +6,7 @@
     "moduleDetection": "force",
     "jsx": "react-jsx",
     "allowJs": true,
-    "types": ["bun", "node", "pg", "react", "react-dom"],
+    "types": ["bun", "node", "pg", "react", "react-dom", "negotiator"],
 
     // Bundler mode
     "allowImportingTsExtensions": true,
@@ -31,8 +31,8 @@
     "forceConsistentCasingInFileNames": true,
 
     "paths": {
-      "@/*": ["./src/*"]
-    }
+      "@/*": ["./src/*"],
+    },
   },
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": [
@@ -42,6 +42,6 @@
     ".tanstack",
     ".nitro",
     "migrations",
-    "dist"
-  ]
+    "dist",
+  ],
 }

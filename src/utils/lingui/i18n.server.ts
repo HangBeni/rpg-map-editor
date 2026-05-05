@@ -5,7 +5,8 @@ import Negotiator from 'negotiator';
 import { isValidLocale } from '@/db/schemas/locale/validation';
 import { messages as en } from '@/locales/en.po';
 import { messages as hu } from '@/locales/hu.po';
-import { defaultLocale, type Locale, locales } from '@/utils/lingui/i18n';
+
+import { defaultLocale, type Locale, locales } from './locales';
 
 const messages = { hu, en };
 

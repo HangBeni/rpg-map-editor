@@ -21,12 +21,6 @@ msgstr "{0} selected"
 msgid "+ {0} more"
 msgstr "+ {0} more"
 
-msgid "<0>Based on the width and height, a chunk size of <1>{suggestedChunkSize} </1>is recommended for optimal performance.</0>"
-msgstr "<0>Based on the width and height, a chunk size of <1>{suggestedChunkSize} </1>is recommended for optimal performance.</0>"
-
-msgid "12, 24..."
-msgstr "12, 24..."
-
 msgid "A calm landing space for your maps, sessions, and future tools."
 msgstr "A calm landing space for your maps, sessions, and future tools."
 
@@ -39,9 +33,6 @@ msgstr "Add widgets here as the dashboard grows."
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
 
-msgid "Apply"
-msgstr "Apply"
-
 msgid "Builder"
 msgstr "Builder"
 
@@ -50,15 +41,6 @@ msgstr "Builder Mode"
 
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
-
-msgid "Chunk size"
-msgstr "Chunk size"
-
-msgid "Chunks"
-msgstr "Chunks"
-
-msgid "Collaboration panel"
-msgstr "Collaboration panel"
 
 msgid "Comments"
 msgstr "Comments"
@@ -71,9 +53,6 @@ msgstr "Create new map"
 
 msgid "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
 msgstr "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
-
-msgid "Credential (Email or Username)"
-msgstr "Credential (Email or Username)"
 
 msgid "Dark"
 msgstr "Dark"
@@ -99,6 +78,9 @@ msgstr "Email already in use"
 msgid "Email not verified"
 msgstr "Email not verified"
 
+msgid "Email or Username"
+msgstr "Email or Username"
+
 msgid "Empty by design"
 msgstr "Empty by design"
 
@@ -107,6 +89,9 @@ msgstr "English"
 
 msgid "Erase"
 msgstr "Erase"
+
+msgid "Error during action"
+msgstr "Error during action"
 
 msgid "ex.: {example}"
 msgstr "ex.: {example}"
@@ -122,9 +107,6 @@ msgstr "Go Back"
 
 msgid "Go Home"
 msgstr "Go Home"
-
-msgid "Height"
-msgstr "Height"
 
 msgid "Hungarian"
 msgstr "Hungarian"
@@ -144,8 +126,8 @@ msgstr "Keep this column ready for modules like recent maps, collaboration, note
 msgid "Language"
 msgstr "Language"
 
-msgid "Layers"
-msgstr "Layers"
+msgid "Large (128x128)"
+msgstr "Large (128x128)"
 
 msgid "Leave room for recent sessions and quick actions."
 msgstr "Leave room for recent sessions and quick actions."
@@ -161,6 +143,9 @@ msgstr "Looking for something specific?"
 
 msgid "Maps area"
 msgstr "Maps area"
+
+msgid "Medium (64x64)"
+msgstr "Medium (64x64)"
 
 msgid "Name"
 msgstr "Name"
@@ -197,12 +182,6 @@ msgstr "Only map owners can perform this action"
 
 msgid "Open canvas"
 msgstr "Open canvas"
-
-msgid "Open collaboration panel"
-msgstr "Open collaboration panel"
-
-msgid "Open tile library"
-msgstr "Open tile library"
 
 msgid "Page Not Found"
 msgstr "Page Not Found"
@@ -282,6 +261,9 @@ msgstr "Sign out"
 msgid "Size"
 msgstr "Size"
 
+msgid "Small (24x24)"
+msgstr "Small (24x24)"
+
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
@@ -308,9 +290,6 @@ msgstr "This panel is intentionally quiet so future features have a natural plac
 
 msgid "Tile Library"
 msgstr "Tile Library"
-
-msgid "Tiles"
-msgstr "Tiles"
 
 msgid "Toggle grid"
 msgstr "Toggle grid"
@@ -351,9 +330,6 @@ msgstr "Welcome Public!"
 
 msgid "Welcome to TTRPG map editor"
 msgstr "Welcome to TTRPG map editor"
-
-msgid "Width"
-msgstr "Width"
 
 msgid "Workspace"
 msgstr "Workspace"

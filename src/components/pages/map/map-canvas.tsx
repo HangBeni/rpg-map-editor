@@ -30,9 +30,9 @@ export function MapCanvas({
           }}>
           {columns.map((column) => (
             <div
-              className='flex h-6 items-center justify-center border-zinc-800/70 border-b text-[10px] text-zinc-600'
+              className='flex h-6 items-center justify-center border-zinc-800 border-b text-[10px] text-zinc-600'
               key={`column-${column}`}>
-              {column}
+              {column + 1}
             </div>
           ))}
           {rows.flatMap((row) =>

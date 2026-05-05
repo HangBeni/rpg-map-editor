@@ -17,7 +17,7 @@ import {
 } from '@trpc/tanstack-react-query';
 import superjson from 'superjson';
 
-import ErrorComponent from '@/components/error-component';
+import DefaultCatchBoundary from '@/components/default-catch-boundary';
 import NotFoundComponent from '@/components/not-found';
 import { routeTree } from '@/routeTree.gen';
 import { TRPCProvider } from '@/trpc/client';
@@ -83,7 +83,7 @@ export function getRouter() {
     context: { queryClient, trpc, i18n, auth: null },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
-    defaultErrorComponent: ErrorComponent,
+    defaultErrorComponent: DefaultCatchBoundary,
     defaultNotFoundComponent: NotFoundComponent,
     scrollRestoration: true,
     defaultStructuralSharing: true,
