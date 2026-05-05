@@ -152,8 +152,8 @@ const ALLOWED_CHUNK_SIZES = [8, 16, 32, 64] as const;
 export type ChunkSize = (typeof ALLOWED_CHUNK_SIZES)[number];
 
 export type GetOptimalChunkSizeInput = {
-  width: number | undefined;
-  height: number | undefined;
+  width: number;
+  height: number;
 
   /**
    * Target number of chunks per map layer.
@@ -166,11 +166,7 @@ export function getOptimalChunkSize({
   width,
   height,
   targetCountChunks = 144,
-}: GetOptimalChunkSizeInput): ChunkSize | undefined {
-  if (width === undefined || height === undefined) {
-    return undefined;
-  }
-
+}: GetOptimalChunkSizeInput): ChunkSize {
   if (!Number.isInteger(width) || width <= 0) {
     throw new Error('Map width must be a positive integer.');
   }

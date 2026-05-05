@@ -19,9 +19,7 @@ export const mapWithChunksSchema = mapSchema.extend({
 export const mapUpsertSchema = z.object({
   id: z.string().min(1).optional(),
   name: z.string().min(1),
-  width: z.number().int().positive(),
-  height: z.number().int().positive(),
-  chunkSize: z.number().int().positive(),
+  size: z.literal(['S', 'M', 'L']).default('M').nonoptional(),
 });
 
 export const mapDeleteSchema = z.object({
@@ -31,9 +29,7 @@ export const mapDeleteSchema = z.object({
 export function getDefaultMapValues(): MapUpsert {
   return {
     name: '',
-    width: 24,
-    height: 18,
-    chunkSize: 8,
+    size: 'M',
   };
 }
 

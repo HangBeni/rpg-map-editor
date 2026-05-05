@@ -1,22 +1,46 @@
 import { Trans, useLingui } from '@lingui/react/macro';
+import { useMutation } from '@tanstack/react-query';
+import { redirect, useRouteContext } from '@tanstack/react-router';
+import { toast } from 'sonner';
 
-import { Button } from '@/components/ui/button';
+import { sizeOptions } from '@/db/schemas/map/size/validation';
 import {
   getDefaultMapValues,
   mapUpsertSchema,
 } from '@/db/schemas/map/validation';
 import { useAppForm } from '@/utils/form';
-import { getOptimalChunkSize } from '@/utils/tile-data';
 
 export function NewMapShell() {
   const { t } = useLingui();
-  // TODO: It should accept size: 'L', 'M', 'S' and set width, height and chunk size based on that. The custom vlaues are overwhelming for new users and the optimal chunk size can be calculated based on width and height.
+  const { trpc, queryClient } = useRouteContext({
+    from: '/_protected/map/$id',
+  });
+
+  const { mutateAsync: insert } = useMutation(
+    trpc.map.insert.mutationOptions({
+      onSuccess: (data) => {
+        queryClient.invalidateQueries({
+          queryKey: trpc.map.getMapById.queryKey(),
+        });
+        redirect({ to: '/map/$id', params: { id: data }, throw: true });
+      },
+    })
+  );
+
   const form = useAppForm({
     defaultValues: getDefaultMapValues(),
     validators: {
       onSubmit: mapUpsertSchema,
     },
-    onSubmit: (_values) => {},
+    onSubmit: async ({ value }) => {
+      try {
+        await insert(value);
+      } catch (error) {
+        if (Error.isError(error)) {
+          toast.error(t`Error during action`, { description: error.message });
+        }
+      }
+    },
   });
 
   return (
@@ -37,58 +61,28 @@ export function NewMapShell() {
           </p>
         </div>
 
-        <form className='mt-6 grid gap-4'>
+        <form
+          className='mt-6 grid gap-4'
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
+          }}>
           <form.AppForm>
             <form.AppField name='name'>
               {({ TextField }) => (
                 <TextField placeholder={t`Name`} label={t`Name`} />
               )}
             </form.AppField>
-            <div className='grid grid-cols-3 gap-3'>
-              <form.AppField name='width'>
-                {({ NumberField }) => (
-                  <NumberField placeholder={t`12, 24...`} label={t`Width`} />
-                )}
-              </form.AppField>
-              <form.AppField name='height'>
-                {({ NumberField }) => (
-                  <NumberField placeholder={t`12, 24...`} label={t`Height`} />
-                )}
-              </form.AppField>
-              <form.AppField name='chunkSize'>
-                {({ NumberField }) => <NumberField label={t`Chunk size`} />}
-              </form.AppField>
-            </div>
-            <form.Subscribe>
-              {({ values }) => {
-                const suggestedChunkSize = getOptimalChunkSize({
-                  width: values.width,
-                  height: values.height,
-                });
-                if (!suggestedChunkSize) return null;
-                if (values.chunkSize === suggestedChunkSize) return null;
-
-                return (
-                  <div className='flex rounded-md bg-emerald-600/10 p-3 text-emerald-400 text-sm'>
-                    <Trans>
-                      <p>
-                        Based on the width and height, a chunk size of{' '}
-                        <strong>{suggestedChunkSize} </strong>
-                        is recommended for optimal performance.
-                      </p>
-                    </Trans>
-                    <Button
-                      variant='secondary'
-                      size='sm'
-                      onClick={() =>
-                        form.setFieldValue('chunkSize', suggestedChunkSize)
-                      }>
-                      <Trans>Apply</Trans>
-                    </Button>
-                  </div>
-                );
-              }}
-            </form.Subscribe>
+            <form.AppField name='size'>
+              {({ SelectField }) => (
+                <SelectField
+                  placeholder={t`Size`}
+                  label={t`Size`}
+                  items={sizeOptions}
+                />
+              )}
+            </form.AppField>
             <form.SubmitButton className='mt-2 bg-emerald-600 text-emerald-950'>
               <Trans>Create map</Trans>
             </form.SubmitButton>
