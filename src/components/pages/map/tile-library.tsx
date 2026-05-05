@@ -13,6 +13,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/utils';
 import type { TileCategoryGroup, TileOption } from '@/utils/editor-types';
 
+import { EditorSidePanel } from './editor-sidebar';
 import { EmptyPanelText } from './empty-panel-text';
 
 function categoryLabel(category: string) {
@@ -152,13 +153,19 @@ export function TileLibrary(
     'className' | 'scrollAreaClassName'
   >
 ) {
+  const { t } = useLingui();
+
   return (
-    <aside className='hidden w-72 shrink-0 flex-col border-zinc-800 border-l bg-[#111418] lg:flex'>
+    <EditorSidePanel
+      side='right'
+      storageKey='map_editor_right_panel_open'
+      title={t`Tile Library`}
+      widthClassName='w-72'>
       <TileLibraryContent
         className='h-full'
         scrollAreaClassName='h-[calc(100svh-144px)]'
         {...props}
       />
-    </aside>
+    </EditorSidePanel>
   );
 }

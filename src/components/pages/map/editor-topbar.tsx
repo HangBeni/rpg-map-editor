@@ -25,12 +25,12 @@ export function EditorTopbar({
         </div>
       </div>
 
-      <div className='absolute left-1/2 flex -translate-x-1/2 items-center gap-2 font-semibold text-sm'>
+      <div className='flex items-center gap-2 font-semibold text-sm'>
         <Library className='size-4 text-emerald-400' />
         <span>{newMap ? <Trans>New Map</Trans> : mapName}</span>
       </div>
 
-      <div className='flex items-center gap-2 font-bold text-sm'>
+      <div className='hidden items-center gap-2 font-bold text-sm sm:flex'>
         <div className='flex size-7 items-center justify-center rounded-md bg-emerald-500 text-emerald-950'>
           <Library className='size-4' />
         </div>

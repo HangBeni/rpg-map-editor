@@ -21,10 +21,10 @@ export function MapCanvas({
   const rows = Array.from({ length: height }, (_, index) => index);
 
   return (
-    <div className='relative z-10 flex size-full items-center justify-center p-8'>
-      <div className='relative max-h-full max-w-full overflow-auto rounded-sm shadow-[0_0_80px_rgba(34,197,94,0.12)]'>
+    <div className='relative z-10 flex size-full items-center justify-center'>
+      <div className='relative max-h-full max-w-full overflow-auto rounded-sm bg-background'>
         <div
-          className='grid border border-zinc-800 bg-[#0b0f12]'
+          className='grid size-full border border-zinc-800 p-5'
           style={{
             gridTemplateColumns: `repeat(${width}, minmax(26px, 36px))`,
           }}>
