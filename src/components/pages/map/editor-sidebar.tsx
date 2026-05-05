@@ -16,23 +16,6 @@ import type { ParsedCell } from '@/utils/editor-types';
 
 import { EmptyPanelText } from './empty-panel-text';
 
-function Stat({
-  label,
-  value,
-}: {
-  label: React.ReactNode;
-  value: React.ReactNode;
-}) {
-  return (
-    <div>
-      <p className='text-[10px] text-zinc-600 uppercase tracking-wide'>
-        {label}
-      </p>
-      <p className='mt-1 font-semibold text-zinc-300'>{value}</p>
-    </div>
-  );
-}
-
 function MessageIcon() {
   return (
     <svg aria-hidden='true' className='size-4' fill='none' viewBox='0 0 16 16'>
@@ -81,23 +64,13 @@ function SidebarPanel({
 }
 
 export function EditorSidebarContent({
-  chunkCount,
   className,
-  layerCount,
-  mapHeight,
-  mapWidth,
   scrollAreaClassName,
   selectedCell,
-  tileCount,
 }: {
-  chunkCount: number;
   className?: string;
-  layerCount: number;
-  mapHeight: number;
-  mapWidth: number;
   scrollAreaClassName?: string;
   selectedCell: ParsedCell | null;
-  tileCount: number;
 }) {
   const { t } = useLingui();
 
@@ -129,18 +102,6 @@ export function EditorSidebarContent({
               </EmptyPanelText>
             </SidebarPanel>
           </Accordion>
-
-          <div className='rounded-md border border-zinc-800 bg-zinc-950/40 p-3 text-xs text-zinc-500'>
-            <div className='grid grid-cols-2 gap-2'>
-              <Stat
-                label={<Trans>Size</Trans>}
-                value={`${mapWidth}x${mapHeight}`}
-              />
-              <Stat label={<Trans>Chunks</Trans>} value={chunkCount} />
-              <Stat label={<Trans>Layers</Trans>} value={layerCount} />
-              <Stat label={<Trans>Tiles</Trans>} value={tileCount} />
-            </div>
-          </div>
         </div>
       </ScrollArea>
       <div className='flex gap-2 border-zinc-800 border-t p-2'>
