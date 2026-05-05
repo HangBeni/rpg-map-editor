@@ -98,7 +98,7 @@ export function EditorFooter() {
             <IconButton label={t`Zoom out`}>
               <ZoomOut />
             </IconButton>
-            <span className='min-w-10 text-center tabular-nums hidden sm:hidden'>
+            <span className='hidden min-w-10 text-center tabular-nums sm:flex'>
               100%
             </span>
             <IconButton label={t`Zoom in`}>
