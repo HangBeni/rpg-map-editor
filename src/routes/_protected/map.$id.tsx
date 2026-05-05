@@ -23,5 +23,5 @@ function RouteComponent() {
     })
   );
 
-  return <MapEditor map={map} mapId={id} newMap={newMap} />;
+  return <MapEditor map={map} newMap={newMap} />;
 }
