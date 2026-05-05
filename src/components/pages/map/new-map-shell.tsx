@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { redirect, useRouteContext } from '@tanstack/react-router';
 import { toast } from 'sonner';
 
-import { sizeOptions } from '@/db/schemas/map/size/validation';
+import { sizeOptions } from '@/db/schemas/map/size';
 import {
   getDefaultMapValues,
   mapUpsertSchema,

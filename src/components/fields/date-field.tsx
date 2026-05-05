@@ -16,7 +16,8 @@ import {
 import { isValidLocale } from '@/db/schemas/locale/validation';
 import { addTimeStringToDate, cn, formatDate, formatTime } from '@/utils';
 import { useFieldContext } from '@/utils/form';
-import { dateFnsLocales, defaultLocale } from '@/utils/lingui/i18n';
+import { dateFnsLocales } from '@/utils/lingui/i18n';
+import { defaultLocale } from '@/utils/lingui/locales';
 
 interface DateFieldProps extends ComponentProps<typeof Popover> {
   label?: string;

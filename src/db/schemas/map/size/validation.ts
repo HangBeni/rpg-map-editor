@@ -1,12 +1,4 @@
-import { t } from '@lingui/core/macro';
-
 import { getOptimalChunkSize } from '@/utils/tile-data';
-
-export const sizeOptions = [
-  { label: t`Small (24x24)`, value: 'S' },
-  { label: t`Medium (64x64)`, value: 'M' },
-  { label: t`Large (128x128)`, value: 'L' },
-];
 
 export function getSizeDimensions(size: 'S' | 'M' | 'L') {
   switch (size) {

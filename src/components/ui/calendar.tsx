@@ -19,7 +19,7 @@ import {
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/utils';
-import { defaultLocale } from '@/utils/lingui/i18n';
+import { defaultLocale } from '@/utils/lingui/locales';
 
 function CalendarRoot({ className, rootRef, ...props }: RootProps) {
   return (

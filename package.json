@@ -23,7 +23,6 @@
   },
   "dependencies": {
     "@lingui/core": "6.0.1",
-    "@lingui/detect-locale": "6.0.1",
     "@lingui/react": "6.0.1",
     "@tailwindcss/vite": "4.2.4",
     "@tanstack/db": "0.6.5",

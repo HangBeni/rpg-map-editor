@@ -2,6 +2,7 @@
   "compilerOptions": {
     // Environment setup & latest features
     "lib": ["ESNext", "DOM"],
+    "target": "es2022",
     "module": "esnext",
     "moduleDetection": "force",
     "jsx": "react-jsx",
@@ -31,8 +32,8 @@
     "forceConsistentCasingInFileNames": true,
 
     "paths": {
-      "@/*": ["./src/*"],
-    },
+      "@/*": ["./src/*"]
+    }
   },
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": [
@@ -42,6 +43,6 @@
     ".tanstack",
     ".nitro",
     "migrations",
-    "dist",
-  ],
+    "dist"
+  ]
 }

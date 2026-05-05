@@ -99,6 +99,10 @@ msgstr "pl.: {example}"
 msgid "Extensions"
 msgstr "Kiegészítők"
 
+#. placeholder {0}: input.id ? `${input.name} - ${input.id}` : `new map ${input.name}`
+msgid "Failed to insert or update the map, {0}"
+msgstr "Sikertelen a térkép beszúrása vagy frissítése, {0}"
+
 msgid "Go back"
 msgstr "Vissza"
 
@@ -140,6 +144,9 @@ msgstr "Világos"
 
 msgid "Looking for something specific?"
 msgstr "Valami konkrétat keres?"
+
+msgid "Map with id {input} not found"
+msgstr "Térkép azonosítóval {input} nem található"
 
 msgid "Maps area"
 msgstr "Térképek területe"

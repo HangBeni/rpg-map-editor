@@ -99,6 +99,10 @@ msgstr "ex.: {example}"
 msgid "Extensions"
 msgstr "Extensions"
 
+#. placeholder {0}: input.id ? `${input.name} - ${input.id}` : `new map ${input.name}`
+msgid "Failed to insert or update the map, {0}"
+msgstr "Failed to insert or update the map, {0}"
+
 msgid "Go back"
 msgstr "Go back"
 
@@ -140,6 +144,9 @@ msgstr "Light"
 
 msgid "Looking for something specific?"
 msgstr "Looking for something specific?"
+
+msgid "Map with id {input} not found"
+msgstr "Map with id {input} not found"
 
 msgid "Maps area"
 msgstr "Maps area"
