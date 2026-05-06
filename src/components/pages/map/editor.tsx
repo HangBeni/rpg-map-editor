@@ -51,7 +51,6 @@ export default function MapEditor({ map, newMap }: MapEditorProps) {
         <EditorSidebar {...sidebarProps} />
 
         <main className='relative min-w-0 flex-1 overflow-hidden bg-[#030405]'>
-          <div className='absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,197,94,0.12),transparent_42%)]' />
           {newMap || !map ? (
             <NewMapShell />
           ) : (
