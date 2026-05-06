@@ -18,15 +18,26 @@ import { EmptyPanelText } from './empty-panel-text';
 
 function categoryLabel(category: string) {
   const normalized = category.toLowerCase();
-  if (normalized === 'terrain') return <Trans>Terrain</Trans>;
-  if (normalized === 'structures') return <Trans>Structures</Trans>;
-  if (normalized === 'nature') return <Trans>Nature</Trans>;
-  if (normalized === 'roads') return <Trans>Roads</Trans>;
-  if (normalized === 'water') return <Trans>Water</Trans>;
-  if (normalized === 'decor') return <Trans>Decor</Trans>;
-  if (normalized === 'tokens') return <Trans>Tokens</Trans>;
-  if (normalized === 'uncategorized') return <Trans>Uncategorized</Trans>;
-  return category;
+  switch (normalized) {
+    case 'terrain':
+      return <Trans>Terrain</Trans>;
+    case 'structures':
+      return <Trans>Structures</Trans>;
+    case 'nature':
+      return <Trans>Nature</Trans>;
+    case 'roads':
+      return <Trans>Roads</Trans>;
+    case 'water':
+      return <Trans>Water</Trans>;
+    case 'decor':
+      return <Trans>Decor</Trans>;
+    case 'tokens':
+      return <Trans>Tokens</Trans>;
+    case 'uncategorized':
+      return <Trans>Uncategorized</Trans>;
+    default:
+      return category;
+  }
 }
 
 function TileCategory({
