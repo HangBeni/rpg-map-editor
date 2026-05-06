@@ -34,13 +34,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { MOBILE_BREAKPOINT } from '@/hooks/use-mobile';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
 
 import { EmptyPanelText } from './empty-panel-text';
 
 const PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
-const EDITOR_PANEL_BREAKPOINT = '(max-width: 767px)';
 
 type EditorPanelSide = 'left' | 'right';
 
@@ -53,6 +53,9 @@ function readStoredPanelOpen(storageKey: string) {
     if (localValue === 'false') return false;
   } catch {
     // Storage can be unavailable in hardened browser contexts.
+    console.error(
+      'Unable to access localStorage, falling back to cookies for panel state.'
+    );
   }
 
   const cookieValue = parse(document.cookie)[storageKey];
@@ -66,6 +69,9 @@ function writeStoredPanelOpen(storageKey: string, open: boolean) {
     window.localStorage.setItem(storageKey, String(open));
   } catch {
     // Cookie fallback still keeps the preference.
+    console.error(
+      'Unable to access localStorage, falling back to cookies for panel state.'
+    );
   }
 
   // biome-ignore lint/suspicious/noDocumentCookie: Preference must be visible to SSR loaders.
@@ -77,7 +83,9 @@ function useStoredPanelOpen(storageKey: string) {
   const [isSheet, setIsSheet] = React.useState(false);
 
   React.useEffect(() => {
-    const mediaQuery = window.matchMedia(EDITOR_PANEL_BREAKPOINT);
+    const mediaQuery = window.matchMedia(
+      `(max-width: ${MOBILE_BREAKPOINT - 1}px)`
+    );
 
     const syncPanelState = () => {
       const storedOpen = readStoredPanelOpen(storageKey);
