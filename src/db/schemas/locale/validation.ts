@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { z } from 'zod';
 
 import { isInReadonlyArray } from '@/utils';
-import { type Locale, locales } from '@/utils/lingui/i18n';
+import { type Locale, locales } from '@/utils/lingui/locales';
 
 export const localeSchema = z.enum(locales);
 

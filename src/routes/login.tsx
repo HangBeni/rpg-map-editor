@@ -40,7 +40,7 @@ function RouteComponent() {
     },
     onSuccess: () => {
       toast.success(<Trans>Successfully signed in! Redirecting...</Trans>);
-      navigate({ to: '/dashboard' });
+      navigate({ to: '/dashboard', reloadDocument: true });
     },
     onError: (error) => {
       toast.error(getAuthClientErrorMessage(error.message));
@@ -93,13 +93,13 @@ function RouteComponent() {
                 e.preventDefault();
                 form.handleSubmit();
               }}
-              className='flex flex-col'>
+              className='flex flex-col gap-6'>
               <form.AppForm>
                 <form.AppField name='credential'>
                   {(field) => (
                     <field.TextField
                       placeholder='you@example.com or your-username'
-                      label={t`Credential (Email or Username)`}
+                      label={t`Email or Username`}
                     />
                   )}
                 </form.AppField>

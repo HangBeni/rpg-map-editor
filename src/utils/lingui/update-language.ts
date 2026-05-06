@@ -3,7 +3,9 @@ import { setResponseHeader } from '@tanstack/react-start/server';
 import { serialize } from 'cookie-es';
 
 import { localeSchema } from '@/db/schemas/locale/validation';
-import { dynamicActivate, type Locale } from '@/utils/lingui/i18n';
+import { dynamicActivate } from '@/utils/lingui/i18n';
+
+import type { Locale } from './locales';
 
 const updateLanguage = createServerFn({ method: 'POST' })
   .inputValidator(localeSchema)

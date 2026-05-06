@@ -1,0 +1,94 @@
+import { Trans, useLingui } from '@lingui/react/macro';
+import { useMutation } from '@tanstack/react-query';
+import { redirect, useRouteContext } from '@tanstack/react-router';
+import { toast } from 'sonner';
+
+import { sizeOptions } from '@/db/schemas/map/size';
+import {
+  getDefaultMapValues,
+  mapUpsertSchema,
+} from '@/db/schemas/map/validation';
+import { useAppForm } from '@/utils/form';
+
+export function NewMapShell() {
+  const { t } = useLingui();
+  const { trpc, queryClient } = useRouteContext({
+    from: '/_protected/map/$id',
+  });
+
+  const { mutateAsync: insert } = useMutation(
+    trpc.map.insert.mutationOptions({
+      onSuccess: (data) => {
+        queryClient.invalidateQueries({
+          queryKey: trpc.map.getMapById.queryKey(),
+        });
+        redirect({ to: '/map/$id', params: { id: data }, throw: true });
+      },
+    })
+  );
+
+  const form = useAppForm({
+    defaultValues: getDefaultMapValues(),
+    validators: {
+      onSubmit: mapUpsertSchema,
+    },
+    onSubmit: async ({ value }) => {
+      try {
+        await insert(value);
+      } catch (error) {
+        if (Error.isError(error)) {
+          toast.error(t`Error during action`, { description: error.message });
+        }
+      }
+    },
+  });
+
+  return (
+    <div className='relative z-10 flex size-full items-center justify-center p-6'>
+      <div className='w-full max-w-md rounded-lg border border-zinc-800 bg-zinc-950/80 p-6 shadow-[0_0_80px_rgba(34,197,94,0.12)]'>
+        <div className='space-y-2'>
+          <p className='font-semibold text-emerald-400 text-xs uppercase tracking-[0.24em]'>
+            <Trans>New map</Trans>
+          </p>
+          <h1 className='font-semibold text-2xl tracking-tight'>
+            <Trans>Set up a new map</Trans>
+          </h1>
+          <p className='text-sm text-zinc-500 leading-6'>
+            <Trans>
+              Creation is not wired to a save mutation yet. This page keeps the
+              editor ready without inventing map data.
+            </Trans>
+          </p>
+        </div>
+
+        <form
+          className='mt-6 grid gap-4'
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
+          }}>
+          <form.AppForm>
+            <form.AppField name='name'>
+              {({ TextField }) => (
+                <TextField placeholder={t`Name`} label={t`Name`} />
+              )}
+            </form.AppField>
+            <form.AppField name='size'>
+              {({ SelectField }) => (
+                <SelectField
+                  placeholder={t`Size`}
+                  label={t`Size`}
+                  items={sizeOptions}
+                />
+              )}
+            </form.AppField>
+            <form.SubmitButton className='mt-2 bg-emerald-600 text-emerald-950'>
+              <Trans>Create map</Trans>
+            </form.SubmitButton>
+          </form.AppForm>
+        </form>
+      </div>
+    </div>
+  );
+}

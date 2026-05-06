@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/utils';
-import type { Locale } from '@/utils/lingui/i18n';
+import type { Locale } from '@/utils/lingui/locales';
 import { changeLanguage } from '@/utils/lingui/update-language';
 
 export function LanguageSwitcher() {

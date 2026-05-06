@@ -2,18 +2,22 @@ import { Trans } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { MapPlus } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { cn } from '@/utils';
 
-import { Button } from '../ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import GameSessionDialog from './game-session-dialog';
 
-export default function UserHeadbar({ className }: { className?: string }) {
+export default function ActionGroup({ className }: { className?: string }) {
   return (
     <div className={cn('flex w-full justify-end', className)}>
       <div className='flex items-center gap-2 rounded-full border border-border/70 bg-background/80 p-1'>
         <Tooltip>
-          <TooltipTrigger asChild>
+          <TooltipTrigger>
             <GameSessionDialog />
           </TooltipTrigger>
           <TooltipContent>

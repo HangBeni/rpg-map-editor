@@ -9,6 +9,7 @@ import { useFieldContext } from '@/utils/form';
 interface CheckboxFieldProps extends ComponentProps<typeof Checkbox> {
   label?: string;
   optional?: boolean;
+  className?: string;
 }
 
 export function CheckboxField(props: CheckboxFieldProps) {

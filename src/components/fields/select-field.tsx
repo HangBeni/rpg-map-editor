@@ -1,6 +1,7 @@
 import type { StandardSchemaV1Issue } from '@tanstack/react-form';
 import { Trash2 } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -11,8 +12,6 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/utils';
 import { useFieldContext } from '@/utils/form';
-
-import { Button } from '../ui/button';
 
 interface SelectFieldProps {
   placeholder: string;

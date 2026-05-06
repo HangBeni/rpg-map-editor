@@ -1,3 +1,4 @@
+import { getTableColumns } from 'drizzle-orm';
 import { index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
@@ -22,3 +23,4 @@ export const map = pgTable(
   },
   (table) => [index('map_owner_id_idx').on(table.ownerId)]
 );
+export const mapColumns = getTableColumns(map);

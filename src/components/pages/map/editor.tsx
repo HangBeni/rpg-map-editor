@@ -1,0 +1,73 @@
+import { useLingui } from '@lingui/react/macro';
+import { useMemo, useState } from 'react';
+
+import type { MapWithChunks } from '@/db/schemas/map/validation';
+import type { ParsedCell } from '@/utils/editor-types';
+import {
+  getTileCategoryGroups,
+  getTileCells,
+  getTileOptions,
+} from '@/utils/tile-data';
+
+import { EditorFooter } from './editor-footer';
+import { EditorSidebar } from './editor-sidebar';
+import { EditorTopbar } from './editor-topbar';
+import { MapCanvas } from './map-canvas';
+import { NewMapShell } from './new-map-shell';
+import { TileLibrary } from './tile-library';
+
+interface MapEditorProps {
+  map: MapWithChunks | undefined;
+  newMap: boolean;
+}
+
+export default function MapEditor({ map, newMap }: MapEditorProps) {
+  const { t } = useLingui();
+  const [search, setSearch] = useState('');
+  const [selectedCell, setSelectedCell] = useState<ParsedCell | null>(null);
+
+  const cells = useMemo(() => getTileCells(map, t`Uncategorized`), [map, t]);
+
+  const tileOptions = useMemo(() => getTileOptions(cells), [cells]);
+  const tileCategories = useMemo(
+    () => getTileCategoryGroups(tileOptions, search),
+    [tileOptions, search]
+  );
+  const sidebarProps = {
+    selectedCell,
+  };
+  const tileLibraryProps = {
+    categories: tileCategories,
+    search,
+    setSearch,
+    tileCount: tileOptions.length,
+  };
+
+  return (
+    <div className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-[#07090b] text-zinc-100'>
+      <EditorTopbar mapName={map?.name} newMap={newMap} />
+
+      <div className='flex min-h-0 flex-1'>
+        <EditorSidebar {...sidebarProps} />
+
+        <main className='relative min-w-0 flex-1 overflow-hidden bg-[#030405]'>
+          {newMap || !map ? (
+            <NewMapShell />
+          ) : (
+            <MapCanvas
+              cells={cells}
+              height={map.height}
+              onSelectCell={setSelectedCell}
+              selectedCell={selectedCell}
+              width={map.width}
+            />
+          )}
+        </main>
+
+        <TileLibrary {...tileLibraryProps} />
+      </div>
+
+      <EditorFooter />
+    </div>
+  );
+}

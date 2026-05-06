@@ -19,12 +19,8 @@ export default defineConfig(() => {
       nitro({ preset: 'bun', compatibilityDate: 'latest' }),
       viteReact({ plugins: [['@lingui/swc-plugin', {}]] }),
     ],
-    // Workaround for this issue: https://github.com/resend/react-email/issues/2474
     resolve: {
       tsconfigPaths: true,
-    },
-    ssr: {
-      external: ['better-auth'],
     },
   };
 });
