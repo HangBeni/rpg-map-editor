@@ -2,7 +2,7 @@ import { Trans } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { MapPlus } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import {
   Tooltip,
   TooltipContent,
@@ -17,7 +17,7 @@ export default function ActionGroup({ className }: { className?: string }) {
     <div className={cn('flex w-full justify-end', className)}>
       <div className='flex items-center gap-2 rounded-full border border-border/70 bg-background/80 p-1'>
         <Tooltip>
-          <TooltipTrigger>
+          <TooltipTrigger asChild>
             <GameSessionDialog />
           </TooltipTrigger>
           <TooltipContent>
@@ -29,16 +29,17 @@ export default function ActionGroup({ className }: { className?: string }) {
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
+            <Link
               aria-label='Create new map'
-              className='rounded-full'
-              type='button'
-              variant='ghost'
-              size='icon'>
-              <Link to='/map/$id' params={{ id: '_new' }}>
-                <MapPlus className='size-4' />
-              </Link>
-            </Button>
+              className={buttonVariants({
+                className: 'rounded-full',
+                size: 'icon',
+                variant: 'ghost',
+              })}
+              to='/map/$id'
+              params={{ id: '_new' }}>
+              <MapPlus className='size-4' />
+            </Link>
           </TooltipTrigger>
           <TooltipContent>
             <p>
