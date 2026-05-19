@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import { eq } from 'drizzle-orm';
+import { eq, or } from 'drizzle-orm';
 import z from 'zod';
 
 import { db } from '@/db';
@@ -10,6 +10,12 @@ import { mapUpsertSchema } from '@/db/schemas/map/validation';
 import { protectedProcedure, router } from '../init';
 
 export const mapRouter = router({
+  list: protectedProcedure.query(async ({ ctx: { auth } }) => {
+    return await db
+      .select()
+      .from(map)
+      .where(or(eq(map.public, true), eq(map.ownerId, auth.user.id)));
+  }),
   getMapById: protectedProcedure
     .input(z.string().nullish())
     .query(async ({ input, ctx: { i18n } }) => {

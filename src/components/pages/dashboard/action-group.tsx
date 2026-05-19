@@ -15,7 +15,7 @@ import GameSessionDialog from './game-session-dialog';
 export default function ActionGroup({ className }: { className?: string }) {
   return (
     <div className={cn('flex w-full justify-end', className)}>
-      <div className='flex items-center gap-2 rounded-full border border-border/70 bg-background/80 p-1'>
+      <div className='flex items-center gap-2 rounded-full border border-border/70 bg-background/80 sm:bg-background p-1'>
         <Tooltip>
           <TooltipTrigger asChild>
             <GameSessionDialog />
