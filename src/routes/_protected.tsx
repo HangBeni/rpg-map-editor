@@ -19,12 +19,11 @@ export const Route = createFileRoute('/_protected')({
 function RouteComponent() {
   return (
     <div className='flex flex-col gap-2 p-2'>
-      <h1 className='font-bold text-2xl'>JUST SAP IT! Start Protected</h1>
       <div className='flex gap-2'>
         <LanguageSwitcher />
         <ThemeSwitcher />
       </div>
-      <div className='flex gap-2'>
+      <div className='flex flex-wrap gap-2'>
         <Route.Link to='/'>
           <Button variant='outline' type='button'>
             <Trans>Public</Trans>
