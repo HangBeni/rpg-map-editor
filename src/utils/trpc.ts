@@ -10,4 +10,5 @@ export const mapListInfiniteQueryConfig = {
   getNextPageParam: (lastPage: MapListOutput) => lastPage.nextCursor,
   refetchOnWindowFocus: false,
   placeholderData: keepPreviousData,
+  revalidateIfStale: true,
 };
