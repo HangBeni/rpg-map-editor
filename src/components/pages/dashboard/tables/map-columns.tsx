@@ -1,36 +1,38 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ColumnDef } from '@tanstack/react-table';
 
 import type { MapMeta } from '@/db/schemas/map/validation';
 
 export function useMapColumns(): ColumnDef<MapMeta>[] {
+  const { t } = useLingui();
   return [
     {
       accessorKey: 'id',
-      header: 'ID',
+      header: t`ID`,
     },
     {
       accessorKey: 'name',
-      header: 'Name',
+      header: t`Name`,
     },
     {
       accessorKey: 'width',
-      header: 'Width',
+      header: t`Width`,
     },
     {
       accessorKey: 'height',
-      header: 'Height',
+      header: t`Height`,
     },
     {
       accessorKey: 'chunkSize',
-      header: 'Chunk size',
+      header: t`Chunk size`,
     },
     {
       accessorKey: 'public',
-      header: 'Visibility',
+      header: t`Visibility`,
     },
     {
       accessorKey: 'updatedAt',
-      header: 'Updated',
+      header: t`Updated`,
     },
   ];
 }
