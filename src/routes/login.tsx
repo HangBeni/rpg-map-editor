@@ -9,12 +9,13 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { getAuthClientErrorMessage } from '@/utils/auth-client-utils';
 import { useAppForm } from '@/utils/form';
+import { mapBrowsingSearchDefaults } from '@/utils/schemas/browsing';
 
 export const Route = createFileRoute('/login')({
   component: RouteComponent,
   beforeLoad: ({ context: { auth } }) => {
     if (auth) {
-      throw redirect({ to: '/dashboard' });
+      throw redirect({ search: mapBrowsingSearchDefaults, to: '/dashboard' });
     }
   },
 });
@@ -40,7 +41,11 @@ function RouteComponent() {
     },
     onSuccess: () => {
       toast.success(<Trans>Successfully signed in! Redirecting...</Trans>);
-      navigate({ to: '/dashboard', reloadDocument: true });
+      navigate({
+        reloadDocument: true,
+        search: mapBrowsingSearchDefaults,
+        to: '/dashboard',
+      });
     },
     onError: (error) => {
       toast.error(getAuthClientErrorMessage(error.message));

@@ -5,6 +5,7 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import SignOutButton from '@/components/sign-out-button';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
+import { mapBrowsingSearchDefaults } from '@/utils/schemas/browsing';
 
 export const Route = createFileRoute('/_protected')({
   component: RouteComponent,
@@ -29,7 +30,7 @@ function RouteComponent() {
             <Trans>Public</Trans>
           </Button>
         </Route.Link>
-        <Route.Link to='/dashboard'>
+        <Route.Link to='/dashboard' search={mapBrowsingSearchDefaults}>
           <Button variant='outline' type='button'>
             <Trans>Dashboard</Trans>
           </Button>
