@@ -4,12 +4,11 @@ import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
 
 import { useMapBrowserSearch } from '@/hooks/use-map-browser-search';
+import { MAP_FETCH_SIZE } from '@/utils/schemas/browsing';
 import { mapListInfiniteQueryConfig } from '@/utils/trpc';
 
 import { useMapColumns } from './map-columns';
 import { MapTable } from './map-table';
-
-const MAP_FETCH_SIZE = 1;
 
 export default function MapGrid() {
   const { trpc } = useRouteContext({ from: '/_protected/dashboard' });

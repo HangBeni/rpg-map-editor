@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export const MAP_FETCH_SIZE = 1;
+
 export const dashboardItemTypeSchema = z.enum(['maps']).catch('maps');
 
 export const mapTableSortColumns = [
@@ -33,6 +35,12 @@ export const mapBrowsingSearchSchema = z.object({
     .transform((value) => value.trim()),
   sorting: mapTableSortingSchema,
   type: dashboardItemTypeSchema.default('maps'),
+  limit: z
+    .number()
+    .int()
+    .positive()
+    .catch(MAP_FETCH_SIZE)
+    .default(MAP_FETCH_SIZE),
 });
 
 export const mapListInputSchema = z.object({
@@ -51,6 +59,7 @@ export const mapBrowsingSearchDefaults = {
   search: '',
   sorting: [],
   type: 'maps',
+  limit: MAP_FETCH_SIZE,
 } satisfies MapBrowsingSearch;
 
 export function isMapTableSortColumn(
