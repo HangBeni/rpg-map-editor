@@ -9,6 +9,7 @@ export const mapSchema = z.object({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   chunkSize: z.number().int().positive(),
+  public: z.stringbool().default(false).nonoptional(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -36,3 +37,4 @@ export function getDefaultMapValues(): MapUpsert {
 export type MapWithChunks = z.infer<typeof mapWithChunksSchema>;
 export type MapUpsert = z.infer<typeof mapUpsertSchema>;
 export type MapDelete = z.infer<typeof mapDeleteSchema>;
+export type MapMeta = z.infer<typeof mapSchema>;

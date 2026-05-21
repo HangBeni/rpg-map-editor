@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import SignOutButton from '@/components/sign-out-button';
 import { Button } from '@/components/ui/button';
+import { mapBrowsingSearchDefaults } from '@/utils/schemas/browsing';
 
 export const Route = createFileRoute('/_public/')({
   component: RouteComponent,
@@ -16,7 +17,7 @@ function RouteComponent() {
       {auth?.user ? (
         <>
           <div className='flex gap-2'>
-            <Route.Link to='/dashboard'>
+            <Route.Link search={mapBrowsingSearchDefaults} to='/dashboard'>
               <Button variant='outline' type='button'>
                 <Trans>Dashboard</Trans>
               </Button>

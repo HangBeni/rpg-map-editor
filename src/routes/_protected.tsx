@@ -5,6 +5,7 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import SignOutButton from '@/components/sign-out-button';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
+import { mapBrowsingSearchDefaults } from '@/utils/schemas/browsing';
 
 export const Route = createFileRoute('/_protected')({
   component: RouteComponent,
@@ -18,18 +19,17 @@ export const Route = createFileRoute('/_protected')({
 function RouteComponent() {
   return (
     <div className='flex flex-col gap-2 p-2'>
-      <h1 className='font-bold text-2xl'>JUST SAP IT! Start Protected</h1>
       <div className='flex gap-2'>
         <LanguageSwitcher />
         <ThemeSwitcher />
       </div>
-      <div className='flex gap-2'>
+      <div className='flex flex-wrap gap-2'>
         <Route.Link to='/'>
           <Button variant='outline' type='button'>
             <Trans>Public</Trans>
           </Button>
         </Route.Link>
-        <Route.Link to='/dashboard'>
+        <Route.Link to='/dashboard' search={mapBrowsingSearchDefaults}>
           <Button variant='outline' type='button'>
             <Trans>Dashboard</Trans>
           </Button>

@@ -8,7 +8,7 @@ import {
   text,
 } from 'drizzle-orm/pg-core';
 
-import { map } from '@/db/schemas/map';
+import { map, mapColumns } from '@/db/schemas/map';
 
 export const mapChunk = pgTable(
   'map_chunk',
@@ -32,3 +32,7 @@ export const mapChunk = pgTable(
 export const mapChunkColumns = getTableColumns(mapChunk);
 export const { mapId: _, ...mapChunkColumnsWithoutMapId } =
   getTableColumns(mapChunk);
+export const mapWithChunks = {
+  ...mapColumns,
+  chunks: mapChunkColumnsWithoutMapId,
+};

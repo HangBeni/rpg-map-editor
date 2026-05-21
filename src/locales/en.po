@@ -21,14 +21,8 @@ msgstr "{0} selected"
 msgid "+ {0} more"
 msgstr "+ {0} more"
 
-msgid "A calm landing space for your maps, sessions, and future tools."
-msgstr "A calm landing space for your maps, sessions, and future tools."
-
-msgid "Activity area"
-msgstr "Activity area"
-
-msgid "Add widgets here as the dashboard grows."
-msgstr "Add widgets here as the dashboard grows."
+msgid "An error occurred while loading the data."
+msgstr "An error occurred while loading the data."
 
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
@@ -36,14 +30,23 @@ msgstr "An unexpected error occurred"
 msgid "Builder"
 msgstr "Builder"
 
-msgid "Builder Mode"
-msgstr "Builder Mode"
-
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
 
+msgid "Chunk"
+msgstr "Chunk"
+
+msgid "Chunk size"
+msgstr "Chunk size"
+
+msgid "Close {title}"
+msgstr "Close {title}"
+
 msgid "Comments"
 msgstr "Comments"
+
+msgid "Create a map or change filters to see results here."
+msgstr "Create a map or change filters to see results here."
 
 msgid "Create map"
 msgstr "Create map"
@@ -66,11 +69,14 @@ msgstr "Decor"
 msgid "Delete all"
 msgstr "Delete all"
 
-msgid "Delete map"
-msgstr "Delete map"
+msgid "Details"
+msgstr "Details"
 
 msgid "Drag tiles onto the canvas, or click to select and inspect."
 msgstr "Drag tiles onto the canvas, or click to select and inspect."
+
+msgid "Editor side panel."
+msgstr "Editor side panel."
 
 msgid "Email already in use"
 msgstr "Email already in use"
@@ -80,9 +86,6 @@ msgstr "Email not verified"
 
 msgid "Email or Username"
 msgstr "Email or Username"
-
-msgid "Empty by design"
-msgstr "Empty by design"
 
 msgid "English"
 msgstr "English"
@@ -96,13 +99,6 @@ msgstr "Error during action"
 msgid "ex.: {example}"
 msgstr "ex.: {example}"
 
-msgid "Extensions"
-msgstr "Extensions"
-
-#. placeholder {0}: input.id ? `${input.name} - ${input.id}` : `new map ${input.name}`
-msgid "Failed to insert or update the map, {0}"
-msgstr "Failed to insert or update the map, {0}"
-
 msgid "Go back"
 msgstr "Go back"
 
@@ -112,8 +108,26 @@ msgstr "Go Back"
 msgid "Go Home"
 msgstr "Go Home"
 
+msgid "Go to first page"
+msgstr "Go to first page"
+
+msgid "Go to last page"
+msgstr "Go to last page"
+
+msgid "Go to next page"
+msgstr "Go to next page"
+
+msgid "Go to previous page"
+msgstr "Go to previous page"
+
+msgid "Height"
+msgstr "Height"
+
 msgid "Hungarian"
 msgstr "Hungarian"
+
+msgid "ID"
+msgstr "ID"
 
 msgid "If this problem persists, please contact our support team with the error details above."
 msgstr "If this problem persists, please contact our support team with the error details above."
@@ -124,32 +138,23 @@ msgstr "Invalid email or password"
 msgid "Invalid password"
 msgstr "Invalid password"
 
-msgid "Keep this column ready for modules like recent maps, collaboration, notes, or live play controls."
-msgstr "Keep this column ready for modules like recent maps, collaboration, notes, or live play controls."
-
 msgid "Language"
 msgstr "Language"
 
 msgid "Large (128x128)"
 msgstr "Large (128x128)"
 
-msgid "Leave room for recent sessions and quick actions."
-msgstr "Leave room for recent sessions and quick actions."
-
-msgid "Leave this side flexible."
-msgstr "Leave this side flexible."
-
 msgid "Light"
 msgstr "Light"
+
+msgid "Loading more"
+msgstr "Loading more"
 
 msgid "Looking for something specific?"
 msgstr "Looking for something specific?"
 
-msgid "Map with id {input} not found"
-msgstr "Map with id {input} not found"
-
-msgid "Maps area"
-msgstr "Maps area"
+msgid "Maps"
+msgstr "Maps"
 
 msgid "Medium (64x64)"
 msgstr "Medium (64x64)"
@@ -175,6 +180,9 @@ msgstr "New Map"
 msgid "No comments yet."
 msgstr "No comments yet."
 
+msgid "No maps found"
+msgstr "No maps found"
+
 msgid "No results found."
 msgstr "No results found."
 
@@ -187,8 +195,11 @@ msgstr "No tiles found in this map yet."
 msgid "Only map owners can perform this action"
 msgstr "Only map owners can perform this action"
 
-msgid "Open canvas"
-msgstr "Open canvas"
+msgid "Open {title}"
+msgstr "Open {title}"
+
+msgid "Page"
+msgstr "Page"
 
 msgid "Page Not Found"
 msgstr "Page Not Found"
@@ -205,23 +216,32 @@ msgstr "Password"
 msgid "Play"
 msgstr "Play"
 
+msgid "Private"
+msgstr "Private"
+
 msgid "Public"
 msgstr "Public"
 
 msgid "Redo"
 msgstr "Redo"
 
-msgid "Reserved for collections, search, and filters."
-msgstr "Reserved for collections, search, and filters."
+msgid "Refreshing"
+msgstr "Refreshing"
 
 msgid "Roads"
 msgstr "Roads"
+
+msgid "Rows per page"
+msgstr "Rows per page"
 
 msgid "RPG map editor"
 msgstr "RPG map editor"
 
 msgid "Save"
 msgstr "Save"
+
+msgid "Search maps"
+msgstr "Search maps"
 
 msgid "Search tiles..."
 msgstr "Search tiles..."
@@ -240,6 +260,9 @@ msgstr "Select a date"
 
 msgid "Select a value"
 msgstr "Select a value"
+
+msgid "Select tool"
+msgstr "Select tool"
 
 msgid "Send comment"
 msgstr "Send comment"
@@ -292,9 +315,6 @@ msgstr "The page you're looking for doesn't exist or has been moved. Let's get y
 msgid "Theme"
 msgstr "Theme"
 
-msgid "This panel is intentionally quiet so future features have a natural place to land."
-msgstr "This panel is intentionally quiet so future features have a natural place to land."
-
 msgid "Tile Library"
 msgstr "Tile Library"
 
@@ -310,17 +330,26 @@ msgstr "Try Again"
 msgid "Try searching from the homepage or check our navigation menu for all available pages."
 msgstr "Try searching from the homepage or check our navigation menu for all available pages."
 
+msgid "Type"
+msgstr "Type"
+
 msgid "Uncategorized"
 msgstr "Uncategorized"
 
 msgid "Undo"
 msgstr "Undo"
 
+msgid "Updated"
+msgstr "Updated"
+
 msgid "User already exists"
 msgstr "User already exists"
 
 msgid "User has been deactivated"
 msgstr "User has been deactivated"
+
+msgid "Visibility"
+msgstr "Visibility"
 
 msgid "Water"
 msgstr "Water"
@@ -338,8 +367,8 @@ msgstr "Welcome Public!"
 msgid "Welcome to TTRPG map editor"
 msgstr "Welcome to TTRPG map editor"
 
-msgid "Workspace"
-msgstr "Workspace"
+msgid "Width"
+msgstr "Width"
 
 msgid "You do not have access to this map"
 msgstr "You do not have access to this map"
