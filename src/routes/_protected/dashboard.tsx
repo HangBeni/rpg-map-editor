@@ -26,13 +26,20 @@ import {
   mapBrowsingSearchDefaults,
   mapBrowsingSearchSchema,
 } from '@/utils/schemas/browsing';
+import { mapListInfiniteQueryConfig } from '@/utils/trpc';
 
 export const Route = createFileRoute('/_protected/dashboard')({
   validateSearch: mapBrowsingSearchSchema,
   search: {
     middlewares: [stripSearchParams(mapBrowsingSearchDefaults)],
   },
-  beforeLoad: async ({ context: { queryClient } }) => {
+  beforeLoad: async ({ context: { queryClient, trpc } }) => {
+    await queryClient.ensureInfiniteQueryData(
+      trpc.map.list.infiniteQueryOptions(
+        mapBrowsingSearchDefaults,
+        mapListInfiniteQueryConfig
+      )
+    );
     const auth = await queryClient.ensureQueryData(getUserQueryOptions());
     if (!auth?.user) {
       throw redirect({ to: '/login' });

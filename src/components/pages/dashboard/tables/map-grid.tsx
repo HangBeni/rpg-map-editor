@@ -1,9 +1,10 @@
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRouteContext, useSearch } from '@tanstack/react-router';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
 
 import { useMapBrowserSearch } from '@/hooks/use-map-browser-search';
+import { mapListInfiniteQueryConfig } from '@/utils/trpc';
 
 import { useMapColumns } from './map-columns';
 import { MapTable } from './map-table';
@@ -35,12 +36,7 @@ export default function MapGrid() {
     isFetchingNextPage,
     isLoading,
   } = useInfiniteQuery(
-    trpc.map.list.infiniteQueryOptions(queryInput, {
-      initialCursor: 0,
-      getNextPageParam: (lastPage) => lastPage.nextCursor,
-      refetchOnWindowFocus: false,
-      placeholderData: keepPreviousData,
-    })
+    trpc.map.list.infiniteQueryOptions(queryInput, mapListInfiniteQueryConfig)
   );
 
   const columns = useMapColumns();
