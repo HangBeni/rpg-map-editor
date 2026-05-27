@@ -1,8 +1,14 @@
 import { z } from 'zod';
 
 export const MAP_FETCH_SIZE = 1;
+export const TOKEN_FETCH_SIZE = 1;
 
-export const dashboardItemTypeSchema = z.enum(['maps']).catch('maps');
+export const dashboardItemTypes = ['maps', 'tokens'] as const;
+export const dashboardItemTypeSchema = z.enum(dashboardItemTypes);
+export const dashboardItemTypesSchema = z
+  .array(dashboardItemTypeSchema)
+  .catch([...dashboardItemTypes])
+  .default([...dashboardItemTypes]);
 
 export const mapTableSortColumns = [
   'id',
@@ -17,6 +23,16 @@ export const mapTableSortColumns = [
 
 export const mapTableSortColumnSchema = z.enum(mapTableSortColumns);
 
+export const tokenTableSortColumns = [
+  'id',
+  'name',
+  'description',
+  'createdAt',
+  'updatedAt',
+] as const;
+
+export const tokenTableSortColumnSchema = z.enum(tokenTableSortColumns);
+
 export const mapTableSortingSchema = z
   .array(
     z.object({
@@ -27,14 +43,20 @@ export const mapTableSortingSchema = z
   .catch([])
   .default([]);
 
+export const tokenTableSortingSchema = z
+  .array(
+    z.object({
+      id: tokenTableSortColumnSchema,
+      desc: z.boolean().catch(false).default(false),
+    })
+  )
+  .catch([])
+  .default([]);
+
 export const mapBrowsingSearchSchema = z.object({
-  search: z
-    .string()
-    .catch('')
-    .default('')
-    .transform((value) => value.trim()),
-  sorting: mapTableSortingSchema,
-  type: dashboardItemTypeSchema.default('maps'),
+  mapSearch: z.string().trim().catch('').default(''),
+  mapSorting: mapTableSortingSchema,
+  types: dashboardItemTypesSchema,
   limit: z
     .number()
     .int()
@@ -43,27 +65,60 @@ export const mapBrowsingSearchSchema = z.object({
     .default(MAP_FETCH_SIZE),
 });
 
+export const tokenBrowsingSearchSchema = z.object({
+  tokenSearch: z.string().trim().catch('').default(''),
+  tokenSorting: tokenTableSortingSchema,
+  types: dashboardItemTypesSchema,
+  limit: z
+    .number()
+    .int()
+    .positive()
+    .catch(TOKEN_FETCH_SIZE)
+    .default(TOKEN_FETCH_SIZE),
+});
+
 export const mapListInputSchema = z.object({
   cursor: z.number().int().nonnegative().nullish(),
   limit: z.number().int().positive().max(100).catch(5).default(5),
   search: z.string().trim().catch('').default(''),
   sorting: mapTableSortingSchema,
-  type: dashboardItemTypeSchema.default('maps'),
+});
+
+export const tokenTemplateListInputSchema = z.object({
+  cursor: z.number().int().nonnegative().nullish(),
+  limit: z.number().int().positive().max(100).catch(5).default(5),
+  search: z.string().trim().catch('').default(''),
+  sorting: tokenTableSortingSchema,
 });
 
 export type DashboardItemType = z.infer<typeof dashboardItemTypeSchema>;
 export type MapBrowsingSearch = z.infer<typeof mapBrowsingSearchSchema>;
+export type TokenBrowsingSearch = z.infer<typeof tokenBrowsingSearchSchema>;
 export type MapTableSortColumn = z.infer<typeof mapTableSortColumnSchema>;
+export type TokenTableSortColumn = z.infer<typeof tokenTableSortColumnSchema>;
 
 export const mapBrowsingSearchDefaults = {
-  search: '',
-  sorting: [],
-  type: 'maps',
+  mapSearch: '',
+  mapSorting: [],
+  types: [...dashboardItemTypes],
   limit: MAP_FETCH_SIZE,
 } satisfies MapBrowsingSearch;
+
+export const tokenBrowsingSearchDefaults = {
+  tokenSearch: '',
+  tokenSorting: [],
+  types: [...dashboardItemTypes],
+  limit: TOKEN_FETCH_SIZE,
+} satisfies TokenBrowsingSearch;
 
 export function isMapTableSortColumn(
   value: string
 ): value is MapTableSortColumn {
   return mapTableSortColumns.includes(value as MapTableSortColumn);
+}
+
+export function isTokenTableSortColumn(
+  value: string
+): value is TokenTableSortColumn {
+  return tokenTableSortColumns.includes(value as TokenTableSortColumn);
 }

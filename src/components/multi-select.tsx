@@ -69,6 +69,9 @@ interface MultiSelectProps
   /** The default selected values when the component mounts. */
   defaultValue?: string[];
 
+  /** Controlled selected values. */
+  value?: string[];
+
   /**
    * Placeholder text to be displayed when no values are selected.
    * Optional, defaults to "Select options".
@@ -77,7 +80,7 @@ interface MultiSelectProps
 
   /**
    * Maximum number of items to display. Extra selected items will be summarized.
-   * Optional, defaults to 3.
+   * Optional, defaults to 2.
    */
   maxCount?: number;
 
@@ -123,14 +126,23 @@ export const MultiSelect = React.forwardRef<
       asChild = false,
       enableSearch = false,
       className,
+      value,
       ...props
     },
     ref
   ) => {
     const { t } = useLingui();
-    const [selectedValues, setSelectedValues] =
+    const [internalSelectedValues, setInternalSelectedValues] =
       React.useState<string[]>(defaultValue);
     const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
+    const selectedValues = value ?? internalSelectedValues;
+
+    const setSelectedValues = (nextSelectedValues: string[]) => {
+      if (value === undefined) {
+        setInternalSelectedValues(nextSelectedValues);
+      }
+      onValueChange(nextSelectedValues);
+    };
 
     const handleInputKeyDown = (
       event: React.KeyboardEvent<HTMLInputElement>
@@ -141,7 +153,6 @@ export const MultiSelect = React.forwardRef<
         const newSelectedValues = [...selectedValues];
         newSelectedValues.pop();
         setSelectedValues(newSelectedValues);
-        onValueChange(newSelectedValues);
       }
     };
 
@@ -150,12 +161,10 @@ export const MultiSelect = React.forwardRef<
         ? selectedValues.filter((value) => value !== option)
         : [...selectedValues, option];
       setSelectedValues(newSelectedValues);
-      onValueChange(newSelectedValues);
     };
 
     const handleClear = () => {
       setSelectedValues([]);
-      onValueChange([]);
     };
 
     const handleTogglePopover = () => {

@@ -1,7 +1,8 @@
+import { getTableColumns } from 'drizzle-orm';
 import { index, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
-import { asset } from '@/db/schemas/asset';
+import { asset, assetCols } from '@/db/schemas/asset';
 import { user } from '@/db/schemas/auth';
 
 export const tokenTemplate = pgTable(
@@ -25,3 +26,10 @@ export const tokenTemplate = pgTable(
   },
   (table) => [index('token_template_created_by_idx').on(table.createdBy)]
 );
+
+export const tokenTemplateCols = getTableColumns(tokenTemplate);
+export const { iconAssetId, ...restOfTokenTemplateCols } = tokenTemplateCols;
+export const tokenTemplateWithAssetCols = {
+  ...restOfTokenTemplateCols,
+  iconAsset: assetCols,
+};

@@ -1,4 +1,5 @@
-import { index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { getTableColumns } from 'drizzle-orm';
+import { index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
 import { user } from '@/db/schemas/auth';
@@ -8,10 +9,9 @@ export const asset = pgTable(
   'asset',
   {
     id: text().primaryKey().$defaultFn(ulid),
-    type: assetTypeEnum().array().default([]).notNull(),
+    type: assetTypeEnum().default('link').notNull(),
     url: text().notNull(),
     mimeType: text(),
-    sizeBytes: integer(),
     createdBy: text().references(() => user.id, {
       onDelete: 'set null',
     }),
@@ -23,3 +23,5 @@ export const asset = pgTable(
   },
   (table) => [index('asset_created_by_idx').on(table.createdBy)]
 );
+
+export const assetCols = getTableColumns(asset);

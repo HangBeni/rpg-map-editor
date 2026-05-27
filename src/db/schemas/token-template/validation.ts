@@ -1,18 +1,20 @@
+import { createSelectSchema } from 'drizzle-zod';
 import z from 'zod';
 
-export const tokenTemplateSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  description: z.string().nullable(),
-  iconAssetId: z.string().nullable(),
-  metadata: z.record(z.string(), z.unknown()),
-  createdBy: z.string().nullable(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
-});
+import { assetSchema } from '../asset/validation';
+import { tokenTemplate } from '.';
+
+export const tokenTemplateSchema = createSelectSchema(tokenTemplate);
+export const tokenTemplateWithAssetSchema = tokenTemplateSchema
+  .extend({
+    iconAsset: assetSchema.nullable(),
+  })
+  .omit({ iconAssetId: true });
 
 export type TokenTemplate = z.infer<typeof tokenTemplateSchema>;
-
+export type TokenTemplateWithAsset = z.infer<
+  typeof tokenTemplateWithAssetSchema
+>;
 export const tokenTemplateInsertSchema = z.object({
   id: z.string().min(1).optional(),
   name: z.string().min(1),
