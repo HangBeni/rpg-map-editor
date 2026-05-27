@@ -30,3 +30,7 @@ export const mapChunkDeleteSchema = z.object({
   chunkY: z.number().int(),
   layer: z.string().min(1),
 });
+
+export type MapChunkList = z.infer<typeof mapChunkListSchema>;
+export type MapChunkUpsert = z.infer<typeof mapChunkUpsertSchema>;
+export type MapChunkDelete = z.infer<typeof mapChunkDeleteSchema>;

@@ -24,16 +24,17 @@ export const tokenInstanceListSchema = z.object({
   mapId: z.string().min(1),
 });
 
-export const tokenInstanceInsertSchema = z.object({
+export const tokenInstanceUpsertSchema = z.object({
   id: z.string().min(1).optional(),
   mapId: z.string().min(1),
   templateId: z.string().min(1),
-  nameOverride: z.string().optional(),
-  posX: z.number().int().optional(),
-  posY: z.number().int().optional(),
-  rotation: z.number().int().optional(),
-  visibility: tokenVisibilitySchema.optional(),
-  metadata: z.record(z.string(), z.unknown()).optional(),
+  nameOverride: z.string().nullable().optional(),
+  posX: z.number().int().default(0),
+  posY: z.number().int().default(0),
+  rotation: z.number().int().default(0),
+  visibility: tokenVisibilitySchema.default('public'),
+  version: z.number().int().positive().optional(),
+  metadata: z.record(z.string(), z.unknown()).default({}),
 });
 
 export const tokenInstanceUpdateInputSchema = z.object({
@@ -42,29 +43,18 @@ export const tokenInstanceUpdateInputSchema = z.object({
   posY: z.number().int().optional(),
 });
 
-export const tokenInstanceUpdateSchema = z
-  .object({
-    id: z.string().min(1),
-    nameOverride: z.string().nullable().optional(),
-    posX: z.number().int().optional(),
-    posY: z.number().int().optional(),
-    rotation: z.number().int().optional(),
-    visibility: tokenVisibilitySchema.optional(),
-    version: z.number().int().positive().optional(),
-    metadata: z.record(z.string(), z.unknown()).optional(),
-  })
-  .refine(
-    (input) =>
-      input.nameOverride !== undefined ||
-      input.posX !== undefined ||
-      input.posY !== undefined ||
-      input.rotation !== undefined ||
-      input.visibility !== undefined ||
-      input.version !== undefined ||
-      input.metadata !== undefined,
-    { message: 'At least one field must be updated' }
-  );
-
 export const tokenInstanceDeleteSchema = z.object({
   id: z.string().min(1),
 });
+
+export const tokenInstanceInsertSchema = tokenInstanceUpsertSchema;
+export const tokenInstanceUpdateSchema = tokenInstanceUpsertSchema.required({
+  id: true,
+});
+
+export type TokenInstanceList = z.infer<typeof tokenInstanceListSchema>;
+export type TokenInstanceUpsert = z.infer<typeof tokenInstanceUpsertSchema>;
+export type TokenInstanceUpdateInput = z.infer<
+  typeof tokenInstanceUpdateInputSchema
+>;
+export type TokenInstanceDelete = z.infer<typeof tokenInstanceDeleteSchema>;

@@ -21,35 +21,23 @@ export const noteListSchema = z.object({
   mapId: z.string().min(1),
 });
 
-export const noteInsertSchema = z.object({
+export const noteUpsertSchema = z.object({
   id: z.string().min(1).optional(),
   mapId: z.string().min(1),
-  visibility: noteVisibilitySchema.optional(),
-  visibilityRules: z.record(z.string(), z.unknown()).optional(),
-  content: z.record(z.string(), z.unknown()).optional(),
-  posX: z.number().int().optional(),
-  posY: z.number().int().optional(),
+  visibility: noteVisibilitySchema.default('gm_only'),
+  visibilityRules: z.record(z.string(), z.unknown()).default({}),
+  content: z.record(z.string(), z.unknown()).default({}),
+  posX: z.number().int().default(0),
+  posY: z.number().int().default(0),
 });
-
-export const noteUpdateSchema = z
-  .object({
-    id: z.string().min(1),
-    visibility: noteVisibilitySchema.optional(),
-    visibilityRules: z.record(z.string(), z.unknown()).optional(),
-    content: z.record(z.string(), z.unknown()).optional(),
-    posX: z.number().int().optional(),
-    posY: z.number().int().optional(),
-  })
-  .refine(
-    (input) =>
-      input.visibility !== undefined ||
-      input.visibilityRules !== undefined ||
-      input.content !== undefined ||
-      input.posX !== undefined ||
-      input.posY !== undefined,
-    { message: 'At least one field must be updated' }
-  );
 
 export const noteDeleteSchema = z.object({
   id: z.string().min(1),
 });
+
+export const noteInsertSchema = noteUpsertSchema;
+export const noteUpdateSchema = noteUpsertSchema.required({ id: true });
+
+export type NoteList = z.infer<typeof noteListSchema>;
+export type NoteUpsert = z.infer<typeof noteUpsertSchema>;
+export type NoteDelete = z.infer<typeof noteDeleteSchema>;
