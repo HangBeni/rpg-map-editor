@@ -34,7 +34,10 @@ export function TokenCard({ row }: { row: Row<TokenTemplateWithAsset> }) {
             <p className='truncate font-semibold text-base'>{token.name}</p>
             <Badge className='shrink-0 gap-1 rounded-md' variant='outline'>
               <UserRound className='size-3' />
-              {token.createdBy ? t`Mine` : t`Global`}
+              {token.createdBy && t`Mine`}
+            </Badge>
+            <Badge className='shrink-0 gap-1 rounded-md' variant='outline'>
+              {token.public ? t`Public` : t`Private`}
             </Badge>
           </div>
           <p className='truncate font-mono text-muted-foreground text-xs'>

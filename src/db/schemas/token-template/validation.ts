@@ -20,6 +20,7 @@ export const tokenTemplateInsertSchema = z.object({
   name: z.string().min(1),
   description: z.string().optional(),
   iconAssetId: z.string().optional(),
+  public: z.boolean().optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
@@ -29,6 +30,7 @@ export const tokenTemplateUpdateSchema = z
     name: z.string().min(1).optional(),
     description: z.string().nullable().optional(),
     iconAssetId: z.string().nullable().optional(),
+    public: z.boolean().default(false),
     metadata: z.record(z.string(), z.unknown()).optional(),
   })
   .refine(

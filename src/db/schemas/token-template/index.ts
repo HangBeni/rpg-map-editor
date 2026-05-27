@@ -1,5 +1,12 @@
 import { getTableColumns } from 'drizzle-orm';
-import { index, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
 import { asset, assetCols } from '@/db/schemas/asset';
@@ -14,10 +21,13 @@ export const tokenTemplate = pgTable(
     iconAssetId: text().references(() => asset.id, {
       onDelete: 'set null',
     }),
+    public: boolean().notNull().default(false),
     metadata: jsonb().$type<Record<string, unknown>>().default({}).notNull(),
-    createdBy: text().references(() => user.id, {
-      onDelete: 'set null',
-    }),
+    createdBy: text()
+      .notNull()
+      .references(() => user.id, {
+        onDelete: 'cascade',
+      }),
     createdAt: timestamp().defaultNow().notNull(),
     updatedAt: timestamp()
       .defaultNow()
