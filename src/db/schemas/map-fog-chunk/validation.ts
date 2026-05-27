@@ -29,3 +29,7 @@ export const mapFogChunkDeleteSchema = z.object({
   chunkX: z.number().int(),
   chunkY: z.number().int(),
 });
+
+export type MapFogChunkList = z.infer<typeof mapFogChunkListSchema>;
+export type MapFogChunkUpsert = z.infer<typeof mapFogChunkUpsertSchema>;
+export type MapFogChunkDelete = z.infer<typeof mapFogChunkDeleteSchema>;

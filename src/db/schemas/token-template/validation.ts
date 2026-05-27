@@ -15,33 +15,24 @@ export type TokenTemplate = z.infer<typeof tokenTemplateSchema>;
 export type TokenTemplateWithAsset = z.infer<
   typeof tokenTemplateWithAssetSchema
 >;
-export const tokenTemplateInsertSchema = z.object({
+
+export const tokenTemplateUpsertSchema = z.object({
   id: z.string().min(1).optional(),
   name: z.string().min(1),
-  description: z.string().optional(),
-  iconAssetId: z.string().optional(),
-  public: z.boolean().optional(),
+  description: z.string().nullable().optional(),
+  iconAssetId: z.string().nullable().optional(),
+  public: z.boolean().default(false),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
-
-export const tokenTemplateUpdateSchema = z
-  .object({
-    id: z.string().min(1),
-    name: z.string().min(1).optional(),
-    description: z.string().nullable().optional(),
-    iconAssetId: z.string().nullable().optional(),
-    public: z.boolean().default(false),
-    metadata: z.record(z.string(), z.unknown()).optional(),
-  })
-  .refine(
-    (input) =>
-      input.name !== undefined ||
-      input.description !== undefined ||
-      input.iconAssetId !== undefined ||
-      input.metadata !== undefined,
-    { message: 'At least one field must be updated' }
-  );
 
 export const tokenTemplateDeleteSchema = z.object({
   id: z.string().min(1),
 });
+
+export const tokenTemplateInsertSchema = tokenTemplateUpsertSchema;
+export const tokenTemplateUpdateSchema = tokenTemplateUpsertSchema.required({
+  id: true,
+});
+
+export type TokenTemplateUpsert = z.infer<typeof tokenTemplateUpsertSchema>;
+export type TokenTemplateDelete = z.infer<typeof tokenTemplateDeleteSchema>;
