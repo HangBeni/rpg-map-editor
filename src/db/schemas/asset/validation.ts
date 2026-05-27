@@ -9,8 +9,7 @@ export const assetSchema = createSelectSchema(asset);
 export type Asset = z.infer<typeof assetSchema>;
 
 export const assetInsertSchema = z.object({
-  id: z.string().min(1).optional(),
-  type: z.array(assetTypeSchema).default([]),
+  type: assetTypeSchema.default('link'),
   url: z.string().min(1),
   mimeType: z.string().optional(),
 });
@@ -18,9 +17,9 @@ export const assetInsertSchema = z.object({
 export const assetUpdateSchema = z
   .object({
     id: z.string().min(1),
-    type: z.array(assetTypeSchema).optional(),
-    url: z.string().min(1).optional(),
-    mimeType: z.string().nullable().optional(),
+    type: assetTypeSchema.default('link'),
+    url: z.string().min(1),
+    mimeType: z.string().optional(),
   })
   .refine(
     (input) =>
