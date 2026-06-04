@@ -1,6 +1,6 @@
 import { Trans } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
-import { MapPlus } from 'lucide-react';
+import { LayersPlus, MapPlus } from 'lucide-react';
 
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -34,15 +34,36 @@ export default function ActionGroup({ className }: { className?: string }) {
         <Tooltip>
           <TooltipTrigger asChild>
             <Link
+              aria-label='Create new token template'
+              className={buttonVariants({
+                className: 'rounded-full!',
+                size: 'icon',
+                variant: 'ghost',
+              })}
+              to='/token/$id'
+              params={{ id: '_new' }}>
+              <LayersPlus />
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>
+              <Trans>Create new token template</Trans>
+            </p>
+          </TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Link
               aria-label='Create new map'
               className={buttonVariants({
-                className: 'rounded-full',
+                className: 'rounded-full!',
                 size: 'icon',
                 variant: 'ghost',
               })}
               to='/map/$id'
               params={{ id: '_new' }}>
-              <MapPlus className='size-4' />
+              <MapPlus />
             </Link>
           </TooltipTrigger>
           <TooltipContent>
