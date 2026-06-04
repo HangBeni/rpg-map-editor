@@ -28,9 +28,8 @@ export const tokenInstance = pgTable(
     posY: integer().default(0).notNull(),
     rotation: integer().default(0).notNull(),
     visibility: tokenVisibilityEnum().default('public').notNull(),
-    ownerId: text()
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+    ownerId: text().references(() => user.id, { onDelete: 'set null' }),
+    modifiedBy: text().references(() => user.id, { onDelete: 'set null' }),
     version: integer().default(1).notNull(),
     metadata: jsonb().$type<Record<string, unknown>>().default({}).notNull(),
     createdAt: timestamp().defaultNow().notNull(),
@@ -40,7 +39,6 @@ export const tokenInstance = pgTable(
       .notNull(),
   },
   (table) => [
-    index('token_instance_map_id_idx').on(table.mapId),
     index('token_instance_map_pos_idx').on(table.mapId, table.posX, table.posY),
   ]
 );
