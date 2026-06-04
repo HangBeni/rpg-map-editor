@@ -1,4 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
+import { Link } from '@tanstack/react-router';
 import type { Row } from '@tanstack/react-table';
 import { Clock, FileText, Image as ImageIcon, UserRound } from 'lucide-react';
 
@@ -14,7 +15,10 @@ export function TokenCard({ row }: { row: Row<TokenTemplateWithAsset> }) {
     token.iconAsset?.mimeType?.toLowerCase().startsWith('image/');
 
   return (
-    <div className='group relative overflow-hidden rounded-lg border border-border/50 bg-card/80 p-4 text-card-foreground transition duration-200 hover:border-primary/30 hover:bg-card hover:shadow-sm'>
+    <Link
+      className='group relative overflow-hidden rounded-lg border border-border/50 bg-card/80 p-4 text-card-foreground transition duration-200 hover:border-primary/30 hover:bg-card hover:shadow-sm'
+      params={{ id: token.id }}
+      to='/token/$id'>
       <div className='absolute inset-x-0 top-0 h-px bg-linear-to-r from-violet-500 via-sky-500 to-emerald-400 opacity-70' />
 
       <div className='flex items-start gap-3'>
@@ -64,6 +68,6 @@ export function TokenCard({ row }: { row: Row<TokenTemplateWithAsset> }) {
           {t`Updated`} {formatDate(token.updatedAt, true)}
         </span>
       </div>
-    </div>
+    </Link>
   );
 }
