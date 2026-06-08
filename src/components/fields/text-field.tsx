@@ -1,11 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
-import type { StandardSchemaV1Issue } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/utils';
 import { useFieldContext } from '@/utils/form';
+import { getFieldErrorMessage } from '@/utils/form-errors';
 
 interface TextFieldProps extends ComponentProps<typeof Input> {
   label?: string;
@@ -16,12 +16,15 @@ interface TextFieldProps extends ComponentProps<typeof Input> {
 export function TextField(props: TextFieldProps) {
   const { t } = useLingui();
   const field = useFieldContext<string | null>();
-  const fieldError: StandardSchemaV1Issue | undefined =
-    field.state.meta.errors[0];
-  const formError: StandardSchemaV1Issue | undefined =
-    field.form.state.errors[0]?.[field.name]?.[0];
-  const error = fieldError?.message || formError?.message;
-  const { label, example, className, optional, ...rest } = props;
+  const error = getFieldErrorMessage(field);
+  const {
+    label,
+    example,
+    className,
+    optional,
+    required = !optional,
+    ...rest
+  } = props;
 
   return (
     <div className='flex flex-col gap-2'>
@@ -32,7 +35,7 @@ export function TextField(props: TextFieldProps) {
             error && 'text-destructive'
           )}>
           {label}
-          {!optional && <span className='text-destructive'>*</span>}
+          {required && <span className='text-destructive'>*</span>}
         </Label>
       )}
 
@@ -42,6 +45,7 @@ export function TextField(props: TextFieldProps) {
           error && 'border-destructive focus-visible:ring-destructive',
           className
         )}
+        required={required}
         value={field.state.value ?? ''}
         onChange={(e) => {
           const { value } = e.target;

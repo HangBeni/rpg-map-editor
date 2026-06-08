@@ -1,23 +1,25 @@
-import type { StandardSchemaV1Issue } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/utils';
 import { useFieldContext } from '@/utils/form';
+import { getFieldErrorMessage } from '@/utils/form-errors';
 
 interface TextareaProps extends ComponentProps<typeof Textarea> {
   label?: string;
   optional?: boolean;
 }
 
-export function TextareaField({ label, optional, ...props }: TextareaProps) {
+export function TextareaField({
+  label,
+  optional,
+  required = !optional,
+  ...props
+}: TextareaProps) {
   const field = useFieldContext<string | null>();
-  const fieldError: StandardSchemaV1Issue | undefined =
-    field.state.meta.errors[0];
-  const formError: StandardSchemaV1Issue | undefined =
-    field.form.state.errors[0]?.[field.name]?.[0];
-  const error = fieldError?.message || formError?.message;
+  const error = getFieldErrorMessage(field);
+  const { className, ...rest } = props;
 
   return (
     <div className='flex flex-col gap-2'>
@@ -28,21 +30,23 @@ export function TextareaField({ label, optional, ...props }: TextareaProps) {
             error && 'text-destructive'
           )}>
           {label}
-          {!optional && <span className='text-destructive'>*</span>}
+          {required && <span className='text-destructive'>*</span>}
         </Label>
       )}
       <Textarea
         className={cn(
           'resize-none',
-          error && 'border-destructive focus-visible:ring-destructive'
+          error && 'border-destructive focus-visible:ring-destructive',
+          className
         )}
+        required={required}
         value={field.state.value ?? ''}
         onChange={(event) => {
           const { value } = event.target;
           if (optional) field.handleChange(value ? value : null);
           else field.handleChange(value);
         }}
-        {...props}
+        {...rest}
       />
       {error && <p className='font-medium text-destructive text-sm'>{error}</p>}
     </div>

@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import type { StandardSchemaV1Issue } from '@tanstack/react-form';
 import { CalendarIcon } from 'lucide-react';
 import { type ComponentProps, useState } from 'react';
 
@@ -16,6 +15,7 @@ import {
 import { isValidLocale } from '@/db/schemas/locale/validation';
 import { addTimeStringToDate, cn, formatDate, formatTime } from '@/utils';
 import { useFieldContext } from '@/utils/form';
+import { getFieldErrorMessage } from '@/utils/form-errors';
 import { dateFnsLocales } from '@/utils/lingui/i18n';
 import { defaultLocale } from '@/utils/lingui/locales';
 
@@ -34,11 +34,7 @@ export function DateField(props: DateFieldProps) {
   const { i18n } = useLingui();
   const [open, setOpen] = useState(false);
   const field = useFieldContext<Date | undefined>();
-  const fieldError: StandardSchemaV1Issue | undefined =
-    field.state.meta.errors[0];
-  const formError: StandardSchemaV1Issue | undefined =
-    field.form.state.errors[0]?.[field.name]?.[0];
-  const error = fieldError?.message || formError?.message;
+  const error = getFieldErrorMessage(field);
   const calendarLocale =
     dateFnsLocales[isValidLocale(i18n.locale) ? i18n.locale : defaultLocale];
 

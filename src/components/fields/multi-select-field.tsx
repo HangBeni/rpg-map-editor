@@ -1,10 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
-import type { StandardSchemaV1Issue } from '@tanstack/react-form';
 
 import { MultiSelect } from '@/components/multi-select';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/utils';
 import { useFieldContext } from '@/utils/form';
+import { getFieldErrorMessage } from '@/utils/form-errors';
 
 interface MultiSelectFieldProps {
   label: string;
@@ -20,11 +20,7 @@ interface MultiSelectFieldProps {
 export function MultiSelectField(props: MultiSelectFieldProps) {
   const { t } = useLingui();
   const field = useFieldContext<string[]>();
-  const fieldError: StandardSchemaV1Issue | undefined =
-    field.state.meta.errors[0];
-  const formError: StandardSchemaV1Issue | undefined =
-    field.form.state.errors[0]?.[field.name]?.[0];
-  const error = fieldError?.message || formError?.message;
+  const error = getFieldErrorMessage(field);
 
   return (
     <div className='flex flex-col gap-2'>

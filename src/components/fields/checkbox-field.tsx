@@ -1,10 +1,10 @@
-import type { StandardSchemaV1Issue } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/utils';
 import { useFieldContext } from '@/utils/form';
+import { getFieldErrorMessage } from '@/utils/form-errors';
 
 interface CheckboxFieldProps extends ComponentProps<typeof Checkbox> {
   label?: string;
@@ -14,11 +14,7 @@ interface CheckboxFieldProps extends ComponentProps<typeof Checkbox> {
 
 export function CheckboxField(props: CheckboxFieldProps) {
   const field = useFieldContext<boolean>();
-  const fieldError: StandardSchemaV1Issue | undefined =
-    field.state.meta.errors[0];
-  const formError: StandardSchemaV1Issue | undefined =
-    field.form.state.errors[0]?.[field.name]?.[0];
-  const error = fieldError?.message || formError?.message;
+  const error = getFieldErrorMessage(field);
   const { label, optional, className, ...rest } = props;
 
   return (

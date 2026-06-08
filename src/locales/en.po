@@ -13,13 +13,48 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. js-lingui-explicit-id
+msgid "Token template not found"
+msgstr "Token template not found"
+
+#. js-lingui-explicit-id
+msgid "Only template owners can edit templates"
+msgstr "Only template owners can edit templates"
+
+#. js-lingui-explicit-id
+msgid "Only template owners can delete templates"
+msgstr "Only template owners can delete templates"
+
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} selected"
 
+#. placeholder {0}: values.name
+msgid "{0} Variant"
+msgstr "{0} Variant"
+
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
 msgstr "+ {0} more"
+
+msgid "Abilities"
+msgstr "Abilities"
+
+msgid "Ability name"
+msgstr "Ability name"
+
+msgid "Add Ability"
+msgstr "Add Ability"
+
+msgid "Add Group"
+msgstr "Add Group"
+
+msgid "Add Item"
+msgstr "Add Item"
+
+
+msgid "Add Tag"
+msgstr "Add Tag"
 
 msgid "An error occurred while loading the data."
 msgstr "An error occurred while loading the data."
@@ -27,8 +62,17 @@ msgstr "An error occurred while loading the data."
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
 
+msgid "Basic Info"
+msgstr "Basic Info"
+
+msgid "Bonus"
+msgstr "Bonus"
+
 msgid "Builder"
 msgstr "Builder"
+
+msgid "Character"
+msgstr "Character"
 
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
@@ -48,14 +92,37 @@ msgstr "Comments"
 msgid "Create a map or change filters to see results here."
 msgstr "Create a map or change filters to see results here."
 
+msgid "Create a token template or change filters to see results here."
+msgstr "Create a token template or change filters to see results here."
+
+msgid "Create and manage templates"
+msgstr "Create and manage templates"
+
 msgid "Create map"
 msgstr "Create map"
 
 msgid "Create new map"
 msgstr "Create new map"
 
-msgid "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
-msgstr "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
+msgid "Create new token template"
+msgstr "Create new token template"
+
+msgid "Create orderable key-value metadata groups."
+msgstr "Create orderable key-value metadata groups."
+
+msgid "Create Variant"
+msgstr "Create Variant"
+
+msgid "Created"
+msgstr "Created"
+
+msgid "Creation is not wired to a save mutation yet. This page keeps the editor "
+"ready without inventing map data."
+msgstr "Creation is not wired to a save mutation yet. This page keeps the "
+"editor ready without inventing map data."
+
+msgid "Custom Groups"
+msgstr "Custom Groups"
 
 msgid "Dark"
 msgstr "Dark"
@@ -66,8 +133,14 @@ msgstr "Dashboard"
 msgid "Decor"
 msgstr "Decor"
 
+msgid "Decrease quantity"
+msgstr "Decrease quantity"
+
 msgid "Delete all"
 msgstr "Delete all"
+
+msgid "Description"
+msgstr "Description"
 
 msgid "Details"
 msgstr "Details"
@@ -99,6 +172,12 @@ msgstr "Error during action"
 msgid "ex.: {example}"
 msgstr "ex.: {example}"
 
+msgid "Extra notes and searchable labels for template browsing."
+msgstr "Extra notes and searchable labels for template browsing."
+
+msgid "Extras"
+msgstr "Extras"
+
 msgid "Go back"
 msgstr "Go back"
 
@@ -120,23 +199,52 @@ msgstr "Go to next page"
 msgid "Go to previous page"
 msgstr "Go to previous page"
 
+msgid "Group name"
+msgstr "Group name"
+
+msgid "Group Name"
+msgstr "Group Name"
+
 msgid "Height"
 msgstr "Height"
+
+msgid "Hostile creatures"
+msgstr "Hostile creatures"
 
 msgid "Hungarian"
 msgstr "Hungarian"
 
+msgid "Icon"
+msgstr "Icon"
+
 msgid "ID"
 msgstr "ID"
 
-msgid "If this problem persists, please contact our support team with the error details above."
-msgstr "If this problem persists, please contact our support team with the error details above."
+msgid "If this problem persists, please contact our support team with the error "
+"details above."
+msgstr "If this problem persists, please contact our support team with the "
+"error details above."
+
+msgid "Increase quantity"
+msgstr "Increase quantity"
 
 msgid "Invalid email or password"
 msgstr "Invalid email or password"
 
 msgid "Invalid password"
 msgstr "Invalid password"
+
+msgid "Inventory"
+msgstr "Inventory"
+
+msgid "Item name"
+msgstr "Item name"
+
+msgid "Key"
+msgstr "Key"
+
+msgid "Key is required"
+msgstr "Key is required"
 
 msgid "Language"
 msgstr "Language"
@@ -159,8 +267,20 @@ msgstr "Maps"
 msgid "Medium (64x64)"
 msgstr "Medium (64x64)"
 
+msgid "Mine"
+msgstr "Mine"
+
+msgid "Monster"
+msgstr "Monster"
+
 msgid "Name"
 msgstr "Name"
+
+msgid "Name for the group is required"
+msgstr "Name for the group is required"
+
+msgid "Name is required"
+msgstr "Name is required"
 
 msgid "Nature"
 msgstr "Nature"
@@ -171,14 +291,41 @@ msgstr "Need help? Contact your administrator."
 msgid "Need immediate assistance?"
 msgstr "Need immediate assistance?"
 
+msgid "Neutral"
+msgstr "Neutral"
+
+msgid "New"
+msgstr "New"
+
 msgid "New map"
 msgstr "New map"
 
 msgid "New Map"
 msgstr "New Map"
 
+msgid "New Template"
+msgstr "New Template"
+
+msgid "New Template Variant"
+msgstr "New Template Variant"
+
+msgid "No abilities yet. Add one to get started."
+msgstr "No abilities yet. Add one to get started."
+
 msgid "No comments yet."
 msgstr "No comments yet."
+
+msgid "No custom groups yet. Add one to get started."
+msgstr "No custom groups yet. Add one to get started."
+
+msgid "No dashboard sections selected"
+msgstr "No dashboard sections selected"
+
+msgid "No description"
+msgstr "No description"
+
+msgid "No inventory items yet. Add one to get started."
+msgstr "No inventory items yet. Add one to get started."
 
 msgid "No maps found"
 msgstr "No maps found"
@@ -189,14 +336,38 @@ msgstr "No results found."
 msgid "No shared users yet."
 msgstr "No shared users yet."
 
+msgid "No tags yet. Add one to get started."
+msgstr "No tags yet. Add one to get started."
+
 msgid "No tiles found in this map yet."
 msgstr "No tiles found in this map yet."
+
+msgid "No tokens found"
+msgstr "No tokens found"
+
+msgid "Non-player characters"
+msgstr "Non-player characters"
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "NPC"
+msgstr "NPC"
+
+msgid "Objects, hazards, and ambience"
+msgstr "Objects, hazards, and ambience"
 
 msgid "Only map owners can perform this action"
 msgstr "Only map owners can perform this action"
 
 msgid "Open {title}"
 msgstr "Open {title}"
+
+msgid "Or select an icon preset"
+msgstr "Or select an icon preset"
+
+msgid "Orderable items with quantity and notes."
+msgstr "Orderable items with quantity and notes."
 
 msgid "Page"
 msgstr "Page"
@@ -216,17 +387,62 @@ msgstr "Password"
 msgid "Play"
 msgstr "Play"
 
+msgid "Player controlled heroes"
+msgstr "Player controlled heroes"
+
 msgid "Private"
 msgstr "Private"
 
+msgid "Private template notes"
+msgstr "Private template notes"
+
 msgid "Public"
 msgstr "Public"
+
+msgid "Quantity"
+msgstr "Quantity"
 
 msgid "Redo"
 msgstr "Redo"
 
 msgid "Refreshing"
 msgstr "Refreshing"
+
+msgid "Remove ability"
+msgstr "Remove ability"
+
+msgid "Remove group"
+msgstr "Remove group"
+
+msgid "Remove item"
+msgstr "Remove item"
+
+msgid "Remove row"
+msgstr "Remove row"
+
+msgid "Remove tag"
+msgstr "Remove tag"
+
+msgid "Reorder ability"
+msgstr "Reorder ability"
+
+msgid "Reorder group"
+msgstr "Reorder group"
+
+msgid "Reorder item"
+msgstr "Reorder item"
+
+msgid "Reorder row"
+msgstr "Reorder row"
+
+msgid "Reset form"
+msgstr "Reset form"
+
+msgid "Reset to saved"
+msgstr "Reset to saved"
+
+msgid "Reusable actions, traits, or stat rows for this template."
+msgstr "Reusable actions, traits, or stat rows for this template."
 
 msgid "Roads"
 msgstr "Roads"
@@ -246,6 +462,9 @@ msgstr "Search maps"
 msgid "Search tiles..."
 msgstr "Search tiles..."
 
+msgid "Search tokens"
+msgstr "Search tokens"
+
 msgid "Search..."
 msgstr "Search..."
 
@@ -261,6 +480,12 @@ msgstr "Select a date"
 msgid "Select a value"
 msgstr "Select a value"
 
+msgid "Select icon preset"
+msgstr "Select icon preset"
+
+msgid "Select Maps or Tokens to show dashboard content."
+msgstr "Select Maps or Tokens to show dashboard content."
+
 msgid "Select tool"
 msgstr "Select tool"
 
@@ -272,6 +497,9 @@ msgstr "Set new session"
 
 msgid "Set up a new map"
 msgstr "Set up a new map"
+
+msgid "Shape template identity, movement, and sheet defaults."
+msgstr "Shape template identity, movement, and sheet defaults."
 
 msgid "Share"
 msgstr "Share"
@@ -297,6 +525,9 @@ msgstr "Small (24x24)"
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
+msgid "Speed"
+msgstr "Speed"
+
 msgid "Structures"
 msgstr "Structures"
 
@@ -306,11 +537,22 @@ msgstr "Successfully signed in! Redirecting..."
 msgid "System"
 msgstr "System"
 
+msgid "Tag"
+msgstr "Tag"
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "Template description..."
+msgstr "Template description..."
+
 msgid "Terrain"
 msgstr "Terrain"
 
-msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
-msgstr "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
+msgid "The page you're looking for doesn't exist or has been moved. Let's get "
+"you back on track."
+msgstr "The page you're looking for doesn't exist or has been moved. Let's get "
+"you back on track."
 
 msgid "Theme"
 msgstr "Theme"
@@ -321,14 +563,25 @@ msgstr "Tile Library"
 msgid "Toggle grid"
 msgstr "Toggle grid"
 
+msgid "Token Creator"
+msgstr "Token Creator"
+
+msgid "Token template id is undefined"
+msgstr "Token template id is undefined"
+
+msgid "Token template saved"
+msgstr "Token template saved"
+
 msgid "Tokens"
 msgstr "Tokens"
 
 msgid "Try Again"
 msgstr "Try Again"
 
-msgid "Try searching from the homepage or check our navigation menu for all available pages."
-msgstr "Try searching from the homepage or check our navigation menu for all available pages."
+msgid "Try searching from the homepage or check our navigation menu for all "
+"available pages."
+msgstr "Try searching from the homepage or check our navigation menu for all "
+"available pages."
 
 msgid "Type"
 msgstr "Type"
@@ -339,8 +592,14 @@ msgstr "Uncategorized"
 msgid "Undo"
 msgstr "Undo"
 
+msgid "Unsaved"
+msgstr "Unsaved"
+
 msgid "Updated"
 msgstr "Updated"
+
+msgid "Upload placeholder"
+msgstr "Upload placeholder"
 
 msgid "User already exists"
 msgstr "User already exists"
@@ -348,14 +607,28 @@ msgstr "User already exists"
 msgid "User has been deactivated"
 msgstr "User has been deactivated"
 
+msgid "Value"
+msgstr "Value"
+
+msgid "Value is required"
+msgstr "Value is required"
+
+msgid "Variant draft ready"
+msgstr "Variant draft ready"
+
 msgid "Visibility"
 msgstr "Visibility"
+
+msgid "Visible in public token template browsing."
+msgstr "Visible in public token template browsing."
 
 msgid "Water"
 msgstr "Water"
 
-msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
-msgstr "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
+msgid "We encountered an unexpected error. Don't worry, our team has been "
+"notified and we're working on it."
+msgstr "We encountered an unexpected error. Don't worry, our team has been "
+"notified and we're working on it."
 
 #. placeholder {0}: auth.user.name
 msgid "Welcome Public {0}!"
@@ -369,6 +642,9 @@ msgstr "Welcome to TTRPG map editor"
 
 msgid "Width"
 msgstr "Width"
+
+msgid "X feet"
+msgstr "X feet"
 
 msgid "You do not have access to this map"
 msgstr "You do not have access to this map"
