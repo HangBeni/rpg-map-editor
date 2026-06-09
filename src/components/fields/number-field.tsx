@@ -1,23 +1,24 @@
-import type { StandardSchemaV1Issue } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn, formatMaskedNumber, sanitizeMaskedNumber } from '@/utils';
 import { useFieldContext } from '@/utils/form';
+import { getFieldErrorMessage } from '@/utils/form-errors';
 
 interface NumberFieldProps extends ComponentProps<typeof Input> {
   label?: string;
   optional?: boolean;
 }
 
-export function NumberField({ label, optional, ...props }: NumberFieldProps) {
+export function NumberField({
+  label,
+  optional,
+  required = !optional,
+  ...props
+}: NumberFieldProps) {
   const field = useFieldContext<number | null>();
-  const fieldError: StandardSchemaV1Issue | undefined =
-    field.state.meta.errors[0];
-  const formError: StandardSchemaV1Issue | undefined =
-    field.form.state.errors[0]?.[field.name]?.[0];
-  const error = fieldError?.message || formError?.message;
+  const error = getFieldErrorMessage(field);
   const { className, type: _, ...rest } = props;
 
   const maskedValue = formatMaskedNumber(field.state.value);
@@ -30,7 +31,7 @@ export function NumberField({ label, optional, ...props }: NumberFieldProps) {
             error && 'text-destructive'
           )}>
           {label}
-          {!optional && <span className='text-destructive'>*</span>}
+          {required && <span className='text-destructive'>*</span>}
         </Label>
       )}
       <Input
@@ -40,6 +41,7 @@ export function NumberField({ label, optional, ...props }: NumberFieldProps) {
           className
         )}
         value={maskedValue}
+        required={required}
         onChange={(event) => {
           const { value } = event.target;
           const normalized = sanitizeMaskedNumber(value);

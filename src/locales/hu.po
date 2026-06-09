@@ -13,13 +13,47 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. js-lingui-explicit-id
+msgid "Token template not found"
+msgstr "Token sablon nem található"
+
+#. js-lingui-explicit-id
+msgid "Only template owners can edit templates"
+msgstr "Csak a sablon tulajdonosai szerkeszthetik a sablonokat"
+
+#. js-lingui-explicit-id
+msgid "Only template owners can delete templates"
+msgstr "Csak a sablon tulajdonosai törölhetik a sablonokat"
+
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} kijelölve"
 
+#. placeholder {0}: values.name
+msgid "{0} Variant"
+msgstr "{0} másolat"
+
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
 msgstr "+ további {0}"
+
+msgid "Abilities"
+msgstr "Képességek"
+
+msgid "Ability name"
+msgstr "Képesség neve"
+
+msgid "Add Ability"
+msgstr "Képesség hozzáadása"
+
+msgid "Add Group"
+msgstr "Csoport hozzáadása"
+
+msgid "Add Item"
+msgstr "Elem hozzáadása"
+
+msgid "Add Tag"
+msgstr "Címke hozzáadása"
 
 msgid "An error occurred while loading the data."
 msgstr "Hiba történt az adatok betöltése közben."
@@ -27,8 +61,17 @@ msgstr "Hiba történt az adatok betöltése közben."
 msgid "An unexpected error occurred"
 msgstr "Váratlan hiba történt"
 
+msgid "Basic Info"
+msgstr "Alapvető információk"
+
+msgid "Bonus"
+msgstr "Bónusz"
+
 msgid "Builder"
 msgstr "Szerkesztő"
+
+msgid "Character"
+msgstr "Karakter"
 
 msgid "Choose your preferred sign-in method"
 msgstr "Válassza ki a kívánt bejelentkezési módot"
@@ -46,7 +89,15 @@ msgid "Comments"
 msgstr "Megjegyzések"
 
 msgid "Create a map or change filters to see results here."
-msgstr "Hozzon létre egy térképet vagy módosítsa a szűrőket, hogy itt lássa az eredményeket."
+msgstr "Hozzon létre egy térképet vagy módosítsa a szűrőket, hogy itt lássa az "
+"eredményeket."
+
+msgid "Create a token template or change filters to see results here."
+msgstr "Hozzon létre egy token sablont vagy módosítsa a szűrőket, hogy itt "
+"lássa az "
+
+msgid "Create and manage templates"
+msgstr "Sablonok létrehozása és kezelése"
 
 msgid "Create map"
 msgstr "Térkép létrehozása"
@@ -54,8 +105,26 @@ msgstr "Térkép létrehozása"
 msgid "Create new map"
 msgstr "Új térkép létrehozása"
 
-msgid "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
-msgstr "A létrehozás még nincs összekötve mentési művelettel. Ez az oldal készen tartja a szerkesztőt anélkül, hogy kitalált térképadatokat hozna létre."
+msgid "Create new token template"
+msgstr "Új token sablon létrehozása"
+
+msgid "Create orderable key-value metadata groups."
+msgstr "Rendezhető kulcs-érték csoportok létrehozása."
+
+msgid "Create Variant"
+msgstr "Másolat létrehozása"
+
+msgid "Created"
+msgstr "Létrehozva"
+
+msgid "Creation is not wired to a save mutation yet. This page keeps the editor "
+"ready without inventing map data."
+msgstr "A létrehozás még nincs összekötve mentési művelettel. Ez az oldal "
+"készen tartja a szerkesztőt anélkül, hogy kitalált térképadatokat hozna "
+"létre."
+
+msgid "Custom Groups"
+msgstr "Egyéni csoportok"
 
 msgid "Dark"
 msgstr "Sötét"
@@ -66,14 +135,21 @@ msgstr "Irányítópult"
 msgid "Decor"
 msgstr "Díszítés"
 
+msgid "Decrease quantity"
+msgstr "Mennyiség csökkentése"
+
 msgid "Delete all"
 msgstr "Összes törlése"
 
+msgid "Description"
+msgstr "Leírás"
+
 msgid "Details"
-msgstr ""
+msgstr "Részletek"
 
 msgid "Drag tiles onto the canvas, or click to select and inspect."
-msgstr "Húzz lapkákat a vászonra, vagy kattints a kijelöléshez és megtekintéshez."
+msgstr "Húzz lapkákat a vászonra, vagy kattints a kijelöléshez és "
+"megtekintéshez."
 
 msgid "Editor side panel."
 msgstr "Szerkesztő oldalsáv."
@@ -99,6 +175,12 @@ msgstr "Hiba történt a művelet során"
 msgid "ex.: {example}"
 msgstr "pl.: {example}"
 
+msgid "Extra notes and searchable labels for template browsing."
+msgstr "További megjegyzések és kereshető címkék a sablon böngészéshez."
+
+msgid "Extras"
+msgstr "Kiegészítések"
+
 msgid "Go back"
 msgstr "Vissza"
 
@@ -120,23 +202,52 @@ msgstr "Ugrás a következő oldalra"
 msgid "Go to previous page"
 msgstr "Ugrás az előző oldalra"
 
+msgid "Group name"
+msgstr "Csoport neve"
+
+msgid "Group Name"
+msgstr "Csoport neve"
+
 msgid "Height"
 msgstr "Magasság"
+
+msgid "Hostile creatures"
+msgstr "Ellenséges lények"
 
 msgid "Hungarian"
 msgstr "Magyar"
 
+msgid "Icon"
+msgstr "Ikon"
+
 msgid "ID"
 msgstr "ID"
 
-msgid "If this problem persists, please contact our support team with the error details above."
-msgstr "Ha a probléma továbbra is fennáll, kérjük, lépjen kapcsolatba ügyfélszolgálatunkkal a fenti hiba részleteivel."
+msgid "If this problem persists, please contact our support team with the error "
+"details above."
+msgstr "Ha a probléma továbbra is fennáll, kérjük, lépjen kapcsolatba "
+"ügyfélszolgálatunkkal a fenti hiba részleteivel."
+
+msgid "Increase quantity"
+msgstr "Mennyiség növelése"
 
 msgid "Invalid email or password"
 msgstr "Érvénytelen e-mail-cím vagy jelszó"
 
 msgid "Invalid password"
 msgstr "Érvénytelen jelszó"
+
+msgid "Inventory"
+msgstr "Felszerelés"
+
+msgid "Item name"
+msgstr "Tárgy neve"
+
+msgid "Key"
+msgstr "Kulcs"
+
+msgid "Key is required"
+msgstr "Szükséges megadni a kulcsot"
 
 msgid "Language"
 msgstr "Nyelv"
@@ -159,8 +270,20 @@ msgstr "Térképek"
 msgid "Medium (64x64)"
 msgstr "Közepes (64x64)"
 
+msgid "Mine"
+msgstr "Saját"
+
+msgid "Monster"
+msgstr "Szörny"
+
 msgid "Name"
 msgstr "Név"
+
+msgid "Name for the group is required"
+msgstr "Kötelező megadni a csoport nevét"
+
+msgid "Name is required"
+msgstr "Név kötelező"
 
 msgid "Nature"
 msgstr "Természet"
@@ -171,14 +294,41 @@ msgstr "Segítségre van szüksége? Vegye fel a kapcsolatot a rendszergazdájá
 msgid "Need immediate assistance?"
 msgstr "Azonnali segítségre van szüksége?"
 
+msgid "Neutral"
+msgstr "Semleges"
+
+msgid "New"
+msgstr "Új"
+
 msgid "New map"
 msgstr "Új térkép"
 
 msgid "New Map"
 msgstr "Új térkép"
 
+msgid "New Template"
+msgstr "Új sablon"
+
+msgid "New Template Variant"
+msgstr "Új sablon másolat"
+
+msgid "No abilities yet. Add one to get started."
+msgstr "Még nincsenek képességek. Adj hozzá egyet a kezdéshez."
+
 msgid "No comments yet."
 msgstr "Még nincsenek megjegyzések."
+
+msgid "No custom groups yet. Add one to get started."
+msgstr "Még nincsenek egyéni csoportok. Adj hozzá egyet a kezdéshez."
+
+msgid "No dashboard sections selected"
+msgstr "Nem választottál ki egyetlen szekciót sem"
+
+msgid "No description"
+msgstr "Nincs leírás"
+
+msgid "No inventory items yet. Add one to get started."
+msgstr "Még nincsenek felszerelési tárgyak. Adj hozzá egyet a kezdéshez."
 
 msgid "No maps found"
 msgstr "Nincs térkép található"
@@ -189,14 +339,38 @@ msgstr "Nincs találat."
 msgid "No shared users yet."
 msgstr "Még nincsenek megosztott felhasználók."
 
+msgid "No tags yet. Add one to get started."
+msgstr "Még nincsenek címkék. Adj hozzá egyet a kezdéshez."
+
 msgid "No tiles found in this map yet."
 msgstr "Ezen a térképen még nincsenek lapkák."
+
+msgid "No tokens found"
+msgstr "Nincs token található"
+
+msgid "Non-player characters"
+msgstr "Nem játékos karakterek"
+
+msgid "Notes"
+msgstr "Megjegyzések"
+
+msgid "NPC"
+msgstr "NPC"
+
+msgid "Objects, hazards, and ambience"
+msgstr "Objektumok, veszélyek és hatások"
 
 msgid "Only map owners can perform this action"
 msgstr "Ezt a műveletet csak a térkép tulajdonosai hajthatják végre"
 
 msgid "Open {title}"
 msgstr "Megnyitás {title}"
+
+msgid "Or select an icon preset"
+msgstr "Vagy válassz egy ikon előbeállítást"
+
+msgid "Orderable items with quantity and notes."
+msgstr "Rendezhető elemek mennyiséggel és megjegyzésekkel."
 
 msgid "Page"
 msgstr "Oldal"
@@ -216,17 +390,62 @@ msgstr "Jelszó"
 msgid "Play"
 msgstr "Játék"
 
+msgid "Player controlled heroes"
+msgstr "Játékos által irányított hősök"
+
 msgid "Private"
-msgstr ""
+msgstr "Privát"
+
+msgid "Private template notes"
+msgstr "Privát sablon megjegyzések"
 
 msgid "Public"
 msgstr "Nyilvános"
+
+msgid "Quantity"
+msgstr "Mennyiség"
 
 msgid "Redo"
 msgstr "Újra"
 
 msgid "Refreshing"
 msgstr "Frissítés"
+
+msgid "Remove ability"
+msgstr "Képesség eltávolítása"
+
+msgid "Remove group"
+msgstr "Csoport eltávolítása"
+
+msgid "Remove item"
+msgstr "Tárgy eltávolítása"
+
+msgid "Remove row"
+msgstr "Sor eltávolítása"
+
+msgid "Remove tag"
+msgstr "Címke eltávolítása"
+
+msgid "Reorder ability"
+msgstr "Képesség átrendezése"
+
+msgid "Reorder group"
+msgstr "Csoport átrendezése"
+
+msgid "Reorder item"
+msgstr "Tárgy átrendezése"
+
+msgid "Reorder row"
+msgstr "Sor átrendezése"
+
+msgid "Reset form"
+msgstr "Űrlap visszaállítása"
+
+msgid "Reset to saved"
+msgstr "Visszaállítás a mentett állapotra"
+
+msgid "Reusable actions, traits, or stat rows for this template."
+msgstr "Újrahasznosítható akciók, tulajdonságok vagy stat sorok ehhez a sablonhoz."
 
 msgid "Roads"
 msgstr "Utak"
@@ -246,6 +465,9 @@ msgstr "Térképek keresése"
 msgid "Search tiles..."
 msgstr "Lapkák keresése..."
 
+msgid "Search tokens"
+msgstr "Tokenek keresése"
+
 msgid "Search..."
 msgstr "Keresés..."
 
@@ -261,6 +483,13 @@ msgstr "Válassz dátumot"
 msgid "Select a value"
 msgstr "Válassz értéket"
 
+msgid "Select icon preset"
+msgstr "Ikon kiválasztása"
+
+msgid "Select Maps or Tokens to show dashboard content."
+msgstr "Válassz Térképeket vagy Tokeneket a műszerfal tartalmának "
+"megjelenítéséhez."
+
 msgid "Select tool"
 msgstr "Eszköz kiválasztása"
 
@@ -272,6 +501,10 @@ msgstr "Állítsa be az új munkamenetet"
 
 msgid "Set up a new map"
 msgstr "Új térkép beállítása"
+
+msgid "Shape template identity, movement, and sheet defaults."
+msgstr "Alakítsd saját képességeidhez a sablonokat, hogy gyorsan létrehozhass "
+"tokeneket a karakterlapod alapján."
 
 msgid "Share"
 msgstr "Megosztás"
@@ -297,6 +530,9 @@ msgstr "Kicsi (24x24)"
 msgid "Something went wrong"
 msgstr "Valami hiba történt"
 
+msgid "Speed"
+msgstr "Sebesség"
+
 msgid "Structures"
 msgstr "Építmények"
 
@@ -306,10 +542,20 @@ msgstr "Sikeresen bejelentkezve! Átirányítás..."
 msgid "System"
 msgstr "Rendszer"
 
+msgid "Tag"
+msgstr "Címke"
+
+msgid "Tags"
+msgstr "Címkék"
+
+msgid "Template description..."
+msgstr "Sablon leírás..."
+
 msgid "Terrain"
 msgstr "Terep"
 
-msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
+msgid "The page you're looking for doesn't exist or has been moved. Let's get "
+"you back on track."
 msgstr "A keresett oldal nem létezik, vagy áthelyezték. Segítünk visszatalálni."
 
 msgid "Theme"
@@ -321,14 +567,25 @@ msgstr "Lapkatár"
 msgid "Toggle grid"
 msgstr "Rács be/ki"
 
+msgid "Token Creator"
+msgstr "Token készítő"
+
+msgid "Token template id is undefined"
+msgstr "Token sablon azonosító nincs meghatározva"
+
+msgid "Token template saved"
+msgstr "Token sablon mentve"
+
 msgid "Tokens"
 msgstr "Tokenek"
 
 msgid "Try Again"
 msgstr "Próbálja újra"
 
-msgid "Try searching from the homepage or check our navigation menu for all available pages."
-msgstr "Próbáljon a kezdőlapról keresni, vagy tekintse meg a navigációs menüt, ahol minden elérhető oldalt megtalál."
+msgid "Try searching from the homepage or check our navigation menu for all "
+"available pages."
+msgstr "Próbáljon a kezdőlapról keresni, vagy tekintse meg a navigációs menüt, "
+"ahol minden elérhető oldalt megtalál."
 
 msgid "Type"
 msgstr "Típus"
@@ -339,8 +596,14 @@ msgstr "Kategorizálatlan"
 msgid "Undo"
 msgstr "Visszavonás"
 
+msgid "Unsaved"
+msgstr "Nincs mentve"
+
 msgid "Updated"
 msgstr "Frissítve"
+
+msgid "Upload placeholder"
+msgstr "Helyettesítő feltöltése"
 
 msgid "User already exists"
 msgstr "A felhasználó már létezik"
@@ -348,14 +611,28 @@ msgstr "A felhasználó már létezik"
 msgid "User has been deactivated"
 msgstr "A felhasználó deaktiválva lett"
 
+msgid "Value"
+msgstr "Érték"
+
+msgid "Value is required"
+msgstr "Érték megadása kötelező"
+
+msgid "Variant draft ready"
+msgstr "Másolat vázlat készen"
+
 msgid "Visibility"
 msgstr "Láthatóság"
+
+msgid "Visible in public token template browsing."
+msgstr "Látható a nyilvános token sablon bö"
 
 msgid "Water"
 msgstr "Víz"
 
-msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
-msgstr "Váratlan hiba történt. Ne aggódjon, csapatunk értesítést kapott, és dolgozunk a megoldásán."
+msgid "We encountered an unexpected error. Don't worry, our team has been "
+"notified and we're working on it."
+msgstr "Váratlan hiba történt. Ne aggódjon, csapatunk értesítést kapott, és "
+"dolgozunk a megoldásán."
 
 #. placeholder {0}: auth.user.name
 msgid "Welcome Public {0}!"
@@ -369,6 +646,9 @@ msgstr "Üdvözöljük a TTRPG térkép szerkesztőben"
 
 msgid "Width"
 msgstr "Szélesség"
+
+msgid "X feet"
+msgstr "X láb"
 
 msgid "You do not have access to this map"
 msgstr "Nincs hozzáférésed ehhez a térképhez"

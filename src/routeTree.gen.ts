@@ -16,6 +16,7 @@ import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dashboard'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ProtectedTokenIdRouteImport } from './routes/_protected/token.$id'
 import { Route as ProtectedMapIdRouteImport } from './routes/_protected/map.$id'
 
 const LoginRoute = LoginRouteImport.update({
@@ -51,6 +52,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProtectedTokenIdRoute = ProtectedTokenIdRouteImport.update({
+  id: '/token/$id',
+  path: '/token/$id',
+  getParentRoute: () => ProtectedRoute,
+} as any)
 const ProtectedMapIdRoute = ProtectedMapIdRouteImport.update({
   id: '/map/$id',
   path: '/map/$id',
@@ -62,6 +68,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/dashboard': typeof ProtectedDashboardRoute
   '/map/$id': typeof ProtectedMapIdRoute
+  '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/dashboard': typeof ProtectedDashboardRoute
   '/map/$id': typeof ProtectedMapIdRoute
+  '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -81,6 +89,7 @@ export interface FileRoutesById {
   '/_protected/dashboard': typeof ProtectedDashboardRoute
   '/_public/': typeof PublicIndexRoute
   '/_protected/map/$id': typeof ProtectedMapIdRoute
+  '/_protected/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -91,10 +100,18 @@ export interface FileRouteTypes {
     | '/login'
     | '/dashboard'
     | '/map/$id'
+    | '/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/dashboard' | '/map/$id' | '/api/auth/$' | '/api/trpc/$'
+  to:
+    | '/'
+    | '/login'
+    | '/dashboard'
+    | '/map/$id'
+    | '/token/$id'
+    | '/api/auth/$'
+    | '/api/trpc/$'
   id:
     | '__root__'
     | '/_protected'
@@ -103,6 +120,7 @@ export interface FileRouteTypes {
     | '/_protected/dashboard'
     | '/_public/'
     | '/_protected/map/$id'
+    | '/_protected/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
   fileRoutesById: FileRoutesById
@@ -166,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_protected/token/$id': {
+      id: '/_protected/token/$id'
+      path: '/token/$id'
+      fullPath: '/token/$id'
+      preLoaderRoute: typeof ProtectedTokenIdRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/map/$id': {
       id: '/_protected/map/$id'
       path: '/map/$id'
@@ -179,11 +204,13 @@ declare module '@tanstack/react-router' {
 interface ProtectedRouteChildren {
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
   ProtectedMapIdRoute: typeof ProtectedMapIdRoute
+  ProtectedTokenIdRoute: typeof ProtectedTokenIdRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedDashboardRoute: ProtectedDashboardRoute,
   ProtectedMapIdRoute: ProtectedMapIdRoute,
+  ProtectedTokenIdRoute: ProtectedTokenIdRoute,
 }
 
 const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(

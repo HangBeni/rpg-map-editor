@@ -1,7 +1,13 @@
-import { and, asc, count, desc, eq, ilike, isNull, or } from 'drizzle-orm';
+import { TRPCError } from '@trpc/server';
+import { and, asc, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { asset, tokenTemplate, tokenTemplateWithAssetCols } from '@/db/schema';
+import {
+  tokenTemplateDeleteSchema,
+  tokenTemplateGetByIdSchema,
+  tokenTemplateUpsertSchema,
+} from '@/db/schemas/token-template/validation';
 import {
   type TokenTableSortColumn,
   tokenTemplateListInputSchema,
@@ -20,6 +26,31 @@ const sortableTokenTemplateColumns = {
   (typeof tokenTemplate)[TokenTableSortColumn]
 >;
 
+const tokenTemplateTagsJson = sql`
+  case
+    when jsonb_typeof(${tokenTemplate.metadata} #> '{extras,tags}') = 'array'
+      then ${tokenTemplate.metadata} #> '{extras,tags}'
+    else '[]'::jsonb
+  end
+`;
+
+function getTokenTemplateTagFilter(tags: string[]) {
+  if (tags.length === 0) return undefined;
+
+  const selectedTags = sql.join(
+    tags.map((tag) => sql`${tag}`),
+    sql`, `
+  );
+
+  return sql`
+    exists (
+      select 1
+      from jsonb_array_elements_text(${tokenTemplateTagsJson}) as template_tag(value)
+      where btrim(template_tag.value) in (${selectedTags})
+    )
+  `;
+}
+
 export const tokenTemplateRouter = router({
   list: protectedProcedure
     .input(tokenTemplateListInputSchema)
@@ -27,31 +58,40 @@ export const tokenTemplateRouter = router({
       const cursor = input.cursor ?? 0;
       const trimmedSearch = input.search.trim();
       const searchPattern = `%${trimmedSearch}%`;
-      const accessibleTemplates = or(
+      const userTemplate = or(
         eq(tokenTemplate.createdBy, auth.user.id),
-        isNull(tokenTemplate.createdBy)
+        eq(tokenTemplate.public, true)
       );
       const where = and(
-        accessibleTemplates,
+        userTemplate,
         trimmedSearch
           ? or(
               ilike(tokenTemplate.name, searchPattern),
               ilike(tokenTemplate.id, searchPattern),
               ilike(tokenTemplate.description, searchPattern)
             )
-          : undefined
+          : undefined,
+        getTokenTemplateTagFilter(input.tags)
       );
       const orderBy = input.sorting.map((sortingRule) => {
         const column = sortableTokenTemplateColumns[sortingRule.id];
         return sortingRule.desc ? desc(column) : asc(column);
       });
+      const tagValue = sql<string>`btrim(template_tag.value)`;
 
       orderBy.push(desc(tokenTemplate.updatedAt), asc(tokenTemplate.id));
 
-      const [total] = await db
-        .select({ totalRowCount: count() })
-        .from(tokenTemplate)
-        .where(where);
+      const [[total], tagRows] = await Promise.all([
+        db.select({ totalRowCount: count() }).from(tokenTemplate).where(where),
+        db
+          .selectDistinct({ tag: tagValue })
+          .from(tokenTemplate)
+          .crossJoinLateral(
+            sql`jsonb_array_elements_text(${tokenTemplateTagsJson}) as template_tag(value)`
+          )
+          .where(and(where, sql`${tagValue} <> ''`))
+          .orderBy(asc(tagValue)),
+      ]);
 
       const data = await db
         .select(tokenTemplateWithAssetCols)
@@ -70,8 +110,98 @@ export const tokenTemplateRouter = router({
         data,
         nextCursor,
         meta: {
+          tags: tagRows.map(({ tag }) => tag),
           totalRowCount,
         },
       };
+    }),
+  getById: protectedProcedure
+    .input(tokenTemplateGetByIdSchema)
+    .query(async ({ ctx: { auth, i18n }, input }) => {
+      const [template] = await db
+        .select(tokenTemplateWithAssetCols)
+        .from(tokenTemplate)
+        .leftJoin(asset, eq(tokenTemplate.iconAssetId, asset.id))
+        .where(
+          and(
+            eq(tokenTemplate.id, input.id),
+            or(
+              eq(tokenTemplate.createdBy, auth.user.id),
+              eq(tokenTemplate.public, true)
+            )
+          )
+        )
+        .limit(1);
+
+      if (!template) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: i18n.t('Token template not found'),
+        });
+      }
+
+      return template;
+    }),
+  upsert: protectedProcedure
+    .input(tokenTemplateUpsertSchema)
+    .mutation(async ({ ctx, input }) => {
+      const { auth } = ctx;
+      const [template] = await db
+        .insert(tokenTemplate)
+        .values({
+          id: input.id,
+          name: input.name,
+          description: input.description ?? null,
+          iconAssetId: input.iconAssetId ?? null,
+          public: input.public,
+          metadata: input.metadata ?? {},
+          createdBy: auth.user.id,
+          modifiedBy: auth.user.id,
+        })
+        .onConflictDoUpdate({
+          target: tokenTemplate.id,
+          set: {
+            name: input.name,
+            description: input.description ?? null,
+            iconAssetId: input.iconAssetId ?? null,
+            public: input.public,
+            metadata: input.metadata ?? {},
+            modifiedBy: auth.user.id,
+          },
+          setWhere: eq(tokenTemplate.createdBy, auth.user.id),
+        })
+        .returning({ id: tokenTemplate.id });
+
+      if (!template) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: ctx.i18n.t('Only template owners can edit templates'),
+        });
+      }
+
+      return template;
+    }),
+  delete: protectedProcedure
+    .input(tokenTemplateDeleteSchema)
+    .mutation(async ({ ctx, input }) => {
+      const { auth } = ctx;
+      const result = await db
+        .delete(tokenTemplate)
+        .where(
+          and(
+            eq(tokenTemplate.id, input.id),
+            eq(tokenTemplate.createdBy, auth.user.id)
+          )
+        )
+        .returning({ id: tokenTemplate.id });
+
+      if (result.length === 0) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: ctx.i18n.t('Only template owners can delete templates'),
+        });
+      }
+
+      return result[0];
     }),
 });

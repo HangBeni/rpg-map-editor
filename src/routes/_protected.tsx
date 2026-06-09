@@ -24,11 +24,6 @@ function RouteComponent() {
         <ThemeSwitcher />
       </div>
       <div className='flex flex-wrap gap-2'>
-        <Route.Link to='/'>
-          <Button variant='outline' type='button'>
-            <Trans>Public</Trans>
-          </Button>
-        </Route.Link>
         <Route.Link to='/dashboard' search={mapBrowsingSearchDefaults}>
           <Button variant='outline' type='button'>
             <Trans>Dashboard</Trans>

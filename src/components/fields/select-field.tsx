@@ -1,4 +1,3 @@
-import type { StandardSchemaV1Issue } from '@tanstack/react-form';
 import { Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -12,6 +11,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/utils';
 import { useFieldContext } from '@/utils/form';
+import { getFieldErrorMessage } from '@/utils/form-errors';
 
 interface SelectFieldProps {
   placeholder: string;
@@ -27,11 +27,7 @@ interface SelectFieldProps {
 
 export function SelectField(props: SelectFieldProps) {
   const field = useFieldContext<string | null>();
-  const fieldError: StandardSchemaV1Issue | undefined =
-    field.state.meta.errors[0];
-  const formError: StandardSchemaV1Issue | undefined =
-    field.form.state.errors[0]?.[field.name]?.[0];
-  const error = fieldError?.message || formError?.message;
+  const error = getFieldErrorMessage(field);
 
   return (
     <div className='flex flex-col gap-2'>
