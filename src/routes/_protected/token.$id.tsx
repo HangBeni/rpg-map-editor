@@ -6,6 +6,7 @@ import { Loader2, Plus, Swords, Trash2, TriangleAlert } from 'lucide-react';
 import { type CSSProperties, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import TagFilter from '@/components/pages/token-template/tag-filter';
 import TokenSheet from '@/components/pages/token-template/token-sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -89,7 +90,18 @@ function TokenEditorShell({
   const { trpc, queryClient } = Route.useRouteContext();
   const templateRailRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState<string | undefined>(undefined);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+
   const debouncedSearch = useDebounce(search, 300);
+  const queryInput = useMemo(
+    () => ({
+      ...tokenTemplateRailQueryInput,
+      search: debouncedSearch,
+      tags: selectedTags,
+    }),
+    [debouncedSearch, selectedTags]
+  );
+
   const {
     data,
     error,
@@ -99,7 +111,7 @@ function TokenEditorShell({
     isLoading,
   } = useInfiniteQuery(
     trpc.tokenTemplate.list.infiniteQueryOptions(
-      { ...tokenTemplateRailQueryInput, search: debouncedSearch },
+      queryInput,
       tokenTemplateListInfiniteQueryConfig
     )
   );
@@ -148,6 +160,19 @@ function TokenEditorShell({
     () => data?.pages.flatMap((page) => page.data) ?? [],
     [data]
   );
+  const tagOptions = useMemo(() => {
+    const tags = new Set([
+      ...(data?.pages[0]?.meta.tags ?? []),
+      ...selectedTags,
+    ]);
+
+    return Array.from(tags)
+      .sort((firstTag, secondTag) => firstTag.localeCompare(secondTag))
+      .map((tag) => ({
+        label: tag,
+        value: tag,
+      }));
+  }, [data, selectedTags]);
 
   const railItems = useMemo<TemplateRailListItem[]>(() => {
     const templateItems = templates.map((template) => ({
@@ -211,6 +236,12 @@ function TokenEditorShell({
                 value={search}
               />
             </SidebarMenuItem>
+            <TagFilter
+              disabled={tagOptions.length === 0}
+              onValueChange={setSelectedTags}
+              options={tagOptions}
+              value={selectedTags}
+            />
           </SidebarMenu>
         </SidebarHeader>
         <SidebarContent className='overflow-hidden bg-zinc-950 p-2'>

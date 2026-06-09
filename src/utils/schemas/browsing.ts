@@ -53,6 +53,14 @@ export const tokenTableSortingSchema = z
   .catch([])
   .default([]);
 
+const tokenTemplateTagFilterSchema = z
+  .array(z.string().trim())
+  .catch([])
+  .default([])
+  .transform((tags) =>
+    Array.from(new Set(tags.filter((tag) => tag.length > 0)))
+  );
+
 export const mapBrowsingSearchSchema = z.object({
   mapSearch: z.string().trim().catch('').default(''),
   mapSorting: mapTableSortingSchema,
@@ -89,6 +97,7 @@ export const tokenTemplateListInputSchema = z.object({
   limit: z.number().int().positive().max(100).catch(5).default(5),
   search: z.string().trim().catch('').default(''),
   sorting: tokenTableSortingSchema,
+  tags: tokenTemplateTagFilterSchema,
 });
 
 export type DashboardItemType = z.infer<typeof dashboardItemTypeSchema>;

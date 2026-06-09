@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import { and, asc, count, desc, eq, ilike, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { asset, tokenTemplate, tokenTemplateWithAssetCols } from '@/db/schema';
@@ -26,6 +26,31 @@ const sortableTokenTemplateColumns = {
   (typeof tokenTemplate)[TokenTableSortColumn]
 >;
 
+const tokenTemplateTagsJson = sql`
+  case
+    when jsonb_typeof(${tokenTemplate.metadata} #> '{extras,tags}') = 'array'
+      then ${tokenTemplate.metadata} #> '{extras,tags}'
+    else '[]'::jsonb
+  end
+`;
+
+function getTokenTemplateTagFilter(tags: string[]) {
+  if (tags.length === 0) return undefined;
+
+  const selectedTags = sql.join(
+    tags.map((tag) => sql`${tag}`),
+    sql`, `
+  );
+
+  return sql`
+    exists (
+      select 1
+      from jsonb_array_elements_text(${tokenTemplateTagsJson}) as template_tag(value)
+      where btrim(template_tag.value) in (${selectedTags})
+    )
+  `;
+}
+
 export const tokenTemplateRouter = router({
   list: protectedProcedure
     .input(tokenTemplateListInputSchema)
@@ -45,19 +70,28 @@ export const tokenTemplateRouter = router({
               ilike(tokenTemplate.id, searchPattern),
               ilike(tokenTemplate.description, searchPattern)
             )
-          : undefined
+          : undefined,
+        getTokenTemplateTagFilter(input.tags)
       );
       const orderBy = input.sorting.map((sortingRule) => {
         const column = sortableTokenTemplateColumns[sortingRule.id];
         return sortingRule.desc ? desc(column) : asc(column);
       });
+      const tagValue = sql<string>`btrim(template_tag.value)`;
 
       orderBy.push(desc(tokenTemplate.updatedAt), asc(tokenTemplate.id));
 
-      const [total] = await db
-        .select({ totalRowCount: count() })
-        .from(tokenTemplate)
-        .where(where);
+      const [[total], tagRows] = await Promise.all([
+        db.select({ totalRowCount: count() }).from(tokenTemplate).where(where),
+        db
+          .selectDistinct({ tag: tagValue })
+          .from(tokenTemplate)
+          .crossJoinLateral(
+            sql`jsonb_array_elements_text(${tokenTemplateTagsJson}) as template_tag(value)`
+          )
+          .where(and(where, sql`${tagValue} <> ''`))
+          .orderBy(asc(tagValue)),
+      ]);
 
       const data = await db
         .select(tokenTemplateWithAssetCols)
@@ -76,6 +110,7 @@ export const tokenTemplateRouter = router({
         data,
         nextCursor,
         meta: {
+          tags: tagRows.map(({ tag }) => tag),
           totalRowCount,
         },
       };
