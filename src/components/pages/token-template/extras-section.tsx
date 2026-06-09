@@ -103,7 +103,7 @@ export const ExtrasSection = withForm({
                       <Trans>No tags yet. Add one to get started.</Trans>
                     </EmptyState>
                   ) : (
-                    <div className='grid gap-2 sm:grid-cols-2 xl:grid-cols-3'>
+                    <div className='flex flex-wrap gap-2'>
                       {tags.map((_, index) => (
                         <TagField
                           form={form}

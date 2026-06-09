@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import TagFilter from '@/components/pages/token-template/tag-filter';
 import TokenSheet from '@/components/pages/token-template/token-sheet';
+import { tokenTypeBadgeClasses } from '@/components/pages/token-template/token-sheet-styles';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,9 +23,13 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/components/ui/sidebar';
-import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
+import type {
+  TokenTemplateType,
+  TokenTemplateWithAsset,
+} from '@/db/schemas/token-template/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/validation';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/utils';
 import type { TokenTableSortColumn } from '@/utils/schemas/browsing';
 import { iconPresets } from '@/utils/token-template';
@@ -91,6 +96,7 @@ function TokenEditorShell({
   const templateRailRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const isMobile = useIsMobile();
 
   const debouncedSearch = useDebounce(search, 300);
   const queryInput = useMemo(
@@ -193,26 +199,63 @@ function TokenEditorShell({
     estimateSize: () => TOKEN_TEMPLATE_RAIL_ROW_HEIGHT,
     overscan: 5,
   });
-  const virtualItems = railVirtualizer.getVirtualItems();
+  const virtualItems = isMobile ? [] : railVirtualizer.getVirtualItems();
+
+  const renderRailItem = (
+    railItem: TemplateRailListItem,
+    style?: CSSProperties
+  ) => {
+    if (railItem.type === 'new') {
+      return (
+        <TemplateRailItem
+          active
+          description='Unsaved template'
+          iconAssetUrl={undefined}
+          key='_new'
+          name='New Template'
+          stepCount={6}
+          style={style}
+          to='_new'
+          type='character'
+        />
+      );
+    }
+
+    const { template } = railItem;
+    const metadata = normalizeTokenTemplateMetadata(template.metadata);
+
+    return (
+      <TemplateRailItem
+        active={activeId === template.id}
+        description={template.description ?? 'No description'}
+        iconAssetUrl={template.iconAsset?.url ?? metadata.iconPreset}
+        key={template.id}
+        name={template.name}
+        stepCount={metadata.stepCount}
+        style={style}
+        to={template.id}
+        type={metadata.type}
+        onDelete={deleteTemplate}
+      />
+    );
+  };
 
   return (
     <SidebarProvider defaultOpen={false}>
-      <Sidebar
-        className='border-zinc-800 bg-zinc-950 text-zinc-100'
-        collapsible='offcanvas'>
-        <SidebarHeader className='border-zinc-800 border-b p-4'>
-          <SidebarMenu>
+      <Sidebar collapsible='offcanvas'>
+        <SidebarHeader className='border-border border-b py-4'>
+          <SidebarMenu className='gap-3'>
             <SidebarMenuItem className='font-semibold text-base'>
               <div className='flex w-full items-center justify-between gap-3'>
                 <div className='flex min-w-0 items-center gap-2'>
-                  <div className='flex size-9 shrink-0 items-center justify-center rounded-md bg-orange-600/20 text-orange-300'>
+                  <div className='flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary'>
                     <Swords className='size-4' />
                   </div>
                   <div className='min-w-0'>
                     <p className='truncate'>
                       <Trans>Token Creator</Trans>
                     </p>
-                    <p className='truncate font-normal text-[11px] text-zinc-500'>
+                    <p className='truncate font-normal text-[11px]'>
                       <Trans>Create and manage templates</Trans>
                     </p>
                   </div>
@@ -220,7 +263,7 @@ function TokenEditorShell({
                 <Link
                   className={cn(
                     buttonVariants({ size: 'sm' }),
-                    'bg-orange-600 text-white hover:bg-orange-500'
+                    'bg-primary text-primary-foreground hover:bg-primary/90'
                   )}
                   params={{ id: '_new' }}
                   to='/token/$id'>
@@ -244,7 +287,7 @@ function TokenEditorShell({
             />
           </SidebarMenu>
         </SidebarHeader>
-        <SidebarContent className='overflow-hidden bg-zinc-950 p-2'>
+        <SidebarContent className='overflow-hidden p-2'>
           <SidebarGroup className='min-h-0 flex-1 gap-2 p-0'>
             <SidebarGroupContent className='min-h-0 flex-1'>
               <div
@@ -255,6 +298,27 @@ function TokenEditorShell({
                     <TriangleAlert className='size-4 text-destructive' />
                     <p className='text-xs'>{error.message}</p>
                   </div>
+                ) : isMobile ? (
+                  <SidebarMenu className='grid gap-2'>
+                    {showInitialLoadingRows ? (
+                      Array.from({ length: 3 }).map((_, index) => (
+                        <TemplateRailLoadingItem key={index} />
+                      ))
+                    ) : (
+                      <>
+                        {railItems.map((railItem) => renderRailItem(railItem))}
+                        {hasNextPage ? (
+                          <TemplateRailLoadMoreItem
+                            disabled={isFetchingNextPage}
+                            loading={isFetchingNextPage}
+                            onLoadMore={() => {
+                              void fetchNextPage();
+                            }}
+                          />
+                        ) : null}
+                      </>
+                    )}
+                  </SidebarMenu>
                 ) : (
                   <SidebarMenu
                     className='relative block'
@@ -287,43 +351,7 @@ function TokenEditorShell({
                         );
                       }
 
-                      if (railItem.type === 'new') {
-                        return (
-                          <TemplateRailItem
-                            active
-                            description='Unsaved template'
-                            iconAssetUrl={undefined}
-                            key='_new'
-                            name='New Template'
-                            stepCount={6}
-                            style={style}
-                            to='_new'
-                            type='character'
-                          />
-                        );
-                      }
-
-                      const { template } = railItem;
-                      const metadata = normalizeTokenTemplateMetadata(
-                        template.metadata
-                      );
-
-                      return (
-                        <TemplateRailItem
-                          active={activeId === template.id}
-                          description={template.description ?? 'No description'}
-                          iconAssetUrl={
-                            template.iconAsset?.url ?? metadata.iconPreset
-                          }
-                          key={template.id}
-                          name={template.name}
-                          stepCount={metadata.stepCount}
-                          style={style}
-                          to={template.id}
-                          type={metadata.type}
-                          onDelete={deleteTemplate}
-                        />
-                      );
+                      return renderRailItem(railItem, style);
                     })}
                   </SidebarMenu>
                 )}
@@ -332,7 +360,7 @@ function TokenEditorShell({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset className='bg-zinc-950'>
+      <SidebarInset className='bg-background'>
         <TokenSheet
           key={activeId}
           tokenTemplate={isNew ? undefined : tokenTemplate}
@@ -364,14 +392,17 @@ function TemplateRailLoadMoreItem({
   disabled: boolean;
   loading: boolean;
   onLoadMore: () => void;
-  style: CSSProperties;
+  style?: CSSProperties;
 }) {
   return (
     <SidebarMenuItem
-      className='absolute top-0 left-0 flex w-full items-center pb-2'
+      className={cn(
+        'flex w-full items-center pb-2',
+        style && 'absolute top-0 left-0'
+      )}
       style={style}>
       <Button
-        className='h-12 w-full border-zinc-800 bg-zinc-900/40 text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100'
+        className='h-12 w-full'
         disabled={disabled}
         onClick={onLoadMore}
         type='button'
@@ -383,19 +414,19 @@ function TemplateRailLoadMoreItem({
   );
 }
 
-function TemplateRailLoadingItem({ style }: { style: CSSProperties }) {
+function TemplateRailLoadingItem({ style }: { style?: CSSProperties }) {
   return (
     <SidebarMenuItem
-      className='absolute top-0 left-0 w-full pb-2'
+      className={cn('w-full pb-2', style && 'absolute top-0 left-0')}
       style={style}>
-      <div className='flex h-full items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900/40 p-3'>
-        <div className='flex size-9 shrink-0 items-center justify-center rounded-md border border-zinc-800 bg-zinc-950 text-zinc-500'>
+      <div className='flex h-full items-center gap-3 rounded-lg border p-3'>
+        <div className='flex size-9 shrink-0 items-center justify-center rounded-md border'>
           <Loader2 className='size-4 animate-spin' />
         </div>
         <div className='min-w-0 flex-1 space-y-2'>
-          <div className='h-3 w-2/3 rounded-full bg-zinc-800' />
-          <div className='h-2.5 w-5/6 rounded-full bg-zinc-900' />
-          <div className='h-4 w-16 rounded-full bg-zinc-800/80' />
+          <div className='h-3 w-2/3 rounded-full bg-muted' />
+          <div className='h-2.5 w-5/6 rounded-full bg-muted' />
+          <div className='h-4 w-16 rounded-full bg-muted' />
         </div>
       </div>
     </SidebarMenuItem>
@@ -418,35 +449,35 @@ function TemplateRailItem({
   name: string;
   stepCount: number | undefined | null;
   to: string;
-  type: string;
+  type: TokenTemplateType;
   onDelete?: ({ id }: { id: string }) => void;
   iconAssetUrl?: string;
-  style: CSSProperties;
+  style?: CSSProperties;
 }) {
   const isPresetIcon =
     iconAssetUrl && iconPresets.find((item) => item.id === iconAssetUrl);
   return (
     <SidebarMenuItem
-      className='absolute top-0 left-0 w-full pb-2'
+      className={cn('w-full pb-2', style && 'absolute top-0 left-0')}
       style={style}>
       {onDelete && (
         <Button
           variant='ghost'
           type='button'
-          className='absolute top-1 right-1'
+          className='absolute top-2 right-2'
           onClick={() => onDelete({ id: to })}>
           <Trash2 className='text-destructive' />
         </Button>
       )}
       <Link
         className={cn(
-          'flex h-full w-full items-start overflow-hidden rounded-lg border border-transparent bg-zinc-900/40 p-3 text-left text-sm text-zinc-300 outline-hidden ring-sidebar-ring transition-[color,background-color,border-color] hover:bg-zinc-900 hover:text-zinc-100 focus-visible:ring-2',
-          active && 'border-orange-500/70 bg-orange-950/20 text-zinc-100'
+          'flex h-full w-full items-start overflow-hidden rounded-lg border p-3 text-left text-sm outline-hidden ring-sidebar-ring transition-[color,background-color,border-color] focus-visible:ring-2',
+          active && 'border-primary/70 bg-primary/15'
         )}
         params={{ id: to }}
         to='/token/$id'>
         <div className='flex w-full items-start gap-3'>
-          <div className='flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-zinc-800 bg-zinc-950 text-zinc-500'>
+          <div className='flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border'>
             {isPresetIcon ? (
               isPresetIcon.value
             ) : (
@@ -459,17 +490,16 @@ function TemplateRailItem({
           </div>
           <div className='min-w-0 flex-1'>
             <p className='truncate font-medium'>{name}</p>
-            <p className='truncate text-[11px] text-zinc-500'>{description}</p>
+            <p className='truncate text-[11px]'>{description}</p>
             <div className='mt-2 flex items-center gap-2'>
               <Badge
-                className='border-orange-500/30 bg-orange-500/10 text-[10px] text-orange-200 uppercase'
+                className={cn('text-[10px] uppercase', tokenTypeBadgeClasses)}
+                data-token-type={type}
                 variant='outline'>
                 {type}
               </Badge>
               {stepCount && (
-                <span className='text-[10px] text-zinc-500'>
-                  Step: {stepCount}
-                </span>
+                <span className='text-[10px]'>Step: {stepCount}</span>
               )}
             </div>
           </div>

@@ -7,6 +7,8 @@ import {
   CircleDashed,
   CopyPlus,
   Globe2,
+  Images,
+  RotateCcw,
   Save,
   Swords,
   Upload,
@@ -269,6 +271,7 @@ function ResetButton({ form }: { form: TokenTemplateFormApi }) {
               variant='outline'
               onClick={() => form.reset()}
               disabled={isDefaultValue}>
+              <RotateCcw />
               {id ? t`Reset form` : t`Reset to saved`}
             </Button>
           )}
@@ -458,6 +461,7 @@ function IconPresetField({
             <DropdownMenu>
               <DropdownMenuTrigger className='lg:hidden' asChild>
                 <Button type='button' variant='outline'>
+                  <Images />
                   <Trans>Or select an icon preset</Trans>
                 </Button>
               </DropdownMenuTrigger>

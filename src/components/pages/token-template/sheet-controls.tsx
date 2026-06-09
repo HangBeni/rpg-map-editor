@@ -31,7 +31,7 @@ export function SectionHeader({
   tokenType: TokenTemplateType;
 }) {
   return (
-    <div className='flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
+    <div className='flex flex-col justify-between gap-3 pb-3 sm:flex-row sm:items-center'>
       <div className='flex min-w-0 items-start gap-3'>
         <div
           className={cn(

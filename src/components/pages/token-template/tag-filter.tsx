@@ -24,7 +24,7 @@ export default function TagFilter({
   return (
     <SidebarMenuItem>
       <MultiSelect
-        className='h-9 min-h-9 border-zinc-800 bg-zinc-900/40 text-zinc-100 hover:bg-zinc-900 hover:text-zinc-100'
+        className='h-9 min-h-9'
         disabled={disabled}
         enableSearch
         maxCount={2}
