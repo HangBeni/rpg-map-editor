@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, asc, count, desc, eq, ilike, or } from 'drizzle-orm';
 import z from 'zod';
@@ -12,6 +13,7 @@ import {
 } from '@/utils/schemas/browsing';
 
 import { protectedProcedure, router } from '../init';
+import { assertMapAccess } from './_shared';
 
 const sortableMapColumns = {
   id: map.id,
@@ -75,7 +77,7 @@ export const mapRouter = router({
     }),
   getMapById: protectedProcedure
     .input(z.string().nullish())
-    .query(async ({ input, ctx: { i18n } }) => {
+    .query(async ({ input, ctx: { auth, i18n } }) => {
       if (!input) {
         return;
       }
@@ -90,13 +92,14 @@ export const mapRouter = router({
         .where(eq(mapChunk.mapId, input));
 
       if (selectedMap) {
+        await assertMapAccess(input, auth.user.id);
         return { ...selectedMap, chunks: mapChunks };
       }
 
       if (!selectedMap) {
         throw new TRPCError({
           code: 'NOT_FOUND',
-          message: i18n.t(`Map with id ${input} not found`),
+          message: i18n.t(msg`Map with id ${input} not found`),
         });
       }
     }),
@@ -128,7 +131,7 @@ export const mapRouter = router({
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
           message: ctx.i18n.t(
-            `Failed to insert or update the map, ${input.id ? `${input.name} - ${input.id}` : `new map ${input.name}`}`
+            msg`Failed to insert or update the map, ${input.id ? `${input.name} - ${input.id}` : `new map ${input.name}`}`
           ),
         });
       }

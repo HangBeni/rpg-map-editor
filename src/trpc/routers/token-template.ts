@@ -1,9 +1,11 @@
+import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, asc, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { asset, tokenTemplate, tokenTemplateWithAssetCols } from '@/db/schema';
 import {
+  type TokenTemplate,
   tokenTemplateDeleteSchema,
   tokenTemplateGetByIdSchema,
   tokenTemplateUpsertSchema,
@@ -25,7 +27,7 @@ const sortableTokenTemplateColumns = {
   TokenTableSortColumn,
   (typeof tokenTemplate)[TokenTableSortColumn]
 >;
-
+const tokenTemplateTypeCategory = sql<string>`(${tokenTemplate.metadata} ->> 'type')`;
 const tokenTemplateTagsJson = sql`
   case
     when jsonb_typeof(${tokenTemplate.metadata} #> '{extras,tags}') = 'array'
@@ -136,12 +138,73 @@ export const tokenTemplateRouter = router({
       if (!template) {
         throw new TRPCError({
           code: 'NOT_FOUND',
-          message: i18n.t('Token template not found'),
+          message: i18n.t(msg`Token template not found`),
         });
       }
 
       return template;
     }),
+  listForEditor: protectedProcedure.query(async ({ ctx: { auth } }) => {
+    return db
+      .select(tokenTemplateWithAssetCols)
+      .from(tokenTemplate)
+      .leftJoin(asset, eq(tokenTemplate.iconAssetId, asset.id))
+      .where(
+        or(
+          eq(tokenTemplate.createdBy, auth.user.id),
+          eq(tokenTemplate.public, true)
+        )
+      )
+      .orderBy(asc(tokenTemplateTypeCategory), asc(tokenTemplate.name));
+  }),
+  getAllWithCategories: protectedProcedure.query(async ({ ctx: { auth } }) => {
+    const category = tokenTemplateTypeCategory;
+    const templates = await db
+      .select({
+        category,
+        templates: sql<TokenTemplate[]>`jsonb_agg(jsonb_build_object(
+          'id', ${tokenTemplate.id},
+          'name', ${tokenTemplate.name},
+          'description', ${tokenTemplate.description},
+          'iconAssetId', ${tokenTemplate.iconAssetId},
+          'public', ${tokenTemplate.public},
+          'metadata', ${tokenTemplate.metadata},
+          'createdBy', ${tokenTemplate.createdBy},
+          'modifiedBy', ${tokenTemplate.modifiedBy},
+          'createdAt', ${tokenTemplate.createdAt},
+          'updatedAt', ${tokenTemplate.updatedAt}
+        ))`,
+        count: count(),
+      })
+      .from(tokenTemplate)
+      .groupBy(category)
+      .where(
+        or(
+          eq(tokenTemplate.createdBy, auth.user.id),
+          eq(tokenTemplate.public, true)
+        )
+      );
+
+    const categorizedTemplates: Record<string, typeof templates> = {};
+    const uncategorizedTemplates: typeof templates = [];
+
+    for (const row of templates) {
+      const category = row.category || 'Uncategorized';
+      if (category === 'Uncategorized') {
+        uncategorizedTemplates.push(row);
+      } else {
+        if (!categorizedTemplates[category]) {
+          categorizedTemplates[category] = [];
+        }
+        categorizedTemplates[category].push(row);
+      }
+    }
+
+    return {
+      categorized: categorizedTemplates,
+      uncategorized: uncategorizedTemplates,
+    };
+  }),
   upsert: protectedProcedure
     .input(tokenTemplateUpsertSchema)
     .mutation(async ({ ctx, input }) => {
@@ -154,7 +217,7 @@ export const tokenTemplateRouter = router({
           description: input.description ?? null,
           iconAssetId: input.iconAssetId ?? null,
           public: input.public,
-          metadata: input.metadata ?? {},
+          metadata: input.metadata,
           createdBy: auth.user.id,
           modifiedBy: auth.user.id,
         })
@@ -165,7 +228,7 @@ export const tokenTemplateRouter = router({
             description: input.description ?? null,
             iconAssetId: input.iconAssetId ?? null,
             public: input.public,
-            metadata: input.metadata ?? {},
+            metadata: input.metadata,
             modifiedBy: auth.user.id,
           },
           setWhere: eq(tokenTemplate.createdBy, auth.user.id),
@@ -175,7 +238,7 @@ export const tokenTemplateRouter = router({
       if (!template) {
         throw new TRPCError({
           code: 'FORBIDDEN',
-          message: ctx.i18n.t('Only template owners can edit templates'),
+          message: ctx.i18n.t(msg`Only template owners can edit templates`),
         });
       }
 
@@ -198,7 +261,7 @@ export const tokenTemplateRouter = router({
       if (result.length === 0) {
         throw new TRPCError({
           code: 'FORBIDDEN',
-          message: ctx.i18n.t('Only template owners can delete templates'),
+          message: ctx.i18n.t(msg`Only template owners can delete templates`),
         });
       }
 

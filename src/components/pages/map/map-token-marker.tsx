@@ -1,0 +1,184 @@
+import { useDraggable } from '@dnd-kit/core';
+import { useLingui } from '@lingui/react/macro';
+import { GripVertical, Trash2 } from 'lucide-react';
+
+import type { PlacedToken } from '@/db/schemas/token-instance/validation';
+import { cn } from '@/utils';
+import {
+  getTokenInstanceDragId,
+  type TokenInstanceDragData,
+} from '@/utils/map-dnd';
+import { getPlacedTokenName, getPlacedTokenType } from '@/utils/token-instance';
+import {
+  tokenTypeEditorAccentClasses,
+  tokenTypeSelectedClasses,
+} from '@/utils/token-sheet-styles';
+
+function getTokenInitial(name: string) {
+  return name.trim().slice(0, 1) || '?';
+}
+
+export function useTokenInstanceDraggable(
+  token: PlacedToken,
+  dragIdSuffix?: string
+) {
+  const name = getPlacedTokenName(token);
+  const tokenType = getPlacedTokenType(token);
+  const dragId = dragIdSuffix
+    ? `${getTokenInstanceDragId(token.id)}:${dragIdSuffix}`
+    : getTokenInstanceDragId(token.id);
+  const draggable = useDraggable({
+    id: dragId,
+    data: {
+      kind: 'token-instance',
+      tokenId: token.id,
+      x: token.posX,
+      y: token.posY,
+      name,
+      tokenType,
+    } satisfies TokenInstanceDragData,
+  });
+
+  return {
+    ...draggable,
+    name,
+    tokenType,
+  };
+}
+
+export function MapTokenMarker({
+  onRemove,
+  onSelect,
+  selected,
+  token,
+}: {
+  onRemove: () => void;
+  onSelect: () => void;
+  selected: boolean;
+  token: PlacedToken;
+}) {
+  const { t } = useLingui();
+  const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
+    useTokenInstanceDraggable(token);
+
+  return (
+    <div
+      className={cn(
+        'absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2',
+        selected && 'z-20'
+      )}>
+      <button
+        {...attributes}
+        {...listeners}
+        aria-label={name}
+        className={cn(
+          'flex size-7 cursor-grab touch-none items-center justify-center rounded-full border bg-zinc-950/95 font-bold text-sm uppercase active:cursor-grabbing',
+          tokenTypeSelectedClasses,
+          selected && 'ring-2 ring-white/80 ring-offset-2 ring-offset-zinc-950',
+          isDragging && 'opacity-40'
+        )}
+        data-token-type={tokenType}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect();
+        }}
+        ref={setNodeRef}
+        title={name}
+        type='button'>
+        {getTokenInitial(name)}
+      </button>
+      {selected && (
+        <button
+          aria-label={t`Remove token`}
+          className='absolute -top-3 -right-3 flex size-6 items-center justify-center rounded-full border border-rose-300/70 bg-rose-600 text-rose-50 shadow-black/40 shadow-md transition-colors hover:bg-rose-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200'
+          onClick={(event) => {
+            event.stopPropagation();
+            onRemove();
+          }}
+          onPointerDown={(event) => event.stopPropagation()}
+          title={t`Remove token`}
+          type='button'>
+          <Trash2 className='size-3.5' />
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function MapTokenStackRow({
+  onRemove,
+  onSelect,
+  selected,
+  token,
+}: {
+  onRemove: () => void;
+  onSelect: () => void;
+  selected: boolean;
+  token: PlacedToken;
+}) {
+  const { t } = useLingui();
+  const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
+    useTokenInstanceDraggable(token, 'stack');
+
+  return (
+    <div
+      className={cn(
+        'flex h-10 min-w-0 items-center gap-2 border-zinc-800/70 border-b px-2 last:border-b-0',
+        selected && 'bg-white/10'
+      )}
+      data-token-type={tokenType}
+      onPointerDown={(event) => event.stopPropagation()}>
+      <button
+        {...attributes}
+        {...listeners}
+        aria-label={t`Drag ${name}`}
+        className={cn(
+          'flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-full border bg-zinc-950/95 active:cursor-grabbing',
+          tokenTypeSelectedClasses,
+          selected && 'ring-1 ring-white/70',
+          isDragging && 'opacity-40'
+        )}
+        data-token-type={tokenType}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect();
+        }}
+        ref={setNodeRef}
+        title={t`Drag ${name}`}
+        type='button'>
+        <GripVertical className='size-3.5' />
+      </button>
+      <button
+        className='min-w-0 flex-1 text-left'
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect();
+        }}
+        title={name}
+        type='button'>
+        <span className='block truncate font-medium text-[11px] text-zinc-100 leading-4'>
+          {name}
+        </span>
+        <span
+          className={cn(
+            'mt-0.5 inline-flex max-w-full rounded-sm border px-1 text-[9px] uppercase leading-3',
+            tokenTypeEditorAccentClasses
+          )}
+          data-token-type={tokenType}>
+          {tokenType}
+        </span>
+      </button>
+      <button
+        aria-label={t`Remove ${name}`}
+        className='flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200'
+        onClick={(event) => {
+          event.stopPropagation();
+          onRemove();
+        }}
+        title={t`Remove ${name}`}
+        type='button'>
+        <Trash2 className='size-3.5' />
+      </button>
+    </div>
+  );
+}

@@ -5,10 +5,19 @@ import MapEditor from '@/components/pages/map/editor';
 
 export const Route = createFileRoute('/_protected/map/$id')({
   beforeLoad: async ({ context: { queryClient, trpc }, params: { id } }) => {
+    await queryClient.ensureQueryData(
+      trpc.tokenTemplate.listForEditor.queryOptions()
+    );
+
     if (id === '_new') {
       return { id, newMap: true };
     }
-    await queryClient.ensureQueryData(trpc.map.getMapById.queryOptions(id));
+    await Promise.all([
+      queryClient.ensureQueryData(trpc.map.getMapById.queryOptions(id)),
+      queryClient.ensureQueryData(
+        trpc.token.listByMap.queryOptions({ mapId: id })
+      ),
+    ]);
     return { newMap: false, id };
   },
   component: RouteComponent,

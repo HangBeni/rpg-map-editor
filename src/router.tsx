@@ -40,10 +40,10 @@ export const getRequestHeaders = createServerFn({ method: 'GET' }).handler(
     return Object.fromEntries(headers);
   }
 );
-
+export type TRPCProxy = TRPCOptionsProxy<AppRouter>;
 export interface RouterAppContext {
   queryClient: QueryClient;
-  trpc: TRPCOptionsProxy<AppRouter>;
+  trpc: TRPCProxy;
   auth: AuthType | null;
   i18n: I18n;
 }
