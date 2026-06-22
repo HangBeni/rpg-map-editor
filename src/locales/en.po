@@ -14,24 +14,15 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-msgid "Token template not found"
-msgstr "Token template not found"
-
-#. js-lingui-explicit-id
-msgid "Only template owners can edit templates"
-msgstr "Only template owners can edit templates"
-
-#. js-lingui-explicit-id
-msgid "Only template owners can delete templates"
-msgstr "Only template owners can delete templates"
+msgid "Failed to place token"
+msgstr "Failed to place token"
 
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} selected"
 
-#. placeholder {0}: values.name
-msgid "{0} Variant"
-msgstr "{0} Variant"
+msgid "{name} Variant"
+msgstr "{name} Variant"
 
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
@@ -51,7 +42,6 @@ msgstr "Add Group"
 
 msgid "Add Item"
 msgstr "Add Item"
-
 
 msgid "Add Tag"
 msgstr "Add Tag"
@@ -178,6 +168,16 @@ msgstr "Extra notes and searchable labels for template browsing."
 msgid "Extras"
 msgstr "Extras"
 
+#. placeholder {0}: input.id ? `${input.name} - ${input.id}` : `new map ${input.name}`
+msgid "Failed to insert or update the map, {0}"
+msgstr "Failed to insert or update the map, {0}"
+
+msgid "Failed to move token"
+msgstr "Failed to move token"
+
+msgid "Filter by tags"
+msgstr "Filter by tags"
+
 msgid "Go back"
 msgstr "Go back"
 
@@ -255,11 +255,17 @@ msgstr "Large (128x128)"
 msgid "Light"
 msgstr "Light"
 
+msgid "Load more"
+msgstr "Load more"
+
 msgid "Loading more"
 msgstr "Loading more"
 
 msgid "Looking for something specific?"
 msgstr "Looking for something specific?"
+
+msgid "Map with id {input} not found"
+msgstr "Map with id {input} not found"
 
 msgid "Maps"
 msgstr "Maps"
@@ -345,6 +351,9 @@ msgstr "No tiles found in this map yet."
 msgid "No tokens found"
 msgstr "No tokens found"
 
+msgid "No tokens found."
+msgstr "No tokens found."
+
 msgid "Non-player characters"
 msgstr "Non-player characters"
 
@@ -357,8 +366,20 @@ msgstr "NPC"
 msgid "Objects, hazards, and ambience"
 msgstr "Objects, hazards, and ambience"
 
+msgid "Only map owners and GMs can move tokens"
+msgstr "Only map owners and GMs can move tokens"
+
+msgid "Only map owners and GMs can place tokens"
+msgstr "Only map owners and GMs can place tokens"
+
 msgid "Only map owners can perform this action"
 msgstr "Only map owners can perform this action"
+
+msgid "Only template owners can delete templates"
+msgstr "Only template owners can delete templates"
+
+msgid "Only template owners can edit templates"
+msgstr "Only template owners can edit templates"
 
 msgid "Open {title}"
 msgstr "Open {title}"
@@ -458,6 +479,9 @@ msgstr "Save"
 
 msgid "Search maps"
 msgstr "Search maps"
+
+msgid "Search templates..."
+msgstr "Search templates..."
 
 msgid "Search tiles..."
 msgstr "Search tiles..."
@@ -560,14 +584,29 @@ msgstr "Theme"
 msgid "Tile Library"
 msgstr "Tile Library"
 
+msgid "Tiles"
+msgstr "Tiles"
+
 msgid "Toggle grid"
 msgstr "Toggle grid"
+
+msgid "Token"
+msgstr "Token"
 
 msgid "Token Creator"
 msgstr "Token Creator"
 
+msgid "Token not found"
+msgstr "Token not found"
+
+msgid "Token position is outside the map bounds"
+msgstr "Token position is outside the map bounds"
+
 msgid "Token template id is undefined"
 msgstr "Token template id is undefined"
+
+msgid "Token template not found"
+msgstr "Token template not found"
 
 msgid "Token template saved"
 msgstr "Token template saved"

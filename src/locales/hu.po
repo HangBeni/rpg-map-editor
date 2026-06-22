@@ -14,24 +14,15 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-msgid "Token template not found"
-msgstr "Token sablon nem található"
-
-#. js-lingui-explicit-id
-msgid "Only template owners can edit templates"
-msgstr "Csak a sablon tulajdonosai szerkeszthetik a sablonokat"
-
-#. js-lingui-explicit-id
-msgid "Only template owners can delete templates"
-msgstr "Csak a sablon tulajdonosai törölhetik a sablonokat"
+msgid "Failed to place token"
+msgstr ""
 
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} kijelölve"
 
-#. placeholder {0}: values.name
-msgid "{0} Variant"
-msgstr "{0} másolat"
+msgid "{name} Variant"
+msgstr ""
 
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
@@ -181,6 +172,16 @@ msgstr "További megjegyzések és kereshető címkék a sablon böngészéshez.
 msgid "Extras"
 msgstr "Kiegészítések"
 
+#. placeholder {0}: input.id ? `${input.name} - ${input.id}` : `new map ${input.name}`
+msgid "Failed to insert or update the map, {0}"
+msgstr ""
+
+msgid "Failed to move token"
+msgstr ""
+
+msgid "Filter by tags"
+msgstr ""
+
 msgid "Go back"
 msgstr "Vissza"
 
@@ -258,11 +259,17 @@ msgstr "Nagy (128x128)"
 msgid "Light"
 msgstr "Világos"
 
+msgid "Load more"
+msgstr ""
+
 msgid "Loading more"
 msgstr "Több betöltése"
 
 msgid "Looking for something specific?"
 msgstr "Valami konkrétat keres?"
+
+msgid "Map with id {input} not found"
+msgstr ""
 
 msgid "Maps"
 msgstr "Térképek"
@@ -348,6 +355,9 @@ msgstr "Ezen a térképen még nincsenek lapkák."
 msgid "No tokens found"
 msgstr "Nincs token található"
 
+msgid "No tokens found."
+msgstr ""
+
 msgid "Non-player characters"
 msgstr "Nem játékos karakterek"
 
@@ -360,8 +370,20 @@ msgstr "NPC"
 msgid "Objects, hazards, and ambience"
 msgstr "Objektumok, veszélyek és hatások"
 
+msgid "Only map owners and GMs can move tokens"
+msgstr ""
+
+msgid "Only map owners and GMs can place tokens"
+msgstr ""
+
 msgid "Only map owners can perform this action"
 msgstr "Ezt a műveletet csak a térkép tulajdonosai hajthatják végre"
+
+msgid "Only template owners can delete templates"
+msgstr ""
+
+msgid "Only template owners can edit templates"
+msgstr ""
 
 msgid "Open {title}"
 msgstr "Megnyitás {title}"
@@ -445,7 +467,8 @@ msgid "Reset to saved"
 msgstr "Visszaállítás a mentett állapotra"
 
 msgid "Reusable actions, traits, or stat rows for this template."
-msgstr "Újrahasznosítható akciók, tulajdonságok vagy stat sorok ehhez a sablonhoz."
+msgstr "Újrahasznosítható akciók, tulajdonságok vagy stat sorok ehhez a "
+"sablonhoz."
 
 msgid "Roads"
 msgstr "Utak"
@@ -461,6 +484,9 @@ msgstr "Mentés"
 
 msgid "Search maps"
 msgstr "Térképek keresése"
+
+msgid "Search templates..."
+msgstr ""
 
 msgid "Search tiles..."
 msgstr "Lapkák keresése..."
@@ -564,14 +590,29 @@ msgstr "Téma"
 msgid "Tile Library"
 msgstr "Lapkatár"
 
+msgid "Tiles"
+msgstr ""
+
 msgid "Toggle grid"
 msgstr "Rács be/ki"
+
+msgid "Token"
+msgstr ""
 
 msgid "Token Creator"
 msgstr "Token készítő"
 
+msgid "Token not found"
+msgstr ""
+
+msgid "Token position is outside the map bounds"
+msgstr ""
+
 msgid "Token template id is undefined"
 msgstr "Token sablon azonosító nincs meghatározva"
+
+msgid "Token template not found"
+msgstr ""
 
 msgid "Token template saved"
 msgstr "Token sablon mentve"
