@@ -19,6 +19,11 @@ import { tokenTemplateFormSchema } from '@/db/schemas/token-template/validation'
 import { cn } from '@/utils';
 import { withForm } from '@/utils/form';
 import {
+  tokenTypeEditorAccentClasses,
+  tokenTypeEditorRailClasses,
+  tokenTypeEditorSurfaceClasses,
+} from '@/utils/token-sheet-styles';
+import {
   createCustomGroup,
   createCustomGroupItem,
 } from '@/utils/token-template';
@@ -33,11 +38,6 @@ import {
   useSortableItemSensors,
 } from '../sortable-list';
 import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
-import {
-  tokenTypeEditorAccentClasses,
-  tokenTypeEditorRailClasses,
-  tokenTypeEditorSurfaceClasses,
-} from './token-sheet-styles';
 
 interface TokenTemplateSectionProps {
   tokenType: TokenTemplateType;
@@ -92,6 +92,7 @@ export const CustomGroupsSection = withForm({
               ) : (
                 <DndContext
                   collisionDetection={closestCenter}
+                  id='token-template-custom-groups-dnd'
                   onDragEnd={handleDragEnd}
                   sensors={sensors}>
                   <SortableContext
@@ -228,6 +229,7 @@ function CustomGroup({
                   <CustomGroupRows
                     addRow={addRow}
                     form={form}
+                    groupId={group.id}
                     groupIndex={groupIndex}
                     items={items}
                     moveRow={moveRow}
@@ -247,6 +249,7 @@ function CustomGroup({
 function CustomGroupRows({
   addRow,
   form,
+  groupId,
   groupIndex,
   items,
   moveRow,
@@ -255,6 +258,7 @@ function CustomGroupRows({
 }: {
   addRow: () => void;
   form: Parameters<typeof CustomGroupsSection>[0]['form'];
+  groupId: string;
   groupIndex: number;
   items: TokenTemplateCustomGroupItem[];
   moveRow: (from: number, to: number) => void;
@@ -281,6 +285,7 @@ function CustomGroupRows({
   return (
     <DndContext
       collisionDetection={closestCenter}
+      id={`token-template-custom-group-${groupId}-items-dnd`}
       onDragEnd={handleDragEnd}
       sensors={sensors}>
       <SortableContext

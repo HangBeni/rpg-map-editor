@@ -8,7 +8,6 @@ import { toast } from 'sonner';
 
 import TagFilter from '@/components/pages/token-template/tag-filter';
 import TokenSheet from '@/components/pages/token-template/token-sheet';
-import { tokenTypeBadgeClasses } from '@/components/pages/token-template/token-sheet-styles';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,15 +22,16 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/components/ui/sidebar';
+import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import type {
   TokenTemplateType,
   TokenTemplateWithAsset,
 } from '@/db/schemas/token-template/validation';
-import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/validation';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/utils';
 import type { TokenTableSortColumn } from '@/utils/schemas/browsing';
+import { tokenTypeBadgeClasses } from '@/utils/token-sheet-styles';
 import { iconPresets } from '@/utils/token-template';
 import { tokenTemplateListInfiniteQueryConfig } from '@/utils/trpc';
 

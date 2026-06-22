@@ -25,6 +25,10 @@ import { tokenTemplateFormSchema } from '@/db/schemas/token-template/validation'
 import { cn } from '@/utils';
 import { withForm } from '@/utils/form';
 import { getFieldErrorMessage } from '@/utils/form-errors';
+import {
+  tokenTypeEditorRailClasses,
+  tokenTypeEditorSurfaceClasses,
+} from '@/utils/token-sheet-styles';
 import { createInventoryItem } from '@/utils/token-template';
 
 import {
@@ -35,10 +39,6 @@ import {
   useSortableItemSensors,
 } from '../sortable-list';
 import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
-import {
-  tokenTypeEditorRailClasses,
-  tokenTypeEditorSurfaceClasses,
-} from './token-sheet-styles';
 
 interface TokenTemplateSectionProps {
   tokenType: TokenTemplateType;
@@ -93,6 +93,7 @@ export const InventorySection = withForm({
               ) : (
                 <DndContext
                   collisionDetection={closestCenter}
+                  id='token-template-inventory-dnd'
                   onDragEnd={handleDragEnd}
                   sensors={sensors}>
                   <SortableContext

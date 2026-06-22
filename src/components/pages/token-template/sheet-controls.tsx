@@ -9,11 +9,10 @@ import {
 } from '@/components/ui/tooltip';
 import type { TokenTemplateType } from '@/db/schemas/token-template/validation';
 import { cn } from '@/utils';
-
 import {
   tokenTypeEditorAccentClasses,
   tokenTypeEditorSurfaceClasses,
-} from './token-sheet-styles';
+} from '@/utils/token-sheet-styles';
 
 export function SectionHeader({
   actionLabel,

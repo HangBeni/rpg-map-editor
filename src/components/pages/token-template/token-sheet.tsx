@@ -28,16 +28,6 @@ import { AbilitiesSection } from '@/components/pages/token-template/abilities-se
 import { CustomGroupsSection } from '@/components/pages/token-template/custom-groups-section';
 import { ExtrasSection } from '@/components/pages/token-template/extras-section';
 import { InventorySection } from '@/components/pages/token-template/inventory-section';
-import {
-  tokenTypeBadgeClasses,
-  tokenTypeEditorAccentClasses,
-  tokenTypeEditorSurfaceClasses,
-  tokenTypeHoverBorderClasses,
-  tokenTypePanelClasses,
-  tokenTypeSelectedClasses,
-} from '@/components/pages/token-template/token-sheet-styles';
-import type { FormErrorMap } from '@/components/pages/token-template/token-sheet-types';
-import { hasSectionError } from '@/components/pages/token-template/token-sheet-types';
 import { TypeSelect } from '@/components/pages/token-template/type-select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -57,6 +47,16 @@ import {
 } from '@/db/schemas/token-template/validation';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
+import {
+  tokenTypeBadgeClasses,
+  tokenTypeEditorAccentClasses,
+  tokenTypeEditorSurfaceClasses,
+  tokenTypeHoverBorderClasses,
+  tokenTypePanelClasses,
+  tokenTypeSelectedClasses,
+} from '@/utils/token-sheet-styles';
+import type { FormErrorMap } from '@/utils/token-sheet-types';
+import { hasSectionError } from '@/utils/token-sheet-types';
 import {
   iconPresets,
   type SheetSection,
