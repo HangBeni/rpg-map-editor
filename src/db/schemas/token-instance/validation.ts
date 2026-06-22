@@ -1,6 +1,8 @@
 import z from 'zod';
 
+import { assetSchema } from '../asset/validation';
 import { tokenVisibilitySchema } from '../enums/validation';
+import { tokenTemplateMetadataSchema } from '../token-template/metadata/validation';
 
 export const tokenInstanceSchema = z.object({
   id: z.string().min(1),
@@ -11,7 +13,8 @@ export const tokenInstanceSchema = z.object({
   posY: z.number().int(),
   rotation: z.number().int(),
   visibility: tokenVisibilitySchema,
-  ownerId: z.string().min(1),
+  ownerId: z.string().min(1).nullable(),
+  modifiedBy: z.string().min(1).nullable(),
   version: z.number().int().positive(),
   metadata: z.record(z.string(), z.unknown()),
   createdAt: z.date(),
@@ -47,6 +50,30 @@ export const tokenInstanceDeleteSchema = z.object({
   id: z.string().min(1),
 });
 
+export const tokenPlaceSchema = z.object({
+  id: z.string().min(1).optional(),
+  mapId: z.string().min(1),
+  templateId: z.string().min(1),
+  posX: z.number().int().nonnegative(),
+  posY: z.number().int().nonnegative(),
+});
+
+export const tokenMoveSchema = z.object({
+  id: z.string().min(1),
+  posX: z.number().int().nonnegative(),
+  posY: z.number().int().nonnegative(),
+});
+
+export const placedTokenSchema = tokenInstanceSchema.extend({
+  template: z.object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    description: z.string().nullable(),
+    metadata: tokenTemplateMetadataSchema,
+    iconAsset: assetSchema.nullable(),
+  }),
+});
+
 export const tokenInstanceInsertSchema = tokenInstanceUpsertSchema;
 export const tokenInstanceUpdateSchema = tokenInstanceUpsertSchema.required({
   id: true,
@@ -58,3 +85,6 @@ export type TokenInstanceUpdateInput = z.infer<
   typeof tokenInstanceUpdateInputSchema
 >;
 export type TokenInstanceDelete = z.infer<typeof tokenInstanceDeleteSchema>;
+export type TokenPlace = z.infer<typeof tokenPlaceSchema>;
+export type TokenMove = z.infer<typeof tokenMoveSchema>;
+export type PlacedToken = z.infer<typeof placedTokenSchema>;
