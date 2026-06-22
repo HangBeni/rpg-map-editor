@@ -166,7 +166,7 @@ export const tokenRouter = router({
       if (!created) {
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
-          message: i18n.t('Failed to place token'),
+          message: i18n.t(msg`Failed to place token`),
         });
       }
 

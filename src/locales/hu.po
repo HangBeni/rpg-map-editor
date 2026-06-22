@@ -13,16 +13,16 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#. js-lingui-explicit-id
-msgid "Failed to place token"
-msgstr ""
-
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} kijelölve"
 
+#. placeholder {0}: tokens.length
+msgid "{0} tokens on this cell"
+msgstr "{0} token ezen a cellán"
+
 msgid "{name} Variant"
-msgstr ""
+msgstr "{name} másolat"
 
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
@@ -80,12 +80,10 @@ msgid "Comments"
 msgstr "Megjegyzések"
 
 msgid "Create a map or change filters to see results here."
-msgstr "Hozzon létre egy térképet vagy módosítsa a szűrőket, hogy itt lássa az "
-"eredményeket."
+msgstr "Hozzon létre egy térképet vagy módosítsa a szűrőket, hogy itt lássa az eredményeket."
 
 msgid "Create a token template or change filters to see results here."
-msgstr "Hozzon létre egy token sablont vagy módosítsa a szűrőket, hogy itt "
-"lássa az "
+msgstr "Hozzon létre egy token sablont vagy módosítsa a szűrőket, hogy itt lássa az "
 
 msgid "Create and manage templates"
 msgstr "Sablonok létrehozása és kezelése"
@@ -108,11 +106,8 @@ msgstr "Másolat létrehozása"
 msgid "Created"
 msgstr "Létrehozva"
 
-msgid "Creation is not wired to a save mutation yet. This page keeps the editor "
-"ready without inventing map data."
-msgstr "A létrehozás még nincs összekötve mentési művelettel. Ez az oldal "
-"készen tartja a szerkesztőt anélkül, hogy kitalált térképadatokat hozna "
-"létre."
+msgid "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
+msgstr "A létrehozás még nincs összekötve mentési művelettel. Ez az oldal készen tartja a szerkesztőt anélkül, hogy kitalált térképadatokat hozna létre."
 
 msgid "Custom Groups"
 msgstr "Egyéni csoportok"
@@ -138,9 +133,11 @@ msgstr "Leírás"
 msgid "Details"
 msgstr "Részletek"
 
+msgid "Drag {name}"
+msgstr "Húzd {name}"
+
 msgid "Drag tiles onto the canvas, or click to select and inspect."
-msgstr "Húzz lapkákat a vászonra, vagy kattints a kijelöléshez és "
-"megtekintéshez."
+msgstr "Húzz lapkákat a vászonra, vagy kattints a kijelöléshez és megtekintéshez."
 
 msgid "Editor side panel."
 msgstr "Szerkesztő oldalsáv."
@@ -174,13 +171,19 @@ msgstr "Kiegészítések"
 
 #. placeholder {0}: input.id ? `${input.name} - ${input.id}` : `new map ${input.name}`
 msgid "Failed to insert or update the map, {0}"
-msgstr ""
+msgstr "Nem sikerült beszúrni vagy frissíteni a térképet, {0}"
 
 msgid "Failed to move token"
-msgstr ""
+msgstr "Nem sikerült áthelyezni a tokent"
+
+msgid "Failed to place token"
+msgstr "Nem sikerült elhelyezni a tokent"
+
+msgid "Failed to remove token"
+msgstr "Nem sikerült eltávolítani a tokent"
 
 msgid "Filter by tags"
-msgstr ""
+msgstr "Szűrés címkék szerint"
 
 msgid "Go back"
 msgstr "Vissza"
@@ -224,10 +227,8 @@ msgstr "Ikon"
 msgid "ID"
 msgstr "ID"
 
-msgid "If this problem persists, please contact our support team with the error "
-"details above."
-msgstr "Ha a probléma továbbra is fennáll, kérjük, lépjen kapcsolatba "
-"ügyfélszolgálatunkkal a fenti hiba részleteivel."
+msgid "If this problem persists, please contact our support team with the error details above."
+msgstr "Ha a probléma továbbra is fennáll, kérjük, lépjen kapcsolatba ügyfélszolgálatunkkal a fenti hiba részleteivel."
 
 msgid "Increase quantity"
 msgstr "Mennyiség növelése"
@@ -260,7 +261,7 @@ msgid "Light"
 msgstr "Világos"
 
 msgid "Load more"
-msgstr ""
+msgstr "Több betöltése"
 
 msgid "Loading more"
 msgstr "Több betöltése"
@@ -269,7 +270,7 @@ msgid "Looking for something specific?"
 msgstr "Valami konkrétat keres?"
 
 msgid "Map with id {input} not found"
-msgstr ""
+msgstr "A(z) {input} azonosítójú térkép nem található"
 
 msgid "Maps"
 msgstr "Térképek"
@@ -356,7 +357,7 @@ msgid "No tokens found"
 msgstr "Nincs token található"
 
 msgid "No tokens found."
-msgstr ""
+msgstr "Nem található ilyen token."
 
 msgid "Non-player characters"
 msgstr "Nem játékos karakterek"
@@ -371,19 +372,22 @@ msgid "Objects, hazards, and ambience"
 msgstr "Objektumok, veszélyek és hatások"
 
 msgid "Only map owners and GMs can move tokens"
-msgstr ""
+msgstr "Csak a térkép tulajdonosai és a GM-ek mozgathatják a tokeneket"
 
 msgid "Only map owners and GMs can place tokens"
-msgstr ""
+msgstr "Csak a térkép tulajdonosai és a GM-ek helyezhetik el a tokeneket"
+
+msgid "Only map owners and GMs can remove tokens"
+msgstr "Csak a térkép tulajdonosai és a GM-ek távolíthatják el a tokeneket"
 
 msgid "Only map owners can perform this action"
 msgstr "Ezt a műveletet csak a térkép tulajdonosai hajthatják végre"
 
 msgid "Only template owners can delete templates"
-msgstr ""
+msgstr "Csak a sablon tulajdonosai törölhetik a sablonokat"
 
 msgid "Only template owners can edit templates"
-msgstr ""
+msgstr "Csak a sablon tulajdonosai szerkeszthetik a sablonokat"
 
 msgid "Open {title}"
 msgstr "Megnyitás {title}"
@@ -433,6 +437,9 @@ msgstr "Újra"
 msgid "Refreshing"
 msgstr "Frissítés"
 
+msgid "Remove {name}"
+msgstr "{name} eltávolítása"
+
 msgid "Remove ability"
 msgstr "Képesség eltávolítása"
 
@@ -447,6 +454,9 @@ msgstr "Sor eltávolítása"
 
 msgid "Remove tag"
 msgstr "Címke eltávolítása"
+
+msgid "Remove token"
+msgstr "Token eltávolítása"
 
 msgid "Reorder ability"
 msgstr "Képesség átrendezése"
@@ -467,8 +477,7 @@ msgid "Reset to saved"
 msgstr "Visszaállítás a mentett állapotra"
 
 msgid "Reusable actions, traits, or stat rows for this template."
-msgstr "Újrahasznosítható akciók, tulajdonságok vagy stat sorok ehhez a "
-"sablonhoz."
+msgstr "Újrahasznosítható akciók, tulajdonságok vagy stat sorok ehhez a sablonhoz."
 
 msgid "Roads"
 msgstr "Utak"
@@ -486,7 +495,7 @@ msgid "Search maps"
 msgstr "Térképek keresése"
 
 msgid "Search templates..."
-msgstr ""
+msgstr "Sablonok keresése..."
 
 msgid "Search tiles..."
 msgstr "Lapkák keresése..."
@@ -513,8 +522,7 @@ msgid "Select icon preset"
 msgstr "Ikon kiválasztása"
 
 msgid "Select Maps or Tokens to show dashboard content."
-msgstr "Válassz Térképeket vagy Tokeneket a műszerfal tartalmának "
-"megjelenítéséhez."
+msgstr "Válassz Térképeket vagy Tokeneket a műszerfal tartalmának megjelenítéséhez."
 
 msgid "Select tool"
 msgstr "Eszköz kiválasztása"
@@ -529,8 +537,7 @@ msgid "Set up a new map"
 msgstr "Új térkép beállítása"
 
 msgid "Shape template identity, movement, and sheet defaults."
-msgstr "Alakítsd saját képességeidhez a sablonokat, hogy gyorsan létrehozhass "
-"tokeneket a karakterlapod alapján."
+msgstr "Alakítsd saját képességeidhez a sablonokat, hogy gyorsan létrehozhass tokeneket a karakterlapod alapján."
 
 msgid "Share"
 msgstr "Megosztás"
@@ -580,8 +587,7 @@ msgstr "Sablon leírás..."
 msgid "Terrain"
 msgstr "Terep"
 
-msgid "The page you're looking for doesn't exist or has been moved. Let's get "
-"you back on track."
+msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
 msgstr "A keresett oldal nem létezik, vagy áthelyezték. Segítünk visszatalálni."
 
 msgid "Theme"
@@ -591,28 +597,28 @@ msgid "Tile Library"
 msgstr "Lapkatár"
 
 msgid "Tiles"
-msgstr ""
+msgstr "Lapka"
 
 msgid "Toggle grid"
 msgstr "Rács be/ki"
 
 msgid "Token"
-msgstr ""
+msgstr "Token"
 
 msgid "Token Creator"
 msgstr "Token készítő"
 
 msgid "Token not found"
-msgstr ""
+msgstr "Token nem található"
 
 msgid "Token position is outside the map bounds"
-msgstr ""
+msgstr "Token pozíciója a térkép határain kívül van"
 
 msgid "Token template id is undefined"
 msgstr "Token sablon azonosító nincs meghatározva"
 
 msgid "Token template not found"
-msgstr ""
+msgstr "Token sablon nem található"
 
 msgid "Token template saved"
 msgstr "Token sablon mentve"
@@ -623,10 +629,8 @@ msgstr "Tokenek"
 msgid "Try Again"
 msgstr "Próbálja újra"
 
-msgid "Try searching from the homepage or check our navigation menu for all "
-"available pages."
-msgstr "Próbáljon a kezdőlapról keresni, vagy tekintse meg a navigációs menüt, "
-"ahol minden elérhető oldalt megtalál."
+msgid "Try searching from the homepage or check our navigation menu for all available pages."
+msgstr "Próbáljon a kezdőlapról keresni, vagy tekintse meg a navigációs menüt, ahol minden elérhető oldalt megtalál."
 
 msgid "Type"
 msgstr "Típus"
@@ -670,10 +674,8 @@ msgstr "Látható a nyilvános token sablon bö"
 msgid "Water"
 msgstr "Víz"
 
-msgid "We encountered an unexpected error. Don't worry, our team has been "
-"notified and we're working on it."
-msgstr "Váratlan hiba történt. Ne aggódjon, csapatunk értesítést kapott, és "
-"dolgozunk a megoldásán."
+msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
+msgstr "Váratlan hiba történt. Ne aggódjon, csapatunk értesítést kapott, és dolgozunk a megoldásán."
 
 #. placeholder {0}: auth.user.name
 msgid "Welcome Public {0}!"

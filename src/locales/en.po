@@ -13,13 +13,13 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#. js-lingui-explicit-id
-msgid "Failed to place token"
-msgstr "Failed to place token"
-
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} selected"
+
+#. placeholder {0}: tokens.length
+msgid "{0} tokens on this cell"
+msgstr "{0} tokens on this cell"
 
 msgid "{name} Variant"
 msgstr "{name} Variant"
@@ -106,10 +106,8 @@ msgstr "Create Variant"
 msgid "Created"
 msgstr "Created"
 
-msgid "Creation is not wired to a save mutation yet. This page keeps the editor "
-"ready without inventing map data."
-msgstr "Creation is not wired to a save mutation yet. This page keeps the "
-"editor ready without inventing map data."
+msgid "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
+msgstr "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
 
 msgid "Custom Groups"
 msgstr "Custom Groups"
@@ -134,6 +132,9 @@ msgstr "Description"
 
 msgid "Details"
 msgstr "Details"
+
+msgid "Drag {name}"
+msgstr "Drag {name}"
 
 msgid "Drag tiles onto the canvas, or click to select and inspect."
 msgstr "Drag tiles onto the canvas, or click to select and inspect."
@@ -174,6 +175,12 @@ msgstr "Failed to insert or update the map, {0}"
 
 msgid "Failed to move token"
 msgstr "Failed to move token"
+
+msgid "Failed to place token"
+msgstr "Failed to place token"
+
+msgid "Failed to remove token"
+msgstr "Failed to remove token"
 
 msgid "Filter by tags"
 msgstr "Filter by tags"
@@ -220,10 +227,8 @@ msgstr "Icon"
 msgid "ID"
 msgstr "ID"
 
-msgid "If this problem persists, please contact our support team with the error "
-"details above."
-msgstr "If this problem persists, please contact our support team with the "
-"error details above."
+msgid "If this problem persists, please contact our support team with the error details above."
+msgstr "If this problem persists, please contact our support team with the error details above."
 
 msgid "Increase quantity"
 msgstr "Increase quantity"
@@ -372,6 +377,9 @@ msgstr "Only map owners and GMs can move tokens"
 msgid "Only map owners and GMs can place tokens"
 msgstr "Only map owners and GMs can place tokens"
 
+msgid "Only map owners and GMs can remove tokens"
+msgstr "Only map owners and GMs can remove tokens"
+
 msgid "Only map owners can perform this action"
 msgstr "Only map owners can perform this action"
 
@@ -429,6 +437,9 @@ msgstr "Redo"
 msgid "Refreshing"
 msgstr "Refreshing"
 
+msgid "Remove {name}"
+msgstr "Remove {name}"
+
 msgid "Remove ability"
 msgstr "Remove ability"
 
@@ -443,6 +454,9 @@ msgstr "Remove row"
 
 msgid "Remove tag"
 msgstr "Remove tag"
+
+msgid "Remove token"
+msgstr "Remove token"
 
 msgid "Reorder ability"
 msgstr "Reorder ability"
@@ -573,10 +587,8 @@ msgstr "Template description..."
 msgid "Terrain"
 msgstr "Terrain"
 
-msgid "The page you're looking for doesn't exist or has been moved. Let's get "
-"you back on track."
-msgstr "The page you're looking for doesn't exist or has been moved. Let's get "
-"you back on track."
+msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
+msgstr "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
 
 msgid "Theme"
 msgstr "Theme"
@@ -617,10 +629,8 @@ msgstr "Tokens"
 msgid "Try Again"
 msgstr "Try Again"
 
-msgid "Try searching from the homepage or check our navigation menu for all "
-"available pages."
-msgstr "Try searching from the homepage or check our navigation menu for all "
-"available pages."
+msgid "Try searching from the homepage or check our navigation menu for all available pages."
+msgstr "Try searching from the homepage or check our navigation menu for all available pages."
 
 msgid "Type"
 msgstr "Type"
@@ -664,10 +674,8 @@ msgstr "Visible in public token template browsing."
 msgid "Water"
 msgstr "Water"
 
-msgid "We encountered an unexpected error. Don't worry, our team has been "
-"notified and we're working on it."
-msgstr "We encountered an unexpected error. Don't worry, our team has been "
-"notified and we're working on it."
+msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
+msgstr "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
 
 #. placeholder {0}: auth.user.name
 msgid "Welcome Public {0}!"
