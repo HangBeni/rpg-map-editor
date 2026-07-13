@@ -1,5 +1,9 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Loader2, Plus, Swords, Trash2, TriangleAlert } from 'lucide-react';
@@ -66,19 +70,19 @@ export const Route = createFileRoute('/_protected/token/$id')({
 
 function RouteComponent() {
   const { id, newToken } = Route.useLoaderData();
-  const { trpc } = Route.useRouteContext();
-  const { data: token } = useQuery(
-    trpc.tokenTemplate.getById.queryOptions(
-      { id },
-      {
-        enabled: !newToken,
-      }
-    )
-  );
   if (newToken) {
     return <TokenEditorShell activeId={id} isNew />;
   }
-  return <TokenEditorShell activeId={id} tokenTemplate={token} />;
+  return <ExistingTokenEditor activeId={id} />;
+}
+
+function ExistingTokenEditor({ activeId }: { activeId: string }) {
+  const { trpc } = Route.useRouteContext();
+  const { data: token } = useSuspenseQuery(
+    trpc.tokenTemplate.getById.queryOptions({ id: activeId })
+  );
+
+  return <TokenEditorShell activeId={activeId} tokenTemplate={token} />;
 }
 
 function TokenEditorShell({
@@ -406,8 +410,8 @@ function TemplateRailLoadMoreItem({
         disabled={disabled}
         onClick={onLoadMore}
         type='button'
-        variant='outline'>
-        {loading ? <Loader2 className='size-4 animate-spin' /> : null}
+        variant='outline'
+        loading={loading}>
         <Trans>Load more</Trans>
       </Button>
     </SidebarMenuItem>

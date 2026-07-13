@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { ClientOnly, createFileRoute } from '@tanstack/react-router';
 
 import MapEditor from '@/components/pages/map/editor';
+import { Loader } from '@/components/ui/loader';
 
 export const Route = createFileRoute('/_protected/map/$id')({
-  beforeLoad: async ({ context: { queryClient, trpc }, params: { id } }) => {
+  loader: async ({ context: { queryClient, trpc }, params: { id } }) => {
     await queryClient.ensureQueryData(
       trpc.tokenTemplate.listForEditor.queryOptions()
     );
@@ -24,13 +25,22 @@ export const Route = createFileRoute('/_protected/map/$id')({
 });
 
 function RouteComponent() {
-  const { trpc, id, newMap } = Route.useRouteContext();
+  const { id, newMap } = Route.useLoaderData();
 
-  const { data: map } = useQuery(
-    trpc.map.getMapById.queryOptions(id, {
-      enabled: !newMap && !!id,
-    })
+  if (newMap) {
+    return <MapEditor newMap />;
+  }
+
+  return <ExistingMapEditor id={id} />;
+}
+
+function ExistingMapEditor({ id }: { id: string }) {
+  const { trpc } = Route.useRouteContext();
+  const { data: map } = useSuspenseQuery(trpc.map.getMapById.queryOptions(id));
+
+  return (
+    <ClientOnly fallback={<Loader />}>
+      <MapEditor map={map} />
+    </ClientOnly>
   );
-
-  return <MapEditor map={map} newMap={newMap} />;
 }

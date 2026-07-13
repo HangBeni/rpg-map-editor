@@ -28,11 +28,14 @@ import { NewMapShell } from './new-map-shell';
 import { UserSideBar } from './user-side-bar';
 
 interface MapEditorProps {
-  map: MapWithChunks | undefined;
-  newMap: boolean;
+  map?: MapWithChunks | undefined;
+  newMap?: boolean;
 }
 
-export default function MapEditor({ map, newMap }: MapEditorProps) {
+export default function MapEditor({
+  map = undefined,
+  newMap = false,
+}: MapEditorProps) {
   const { t } = useLingui();
   const [search, setSearch] = useState('');
   const dragHover = useMapDragHover();
