@@ -8,7 +8,7 @@ import { dynamicActivate } from '@/utils/lingui/i18n';
 import type { Locale } from './locales';
 
 const updateLanguage = createServerFn({ method: 'POST' })
-  .inputValidator(localeSchema)
+  .validator(localeSchema)
   .handler(({ data }) => {
     setResponseHeader(
       'Set-Cookie',
