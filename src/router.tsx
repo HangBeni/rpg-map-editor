@@ -19,6 +19,7 @@ import superjson from 'superjson';
 
 import DefaultCatchBoundary from '@/components/default-catch-boundary';
 import NotFoundComponent from '@/components/not-found';
+import { Loader } from '@/components/ui/loader';
 import { routeTree } from '@/routeTree.gen';
 import { TRPCProvider } from '@/trpc/client';
 import { makeQueryClient } from '@/trpc/query-client';
@@ -85,6 +86,7 @@ export function getRouter() {
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: DefaultCatchBoundary,
     defaultNotFoundComponent: NotFoundComponent,
+    defaultPendingComponent: Loader,
     scrollRestoration: true,
     defaultStructuralSharing: true,
     dehydrate,
