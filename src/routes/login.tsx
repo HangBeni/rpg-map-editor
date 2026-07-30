@@ -40,7 +40,7 @@ function RouteComponent() {
       if (error) throw new Error(error.code);
     },
     onSuccess: () => {
-      toast.success(<Trans>Successfully signed in! Redirecting...</Trans>);
+      toast.success(t`Successfully signed in! Redirecting...`);
       navigate({
         reloadDocument: true,
         search: mapBrowsingSearchDefaults,
@@ -59,10 +59,10 @@ function RouteComponent() {
     },
     validators: {
       onSubmit: z.object({
-        credential: z.string().min(1, {
+        credential: z.string().trim().min(1, {
           message: 'The email or username is required in order to sign in',
         }),
-        password: z.string().min(8),
+        password: z.string().trim().min(8),
       }),
     },
     onSubmit: async ({ value }) => {
