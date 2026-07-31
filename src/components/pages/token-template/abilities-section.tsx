@@ -29,10 +29,11 @@ import {
 import { createAbility } from '@/utils/token-template';
 
 import {
-  createOrderedDragEndHandler,
-  DragHandle,
+  createSortableDragEndHandler,
+  ResponsiveReorderControls,
   removeOrderedItem,
   SortableItem,
+  syncOrderedIndexes,
   useSortableItemSensors,
 } from '../sortable-list';
 import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
@@ -56,10 +57,13 @@ export const AbilitiesSection = withForm({
           const items = abilitiesField.state.value;
           const setOrder = (index: number) =>
             form.setFieldValue(`metadata.abilities[${index}].order`, index);
-          const handleDragEnd = createOrderedDragEndHandler(
+          const moveAbility = (from: number, to: number) => {
+            abilitiesField.moveValue(from, to);
+            syncOrderedIndexes(items.length, setOrder);
+          };
+          const handleDragEnd = createSortableDragEndHandler(
             items,
-            (from, to) => abilitiesField.moveValue(from, to),
-            setOrder
+            moveAbility
           );
           const removeAbility = (index: number) =>
             removeOrderedItem(
@@ -108,7 +112,10 @@ export const AbilitiesSection = withForm({
                                 index={index}
                                 item={item}
                                 key={item.id}
+                                onMoveDown={() => moveAbility(index, index + 1)}
+                                onMoveUp={() => moveAbility(index, index - 1)}
                                 onRemove={() => removeAbility(index)}
+                                totalItems={items.length}
                                 tokenType={tokenType}
                               />
                             ))}
@@ -131,13 +138,19 @@ function AbilityItem({
   form,
   index,
   item,
+  onMoveDown,
+  onMoveUp,
   onRemove,
+  totalItems,
   tokenType,
 }: {
   form: Parameters<typeof AbilitiesSection>[0]['form'];
   index: number;
   item: TokenTemplateAbility;
+  onMoveDown: () => void;
+  onMoveUp: () => void;
   onRemove: () => void;
+  totalItems: number;
   tokenType: TokenTemplateType;
 }) {
   const { t } = useLingui();
@@ -161,12 +174,14 @@ function AbilityItem({
           />
           <div className='grid min-w-0 gap-3 pl-1 lg:grid-cols-[auto_minmax(0,1fr)_9rem_auto] lg:items-start'>
             <div className='flex min-w-0 items-center justify-between gap-2 lg:block'>
-              <div className='flex items-center gap-2'>
-                <DragHandle
-                  handleProps={handleProps}
-                  label={t`Reorder ability`}
-                />
-              </div>
+              <ResponsiveReorderControls
+                canMoveDown={index < totalItems - 1}
+                canMoveUp={index > 0}
+                handleProps={handleProps}
+                label={t`Reorder ability`}
+                onMoveDown={onMoveDown}
+                onMoveUp={onMoveUp}
+              />
               <IconButton
                 className='lg:hidden'
                 label={t`Remove ability`}

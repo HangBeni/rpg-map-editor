@@ -32,10 +32,11 @@ import {
 import { createInventoryItem } from '@/utils/token-template';
 
 import {
-  createOrderedDragEndHandler,
-  DragHandle,
+  createSortableDragEndHandler,
+  ResponsiveReorderControls,
   removeOrderedItem,
   SortableItem,
+  syncOrderedIndexes,
   useSortableItemSensors,
 } from '../sortable-list';
 import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
@@ -59,11 +60,11 @@ export const InventorySection = withForm({
           const items = inventoryField.state.value;
           const setOrder = (index: number) =>
             form.setFieldValue(`metadata.inventory[${index}].order`, index);
-          const handleDragEnd = createOrderedDragEndHandler(
-            items,
-            (from, to) => inventoryField.moveValue(from, to),
-            setOrder
-          );
+          const moveItem = (from: number, to: number) => {
+            inventoryField.moveValue(from, to);
+            syncOrderedIndexes(items.length, setOrder);
+          };
+          const handleDragEnd = createSortableDragEndHandler(items, moveItem);
           const removeItem = (index: number) =>
             removeOrderedItem(
               index,
@@ -108,7 +109,10 @@ export const InventorySection = withForm({
                               index={index}
                               item={item}
                               key={item.id}
+                              onMoveDown={() => moveItem(index, index + 1)}
+                              onMoveUp={() => moveItem(index, index - 1)}
                               onRemove={() => removeItem(index)}
+                              totalItems={items.length}
                               tokenType={tokenType}
                             />
                           ))}
@@ -130,13 +134,19 @@ function InventoryItem({
   form,
   index,
   item,
+  onMoveDown,
+  onMoveUp,
   onRemove,
+  totalItems,
   tokenType,
 }: {
   form: Parameters<typeof InventorySection>[0]['form'];
   index: number;
   item: TokenTemplateInventoryItem;
+  onMoveDown: () => void;
+  onMoveUp: () => void;
   onRemove: () => void;
+  totalItems: number;
   tokenType: TokenTemplateType;
 }) {
   const { t } = useLingui();
@@ -160,7 +170,14 @@ function InventoryItem({
           />
           <div className='grid min-w-0 gap-3 pl-1 lg:grid-cols-[auto_minmax(0,1fr)_10rem_auto] lg:items-start'>
             <div className='flex min-w-0 items-center justify-between gap-2 lg:block'>
-              <DragHandle handleProps={handleProps} label={t`Reorder item`} />
+              <ResponsiveReorderControls
+                canMoveDown={index < totalItems - 1}
+                canMoveUp={index > 0}
+                handleProps={handleProps}
+                label={t`Reorder item`}
+                onMoveDown={onMoveDown}
+                onMoveUp={onMoveUp}
+              />
               <IconButton
                 className='lg:hidden'
                 label={t`Remove item`}
