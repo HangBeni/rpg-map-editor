@@ -180,19 +180,35 @@ function EditorSheetCloseButton({
 
 export function EditorSidePanel({
   children,
+  onOpenChange,
+  open: controlledOpen,
   side,
   storageKey,
   title,
   widthClassName,
 }: {
   children: React.ReactNode;
+  onOpenChange?: (open: boolean) => void;
+  open?: boolean;
   side: EditorPanelSide;
   storageKey: string;
   title: string;
   widthClassName: string;
 }) {
   const { t } = useLingui();
-  const { isSheet, open, setOpen } = useStoredPanelOpen(storageKey);
+  const {
+    isSheet,
+    open: storedOpen,
+    setOpen: setStoredOpen,
+  } = useStoredPanelOpen(storageKey);
+  const open = controlledOpen ?? storedOpen;
+  const setOpen = React.useCallback(
+    (nextOpen: boolean) => {
+      setStoredOpen(nextOpen);
+      onOpenChange?.(nextOpen);
+    },
+    [onOpenChange, setStoredOpen]
+  );
   const label = open ? t`Close ${title}` : t`Open ${title}`;
 
   return (
@@ -210,6 +226,7 @@ export function EditorSidePanel({
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent
             className='w-[min(22rem,calc(100vw-1.5rem))] gap-0 border-zinc-800 bg-[#111418] p-0 text-zinc-100 [&>button]:hidden'
+            onSubmit={() => setOpen(false)}
             side={side}
             showCloseButton={false}>
             <SheetHeader className='flex h-12 shrink-0 flex-row items-center justify-between border-zinc-800 border-b px-3 py-0'>

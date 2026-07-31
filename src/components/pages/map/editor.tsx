@@ -13,6 +13,8 @@ import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
+import { useIsMobile } from '@/hooks/use-mobile';
+import type { DragPoint } from '@/utils/map-dnd';
 import {
   getTileCategoryGroups,
   getTileCells,
@@ -25,6 +27,8 @@ import { EditorTopbar } from './editor-topbar';
 import { MapCanvas } from './map-canvas';
 import { MapDragPreview } from './map-drag-preview';
 import { NewMapShell } from './new-map-shell';
+import { TokenCharacterSheet } from './token-character-sheet';
+import { TokenInstanceEditor } from './token-instance-editor';
 import { UserSideBar } from './user-side-bar';
 
 interface MapEditorProps {
@@ -37,7 +41,15 @@ export default function MapEditor({
   newMap = false,
 }: MapEditorProps) {
   const { t } = useLingui();
+  const isMobile = useIsMobile();
+  const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
   const [search, setSearch] = useState('');
+  const [pendingTokenTemplateId, setPendingTokenTemplateId] = useState<
+    string | null
+  >(null);
+  const [tokenLibraryOpen, setTokenLibraryOpen] = useState<boolean | undefined>(
+    undefined
+  );
   const dragHover = useMapDragHover();
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -56,12 +68,22 @@ export default function MapEditor({
 
   const {
     applyTokenDrop,
+    closeTokenEditor,
+    closeTokenViewer,
+    editingTokenId,
+    editToken,
+    placeToken,
     removeToken,
+    rotateToken,
     selectCell,
     selectedCell,
     selectedTokenId,
     selectToken,
+    updateToken,
+    viewingTokenId,
+    viewToken,
   } = useMapEditorActions({
+    canWrite,
     mapId: map?.id,
     tokenInstancesCollection,
     tokenTemplatesById,
@@ -79,17 +101,43 @@ export default function MapEditor({
     selectedCell,
   };
   const tileLibraryProps = {
+    canWrite,
     categories: tileCategories,
+    onOpenChange: isMobile ? setTokenLibraryOpen : undefined,
+    onSelectTokenTemplate: isMobile
+      ? (templateId: string) => {
+          setPendingTokenTemplateId(templateId);
+          setTokenLibraryOpen(false);
+        }
+      : undefined,
+    open: isMobile ? tokenLibraryOpen : undefined,
     search,
     setSearch,
     templates: tokenTemplates,
     tileCount: tileOptions.length,
   };
+  const editingToken = useMemo(
+    () => tokens.find((token) => token.id === editingTokenId),
+    [tokens, editingTokenId]
+  );
+  const viewingToken = useMemo(
+    () => tokens.find((token) => token.id === viewingTokenId),
+    [tokens, viewingTokenId]
+  );
 
   const handleDragEnd = (event: DragEndEvent) => {
     const drop = dragHover.getDrop(event);
     dragHover.finishDrag();
     applyTokenDrop(drop);
+  };
+
+  const handlePlaceToken = (position: DragPoint) => {
+    if (!isMobile || !pendingTokenTemplateId) return false;
+    if (!placeToken(pendingTokenTemplateId, position)) return false;
+
+    setPendingTokenTemplateId(null);
+    setTokenLibraryOpen(false);
+    return true;
   };
 
   return (
@@ -112,11 +160,16 @@ export default function MapEditor({
               <NewMapShell />
             ) : (
               <MapCanvas
+                canWrite={canWrite}
                 cells={cells}
                 height={map.height}
+                onEditToken={editToken}
+                onPlaceToken={canWrite ? handlePlaceToken : undefined}
                 onRemoveToken={removeToken}
+                onRotateToken={rotateToken}
                 onSelectCell={selectCell}
                 onSelectToken={selectToken}
+                onViewToken={viewToken}
                 selectedCell={selectedCell}
                 selectedTokenId={selectedTokenId}
                 tokens={tokens}
@@ -136,6 +189,24 @@ export default function MapEditor({
       </DndContext>
 
       <EditorFooter />
+
+      {map && editingToken ? (
+        <TokenInstanceEditor
+          key={editingToken.id}
+          onClose={closeTokenEditor}
+          onSave={updateToken}
+          token={editingToken}
+        />
+      ) : null}
+
+      {map && viewingToken ? (
+        <TokenCharacterSheet
+          key={viewingToken.id}
+          onClose={closeTokenViewer}
+          token={viewingToken}
+          setEdit={canWrite ? editToken : undefined}
+        />
+      ) : null}
     </div>
   );
 }

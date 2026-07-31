@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
+import { useHotkey } from '@tanstack/react-hotkeys';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -13,6 +14,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
+import type { DragPoint } from '@/utils/map-dnd';
 import { getTokensByPosition } from '@/utils/token-instance';
 
 import { MapTokenMarker, MapTokenStackRow } from './map-token-marker';
@@ -31,13 +33,17 @@ function getVisibleToken(
 }
 
 function MapTokenStackPopover({
+  canWrite,
   onRemoveToken,
   onSelectToken,
+  onViewToken,
   selectedTokenId,
   tokens,
 }: {
+  canWrite: boolean;
   onRemoveToken: (tokenId: string) => void;
   onSelectToken: (tokenId: string) => void;
+  onViewToken: (tokenId: string) => void;
   selectedTokenId: string | null;
   tokens: PlacedToken[];
 }) {
@@ -78,9 +84,11 @@ function MapTokenStackPopover({
           <div className='py-1'>
             {tokens.map((token) => (
               <MapTokenStackRow
+                canWrite={canWrite}
                 key={token.id}
                 onRemove={() => onRemoveToken(token.id)}
                 onSelect={() => onSelectToken(token.id)}
+                onView={() => onViewToken(token.id)}
                 selected={selectedTokenId === token.id}
                 token={token}
               />
@@ -93,29 +101,44 @@ function MapTokenStackPopover({
 }
 
 function MapCanvasCell({
+  canWrite,
   cell,
   column,
+  onEditToken,
+  onPlaceToken,
+  onRotateToken,
+  onRotationCancelChange,
   onSelectCell,
   onSelectToken,
   onRemoveToken,
+  onViewToken,
   row,
   selected,
   selectedTokenId,
   style,
   tokens,
 }: {
+  canWrite: boolean;
   cell: ParsedCell | undefined;
   column: number;
+  onEditToken: (tokenId: string) => void;
+  onPlaceToken?: (position: DragPoint) => boolean;
+  onRotateToken: (tokenId: string, rotation: number) => void;
+  onRotationCancelChange: (cancel: (() => void) | null) => void;
   onSelectCell: (cell: ParsedCell | null) => void;
   onSelectToken: (tokenId: string) => void;
   onRemoveToken: (tokenId: string) => void;
+  onViewToken: (tokenId: string) => void;
   row: number;
   selected: boolean;
   selectedTokenId: string | null;
   style: CSSProperties;
   tokens: PlacedToken[];
 }) {
-  const selectCell = () => onSelectCell(cell ?? null);
+  const selectCell = () => {
+    if (onPlaceToken?.({ x: column, y: row })) return;
+    onSelectCell(cell ?? null);
+  };
   const visibleToken = getVisibleToken(tokens, selectedTokenId);
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -142,16 +165,23 @@ function MapCanvasCell({
       tabIndex={0}>
       {visibleToken && (
         <MapTokenMarker
+          canWrite={canWrite}
           key={visibleToken.id}
+          onEdit={() => onEditToken(visibleToken.id)}
           onRemove={() => onRemoveToken(visibleToken.id)}
+          onRotate={(rotation) => onRotateToken(visibleToken.id, rotation)}
+          onRotationCancelChange={onRotationCancelChange}
           onSelect={() => onSelectToken(visibleToken.id)}
+          onView={() => onViewToken(visibleToken.id)}
           selected={selectedTokenId === visibleToken.id}
           token={visibleToken}
         />
       )}
       <MapTokenStackPopover
+        canWrite={canWrite}
         onRemoveToken={onRemoveToken}
         onSelectToken={onSelectToken}
+        onViewToken={onViewToken}
         selectedTokenId={selectedTokenId}
         tokens={tokens}
       />
@@ -165,27 +195,55 @@ function MapCanvasCell({
 }
 
 export function MapCanvas({
+  canWrite,
   cells,
   height,
+  onEditToken,
+  onPlaceToken,
+  onRotateToken,
   onSelectCell,
   onSelectToken,
   onRemoveToken,
+  onViewToken,
   selectedCell,
   selectedTokenId,
   tokens,
   width,
 }: {
+  canWrite: boolean;
   cells: ParsedCell[];
   height: number;
+  onEditToken: (tokenId: string) => void;
+  onPlaceToken?: (position: DragPoint) => boolean;
+  onRotateToken: (tokenId: string, rotation: number) => void;
   onSelectCell: (cell: ParsedCell | null) => void;
   onSelectToken: (tokenId: string) => void;
   onRemoveToken: (tokenId: string) => void;
+  onViewToken: (tokenId: string) => void;
   selectedCell: ParsedCell | null;
   selectedTokenId: string | null;
   tokens: PlacedToken[];
   width: number;
 }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const activeRotationCancelRef = useRef<(() => void) | null>(null);
+  const handleRotationCancelChange = useCallback(
+    (cancel: (() => void) | null) => {
+      activeRotationCancelRef.current = cancel;
+    },
+    []
+  );
+  useHotkey(
+    'Escape',
+    (event) => {
+      const cancelRotation = activeRotationCancelRef.current;
+      if (!cancelRotation) return;
+
+      event.preventDefault();
+      cancelRotation();
+    },
+    { requireReset: true }
+  );
   const cellByPosition = useMemo(
     () => new Map(cells.map((cell) => [`${cell.x}:${cell.y}`, cell])),
     [cells]
@@ -240,12 +298,18 @@ export function MapCanvas({
               const selected = !!cell && selectedCell?.key === cell.key;
               return (
                 <MapCanvasCell
+                  canWrite={canWrite}
                   cell={cell}
                   column={column}
                   key={`${column}:${row}`}
+                  onEditToken={onEditToken}
+                  onPlaceToken={onPlaceToken}
                   onRemoveToken={onRemoveToken}
+                  onRotateToken={onRotateToken}
+                  onRotationCancelChange={handleRotationCancelChange}
                   onSelectCell={onSelectCell}
                   onSelectToken={onSelectToken}
+                  onViewToken={onViewToken}
                   row={row}
                   selected={selected}
                   selectedTokenId={selectedTokenId}
