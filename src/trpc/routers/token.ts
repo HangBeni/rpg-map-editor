@@ -1,16 +1,19 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { hasMapAccess, hasMapWriteAccess } from '@/db/access';
+import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
 import { asset, map, tokenInstance, tokenTemplate } from '@/db/schema';
 import {
   tokenInstanceDeleteSchema,
   tokenInstanceListSchema,
   tokenMoveSchema,
+  tokenPatchSchema,
   tokenPlaceSchema,
 } from '@/db/schemas/token-instance/validation';
+import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
+import { getReadableTokenVisibilities } from '@/utils/token-instance';
 
 import { protectedProcedure, router } from '../init';
 import {
@@ -25,13 +28,15 @@ async function assertCanReadMap(
   userId: string,
   message: string
 ) {
-  const canRead = await hasMapAccess(mapId, userId);
-  if (!canRead) {
+  const accessRole = await getMapAccessRole(mapId, userId);
+  if (!accessRole) {
     throw new TRPCError({
       code: 'FORBIDDEN',
       message,
     });
   }
+
+  return accessRole;
 }
 
 async function getEditableMap(mapId: string, userId: string, message: string) {
@@ -99,10 +104,14 @@ export const tokenRouter = router({
   listByMap: protectedProcedure
     .input(tokenInstanceListSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
-      await assertCanReadMap(
+      const accessRole = await assertCanReadMap(
         input.mapId,
         auth.user.id,
         i18n.t(msg`You do not have access to this map`)
+      );
+      const visibilityFilter = inArray(
+        tokenInstance.visibility,
+        getReadableTokenVisibilities(accessRole)
       );
 
       const rows = await db
@@ -110,7 +119,7 @@ export const tokenRouter = router({
         .from(tokenInstance)
         .innerJoin(tokenTemplate, tokenTemplateJoin)
         .leftJoin(asset, tokenAssetJoin)
-        .where(eq(tokenInstance.mapId, input.mapId))
+        .where(and(eq(tokenInstance.mapId, input.mapId), visibilityFilter))
         .orderBy(asc(tokenInstance.createdAt), asc(tokenInstance.id));
 
       return rows.map(toPlacedToken);
@@ -130,7 +139,10 @@ export const tokenRouter = router({
       );
 
       const [template] = await db
-        .select({ id: tokenTemplate.id })
+        .select({
+          id: tokenTemplate.id,
+          metadata: tokenTemplate.metadata,
+        })
         .from(tokenTemplate)
         .where(
           and(
@@ -158,6 +170,7 @@ export const tokenRouter = router({
           templateId: input.templateId,
           posX: input.posX,
           posY: input.posY,
+          metadata: normalizeTokenTemplateMetadata(template.metadata),
           ownerId: auth.user.id,
           modifiedBy: auth.user.id,
         })
@@ -217,6 +230,90 @@ export const tokenRouter = router({
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
           message: i18n.t(msg`Failed to move token`),
+        });
+      }
+
+      return getPlacedTokenById(updated.id);
+    }),
+  update: protectedProcedure
+    .input(tokenPatchSchema)
+    .mutation(async ({ ctx: { auth, i18n }, input }) => {
+      const [existingToken] = await db
+        .select({
+          id: tokenInstance.id,
+          mapId: tokenInstance.mapId,
+          posX: tokenInstance.posX,
+          posY: tokenInstance.posY,
+          templateId: tokenInstance.templateId,
+        })
+        .from(tokenInstance)
+        .where(eq(tokenInstance.id, input.id))
+        .limit(1);
+
+      if (!existingToken) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: i18n.t(msg`Token not found`),
+        });
+      }
+
+      const selectedMap = await getEditableMap(
+        existingToken.mapId,
+        auth.user.id,
+        i18n.t(msg`Only map owners and GMs can edit tokens`)
+      );
+      assertInsideMap(
+        {
+          posX: input.posX ?? existingToken.posX,
+          posY: input.posY ?? existingToken.posY,
+        },
+        selectedMap,
+        i18n.t(msg`Token position is outside the map bounds`)
+      );
+
+      if (input.templateId && input.templateId !== existingToken.templateId) {
+        const [template] = await db
+          .select({ id: tokenTemplate.id })
+          .from(tokenTemplate)
+          .where(
+            and(
+              eq(tokenTemplate.id, input.templateId),
+              or(
+                eq(tokenTemplate.public, true),
+                eq(tokenTemplate.createdBy, auth.user.id)
+              )
+            )
+          )
+          .limit(1);
+
+        if (!template) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: i18n.t(msg`Token template not found`),
+          });
+        }
+      }
+
+      const [updated] = await db
+        .update(tokenInstance)
+        .set({
+          templateId: input.templateId,
+          nameOverride: input.nameOverride,
+          posX: input.posX,
+          posY: input.posY,
+          rotation: input.rotation,
+          visibility: input.visibility,
+          metadata: input.metadata,
+          modifiedBy: auth.user.id,
+          version: sql`${tokenInstance.version} + 1`,
+        })
+        .where(eq(tokenInstance.id, input.id))
+        .returning({ id: tokenInstance.id });
+
+      if (!updated) {
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: i18n.t(msg`Failed to edit token`),
         });
       }
 

@@ -2,6 +2,32 @@ import { and, eq, isNotNull, or } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { map, mapMember } from '@/db/schema';
+import type { MapRole } from '@/db/schemas/enums/validation';
+
+export const getMapAccessRole = async (
+  mapId: string,
+  userId: string
+): Promise<MapRole | null> => {
+  const [accessibleMap] = await db
+    .select({
+      memberRole: mapMember.role,
+      ownerId: map.ownerId,
+      public: map.public,
+    })
+    .from(map)
+    .leftJoin(
+      mapMember,
+      and(eq(mapMember.mapId, map.id), eq(mapMember.userId, userId))
+    )
+    .where(eq(map.id, mapId))
+    .limit(1);
+
+  if (!accessibleMap) return null;
+  if (accessibleMap.ownerId === userId) return 'owner';
+  if (accessibleMap.memberRole) return accessibleMap.memberRole;
+  if (accessibleMap.public) return 'viewer';
+  return null;
+};
 
 export const hasMapAccess = async (mapId: string, userId: string) => {
   const rows = await db

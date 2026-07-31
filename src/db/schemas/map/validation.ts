@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { mapRoleSchema } from '../enums/validation';
 import { mapChunkSchema } from '../map-chunk/validation';
 
 export const mapSchema = z.object({
@@ -15,6 +16,7 @@ export const mapSchema = z.object({
 });
 
 export const mapWithChunksSchema = mapSchema.extend({
+  accessRole: mapRoleSchema,
   chunks: z.array(mapChunkSchema.omit({ mapId: true })),
 });
 export const mapUpsertSchema = z.object({

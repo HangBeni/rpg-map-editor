@@ -1,4 +1,4 @@
-import { type Collection, useLiveQuery } from '@tanstack/react-db';
+import { type Collection, inArray, useLiveQuery } from '@tanstack/react-db';
 import { useRouteContext } from '@tanstack/react-router';
 import { useMemo } from 'react';
 
@@ -10,6 +10,7 @@ import { createTokenTemplatesCollection } from '@/collections/token-templates';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
+import { getReadableTokenVisibilities } from '@/utils/token-instance';
 
 type ReadableTokenCollection = Collection<
   PlacedToken,
@@ -32,6 +33,7 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
     from: '/_protected/map/$id',
   });
   const mapId = newMap ? undefined : map?.id;
+  const accessRole = map?.accessRole;
 
   const tokenInstancesCollection = useMemo(() => {
     if (!mapId) return null;
@@ -52,8 +54,18 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
   );
 
   const { data: liveTokens } = useLiveQuery(
-    (): ReadableTokenCollection | null => liveTokenInstancesCollection,
-    [liveTokenInstancesCollection]
+    (query) => {
+      if (!liveTokenInstancesCollection || !accessRole) return null;
+
+      return query
+        .from({ token: liveTokenInstancesCollection })
+        .where(({ token }) =>
+          inArray(token.visibility, [
+            ...getReadableTokenVisibilities(accessRole),
+          ])
+        );
+    },
+    [accessRole, liveTokenInstancesCollection]
   );
   const { data: tokenTemplates } = useLiveQuery(tokenTemplatesCollection);
 

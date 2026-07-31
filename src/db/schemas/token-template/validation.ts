@@ -96,6 +96,11 @@ export const tokenTemplateMetadataFormSchema = z.object({
   }),
 });
 
+export function parseTokenTemplateMetadata(value: string) {
+  const metadata = normalizeTokenTemplateMetadata(JSON.parse(value));
+  return tokenTemplateMetadataFormSchema.parse(metadata);
+}
+
 export const tokenTemplateFormSchema = z.object({
   id: z.string().min(1).optional(),
   name: z

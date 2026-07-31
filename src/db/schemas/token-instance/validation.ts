@@ -1,8 +1,13 @@
+import { t } from '@lingui/core/macro';
 import z from 'zod';
 
 import { assetSchema } from '../asset/validation';
 import { tokenVisibilitySchema } from '../enums/validation';
 import { tokenTemplateMetadataSchema } from '../token-template/metadata/validation';
+import {
+  parseTokenTemplateMetadata,
+  tokenTemplateMetadataFormSchema,
+} from '../token-template/validation';
 
 export const tokenInstanceSchema = z.object({
   id: z.string().min(1),
@@ -64,6 +69,25 @@ export const tokenMoveSchema = z.object({
   posY: z.number().int().nonnegative(),
 });
 
+export const tokenEditSchema = z.object({
+  id: z.string().min(1),
+  templateId: z.string().min(1),
+  nameOverride: z.string().trim().min(1).nullable(),
+  posX: z.number().int().nonnegative(),
+  posY: z.number().int().nonnegative(),
+  rotation: z.number().int(),
+  visibility: tokenVisibilitySchema,
+  metadata: z.record(z.string(), z.unknown()),
+});
+
+export const tokenPatchSchema = tokenEditSchema
+  .partial()
+  .extend({ id: z.string().min(1) })
+  .refine(
+    (token) => Object.values(token).some((value) => value !== undefined),
+    { message: 'At least one token field must be changed' }
+  );
+
 export const placedTokenSchema = tokenInstanceSchema.extend({
   template: z.object({
     id: z.string().min(1),
@@ -79,6 +103,27 @@ export const tokenInstanceUpdateSchema = tokenInstanceUpsertSchema.required({
   id: true,
 });
 
+export const editorFormSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  public: z.boolean(),
+  metadata: tokenTemplateMetadataFormSchema,
+  templateId: z.string().min(1),
+  nameOverride: z.string(),
+  visibility: z.enum(['public', 'hidden', 'gm_only']),
+  metadataJson: z.string().superRefine((value, context) => {
+    try {
+      parseTokenTemplateMetadata(value);
+    } catch {
+      context.addIssue({
+        code: 'custom',
+        message: t`Enter a valid JSON object`,
+      });
+    }
+  }),
+});
+
 export type TokenInstanceList = z.infer<typeof tokenInstanceListSchema>;
 export type TokenInstanceUpsert = z.infer<typeof tokenInstanceUpsertSchema>;
 export type TokenInstanceUpdateInput = z.infer<
@@ -87,4 +132,6 @@ export type TokenInstanceUpdateInput = z.infer<
 export type TokenInstanceDelete = z.infer<typeof tokenInstanceDeleteSchema>;
 export type TokenPlace = z.infer<typeof tokenPlaceSchema>;
 export type TokenMove = z.infer<typeof tokenMoveSchema>;
+export type TokenEdit = z.infer<typeof tokenEditSchema>;
+export type TokenPatch = z.infer<typeof tokenPatchSchema>;
 export type PlacedToken = z.infer<typeof placedTokenSchema>;

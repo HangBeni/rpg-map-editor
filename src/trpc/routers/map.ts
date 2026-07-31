@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, ilike, or } from 'drizzle-orm';
 import z from 'zod';
 
 import { db } from '@/db';
+import { getMapAccessRole } from '@/db/access';
 import { map, mapChunk, mapChunkColumnsWithoutMapId } from '@/db/schema';
 import { getSizeDimensions } from '@/db/schemas/map/size/validation';
 import { mapUpsertSchema } from '@/db/schemas/map/validation';
@@ -13,7 +14,6 @@ import {
 } from '@/utils/schemas/browsing';
 
 import { protectedProcedure, router } from '../init';
-import { assertMapAccess } from './_shared';
 
 const sortableMapColumns = {
   id: map.id,
@@ -92,8 +92,14 @@ export const mapRouter = router({
         .where(eq(mapChunk.mapId, input));
 
       if (selectedMap) {
-        await assertMapAccess(input, auth.user.id);
-        return { ...selectedMap, chunks: mapChunks };
+        const accessRole = await getMapAccessRole(input, auth.user.id);
+        if (!accessRole) {
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: i18n.t(msg`You do not have access to this map`),
+          });
+        }
+        return { ...selectedMap, accessRole, chunks: mapChunks };
       }
 
       if (!selectedMap) {
