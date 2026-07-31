@@ -25,6 +25,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarProvider,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import type {
@@ -264,16 +265,7 @@ function TokenEditorShell({
                     </p>
                   </div>
                 </div>
-                <Link
-                  className={cn(
-                    buttonVariants({ size: 'sm' }),
-                    'bg-primary text-primary-foreground hover:bg-primary/90'
-                  )}
-                  params={{ id: '_new' }}
-                  to='/token/$id'>
-                  <Plus className='size-4' />
-                  <Trans>New</Trans>
-                </Link>
+                <NewTemplateLink />
               </div>
             </SidebarMenuItem>
             <SidebarMenuItem>
@@ -437,6 +429,33 @@ function TemplateRailLoadingItem({ style }: { style?: CSSProperties }) {
   );
 }
 
+function useCloseTokenSidebar() {
+  const { setOpen, setOpenMobile } = useSidebar();
+
+  return () => {
+    setOpen(false);
+    setOpenMobile(false);
+  };
+}
+
+function NewTemplateLink() {
+  const closeSidebar = useCloseTokenSidebar();
+
+  return (
+    <Link
+      className={cn(
+        buttonVariants({ size: 'sm' }),
+        'bg-primary text-primary-foreground hover:bg-primary/90'
+      )}
+      params={{ id: '_new' }}
+      to='/token/$id'
+      onClick={closeSidebar}>
+      <Plus className='size-4' />
+      <Trans>New</Trans>
+    </Link>
+  );
+}
+
 function TemplateRailItem({
   active,
   description,
@@ -458,6 +477,7 @@ function TemplateRailItem({
   iconAssetUrl?: string;
   style?: CSSProperties;
 }) {
+  const closeSidebar = useCloseTokenSidebar();
   const isPresetIcon =
     iconAssetUrl && iconPresets.find((item) => item.id === iconAssetUrl);
   return (
@@ -479,7 +499,8 @@ function TemplateRailItem({
           active && 'border-primary/70 bg-primary/15'
         )}
         params={{ id: to }}
-        to='/token/$id'>
+        to='/token/$id'
+        onClick={closeSidebar}>
         <div className='flex w-full items-start gap-3'>
           <div className='flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border'>
             {isPresetIcon ? (
