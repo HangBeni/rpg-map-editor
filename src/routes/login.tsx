@@ -26,15 +26,17 @@ function RouteComponent() {
 
   const { mutate: login } = useMutation({
     mutationFn: async (values: { credential: string; password: string }) => {
-      if (!values.credential.trim() && values.credential.includes('@')) {
+      const credential = values.credential.trim();
+      if (credential.includes('@')) {
         const { error } = await authClient.signIn.email({
-          email: values.credential,
+          email: credential,
           password: values.password,
         });
         if (error) throw new Error(error.code);
+        return;
       }
       const { error } = await authClient.signIn.username({
-        username: values.credential,
+        username: credential,
         password: values.password,
       });
       if (error) throw new Error(error.code);

@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { sizeOptions } from '@/db/schemas/map/size';
 import {
   getDefaultMapValues,
-  mapUpsertSchema,
+  mapInsertSchema,
 } from '@/db/schemas/map/validation';
 import { useAppForm } from '@/utils/form';
 
@@ -30,7 +30,7 @@ export function NewMapShell() {
   const form = useAppForm({
     defaultValues: getDefaultMapValues(),
     validators: {
-      onSubmit: mapUpsertSchema,
+      onSubmit: mapInsertSchema,
     },
     onSubmit: async ({ value }) => {
       try {

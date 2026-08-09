@@ -83,7 +83,7 @@ export const tokenTemplateRouter = router({
 
       orderBy.push(desc(tokenTemplate.updatedAt), asc(tokenTemplate.id));
 
-      const [[total], tagRows] = await Promise.all([
+      const [[total], tagRows, data] = await Promise.all([
         db.select({ totalRowCount: count() }).from(tokenTemplate).where(where),
         db
           .selectDistinct({ tag: tagValue })
@@ -93,16 +93,15 @@ export const tokenTemplateRouter = router({
           )
           .where(and(where, sql`${tagValue} <> ''`))
           .orderBy(asc(tagValue)),
+        db
+          .select(tokenTemplateWithAssetCols)
+          .from(tokenTemplate)
+          .leftJoin(asset, eq(tokenTemplate.iconAssetId, asset.id))
+          .where(where)
+          .orderBy(...orderBy)
+          .limit(input.limit)
+          .offset(cursor),
       ]);
-
-      const data = await db
-        .select(tokenTemplateWithAssetCols)
-        .from(tokenTemplate)
-        .leftJoin(asset, eq(tokenTemplate.iconAssetId, asset.id))
-        .where(where)
-        .orderBy(...orderBy)
-        .limit(input.limit)
-        .offset(cursor);
 
       const totalRowCount = Number(total?.totalRowCount ?? 0);
       const nextCursor =

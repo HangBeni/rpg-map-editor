@@ -132,7 +132,6 @@ export function TokenInstanceEditor({
     () => {
       if (form.state.isDefaultValue || form.state.isSubmitting) return;
       form.handleSubmit();
-      onClose();
     },
     {
       requireReset: true,

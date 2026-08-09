@@ -172,6 +172,7 @@ function TagField({
                     tagField.handleChange(event.target.value)
                   }
                   onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing) return;
                     if (event.key === 'Enter' || event.key === 'Escape') {
                       event.currentTarget.blur();
                     }

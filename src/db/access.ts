@@ -4,6 +4,22 @@ import { db } from '@/db';
 import { map, mapMember } from '@/db/schema';
 import type { MapRole } from '@/db/schemas/enums/validation';
 
+interface MapAccess {
+  memberRole: MapRole | null;
+  ownerId: string;
+  public: boolean;
+}
+
+export function resolveMapAccessRole(
+  accessibleMap: MapAccess,
+  userId: string
+): MapRole | null {
+  if (accessibleMap.ownerId === userId) return 'owner';
+  if (accessibleMap.memberRole) return accessibleMap.memberRole;
+  if (accessibleMap.public) return 'viewer';
+  return null;
+}
+
 export const getMapAccessRole = async (
   mapId: string,
   userId: string
@@ -22,11 +38,7 @@ export const getMapAccessRole = async (
     .where(eq(map.id, mapId))
     .limit(1);
 
-  if (!accessibleMap) return null;
-  if (accessibleMap.ownerId === userId) return 'owner';
-  if (accessibleMap.memberRole) return accessibleMap.memberRole;
-  if (accessibleMap.public) return 'viewer';
-  return null;
+  return accessibleMap ? resolveMapAccessRole(accessibleMap, userId) : null;
 };
 
 export const hasMapAccess = async (mapId: string, userId: string) => {

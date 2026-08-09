@@ -6,14 +6,16 @@ import { Loader } from '@/components/ui/loader';
 
 export const Route = createFileRoute('/_protected/map/$id')({
   loader: async ({ context: { queryClient, trpc }, params: { id } }) => {
-    await queryClient.ensureQueryData(
+    const tokenTemplatesQuery = queryClient.ensureQueryData(
       trpc.tokenTemplate.listForEditor.queryOptions()
     );
 
     if (id === '_new') {
+      await tokenTemplatesQuery;
       return { id, newMap: true };
     }
     await Promise.all([
+      tokenTemplatesQuery,
       queryClient.ensureQueryData(trpc.map.getMapById.queryOptions(id)),
       queryClient.ensureQueryData(
         trpc.token.listByMap.queryOptions({ mapId: id })

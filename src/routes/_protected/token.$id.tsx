@@ -523,7 +523,7 @@ function TemplateRailItem({
                 variant='outline'>
                 {type}
               </Badge>
-              {stepCount && (
+              {!!stepCount && (
                 <span className='text-[10px]'>Step: {stepCount}</span>
               )}
             </div>
