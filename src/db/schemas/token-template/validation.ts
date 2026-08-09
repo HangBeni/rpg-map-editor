@@ -4,73 +4,18 @@ import z from 'zod';
 
 import { assetSchema } from '../asset/validation';
 import { tokenTemplate } from '.';
+import {
+  normalizeTokenTemplateMetadata,
+  tokenTemplateMetadataSchema,
+  tokenTemplateTypeSchema,
+} from './metadata/validation';
 
-export const tokenTemplateTypes = [
-  'character',
-  'npc',
-  'monster',
-  'neutral',
-] as const;
-
-export const tokenTemplateTypeSchema = z.enum(tokenTemplateTypes);
-
-export const tokenTemplateInventoryItemSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().default(''),
-  quantity: z.number().int().nonnegative().default(1),
-  notes: z.string().default(''),
-  order: z.number().int().nonnegative().default(0),
-});
-
-export const tokenTemplateAbilitySchema = z.object({
-  id: z.string().min(1),
-  name: z.string().default(''),
-  description: z.string().default(''),
-  bonus: z.string().default(''),
-  order: z.number().int().nonnegative().default(0),
-});
-
-export const tokenTemplateCustomGroupItemSchema = z.object({
-  id: z.string().min(1),
-  key: z.string().default(''),
-  value: z.string().default(''),
-  order: z.number().int().nonnegative().default(0),
-});
-
-export const tokenTemplateCustomGroupSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().default(''),
-  items: z.array(tokenTemplateCustomGroupItemSchema).default([]),
-  order: z.number().int().nonnegative().default(0),
-});
-
-export const tokenTemplateExtrasSchema = z.object({
-  notes: z.string().default(''),
-  tags: z.array(z.string()).default([]),
-});
-
-export const tokenTemplateMetadataSchema = z
-  .object({
-    type: tokenTemplateTypeSchema.default('character'),
-    stepCount: z.number().int().nonnegative().nullish(),
-    iconPreset: z.string().default('swords'),
-    inventory: z.array(tokenTemplateInventoryItemSchema).default([]),
-    abilities: z.array(tokenTemplateAbilitySchema).default([]),
-    customGroups: z.array(tokenTemplateCustomGroupSchema).default([]),
-    extras: tokenTemplateExtrasSchema.default({
-      notes: '',
-      tags: [],
-    }),
-  })
-  .default({
-    type: 'character',
-    stepCount: 30,
-    iconPreset: 'swords',
-    inventory: [],
-    abilities: [],
-    customGroups: [],
-    extras: { notes: '', tags: [] },
-  });
+export type {
+  TokenTemplateAbility,
+  TokenTemplateCustomGroup,
+  TokenTemplateCustomGroupItem,
+  TokenTemplateInventoryItem,
+} from './metadata/validation';
 
 export const tokenTemplateSchema = createSelectSchema(tokenTemplate);
 export const tokenTemplateWithAssetSchema = tokenTemplateSchema
@@ -151,6 +96,11 @@ export const tokenTemplateMetadataFormSchema = z.object({
   }),
 });
 
+export function parseTokenTemplateMetadata(value: string) {
+  const metadata = normalizeTokenTemplateMetadata(JSON.parse(value));
+  return tokenTemplateMetadataFormSchema.parse(metadata);
+}
+
 export const tokenTemplateFormSchema = z.object({
   id: z.string().min(1).optional(),
   name: z
@@ -182,29 +132,6 @@ export function getDefaultTokenTemplateValues(): TokenTemplateForm {
   };
 }
 
-export function normalizeTokenTemplateMetadata(
-  metadata: unknown
-): TokenTemplateMetadata {
-  const parsed = tokenTemplateMetadataSchema.parse(metadata ?? {});
-  return {
-    ...parsed,
-    inventory: normalizeOrderedCollection(parsed.inventory),
-    abilities: normalizeOrderedCollection(parsed.abilities),
-    customGroups: normalizeOrderedCollection(parsed.customGroups).map(
-      (group) => ({
-        ...group,
-        items: normalizeOrderedCollection(group.items),
-      })
-    ),
-  };
-}
-
-function normalizeOrderedCollection<T extends { order: number }>(items: T[]) {
-  return [...items]
-    .sort((first, second) => first.order - second.order)
-    .map((item, order) => ({ ...item, order }));
-}
-
 export function getTokenTemplateFormValues(
   template?: TokenTemplateWithAsset | null
 ): TokenTemplateForm {
@@ -221,15 +148,4 @@ export function getTokenTemplateFormValues(
 export type TokenTemplateUpsert = z.infer<typeof tokenTemplateUpsertSchema>;
 export type TokenTemplateDelete = z.infer<typeof tokenTemplateDeleteSchema>;
 export type TokenTemplateType = z.infer<typeof tokenTemplateTypeSchema>;
-export type TokenTemplateMetadata = z.infer<typeof tokenTemplateMetadataSchema>;
 export type TokenTemplateForm = z.infer<typeof tokenTemplateFormSchema>;
-export type TokenTemplateInventoryItem = z.infer<
-  typeof tokenTemplateInventoryItemSchema
->;
-export type TokenTemplateAbility = z.infer<typeof tokenTemplateAbilitySchema>;
-export type TokenTemplateCustomGroup = z.infer<
-  typeof tokenTemplateCustomGroupSchema
->;
-export type TokenTemplateCustomGroupItem = z.infer<
-  typeof tokenTemplateCustomGroupItemSchema
->;

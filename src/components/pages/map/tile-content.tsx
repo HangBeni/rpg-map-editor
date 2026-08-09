@@ -13,7 +13,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/utils';
 import type { TileCategoryGroup, TileOption } from '@/utils/editor-types';
 
-import { EditorSidePanel } from './editor-sidebar';
 import { EmptyPanelText } from './empty-panel-text';
 
 function categoryLabel(category: string) {
@@ -155,28 +154,5 @@ export function TileLibraryContent({
         </Trans>
       </div>
     </div>
-  );
-}
-
-export function TileLibrary(
-  props: Omit<
-    React.ComponentProps<typeof TileLibraryContent>,
-    'className' | 'scrollAreaClassName'
-  >
-) {
-  const { t } = useLingui();
-
-  return (
-    <EditorSidePanel
-      side='right'
-      storageKey='map_editor_right_panel_open'
-      title={t`Tile Library`}
-      widthClassName='w-72'>
-      <TileLibraryContent
-        className='h-full'
-        scrollAreaClassName='h-[calc(100svh-144px)]'
-        {...props}
-      />
-    </EditorSidePanel>
   );
 }

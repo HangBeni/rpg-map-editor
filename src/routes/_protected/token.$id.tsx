@@ -1,5 +1,9 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Loader2, Plus, Swords, Trash2, TriangleAlert } from 'lucide-react';
@@ -8,7 +12,6 @@ import { toast } from 'sonner';
 
 import TagFilter from '@/components/pages/token-template/tag-filter';
 import TokenSheet from '@/components/pages/token-template/token-sheet';
-import { tokenTypeBadgeClasses } from '@/components/pages/token-template/token-sheet-styles';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,16 +25,18 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarProvider,
+  useSidebar,
 } from '@/components/ui/sidebar';
+import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import type {
   TokenTemplateType,
   TokenTemplateWithAsset,
 } from '@/db/schemas/token-template/validation';
-import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/validation';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/utils';
 import type { TokenTableSortColumn } from '@/utils/schemas/browsing';
+import { tokenTypeBadgeClasses } from '@/utils/token-sheet-styles';
 import { iconPresets } from '@/utils/token-template';
 import { tokenTemplateListInfiniteQueryConfig } from '@/utils/trpc';
 
@@ -66,19 +71,19 @@ export const Route = createFileRoute('/_protected/token/$id')({
 
 function RouteComponent() {
   const { id, newToken } = Route.useLoaderData();
-  const { trpc } = Route.useRouteContext();
-  const { data: token } = useQuery(
-    trpc.tokenTemplate.getById.queryOptions(
-      { id },
-      {
-        enabled: !newToken,
-      }
-    )
-  );
   if (newToken) {
     return <TokenEditorShell activeId={id} isNew />;
   }
-  return <TokenEditorShell activeId={id} tokenTemplate={token} />;
+  return <ExistingTokenEditor activeId={id} />;
+}
+
+function ExistingTokenEditor({ activeId }: { activeId: string }) {
+  const { trpc } = Route.useRouteContext();
+  const { data: token } = useSuspenseQuery(
+    trpc.tokenTemplate.getById.queryOptions({ id: activeId })
+  );
+
+  return <TokenEditorShell activeId={activeId} tokenTemplate={token} />;
 }
 
 function TokenEditorShell({
@@ -260,16 +265,7 @@ function TokenEditorShell({
                     </p>
                   </div>
                 </div>
-                <Link
-                  className={cn(
-                    buttonVariants({ size: 'sm' }),
-                    'bg-primary text-primary-foreground hover:bg-primary/90'
-                  )}
-                  params={{ id: '_new' }}
-                  to='/token/$id'>
-                  <Plus className='size-4' />
-                  <Trans>New</Trans>
-                </Link>
+                <NewTemplateLink />
               </div>
             </SidebarMenuItem>
             <SidebarMenuItem>
@@ -406,8 +402,8 @@ function TemplateRailLoadMoreItem({
         disabled={disabled}
         onClick={onLoadMore}
         type='button'
-        variant='outline'>
-        {loading ? <Loader2 className='size-4 animate-spin' /> : null}
+        variant='outline'
+        loading={loading}>
         <Trans>Load more</Trans>
       </Button>
     </SidebarMenuItem>
@@ -433,6 +429,33 @@ function TemplateRailLoadingItem({ style }: { style?: CSSProperties }) {
   );
 }
 
+function useCloseTokenSidebar() {
+  const { setOpen, setOpenMobile } = useSidebar();
+
+  return () => {
+    setOpen(false);
+    setOpenMobile(false);
+  };
+}
+
+function NewTemplateLink() {
+  const closeSidebar = useCloseTokenSidebar();
+
+  return (
+    <Link
+      className={cn(
+        buttonVariants({ size: 'sm' }),
+        'bg-primary text-primary-foreground hover:bg-primary/90'
+      )}
+      params={{ id: '_new' }}
+      to='/token/$id'
+      onClick={closeSidebar}>
+      <Plus className='size-4' />
+      <Trans>New</Trans>
+    </Link>
+  );
+}
+
 function TemplateRailItem({
   active,
   description,
@@ -454,6 +477,7 @@ function TemplateRailItem({
   iconAssetUrl?: string;
   style?: CSSProperties;
 }) {
+  const closeSidebar = useCloseTokenSidebar();
   const isPresetIcon =
     iconAssetUrl && iconPresets.find((item) => item.id === iconAssetUrl);
   return (
@@ -475,7 +499,8 @@ function TemplateRailItem({
           active && 'border-primary/70 bg-primary/15'
         )}
         params={{ id: to }}
-        to='/token/$id'>
+        to='/token/$id'
+        onClick={closeSidebar}>
         <div className='flex w-full items-start gap-3'>
           <div className='flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border'>
             {isPresetIcon ? (
@@ -498,7 +523,7 @@ function TemplateRailItem({
                 variant='outline'>
                 {type}
               </Badge>
-              {stepCount && (
+              {!!stepCount && (
                 <span className='text-[10px]'>Step: {stepCount}</span>
               )}
             </div>

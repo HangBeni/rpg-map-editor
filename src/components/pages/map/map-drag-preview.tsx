@@ -1,0 +1,32 @@
+import { CircleSlash } from 'lucide-react';
+
+import { cn } from '@/utils';
+import type { MapDragData } from '@/utils/map-dnd';
+import { tokenTypeSelectedClasses } from '@/utils/token-sheet-styles';
+
+export function MapDragPreview({
+  canceling,
+  dragData,
+}: {
+  canceling: boolean;
+  dragData: MapDragData | null;
+}) {
+  if (!dragData) return null;
+
+  return (
+    <div
+      className={cn(
+        'relative flex size-10 items-center justify-center rounded-full border font-bold text-sm uppercase shadow-xl',
+        tokenTypeSelectedClasses,
+        canceling && 'border-rose-400 bg-rose-950/80 text-rose-100'
+      )}
+      data-token-type={dragData.tokenType}>
+      {dragData.name.slice(0, 1)}
+      {canceling ? (
+        <span className='absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-rose-500 text-rose-950'>
+          <CircleSlash className='size-3' />
+        </span>
+      ) : null}
+    </div>
+  );
+}

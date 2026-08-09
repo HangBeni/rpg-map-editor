@@ -13,25 +13,23 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#. js-lingui-explicit-id
-msgid "Token template not found"
-msgstr "Token template not found"
-
-#. js-lingui-explicit-id
-msgid "Only template owners can edit templates"
-msgstr "Only template owners can edit templates"
-
-#. js-lingui-explicit-id
-msgid "Only template owners can delete templates"
-msgstr "Only template owners can delete templates"
-
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} selected"
 
-#. placeholder {0}: values.name
-msgid "{0} Variant"
-msgstr "{0} Variant"
+#. placeholder {0}: metadata.stepCount
+msgid "{0} steps"
+msgstr "{0} steps"
+
+#. placeholder {0}: tokens.length
+msgid "{0} tokens on this cell"
+msgstr "{0} tokens on this cell"
+
+msgid "{name} character sheet"
+msgstr "{name} character sheet"
+
+msgid "{name} Variant"
+msgstr "{name} Variant"
 
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
@@ -43,6 +41,9 @@ msgstr "Abilities"
 msgid "Ability name"
 msgstr "Ability name"
 
+msgid "Add abilities, inventory, custom groups, or notes in the token editor."
+msgstr "Add abilities, inventory, custom groups, or notes in the token editor."
+
 msgid "Add Ability"
 msgstr "Add Ability"
 
@@ -52,15 +53,23 @@ msgstr "Add Group"
 msgid "Add Item"
 msgstr "Add Item"
 
-
 msgid "Add Tag"
 msgstr "Add Tag"
+
+msgid "All your changes will be lost if you proceed."
+msgstr "All your changes will be lost if you proceed."
 
 msgid "An error occurred while loading the data."
 msgstr "An error occurred while loading the data."
 
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
+
+msgid "Are you sure you want to proceed?"
+msgstr "Are you sure you want to proceed?"
+
+msgid "At a glance"
+msgstr "At a glance"
 
 msgid "Basic Info"
 msgstr "Basic Info"
@@ -70,6 +79,9 @@ msgstr "Bonus"
 
 msgid "Builder"
 msgstr "Builder"
+
+msgid "Cancel"
+msgstr "Cancel"
 
 msgid "Character"
 msgstr "Character"
@@ -116,10 +128,8 @@ msgstr "Create Variant"
 msgid "Created"
 msgstr "Created"
 
-msgid "Creation is not wired to a save mutation yet. This page keeps the editor "
-"ready without inventing map data."
-msgstr "Creation is not wired to a save mutation yet. This page keeps the "
-"editor ready without inventing map data."
+msgid "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
+msgstr "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
 
 msgid "Custom Groups"
 msgstr "Custom Groups"
@@ -145,8 +155,23 @@ msgstr "Description"
 msgid "Details"
 msgstr "Details"
 
+msgid "Drag {name}"
+msgstr "Drag {name}"
+
 msgid "Drag tiles onto the canvas, or click to select and inspect."
 msgstr "Drag tiles onto the canvas, or click to select and inspect."
+
+msgid "Edit {tokenName}"
+msgstr "Edit {tokenName}"
+
+msgid "Edit placed token"
+msgstr "Edit placed token"
+
+msgid "Edit this placed token instance."
+msgstr "Edit this placed token instance."
+
+msgid "Edit token"
+msgstr "Edit token"
 
 msgid "Editor side panel."
 msgstr "Editor side panel."
@@ -163,6 +188,9 @@ msgstr "Email or Username"
 msgid "English"
 msgstr "English"
 
+msgid "Enter a valid JSON object"
+msgstr "Enter a valid JSON object"
+
 msgid "Erase"
 msgstr "Erase"
 
@@ -177,6 +205,34 @@ msgstr "Extra notes and searchable labels for template browsing."
 
 msgid "Extras"
 msgstr "Extras"
+
+msgid "Facing"
+msgstr "Facing"
+
+msgid "Failed to edit token"
+msgstr "Failed to edit token"
+
+#. placeholder {0}: input.id ? `${input.name} - ${input.id}` : `new map ${input.name}`
+msgid "Failed to insert or update the map, {0}"
+msgstr "Failed to insert or update the map, {0}"
+
+msgid "Failed to move token"
+msgstr "Failed to move token"
+
+msgid "Failed to place token"
+msgstr "Failed to place token"
+
+msgid "Failed to remove token"
+msgstr "Failed to remove token"
+
+msgid "Filter by tags"
+msgstr "Filter by tags"
+
+msgid "Fix the raw metadata before opening structured fields"
+msgstr "Fix the raw metadata before opening structured fields"
+
+msgid "GM only"
+msgstr "GM only"
 
 msgid "Go back"
 msgstr "Go back"
@@ -208,6 +264,9 @@ msgstr "Group Name"
 msgid "Height"
 msgstr "Height"
 
+msgid "Hidden"
+msgstr "Hidden"
+
 msgid "Hostile creatures"
 msgstr "Hostile creatures"
 
@@ -220,10 +279,11 @@ msgstr "Icon"
 msgid "ID"
 msgstr "ID"
 
-msgid "If this problem persists, please contact our support team with the error "
-"details above."
-msgstr "If this problem persists, please contact our support team with the "
-"error details above."
+msgid "Identity"
+msgstr "Identity"
+
+msgid "If this problem persists, please contact our support team with the error details above."
+msgstr "If this problem persists, please contact our support team with the error details above."
 
 msgid "Increase quantity"
 msgstr "Increase quantity"
@@ -255,11 +315,23 @@ msgstr "Large (128x128)"
 msgid "Light"
 msgstr "Light"
 
+msgid "Load more"
+msgstr "Load more"
+
 msgid "Loading more"
 msgstr "Loading more"
 
+msgid "Loading..."
+msgstr "Loading..."
+
 msgid "Looking for something specific?"
 msgstr "Looking for something specific?"
+
+msgid "Map ID"
+msgstr "Map ID"
+
+msgid "Map with id {input} not found"
+msgstr "Map with id {input} not found"
 
 msgid "Maps"
 msgstr "Maps"
@@ -267,11 +339,26 @@ msgstr "Maps"
 msgid "Medium (64x64)"
 msgstr "Medium (64x64)"
 
+msgid "Metadata"
+msgstr "Metadata"
+
 msgid "Mine"
 msgstr "Mine"
 
+msgid "Modified by"
+msgstr "Modified by"
+
 msgid "Monster"
 msgstr "Monster"
+
+msgid "Move down"
+msgstr "Move down"
+
+msgid "Move up"
+msgstr "Move up"
+
+msgid "Movement"
+msgstr "Movement"
 
 msgid "Name"
 msgstr "Name"
@@ -281,6 +368,9 @@ msgstr "Name for the group is required"
 
 msgid "Name is required"
 msgstr "Name is required"
+
+msgid "Name override"
+msgstr "Name override"
 
 msgid "Nature"
 msgstr "Nature"
@@ -311,6 +401,9 @@ msgstr "New Template Variant"
 
 msgid "No abilities yet. Add one to get started."
 msgstr "No abilities yet. Add one to get started."
+
+msgid "No character details yet"
+msgstr "No character details yet"
 
 msgid "No comments yet."
 msgstr "No comments yet."
@@ -345,8 +438,14 @@ msgstr "No tiles found in this map yet."
 msgid "No tokens found"
 msgstr "No tokens found"
 
+msgid "No tokens found."
+msgstr "No tokens found."
+
 msgid "Non-player characters"
 msgstr "Non-player characters"
+
+msgid "Not set"
+msgstr "Not set"
 
 msgid "Notes"
 msgstr "Notes"
@@ -357,8 +456,26 @@ msgstr "NPC"
 msgid "Objects, hazards, and ambience"
 msgstr "Objects, hazards, and ambience"
 
+msgid "Only map owners and GMs can edit tokens"
+msgstr "Only map owners and GMs can edit tokens"
+
+msgid "Only map owners and GMs can move tokens"
+msgstr "Only map owners and GMs can move tokens"
+
+msgid "Only map owners and GMs can place tokens"
+msgstr "Only map owners and GMs can place tokens"
+
+msgid "Only map owners and GMs can remove tokens"
+msgstr "Only map owners and GMs can remove tokens"
+
 msgid "Only map owners can perform this action"
 msgstr "Only map owners can perform this action"
+
+msgid "Only template owners can delete templates"
+msgstr "Only template owners can delete templates"
+
+msgid "Only template owners can edit templates"
+msgstr "Only template owners can edit templates"
 
 msgid "Open {title}"
 msgstr "Open {title}"
@@ -368,6 +485,9 @@ msgstr "Or select an icon preset"
 
 msgid "Orderable items with quantity and notes."
 msgstr "Orderable items with quantity and notes."
+
+msgid "Owner ID"
+msgstr "Owner ID"
 
 msgid "Page"
 msgstr "Page"
@@ -384,11 +504,17 @@ msgstr "Pan"
 msgid "Password"
 msgstr "Password"
 
+msgid "Placed token saved"
+msgstr "Placed token saved"
+
 msgid "Play"
 msgstr "Play"
 
 msgid "Player controlled heroes"
 msgstr "Player controlled heroes"
+
+msgid "Position"
+msgstr "Position"
 
 msgid "Private"
 msgstr "Private"
@@ -396,17 +522,32 @@ msgstr "Private"
 msgid "Private template notes"
 msgstr "Private template notes"
 
+msgid "Proceed"
+msgstr "Proceed"
+
 msgid "Public"
 msgstr "Public"
 
 msgid "Quantity"
 msgstr "Quantity"
 
+msgid "Raw JSON"
+msgstr "Raw JSON"
+
+msgid "Read-only details for this placed token."
+msgstr "Read-only details for this placed token."
+
+msgid "Record details"
+msgstr "Record details"
+
 msgid "Redo"
 msgstr "Redo"
 
 msgid "Refreshing"
 msgstr "Refreshing"
+
+msgid "Remove {name}"
+msgstr "Remove {name}"
 
 msgid "Remove ability"
 msgstr "Remove ability"
@@ -422,6 +563,9 @@ msgstr "Remove row"
 
 msgid "Remove tag"
 msgstr "Remove tag"
+
+msgid "Remove token"
+msgstr "Remove token"
 
 msgid "Reorder ability"
 msgstr "Reorder ability"
@@ -456,8 +600,14 @@ msgstr "RPG map editor"
 msgid "Save"
 msgstr "Save"
 
+msgid "Save changes"
+msgstr "Save changes"
+
 msgid "Search maps"
 msgstr "Search maps"
+
+msgid "Search templates..."
+msgstr "Search templates..."
 
 msgid "Search tiles..."
 msgstr "Search tiles..."
@@ -489,8 +639,14 @@ msgstr "Select Maps or Tokens to show dashboard content."
 msgid "Select tool"
 msgstr "Select tool"
 
+msgid "Select visibility"
+msgstr "Select visibility"
+
 msgid "Send comment"
 msgstr "Send comment"
+
+msgid "Set a map-specific name and choose who can see this token."
+msgstr "Set a map-specific name and choose who can see this token."
 
 msgid "Set new session"
 msgstr "Set new session"
@@ -546,13 +702,15 @@ msgstr "Tags"
 msgid "Template description..."
 msgstr "Template description..."
 
+#. placeholder {0}: token.template.name
+msgid "Template: {0}"
+msgstr "Template: {0}"
+
 msgid "Terrain"
 msgstr "Terrain"
 
-msgid "The page you're looking for doesn't exist or has been moved. Let's get "
-"you back on track."
-msgstr "The page you're looking for doesn't exist or has been moved. Let's get "
-"you back on track."
+msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
+msgstr "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
 
 msgid "Theme"
 msgstr "Theme"
@@ -560,14 +718,35 @@ msgstr "Theme"
 msgid "Tile Library"
 msgstr "Tile Library"
 
+msgid "Tiles"
+msgstr "Tiles"
+
 msgid "Toggle grid"
 msgstr "Toggle grid"
+
+msgid "Token"
+msgstr "Token"
+
+msgid "Token collection is not available"
+msgstr "Token collection is not available"
 
 msgid "Token Creator"
 msgstr "Token Creator"
 
+msgid "Token ID"
+msgstr "Token ID"
+
+msgid "Token not found"
+msgstr "Token not found"
+
+msgid "Token position is outside the map bounds"
+msgstr "Token position is outside the map bounds"
+
 msgid "Token template id is undefined"
 msgstr "Token template id is undefined"
+
+msgid "Token template not found"
+msgstr "Token template not found"
 
 msgid "Token template saved"
 msgstr "Token template saved"
@@ -578,10 +757,8 @@ msgstr "Tokens"
 msgid "Try Again"
 msgstr "Try Again"
 
-msgid "Try searching from the homepage or check our navigation menu for all "
-"available pages."
-msgstr "Try searching from the homepage or check our navigation menu for all "
-"available pages."
+msgid "Try searching from the homepage or check our navigation menu for all available pages."
+msgstr "Try searching from the homepage or check our navigation menu for all available pages."
 
 msgid "Type"
 msgstr "Type"
@@ -591,6 +768,12 @@ msgstr "Uncategorized"
 
 msgid "Undo"
 msgstr "Undo"
+
+msgid "Unnamed ability"
+msgstr "Unnamed ability"
+
+msgid "Unnamed item"
+msgstr "Unnamed item"
 
 msgid "Unsaved"
 msgstr "Unsaved"
@@ -616,6 +799,15 @@ msgstr "Value is required"
 msgid "Variant draft ready"
 msgstr "Variant draft ready"
 
+msgid "Version"
+msgstr "Version"
+
+msgid "View {name} character sheet"
+msgstr "View {name} character sheet"
+
+msgid "View character sheet"
+msgstr "View character sheet"
+
 msgid "Visibility"
 msgstr "Visibility"
 
@@ -625,10 +817,8 @@ msgstr "Visible in public token template browsing."
 msgid "Water"
 msgstr "Water"
 
-msgid "We encountered an unexpected error. Don't worry, our team has been "
-"notified and we're working on it."
-msgstr "We encountered an unexpected error. Don't worry, our team has been "
-"notified and we're working on it."
+msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
+msgstr "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
 
 #. placeholder {0}: auth.user.name
 msgid "Welcome Public {0}!"

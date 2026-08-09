@@ -5,6 +5,11 @@ import { ulid } from 'ulidx';
 import { asset, assetCols } from '@/db/schemas/asset';
 import { user } from '@/db/schemas/auth';
 
+import {
+  createDefaultTokenTemplateMetadata,
+  type TokenTemplateMetadata,
+} from './metadata/validation';
+
 export const tokenTemplate = pgTable('token_template', {
   id: text().primaryKey().$defaultFn(ulid),
   name: text().notNull(),
@@ -13,7 +18,10 @@ export const tokenTemplate = pgTable('token_template', {
     onDelete: 'set null',
   }),
   public: boolean().notNull().default(false),
-  metadata: jsonb().$type<Record<string, unknown>>().default({}).notNull(),
+  metadata: jsonb()
+    .$type<TokenTemplateMetadata>()
+    .default(createDefaultTokenTemplateMetadata())
+    .notNull(),
   createdBy: text()
     .notNull()
     .references(() => user.id, { onDelete: 'cascade' }),

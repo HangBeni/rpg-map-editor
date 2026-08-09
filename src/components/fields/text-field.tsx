@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/utils';
-import { useFieldContext } from '@/utils/form';
+import { useFieldContext } from '@/utils/form-context';
 import { getFieldErrorMessage } from '@/utils/form-errors';
 
 interface TextFieldProps extends ComponentProps<typeof Input> {

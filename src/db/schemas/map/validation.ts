@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { mapRoleSchema } from '../enums/validation';
 import { mapChunkSchema } from '../map-chunk/validation';
 
 export const mapSchema = z.object({
@@ -15,10 +16,10 @@ export const mapSchema = z.object({
 });
 
 export const mapWithChunksSchema = mapSchema.extend({
+  accessRole: mapRoleSchema,
   chunks: z.array(mapChunkSchema.omit({ mapId: true })),
 });
-export const mapUpsertSchema = z.object({
-  id: z.string().min(1).optional(),
+export const mapInsertSchema = z.object({
   name: z.string().min(1),
   size: z.literal(['S', 'M', 'L']).default('M').nonoptional(),
 });
@@ -27,7 +28,7 @@ export const mapDeleteSchema = z.object({
   id: z.string().min(1),
 });
 
-export function getDefaultMapValues(): MapUpsert {
+export function getDefaultMapValues(): MapInsert {
   return {
     name: '',
     size: 'M',
@@ -35,6 +36,6 @@ export function getDefaultMapValues(): MapUpsert {
 }
 
 export type MapWithChunks = z.infer<typeof mapWithChunksSchema>;
-export type MapUpsert = z.infer<typeof mapUpsertSchema>;
+export type MapInsert = z.infer<typeof mapInsertSchema>;
 export type MapDelete = z.infer<typeof mapDeleteSchema>;
 export type MapMeta = z.infer<typeof mapSchema>;

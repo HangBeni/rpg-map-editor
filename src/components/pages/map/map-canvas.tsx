@@ -1,67 +1,326 @@
+import { useLingui } from '@lingui/react/macro';
+import { useHotkey } from '@tanstack/react-hotkeys';
+import { useVirtualizer } from '@tanstack/react-virtual';
+import type { CSSProperties, KeyboardEvent } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
+
+import { Button } from '@/components/ui/button';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
+import type { DragPoint } from '@/utils/map-dnd';
+import { getTokensByPosition } from '@/utils/token-instance';
+
+import { MapTokenMarker, MapTokenStackRow } from './map-token-marker';
+
+const MAP_CELL_SIZE = 46;
+const MAP_HEADER_SIZE = 24;
+const MAP_PADDING = 40;
+const MAP_OVERSCAN = 4;
+
+function getVisibleToken(
+  tokens: PlacedToken[],
+  selectedTokenId: string | null
+) {
+  const selectedToken = tokens.find((token) => token.id === selectedTokenId);
+  return selectedToken ?? tokens.at(-1) ?? null;
+}
+
+function MapTokenStackPopover({
+  canWrite,
+  onRemoveToken,
+  onSelectToken,
+  onViewToken,
+  selectedTokenId,
+  tokens,
+}: {
+  canWrite: boolean;
+  onRemoveToken: (tokenId: string) => void;
+  onSelectToken: (tokenId: string) => void;
+  onViewToken: (tokenId: string) => void;
+  selectedTokenId: string | null;
+  tokens: PlacedToken[];
+}) {
+  const { t } = useLingui();
+  const stackHeight = Math.min(tokens.length * 40, 224);
+
+  if (tokens.length <= 1) return null;
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          aria-label={t`${tokens.length} tokens on this cell`}
+          className='absolute right-0 bottom-0 z-30 flex h-5 min-w-5 items-center justify-center rounded-full border border-amber-300/70 bg-zinc-950/90 px-1 font-bold text-[10px] text-amber-100 shadow-black/40 shadow-sm backdrop-blur transition-colors hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200'
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+          onPointerDown={(event) => event.stopPropagation()}
+          title={t`${tokens.length} tokens on this cell`}
+          type='button'
+          variant='outline'>
+          +{tokens.length}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        align='center'
+        className='w-52 p-1'
+        collisionPadding={12}
+        onClick={(event) => event.stopPropagation()}
+        onKeyDown={(event) => event.stopPropagation()}
+        onPointerDown={(event) => event.stopPropagation()}
+        side='right'
+        sideOffset={8}>
+        <div className='flex h-8 items-center justify-between border-zinc-800/80 border-b px-2 font-semibold text-[10px] text-zinc-400 uppercase'>
+          <span>{t`Tokens`}</span>
+          <span>{tokens.length}</span>
+        </div>
+        <ScrollArea className='w-full' style={{ height: stackHeight }}>
+          <div className='py-1'>
+            {tokens.map((token) => (
+              <MapTokenStackRow
+                canWrite={canWrite}
+                key={token.id}
+                onRemove={() => onRemoveToken(token.id)}
+                onSelect={() => onSelectToken(token.id)}
+                onView={() => onViewToken(token.id)}
+                selected={selectedTokenId === token.id}
+                token={token}
+              />
+            ))}
+          </div>
+        </ScrollArea>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function MapCanvasCell({
+  canWrite,
+  cell,
+  column,
+  onEditToken,
+  onPlaceToken,
+  onRotateToken,
+  onRotationCancelChange,
+  onSelectCell,
+  onSelectToken,
+  onRemoveToken,
+  onViewToken,
+  row,
+  selected,
+  selectedTokenId,
+  style,
+  tokens,
+}: {
+  canWrite: boolean;
+  cell: ParsedCell | undefined;
+  column: number;
+  onEditToken: (tokenId: string) => void;
+  onPlaceToken?: (position: DragPoint) => boolean;
+  onRotateToken: (tokenId: string, rotation: number) => void;
+  onRotationCancelChange: (cancel: (() => void) | null) => void;
+  onSelectCell: (cell: ParsedCell | null) => void;
+  onSelectToken: (tokenId: string) => void;
+  onRemoveToken: (tokenId: string) => void;
+  onViewToken: (tokenId: string) => void;
+  row: number;
+  selected: boolean;
+  selectedTokenId: string | null;
+  style: CSSProperties;
+  tokens: PlacedToken[];
+}) {
+  const selectCell = () => {
+    if (onPlaceToken?.({ x: column, y: row })) return;
+    onSelectCell(cell ?? null);
+  };
+  const visibleToken = getVisibleToken(tokens, selectedTokenId);
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    selectCell();
+  };
+
+  return (
+    <div
+      aria-label={`${column}, ${row}`}
+      className={cn(
+        'absolute border-zinc-800/70 border-r border-b bg-[#0b0f12] transition-colors hover:bg-zinc-800/60',
+        'data-[drop-hover=true]:bg-sky-950/40 data-[drop-hover=true]:outline-1 data-[drop-hover=true]:outline-sky-400',
+        selected && 'outline-2 outline-emerald-500'
+      )}
+      data-map-cell='true'
+      data-map-x={column}
+      data-map-y={row}
+      key={`${column}:${row}`}
+      onClick={selectCell}
+      onKeyDown={handleKeyDown}
+      role='button'
+      style={style}
+      tabIndex={0}>
+      {visibleToken && (
+        <MapTokenMarker
+          canWrite={canWrite}
+          key={visibleToken.id}
+          onEdit={() => onEditToken(visibleToken.id)}
+          onRemove={() => onRemoveToken(visibleToken.id)}
+          onRotate={(rotation) => onRotateToken(visibleToken.id, rotation)}
+          onRotationCancelChange={onRotationCancelChange}
+          onSelect={() => onSelectToken(visibleToken.id)}
+          onView={() => onViewToken(visibleToken.id)}
+          selected={selectedTokenId === visibleToken.id}
+          token={visibleToken}
+        />
+      )}
+      <MapTokenStackPopover
+        canWrite={canWrite}
+        onRemoveToken={onRemoveToken}
+        onSelectToken={onSelectToken}
+        onViewToken={onViewToken}
+        selectedTokenId={selectedTokenId}
+        tokens={tokens}
+      />
+      {column === 0 && (
+        <span className='absolute top-1/2 -left-5 -translate-y-1/2 text-[10px] text-zinc-600'>
+          {row}
+        </span>
+      )}
+    </div>
+  );
+}
 
 export function MapCanvas({
+  canWrite,
   cells,
   height,
+  onEditToken,
+  onPlaceToken,
+  onRotateToken,
   onSelectCell,
+  onSelectToken,
+  onRemoveToken,
+  onViewToken,
   selectedCell,
+  selectedTokenId,
+  tokens,
   width,
 }: {
+  canWrite: boolean;
   cells: ParsedCell[];
   height: number;
+  onEditToken: (tokenId: string) => void;
+  onPlaceToken?: (position: DragPoint) => boolean;
+  onRotateToken: (tokenId: string, rotation: number) => void;
   onSelectCell: (cell: ParsedCell | null) => void;
+  onSelectToken: (tokenId: string) => void;
+  onRemoveToken: (tokenId: string) => void;
+  onViewToken: (tokenId: string) => void;
   selectedCell: ParsedCell | null;
+  selectedTokenId: string | null;
+  tokens: PlacedToken[];
   width: number;
 }) {
-  const cellByPosition = new Map(
-    cells.map((cell) => [`${cell.x}:${cell.y}`, cell])
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const activeRotationCancelRef = useRef<(() => void) | null>(null);
+  const handleRotationCancelChange = useCallback(
+    (cancel: (() => void) | null) => {
+      activeRotationCancelRef.current = cancel;
+    },
+    []
   );
-  const columns = Array.from({ length: width }, (_, index) => index);
-  const rows = Array.from({ length: height }, (_, index) => index);
+  useHotkey(
+    'Escape',
+    (event) => {
+      const cancelRotation = activeRotationCancelRef.current;
+      if (!cancelRotation) return;
+
+      event.preventDefault();
+      cancelRotation();
+    },
+    { requireReset: true }
+  );
+  const cellByPosition = useMemo(
+    () => new Map(cells.map((cell) => [`${cell.x}:${cell.y}`, cell])),
+    [cells]
+  );
+  const tokensByPosition = useMemo(() => getTokensByPosition(tokens), [tokens]);
+  const columnVirtualizer = useVirtualizer({
+    count: width,
+    estimateSize: () => MAP_CELL_SIZE,
+    getScrollElement: () => scrollContainerRef.current,
+    horizontal: true,
+    overscan: MAP_OVERSCAN,
+  });
+  const rowVirtualizer = useVirtualizer({
+    count: height,
+    estimateSize: () => MAP_CELL_SIZE,
+    getScrollElement: () => scrollContainerRef.current,
+    overscan: MAP_OVERSCAN,
+  });
+  const virtualColumns = columnVirtualizer.getVirtualItems();
+  const virtualRows = rowVirtualizer.getVirtualItems();
 
   return (
     <div className='relative z-10 flex size-full items-center justify-center'>
-      <div className='relative max-h-full max-w-full overflow-auto rounded-sm bg-background'>
+      <div
+        className='relative max-h-full max-w-full overflow-scroll rounded-sm bg-background'
+        ref={scrollContainerRef}>
         <div
-          className='grid size-full border border-zinc-800 p-5'
+          className='relative'
           style={{
-            gridTemplateColumns: `repeat(${width}, minmax(26px, 36px))`,
+            height:
+              rowVirtualizer.getTotalSize() + MAP_HEADER_SIZE + MAP_PADDING * 2,
+            width: columnVirtualizer.getTotalSize() + MAP_PADDING * 2,
           }}>
-          {columns.map((column) => (
+          {virtualColumns.map((virtualColumn) => (
             <div
-              className='flex h-6 items-center justify-center border-zinc-800 border-b text-[10px] text-zinc-600'
-              key={`column-${column}`}>
-              {column + 1}
+              className='absolute flex items-center justify-center border-zinc-800 border-b text-[10px] text-zinc-600'
+              key={`column-${virtualColumn.key}`}
+              style={{
+                height: MAP_HEADER_SIZE,
+                left: MAP_PADDING + virtualColumn.start,
+                top: MAP_PADDING,
+                width: virtualColumn.size,
+              }}>
+              {virtualColumn.index + 1}
             </div>
           ))}
-          {rows.flatMap((row) =>
-            columns.map((column) => {
+          {virtualRows.flatMap((virtualRow) =>
+            virtualColumns.map((virtualColumn) => {
+              const row = virtualRow.index;
+              const column = virtualColumn.index;
               const cell = cellByPosition.get(`${column}:${row}`);
-              const selected = selectedCell?.key === cell?.key;
+              const selected = !!cell && selectedCell?.key === cell.key;
               return (
-                <button
-                  aria-label={`${column}, ${row}`}
-                  className={cn(
-                    'relative aspect-square border-zinc-800/70 border-r border-b bg-[#0b0f12] transition-colors hover:bg-zinc-800/60',
-                    selected && 'outline-2 outline-emerald-500'
-                  )}
+                <MapCanvasCell
+                  canWrite={canWrite}
+                  cell={cell}
+                  column={column}
                   key={`${column}:${row}`}
-                  onClick={() => onSelectCell(cell ?? null)}
-                  type='button'>
-                  {cell && (
-                    <span
-                      className='absolute inset-1 rounded-sm border border-white/10'
-                      style={{ backgroundColor: cell.color }}
-                      title={cell.label}
-                    />
-                  )}
-                  {column === 0 && (
-                    <span className='absolute top-1/2 -left-5 -translate-y-1/2 text-[10px] text-zinc-600'>
-                      {row}
-                    </span>
-                  )}
-                </button>
+                  onEditToken={onEditToken}
+                  onPlaceToken={onPlaceToken}
+                  onRemoveToken={onRemoveToken}
+                  onRotateToken={onRotateToken}
+                  onRotationCancelChange={handleRotationCancelChange}
+                  onSelectCell={onSelectCell}
+                  onSelectToken={onSelectToken}
+                  onViewToken={onViewToken}
+                  row={row}
+                  selected={selected}
+                  selectedTokenId={selectedTokenId}
+                  style={{
+                    height: virtualRow.size,
+                    left: MAP_PADDING + virtualColumn.start,
+                    top: MAP_PADDING + MAP_HEADER_SIZE + virtualRow.start,
+                    width: virtualColumn.size,
+                  }}
+                  tokens={tokensByPosition.get(`${column}:${row}`) ?? []}
+                />
               );
             })
           )}

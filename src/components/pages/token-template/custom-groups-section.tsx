@@ -19,25 +19,24 @@ import { tokenTemplateFormSchema } from '@/db/schemas/token-template/validation'
 import { cn } from '@/utils';
 import { withForm } from '@/utils/form';
 import {
+  tokenTypeEditorAccentClasses,
+  tokenTypeEditorRailClasses,
+  tokenTypeEditorSurfaceClasses,
+} from '@/utils/token-sheet-styles';
+import {
   createCustomGroup,
   createCustomGroupItem,
 } from '@/utils/token-template';
 
 import {
-  createOrderedDragEndHandler,
   createSortableDragEndHandler,
-  DragHandle,
+  ResponsiveReorderControls,
   removeOrderedItem,
   SortableItem,
   syncOrderedIndexes,
   useSortableItemSensors,
 } from '../sortable-list';
 import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
-import {
-  tokenTypeEditorAccentClasses,
-  tokenTypeEditorRailClasses,
-  tokenTypeEditorSurfaceClasses,
-} from './token-sheet-styles';
 
 interface TokenTemplateSectionProps {
   tokenType: TokenTemplateType;
@@ -58,11 +57,11 @@ export const CustomGroupsSection = withForm({
           const groups = groupsField.state.value;
           const setOrder = (index: number) =>
             form.setFieldValue(`metadata.customGroups[${index}].order`, index);
-          const handleDragEnd = createOrderedDragEndHandler(
-            groups,
-            (from, to) => groupsField.moveValue(from, to),
-            setOrder
-          );
+          const moveGroup = (from: number, to: number) => {
+            groupsField.moveValue(from, to);
+            syncOrderedIndexes(groups.length, setOrder);
+          };
+          const handleDragEnd = createSortableDragEndHandler(groups, moveGroup);
           const removeGroup = (index: number) =>
             removeOrderedItem(
               index,
@@ -92,6 +91,7 @@ export const CustomGroupsSection = withForm({
               ) : (
                 <DndContext
                   collisionDetection={closestCenter}
+                  id='token-template-custom-groups-dnd'
                   onDragEnd={handleDragEnd}
                   sensors={sensors}>
                   <SortableContext
@@ -105,7 +105,14 @@ export const CustomGroupsSection = withForm({
                             group={group}
                             groupIndex={groupIndex}
                             key={group.id}
+                            onMoveDown={() =>
+                              moveGroup(groupIndex, groupIndex + 1)
+                            }
+                            onMoveUp={() =>
+                              moveGroup(groupIndex, groupIndex - 1)
+                            }
                             onRemove={() => removeGroup(groupIndex)}
+                            totalGroups={groups.length}
                             tokenType={tokenType}
                           />
                         ))}
@@ -126,13 +133,19 @@ function CustomGroup({
   form,
   group,
   groupIndex,
+  onMoveDown,
+  onMoveUp,
   onRemove,
+  totalGroups,
   tokenType,
 }: {
   form: Parameters<typeof CustomGroupsSection>[0]['form'];
   group: TokenTemplateCustomGroup;
   groupIndex: number;
+  onMoveDown: () => void;
+  onMoveUp: () => void;
   onRemove: () => void;
+  totalGroups: number;
   tokenType: TokenTemplateType;
 }) {
   const { t } = useLingui();
@@ -183,12 +196,14 @@ function CustomGroup({
                 <>
                   <div className='grid min-w-0 gap-3 pl-1 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-end'>
                     <div className='flex min-w-0 items-center justify-between gap-2 lg:block'>
-                      <div className='flex items-center gap-2'>
-                        <DragHandle
-                          handleProps={handleProps}
-                          label={t`Reorder group`}
-                        />
-                      </div>
+                      <ResponsiveReorderControls
+                        canMoveDown={groupIndex < totalGroups - 1}
+                        canMoveUp={groupIndex > 0}
+                        handleProps={handleProps}
+                        label={t`Reorder group`}
+                        onMoveDown={onMoveDown}
+                        onMoveUp={onMoveUp}
+                      />
                       <IconButton
                         className='lg:hidden'
                         label={t`Remove group`}
@@ -228,6 +243,7 @@ function CustomGroup({
                   <CustomGroupRows
                     addRow={addRow}
                     form={form}
+                    groupId={group.id}
                     groupIndex={groupIndex}
                     items={items}
                     moveRow={moveRow}
@@ -247,6 +263,7 @@ function CustomGroup({
 function CustomGroupRows({
   addRow,
   form,
+  groupId,
   groupIndex,
   items,
   moveRow,
@@ -255,6 +272,7 @@ function CustomGroupRows({
 }: {
   addRow: () => void;
   form: Parameters<typeof CustomGroupsSection>[0]['form'];
+  groupId: string;
   groupIndex: number;
   items: TokenTemplateCustomGroupItem[];
   moveRow: (from: number, to: number) => void;
@@ -281,6 +299,7 @@ function CustomGroupRows({
   return (
     <DndContext
       collisionDetection={closestCenter}
+      id={`token-template-custom-group-${groupId}-items-dnd`}
       onDragEnd={handleDragEnd}
       sensors={sensors}>
       <SortableContext
@@ -300,7 +319,10 @@ function CustomGroupRows({
                   handleProps={handleProps}
                   isDragging={isDragging}
                   itemIndex={itemIndex}
+                  onMoveDown={() => moveRow(itemIndex, itemIndex + 1)}
+                  onMoveUp={() => moveRow(itemIndex, itemIndex - 1)}
                   onRemove={() => removeRow(itemIndex)}
+                  totalItems={items.length}
                   tokenType={tokenType}
                 />
               )}
@@ -318,7 +340,10 @@ function CustomGroupRow({
   handleProps,
   isDragging,
   itemIndex,
+  onMoveDown,
+  onMoveUp,
   onRemove,
+  totalItems,
   tokenType,
 }: {
   form: Parameters<typeof CustomGroupsSection>[0]['form'];
@@ -326,7 +351,10 @@ function CustomGroupRow({
   handleProps: ButtonHTMLAttributes<HTMLButtonElement>;
   isDragging: boolean;
   itemIndex: number;
+  onMoveDown: () => void;
+  onMoveUp: () => void;
   onRemove: () => void;
+  totalItems: number;
   tokenType: TokenTemplateType;
 }) {
   const { t } = useLingui();
@@ -340,9 +368,14 @@ function CustomGroupRow({
       )}
       data-token-type={tokenType}>
       <div className='flex min-w-0 items-center justify-between gap-2 lg:block'>
-        <div className='flex items-center gap-2'>
-          <DragHandle handleProps={handleProps} label={t`Reorder row`} />
-        </div>
+        <ResponsiveReorderControls
+          canMoveDown={itemIndex < totalItems - 1}
+          canMoveUp={itemIndex > 0}
+          handleProps={handleProps}
+          label={t`Reorder row`}
+          onMoveDown={onMoveDown}
+          onMoveUp={onMoveUp}
+        />
         <IconButton
           className='lg:hidden'
           label={t`Remove row`}

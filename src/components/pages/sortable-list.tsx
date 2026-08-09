@@ -8,7 +8,8 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical } from 'lucide-react';
+import { useLingui } from '@lingui/react/macro';
+import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react';
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 
 import { cn } from '@/utils';
@@ -142,5 +143,53 @@ export function DragHandle({
       type='button'>
       <GripVertical className='size-4' />
     </button>
+  );
+}
+
+export function ResponsiveReorderControls({
+  canMoveDown,
+  canMoveUp,
+  handleProps,
+  label,
+  onMoveDown,
+  onMoveUp,
+}: {
+  canMoveDown: boolean;
+  canMoveUp: boolean;
+  handleProps: ButtonHTMLAttributes<HTMLButtonElement>;
+  label: string;
+  onMoveDown: () => void;
+  onMoveUp: () => void;
+}) {
+  const { t } = useLingui();
+
+  return (
+    <>
+      <DragHandle
+        className='hidden lg:flex'
+        handleProps={handleProps}
+        label={label}
+      />
+      <div className='inline-flex shrink-0 overflow-hidden rounded-md border bg-background/60 shadow-xs lg:hidden'>
+        <button
+          aria-label={t`Move up`}
+          className='flex size-9 items-center justify-center text-muted-foreground transition hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-40'
+          disabled={!canMoveUp}
+          onClick={onMoveUp}
+          title={t`Move up`}
+          type='button'>
+          <ArrowUp className='size-4' />
+        </button>
+        <button
+          aria-label={t`Move down`}
+          className='flex size-9 items-center justify-center border-l text-muted-foreground transition hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-40'
+          disabled={!canMoveDown}
+          onClick={onMoveDown}
+          title={t`Move down`}
+          type='button'>
+          <ArrowDown className='size-4' />
+        </button>
+      </div>
+    </>
   );
 }

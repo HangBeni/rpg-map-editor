@@ -7,6 +7,7 @@ export * from './schemas/map-chunk';
 export * from './schemas/map-fog-chunk';
 export * from './schemas/asset';
 export * from './schemas/token-template';
+export * from './schemas/token-template/metadata';
 export * from './schemas/token-instance';
 export * from './schemas/note';
 export * from './relations';

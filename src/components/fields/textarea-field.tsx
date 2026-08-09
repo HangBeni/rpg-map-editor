@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/utils';
-import { useFieldContext } from '@/utils/form';
+import { useFieldContext } from '@/utils/form-context';
 import { getFieldErrorMessage } from '@/utils/form-errors';
 
 interface TextareaProps extends ComponentProps<typeof Textarea> {

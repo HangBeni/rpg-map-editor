@@ -85,6 +85,13 @@
       "when": 1780557730363,
       "tag": "0011_woozy_mother_askani",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1781192127946,
+      "tag": "0012_striped_infant_terrible",
+      "breakpoints": true
     }
   ]
 }

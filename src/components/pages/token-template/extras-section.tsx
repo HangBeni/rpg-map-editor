@@ -13,12 +13,12 @@ import { tokenTemplateFormSchema } from '@/db/schemas/token-template/validation'
 import { cn } from '@/utils';
 import { withForm } from '@/utils/form';
 import { getFieldErrorMessage } from '@/utils/form-errors';
-
-import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
 import {
   tokenTypeEditorAccentClasses,
   tokenTypeEditorSurfaceClasses,
-} from './token-sheet-styles';
+} from '@/utils/token-sheet-styles';
+
+import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
 
 interface TokenTemplateSectionProps {
   tokenType: TokenTemplateType;
@@ -172,6 +172,7 @@ function TagField({
                     tagField.handleChange(event.target.value)
                   }
                   onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing) return;
                     if (event.key === 'Enter' || event.key === 'Escape') {
                       event.currentTarget.blur();
                     }

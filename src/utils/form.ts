@@ -1,4 +1,4 @@
-import { createFormHook, createFormHookContexts } from '@tanstack/react-form';
+import { createFormHook } from '@tanstack/react-form';
 
 import { CheckboxField } from '@/components/fields/checkbox-field';
 import { ComboboxField } from '@/components/fields/combobox-field';
@@ -10,9 +10,7 @@ import { SelectField } from '@/components/fields/select-field';
 import { TextField } from '@/components/fields/text-field';
 import { TextareaField } from '@/components/fields/textarea-field';
 import { SubmitButton } from '@/components/submit-button';
-
-export const { fieldContext, useFieldContext, formContext, useFormContext } =
-  createFormHookContexts();
+import { fieldContext, formContext } from '@/utils/form-context';
 
 export const { useAppForm, withForm } = createFormHook({
   fieldComponents: {

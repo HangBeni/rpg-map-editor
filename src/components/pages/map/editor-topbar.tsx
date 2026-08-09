@@ -1,7 +1,10 @@
 import { Trans, useLingui } from '@lingui/react/macro';
+import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Brush, Library } from 'lucide-react';
 
-import { IconButton } from './icon-button';
+import { buttonVariants } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
+import { cn } from '@/utils';
 
 export function EditorTopbar({
   mapName,
@@ -15,9 +18,13 @@ export function EditorTopbar({
   return (
     <header className='flex h-12 shrink-0 items-center justify-between border-zinc-800 border-b bg-[#111418] px-2'>
       <div className='flex items-center gap-2'>
-        <IconButton label={t`Go back`} variant='ghost'>
-          <ArrowLeft />
-        </IconButton>
+        <Link
+          to='/dashboard'
+          className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }))}>
+          <IconButton label={t`Go back`} variant='ghost'>
+            <ArrowLeft />
+          </IconButton>
+        </Link>
         <div className='flex h-8 items-center gap-3 rounded-md border border-zinc-700 bg-zinc-800/60 px-3 text-sm text-zinc-300'>
           <Brush className='size-4 text-emerald-400' />
           <Trans>Builder</Trans>
