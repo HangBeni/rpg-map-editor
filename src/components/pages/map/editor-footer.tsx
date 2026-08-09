@@ -19,8 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-
-import { IconButton } from './icon-button';
+import { IconButton } from '@/components/ui/icon-button';
 
 export function EditorFooter() {
   const { t } = useLingui();
