@@ -5,10 +5,7 @@ import { tokenInstanceSchema } from '@/db/schemas/token-instance/validation';
 
 import type { ElectricShapeDefinition } from './proxy';
 
-const electricTimestampSchema = z.preprocess(
-  (value) => (typeof value === 'string' ? new Date(value) : value),
-  z.date()
-);
+const electricTimestampSchema = z.coerce.date<Date>();
 
 export const electricTokenInstanceSchema = tokenInstanceSchema.extend({
   createdAt: electricTimestampSchema,
