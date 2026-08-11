@@ -10,10 +10,10 @@ start:
 stop:
 	docker compose down -v
 start-dev:
-	docker compose -f docker-compose.dev.yml up --build -d
-	docker compose -f docker-compose.dev.yml exec app bun db:migrate
-	docker compose -f docker-compose.dev.yml exec app bun db:seed
-	docker compose -f docker-compose.dev.yml logs app --follow
+	docker compose -f docker-compose.dev.yml up -d postgres electric
+	bun db:migrate
+	bun db:seed
+	docker compose -f docker-compose.dev.yml logs electric --follow
 stop-dev:
 	docker compose -f docker-compose.dev.yml down -v
 start-postgres:

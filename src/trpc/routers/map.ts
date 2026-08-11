@@ -90,10 +90,7 @@ export const mapRouter = router({
         .from(map)
         .leftJoin(
           mapMember,
-          and(
-            eq(mapMember.mapId, map.id),
-            eq(mapMember.userId, auth.user.id)
-          )
+          and(eq(mapMember.mapId, map.id), eq(mapMember.userId, auth.user.id))
         )
         .where(eq(map.id, input))
         .limit(1);

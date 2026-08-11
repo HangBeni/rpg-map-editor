@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    command: ['postgres', '-c', 'wal_level=logical']
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"',
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+  electric:
+    image: electricsql/electric:1.7.8
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-postgres}
+      ELECTRIC_SECRET: ${ELECTRIC_SECRET:-local-electric-secret}
+      ELECTRIC_STORAGE_DIR: /var/lib/electric/persistent
+    ports:
+      - '3001:3000'
+    volumes:
+      - electric_data:/var/lib/electric/persistent
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  electric_data:

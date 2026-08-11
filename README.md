@@ -2,11 +2,30 @@
 
 ## Development
 
-You can start the `development server` with:
+Copy `.env.example` to `.env`, then start Postgres and Electric:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d postgres electric
+bun db:migrate
+bun db:seed
+```
+
+Verify both services before starting the application:
+
+```bash
+docker compose -f docker-compose.dev.yml ps
+curl -fsS http://localhost:3001/v1/health
+```
+
+The Electric health response should be `{"status":"active"}`. You can then
+start the development server with:
 
 ```bash
 bun dev
 ```
+
+The map editor continues to use the existing tRPC Query Collection. The
+Electric endpoint is a read-only foundation for the later realtime rollout.
 
 ## Building
 
@@ -58,6 +77,10 @@ bun auth:secret
 
 - `BETTER_AUTH_URL`: URL of the better-auth server, which is usually the same as the host url of the application.
 
+- `ELECTRIC_URL`: Server-only URL of the Electric service. Local development uses `http://localhost:3001`.
+
+- `ELECTRIC_SECRET`: Server-only token shared by the application proxy and Electric. Never expose it through a `VITE_` variable.
+
 - `MAIL_COMPANY_NAME`: Company name used for sending emails.
 
 - `VITE_PUBLIC_AUTH_BASE_URL`: URL of the better-auth server, which is usually the same as the host url of the application and is exposed to the frontend.
@@ -65,6 +88,51 @@ bun auth:secret
 - `COMPOSE_PROJECT_NAME`: Name of the docker compose project.
 
 - `DOCKER_IMAGE_TAG`: Tag of the docker image to use.
+
+## Electric operations
+
+The browser must use the authenticated same-origin endpoint:
+
+```text
+/api/electric/token-instances/<map-id>
+```
+
+It must not connect to port 3001 directly. The proxy fixes the table, columns,
+map/user predicate, and Electric secret on the server. It supports long polling
+and POST subset requests; SSE is intentionally disabled in the collection.
+
+Inspect service logs and the automatically managed publication with:
+
+```bash
+docker compose -f docker-compose.dev.yml logs -f electric postgres
+docker compose -f docker-compose.dev.yml exec postgres sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select schemaname, tablename from pg_publication_tables where pubname = '\''electric_publication_default'\'' order by tablename;"'
+```
+
+After the first token-instance shape request, the publication must include
+`map`, `map_member`, and `token_instance`. If Electric uses a restricted
+production database role, operations must create the publication and add those
+tables before serving the shape:
+
+```sql
+ALTER PUBLICATION electric_publication_default
+  ADD TABLE public.map, public.map_member, public.token_instance;
+```
+
+Monitor retained WAL and replication activity with:
+
+```bash
+docker compose -f docker-compose.dev.yml exec postgres sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) as retained_wal from pg_replication_slots;"'
+```
+
+Stop the services while preserving local data:
+
+```bash
+docker compose -f docker-compose.dev.yml down
+```
+
+To deliberately remove both Postgres and Electric local state, add `-v`. Clear
+both stores together so Electric's shape log does not disagree with the
+publication and replication slot.
 
 ## Deployment
 

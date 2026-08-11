@@ -11,6 +11,8 @@ export const serverEnv = z
     POSTGRES_SSL: z.stringbool(),
     BETTER_AUTH_SECRET: z.string().min(1).trim(),
     BETTER_AUTH_URL: z.string().min(1).trim(),
+    ELECTRIC_URL: z.string().trim().url(),
+    ELECTRIC_SECRET: z.string().min(1).trim(),
   })
   .parse({
     PORT: process.env.PORT,
@@ -22,5 +24,7 @@ export const serverEnv = z
     POSTGRES_SSL: process.env.POSTGRES_SSL,
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+    ELECTRIC_URL: process.env.ELECTRIC_URL,
+    ELECTRIC_SECRET: process.env.ELECTRIC_SECRET,
     MAIL_COMPANY_NAME: process.env.MAIL_COMPANY_NAME,
   });
