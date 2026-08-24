@@ -17,7 +17,7 @@ msgstr ""
 msgid "{0} selected"
 msgstr "{0} kijelölve"
 
-#. placeholder {0}: metadata.stepCount
+#. placeholder {0}: metadata.stepCount ?? 30
 msgid "{0} steps"
 msgstr "{0} lépés"
 
@@ -161,6 +161,9 @@ msgstr "Húzd {name}"
 msgid "Drag tiles onto the canvas, or click to select and inspect."
 msgstr "Húzz lapkákat a vászonra, vagy kattints a kijelöléshez és megtekintéshez."
 
+msgid "Edit"
+msgstr "Szerkesztés"
+
 msgid "Edit {tokenName}"
 msgstr "{tokenName} szerkesztése"
 
@@ -209,21 +212,12 @@ msgstr "Kiegészítések"
 msgid "Facing"
 msgstr "Irány"
 
-msgid "Failed to edit token"
-msgstr "Nem sikerült szerkeszteni a tokent"
-
-#. placeholder {0}: input.id ? `${input.name} - ${input.id}` : `new map ${input.name}`
-msgid "Failed to insert or update the map, {0}"
-msgstr "Nem sikerült beszúrni vagy frissíteni a térképet, {0}"
-
-msgid "Failed to move token"
-msgstr "Nem sikerült áthelyezni a tokent"
+#. placeholder {0}: input.name
+msgid "Failed to create map {0}"
+msgstr "Nem sikerült létrehozni a(z) {0} térképet"
 
 msgid "Failed to place token"
 msgstr "Nem sikerült elhelyezni a tokent"
-
-msgid "Failed to remove token"
-msgstr "Nem sikerült eltávolítani a tokent"
 
 msgid "Filter by tags"
 msgstr "Szűrés címkék szerint"
@@ -315,8 +309,20 @@ msgstr "Nagy (128x128)"
 msgid "Light"
 msgstr "Világos"
 
+msgid "Live presence is unavailable."
+msgstr "Az élő jelenlét nem érhető el."
+
+msgid "Live token synchronization failed. Reload the map to retry."
+msgstr "Az élő token-szinkronizálás sikertelen. Töltsd újra a térképet az újrapróbáláshoz."
+
 msgid "Load more"
 msgstr "Több betöltése"
+
+msgid "Loading live tokens…"
+msgstr "Élő tokenek betöltése…"
+
+msgid "Loading map viewers…"
+msgstr "Térképnézők betöltése…"
 
 msgid "Loading more"
 msgstr "Több betöltése"
@@ -444,9 +450,6 @@ msgstr "Nem található ilyen token."
 msgid "Non-player characters"
 msgstr "Nem játékos karakterek"
 
-msgid "Not set"
-msgstr "Nincs beállítva"
-
 msgid "Notes"
 msgstr "Megjegyzések"
 
@@ -503,6 +506,9 @@ msgstr "Pásztázás"
 
 msgid "Password"
 msgstr "Jelszó"
+
+msgid "People viewing this map"
+msgstr "A térképet jelenleg nézők"
 
 msgid "Placed token saved"
 msgstr "Lehelyezett token mentve"
@@ -684,6 +690,9 @@ msgstr "Valami hiba történt"
 msgid "Speed"
 msgstr "Sebesség"
 
+msgid "Step count"
+msgstr "Lépésszám"
+
 msgid "Structures"
 msgstr "Építmények"
 
@@ -715,6 +724,9 @@ msgstr "A keresett oldal nem létezik, vagy áthelyezték. Segítünk visszatal�
 msgid "Theme"
 msgstr "Téma"
 
+msgid "This token changed elsewhere. Retry your edit."
+msgstr "Ezt a tokent máshol módosították. Próbáld újra a szerkesztést."
+
 msgid "Tile Library"
 msgstr "Lapkatár"
 
@@ -723,9 +735,6 @@ msgstr "Lapka"
 
 msgid "Toggle grid"
 msgstr "Rács be/ki"
-
-msgid "Token"
-msgstr "Token"
 
 msgid "Token collection is not available"
 msgstr "A tokengyűjtemény nem érhető el"
@@ -750,6 +759,9 @@ msgstr "Token sablon nem található"
 
 msgid "Token template saved"
 msgstr "Token sablon mentve"
+
+msgid "Token type"
+msgstr "Token típusa"
 
 msgid "Tokens"
 msgstr "Tokenek"
@@ -835,6 +847,9 @@ msgstr "Szélesség"
 
 msgid "X feet"
 msgstr "X láb"
+
+msgid "you"
+msgstr "te"
 
 msgid "You do not have access to this map"
 msgstr "Nincs hozzáférésed ehhez a térképhez"
