@@ -1,9 +1,26 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, asc, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  or,
+  sql,
+} from 'drizzle-orm';
 
 import { db } from '@/db';
-import { asset, tokenTemplate, tokenTemplateWithAssetCols } from '@/db/schema';
+import { getMapAccessRole } from '@/db/access';
+import {
+  asset,
+  tokenInstance,
+  tokenTemplate,
+  tokenTemplateWithAssetCols,
+} from '@/db/schema';
+import { tokenInstanceListSchema } from '@/db/schemas/token-instance/validation';
 import {
   type TokenTemplate,
   tokenTemplateDeleteSchema,
@@ -14,6 +31,7 @@ import {
   type TokenTableSortColumn,
   tokenTemplateListInputSchema,
 } from '@/utils/schemas/browsing';
+import { getReadableTokenVisibilities } from '@/utils/token-instance';
 
 import { protectedProcedure, router } from '../init';
 
@@ -156,6 +174,35 @@ export const tokenTemplateRouter = router({
       )
       .orderBy(asc(tokenTemplateTypeCategory), asc(tokenTemplate.name));
   }),
+  listReferencedByMap: protectedProcedure
+    .input(tokenInstanceListSchema)
+    .query(async ({ ctx: { auth, i18n }, input }) => {
+      const accessRole = await getMapAccessRole(input.mapId, auth.user.id);
+      if (!accessRole) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(msg`You do not have access to this map`),
+        });
+      }
+
+      return db
+        .selectDistinct(tokenTemplateWithAssetCols)
+        .from(tokenInstance)
+        .innerJoin(
+          tokenTemplate,
+          eq(tokenInstance.templateId, tokenTemplate.id)
+        )
+        .leftJoin(asset, eq(tokenTemplate.iconAssetId, asset.id))
+        .where(
+          and(
+            eq(tokenInstance.mapId, input.mapId),
+            inArray(
+              tokenInstance.visibility,
+              getReadableTokenVisibilities(accessRole)
+            )
+          )
+        );
+    }),
   getAllWithCategories: protectedProcedure.query(async ({ ctx: { auth } }) => {
     const category = tokenTemplateTypeCategory;
     const templates = await db

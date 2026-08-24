@@ -43,7 +43,7 @@ const handleTokenInstanceShape = async ({
 
   return proxyElectricShape(
     request,
-    getTokenInstanceShapeDefinition(mapId.data.mapId, session.user.id)
+    getTokenInstanceShapeDefinition(mapId.data.mapId, accessRole)
   );
 };
 

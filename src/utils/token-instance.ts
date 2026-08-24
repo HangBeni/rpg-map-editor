@@ -1,10 +1,14 @@
 import type { MapRole, TokenVisibility } from '@/db/schemas/enums/validation';
-import type { PlacedToken } from '@/db/schemas/token-instance/validation';
+import type {
+  PlacedToken,
+  TokenInstance,
+} from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
+import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 
 const readableTokenVisibilities = {
   owner: ['public', 'gm_only', 'hidden'],
-  gm: ['public', 'gm_only'],
+  gm: ['public', 'gm_only', 'hidden'],
   player: ['public'],
   viewer: ['public'],
 } as const satisfies Record<MapRole, readonly TokenVisibility[]>;
@@ -13,6 +17,30 @@ export function getReadableTokenVisibilities(
   role: MapRole
 ): readonly TokenVisibility[] {
   return readableTokenVisibilities[role];
+}
+
+export function materializePlacedToken(
+  token: TokenInstance,
+  template: TokenTemplateWithAsset | undefined
+): PlacedToken {
+  return {
+    ...token,
+    template: template
+      ? {
+          id: template.id,
+          name: template.name,
+          description: template.description,
+          metadata: template.metadata,
+          iconAsset: template.iconAsset,
+        }
+      : {
+          id: token.templateId,
+          name: 'Loading token…',
+          description: null,
+          metadata: normalizeTokenTemplateMetadata({}),
+          iconAsset: null,
+        },
+  };
 }
 
 export function getPlacedTokenName(token: PlacedToken) {

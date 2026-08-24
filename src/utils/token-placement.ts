@@ -1,8 +1,8 @@
-import type { PlacedToken } from '@/db/schemas/token-instance/validation';
+import type { TokenInstance } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 
-export function createOptimisticPlacedToken({
+export function createOptimisticTokenInstance({
   id,
   mapId,
   posX,
@@ -16,7 +16,7 @@ export function createOptimisticPlacedToken({
   posY: number;
   template: TokenTemplateWithAsset;
   userId: string | null;
-}): PlacedToken {
+}): TokenInstance {
   const now = new Date();
 
   return {
@@ -34,12 +34,5 @@ export function createOptimisticPlacedToken({
     metadata: normalizeTokenTemplateMetadata(template.metadata),
     createdAt: now,
     updatedAt: now,
-    template: {
-      id: template.id,
-      name: template.name,
-      description: template.description,
-      metadata: template.metadata,
-      iconAsset: template.iconAsset,
-    },
   };
 }
