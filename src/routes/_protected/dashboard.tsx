@@ -36,18 +36,18 @@ export const Route = createFileRoute('/_protected/dashboard')({
     ],
   },
   beforeLoad: async ({ context: { queryClient, trpc } }) => {
-    const auth = await queryClient.ensureQueryData(getUserQueryOptions());
+    const auth = await queryClient.query(getUserQueryOptions());
     if (!auth?.user) {
       throw redirect({ to: '/login' });
     }
     await Promise.all([
-      queryClient.ensureInfiniteQueryData(
+      queryClient.infiniteQuery(
         trpc.map.list.infiniteQueryOptions(
           mapBrowsingSearchDefaults,
           mapListInfiniteQueryConfig
         )
       ),
-      queryClient.ensureInfiniteQueryData(
+      queryClient.infiniteQuery(
         trpc.tokenTemplate.list.infiniteQueryOptions(
           tokenBrowsingSearchDefaults,
           tokenTemplateListInfiniteQueryConfig

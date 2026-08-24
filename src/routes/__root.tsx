@@ -23,7 +23,7 @@ import { getUserQueryOptions } from '@/utils/auth-utils';
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   beforeLoad: async ({ context: { queryClient } }) => {
-    const auth = await queryClient.ensureQueryData(getUserQueryOptions());
+    const auth = await queryClient.query(getUserQueryOptions());
     return { auth };
   },
   loader: async ({ context: { i18n } }) => {

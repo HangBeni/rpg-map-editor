@@ -28,7 +28,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
       throw redirect({ to: '/login' });
     }
 
-    const tokenTemplatesQuery = queryClient.ensureQueryData(
+    const tokenTemplatesQuery = queryClient.query(
       trpc.tokenTemplate.listForEditor.queryOptions()
     );
 
@@ -50,7 +50,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
 
     await Promise.all([
       tokenTemplatesQuery,
-      queryClient.ensureQueryData(trpc.map.getMapById.queryOptions(id)),
+      queryClient.query(trpc.map.getMapById.queryOptions(id)),
       tokenInstancesCollection.preload(),
       tokenTemplateReferencesCollection.preload(),
     ]);
