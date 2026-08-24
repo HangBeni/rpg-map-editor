@@ -6,12 +6,16 @@ import { buttonVariants } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { cn } from '@/utils';
 
+import { MapPresenceIndicator } from './map-presence-indicator';
+
 export function EditorTopbar({
   mapName,
   newMap,
+  presence,
 }: {
   mapName: string | undefined;
   newMap: boolean;
+  presence: React.ComponentProps<typeof MapPresenceIndicator> | undefined;
 }) {
   const { t } = useLingui();
 
@@ -35,6 +39,7 @@ export function EditorTopbar({
       <div className='flex items-center gap-2 font-semibold text-sm'>
         <Library className='size-4 text-emerald-400' />
         <span>{newMap ? <Trans>New Map</Trans> : mapName}</span>
+        {presence ? <MapPresenceIndicator {...presence} /> : null}
       </div>
 
       <div className='hidden items-center gap-2 font-bold text-sm sm:flex'>

@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { ClientOnly, createFileRoute, redirect } from '@tanstack/react-router';
 
+import { cleanupMapPresenceCollectionsExcept } from '@/collections/map-presence';
 import {
   cleanupMapTokenInstancesCollectionsExcept,
   getMapTokenInstancesCollection,
@@ -15,6 +16,7 @@ import { Loader } from '@/components/ui/loader';
 function cleanupInactiveMapCollections(
   keep: { mapId: string; userId: string } | undefined
 ) {
+  cleanupMapPresenceCollectionsExcept(keep);
   cleanupMapTokenInstancesCollectionsExcept(keep);
   cleanupMapTokenTemplateReferencesCollectionsExcept(keep);
 }
