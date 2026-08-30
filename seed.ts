@@ -64,6 +64,7 @@ const ensureDemoUser = async (
     await tx
       .update(schema.account)
       .set({
+        issuer: 'local:credential',
         accountId: user.id,
         password: hashedPassword,
       })
@@ -71,6 +72,7 @@ const ensureDemoUser = async (
   } else {
     await tx.insert(schema.account).values({
       id: ulid(),
+      issuer: 'local:credential',
       accountId: user.id,
       providerId: 'credential',
       userId: user.id,

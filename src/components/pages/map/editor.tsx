@@ -13,6 +13,7 @@ import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
+import { useMapPresence } from '@/hooks/use-map-presence';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { DragPoint } from '@/utils/map-dnd';
 import {
@@ -51,6 +52,9 @@ export default function MapEditor({
     undefined
   );
   const dragHover = useMapDragHover();
+  const presence = useMapPresence({
+    mapId: newMap ? undefined : map?.id,
+  });
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -60,6 +64,8 @@ export default function MapEditor({
   );
 
   const {
+    isTokenDataError,
+    isTokenDataLoading,
     tokenInstancesCollection,
     tokenTemplates,
     tokenTemplatesById,
@@ -142,7 +148,11 @@ export default function MapEditor({
 
   return (
     <div className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-[#07090b] text-zinc-100'>
-      <EditorTopbar mapName={map?.name} newMap={newMap} />
+      <EditorTopbar
+        mapName={map?.name}
+        newMap={newMap}
+        presence={newMap || !map ? undefined : presence}
+      />
 
       <DndContext
         autoScroll={false}
@@ -156,6 +166,20 @@ export default function MapEditor({
           <UserSideBar {...sidebarProps} />
 
           <main className='relative min-w-0 flex-1 bg-[#030405]'>
+            {isTokenDataLoading ? (
+              <div className='absolute inset-0 z-40 grid place-items-center bg-[#030405]'>
+                <div className='animate-pulse font-medium text-sm text-zinc-300'>
+                  {t`Loading live tokens…`}
+                </div>
+              </div>
+            ) : null}
+            {isTokenDataError ? (
+              <div
+                className='absolute top-3 right-3 left-3 z-40 rounded-md border border-rose-400/60 bg-rose-950/95 px-3 py-2 text-rose-100 text-sm shadow-lg'
+                role='alert'>
+                {t`Live token synchronization failed. Reload the map to retry.`}
+              </div>
+            ) : null}
             {newMap || !map ? (
               <NewMapShell />
             ) : (

@@ -56,7 +56,7 @@ export const Route = createFileRoute('/_protected/token/$id')({
       return { id, newToken: true };
     }
 
-    const token = await queryClient.ensureQueryData(
+    const token = await queryClient.query(
       trpc.tokenTemplate.getById.queryOptions({ id })
     );
 
@@ -137,7 +137,7 @@ function TokenEditorShell({
       }),
     ]);
 
-    const refreshedTemplates = await queryClient.fetchQuery(
+    const refreshedTemplates = await queryClient.query(
       trpc.tokenTemplate.list.queryOptions(tokenTemplateRailQueryInput)
     );
     const nextTemplate = refreshedTemplates.data[0];

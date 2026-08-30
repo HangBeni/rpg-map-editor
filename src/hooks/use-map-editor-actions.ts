@@ -12,7 +12,7 @@ import type {
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 import type { ParsedCell } from '@/utils/editor-types';
 import type { CellDropTarget, DragPoint, MapDragData } from '@/utils/map-dnd';
-import { createOptimisticPlacedToken } from '@/utils/token-placement';
+import { createOptimisticTokenInstance } from '@/utils/token-placement';
 
 export type MapEditorTokenDrop = {
   cell: CellDropTarget;
@@ -157,13 +157,6 @@ export function useMapEditorActions({
 
       const transaction = tokenInstancesCollection.update(input.id, (draft) => {
         draft.templateId = input.templateId;
-        draft.template = {
-          id: template.id,
-          name: template.name,
-          description: template.description,
-          metadata: template.metadata,
-          iconAsset: template.iconAsset,
-        };
         draft.nameOverride = input.nameOverride;
         draft.posX = input.posX;
         draft.posY = input.posY;
@@ -190,7 +183,7 @@ export function useMapEditorActions({
       }
 
       const transaction = tokenInstancesCollection.insert(
-        createOptimisticPlacedToken({
+        createOptimisticTokenInstance({
           id: ulid(),
           mapId,
           posX: position.x,

@@ -1,6 +1,7 @@
 import { snakeCamelMapper } from '@electric-sql/client';
 import { z } from 'zod';
 
+import type { MapRole } from '@/db/schemas/enums/validation';
 import { tokenInstanceSchema } from '@/db/schemas/token-instance/validation';
 
 import type { ElectricShapeDefinition } from './proxy';
@@ -40,46 +41,22 @@ const tokenInstanceColumns = [
   'updated_at',
 ] as const;
 
-const tokenInstanceAccessPredicate = `
-map_id = $1
-AND (
-  map_id IN (
-    SELECT id FROM map
-    WHERE owner_id = $2
-  )
-  OR (
-    visibility::text = 'public'
-    AND (
-      map_id IN (
-        SELECT id FROM map
-        WHERE public = true
-      )
-      OR map_id IN (
-        SELECT map_id FROM map_member
-        WHERE user_id = $2
-      )
-    )
-  )
-  OR (
-    visibility::text = 'gm_only'
-    AND map_id IN (
-      SELECT map_id FROM map_member
-      WHERE user_id = $2
-        AND role::text = 'gm'
-    )
-  )
-)
-`.trim();
+const tokenInstanceAccessPredicates = {
+  owner: 'map_id = $1',
+  gm: "map_id = $1 AND visibility::text IN ('public', 'gm_only')",
+  player: "map_id = $1 AND visibility::text = 'public'",
+  viewer: "map_id = $1 AND visibility::text = 'public'",
+} as const satisfies Record<MapRole, string>;
 
 export function getTokenInstanceShapeDefinition(
   mapId: string,
-  userId: string
+  accessRole: MapRole
 ): ElectricShapeDefinition {
   return {
     table: 'token_instance',
     columns: tokenInstanceColumns,
     queryableColumns: tokenInstanceColumns,
-    where: tokenInstanceAccessPredicate,
-    params: { '1': mapId, '2': userId },
+    where: tokenInstanceAccessPredicates[accessRole],
+    params: { '1': mapId },
   };
 }

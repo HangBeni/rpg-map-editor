@@ -17,7 +17,7 @@ msgstr ""
 msgid "{0} selected"
 msgstr "{0} selected"
 
-#. placeholder {0}: metadata.stepCount
+#. placeholder {0}: metadata.stepCount ?? 30
 msgid "{0} steps"
 msgstr "{0} steps"
 
@@ -161,6 +161,9 @@ msgstr "Drag {name}"
 msgid "Drag tiles onto the canvas, or click to select and inspect."
 msgstr "Drag tiles onto the canvas, or click to select and inspect."
 
+msgid "Edit"
+msgstr "Edit"
+
 msgid "Edit {tokenName}"
 msgstr "Edit {tokenName}"
 
@@ -209,21 +212,12 @@ msgstr "Extras"
 msgid "Facing"
 msgstr "Facing"
 
-msgid "Failed to edit token"
-msgstr "Failed to edit token"
-
-#. placeholder {0}: input.id ? `${input.name} - ${input.id}` : `new map ${input.name}`
-msgid "Failed to insert or update the map, {0}"
-msgstr "Failed to insert or update the map, {0}"
-
-msgid "Failed to move token"
-msgstr "Failed to move token"
+#. placeholder {0}: input.name
+msgid "Failed to create map {0}"
+msgstr "Failed to create map {0}"
 
 msgid "Failed to place token"
 msgstr "Failed to place token"
-
-msgid "Failed to remove token"
-msgstr "Failed to remove token"
 
 msgid "Filter by tags"
 msgstr "Filter by tags"
@@ -315,8 +309,20 @@ msgstr "Large (128x128)"
 msgid "Light"
 msgstr "Light"
 
+msgid "Live presence is unavailable."
+msgstr "Live presence is unavailable."
+
+msgid "Live token synchronization failed. Reload the map to retry."
+msgstr "Live token synchronization failed. Reload the map to retry."
+
 msgid "Load more"
 msgstr "Load more"
+
+msgid "Loading live tokens…"
+msgstr "Loading live tokens…"
+
+msgid "Loading map viewers…"
+msgstr "Loading map viewers…"
 
 msgid "Loading more"
 msgstr "Loading more"
@@ -444,9 +450,6 @@ msgstr "No tokens found."
 msgid "Non-player characters"
 msgstr "Non-player characters"
 
-msgid "Not set"
-msgstr "Not set"
-
 msgid "Notes"
 msgstr "Notes"
 
@@ -503,6 +506,9 @@ msgstr "Pan"
 
 msgid "Password"
 msgstr "Password"
+
+msgid "People viewing this map"
+msgstr "People viewing this map"
 
 msgid "Placed token saved"
 msgstr "Placed token saved"
@@ -684,6 +690,9 @@ msgstr "Something went wrong"
 msgid "Speed"
 msgstr "Speed"
 
+msgid "Step count"
+msgstr "Step count"
+
 msgid "Structures"
 msgstr "Structures"
 
@@ -715,6 +724,9 @@ msgstr "The page you're looking for doesn't exist or has been moved. Let's get y
 msgid "Theme"
 msgstr "Theme"
 
+msgid "This token changed elsewhere. Retry your edit."
+msgstr "This token changed elsewhere. Retry your edit."
+
 msgid "Tile Library"
 msgstr "Tile Library"
 
@@ -723,9 +735,6 @@ msgstr "Tiles"
 
 msgid "Toggle grid"
 msgstr "Toggle grid"
-
-msgid "Token"
-msgstr "Token"
 
 msgid "Token collection is not available"
 msgstr "Token collection is not available"
@@ -750,6 +759,9 @@ msgstr "Token template not found"
 
 msgid "Token template saved"
 msgstr "Token template saved"
+
+msgid "Token type"
+msgstr "Token type"
 
 msgid "Tokens"
 msgstr "Tokens"
@@ -835,6 +847,9 @@ msgstr "Width"
 
 msgid "X feet"
 msgstr "X feet"
+
+msgid "you"
+msgstr "you"
 
 msgid "You do not have access to this map"
 msgstr "You do not have access to this map"

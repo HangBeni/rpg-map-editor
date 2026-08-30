@@ -24,8 +24,8 @@ start the development server with:
 bun dev
 ```
 
-The map editor continues to use the existing tRPC Query Collection. The
-Electric endpoint is a read-only foundation for the later realtime rollout.
+The map editor uses authenticated Electric collections for live placed-token
+and map-presence reads while keeping writes and authorization in tRPC.
 
 ## Building
 
@@ -95,6 +95,7 @@ The browser must use the authenticated same-origin endpoint:
 
 ```text
 /api/electric/token-instances/<map-id>
+/api/electric/map-presence/<map-id>
 ```
 
 It must not connect to port 3001 directly. The proxy fixes the table, columns,
@@ -108,15 +109,19 @@ docker compose -f docker-compose.dev.yml logs -f electric postgres
 docker compose -f docker-compose.dev.yml exec postgres sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select schemaname, tablename from pg_publication_tables where pubname = '\''electric_publication_default'\'' order by tablename;"'
 ```
 
-After the first token-instance shape request, the publication must include
-`map`, `map_member`, and `token_instance`. If Electric uses a restricted
+After the token-instance and map-presence shape requests, the publication must
+include `token_instance` and `map_presence`. If Electric uses a restricted
 production database role, operations must create the publication and add those
-tables before serving the shape:
+tables before serving the shapes:
 
 ```sql
 ALTER PUBLICATION electric_publication_default
-  ADD TABLE public.map, public.map_member, public.token_instance;
+  ADD TABLE public.token_instance, public.map_presence;
 ```
+
+Map presence sends a heartbeat every five seconds. A connection that does not
+refresh for 15 seconds is excluded from the indicator and removed by the next
+heartbeat on that map.
 
 Monitor retained WAL and replication activity with:
 

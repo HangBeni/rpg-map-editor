@@ -53,6 +53,7 @@ export const tokenInstanceUpdateInputSchema = z.object({
 
 export const tokenInstanceDeleteSchema = z.object({
   id: z.string().min(1),
+  expectedVersion: z.number().int().positive(),
 });
 
 export const tokenPlaceSchema = z.object({
@@ -65,6 +66,7 @@ export const tokenPlaceSchema = z.object({
 
 export const tokenMoveSchema = z.object({
   id: z.string().min(1),
+  expectedVersion: z.number().int().positive(),
   posX: z.number().int().nonnegative(),
   posY: z.number().int().nonnegative(),
 });
@@ -82,9 +84,16 @@ export const tokenEditSchema = z.object({
 
 export const tokenPatchSchema = tokenEditSchema
   .partial()
-  .extend({ id: z.string().min(1) })
+  .extend({
+    id: z.string().min(1),
+    expectedVersion: z.number().int().positive(),
+  })
   .refine(
-    (token) => Object.values(token).some((value) => value !== undefined),
+    (token) =>
+      Object.entries(token).some(
+        ([key, value]) =>
+          key !== 'id' && key !== 'expectedVersion' && value !== undefined
+      ),
     { message: 'At least one token field must be changed' }
   );
 

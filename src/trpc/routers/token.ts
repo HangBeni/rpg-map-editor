@@ -1,43 +1,20 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
-import { asset, map, tokenInstance, tokenTemplate } from '@/db/schema';
+import { hasMapWriteAccess } from '@/db/access';
+import { map, tokenInstance, tokenTemplate } from '@/db/schema';
 import {
   tokenInstanceDeleteSchema,
-  tokenInstanceListSchema,
   tokenMoveSchema,
   tokenPatchSchema,
   tokenPlaceSchema,
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
-import { getReadableTokenVisibilities } from '@/utils/token-instance';
+import { getTransactionId } from '@/db/transaction-id';
 
 import { protectedProcedure, router } from '../init';
-import {
-  placedTokenRowSelection,
-  tokenAssetJoin,
-  tokenTemplateJoin,
-  toPlacedToken,
-} from './token-shape';
-
-async function assertCanReadMap(
-  mapId: string,
-  userId: string,
-  message: string
-) {
-  const accessRole = await getMapAccessRole(mapId, userId);
-  if (!accessRole) {
-    throw new TRPCError({
-      code: 'FORBIDDEN',
-      message,
-    });
-  }
-
-  return accessRole;
-}
 
 async function getEditableMap(mapId: string, userId: string, message: string) {
   const canWrite = await hasMapWriteAccess(mapId, userId);
@@ -81,49 +58,14 @@ function assertInsideMap(
   }
 }
 
-async function getPlacedTokenById(id: string) {
-  const [placedToken] = await db
-    .select(placedTokenRowSelection)
-    .from(tokenInstance)
-    .innerJoin(tokenTemplate, tokenTemplateJoin)
-    .leftJoin(asset, tokenAssetJoin)
-    .where(eq(tokenInstance.id, id))
-    .limit(1);
-
-  if (!placedToken) {
-    throw new TRPCError({
-      code: 'NOT_FOUND',
-      message: 'Token not found',
-    });
-  }
-
-  return toPlacedToken(placedToken);
+function tokenConflict(message: string) {
+  return new TRPCError({
+    code: 'CONFLICT',
+    message,
+  });
 }
 
 export const tokenRouter = router({
-  listByMap: protectedProcedure
-    .input(tokenInstanceListSchema)
-    .query(async ({ ctx: { auth, i18n }, input }) => {
-      const accessRole = await assertCanReadMap(
-        input.mapId,
-        auth.user.id,
-        i18n.t(msg`You do not have access to this map`)
-      );
-      const visibilityFilter = inArray(
-        tokenInstance.visibility,
-        getReadableTokenVisibilities(accessRole)
-      );
-
-      const rows = await db
-        .select(placedTokenRowSelection)
-        .from(tokenInstance)
-        .innerJoin(tokenTemplate, tokenTemplateJoin)
-        .leftJoin(asset, tokenAssetJoin)
-        .where(and(eq(tokenInstance.mapId, input.mapId), visibilityFilter))
-        .orderBy(asc(tokenInstance.createdAt), asc(tokenInstance.id));
-
-      return rows.map(toPlacedToken);
-    }),
   place: protectedProcedure
     .input(tokenPlaceSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
@@ -162,28 +104,30 @@ export const tokenRouter = router({
         });
       }
 
-      const [created] = await db
-        .insert(tokenInstance)
-        .values({
-          id: input.id,
-          mapId: input.mapId,
-          templateId: input.templateId,
-          posX: input.posX,
-          posY: input.posY,
-          metadata: normalizeTokenTemplateMetadata(template.metadata),
-          ownerId: auth.user.id,
-          modifiedBy: auth.user.id,
-        })
-        .returning({ id: tokenInstance.id });
+      return db.transaction(async (transaction) => {
+        const [created] = await transaction
+          .insert(tokenInstance)
+          .values({
+            id: input.id,
+            mapId: input.mapId,
+            templateId: input.templateId,
+            posX: input.posX,
+            posY: input.posY,
+            metadata: normalizeTokenTemplateMetadata(template.metadata),
+            ownerId: auth.user.id,
+            modifiedBy: auth.user.id,
+          })
+          .returning({ id: tokenInstance.id });
 
-      if (!created) {
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: i18n.t(msg`Failed to place token`),
-        });
-      }
+        if (!created) {
+          throw new TRPCError({
+            code: 'INTERNAL_SERVER_ERROR',
+            message: i18n.t(msg`Failed to place token`),
+          });
+        }
 
-      return getPlacedTokenById(created.id);
+        return { txid: await getTransactionId(transaction) };
+      });
     }),
   move: protectedProcedure
     .input(tokenMoveSchema)
@@ -215,25 +159,31 @@ export const tokenRouter = router({
         i18n.t(msg`Token position is outside the map bounds`)
       );
 
-      const [updated] = await db
-        .update(tokenInstance)
-        .set({
-          posX: input.posX,
-          posY: input.posY,
-          modifiedBy: auth.user.id,
-          version: sql`${tokenInstance.version} + 1`,
-        })
-        .where(eq(tokenInstance.id, input.id))
-        .returning({ id: tokenInstance.id });
+      return db.transaction(async (transaction) => {
+        const [updated] = await transaction
+          .update(tokenInstance)
+          .set({
+            posX: input.posX,
+            posY: input.posY,
+            modifiedBy: auth.user.id,
+            version: sql`${tokenInstance.version} + 1`,
+          })
+          .where(
+            and(
+              eq(tokenInstance.id, input.id),
+              eq(tokenInstance.version, input.expectedVersion)
+            )
+          )
+          .returning({ id: tokenInstance.id });
 
-      if (!updated) {
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: i18n.t(msg`Failed to move token`),
-        });
-      }
+        if (!updated) {
+          throw tokenConflict(
+            i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+          );
+        }
 
-      return getPlacedTokenById(updated.id);
+        return { txid: await getTransactionId(transaction) };
+      });
     }),
   update: protectedProcedure
     .input(tokenPatchSchema)
@@ -294,30 +244,36 @@ export const tokenRouter = router({
         }
       }
 
-      const [updated] = await db
-        .update(tokenInstance)
-        .set({
-          templateId: input.templateId,
-          nameOverride: input.nameOverride,
-          posX: input.posX,
-          posY: input.posY,
-          rotation: input.rotation,
-          visibility: input.visibility,
-          metadata: input.metadata,
-          modifiedBy: auth.user.id,
-          version: sql`${tokenInstance.version} + 1`,
-        })
-        .where(eq(tokenInstance.id, input.id))
-        .returning({ id: tokenInstance.id });
+      return db.transaction(async (transaction) => {
+        const [updated] = await transaction
+          .update(tokenInstance)
+          .set({
+            templateId: input.templateId,
+            nameOverride: input.nameOverride,
+            posX: input.posX,
+            posY: input.posY,
+            rotation: input.rotation,
+            visibility: input.visibility,
+            metadata: input.metadata,
+            modifiedBy: auth.user.id,
+            version: sql`${tokenInstance.version} + 1`,
+          })
+          .where(
+            and(
+              eq(tokenInstance.id, input.id),
+              eq(tokenInstance.version, input.expectedVersion)
+            )
+          )
+          .returning({ id: tokenInstance.id });
 
-      if (!updated) {
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: i18n.t(msg`Failed to edit token`),
-        });
-      }
+        if (!updated) {
+          throw tokenConflict(
+            i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+          );
+        }
 
-      return getPlacedTokenById(updated.id);
+        return { txid: await getTransactionId(transaction) };
+      });
     }),
   remove: protectedProcedure
     .input(tokenInstanceDeleteSchema)
@@ -344,21 +300,24 @@ export const tokenRouter = router({
         i18n.t(msg`Only map owners and GMs can remove tokens`)
       );
 
-      const [deleted] = await db
-        .delete(tokenInstance)
-        .where(eq(tokenInstance.id, input.id))
-        .returning({
-          id: tokenInstance.id,
-          mapId: tokenInstance.mapId,
-        });
+      return db.transaction(async (transaction) => {
+        const [deleted] = await transaction
+          .delete(tokenInstance)
+          .where(
+            and(
+              eq(tokenInstance.id, input.id),
+              eq(tokenInstance.version, input.expectedVersion)
+            )
+          )
+          .returning({ id: tokenInstance.id });
 
-      if (!deleted) {
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: i18n.t(msg`Failed to remove token`),
-        });
-      }
+        if (!deleted) {
+          throw tokenConflict(
+            i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+          );
+        }
 
-      return deleted;
+        return { txid: await getTransactionId(transaction) };
+      });
     }),
 });
