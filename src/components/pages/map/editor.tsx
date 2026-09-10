@@ -37,10 +37,7 @@ interface MapEditorProps {
   newMap?: boolean;
 }
 
-export default function MapEditor({
-  map = undefined,
-  newMap = false,
-}: MapEditorProps) {
+export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const { t } = useLingui();
   const isMobile = useIsMobile();
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
@@ -107,6 +104,7 @@ export default function MapEditor({
     selectedCell,
   };
   const tileLibraryProps = {
+    background: !newMap && map && canWrite ? { map } : undefined,
     canWrite,
     categories: tileCategories,
     onOpenChange: isMobile ? setTokenLibraryOpen : undefined,
@@ -168,14 +166,14 @@ export default function MapEditor({
           <main className='relative min-w-0 flex-1 bg-[#030405]'>
             {isTokenDataLoading ? (
               <div className='absolute inset-0 z-40 grid place-items-center bg-[#030405]'>
-                <div className='animate-pulse font-medium text-sm text-zinc-300'>
+                <div className='animate-pulse text-sm font-medium text-zinc-300'>
                   {t`Loading live tokens…`}
                 </div>
               </div>
             ) : null}
             {isTokenDataError ? (
               <div
-                className='absolute top-3 right-3 left-3 z-40 rounded-md border border-rose-400/60 bg-rose-950/95 px-3 py-2 text-rose-100 text-sm shadow-lg'
+                className='absolute top-3 right-3 left-3 z-40 rounded-md border border-rose-400/60 bg-rose-950/95 px-3 py-2 text-sm text-rose-100 shadow-lg'
                 role='alert'>
                 {t`Live token synchronization failed. Reload the map to retry.`}
               </div>
@@ -184,6 +182,7 @@ export default function MapEditor({
               <NewMapShell />
             ) : (
               <MapCanvas
+                backgroundUrl={map.backgroundUrl}
                 canWrite={canWrite}
                 cells={cells}
                 height={map.height}

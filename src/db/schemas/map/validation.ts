@@ -11,12 +11,14 @@ export const mapSchema = z.object({
   height: z.number().int().positive(),
   chunkSize: z.number().int().positive(),
   public: z.stringbool().default(false).nonoptional(),
+  backgroundAssetId: z.string().min(1).nullable(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
 
 export const mapWithChunksSchema = mapSchema.extend({
   accessRole: mapRoleSchema,
+  backgroundUrl: z.string().trim().url().optional(),
   chunks: z.array(mapChunkSchema.omit({ mapId: true })),
 });
 export const mapInsertSchema = z.object({

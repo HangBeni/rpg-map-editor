@@ -13,6 +13,12 @@ export const serverEnv = z
     BETTER_AUTH_URL: z.string().min(1).trim(),
     ELECTRIC_URL: z.string().trim().url(),
     ELECTRIC_SECRET: z.string().min(1).trim(),
+    S3_ENDPOINT: z.string().min(1).trim().default('localhost'),
+    S3_PORT: z.coerce.number().int().positive().default(9000),
+    S3_USE_SSL: z.stringbool().default(false),
+    S3_ACCESS_KEY_ID: z.string().min(1).trim().default('rustfsadmin'),
+    S3_SECRET_ACCESS_KEY: z.string().min(1).trim().default('rustfsadmin'),
+    S3_BUCKET: z.string().min(1).trim().default('rpg-map-editor'),
   })
   .parse({
     PORT: process.env.PORT,
@@ -26,5 +32,11 @@ export const serverEnv = z
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
     ELECTRIC_URL: process.env.ELECTRIC_URL,
     ELECTRIC_SECRET: process.env.ELECTRIC_SECRET,
+    S3_ENDPOINT: process.env.S3_ENDPOINT,
+    S3_PORT: process.env.S3_PORT,
+    S3_USE_SSL: process.env.S3_USE_SSL,
+    S3_ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID,
+    S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
+    S3_BUCKET: process.env.S3_BUCKET,
     MAIL_COMPANY_NAME: process.env.MAIL_COMPANY_NAME,
   });

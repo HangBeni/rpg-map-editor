@@ -9,6 +9,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
+import { asset } from '@/db/schemas/asset';
 import { user } from '@/db/schemas/auth';
 
 export const map = pgTable(
@@ -23,6 +24,9 @@ export const map = pgTable(
     height: integer().notNull(),
     chunkSize: integer().notNull(),
     public: boolean().notNull().default(false),
+    backgroundAssetId: text().references(() => asset.id, {
+      onDelete: 'set null',
+    }),
     createdAt: timestamp().defaultNow().notNull(),
     updatedAt: timestamp()
       .defaultNow()

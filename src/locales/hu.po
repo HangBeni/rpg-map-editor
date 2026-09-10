@@ -13,6 +13,66 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+msgid ""
+"\n"
+"                      Add abilities, inventory, custom groups, or notes in the\n"
+"                      token editor.\n"
+"                    "
+msgstr "Képességeket, felszerelést, egyéni csoportokat vagy megjegyzéseket adhatsz a token szerkesztőben."
+
+msgid ""
+"\n"
+"                    Extra notes and searchable labels for template browsing.\n"
+"                  "
+msgstr "További megjegyzések és kereshető címkék a sablonböngészéshez."
+
+msgid ""
+"\n"
+"                  Try searching from the homepage or check our navigation menu\n"
+"                  for all available pages.\n"
+"                "
+msgstr "Keress a kezdőlapról, vagy nézd meg a navigációs menüt az összes elérhető oldalért."
+
+msgid ""
+"\n"
+"                Shape template identity, movement, and sheet defaults.\n"
+"              "
+msgstr "Állítsd be a sablon azonosítását, mozgását és lapértelmezéseit."
+
+msgid ""
+"\n"
+"              Creation is not wired to a save mutation yet. This page keeps the\n"
+"              editor ready without inventing map data.\n"
+"            "
+msgstr "A létrehozás még nem kapcsolódik egy mentési művelethez. Ez az oldal a szerkesztőt kész állapotban tartja, anélkül, hogy térképadatokat találna ki."
+
+msgid ""
+"\n"
+"              If this problem persists, please contact our support team with the\n"
+"              error details above.\n"
+"            "
+msgstr "Ha a probléma továbbra is fennáll, vedd fel a kapcsolatot a támogatási csapatunkkal a fenti hibarészletekkel."
+
+msgid ""
+"\n"
+"              JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the\n"
+"              map grid."
+msgstr "JPEG, PNG vagy WebP, legfeljebb 8 MB. A kép a térkép rácsgét kitöltve nyúlik ki."
+
+msgid ""
+"\n"
+"            The page you're looking for doesn't exist or has been moved. Let's\n"
+"            get you back on track.\n"
+"          "
+msgstr "Az, amit keresel, nem létezik, vagy áthelyezték. Segítünk, hogy visszatalálj."
+
+msgid ""
+"\n"
+"            We encountered an unexpected error. Don't worry, our team has been\n"
+"            notified and we're working on it.\n"
+"          "
+msgstr "Váratlan hiba történt. Ne aggódj, a csapatunk értesítve lett, és dolgozunk rajta."
+
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} kijelölve"
@@ -41,9 +101,6 @@ msgstr "Képességek"
 msgid "Ability name"
 msgstr "Képesség neve"
 
-msgid "Add abilities, inventory, custom groups, or notes in the token editor."
-msgstr "Adj hozzá képességeket, felszerelést, egyéni csoportokat vagy jegyzeteket a token szerkesztőjében."
-
 msgid "Add Ability"
 msgstr "Képesség hozzáadása"
 
@@ -68,8 +125,20 @@ msgstr "Váratlan hiba történt"
 msgid "Are you sure you want to proceed?"
 msgstr "Biztosan folytatod?"
 
+msgid "Asset not found"
+msgstr "Az eszköz nem található"
+
 msgid "At a glance"
 msgstr "Áttekintés"
+
+msgid "Background"
+msgstr "Háttér"
+
+msgid "Background removed"
+msgstr "A háttér eltávolítva"
+
+msgid "Background updated"
+msgstr "A háttér frissítve"
 
 msgid "Basic Info"
 msgstr "Alapvető információk"
@@ -105,7 +174,7 @@ msgid "Create a map or change filters to see results here."
 msgstr "Hozzon létre egy térképet vagy módosítsa a szűrőket, hogy itt lássa az eredményeket."
 
 msgid "Create a token template or change filters to see results here."
-msgstr "Hozzon létre egy token sablont vagy módosítsa a szűrőket, hogy itt lássa az "
+msgstr "Hozzon létre egy token sablont vagy módosítsa a szűrőket, hogy itt lássa az eredményeket."
 
 msgid "Create and manage templates"
 msgstr "Sablonok létrehozása és kezelése"
@@ -127,9 +196,6 @@ msgstr "Másolat létrehozása"
 
 msgid "Created"
 msgstr "Létrehozva"
-
-msgid "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
-msgstr "A létrehozás még nincs összekötve mentési művelettel. Ez az oldal készen tartja a szerkesztőt anélkül, hogy kitalált térképadatokat hozna létre."
 
 msgid "Custom Groups"
 msgstr "Egyéni csoportok"
@@ -203,9 +269,6 @@ msgstr "Hiba történt a művelet során"
 msgid "ex.: {example}"
 msgstr "pl.: {example}"
 
-msgid "Extra notes and searchable labels for template browsing."
-msgstr "További megjegyzések és kereshető címkék a sablon böngészéshez."
-
 msgid "Extras"
 msgstr "Kiegészítések"
 
@@ -218,6 +281,9 @@ msgstr "Nem sikerült létrehozni a(z) {0} térképet"
 
 msgid "Failed to place token"
 msgstr "Nem sikerült elhelyezni a tokent"
+
+msgid "Failed to save the uploaded image"
+msgstr "Nem sikerült menteni a feltöltött képet"
 
 msgid "Filter by tags"
 msgstr "Szűrés címkék szerint"
@@ -276,8 +342,14 @@ msgstr "ID"
 msgid "Identity"
 msgstr "Azonosítás"
 
-msgid "If this problem persists, please contact our support team with the error details above."
-msgstr "Ha a probléma továbbra is fennáll, kérjük, lépjen kapcsolatba ügyfélszolgálatunkkal a fenti hiba részleteivel."
+msgid "Image asset not found"
+msgstr "A képfájl nem található"
+
+msgid "Image must be at most 4096 pixels wide and tall"
+msgstr "A kép legfeljebb 4096 pixel lehet széles és magas"
+
+msgid "Image must be smaller than 8 MB"
+msgstr "A képnak 8 MB-nál kisebbnek kell lennie"
 
 msgid "Increase quantity"
 msgstr "Mennyiség növelése"
@@ -306,6 +378,9 @@ msgstr "Nyelv"
 msgid "Large (128x128)"
 msgstr "Nagy (128x128)"
 
+msgid "Library"
+msgstr "Könyvtár"
+
 msgid "Light"
 msgstr "Világos"
 
@@ -333,8 +408,14 @@ msgstr "Betöltés..."
 msgid "Looking for something specific?"
 msgstr "Valami konkrétat keres?"
 
+msgid "Map background"
+msgstr "Térkép háttér"
+
 msgid "Map ID"
 msgstr "Térképazonosító"
+
+msgid "Map not found"
+msgstr "A térkép nem található"
 
 msgid "Map with id {input} not found"
 msgstr "A(z) {input} azonosítójú térkép nem található"
@@ -399,6 +480,9 @@ msgstr "Új térkép"
 msgid "New Map"
 msgstr "Új térkép"
 
+msgid "New password must be at least 8 characters"
+msgstr "Az új jelszónak legalább 8 karakter hosszúnak kell lennie"
+
 msgid "New Template"
 msgstr "Új sablon"
 
@@ -458,6 +542,9 @@ msgstr "NPC"
 
 msgid "Objects, hazards, and ambience"
 msgstr "Objektumok, veszélyek és hatások"
+
+msgid "Only JPEG, PNG, and WebP images are supported"
+msgstr "Csak JPEG, PNG és WebP képek támogatottak"
 
 msgid "Only map owners and GMs can edit tokens"
 msgstr "Csak a térkép tulajdonosai és a GM-ek szerkeszthetik a tokeneket"
@@ -552,6 +639,9 @@ msgstr "Újra"
 msgid "Refreshing"
 msgstr "Frissítés"
 
+msgid "Remove"
+msgstr "Eltávolítás"
+
 msgid "Remove {name}"
 msgstr "{name} eltávolítása"
 
@@ -584,6 +674,9 @@ msgstr "Tárgy átrendezése"
 
 msgid "Reorder row"
 msgstr "Sor átrendezése"
+
+msgid "Replace texture"
+msgstr "Textúra cseréje"
 
 msgid "Reset form"
 msgstr "Űrlap visszaállítása"
@@ -660,9 +753,6 @@ msgstr "Állítsa be az új munkamenetet"
 msgid "Set up a new map"
 msgstr "Új térkép beállítása"
 
-msgid "Shape template identity, movement, and sheet defaults."
-msgstr "Alakítsd saját képességeidhez a sablonokat, hogy gyorsan létrehozhass tokeneket a karakterlapod alapján."
-
 msgid "Share"
 msgstr "Megosztás"
 
@@ -711,18 +801,17 @@ msgstr "Címkék"
 msgid "Template description..."
 msgstr "Sablon leírás..."
 
-#. placeholder {0}: token.template.name
-msgid "Template: {0}"
-msgstr "Sablon: {0}"
+msgid "Template: "
+msgstr "Sablon: "
 
 msgid "Terrain"
 msgstr "Terep"
 
-msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
-msgstr "A keresett oldal nem létezik, vagy áthelyezték. Segítünk visszatalálni."
-
 msgid "Theme"
 msgstr "Téma"
+
+msgid "This asset is not stored in object storage"
+msgstr "Ez az eszköz nem objektumtárolóban van"
 
 msgid "This token changed elsewhere. Retry your edit."
 msgstr "Ezt a tokent máshol módosították. Próbáld újra a szerkesztést."
@@ -769,9 +858,6 @@ msgstr "Tokenek"
 msgid "Try Again"
 msgstr "Próbálja újra"
 
-msgid "Try searching from the homepage or check our navigation menu for all available pages."
-msgstr "Próbáljon a kezdőlapról keresni, vagy tekintse meg a navigációs menüt, ahol minden elérhető oldalt megtalál."
-
 msgid "Type"
 msgstr "Típus"
 
@@ -796,11 +882,20 @@ msgstr "Frissítve"
 msgid "Upload placeholder"
 msgstr "Helyettesítő feltöltése"
 
+msgid "Upload texture"
+msgstr "Textúra feltöltése"
+
+msgid "Uploading"
+msgstr "Feltöltés"
+
 msgid "User already exists"
 msgstr "A felhasználó már létezik"
 
 msgid "User has been deactivated"
 msgstr "A felhasználó deaktiválva lett"
+
+msgid "Username is required"
+msgstr "A felhasználónév megadása kötelező"
 
 msgid "Value"
 msgstr "Érték"
@@ -824,13 +919,10 @@ msgid "Visibility"
 msgstr "Láthatóság"
 
 msgid "Visible in public token template browsing."
-msgstr "Látható a nyilvános token sablon bö"
+msgstr "Látható a nyilvános token sablon böngészésben."
 
 msgid "Water"
 msgstr "Víz"
-
-msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
-msgstr "Váratlan hiba történt. Ne aggódjon, csapatunk értesítést kapott, és dolgozunk a megoldásán."
 
 #. placeholder {0}: auth.user.name
 msgid "Welcome Public {0}!"
@@ -853,6 +945,12 @@ msgstr "te"
 
 msgid "You do not have access to this map"
 msgstr "Nincs hozzáférésed ehhez a térképhez"
+
+msgid "You do not have permission to modify this map"
+msgstr "Nincs jogosaltságod a térkép módosításához"
+
+msgid "You must be signed in to upload assets"
+msgstr "A feltöltéshez be kell jelentkezned"
 
 msgid "Zoom in"
 msgstr "Nagyítás"

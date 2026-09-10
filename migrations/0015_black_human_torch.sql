@@ -1,0 +1,2 @@
+ALTER TABLE "map" ADD COLUMN "background_asset_id" text;--> statement-breakpoint
+ALTER TABLE "map" ADD CONSTRAINT "map_background_asset_id_asset_id_fk" FOREIGN KEY ("background_asset_id") REFERENCES "public"."asset"("id") ON DELETE set null ON UPDATE no action;
