@@ -1,19 +1,15 @@
 import { relations } from 'drizzle-orm';
 
-import {
-  account,
-  asset,
-  map,
-  mapChunk,
-  mapFogChunk,
-  mapMember,
-  mapPresence,
-  note,
-  session,
-  tokenInstance,
-  tokenTemplate,
-  user,
-} from './schema';
+import { asset } from '@/db/schemas/asset';
+import { account, session, user } from '@/db/schemas/auth';
+import { map } from '@/db/schemas/map';
+import { mapChunk } from '@/db/schemas/map-chunk';
+import { mapFogChunk } from '@/db/schemas/map-fog-chunk';
+import { mapMember } from '@/db/schemas/map-member';
+import { mapPresence } from '@/db/schemas/map-presence';
+import { note } from '@/db/schemas/note';
+import { tokenInstance } from '@/db/schemas/token-instance';
+import { tokenTemplate } from '@/db/schemas/token-template';
 
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),

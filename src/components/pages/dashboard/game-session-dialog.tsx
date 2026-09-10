@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import { Swords } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -25,9 +25,7 @@ export default function GameSessionDialog() {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Set new session</Trans>
-          </DialogTitle>
+          <DialogTitle>{t`Set new session`}</DialogTitle>
         </DialogHeader>
         {/*TODO: Form fields*/}
       </DialogContent>

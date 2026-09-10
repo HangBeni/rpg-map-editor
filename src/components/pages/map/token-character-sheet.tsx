@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import {
   Backpack,
   BookOpen,
@@ -41,13 +41,11 @@ interface TokenCharacterSheetProps {
   token: PlacedToken;
   setEdit?: (tokenId: string) => void;
 }
-
 export function TokenCharacterSheet({
   onClose,
   token,
   setEdit,
 }: TokenCharacterSheetProps) {
-  const { t } = useLingui();
   const name = getPlacedTokenName(token);
   const metadata = normalizeTokenTemplateMetadata(token.metadata);
   const tokenType = metadata.type;
@@ -88,7 +86,6 @@ export function TokenCharacterSheet({
     monster: t`Monster`,
     neutral: t`Neutral`,
   }[tokenType];
-
   return (
     <Dialog
       open
@@ -135,12 +132,12 @@ export function TokenCharacterSheet({
             </div>
             <div className='min-w-0 flex-1'>
               <div className='flex flex-wrap items-center gap-2'>
-                <h2 className='min-w-0 truncate font-semibold font-serif text-2xl tracking-tight sm:text-3xl'>
+                <h2 className='min-w-0 truncate font-serif text-2xl font-semibold tracking-tight sm:text-3xl'>
                   {name}
                 </h2>
                 <Badge
                   className={cn(
-                    'shrink-0 text-[10px] uppercase tracking-wider',
+                    'shrink-0 text-[10px] tracking-wider uppercase',
                     tokenTypeBadgeClasses
                   )}
                   data-token-type={tokenType}
@@ -149,8 +146,8 @@ export function TokenCharacterSheet({
                 </Badge>
               </div>
               {token.nameOverride ? (
-                <p className='mt-1 truncate text-muted-foreground text-xs'>
-                  <Trans>Template: {token.template.name}</Trans>
+                <p className='mt-1 truncate text-xs text-muted-foreground'>
+                  {t`Template: `}
                 </p>
               ) : null}
               <div className='mt-3 flex flex-wrap items-center gap-2'>
@@ -164,7 +161,7 @@ export function TokenCharacterSheet({
           {setEdit && (
             <Button type='button' onClick={() => setEdit(token.id)}>
               <PenBox />
-              <Trans>Edit</Trans>
+              {t`Edit`}
             </Button>
           )}
         </header>
@@ -195,7 +192,7 @@ export function TokenCharacterSheet({
               <SheetSection
                 icon={<BookOpen className='size-4' />}
                 title={t`Description`}>
-                <p className='whitespace-pre-wrap text-sm leading-6'>
+                <p className='text-sm leading-6 whitespace-pre-wrap'>
                   {token.template.description}
                 </p>
               </SheetSection>
@@ -212,10 +209,10 @@ export function TokenCharacterSheet({
                       <div
                         className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 bg-card px-3 py-2.5'
                         key={item.id}>
-                        <dt className='truncate text-muted-foreground text-xs'>
+                        <dt className='truncate text-xs text-muted-foreground'>
                           {item.key || t`Value`}
                         </dt>
-                        <dd className='max-w-48 text-right font-semibold text-sm'>
+                        <dd className='max-w-48 text-right text-sm font-semibold'>
                           {item.value || '—'}
                         </dd>
                       </div>
@@ -235,7 +232,7 @@ export function TokenCharacterSheet({
                       className='rounded-md border bg-card/65 px-3 py-3'
                       key={ability.id}>
                       <div className='flex items-start justify-between gap-3'>
-                        <h4 className='font-semibold text-sm'>
+                        <h4 className='text-sm font-semibold'>
                           {ability.name || t`Unnamed ability`}
                         </h4>
                         {ability.bonus ? (
@@ -251,7 +248,7 @@ export function TokenCharacterSheet({
                         ) : null}
                       </div>
                       {ability.description ? (
-                        <p className='mt-2 whitespace-pre-wrap text-muted-foreground text-xs leading-5'>
+                        <p className='mt-2 text-xs leading-5 whitespace-pre-wrap text-muted-foreground'>
                           {ability.description}
                         </p>
                       ) : null}
@@ -270,14 +267,14 @@ export function TokenCharacterSheet({
                     <article
                       className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b px-3 py-3 last:border-b-0'
                       key={item.id}>
-                      <h4 className='font-medium text-sm'>
+                      <h4 className='text-sm font-medium'>
                         {item.name || t`Unnamed item`}
                       </h4>
                       <Badge className='font-mono' variant='secondary'>
                         ×{item.quantity}
                       </Badge>
                       {item.notes ? (
-                        <p className='col-span-full mt-1 whitespace-pre-wrap text-muted-foreground text-xs leading-5'>
+                        <p className='col-span-full mt-1 text-xs leading-5 whitespace-pre-wrap text-muted-foreground'>
                           {item.notes}
                         </p>
                       ) : null}
@@ -291,7 +288,7 @@ export function TokenCharacterSheet({
               <SheetSection
                 icon={<NotebookText className='size-4' />}
                 title={t`Notes`}>
-                <p className='whitespace-pre-wrap text-sm leading-6'>{notes}</p>
+                <p className='text-sm leading-6 whitespace-pre-wrap'>{notes}</p>
               </SheetSection>
             ) : null}
 
@@ -311,14 +308,14 @@ export function TokenCharacterSheet({
               <div className='grid min-h-48 place-items-center rounded-lg border border-dashed bg-muted/20 px-6 text-center'>
                 <div>
                   <BookOpen className='mx-auto size-7 text-muted-foreground' />
-                  <h3 className='mt-3 font-semibold text-sm'>
-                    <Trans>No character details yet</Trans>
+                  <h3 className='mt-3 text-sm font-semibold'>
+                    {t`No character details yet`}
                   </h3>
-                  <p className='mt-1 max-w-sm text-muted-foreground text-xs leading-5'>
-                    <Trans>
+                  <p className='mt-1 max-w-sm text-xs leading-5 text-muted-foreground'>
+                    {t`
                       Add abilities, inventory, custom groups, or notes in the
                       token editor.
-                    </Trans>
+                    `}
                   </p>
                 </div>
               </div>
@@ -329,7 +326,6 @@ export function TokenCharacterSheet({
     </Dialog>
   );
 }
-
 function Fact({
   icon,
   label,
@@ -343,20 +339,19 @@ function Fact({
     <div className='min-w-0 bg-card px-2 py-3 text-center sm:px-4'>
       <div className='mx-auto flex w-fit items-center gap-1.5 text-muted-foreground'>
         {icon}
-        <span className='hidden font-medium text-[10px] uppercase tracking-wider sm:inline'>
+        <span className='hidden text-[10px] font-medium tracking-wider uppercase sm:inline'>
           {label}
         </span>
       </div>
-      <p className='mt-1 truncate font-semibold text-sm' title={value}>
+      <p className='mt-1 truncate text-sm font-semibold' title={value}>
         {value}
       </p>
-      <span className='mt-0.5 block truncate text-[9px] text-muted-foreground uppercase tracking-wider sm:hidden'>
+      <span className='mt-0.5 block truncate text-[9px] tracking-wider text-muted-foreground uppercase sm:hidden'>
         {label}
       </span>
     </div>
   );
 }
-
 function SheetSection({
   children,
   icon,
@@ -370,7 +365,7 @@ function SheetSection({
     <section className='overflow-hidden rounded-lg border bg-card/35'>
       <header className='flex items-center gap-2 border-b bg-muted/30 px-3 py-2.5'>
         <span className='text-muted-foreground'>{icon}</span>
-        <h3 className='font-semibold text-xs uppercase tracking-[0.12em]'>
+        <h3 className='text-xs font-semibold tracking-[0.12em] uppercase'>
           {title}
         </h3>
       </header>

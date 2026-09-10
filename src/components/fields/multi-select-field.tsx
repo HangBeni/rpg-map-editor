@@ -27,7 +27,7 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
       {props.label && (
         <Label
           className={cn(
-            'gap-1 font-medium text-sm leading-none',
+            'gap-1 text-sm leading-none font-medium',
             error && 'text-destructive'
           )}>
           {props.label}
@@ -46,7 +46,7 @@ export function MultiSelectField(props: MultiSelectFieldProps) {
         maxCount={props.maxCount}
         disabled={props.disabled}
       />
-      {error && <p className='font-medium text-destructive text-sm'>{error}</p>}
+      {error && <p className='text-sm font-medium text-destructive'>{error}</p>}
     </div>
   );
 }

@@ -27,7 +27,7 @@ export function PasswordField({
       {label && (
         <Label
           className={cn(
-            'gap-1 font-medium text-sm leading-none',
+            'gap-1 text-sm leading-none font-medium',
             error && 'text-destructive'
           )}>
           {label}
@@ -64,7 +64,7 @@ export function PasswordField({
           )}
         </Button>
       </div>
-      {error && <span className='text-destructive text-sm'>{error}</span>}
+      {error && <span className='text-sm text-destructive'>{error}</span>}
     </div>
   );
 }

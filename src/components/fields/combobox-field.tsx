@@ -51,7 +51,7 @@ export function ComboboxField<T>(props: ComboboxFieldProps<T>) {
         <div className='flex items-center justify-between gap-2'>
           <Label
             className={cn(
-              'gap-1 font-medium text-sm leading-none',
+              'gap-1 text-sm leading-none font-medium',
               error && 'text-destructive'
             )}>
             {props.label}
@@ -147,7 +147,7 @@ export function ComboboxField<T>(props: ComboboxFieldProps<T>) {
           </Command>
         </PopoverContent>
       </Popover>
-      {error && <p className='font-medium text-destructive text-sm'>{error}</p>}
+      {error && <p className='text-sm font-medium text-destructive'>{error}</p>}
     </div>
   );
 }

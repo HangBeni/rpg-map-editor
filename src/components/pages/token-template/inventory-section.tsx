@@ -3,7 +3,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Minus, Package, Plus } from 'lucide-react';
 
 import {
@@ -52,6 +52,7 @@ export const InventorySection = withForm({
     onDynamic: tokenTemplateFormSchema,
   },
   render: function InventorySection({ form, tokenType }) {
+    const { t } = useLingui();
     const sensors = useSortableItemSensors();
 
     return (
@@ -76,20 +77,18 @@ export const InventorySection = withForm({
           return (
             <div>
               <SectionHeader
-                actionLabel={<Trans>Add Item</Trans>}
-                description={
-                  <Trans>Orderable items with quantity and notes.</Trans>
-                }
+                actionLabel={t`Add Item`}
+                description={t`Orderable items with quantity and notes.`}
                 icon={Package}
                 onAdd={() =>
                   inventoryField.pushValue(createInventoryItem(items.length))
                 }
                 tokenType={tokenType}
-                title={<Trans>Inventory</Trans>}
+                title={t`Inventory`}
               />
               {items.length === 0 ? (
                 <EmptyState icon={Package} tokenType={tokenType}>
-                  <Trans>No inventory items yet. Add one to get started.</Trans>
+                  {t`No inventory items yet. Add one to get started.`}
                 </EmptyState>
               ) : (
                 <DndContext
@@ -208,7 +207,7 @@ function InventoryItem({
                           'pt-1',
                           error && 'text-destructive hover:text-destructive'
                         )}>
-                        <Trans>Notes</Trans>
+                        {t`Notes`}
                       </AccordionTrigger>
                       <AccordionContent className='grid gap-2 pt-2 pb-0'>
                         <TextareaField
@@ -223,8 +222,8 @@ function InventoryItem({
               </form.AppField>
             </AccordionItem>
             <div className='grid min-w-0 gap-2 lg:col-start-3 lg:row-start-1'>
-              <Label className='text-muted-foreground text-xs'>
-                <Trans>Quantity</Trans>
+              <Label className='text-xs text-muted-foreground'>
+                {t`Quantity`}
               </Label>
               <form.AppField
                 name={`metadata.inventory[${index}].quantity` as const}>
@@ -279,7 +278,7 @@ function InventoryItem({
                         </Button>
                       </div>
                       {error && (
-                        <p className='font-medium text-destructive text-sm'>
+                        <p className='text-sm font-medium text-destructive'>
                           {error}
                         </p>
                       )}

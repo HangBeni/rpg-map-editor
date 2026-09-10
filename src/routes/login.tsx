@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -15,15 +15,15 @@ export const Route = createFileRoute('/login')({
   component: RouteComponent,
   beforeLoad: ({ context: { auth } }) => {
     if (auth) {
-      throw redirect({ search: mapBrowsingSearchDefaults, to: '/dashboard' });
+      throw redirect({
+        search: mapBrowsingSearchDefaults,
+        to: '/dashboard',
+      });
     }
   },
 });
-
 function RouteComponent() {
   const navigate = Route.useNavigate();
-  const { t } = useLingui();
-
   const { mutate: login } = useMutation({
     mutationFn: async (values: { credential: string; password: string }) => {
       const credential = values.credential.trim();
@@ -53,7 +53,6 @@ function RouteComponent() {
       toast.error(getAuthClientErrorMessage(error.message));
     },
   });
-
   const form = useAppForm({
     defaultValues: {
       credential: '',
@@ -71,7 +70,6 @@ function RouteComponent() {
       login(value);
     },
   });
-
   return (
     <div className='flex min-h-screen items-center justify-center bg-linear-to-br from-background via-background to-muted/20 p-4'>
       <div className='absolute top-4 right-4 flex items-center gap-2'>
@@ -80,19 +78,19 @@ function RouteComponent() {
       </div>
       <div className='w-full max-w-md'>
         <div className='mb-8 text-center'>
-          <h1 className='mb-2 text-balance font-bold text-3xl'>
-            <Trans>Welcome to TTRPG map editor</Trans>
+          <h1 className='mb-2 text-3xl font-bold text-balance'>
+            {t`Welcome to TTRPG map editor`}
           </h1>
         </div>
 
         <div className='rounded-2xl border border-border bg-card p-8 shadow-lg'>
           <div className='space-y-6'>
             <div className='space-y-2 text-center'>
-              <h2 className='font-semibold text-xl'>
-                <Trans>Sign in to your account</Trans>
+              <h2 className='text-xl font-semibold'>
+                {t`Sign in to your account`}
               </h2>
-              <p className='text-muted-foreground text-sm'>
-                <Trans>Choose your preferred sign-in method</Trans>
+              <p className='text-sm text-muted-foreground'>
+                {t`Choose your preferred sign-in method`}
               </p>
             </div>
             <form
@@ -120,7 +118,7 @@ function RouteComponent() {
                 </form.AppField>
 
                 <form.SubmitButton className='mt-4 w-full'>
-                  <Trans>Sign In</Trans>
+                  {t`Sign In`}
                 </form.SubmitButton>
               </form.AppForm>
             </form>
@@ -128,8 +126,8 @@ function RouteComponent() {
         </div>
 
         <div className='mt-8 text-center'>
-          <p className='text-muted-foreground text-sm'>
-            <Trans>Need help? Contact your administrator.</Trans>
+          <p className='text-sm text-muted-foreground'>
+            {t`Need help? Contact your administrator.`}
           </p>
         </div>
       </div>

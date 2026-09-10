@@ -41,10 +41,10 @@ export function SectionHeader({
           <Icon className='size-5' />
         </div>
         <div className='min-w-0'>
-          <h2 className='font-semibold text-foreground text-lg leading-tight'>
+          <h2 className='text-lg leading-tight font-semibold text-foreground'>
             {title}
           </h2>
-          <p className='mt-1 text-muted-foreground text-sm'>{description}</p>
+          <p className='mt-1 text-sm text-muted-foreground'>{description}</p>
         </div>
       </div>
       <Button
@@ -75,7 +75,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'mt-4 rounded-lg border border-dashed bg-linear-to-br from-card via-card to-muted/40 px-4 py-10 text-center text-muted-foreground text-sm shadow-inner',
+        'mt-4 rounded-lg border border-dashed bg-linear-to-br from-card via-card to-muted/40 px-4 py-10 text-center text-sm text-muted-foreground shadow-inner',
         tokenTypeEditorSurfaceClasses
       )}
       data-token-type={tokenType}>

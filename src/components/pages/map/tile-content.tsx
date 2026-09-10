@@ -1,4 +1,5 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Layers, Search } from 'lucide-react';
 
 import {
@@ -19,21 +20,21 @@ function categoryLabel(category: string) {
   const normalized = category.toLowerCase();
   switch (normalized) {
     case 'terrain':
-      return <Trans>Terrain</Trans>;
+      return t`Terrain`;
     case 'structures':
-      return <Trans>Structures</Trans>;
+      return t`Structures`;
     case 'nature':
-      return <Trans>Nature</Trans>;
+      return t`Nature`;
     case 'roads':
-      return <Trans>Roads</Trans>;
+      return t`Roads`;
     case 'water':
-      return <Trans>Water</Trans>;
+      return t`Water`;
     case 'decor':
-      return <Trans>Decor</Trans>;
+      return t`Decor`;
     case 'tokens':
-      return <Trans>Tokens</Trans>;
+      return t`Tokens`;
     case 'uncategorized':
-      return <Trans>Uncategorized</Trans>;
+      return t`Uncategorized`;
     default:
       return category;
   }
@@ -50,7 +51,7 @@ function TileCategory({
     <AccordionItem
       className='overflow-hidden rounded-md border border-zinc-800 bg-zinc-950/30'
       value={category}>
-      <AccordionTrigger className='h-8 items-center bg-zinc-800/70 px-3 py-0 font-bold text-xs text-zinc-300 uppercase tracking-wide hover:no-underline [&>svg]:text-zinc-500'>
+      <AccordionTrigger className='h-8 items-center bg-zinc-800/70 px-3 py-0 text-xs font-bold tracking-wide text-zinc-300 uppercase hover:no-underline [&>svg]:text-zinc-500'>
         <span>{categoryLabel(category)}</span>
         <span className='ml-auto flex items-center gap-2'>
           <Badge
@@ -101,11 +102,11 @@ export function TileLibraryContent({
 
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
-      <div className='space-y-2 border-zinc-800 border-b p-3'>
+      <div className='space-y-2 border-b border-zinc-800 p-3'>
         <div className='flex w-10/12 items-center justify-between'>
-          <div className='flex items-center gap-2 font-semibold text-sm'>
+          <div className='flex items-center gap-2 text-sm font-semibold'>
             <Layers className='size-4 text-emerald-400' />
-            <Trans>Tile Library</Trans>
+            {t`Tile Library`}
           </div>
           <Badge
             variant='secondary'
@@ -128,7 +129,7 @@ export function TileLibraryContent({
         <div className='space-y-2 p-3'>
           {categories.length === 0 ? (
             <EmptyPanelText>
-              <Trans>No tiles found in this map yet.</Trans>
+              {t`No tiles found in this map yet.`}
             </EmptyPanelText>
           ) : (
             <Accordion
@@ -148,10 +149,8 @@ export function TileLibraryContent({
         </div>
       </ScrollArea>
 
-      <div className='border-zinc-800 border-t p-3 text-[11px] text-zinc-500 leading-4'>
-        <Trans>
-          Drag tiles onto the canvas, or click to select and inspect.
-        </Trans>
+      <div className='border-t border-zinc-800 p-3 text-[11px] leading-4 text-zinc-500'>
+        {t`Drag tiles onto the canvas, or click to select and inspect.`}
       </div>
     </div>
   );

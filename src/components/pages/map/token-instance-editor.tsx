@@ -1,4 +1,5 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
 import { useSelector } from '@tanstack/react-form';
 import { useHotkey } from '@tanstack/react-hotkeys';
@@ -58,13 +59,12 @@ interface TokenInstanceEditorProps {
   onSave: (input: TokenEdit) => Promise<void>;
   token: PlacedToken;
 }
-
 export function TokenInstanceEditor({
   onClose,
   onSave,
   token,
 }: TokenInstanceEditorProps) {
-  const { t, i18n } = useLingui();
+  const { i18n } = useLingui();
   const isMobile = useIsMobile();
   const [closeRequested, setCloseRequested] = useState(false);
   const [activeSection, setActiveSection] = useState<SheetSection>('inventory');
@@ -89,7 +89,6 @@ export function TokenInstanceEditor({
       metadataJson: JSON.stringify(tokenMetadata, null, 2),
     };
   }, [token, tokenMetadata, tokenName]);
-
   const form = useAppForm({
     defaultValues,
     validationLogic: revalidateLogic({
@@ -148,18 +147,25 @@ export function TokenInstanceEditor({
     withResolver: true,
   });
   const visibilityOptions = [
-    { label: t`Public`, value: 'public' },
-    { label: t`Hidden`, value: 'hidden' },
-    { label: t`GM only`, value: 'gm_only' },
+    {
+      label: t`Public`,
+      value: 'public',
+    },
+    {
+      label: t`Hidden`,
+      value: 'hidden',
+    },
+    {
+      label: t`GM only`,
+      value: 'gm_only',
+    },
   ];
   const iconAssetUrl = token.template.iconAsset?.url;
   const presetIcon = iconPresets.find(
     (preset) => preset.id === tokenMetadata.iconPreset
   );
-
   const switchMetadataMode = (mode: 'structured' | 'raw') => {
     if (mode === metadataMode) return;
-
     if (mode === 'raw') {
       form.setFieldValue(
         'metadataJson',
@@ -168,7 +174,6 @@ export function TokenInstanceEditor({
       setMetadataMode('raw');
       return;
     }
-
     try {
       const metadata = parseTokenTemplateMetadata(
         form.state.values.metadataJson
@@ -181,13 +186,11 @@ export function TokenInstanceEditor({
       toast.error(t`Fix the raw metadata before opening structured fields`);
     }
   };
-
   const requestClose = () => {
     if (form.state.isDirty) {
       setCloseRequested(true);
       return;
     }
-
     onClose();
   };
   const handleOpenChange = (open: boolean) => {
@@ -202,12 +205,10 @@ export function TokenInstanceEditor({
       proceed?.();
       return;
     }
-
     form.reset();
     setCloseRequested(false);
     onClose();
   };
-
   const editor = (
     <form
       className='flex min-h-0 flex-1 flex-col'
@@ -218,7 +219,7 @@ export function TokenInstanceEditor({
         form.handleSubmit();
       }}>
       <form.AppForm>
-        <header className='relative flex shrink-0 items-center gap-3 border-border border-b bg-background/95 px-4 py-3 pr-12 sm:px-5 sm:py-4'>
+        <header className='relative flex shrink-0 items-center gap-3 border-b border-border bg-background/95 px-4 py-3 pr-12 sm:px-5 sm:py-4'>
           <span
             className={cn(
               'absolute inset-y-0 left-0 w-1',
@@ -244,7 +245,7 @@ export function TokenInstanceEditor({
           </div>
           <div className='min-w-0 flex-1'>
             <div className='flex min-w-0 items-center gap-2'>
-              <h2 className='truncate font-semibold text-lg tracking-tight'>
+              <h2 className='truncate text-lg font-semibold tracking-tight'>
                 {tokenName}
               </h2>
               <Badge
@@ -255,7 +256,7 @@ export function TokenInstanceEditor({
               </Badge>
             </div>
             <p className='mt-1 font-mono text-[11px] text-muted-foreground'>
-              <Trans>Edit placed token</Trans> · ({token.posX}, {token.posY})
+              {t`Edit placed token`} · ({token.posX}, {token.posY})
             </p>
           </div>
         </header>
@@ -295,8 +296,8 @@ export function TokenInstanceEditor({
             </div>
             <div className='grid gap-3 sm:grid-cols-2'>
               <div className='grid gap-2'>
-                <Label className='gap-1 font-medium text-sm leading-none'>
-                  <Trans>Token type</Trans>
+                <Label className='gap-1 text-sm leading-none font-medium'>
+                  {t`Token type`}
                   <span className='text-destructive'>*</span>
                 </Label>
                 <form.AppField name='metadata.type'>
@@ -326,9 +327,9 @@ export function TokenInstanceEditor({
                 }
               />
               <label
-                className='font-medium text-muted-foreground text-sm'
+                className='text-sm font-medium text-muted-foreground'
                 htmlFor='json-mode'>
-                <Trans>Raw JSON</Trans>
+                {t`Raw JSON`}
               </label>
             </div>
             {metadataMode === 'structured' ? (
@@ -353,7 +354,7 @@ export function TokenInstanceEditor({
 
           <details className='rounded-lg border bg-card/40 text-xs'>
             <summary className='cursor-pointer px-4 py-3 font-medium text-foreground'>
-              <Trans>Record details</Trans>
+              {t`Record details`}
             </summary>
             <dl className='grid gap-2 border-t px-4 py-3 font-mono text-[11px] text-muted-foreground'>
               <RecordDetail label={t`Token ID`} value={token.id} />
@@ -376,16 +377,16 @@ export function TokenInstanceEditor({
           </details>
         </div>
 
-        <footer className='flex shrink-0 items-center justify-end gap-2 border-border border-t bg-background/95 px-4 py-3 backdrop-blur'>
+        <footer className='flex shrink-0 items-center justify-end gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur'>
           <Button onClick={requestClose} type='button' variant='outline'>
-            <Trans>Cancel</Trans>
+            {t`Cancel`}
           </Button>
           <form.Subscribe
             selector={(state) => [state.isDirty, state.isSubmitting] as const}>
             {([dirty, submitting]) => (
               <form.SubmitButton disabled={!dirty || submitting}>
                 <Save className='size-4' />
-                <Trans>Save changes</Trans>
+                {t`Save changes`}
               </form.SubmitButton>
             )}
           </form.Subscribe>
@@ -393,7 +394,6 @@ export function TokenInstanceEditor({
       </form.AppForm>
     </form>
   );
-
   return (
     <>
       {isMobile ? (
@@ -432,7 +432,6 @@ export function TokenInstanceEditor({
     </>
   );
 }
-
 function SectionHeading({
   description,
   icon: Icon,
@@ -448,15 +447,14 @@ function SectionHeading({
         <Icon className='size-4' />
       </span>
       <div>
-        <h3 className='font-semibold text-foreground text-sm'>{title}</h3>
-        <p className='mt-1 text-muted-foreground text-xs leading-5'>
+        <h3 className='text-sm font-semibold text-foreground'>{title}</h3>
+        <p className='mt-1 text-xs leading-5 text-muted-foreground'>
           {description}
         </p>
       </div>
     </div>
   );
 }
-
 function RecordDetail({ label, value }: { label: string; value: string }) {
   return (
     <div className='grid min-w-0 grid-cols-[6.5rem_minmax(0,1fr)] gap-3'>

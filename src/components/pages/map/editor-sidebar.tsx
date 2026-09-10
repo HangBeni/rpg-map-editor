@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import { parse } from 'cookie-es';
 import {
   PanelLeftClose,
@@ -32,12 +32,9 @@ import { MOBILE_BREAKPOINT } from '@/hooks/use-mobile';
 import { cn } from '@/utils';
 
 const PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
-
 type EditorPanelSide = 'left' | 'right';
-
 function readStoredPanelOpen(storageKey: string) {
   if (typeof document === 'undefined') return null;
-
   try {
     const localValue = window.localStorage.getItem(storageKey);
     if (localValue === 'true') return true;
@@ -48,13 +45,11 @@ function readStoredPanelOpen(storageKey: string) {
       'Unable to access localStorage, falling back to cookies for panel state.'
     );
   }
-
   const cookieValue = parse(document.cookie)[storageKey];
   if (cookieValue === 'true') return true;
   if (cookieValue === 'false') return false;
   return null;
 }
-
 function writeStoredPanelOpen(storageKey: string, open: boolean) {
   try {
     window.localStorage.setItem(storageKey, String(open));
@@ -68,29 +63,23 @@ function writeStoredPanelOpen(storageKey: string, open: boolean) {
   // biome-ignore lint/suspicious/noDocumentCookie: Preference must be visible to SSR loaders.
   document.cookie = `${storageKey}=${open}; path=/; max-age=${PANEL_COOKIE_MAX_AGE}; samesite=lax`;
 }
-
 function useStoredPanelOpen(storageKey: string) {
   const [open, setOpenState] = React.useState(true);
   const [isSheet, setIsSheet] = React.useState(false);
-
   React.useEffect(() => {
     const mediaQuery = window.matchMedia(
       `(max-width: ${MOBILE_BREAKPOINT - 1}px)`
     );
-
     const syncPanelState = () => {
       const storedOpen = readStoredPanelOpen(storageKey);
       const sheetMode = mediaQuery.matches;
       setIsSheet(sheetMode);
       setOpenState(storedOpen ?? !sheetMode);
     };
-
     syncPanelState();
     mediaQuery.addEventListener('change', syncPanelState);
-
     return () => mediaQuery.removeEventListener('change', syncPanelState);
   }, [storageKey]);
-
   const setOpen = React.useCallback(
     (nextOpen: boolean) => {
       setOpenState(nextOpen);
@@ -98,10 +87,12 @@ function useStoredPanelOpen(storageKey: string) {
     },
     [storageKey]
   );
-
-  return { isSheet, open, setOpen };
+  return {
+    isSheet,
+    open,
+    setOpen,
+  };
 }
-
 function EditorPanelToggle({
   label,
   onOpenChange,
@@ -123,14 +114,13 @@ function EditorPanelToggle({
       : open
         ? PanelRightClose
         : PanelRightOpen;
-
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
           aria-label={label}
           className={cn(
-            'size-9 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-black/30 shadow-lg backdrop-blur transition-[left,right,background-color,color,border-color] hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100',
+            'size-9 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-lg shadow-black/30 backdrop-blur transition-[left,right,background-color,color,border-color] hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100',
             placement === 'sheet' && 'absolute top-3 right-3 z-10',
             placement === 'floating' && [
               'fixed top-14 z-60',
@@ -152,7 +142,6 @@ function EditorPanelToggle({
     </Tooltip>
   );
 }
-
 function EditorSheetCloseButton({
   label,
   onClose,
@@ -165,7 +154,7 @@ function EditorSheetCloseButton({
       <TooltipTrigger asChild>
         <Button
           aria-label={label}
-          className='size-9 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-black/30 shadow-lg backdrop-blur transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100'
+          className='size-9 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-lg shadow-black/30 backdrop-blur transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100'
           onClick={onClose}
           size='icon'
           type='button'
@@ -177,7 +166,6 @@ function EditorSheetCloseButton({
     </Tooltip>
   );
 }
-
 export function EditorSidePanel({
   children,
   onOpenChange,
@@ -195,7 +183,6 @@ export function EditorSidePanel({
   title: string;
   widthClassName: string;
 }) {
-  const { t } = useLingui();
   const {
     isSheet,
     open: storedOpen,
@@ -210,7 +197,6 @@ export function EditorSidePanel({
     [onOpenChange, setStoredOpen]
   );
   const label = open ? t`Close ${title}` : t`Open ${title}`;
-
   return (
     <>
       {(!isSheet || !open) && (
@@ -229,12 +215,12 @@ export function EditorSidePanel({
             onSubmit={() => setOpen(false)}
             side={side}
             showCloseButton={false}>
-            <SheetHeader className='flex h-12 shrink-0 flex-row items-center justify-between border-zinc-800 border-b px-3 py-0'>
-              <SheetTitle className='font-semibold text-sm text-zinc-200'>
+            <SheetHeader className='flex h-12 shrink-0 flex-row items-center justify-between border-b border-zinc-800 px-3 py-0'>
+              <SheetTitle className='text-sm font-semibold text-zinc-200'>
                 {title}
               </SheetTitle>
               <SheetDescription className='sr-only'>
-                <Trans>Editor side panel.</Trans>
+                {t`Editor side panel.`}
               </SheetDescription>
               <EditorSheetCloseButton
                 label={label}
@@ -259,7 +245,6 @@ export function EditorSidePanel({
     </>
   );
 }
-
 export function SidebarPanel({
   children,
   count,
@@ -277,7 +262,7 @@ export function SidebarPanel({
     <AccordionItem
       className='overflow-hidden rounded-md border border-zinc-800 bg-zinc-950/30'
       value={value}>
-      <AccordionTrigger className='h-8 items-center bg-zinc-800/70 px-3 py-0 font-bold text-xs text-zinc-300 uppercase tracking-wide hover:no-underline [&>svg]:text-zinc-500'>
+      <AccordionTrigger className='h-8 items-center bg-zinc-800/70 px-3 py-0 text-xs font-bold tracking-wide text-zinc-300 uppercase hover:no-underline [&>svg]:text-zinc-500'>
         <span className='flex items-center gap-2'>
           {icon}
           {title}

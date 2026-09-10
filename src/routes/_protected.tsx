@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
@@ -11,13 +11,15 @@ export const Route = createFileRoute('/_protected')({
   component: RouteComponent,
   beforeLoad: ({ context: { auth } }) => {
     if (!auth) {
-      throw redirect({ to: '/login' });
+      throw redirect({
+        to: '/login',
+      });
     }
-
-    return { auth };
+    return {
+      auth,
+    };
   },
 });
-
 function RouteComponent() {
   return (
     <div className='flex flex-col gap-2 p-2'>
@@ -28,7 +30,7 @@ function RouteComponent() {
       <div className='flex flex-wrap gap-2'>
         <Route.Link to='/dashboard' search={mapBrowsingSearchDefaults}>
           <Button variant='outline' type='button'>
-            <Trans>Dashboard</Trans>
+            {t`Dashboard`}
           </Button>
         </Route.Link>
         <SignOutButton />

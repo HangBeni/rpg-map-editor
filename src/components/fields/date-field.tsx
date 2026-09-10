@@ -43,7 +43,7 @@ export function DateField(props: DateFieldProps) {
       {props.label && (
         <Label
           className={cn(
-            'gap-1 font-medium text-sm leading-none',
+            'gap-1 text-sm leading-none font-medium',
             error && 'text-destructive'
           )}>
           {props.label}
@@ -55,7 +55,7 @@ export function DateField(props: DateFieldProps) {
           <Button
             variant='outline'
             className={cn(
-              'w-full justify-start overflow-hidden text-ellipsis whitespace-nowrap pl-3 font-normal',
+              'w-full justify-start overflow-hidden pl-3 font-normal text-ellipsis whitespace-nowrap',
               !field.state.value && 'text-muted-foreground',
               error &&
                 'border-destructive focus-visible:ring-destructive dark:border-destructive'
@@ -106,7 +106,7 @@ export function DateField(props: DateFieldProps) {
           )}
         </PopoverContent>
       </Popover>
-      {error && <p className='font-medium text-destructive text-sm'>{error}</p>}
+      {error && <p className='text-sm font-medium text-destructive'>{error}</p>}
     </div>
   );
 }

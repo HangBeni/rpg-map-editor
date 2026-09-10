@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Brush, Library } from 'lucide-react';
 
@@ -20,7 +20,7 @@ export function EditorTopbar({
   const { t } = useLingui();
 
   return (
-    <header className='flex h-12 shrink-0 items-center justify-between border-zinc-800 border-b bg-[#111418] px-2'>
+    <header className='flex h-12 shrink-0 items-center justify-between border-b border-zinc-800 bg-[#111418] px-2'>
       <div className='flex items-center gap-2'>
         <Link
           to='/dashboard'
@@ -31,18 +31,18 @@ export function EditorTopbar({
         </Link>
         <div className='flex h-8 items-center gap-3 rounded-md border border-zinc-700 bg-zinc-800/60 px-3 text-sm text-zinc-300'>
           <Brush className='size-4 text-emerald-400' />
-          <Trans>Builder</Trans>
+          {t`Builder`}
           <span className='size-4 rounded-full bg-zinc-950' />
         </div>
       </div>
 
-      <div className='flex items-center gap-2 font-semibold text-sm'>
+      <div className='flex items-center gap-2 text-sm font-semibold'>
         <Library className='size-4 text-emerald-400' />
-        <span>{newMap ? <Trans>New Map</Trans> : mapName}</span>
+        <span>{newMap ? t`New Map` : mapName}</span>
         {presence ? <MapPresenceIndicator {...presence} /> : null}
       </div>
 
-      <div className='hidden items-center gap-2 font-bold text-sm sm:flex'>
+      <div className='hidden items-center gap-2 text-sm font-bold sm:flex'>
         <div className='flex size-7 items-center justify-center rounded-md bg-emerald-500 text-emerald-950'>
           <Library className='size-4' />
         </div>

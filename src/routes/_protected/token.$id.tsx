@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import {
   useInfiniteQuery,
   useMutation,
@@ -42,33 +42,45 @@ import { tokenTemplateListInfiniteQueryConfig } from '@/utils/trpc';
 
 const tokenTemplateRailQueryInput = {
   limit: 10,
-  sorting: [{ id: 'name' as TokenTableSortColumn, desc: true }],
+  sorting: [
+    {
+      id: 'name' as TokenTableSortColumn,
+      desc: true,
+    },
+  ],
 };
 const TOKEN_TEMPLATE_RAIL_ROW_HEIGHT = 96;
-
 type TemplateRailListItem =
-  | { type: 'new' }
-  | { type: 'template'; template: TokenTemplateWithAsset };
-
+  | {
+      type: 'new';
+    }
+  | {
+      type: 'template';
+      template: TokenTemplateWithAsset;
+    };
 export const Route = createFileRoute('/_protected/token/$id')({
   loader: async ({ context: { queryClient, trpc }, params: { id } }) => {
     if (id === '_new') {
-      return { id, newToken: true };
+      return {
+        id,
+        newToken: true,
+      };
     }
-
     const token = await queryClient.query(
-      trpc.tokenTemplate.getById.queryOptions({ id })
+      trpc.tokenTemplate.getById.queryOptions({
+        id,
+      })
     );
-
     if (!token) {
       throw notFound();
     }
-
-    return { id, newToken: false };
+    return {
+      id,
+      newToken: false,
+    };
   },
   component: RouteComponent,
 });
-
 function RouteComponent() {
   const { id, newToken } = Route.useLoaderData();
   if (newToken) {
@@ -76,16 +88,15 @@ function RouteComponent() {
   }
   return <ExistingTokenEditor activeId={id} />;
 }
-
 function ExistingTokenEditor({ activeId }: { activeId: string }) {
   const { trpc } = Route.useRouteContext();
   const { data: token } = useSuspenseQuery(
-    trpc.tokenTemplate.getById.queryOptions({ id: activeId })
+    trpc.tokenTemplate.getById.queryOptions({
+      id: activeId,
+    })
   );
-
   return <TokenEditorShell activeId={activeId} tokenTemplate={token} />;
 }
-
 function TokenEditorShell({
   activeId,
   isNew = false,
@@ -95,14 +106,12 @@ function TokenEditorShell({
   isNew?: boolean;
   tokenTemplate?: TokenTemplateWithAsset;
 }) {
-  const { t } = useLingui();
   const navigate = Route.useNavigate();
   const { trpc, queryClient } = Route.useRouteContext();
   const templateRailRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const isMobile = useIsMobile();
-
   const debouncedSearch = useDebounce(search, 300);
   const queryInput = useMemo(
     () => ({
@@ -112,7 +121,6 @@ function TokenEditorShell({
     }),
     [debouncedSearch, selectedTags]
   );
-
   const {
     data,
     error,
@@ -126,7 +134,6 @@ function TokenEditorShell({
       tokenTemplateListInfiniteQueryConfig
     )
   );
-
   const navigateAfterDelete = async () => {
     await Promise.all([
       queryClient.invalidateQueries({
@@ -136,23 +143,23 @@ function TokenEditorShell({
         queryKey: trpc.tokenTemplate.getById.queryKey(),
       }),
     ]);
-
     const refreshedTemplates = await queryClient.query(
       trpc.tokenTemplate.list.queryOptions(tokenTemplateRailQueryInput)
     );
     const nextTemplate = refreshedTemplates.data[0];
-
     if (nextTemplate) {
       await navigate({
         to: '/token/$id',
-        params: { id: nextTemplate.id },
+        params: {
+          id: nextTemplate.id,
+        },
       });
       return;
     }
-
-    await navigate({ to: '/dashboard' });
+    await navigate({
+      to: '/dashboard',
+    });
   };
-
   const { mutate: deleteTemplate } = useMutation(
     trpc.tokenTemplate.delete.mutationOptions({
       onSuccess: async () => {
@@ -166,7 +173,6 @@ function TokenEditorShell({
       },
     })
   );
-
   const templates = useMemo(
     () => data?.pages.flatMap((page) => page.data) ?? [],
     [data]
@@ -176,7 +182,6 @@ function TokenEditorShell({
       ...(data?.pages[0]?.meta.tags ?? []),
       ...selectedTags,
     ]);
-
     return Array.from(tags)
       .sort((firstTag, secondTag) => firstTag.localeCompare(secondTag))
       .map((tag) => ({
@@ -184,16 +189,20 @@ function TokenEditorShell({
         value: tag,
       }));
   }, [data, selectedTags]);
-
   const railItems = useMemo<TemplateRailListItem[]>(() => {
     const templateItems = templates.map((template) => ({
       type: 'template' as const,
       template,
     }));
-
-    return isNew ? [{ type: 'new' }, ...templateItems] : templateItems;
+    return isNew
+      ? [
+          {
+            type: 'new',
+          },
+          ...templateItems,
+        ]
+      : templateItems;
   }, [isNew, templates]);
-
   const showInitialLoadingRows = isLoading && templates.length === 0 && !isNew;
   const virtualItemCount = showInitialLoadingRows
     ? 3
@@ -205,7 +214,6 @@ function TokenEditorShell({
     overscan: 5,
   });
   const virtualItems = isMobile ? [] : railVirtualizer.getVirtualItems();
-
   const renderRailItem = (
     railItem: TemplateRailListItem,
     style?: CSSProperties
@@ -225,10 +233,8 @@ function TokenEditorShell({
         />
       );
     }
-
     const { template } = railItem;
     const metadata = normalizeTokenTemplateMetadata(template.metadata);
-
     return (
       <TemplateRailItem
         active={activeId === template.id}
@@ -244,24 +250,21 @@ function TokenEditorShell({
       />
     );
   };
-
   return (
     <SidebarProvider defaultOpen={false}>
       <Sidebar collapsible='offcanvas'>
-        <SidebarHeader className='border-border border-b py-4'>
+        <SidebarHeader className='border-b border-border py-4'>
           <SidebarMenu className='gap-3'>
-            <SidebarMenuItem className='font-semibold text-base'>
+            <SidebarMenuItem className='text-base font-semibold'>
               <div className='flex w-full items-center justify-between gap-3'>
                 <div className='flex min-w-0 items-center gap-2'>
                   <div className='flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary'>
                     <Swords className='size-4' />
                   </div>
                   <div className='min-w-0'>
-                    <p className='truncate'>
-                      <Trans>Token Creator</Trans>
-                    </p>
-                    <p className='truncate font-normal text-[11px]'>
-                      <Trans>Create and manage templates</Trans>
+                    <p className='truncate'>{t`Token Creator`}</p>
+                    <p className='truncate text-[11px] font-normal'>
+                      {t`Create and manage templates`}
                     </p>
                   </div>
                 </div>
@@ -290,14 +293,16 @@ function TokenEditorShell({
                 className='h-full overflow-y-auto pr-1'
                 ref={templateRailRef}>
                 {error && templates.length === 0 ? (
-                  <div className='flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-center text-destructive-foreground'>
+                  <div className='text-destructive-foreground flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-center'>
                     <TriangleAlert className='size-4 text-destructive' />
                     <p className='text-xs'>{error.message}</p>
                   </div>
                 ) : isMobile ? (
                   <SidebarMenu className='grid gap-2'>
                     {showInitialLoadingRows ? (
-                      Array.from({ length: 3 }).map((_, index) => (
+                      Array.from({
+                        length: 3,
+                      }).map((_, index) => (
                         <TemplateRailLoadingItem key={index} />
                       ))
                     ) : (
@@ -318,10 +323,11 @@ function TokenEditorShell({
                 ) : (
                   <SidebarMenu
                     className='relative block'
-                    style={{ height: railVirtualizer.getTotalSize() }}>
+                    style={{
+                      height: railVirtualizer.getTotalSize(),
+                    }}>
                     {virtualItems.map((virtualItem) => {
                       const style = getVirtualRailItemStyle(virtualItem);
-
                       if (showInitialLoadingRows) {
                         return (
                           <TemplateRailLoadingItem
@@ -330,9 +336,7 @@ function TokenEditorShell({
                           />
                         );
                       }
-
                       const railItem = railItems[virtualItem.index];
-
                       if (!railItem) {
                         return (
                           <TemplateRailLoadMoreItem
@@ -346,7 +350,6 @@ function TokenEditorShell({
                           />
                         );
                       }
-
                       return renderRailItem(railItem, style);
                     })}
                   </SidebarMenu>
@@ -365,7 +368,6 @@ function TokenEditorShell({
     </SidebarProvider>
   );
 }
-
 function getVirtualRailItemStyle({
   size,
   start,
@@ -378,7 +380,6 @@ function getVirtualRailItemStyle({
     transform: `translateY(${start}px)`,
   };
 }
-
 function TemplateRailLoadMoreItem({
   disabled,
   loading,
@@ -404,12 +405,11 @@ function TemplateRailLoadMoreItem({
         type='button'
         variant='outline'
         loading={loading}>
-        <Trans>Load more</Trans>
+        {t`Load more`}
       </Button>
     </SidebarMenuItem>
   );
 }
-
 function TemplateRailLoadingItem({ style }: { style?: CSSProperties }) {
   return (
     <SidebarMenuItem
@@ -428,34 +428,33 @@ function TemplateRailLoadingItem({ style }: { style?: CSSProperties }) {
     </SidebarMenuItem>
   );
 }
-
 function useCloseTokenSidebar() {
   const { setOpen, setOpenMobile } = useSidebar();
-
   return () => {
     setOpen(false);
     setOpenMobile(false);
   };
 }
-
 function NewTemplateLink() {
   const closeSidebar = useCloseTokenSidebar();
-
   return (
     <Link
       className={cn(
-        buttonVariants({ size: 'sm' }),
+        buttonVariants({
+          size: 'sm',
+        }),
         'bg-primary text-primary-foreground hover:bg-primary/90'
       )}
-      params={{ id: '_new' }}
+      params={{
+        id: '_new',
+      }}
       to='/token/$id'
       onClick={closeSidebar}>
       <Plus className='size-4' />
-      <Trans>New</Trans>
+      {t`New`}
     </Link>
   );
 }
-
 function TemplateRailItem({
   active,
   description,
@@ -489,16 +488,22 @@ function TemplateRailItem({
           variant='ghost'
           type='button'
           className='absolute top-2 right-2'
-          onClick={() => onDelete({ id: to })}>
+          onClick={() =>
+            onDelete({
+              id: to,
+            })
+          }>
           <Trash2 className='text-destructive' />
         </Button>
       )}
       <Link
         className={cn(
-          'flex h-full w-full items-start overflow-hidden rounded-lg border p-3 text-left text-sm outline-hidden ring-sidebar-ring transition-[color,background-color,border-color] focus-visible:ring-2',
+          'flex h-full w-full items-start overflow-hidden rounded-lg border p-3 text-left text-sm ring-sidebar-ring outline-hidden transition-[color,background-color,border-color] focus-visible:ring-2',
           active && 'border-primary/70 bg-primary/15'
         )}
-        params={{ id: to }}
+        params={{
+          id: to,
+        }}
         to='/token/$id'
         onClick={closeSidebar}>
         <div className='flex w-full items-start gap-3'>

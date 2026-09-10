@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import { Link } from '@tanstack/react-router';
 import { LayersPlus, MapPlus } from 'lucide-react';
 
@@ -25,9 +25,7 @@ export default function ActionGroup({ className }: { className?: string }) {
             <GameSessionDialog />
           </TooltipTrigger>
           <TooltipContent>
-            <p>
-              <Trans>Play</Trans>
-            </p>
+            <p>{t`Play`}</p>
           </TooltipContent>
         </Tooltip>
 
@@ -41,14 +39,14 @@ export default function ActionGroup({ className }: { className?: string }) {
                 variant: 'ghost',
               })}
               to='/token/$id'
-              params={{ id: '_new' }}>
+              params={{
+                id: '_new',
+              }}>
               <LayersPlus />
             </Link>
           </TooltipTrigger>
           <TooltipContent>
-            <p>
-              <Trans>Create new token template</Trans>
-            </p>
+            <p>{t`Create new token template`}</p>
           </TooltipContent>
         </Tooltip>
 
@@ -62,14 +60,14 @@ export default function ActionGroup({ className }: { className?: string }) {
                 variant: 'ghost',
               })}
               to='/map/$id'
-              params={{ id: '_new' }}>
+              params={{
+                id: '_new',
+              }}>
               <MapPlus />
             </Link>
           </TooltipTrigger>
           <TooltipContent>
-            <p>
-              <Trans>Create new map</Trans>
-            </p>
+            <p>{t`Create new map`}</p>
           </TooltipContent>
         </Tooltip>
       </div>

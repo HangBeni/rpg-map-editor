@@ -30,7 +30,7 @@ export function DataTablePagination<TData>({
     <div className='flex flex-col justify-between gap-3 lg:flex-row lg:items-center lg:gap-4'>
       <div className='w-full flex-1 text-sm lg:w-auto'>
         <div className='flex w-full items-center justify-between gap-2 lg:w-auto lg:justify-normal'>
-          <p className='font-medium text-sm'>{t`Rows per page`}</p>
+          <p className='text-sm font-medium'>{t`Rows per page`}</p>
           <Select
             value={pageSize.toString()}
             onValueChange={(value) => {
@@ -50,7 +50,7 @@ export function DataTablePagination<TData>({
         </div>
       </div>
       <div className='flex w-full items-center justify-between gap-3 lg:w-auto lg:justify-normal'>
-        <div className='flex shrink-0 items-center font-medium text-sm lg:justify-center'>
+        <div className='flex shrink-0 items-center text-sm font-medium lg:justify-center'>
           {t`Page`} {table.getState().pagination.pageIndex + 1}/
           {Math.max(table.getPageCount(), 1)}
         </div>
