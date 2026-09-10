@@ -816,6 +816,9 @@ msgstr "Speed"
 msgid "Step count"
 msgstr "Step count"
 
+msgid "Stored textures"
+msgstr "Stored textures"
+
 msgid "Structures"
 msgstr "Structures"
 
@@ -839,6 +842,9 @@ msgstr "Template: "
 
 msgid "Terrain"
 msgstr "Terrain"
+
+msgid "Texture deleted"
+msgstr "Texture deleted"
 
 msgid "Theme"
 msgstr "Theme"

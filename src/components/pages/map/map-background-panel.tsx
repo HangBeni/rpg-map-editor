@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { Image as ImageIcon, Trash2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -9,13 +9,6 @@ import { Button } from '@/components/ui/button';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { uploadAsset } from '@/server/upload-asset';
 
-/**
- * Background tab of the map editor sidebar.
- *
- * Uploads go through the `uploadAsset` server function (multipart
- * FormData straight to RustFS); the returned asset id is then linked
- * to the map with the small JSON `map.setBackground` mutation.
- */
 export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const { t } = useLingui();
   const { queryClient, trpc } = useRouteContext({
@@ -24,13 +17,25 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const { mutateAsync: setBackground } = useMutation(
     trpc.map.setBackground.mutationOptions()
   );
+  const { mutateAsync: removeAsset } = useMutation(
+    trpc.asset.remove.mutationOptions()
+  );
+  const { data: storedTextures = [] } = useQuery(
+    trpc.asset.list.queryOptions()
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const invalidateMap = () =>
-    queryClient.invalidateQueries({
-      queryKey: trpc.map.getMapById.queryKey(map.id),
-    });
+  const invalidate = async () =>
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: trpc.map.getMapById.queryKey(map.id),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: trpc.asset.list.queryKey(),
+      }),
+    ]);
 
   const handleFile = async (file: File) => {
     setUploading(true);
@@ -39,7 +44,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
       formData.append('file', file);
       const uploaded = await uploadAsset({ data: formData });
       await setBackground({ mapId: map.id, assetId: uploaded.id });
-      await invalidateMap();
+      await invalidate();
       toast.success(t`Background updated`);
     } catch (error) {
       if (Error.isError(error)) {
@@ -53,10 +58,38 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
     }
   };
 
+  const handleSelect = async (assetId: string) => {
+    if (assetId === map.backgroundAssetId) return;
+    try {
+      await setBackground({ mapId: map.id, assetId });
+      await invalidate();
+      toast.success(t`Background updated`);
+    } catch (error) {
+      if (Error.isError(error)) {
+        toast.error(t`Error during action`, { description: error.message });
+      }
+    }
+  };
+
+  const handleDelete = async (assetId: string) => {
+    setDeletingId(assetId);
+    try {
+      await removeAsset({ id: assetId });
+      await invalidate();
+      toast.success(t`Texture deleted`);
+    } catch (error) {
+      if (Error.isError(error)) {
+        toast.error(t`Error during action`, { description: error.message });
+      }
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const handleRemove = async () => {
     try {
       await setBackground({ mapId: map.id, assetId: null });
-      await invalidateMap();
+      await invalidate();
       toast.success(t`Background removed`);
     } catch (error) {
       if (Error.isError(error)) {
@@ -118,6 +151,47 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
               JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the
               map grid.`}
           </p>
+        </div>
+      )}
+
+      {storedTextures.length > 0 && (
+        <div className='flex flex-col gap-2'>
+          <p className='text-xs font-medium text-muted-foreground'>
+            {t`Stored textures`}
+          </p>
+          <div className='grid grid-cols-3 gap-2'>
+            {storedTextures.map((texture) => {
+              const selected = texture.id === map.backgroundAssetId;
+              return (
+                <div className='group relative' key={texture.id}>
+                  <button
+                    className={`aspect-square w-full overflow-hidden rounded-md border transition-colors ${
+                      selected
+                        ? 'border-primary ring-2 ring-primary/50'
+                        : 'border-border hover:border-muted-foreground'
+                    }`}
+                    disabled={uploading}
+                    onClick={() => void handleSelect(texture.id)}
+                    type='button'>
+                    {texture.previewUrl && (
+                      <img
+                        alt=''
+                        className='size-full object-cover'
+                        src={texture.previewUrl}
+                      />
+                    )}
+                  </button>
+                  <button
+                    className='absolute top-0.5 right-0.5 rounded bg-black/60 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-600'
+                    disabled={deletingId === texture.id}
+                    onClick={() => void handleDelete(texture.id)}
+                    type='button'>
+                    <Trash2 className='size-3' />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

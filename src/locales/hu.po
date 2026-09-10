@@ -783,6 +783,9 @@ msgstr "Sebesség"
 msgid "Step count"
 msgstr "Lépésszám"
 
+msgid "Stored textures"
+msgstr "Tárolt textúrák"
+
 msgid "Structures"
 msgstr "Építmények"
 
@@ -806,6 +809,9 @@ msgstr "Sablon: "
 
 msgid "Terrain"
 msgstr "Terep"
+
+msgid "Texture deleted"
+msgstr "Textúra törölve"
 
 msgid "Theme"
 msgstr "Téma"
