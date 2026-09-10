@@ -7,7 +7,13 @@ import {
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Loader2, Plus, Swords, Trash2, TriangleAlert } from 'lucide-react';
-import { type CSSProperties, useMemo, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type ReactNode,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { toast } from 'sonner';
 
 import TagFilter from '@/components/pages/token-template/tag-filter';
@@ -108,7 +114,6 @@ function TokenEditorShell({
 }) {
   const navigate = Route.useNavigate();
   const { trpc, queryClient } = Route.useRouteContext();
-  const templateRailRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const isMobile = useIsMobile();
@@ -204,16 +209,6 @@ function TokenEditorShell({
       : templateItems;
   }, [isNew, templates]);
   const showInitialLoadingRows = isLoading && templates.length === 0 && !isNew;
-  const virtualItemCount = showInitialLoadingRows
-    ? 3
-    : railItems.length + (hasNextPage ? 1 : 0);
-  const railVirtualizer = useVirtualizer({
-    count: virtualItemCount,
-    getScrollElement: () => templateRailRef.current,
-    estimateSize: () => TOKEN_TEMPLATE_RAIL_ROW_HEIGHT,
-    overscan: 5,
-  });
-  const virtualItems = isMobile ? [] : railVirtualizer.getVirtualItems();
   const renderRailItem = (
     railItem: TemplateRailListItem,
     style?: CSSProperties
@@ -289,15 +284,15 @@ function TokenEditorShell({
         <SidebarContent className='overflow-hidden p-2'>
           <SidebarGroup className='min-h-0 flex-1 gap-2 p-0'>
             <SidebarGroupContent className='min-h-0 flex-1'>
-              <div
-                className='h-full overflow-y-auto pr-1'
-                ref={templateRailRef}>
-                {error && templates.length === 0 ? (
+              {error && templates.length === 0 ? (
+                <div className='h-full overflow-y-auto pr-1'>
                   <div className='text-destructive-foreground flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-center'>
                     <TriangleAlert className='size-4 text-destructive' />
                     <p className='text-xs'>{error.message}</p>
                   </div>
-                ) : isMobile ? (
+                </div>
+              ) : isMobile ? (
+                <div className='h-full overflow-y-auto pr-1'>
                   <SidebarMenu className='grid gap-2'>
                     {showInitialLoadingRows ? (
                       Array.from({
@@ -320,41 +315,19 @@ function TokenEditorShell({
                       </>
                     )}
                   </SidebarMenu>
-                ) : (
-                  <SidebarMenu
-                    className='relative block'
-                    style={{
-                      height: railVirtualizer.getTotalSize(),
-                    }}>
-                    {virtualItems.map((virtualItem) => {
-                      const style = getVirtualRailItemStyle(virtualItem);
-                      if (showInitialLoadingRows) {
-                        return (
-                          <TemplateRailLoadingItem
-                            key={virtualItem.key}
-                            style={style}
-                          />
-                        );
-                      }
-                      const railItem = railItems[virtualItem.index];
-                      if (!railItem) {
-                        return (
-                          <TemplateRailLoadMoreItem
-                            disabled={isFetchingNextPage}
-                            key={virtualItem.key}
-                            loading={isFetchingNextPage}
-                            onLoadMore={() => {
-                              void fetchNextPage();
-                            }}
-                            style={style}
-                          />
-                        );
-                      }
-                      return renderRailItem(railItem, style);
-                    })}
-                  </SidebarMenu>
-                )}
-              </div>
+                </div>
+              ) : (
+                <VirtualRailList
+                  hasNextPage={hasNextPage}
+                  isFetchingNextPage={isFetchingNextPage}
+                  onLoadMore={() => {
+                    void fetchNextPage();
+                  }}
+                  railItems={railItems}
+                  renderItem={renderRailItem}
+                  showInitialLoadingRows={showInitialLoadingRows}
+                />
+              )}
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
@@ -379,6 +352,67 @@ function getVirtualRailItemStyle({
     height: size,
     transform: `translateY(${start}px)`,
   };
+}
+
+function VirtualRailList({
+  hasNextPage,
+  isFetchingNextPage,
+  onLoadMore,
+  railItems,
+  renderItem,
+  showInitialLoadingRows,
+}: {
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  onLoadMore: () => void;
+  railItems: TemplateRailListItem[];
+  renderItem: (
+    railItem: TemplateRailListItem,
+    style?: CSSProperties
+  ) => ReactNode;
+  showInitialLoadingRows: boolean;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // oxlint-disable-next-line react/incompatible-library
+  const virtualizer = useVirtualizer({
+    count: showInitialLoadingRows
+      ? 3
+      : railItems.length + (hasNextPage ? 1 : 0),
+    estimateSize: () => TOKEN_TEMPLATE_RAIL_ROW_HEIGHT,
+    getScrollElement: () => scrollRef.current,
+    overscan: 5,
+  });
+  return (
+    <div className='h-full overflow-y-auto pr-1' ref={scrollRef}>
+      <SidebarMenu
+        className='relative block'
+        style={{
+          height: virtualizer.getTotalSize(),
+        }}>
+        {virtualizer.getVirtualItems().map((virtualItem) => {
+          const style = getVirtualRailItemStyle(virtualItem);
+          if (showInitialLoadingRows) {
+            return (
+              <TemplateRailLoadingItem key={virtualItem.key} style={style} />
+            );
+          }
+          const railItem = railItems[virtualItem.index];
+          if (!railItem) {
+            return (
+              <TemplateRailLoadMoreItem
+                disabled={isFetchingNextPage}
+                key={virtualItem.key}
+                loading={isFetchingNextPage}
+                onLoadMore={onLoadMore}
+                style={style}
+              />
+            );
+          }
+          return renderItem(railItem, style);
+        })}
+      </SidebarMenu>
+    </div>
+  );
 }
 function TemplateRailLoadMoreItem({
   disabled,
