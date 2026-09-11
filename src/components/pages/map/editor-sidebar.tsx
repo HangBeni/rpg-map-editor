@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro';
-import type { ClassValue } from 'clsx';
 import { parse } from 'cookie-es';
 import {
   PanelLeftClose,
@@ -31,6 +30,7 @@ import {
 } from '@/components/ui/tooltip';
 import { MOBILE_BREAKPOINT } from '@/hooks/use-mobile';
 import { cn } from '@/utils';
+import { getToggleOffset } from '@/utils/tailwind';
 
 const PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 type EditorPanelSide = 'left' | 'right';
@@ -94,20 +94,19 @@ function useStoredPanelOpen(storageKey: string) {
     setOpen,
   };
 }
+
 function EditorPanelToggle({
   label,
   onOpenChange,
   open,
-  openOffsetClassName,
-  placement = 'floating',
   side,
+  widthClassName,
 }: {
   label: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
-  openOffsetClassName?: ClassValue;
-  placement?: 'floating' | 'sheet';
   side: EditorPanelSide;
+  widthClassName: string;
 }) {
   const Icon =
     side === 'left'
@@ -117,20 +116,14 @@ function EditorPanelToggle({
       : open
         ? PanelRightClose
         : PanelRightOpen;
+  const offset = getToggleOffset(open, widthClassName);
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
           aria-label={label}
-          className={cn(
-            'size-9 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-lg shadow-black/30 backdrop-blur transition-[left,right,background-color,color,border-color] hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100',
-            placement === 'sheet' && 'absolute top-3 right-3 z-10',
-            placement === 'floating' && [
-              'fixed top-14 z-60',
-              side === 'left' ? 'left-3' : 'right-3',
-              open && openOffsetClassName,
-            ]
-          )}
+          className='fixed top-14 z-60 size-9 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-lg shadow-black/30 backdrop-blur transition-[left,right,background-color,color,border-color] hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100'
+          style={side === 'left' ? { left: offset } : { right: offset }}
           onClick={() => onOpenChange(!open)}
           size='icon'
           type='button'
@@ -172,7 +165,6 @@ export function EditorSidePanel({
   children,
   onOpenChange,
   open: controlledOpen,
-  openOffsetClassName,
   side,
   storageKey,
   title,
@@ -181,11 +173,10 @@ export function EditorSidePanel({
   children: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
-  openOffsetClassName?: ClassValue;
   side: EditorPanelSide;
   storageKey: string;
   title: string;
-  widthClassName: ClassValue;
+  widthClassName: string;
 }) {
   const {
     isSheet,
@@ -208,8 +199,8 @@ export function EditorSidePanel({
           label={label}
           onOpenChange={setOpen}
           open={open}
-          openOffsetClassName={openOffsetClassName}
           side={side}
+          widthClassName={widthClassName}
         />
       )}
 

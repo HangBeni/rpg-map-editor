@@ -63,7 +63,6 @@ export function DraggablesSidebar(
     <EditorSidePanel
       onOpenChange={onOpenChange}
       open={open}
-      openOffsetClassName='md:right-83'
       side='right'
       storageKey='map_editor_right_panel_open'
       title={t`Library`}
@@ -72,7 +71,7 @@ export function DraggablesSidebar(
         className='min-h-0 flex-1'
         onValueChange={(tab) => setActiveTab(tab as DraggablesSidebarTabs)}
         value={activeTab}>
-        <TabsList className='w-full overflow-x-scroll *:min-w-max'>
+        <TabsList className='w-full overflow-x-scroll rounded-none *:min-w-max'>
           {tabs.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}
