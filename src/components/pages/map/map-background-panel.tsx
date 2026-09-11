@@ -100,7 +100,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   };
 
   return (
-    <div className='flex flex-col gap-4 p-4'>
+    <div className='flex h-full flex-col gap-4 overflow-y-auto p-4'>
       <div className='flex items-center gap-2'>
         <ImageIcon className='size-4 text-muted-foreground' />
         <h3 className='text-sm font-medium'>{t`Map background`}</h3>
@@ -163,7 +163,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
           <p className='text-xs font-medium text-muted-foreground'>
             {t`Stored textures`}
           </p>
-          <div className='grid grid-cols-3 gap-2'>
+          <div className='grid grid-cols-2 gap-2'>
             {storedTextures.map((texture) => {
               const selected = texture.id === map.backgroundAssetId;
               return (

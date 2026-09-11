@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import type { ClassValue } from 'clsx';
 import { parse } from 'cookie-es';
 import {
   PanelLeftClose,
@@ -97,12 +98,14 @@ function EditorPanelToggle({
   label,
   onOpenChange,
   open,
+  openOffsetClassName,
   placement = 'floating',
   side,
 }: {
   label: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
+  openOffsetClassName?: ClassValue;
   placement?: 'floating' | 'sheet';
   side: EditorPanelSide;
 }) {
@@ -125,8 +128,7 @@ function EditorPanelToggle({
             placement === 'floating' && [
               'fixed top-14 z-60',
               side === 'left' ? 'left-3' : 'right-3',
-              side === 'left' && open && 'md:left-67',
-              side === 'right' && open && 'md:right-75',
+              open && openOffsetClassName,
             ]
           )}
           onClick={() => onOpenChange(!open)}
@@ -170,6 +172,7 @@ export function EditorSidePanel({
   children,
   onOpenChange,
   open: controlledOpen,
+  openOffsetClassName,
   side,
   storageKey,
   title,
@@ -178,10 +181,11 @@ export function EditorSidePanel({
   children: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
+  openOffsetClassName?: ClassValue;
   side: EditorPanelSide;
   storageKey: string;
   title: string;
-  widthClassName: string;
+  widthClassName: ClassValue;
 }) {
   const {
     isSheet,
@@ -204,6 +208,7 @@ export function EditorSidePanel({
           label={label}
           onOpenChange={setOpen}
           open={open}
+          openOffsetClassName={openOffsetClassName}
           side={side}
         />
       )}

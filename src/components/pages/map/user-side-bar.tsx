@@ -76,6 +76,7 @@ export function UserSideBar(
 
   return (
     <EditorSidePanel
+      openOffsetClassName='md:left-67'
       side='left'
       storageKey='map_editor_left_user_panel_open'
       title={t`Details`}
