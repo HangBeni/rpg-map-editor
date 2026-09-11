@@ -23,6 +23,8 @@ import { IconButton } from '@/components/ui/icon-button';
 import { cn } from '@/utils';
 import type { EditorTool } from '@/utils/editor-types';
 
+import { SharePopover } from './share-popover';
+
 const TOOLS: { icon: typeof Paintbrush; label: string; tool: EditorTool }[] = [
   { icon: Paintbrush, label: 'Paint', tool: 'paint' },
   { icon: Eraser, label: 'Erase', tool: 'erase' },
@@ -33,6 +35,7 @@ const TOOLS: { icon: typeof Paintbrush; label: string; tool: EditorTool }[] = [
 export function EditorFooter({
   canRedo,
   canUndo,
+  mapId,
   onRedo,
   onResetZoom,
   onToggleGrid,
@@ -46,6 +49,7 @@ export function EditorFooter({
 }: {
   canRedo?: boolean;
   canUndo?: boolean;
+  mapId?: string;
   onRedo?: () => void;
   onResetZoom?: () => void;
   onToggleGrid?: () => void;
@@ -154,14 +158,18 @@ export function EditorFooter({
           </div>
 
           <div className='flex shrink-0 items-center gap-2'>
-            <Button
-              className='h-8 border-zinc-700 bg-transparent px-2 text-zinc-200 hover:bg-zinc-800 sm:px-3'
-              disabled
-              size='sm'
-              variant='outline'>
-              <Share2 className='size-4' />
-              <span className='hidden sm:inline'>{t`Share`}</span>
-            </Button>
+            {mapId ? (
+              <SharePopover mapId={mapId} />
+            ) : (
+              <Button
+                className='h-8 border-zinc-700 bg-transparent px-2 text-zinc-200 hover:bg-zinc-800 sm:px-3'
+                disabled
+                size='sm'
+                variant='outline'>
+                <Share2 className='size-4' />
+                <span className='hidden sm:inline'>{t`Share`}</span>
+              </Button>
+            )}
           </div>
         </div>
       </div>

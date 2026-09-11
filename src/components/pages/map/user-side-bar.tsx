@@ -1,26 +1,79 @@
 import { useLingui } from '@lingui/react/macro';
+import { useQuery } from '@tanstack/react-query';
+import { useRouteContext } from '@tanstack/react-router';
 import { MessageSquare, Send, Users } from 'lucide-react';
 
 import { Accordion } from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import type { MapRole } from '@/db/schemas/enums/validation';
+import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
 
 import { EditorSidePanel, SidebarPanel } from './editor-sidebar';
 import { EmptyPanelText } from './empty-panel-text';
 
+function SharedWithList({
+  members,
+}: {
+  members: { id: string; name: string; role: MapRole }[] | undefined;
+}) {
+  const { t } = useLingui();
+
+  const roleLabels: Record<MapRole, string> = {
+    gm: t`GM`,
+    owner: t`Owner`,
+    player: t`Player`,
+    viewer: t`Viewer`,
+  };
+
+  if (!members || members.length <= 1) {
+    return <EmptyPanelText>{t`No shared users yet.`}</EmptyPanelText>;
+  }
+
+  return (
+    <ul className='space-y-1'>
+      {members.map((member) => (
+        <li
+          className='flex items-center justify-between gap-2'
+          key={member.id}>
+          <span className='truncate text-sm text-zinc-200'>
+            {member.name}
+          </span>
+          <Badge
+            variant='secondary'
+            className='bg-zinc-700 px-1.5 text-[10px] text-zinc-300'>
+            {roleLabels[member.role]}
+          </Badge>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function EditorSidebarContent({
   className,
+  map,
   scrollAreaClassName,
   selectedCell,
 }: {
   className?: string;
+  map?: MapWithChunks;
   scrollAreaClassName?: string;
   selectedCell: ParsedCell | null;
 }) {
   const { t } = useLingui();
+  const { trpc } = useRouteContext({
+    from: '/_protected/map/$id',
+  });
+  const { data: members } = useQuery({
+    ...trpc.map.sharedWith.queryOptions(map?.id ?? ''),
+    enabled: !!map,
+  });
+  const sharedCount = Math.max((members?.length ?? 1) - 1, 0);
 
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
@@ -31,11 +84,11 @@ export function EditorSidebarContent({
             defaultValue={['shared-with', 'comments']}
             type='multiple'>
             <SidebarPanel
-              count={0}
+              count={sharedCount}
               icon={<Users className='size-4' />}
               title={t`Shared with`}
               value='shared-with'>
-              <EmptyPanelText>{t`No shared users yet.`}</EmptyPanelText>
+              <SharedWithList members={members} />
             </SidebarPanel>
 
             <SidebarPanel

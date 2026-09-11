@@ -183,7 +183,7 @@ export const MultiSelect = React.forwardRef<
             onClick={handleTogglePopover}
             variant='outline'
             className={cn(
-              'flex h-auto min-h-10 w-full items-center justify-between rounded-sm border px-2.5 [&_svg]:pointer-events-auto',
+              'flex h-auto w-full items-center justify-between rounded-sm border px-2.5 [&_svg]:pointer-events-auto',
               className
             )}>
             {selectedValues.length > 0 ? (

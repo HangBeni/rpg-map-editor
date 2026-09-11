@@ -203,6 +203,9 @@ msgstr "Close {title}"
 msgid "Comments"
 msgstr "Comments"
 
+msgid "Could not share map"
+msgstr "Could not share map"
+
 msgid "Create a map or change filters to see results here."
 msgstr "Create a map or change filters to see results here."
 
@@ -326,6 +329,9 @@ msgstr "Filter by tags"
 
 msgid "Fix the raw metadata before opening structured fields"
 msgstr "Fix the raw metadata before opening structured fields"
+
+msgid "GM"
+msgstr "GM"
 
 msgid "GM only"
 msgstr "GM only"
@@ -612,6 +618,9 @@ msgstr "Or select an icon preset"
 msgid "Orderable items with quantity and notes."
 msgstr "Orderable items with quantity and notes."
 
+msgid "Owner"
+msgstr "Owner"
+
 msgid "Owner ID"
 msgstr "Owner ID"
 
@@ -638,6 +647,9 @@ msgstr "Placed token saved"
 
 msgid "Play"
 msgstr "Play"
+
+msgid "Player"
+msgstr "Player"
 
 msgid "Player controlled heroes"
 msgstr "Player controlled heroes"
@@ -750,6 +762,9 @@ msgstr "Search tiles..."
 msgid "Search tokens"
 msgstr "Search tokens"
 
+msgid "Search users..."
+msgstr "Search users..."
+
 msgid "Search..."
 msgstr "Search..."
 
@@ -774,6 +789,9 @@ msgstr "Select Maps or Tokens to show dashboard content."
 msgid "Select tool"
 msgstr "Select tool"
 
+msgid "Select users to share this map with."
+msgstr "Select users to share this map with."
+
 msgid "Select visibility"
 msgstr "Select visibility"
 
@@ -792,8 +810,14 @@ msgstr "Set up a new map"
 msgid "Share"
 msgstr "Share"
 
+msgid "Share map"
+msgstr "Share map"
+
 msgid "Shared with"
 msgstr "Shared with"
+
+msgid "Shared with {count} users"
+msgstr "Shared with {count} users"
 
 msgid "Sign In"
 msgstr "Sign In"
@@ -963,6 +987,9 @@ msgstr "Visibility"
 msgid "Visible in public token template browsing."
 msgstr "Visible in public token template browsing."
 
+msgid "Viewer"
+msgstr "Viewer"
+
 msgid "Water"
 msgstr "Water"
 
@@ -1020,6 +1047,9 @@ msgstr "No background texture yet"
 
 msgid "Reset"
 msgstr "Reset"
+
+msgid "Role"
+msgstr "Role"
 
 msgid "Rotate left"
 msgstr "Rotate left"

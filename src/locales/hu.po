@@ -170,6 +170,9 @@ msgstr "Bezárás {title}"
 msgid "Comments"
 msgstr "Megjegyzések"
 
+msgid "Could not share map"
+msgstr "Nem sikerült megosztani a térképet"
+
 msgid "Create a map or change filters to see results here."
 msgstr "Hozzon létre egy térképet vagy módosítsa a szűrőket, hogy itt lássa az eredményeket."
 
@@ -293,6 +296,9 @@ msgstr "Szűrés címkék szerint"
 
 msgid "Fix the raw metadata before opening structured fields"
 msgstr "Javítsd a nyers metaadatokat a strukturált mezők megnyitása előtt"
+
+msgid "GM"
+msgstr "GM"
 
 msgid "GM only"
 msgstr "Csak GM"
@@ -579,6 +585,9 @@ msgstr "Vagy válassz egy ikon előbeállítást"
 msgid "Orderable items with quantity and notes."
 msgstr "Rendezhető elemek mennyiséggel és megjegyzésekkel."
 
+msgid "Owner"
+msgstr "Tulajdonos"
+
 msgid "Owner ID"
 msgstr "Tulajdonos azonosítója"
 
@@ -605,6 +614,9 @@ msgstr "Lehelyezett token mentve"
 
 msgid "Play"
 msgstr "Játék"
+
+msgid "Player"
+msgstr "Játékos"
 
 msgid "Player controlled heroes"
 msgstr "Játékos által irányított hősök"
@@ -717,6 +729,9 @@ msgstr "Lapkák keresése..."
 msgid "Search tokens"
 msgstr "Tokenek keresése"
 
+msgid "Search users..."
+msgstr "Felhasználók keresése..."
+
 msgid "Search..."
 msgstr "Keresés..."
 
@@ -741,6 +756,9 @@ msgstr "Válassz Térképeket vagy Tokeneket a műszerfal tartalmának megjelen�
 msgid "Select tool"
 msgstr "Eszköz kiválasztása"
 
+msgid "Select users to share this map with."
+msgstr "Válaszd ki, kivel osztod meg ezt a térképet."
+
 msgid "Select visibility"
 msgstr "Válassz láthatóságot"
 
@@ -759,8 +777,14 @@ msgstr "Új térkép beállítása"
 msgid "Share"
 msgstr "Megosztás"
 
+msgid "Share map"
+msgstr "Térkép megosztása"
+
 msgid "Shared with"
 msgstr "Megosztva vele"
+
+msgid "Shared with {count} users"
+msgstr "Megosztva {count} felhasználóval"
 
 msgid "Sign In"
 msgstr "Bejelentkezés"
@@ -930,6 +954,9 @@ msgstr "Láthatóság"
 msgid "Visible in public token template browsing."
 msgstr "Látható a nyilvános token sablon böngészésben."
 
+msgid "Viewer"
+msgstr "Megtekintő"
+
 msgid "Water"
 msgstr "Víz"
 
@@ -987,6 +1014,9 @@ msgstr "Még nincs háttértextúra"
 
 msgid "Reset"
 msgstr "Visszaállítás"
+
+msgid "Role"
+msgstr "Szerep"
 
 msgid "Rotate left"
 msgstr "Forgatás balra"

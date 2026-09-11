@@ -124,6 +124,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     [tileOptions, search]
   );
   const sidebarProps = {
+    map,
     selectedCell,
   };
   const tileLibraryProps = {
@@ -265,6 +266,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
       <EditorFooter
         canRedo={canRedo}
         canUndo={canUndo}
+        mapId={map?.id}
         onRedo={redo}
         onResetZoom={resetZoom}
         onToolChange={setTool}
