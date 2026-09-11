@@ -15,6 +15,7 @@ import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
 import { useMapPresence } from '@/hooks/use-map-presence';
 import { useIsMobile } from '@/hooks/use-mobile';
+import type { EditorTool } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
 import {
   getTileCategoryGroups,
@@ -48,6 +49,8 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
   const [zoom, setZoom] = useState(1);
+  const [tool, setTool] = useState<EditorTool>('paint');
+  const disableTokenDrag = tool === 'pan';
   const zoomIn = () =>
     setZoom((value) => Math.min(ZOOM_MAX, +(value + ZOOM_STEP).toFixed(2)));
   const zoomOut = () =>
@@ -200,7 +203,9 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 backgroundUrl={map.backgroundUrl}
                 canWrite={canWrite}
                 cells={cells}
+                disableTokenDrag={disableTokenDrag}
                 height={map.height}
+                panMode={tool === 'pan'}
                 showGrid={showGrid}
                 zoom={zoom}
                 onEditToken={editToken}
@@ -230,10 +235,12 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
 
       <EditorFooter
         onResetZoom={resetZoom}
+        onToolChange={setTool}
         onToggleGrid={() => setShowGrid((value) => !value)}
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
         showGrid={showGrid}
+        tool={tool}
         zoom={zoom}
       />
 

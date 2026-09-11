@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useHotkey } from '@tanstack/react-hotkeys';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { CSSProperties, KeyboardEvent } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -104,6 +104,7 @@ function MapCanvasCell({
   canWrite,
   cell,
   column,
+  disableTokenDrag,
   hasBackground,
   onEditToken,
   onPlaceToken,
@@ -123,6 +124,7 @@ function MapCanvasCell({
   canWrite: boolean;
   cell: ParsedCell | undefined;
   column: number;
+  disableTokenDrag: boolean;
   hasBackground: boolean;
   showGrid: boolean;
   onEditToken: (tokenId: string) => void;
@@ -172,6 +174,7 @@ function MapCanvasCell({
       {visibleToken && (
         <MapTokenMarker
           canWrite={canWrite}
+          disableDrag={disableTokenDrag}
           key={visibleToken.id}
           onEdit={() => onEditToken(visibleToken.id)}
           onRemove={() => onRemoveToken(visibleToken.id)}
@@ -204,9 +207,11 @@ export function MapCanvas({
   backgroundUrl,
   canWrite,
   cells,
+  disableTokenDrag,
   height,
   onEditToken,
   onPlaceToken,
+  panMode,
   onRotateToken,
   onSelectCell,
   onSelectToken,
@@ -222,10 +227,12 @@ export function MapCanvas({
   backgroundUrl?: string;
   canWrite: boolean;
   cells: ParsedCell[];
+  disableTokenDrag: boolean;
   height: number;
+  onEditToken: (tokenId: string) => void;
+  panMode: boolean;
   showGrid: boolean;
   zoom: number;
-  onEditToken: (tokenId: string) => void;
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
   onSelectCell: (cell: ParsedCell | null) => void;
@@ -239,6 +246,60 @@ export function MapCanvas({
 }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const activeRotationCancelRef = useRef<(() => void) | null>(null);
+  const panStateRef = useRef<{
+    pointerId: number;
+    scrollLeft: number;
+    scrollTop: number;
+    startX: number;
+    startY: number;
+  } | null>(null);
+  const suppressNextClickRef = useRef(false);
+  const handlePanPointerDown = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (!panMode || event.button !== 0 || event.pointerType !== 'mouse')
+        return;
+      const el = scrollContainerRef.current;
+      if (!el) return;
+      panStateRef.current = {
+        pointerId: event.pointerId,
+        scrollLeft: el.scrollLeft,
+        scrollTop: el.scrollTop,
+        startX: event.clientX,
+        startY: event.clientY,
+      };
+      el.setPointerCapture(event.pointerId);
+    },
+    [panMode]
+  );
+  const handlePanPointerMove = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      const pan = panStateRef.current;
+      const el = scrollContainerRef.current;
+      if (!pan || !el || pan.pointerId !== event.pointerId) return;
+      const dx = event.clientX - pan.startX;
+      const dy = event.clientY - pan.startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3)
+        suppressNextClickRef.current = true;
+      el.scrollLeft = pan.scrollLeft - dx;
+      el.scrollTop = pan.scrollTop - dy;
+    },
+    []
+  );
+  const handlePanPointerUp = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      const pan = panStateRef.current;
+      if (!pan || pan.pointerId !== event.pointerId) return;
+      panStateRef.current = null;
+      scrollContainerRef.current?.releasePointerCapture(event.pointerId);
+    },
+    []
+  );
+  const handlePanClickCapture = useCallback((event: MouseEvent<HTMLDivElement>) => {
+    if (!suppressNextClickRef.current) return;
+    suppressNextClickRef.current = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, []);
   const handleRotationCancelChange = useCallback(
     (cancel: (() => void) | null) => {
       activeRotationCancelRef.current = cancel;
@@ -290,7 +351,15 @@ export function MapCanvas({
   return (
     <div className='relative z-10 flex size-full items-center justify-center'>
       <div
-        className='relative max-h-full max-w-full overflow-scroll rounded-sm bg-background'
+        className={cn(
+          'relative max-h-full max-w-full overflow-scroll rounded-sm bg-background',
+          panMode && 'cursor-grab active:cursor-grabbing'
+        )}
+        onClickCapture={handlePanClickCapture}
+        onPointerCancel={handlePanPointerUp}
+        onPointerDown={handlePanPointerDown}
+        onPointerMove={handlePanPointerMove}
+        onPointerUp={handlePanPointerUp}
         ref={scrollContainerRef}>
         <div
           className='relative'
@@ -337,6 +406,7 @@ export function MapCanvas({
                   canWrite={canWrite}
                   cell={cell}
                   column={column}
+                  disableTokenDrag={disableTokenDrag}
                   hasBackground={!!backgroundUrl}
                   key={`${column}:${row}`}
                   onEditToken={onEditToken}

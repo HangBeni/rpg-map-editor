@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { cn } from '@/utils';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,20 +22,32 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { IconButton } from '@/components/ui/icon-button';
+import type { EditorTool } from '@/utils/editor-types';
+
+const TOOLS: { icon: typeof Paintbrush; label: string; tool: EditorTool }[] = [
+  { icon: Paintbrush, label: 'Paint', tool: 'paint' },
+  { icon: Eraser, label: 'Erase', tool: 'erase' },
+  { icon: MousePointer2, label: 'Select', tool: 'select' },
+  { icon: Hand, label: 'Pan', tool: 'pan' },
+];
 
 export function EditorFooter({
   onResetZoom,
   onToggleGrid,
+  onToolChange,
   onZoomIn,
   onZoomOut,
   showGrid,
+  tool,
   zoom,
 }: {
   onResetZoom?: () => void;
   onToggleGrid?: () => void;
+  onToolChange?: (tool: EditorTool) => void;
   onZoomIn?: () => void;
   onZoomOut?: () => void;
   showGrid?: boolean;
+  tool?: EditorTool;
   zoom?: number;
 }) {
   const zoomPercent = Math.round((zoom ?? 1) * 100);
@@ -73,38 +86,33 @@ export function EditorFooter({
             <DropdownMenuContent
               align='start'
               className='border-zinc-800 bg-[#111418] text-zinc-200'>
-              <DropdownMenuItem className='bg-emerald-600/15 text-emerald-300 focus:bg-emerald-600/20 focus:text-emerald-200'>
-                <Paintbrush className='size-4' />
-                {t`Paint`}
-              </DropdownMenuItem>
-              <DropdownMenuItem className='focus:bg-zinc-800 focus:text-zinc-100'>
-                <Eraser className='size-4' />
-                {t`Erase`}
-              </DropdownMenuItem>
-              <DropdownMenuItem className='focus:bg-zinc-800 focus:text-zinc-100'>
-                <MousePointer2 className='size-4' />
-                {t`Select`}
-              </DropdownMenuItem>
-              <DropdownMenuItem className='focus:bg-zinc-800 focus:text-zinc-100'>
-                <Hand className='size-4' />
-                {t`Pan`}
-              </DropdownMenuItem>
+              {TOOLS.map(({ icon: Icon, label, tool: toolValue }) => (
+                <DropdownMenuItem
+                  className={cn(
+                    'focus:bg-zinc-800 focus:text-zinc-100',
+                    tool === toolValue &&
+                      'bg-emerald-600/15 text-emerald-300 focus:bg-emerald-600/20 focus:text-emerald-200'
+                  )}
+                  key={toolValue}
+                  onClick={() => onToolChange?.(toolValue)}>
+                  <Icon className='size-4' />
+                  {label}
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuContent>
           </DropdownMenu>
 
           <div className='hidden shrink-0 items-center gap-1 rounded-md md:flex'>
-            <IconButton active label={t`Paint`}>
-              <Paintbrush />
-            </IconButton>
-            <IconButton label={t`Erase`}>
-              <Eraser />
-            </IconButton>
-            <IconButton label={t`Select`}>
-              <MousePointer2 />
-            </IconButton>
-            <IconButton label={t`Pan`}>
-              <Hand />
-            </IconButton>
+            {TOOLS.map(({ icon: Icon, label, tool: toolValue }) => (
+              <IconButton
+                active={tool === toolValue}
+                disabled={!onToolChange}
+                key={toolValue}
+                label={label}
+                onClick={() => onToolChange?.(toolValue)}>
+                <Icon />
+              </IconButton>
+            ))}
           </div>
 
           <div className='flex shrink-0 items-center gap-1 rounded-md text-sm text-zinc-400'>
