@@ -963,3 +963,43 @@ msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
+
+msgid "Crop and rotate image"
+msgstr "Kép vágása és forgatása"
+
+msgid "Delete image"
+msgstr "Kép törlése"
+
+msgid "Edit image"
+msgstr "Kép szerkesztése"
+
+msgid "Failed to save the manipulated image"
+msgstr "Nem sikerült menteni a módosított képet"
+
+msgid "Manipulated image saved"
+msgstr "A módosított kép elmentve"
+
+msgid "No background texture yet"
+msgstr "Még nincs háttértextúra"
+
+msgid "Reset"
+msgstr "Visszaállítás"
+
+msgid "Rotate left"
+msgstr "Forgatás balra"
+
+msgid "Rotate right"
+msgstr "Forgatás jobbra"
+
+msgid ""
+"\n"
+"          Drag on the image to select a crop area. The original image is kept;\n"
+"          the result is saved as a new image.\n"
+"        "
+msgstr "Húzz a képen, hogy kijelöld a vágási területet. Az eredeti kép megmarad, az eredmény új képként mentődik."
+
+msgid "You must be signed in to manipulate assets"
+msgstr "A képek módosításához be kell jelentkezned"
+
+msgid "Manipulated image"
+msgstr "Módosított kép"

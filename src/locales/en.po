@@ -996,3 +996,47 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
+
+msgid "Crop and rotate image"
+msgstr "Crop and rotate image"
+
+msgid "Delete image"
+msgstr "Delete image"
+
+msgid "Edit image"
+msgstr "Edit image"
+
+msgid "Failed to save the manipulated image"
+msgstr "Failed to save the manipulated image"
+
+msgid "Manipulated image saved"
+msgstr "Manipulated image saved"
+
+msgid "No background texture yet"
+msgstr "No background texture yet"
+
+msgid "Reset"
+msgstr "Reset"
+
+msgid "Rotate left"
+msgstr "Rotate left"
+
+msgid "Rotate right"
+msgstr "Rotate right"
+
+msgid ""
+"\n"
+"          Drag on the image to select a crop area. The original image is kept;\n"
+"          the result is saved as a new image.\n"
+"        "
+msgstr ""
+"\n"
+"          Drag on the image to select a crop area. The original image is kept;\n"
+"          the result is saved as a new image.\n"
+"        "
+
+msgid "You must be signed in to manipulate assets"
+msgstr "You must be signed in to manipulate assets"
+
+msgid "Manipulated image"
+msgstr "Manipulated image"
