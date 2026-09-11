@@ -37,12 +37,22 @@ interface MapEditorProps {
   newMap?: boolean;
 }
 
+const ZOOM_MIN = 0.25;
+const ZOOM_MAX = 4;
+const ZOOM_STEP = 0.1;
+
 export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const { t } = useLingui();
   const isMobile = useIsMobile();
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
+  const [zoom, setZoom] = useState(1);
+  const zoomIn = () =>
+    setZoom((value) => Math.min(ZOOM_MAX, +(value + ZOOM_STEP).toFixed(2)));
+  const zoomOut = () =>
+    setZoom((value) => Math.max(ZOOM_MIN, +(value - ZOOM_STEP).toFixed(2)));
+  const resetZoom = () => setZoom(1);
   const [pendingTokenTemplateId, setPendingTokenTemplateId] = useState<
     string | null
   >(null);
@@ -192,6 +202,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 cells={cells}
                 height={map.height}
                 showGrid={showGrid}
+                zoom={zoom}
                 onEditToken={editToken}
                 onPlaceToken={canWrite ? handlePlaceToken : undefined}
                 onRemoveToken={removeToken}
@@ -218,8 +229,12 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
       </DndContext>
 
       <EditorFooter
+        onResetZoom={resetZoom}
         onToggleGrid={() => setShowGrid((value) => !value)}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
         showGrid={showGrid}
+        zoom={zoom}
       />
 
       {map && editingToken ? (

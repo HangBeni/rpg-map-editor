@@ -5,6 +5,7 @@ import {
   Hand,
   MousePointer2,
   Paintbrush,
+  RotateCcw,
   Save,
   Share2,
   Undo2,
@@ -22,12 +23,21 @@ import {
 import { IconButton } from '@/components/ui/icon-button';
 
 export function EditorFooter({
+  onResetZoom,
   onToggleGrid,
+  onZoomIn,
+  onZoomOut,
   showGrid,
+  zoom,
 }: {
+  onResetZoom?: () => void;
   onToggleGrid?: () => void;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
   showGrid?: boolean;
+  zoom?: number;
 }) {
+  const zoomPercent = Math.round((zoom ?? 1) * 100);
   return (
     <footer className='shrink-0 border-t border-zinc-800 bg-[#111418] px-2 py-2 md:h-12 md:px-3 md:py-0'>
       <div className='flex min-w-0 items-center md:grid md:h-full md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-3'>
@@ -98,14 +108,26 @@ export function EditorFooter({
           </div>
 
           <div className='flex shrink-0 items-center gap-1 rounded-md text-sm text-zinc-400'>
-            <IconButton label={t`Zoom out`}>
+            <IconButton
+              disabled={!onZoomOut}
+              label={t`Zoom out`}
+              onClick={onZoomOut}>
               <ZoomOut />
             </IconButton>
             <span className='hidden min-w-10 text-center tabular-nums sm:flex'>
-              100%
+              {zoomPercent}%
             </span>
-            <IconButton label={t`Zoom in`}>
+            <IconButton
+              disabled={!onZoomIn}
+              label={t`Zoom in`}
+              onClick={onZoomIn}>
               <ZoomIn />
+            </IconButton>
+            <IconButton
+              disabled={!onResetZoom || zoomPercent === 100}
+              label={t`Reset zoom`}
+              onClick={onResetZoom}>
+              <RotateCcw />
             </IconButton>
             <IconButton
               active={showGrid}

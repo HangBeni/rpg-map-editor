@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useHotkey } from '@tanstack/react-hotkeys';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -217,12 +217,14 @@ export function MapCanvas({
   showGrid,
   tokens,
   width,
+  zoom,
 }: {
   backgroundUrl?: string;
   canWrite: boolean;
   cells: ParsedCell[];
   height: number;
   showGrid: boolean;
+  zoom: number;
   onEditToken: (tokenId: string) => void;
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
@@ -259,20 +261,29 @@ export function MapCanvas({
     [cells]
   );
   const tokensByPosition = useMemo(() => getTokensByPosition(tokens), [tokens]);
+  const cellSize = MAP_CELL_SIZE * zoom;
   // eslint-disable-next-line react/incompatible-library -- TanStack Virtual returns non-memoizable functions; React Compiler skips memoizing this component
   const columnVirtualizer = useVirtualizer({
     count: width,
-    estimateSize: () => MAP_CELL_SIZE,
+    estimateSize: () => cellSize,
     getScrollElement: () => scrollContainerRef.current,
     horizontal: true,
     overscan: MAP_OVERSCAN,
   });
   const rowVirtualizer = useVirtualizer({
     count: height,
-    estimateSize: () => MAP_CELL_SIZE,
+    estimateSize: () => cellSize,
     getScrollElement: () => scrollContainerRef.current,
     overscan: MAP_OVERSCAN,
   });
+  const measureRef = useRef<() => void>(() => {});
+  measureRef.current = () => {
+    columnVirtualizer.measure();
+    rowVirtualizer.measure();
+  };
+  useEffect(() => {
+    measureRef.current();
+  }, [zoom]);
   const virtualColumns = columnVirtualizer.getVirtualItems();
   const virtualRows = rowVirtualizer.getVirtualItems();
 
@@ -295,10 +306,10 @@ export function MapCanvas({
               draggable={false}
               src={backgroundUrl}
               style={{
-                height: height * MAP_CELL_SIZE,
+                height: height * cellSize,
                 left: MAP_PADDING,
                 top: MAP_PADDING + MAP_HEADER_SIZE,
-                width: width * MAP_CELL_SIZE,
+                width: width * cellSize,
               }}
             />
           )}
