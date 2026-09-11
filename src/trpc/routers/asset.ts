@@ -24,6 +24,7 @@ export const assetRouter = router({
         const key = getS3Key(row.url);
         return {
           id: row.id,
+          isDerived: key?.includes('_manipulation/') ?? false,
           mimeType: row.mimeType,
           previewUrl: key ? await getPresignedUrl(key) : null,
         };

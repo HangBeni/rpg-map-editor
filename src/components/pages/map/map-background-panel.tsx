@@ -1,13 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useRouteContext } from '@tanstack/react-router';
-import { Image as ImageIcon, Trash2, Upload } from 'lucide-react';
+import { Link, useRouteContext } from '@tanstack/react-router';
+import { Crop, Image as ImageIcon, Trash2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { uploadAsset } from '@/server/upload-asset';
+import { cn } from '@/utils';
 
 export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const { t } = useLingui();
@@ -116,6 +117,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
           </div>
           <div className='flex gap-2'>
             <Button
+              type='button'
               className='flex-1'
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
@@ -125,6 +127,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
               {uploading ? t`Uploading` : t`Replace texture`}
             </Button>
             <Button
+              type='button'
               disabled={uploading}
               onClick={handleRemove}
               size='sm'
@@ -137,9 +140,10 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
       ) : (
         <div className='flex flex-col gap-3'>
           <p className='text-sm text-muted-foreground'>
-            t`No background texture yet`
+            {t`No background texture yet`}
           </p>
           <Button
+            type='button'
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
             size='sm'>
@@ -164,7 +168,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
               const selected = texture.id === map.backgroundAssetId;
               return (
                 <div className='group relative' key={texture.id}>
-                  <button
+                  <Button
                     className={`aspect-square w-full overflow-hidden rounded-md border transition-colors ${
                       selected
                         ? 'border-primary ring-2 ring-primary/50'
@@ -180,14 +184,35 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                         src={texture.previewUrl}
                       />
                     )}
-                  </button>
-                  <button
-                    className='absolute top-0.5 right-0.5 rounded bg-black/60 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-600'
-                    disabled={deletingId === texture.id}
-                    onClick={() => void handleDelete(texture.id)}
-                    type='button'>
-                    <Trash2 className='size-3' />
-                  </button>
+                    {texture.isDerived && (
+                      <span
+                        aria-label={t`Manipulated image`}
+                        className='absolute bottom-0.5 left-0.5 rounded bg-black/60 p-1 text-white'>
+                        <Crop className='size-3' />
+                      </span>
+                    )}
+                  </Button>
+                  <div className='absolute top-0.5 right-0.5 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100'>
+                    <Link
+                      to='/asset/$id'
+                      params={{ id: texture.id }}
+                      from='/map/$id'
+                      aria-label={t`Crop and rotate image`}
+                      className={cn(
+                        'rounded bg-black/60 p-1 text-white hover:bg-sky-600',
+                        buttonVariants({ variant: 'outline', size: 'icon' })
+                      )}>
+                      <Crop className='size-3' />
+                    </Link>
+                    <Button
+                      aria-label={t`Delete image`}
+                      className='rounded bg-black/60 p-1 text-white hover:bg-red-600'
+                      disabled={deletingId === texture.id}
+                      onClick={() => void handleDelete(texture.id)}
+                      type='button'>
+                      <Trash2 className='size-3' />
+                    </Button>
+                  </div>
                 </div>
               );
             })}

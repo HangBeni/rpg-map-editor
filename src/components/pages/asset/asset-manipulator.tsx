@@ -1,0 +1,228 @@
+import { useLingui } from '@lingui/react/macro';
+import { useMutation } from '@tanstack/react-query';
+import { useRouteContext } from '@tanstack/react-router';
+import { ArrowLeft, Crop, RotateCcw, RotateCw, Save } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
+import { manipulateAsset } from '@/server/manipulate-asset';
+
+type Rotation = 0 | 90 | 180 | 270;
+/** Crop rectangle normalized to 0..1 in the displayed (rotated) frame. */
+type CropRect = { h: number; w: number; x: number; y: number };
+
+export function AssetManipulator({
+  assetId,
+  imageUrl,
+}: {
+  assetId: string;
+  imageUrl: string;
+}) {
+  const { t } = useLingui();
+  const { queryClient, trpc } = useRouteContext({
+    from: '/_protected/asset/$id',
+  });
+  const [rotation, setRotation] = useState<Rotation>(0);
+  const [natural, setNatural] = useState<{
+    height: number;
+    width: number;
+  } | null>(null);
+  const [crop, setCrop] = useState<CropRect | null>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const rotW = natural
+    ? rotation % 180 !== 0
+      ? natural.height
+      : natural.width
+    : 0;
+  const rotH = natural
+    ? rotation % 180 !== 0
+      ? natural.width
+      : natural.height
+    : 0;
+  const hasChanges = rotation !== 0 || !!crop;
+
+  const pointFromEvent = (event: React.PointerEvent) => {
+    const rect = overlayRef.current?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0 };
+    return {
+      x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
+      y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)),
+    };
+  };
+
+  const { mutateAsync: save, isPending } = useMutation({
+    mutationFn: async () => {
+      const cropPixels =
+        crop && rotW > 0 && rotH > 0
+          ? {
+              height: Math.max(1, Math.round(crop.h * rotH)),
+              left: Math.round(crop.x * rotW),
+              top: Math.round(crop.y * rotH),
+              width: Math.max(1, Math.round(crop.w * rotW)),
+            }
+          : undefined;
+      return manipulateAsset({
+        data: {
+          assetId,
+          rotation: String(rotation),
+          crop: cropPixels,
+        },
+      });
+    },
+    onSuccess: async () => {
+      toast.success(t`Manipulated image saved`);
+      await queryClient.invalidateQueries({
+        queryKey: trpc.asset.list.queryKey(),
+      });
+      window.history.back();
+    },
+    onError: (error) => {
+      if (Error.isError(error)) {
+        toast.error(t`Error during action`, { description: error.message });
+      }
+    },
+  });
+
+  return (
+    <div className='mx-auto flex min-h-svh w-full max-w-2xl flex-col gap-4 p-4'>
+      <div className='flex items-center justify-between gap-2'>
+        <div className='flex items-center gap-2'>
+          <Button
+            type='button'
+            aria-label={t`Go back`}
+            onClick={() => window.history.back()}
+            size='icon'
+            variant='ghost'>
+            <ArrowLeft className='size-4' />
+          </Button>
+          <div className='flex items-center gap-2'>
+            <Crop className='size-4 text-muted-foreground' />
+            <h1 className='text-sm font-medium'>{t`Edit image`}</h1>
+          </div>
+        </div>
+        <Button
+          type='button'
+          disabled={!hasChanges || isPending}
+          onClick={() => void save()}
+          size='sm'
+          loading={isPending}>
+          <Save className='size-4' />
+          {t`Save`}
+        </Button>
+      </div>
+
+      <div
+        className='relative mx-auto w-full max-w-xl overflow-hidden rounded-lg border bg-black/40'
+        style={{ aspectRatio: rotW ? `${rotW} / ${rotH}` : '1 / 1' }}>
+        <img
+          alt=''
+          className='absolute top-1/2 left-1/2 select-none'
+          draggable={false}
+          onLoad={(event) =>
+            setNatural({
+              height: event.currentTarget.naturalHeight,
+              width: event.currentTarget.naturalWidth,
+            })
+          }
+          src={imageUrl}
+          style={{
+            height: natural ? `${(natural.height / rotH) * 100}%` : '100%',
+            transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+            width: natural ? `${(natural.width / rotW) * 100}%` : '100%',
+          }}
+        />
+        <div
+          className='absolute inset-0 cursor-crosshair touch-none'
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture(event.pointerId);
+            const point = pointFromEvent(event);
+            dragStartRef.current = point;
+            setCrop({ h: 0, w: 0, x: point.x, y: point.y });
+          }}
+          onPointerMove={(event) => {
+            const start = dragStartRef.current;
+            if (!start) return;
+            const point = pointFromEvent(event);
+            setCrop({
+              h: Math.abs(point.y - start.y),
+              w: Math.abs(point.x - start.x),
+              x: Math.min(start.x, point.x),
+              y: Math.min(start.y, point.y),
+            });
+          }}
+          onPointerUp={() => {
+            dragStartRef.current = null;
+            setCrop((previous) => {
+              if (previous && previous.w < 0.01 && previous.h < 0.01) {
+                return null;
+              }
+              return previous;
+            });
+          }}
+          ref={overlayRef}>
+          {crop && (
+            <div
+              className='pointer-events-none absolute border-2 border-white/90'
+              style={{
+                boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.5)',
+                height: `${crop.h * 100}%`,
+                left: `${crop.x * 100}%`,
+                top: `${crop.y * 100}%`,
+                width: `${crop.w * 100}%`,
+              }}
+            />
+          )}
+        </div>
+      </div>
+
+      <div className='flex items-center justify-center gap-2'>
+        <Button
+          type='button'
+          aria-label={t`Rotate left`}
+          disabled={isPending}
+          onClick={() =>
+            setRotation((previous) =>
+              previous === 0 ? 270 : ((previous - 90) as Rotation)
+            )
+          }
+          size='icon'
+          variant='outline'>
+          <RotateCcw className='size-4' />
+        </Button>
+        <Button
+          type='button'
+          aria-label={t`Rotate right`}
+          disabled={isPending}
+          onClick={() =>
+            setRotation((previous) =>
+              previous === 270 ? 0 : ((previous + 90) as Rotation)
+            )
+          }
+          size='icon'
+          variant='outline'>
+          <RotateCw className='size-4' />
+        </Button>
+        <Button
+          type='button'
+          disabled={!hasChanges || isPending}
+          onClick={() => {
+            setCrop(null);
+            setRotation(0);
+          }}
+          size='sm'
+          variant='outline'>
+          {t`Reset`}
+        </Button>
+      </div>
+      <p className='text-center text-xs text-muted-foreground'>
+        {t`
+          Drag on the image to select a crop area. The original image is kept;
+          the result is saved as a new image.
+        `}
+      </p>
+    </div>
+  );
+}

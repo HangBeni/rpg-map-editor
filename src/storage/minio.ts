@@ -65,6 +65,16 @@ export async function removeObject(key: string) {
   await client.removeObject(serverEnv.S3_BUCKET, key);
 }
 
+export async function getObject(key: string): Promise<Buffer> {
+  const client = await getClient();
+  const stream = await client.getObject(serverEnv.S3_BUCKET, key);
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks);
+}
+
 /**
  * Create a presigned GET URL for an object. The URL is ephemeral
  * (default 1 hour) and must never be persisted.
