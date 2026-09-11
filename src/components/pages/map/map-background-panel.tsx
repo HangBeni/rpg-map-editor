@@ -170,11 +170,12 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
               return (
                 <div className='group relative' key={texture.id}>
                   <button
-                    className={`relative aspect-square w-full overflow-hidden rounded-md border transition-colors ${
+                    className={cn(
+                      'relative aspect-square w-full overflow-hidden rounded-md border transition-colors',
                       selected
                         ? 'border-primary ring-2 ring-primary/50'
                         : 'border-border hover:border-muted-foreground'
-                    }`}
+                    )}
                     disabled={uploading}
                     onClick={() => void handleSelect(texture.id)}
                     type='button'>
