@@ -42,6 +42,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const isMobile = useIsMobile();
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
   const [search, setSearch] = useState('');
+  const [showGrid, setShowGrid] = useState(true);
   const [pendingTokenTemplateId, setPendingTokenTemplateId] = useState<
     string | null
   >(null);
@@ -190,6 +191,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 canWrite={canWrite}
                 cells={cells}
                 height={map.height}
+                showGrid={showGrid}
                 onEditToken={editToken}
                 onPlaceToken={canWrite ? handlePlaceToken : undefined}
                 onRemoveToken={removeToken}
@@ -215,7 +217,10 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
         </DragOverlay>
       </DndContext>
 
-      <EditorFooter />
+      <EditorFooter
+        onToggleGrid={() => setShowGrid((value) => !value)}
+        showGrid={showGrid}
+      />
 
       {map && editingToken ? (
         <TokenInstanceEditor

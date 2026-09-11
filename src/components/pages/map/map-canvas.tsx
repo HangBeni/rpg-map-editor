@@ -116,6 +116,7 @@ function MapCanvasCell({
   row,
   selected,
   selectedTokenId,
+  showGrid,
   style,
   tokens,
 }: {
@@ -123,6 +124,7 @@ function MapCanvasCell({
   cell: ParsedCell | undefined;
   column: number;
   hasBackground: boolean;
+  showGrid: boolean;
   onEditToken: (tokenId: string) => void;
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
@@ -152,7 +154,8 @@ function MapCanvasCell({
     <div
       aria-label={`${column}, ${row}`}
       className={cn(
-        'absolute border-r border-b border-zinc-800/70 transition-colors hover:bg-zinc-800/60',
+        'absolute transition-colors hover:bg-zinc-800/60',
+        showGrid && 'border-r border-b border-zinc-800/70',
         hasBackground ? 'bg-transparent' : 'bg-[#0b0f12]',
         'data-[drop-hover=true]:bg-sky-950/40 data-[drop-hover=true]:outline-1 data-[drop-hover=true]:outline-sky-400',
         selected && 'outline-2 outline-emerald-500'
@@ -211,6 +214,7 @@ export function MapCanvas({
   onViewToken,
   selectedCell,
   selectedTokenId,
+  showGrid,
   tokens,
   width,
 }: {
@@ -218,6 +222,7 @@ export function MapCanvas({
   canWrite: boolean;
   cells: ParsedCell[];
   height: number;
+  showGrid: boolean;
   onEditToken: (tokenId: string) => void;
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
@@ -334,6 +339,7 @@ export function MapCanvas({
                   row={row}
                   selected={selected}
                   selectedTokenId={selectedTokenId}
+                  showGrid={showGrid}
                   style={{
                     height: virtualRow.size,
                     left: MAP_PADDING + virtualColumn.start,

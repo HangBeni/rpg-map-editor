@@ -21,7 +21,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { IconButton } from '@/components/ui/icon-button';
 
-export function EditorFooter() {
+export function EditorFooter({
+  onToggleGrid,
+  showGrid,
+}: {
+  onToggleGrid?: () => void;
+  showGrid?: boolean;
+}) {
   return (
     <footer className='shrink-0 border-t border-zinc-800 bg-[#111418] px-2 py-2 md:h-12 md:px-3 md:py-0'>
       <div className='flex min-w-0 items-center md:grid md:h-full md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-3'>
@@ -101,7 +107,11 @@ export function EditorFooter() {
             <IconButton label={t`Zoom in`}>
               <ZoomIn />
             </IconButton>
-            <IconButton active label={t`Toggle grid`}>
+            <IconButton
+              active={showGrid}
+              disabled={!onToggleGrid}
+              label={t`Toggle grid`}
+              onClick={onToggleGrid}>
               <Grid3X3 />
             </IconButton>
           </div>
