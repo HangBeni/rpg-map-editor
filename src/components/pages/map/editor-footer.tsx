@@ -32,18 +32,26 @@ const TOOLS: { icon: typeof Paintbrush; label: string; tool: EditorTool }[] = [
 ];
 
 export function EditorFooter({
+  canRedo,
+  canUndo,
+  onRedo,
   onResetZoom,
   onToggleGrid,
   onToolChange,
+  onUndo,
   onZoomIn,
   onZoomOut,
   showGrid,
   tool,
   zoom,
 }: {
+  canRedo?: boolean;
+  canUndo?: boolean;
+  onRedo?: () => void;
   onResetZoom?: () => void;
   onToggleGrid?: () => void;
   onToolChange?: (tool: EditorTool) => void;
+  onUndo?: () => void;
   onZoomIn?: () => void;
   onZoomOut?: () => void;
   showGrid?: boolean;
@@ -55,20 +63,20 @@ export function EditorFooter({
     <footer className='shrink-0 border-t border-zinc-800 bg-[#111418] px-2 py-2 md:h-12 md:px-3 md:py-0'>
       <div className='flex min-w-0 items-center md:grid md:h-full md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-3'>
         <div className='hidden items-center gap-2 md:flex'>
-          <IconButton disabled label={t`Undo`}>
+          <IconButton disabled={!canUndo} label={t`Undo`} onClick={onUndo}>
             <Undo2 />
           </IconButton>
-          <IconButton disabled label={t`Redo`}>
+          <IconButton disabled={!canRedo} label={t`Redo`} onClick={onRedo}>
             <Undo2 className='scale-x-[-1]' />
           </IconButton>
         </div>
 
         <div className='-mx-2 flex min-w-0 flex-1 items-center justify-center gap-2 overflow-x-auto px-2 md:mx-0 md:gap-6 md:overflow-visible md:p-0'>
           <div className='flex shrink-0 items-center gap-1 md:hidden'>
-            <IconButton disabled label={t`Undo`}>
+            <IconButton disabled={!canUndo} label={t`Undo`} onClick={onUndo}>
               <Undo2 />
             </IconButton>
-            <IconButton disabled label={t`Redo`}>
+            <IconButton disabled={!canRedo} label={t`Redo`} onClick={onRedo}>
               <Undo2 className='scale-x-[-1]' />
             </IconButton>
           </div>

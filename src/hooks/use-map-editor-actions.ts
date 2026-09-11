@@ -8,8 +8,10 @@ import type { MapTokenInstancesCollection } from '@/collections/token-instances'
 import type {
   PlacedToken,
   TokenEdit,
+  TokenInstance,
 } from '@/db/schemas/token-instance/validation';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
+import { useEditorHistory } from '@/utils/editor-history';
 import type { ParsedCell } from '@/utils/editor-types';
 import type { CellDropTarget, DragPoint, MapDragData } from '@/utils/map-dnd';
 import { createOptimisticTokenInstance } from '@/utils/token-placement';
@@ -68,6 +70,43 @@ export function useMapEditorActions({
     void transaction.isPersisted.promise.catch(showActionError);
   };
 
+  const { canRedo, canUndo, record, redo, undo } = useEditorHistory();
+
+  const insertToken = (token: TokenInstance) => {
+    if (!tokenInstancesCollection) return;
+    try {
+      watchTransaction(tokenInstancesCollection.insert(token));
+    } catch (error) {
+      showActionError(error);
+    }
+  };
+
+  const deleteToken = (tokenId: string) => {
+    if (!tokenInstancesCollection) return;
+    try {
+      watchTransaction(tokenInstancesCollection.delete(tokenId));
+    } catch (error) {
+      showActionError(error);
+    }
+  };
+
+  const updateTokenFields = (
+    tokenId: string,
+    patch: Partial<Omit<TokenInstance, 'id' | 'mapId' | 'version'>>
+  ) => {
+    if (!tokenInstancesCollection) return;
+    try {
+      const transaction = tokenInstancesCollection.update(tokenId, (draft) => {
+        Object.assign(draft, patch);
+        draft.modifiedBy = auth?.user.id ?? draft.modifiedBy;
+        draft.updatedAt = new Date();
+      });
+      watchTransaction(transaction);
+    } catch (error) {
+      showActionError(error);
+    }
+  };
+
   const selectCell = (cell: ParsedCell | null) => {
     setEditingTokenId(null);
     setViewingTokenId(null);
@@ -104,6 +143,7 @@ export function useMapEditorActions({
 
   const removeToken = (tokenId: string) => {
     if (!canWrite || !tokenInstancesCollection) return;
+    const token = tokens.find((candidate) => candidate.id === tokenId);
 
     try {
       const transaction = tokenInstancesCollection.delete(tokenId);
@@ -119,11 +159,21 @@ export function useMapEditorActions({
       );
     } catch (error) {
       showActionError(error);
+      return;
+    }
+
+    if (token) {
+      record({
+        id: tokenId,
+        redo: () => deleteToken(tokenId),
+        undo: () => insertToken(token),
+      });
     }
   };
 
   const rotateToken = (tokenId: string, rotation: number) => {
     if (!canWrite || !tokenInstancesCollection) return;
+    const token = tokens.find((candidate) => candidate.id === tokenId);
 
     try {
       const transaction = tokenInstancesCollection.update(tokenId, (draft) => {
@@ -134,10 +184,20 @@ export function useMapEditorActions({
       watchTransaction(transaction);
     } catch (error) {
       showActionError(error);
+      return;
+    }
+
+    if (token) {
+      record({
+        id: tokenId,
+        redo: () => updateTokenFields(tokenId, { rotation }),
+        undo: () => updateTokenFields(tokenId, { rotation: token.rotation }),
+      });
     }
   };
 
   const updateToken = async (input: TokenEdit) => {
+    const before = tokens.find((candidate) => candidate.id === input.id);
     try {
       if (!canWrite) {
         throw new Error(t`Only map owners and GMs can edit tokens`);
@@ -167,6 +227,32 @@ export function useMapEditorActions({
       showActionError(error);
       throw error;
     }
+
+    if (before) {
+      record({
+        id: input.id,
+        redo: () =>
+          updateTokenFields(input.id, {
+            templateId: input.templateId,
+            nameOverride: input.nameOverride,
+            posX: input.posX,
+            posY: input.posY,
+            rotation: input.rotation,
+            visibility: input.visibility,
+            metadata: input.metadata,
+          }),
+        undo: () =>
+          updateTokenFields(input.id, {
+            templateId: before.templateId,
+            nameOverride: before.nameOverride,
+            posX: before.posX,
+            posY: before.posY,
+            rotation: before.rotation,
+            visibility: before.visibility,
+            metadata: before.metadata,
+          }),
+      });
+    }
   };
 
   const placeToken = (templateId: string, position: DragPoint) => {
@@ -178,17 +264,21 @@ export function useMapEditorActions({
         throw new Error(t`Token template not found`);
       }
 
-      const transaction = tokenInstancesCollection.insert(
-        createOptimisticTokenInstance({
-          id: ulid(),
-          mapId,
-          posX: position.x,
-          posY: position.y,
-          template,
-          userId: auth?.user.id ?? null,
-        })
-      );
+      const instance = createOptimisticTokenInstance({
+        id: ulid(),
+        mapId,
+        posX: position.x,
+        posY: position.y,
+        template,
+        userId: auth?.user.id ?? null,
+      });
+      const transaction = tokenInstancesCollection.insert(instance);
       watchTransaction(transaction);
+      record({
+        id: instance.id,
+        redo: () => insertToken(instance),
+        undo: () => deleteToken(instance.id),
+      });
       return true;
     } catch (error) {
       showActionError(error);
@@ -199,15 +289,16 @@ export function useMapEditorActions({
   const applyTokenDrop = (drop: MapEditorTokenDrop) => {
     if (!canWrite || !mapId || !drop || !tokenInstancesCollection) return;
     const { cell, dragData } = drop;
+    if (dragData.kind === 'token-template') {
+      placeToken(dragData.templateId, cell);
+      return;
+    }
+
+    if (dragData.x === cell.x && dragData.y === cell.y) return;
+
+    const before = tokens.find((candidate) => candidate.id === dragData.tokenId);
 
     try {
-      if (dragData.kind === 'token-template') {
-        placeToken(dragData.templateId, cell);
-        return;
-      }
-
-      if (dragData.x === cell.x && dragData.y === cell.y) return;
-
       const transaction = tokenInstancesCollection.update(
         dragData.tokenId,
         (draft) => {
@@ -220,22 +311,43 @@ export function useMapEditorActions({
       watchTransaction(transaction);
     } catch (error) {
       showActionError(error);
+      return;
+    }
+
+    if (before) {
+      record({
+        id: dragData.tokenId,
+        redo: () =>
+          updateTokenFields(dragData.tokenId, {
+            posX: cell.x,
+            posY: cell.y,
+          }),
+        undo: () =>
+          updateTokenFields(dragData.tokenId, {
+            posX: before.posX,
+            posY: before.posY,
+          }),
+      });
     }
   };
 
   return {
     applyTokenDrop,
+    canRedo,
+    canUndo,
     closeTokenEditor,
     closeTokenViewer,
     editingTokenId: activeEditingTokenId,
     editToken,
     placeToken,
+    redo,
     removeToken,
     rotateToken,
     selectCell,
     selectedCell,
     selectedTokenId: activeSelectedTokenId,
     selectToken,
+    undo,
     updateToken,
     viewingTokenId: activeViewingTokenId,
     viewToken,

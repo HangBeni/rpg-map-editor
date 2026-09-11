@@ -7,6 +7,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
+import { useHotkeys } from '@tanstack/react-hotkeys';
 import { useMemo, useState } from 'react';
 
 import type { MapWithChunks } from '@/db/schemas/map/validation';
@@ -85,17 +86,21 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
 
   const {
     applyTokenDrop,
+    canRedo,
+    canUndo,
     closeTokenEditor,
     closeTokenViewer,
     editingTokenId,
     editToken,
     placeToken,
+    redo,
     removeToken,
     rotateToken,
     selectCell,
     selectedCell,
     selectedTokenId,
     selectToken,
+    undo,
     updateToken,
     viewingTokenId,
     viewToken,
@@ -108,10 +113,10 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   });
 
   const uncategorized = t`Uncategorized`;
-  const cells = useMemo(() => getTileCells(map, uncategorized), [
-    map,
-    uncategorized,
-  ]);
+  const cells = useMemo(
+    () => getTileCells(map, uncategorized),
+    [map, uncategorized]
+  );
 
   const tileOptions = useMemo(() => getTileOptions(cells), [cells]);
   const tileCategories = useMemo(
@@ -152,6 +157,30 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     dragHover.finishDrag();
     applyTokenDrop(drop);
   };
+
+  useHotkeys([
+    {
+      hotkey: 'Mod+Z',
+      callback: (event) => {
+        event.preventDefault();
+        undo();
+      },
+    },
+    {
+      hotkey: 'Mod+Y',
+      callback: (event) => {
+        event.preventDefault();
+        undo();
+      },
+    },
+    {
+      hotkey: 'Mod+Shift+Z',
+      callback: (event) => {
+        event.preventDefault();
+        redo();
+      },
+    },
+  ]);
 
   const handlePlaceToken = (position: DragPoint) => {
     if (!isMobile || !pendingTokenTemplateId) return false;
@@ -234,9 +263,13 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
       </DndContext>
 
       <EditorFooter
+        canRedo={canRedo}
+        canUndo={canUndo}
+        onRedo={redo}
         onResetZoom={resetZoom}
         onToolChange={setTool}
         onToggleGrid={() => setShowGrid((value) => !value)}
+        onUndo={undo}
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
         showGrid={showGrid}
