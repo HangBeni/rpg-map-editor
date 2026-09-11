@@ -187,7 +187,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                     {texture.isDerived && (
                       <span
                         aria-label={t`Manipulated image`}
-                        className='absolute bottom-0.5 left-0.5 rounded bg-black/60 p-1 text-white'>
+                        className='absolute bottom-1 left-0.5 rounded bg-black p-1 text-white'>
                         <Crop className='size-3' />
                       </span>
                     )}
@@ -199,17 +199,25 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                       from='/map/$id'
                       aria-label={t`Crop and rotate image`}
                       className={cn(
-                        'rounded bg-black/60 p-1 text-white hover:bg-sky-600',
-                        buttonVariants({ variant: 'outline', size: 'icon' })
+                        buttonVariants({ variant: 'default', size: 'icon' }),
+                        'hover:bg-sky-600'
                       )}>
                       <Crop className='size-3' />
                     </Link>
                     <Button
                       aria-label={t`Delete image`}
-                      className='rounded bg-black/60 p-1 text-white hover:bg-red-600'
                       disabled={deletingId === texture.id}
                       onClick={() => void handleDelete(texture.id)}
-                      type='button'>
+                      variant='destructive'
+                      className={cn(
+                        buttonVariants({
+                          variant: 'destructive',
+                          size: 'icon',
+                        }),
+                        'bg-red-500! hover:bg-red-700! focus:ring-red-600'
+                      )}
+                      type='button'
+                      size='icon'>
                       <Trash2 className='size-3' />
                     </Button>
                   </div>
