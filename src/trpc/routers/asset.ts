@@ -60,7 +60,7 @@ export const assetRouter = router({
         .from(asset)
         .where(eq(asset.id, input.id))
         .limit(1);
-      if (!row) {
+      if (!row || row.createdBy !== ctx.auth.user.id) {
         throw new TRPCError({
           code: 'NOT_FOUND',
           message: ctx.i18n.t(msg`Asset not found`),

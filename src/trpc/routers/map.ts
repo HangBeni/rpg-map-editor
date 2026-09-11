@@ -166,7 +166,11 @@ export const mapRouter = router({
           .from(asset)
           .where(eq(asset.id, input.assetId))
           .limit(1);
-        if (imageAsset?.type !== 'image') {
+        if (
+          !imageAsset ||
+          imageAsset.type !== 'image' ||
+          imageAsset.createdBy !== ctx.auth.user.id
+        ) {
           throw new TRPCError({
             code: 'NOT_FOUND',
             message: ctx.i18n.t(msg`Image asset not found`),

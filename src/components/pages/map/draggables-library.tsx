@@ -1,4 +1,3 @@
-import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
@@ -12,20 +11,6 @@ import { TileLibraryContent } from './tile-content';
 import TokenContentLibary from './token-content-libary';
 
 type DraggablesSidebarTabs = 'background' | 'tiles' | 'tokens';
-const baseTabs = [
-  {
-    label: t`Tiles`,
-    value: 'tiles',
-  },
-  {
-    label: t`Tokens`,
-    value: 'tokens',
-  },
-  {
-    label: t`Background`,
-    value: 'background',
-  },
-] as { label: string; value: DraggablesSidebarTabs }[];
 
 export function DraggablesSidebar(
   props: Omit<
@@ -44,6 +29,12 @@ export function DraggablesSidebar(
 ) {
   const { t } = useLingui();
   const [activeTab, setActiveTab] = useState<DraggablesSidebarTabs>('tiles');
+  // Defined in the component so labels re-render on language change.
+  const baseTabs: { label: string; value: DraggablesSidebarTabs }[] = [
+    { label: t`Tiles`, value: 'tiles' },
+    { label: t`Tokens`, value: 'tokens' },
+    { label: t`Background`, value: 'background' },
+  ];
   const {
     background,
     canWrite,

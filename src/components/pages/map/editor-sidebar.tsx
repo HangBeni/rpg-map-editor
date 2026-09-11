@@ -61,7 +61,7 @@ function writeStoredPanelOpen(storageKey: string, open: boolean) {
     );
   }
 
-  // biome-ignore lint/suspicious/noDocumentCookie: Preference must be visible to SSR loaders.
+  // The cookie keeps the preference visible to SSR loaders.
   document.cookie = `${storageKey}=${open}; path=/; max-age=${PANEL_COOKIE_MAX_AGE}; samesite=lax`;
 }
 function useStoredPanelOpen(storageKey: string) {
@@ -208,7 +208,6 @@ export function EditorSidePanel({
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent
             className='w-[min(22rem,calc(100vw-1.5rem))] gap-0 border-zinc-800 bg-[#111418] p-0 text-zinc-100 [&>button]:hidden'
-            onSubmit={() => setOpen(false)}
             side={side}
             showCloseButton={false}>
             <SheetHeader className='flex h-12 shrink-0 flex-row items-center justify-between border-b border-zinc-800 px-3 py-0'>

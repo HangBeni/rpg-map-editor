@@ -208,7 +208,10 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                     </Link>
                     <Button
                       aria-label={t`Delete image`}
-                      disabled={deletingId === texture.id}
+                      disabled={
+                        deletingId === texture.id ||
+                        texture.id === map.backgroundAssetId
+                      }
                       onClick={() => void handleDelete(texture.id)}
                       variant='destructive'
                       className={cn(

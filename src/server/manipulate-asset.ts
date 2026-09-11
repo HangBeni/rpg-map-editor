@@ -71,7 +71,13 @@ export const manipulateAsset = createServerFn({ method: 'POST' })
 
     let pipeline = sharp(original).rotate(rotation);
     if (data.crop) {
-      const { width, height } = await pipeline.metadata();
+      // metadata() ignores the pending rotate, so derive the rotated
+      // frame from the raw buffer's dimensions.
+      const meta = await sharp(original).metadata();
+      const [width, height] =
+        rotation % 180 !== 0
+          ? [meta.height ?? 0, meta.width ?? 0]
+          : [meta.width ?? 0, meta.height ?? 0];
       const left = Math.max(0, Math.min(data.crop.left, width - 1));
       const top = Math.max(0, Math.min(data.crop.top, height - 1));
       const cropWidth = Math.max(1, Math.min(data.crop.width, width - left));

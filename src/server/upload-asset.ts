@@ -60,12 +60,20 @@ export const uploadAsset = createServerFn({ method: 'POST' })
     }
 
     const body = Buffer.from(await file.arrayBuffer());
-    const metadata = await sharp(body).metadata();
+    let width: number | undefined;
+    let height: number | undefined;
+    try {
+      const metadata = await sharp(body).metadata();
+      width = metadata.width;
+      height = metadata.height;
+    } catch {
+      throw new Error(i18n.t(msg`File is not a valid image`));
+    }
     if (
-      !metadata.width ||
-      !metadata.height ||
-      metadata.width > MAX_DIMENSION ||
-      metadata.height > MAX_DIMENSION
+      !width ||
+      !height ||
+      width > MAX_DIMENSION ||
+      height > MAX_DIMENSION
     ) {
       throw new Error(
         i18n.t(msg`Image must be at most 4096 pixels wide and tall`)

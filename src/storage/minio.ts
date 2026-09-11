@@ -12,18 +12,25 @@ let clientPromise: Promise<Client> | undefined;
  */
 function getClient() {
   clientPromise ??= (async () => {
-    const client = new Client({
-      endPoint: serverEnv.S3_ENDPOINT,
-      port: serverEnv.S3_PORT,
-      useSSL: serverEnv.S3_USE_SSL,
-      accessKey: serverEnv.S3_ACCESS_KEY_ID,
-      secretKey: serverEnv.S3_SECRET_ACCESS_KEY,
-    });
-    const exists = await client.bucketExists(serverEnv.S3_BUCKET);
-    if (!exists) {
-      await client.makeBucket(serverEnv.S3_BUCKET);
+    try {
+      const client = new Client({
+        endPoint: serverEnv.S3_ENDPOINT,
+        port: serverEnv.S3_PORT,
+        useSSL: serverEnv.S3_USE_SSL,
+        accessKey: serverEnv.S3_ACCESS_KEY_ID,
+        secretKey: serverEnv.S3_SECRET_ACCESS_KEY,
+      });
+      const exists = await client.bucketExists(serverEnv.S3_BUCKET);
+      if (!exists) {
+        await client.makeBucket(serverEnv.S3_BUCKET);
+      }
+      return client;
+    } catch (error) {
+      // Don't cache a failed client: a transient outage must not poison
+      // storage for the process lifetime.
+      clientPromise = undefined;
+      throw error;
     }
-    return client;
   })();
   return clientPromise;
 }

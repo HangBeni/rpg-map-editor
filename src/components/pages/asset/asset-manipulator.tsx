@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
-import { useRouteContext } from '@tanstack/react-router';
+import { useNavigate, useRouteContext } from '@tanstack/react-router';
 import { ArrowLeft, Crop, RotateCcw, RotateCw, Save } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,7 @@ export function AssetManipulator({
   imageUrl: string;
 }) {
   const { t } = useLingui();
+  const navigate = useNavigate();
   const { queryClient, trpc } = useRouteContext({
     from: '/_protected/asset/$id',
   });
@@ -30,7 +31,28 @@ export function AssetManipulator({
   } | null>(null);
   const [crop, setCrop] = useState<CropRect | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Cached images can complete before React attaches onLoad.
+  useEffect(() => {
+    const image = imageRef.current;
+    if (image?.complete && image.naturalWidth > 0) {
+      setNatural({
+        height: image.naturalHeight,
+        width: image.naturalWidth,
+      });
+    }
+  }, [imageUrl]);
+
+  // history.back() would leave the app when this route was opened directly.
+  const goBack = () => {
+    if (window.document.referrer.startsWith(window.location.origin)) {
+      window.history.back();
+    } else {
+      navigate({ to: '/dashboard' });
+    }
+  };
 
   const rotW = natural
     ? rotation % 180 !== 0
@@ -77,7 +99,7 @@ export function AssetManipulator({
       await queryClient.invalidateQueries({
         queryKey: trpc.asset.list.queryKey(),
       });
-      window.history.back();
+      goBack();
     },
     onError: (error) => {
       if (Error.isError(error)) {
@@ -93,7 +115,7 @@ export function AssetManipulator({
           <Button
             type='button'
             aria-label={t`Go back`}
-            onClick={() => window.history.back()}
+            onClick={goBack}
             size='icon'
             variant='ghost'>
             <ArrowLeft className='size-4' />
@@ -127,6 +149,7 @@ export function AssetManipulator({
               width: event.currentTarget.naturalWidth,
             })
           }
+          ref={imageRef}
           src={imageUrl}
           style={{
             height: natural ? `${(natural.height / rotH) * 100}%` : '100%',
