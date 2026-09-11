@@ -318,6 +318,9 @@ msgstr "Failed to place token"
 msgid "Failed to save the uploaded image"
 msgstr "Failed to save the uploaded image"
 
+msgid "File is not a valid image"
+msgstr "File is not a valid image"
+
 msgid "Filter by tags"
 msgstr "Filter by tags"
 

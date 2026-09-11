@@ -285,6 +285,9 @@ msgstr "Nem sikerült elhelyezni a tokent"
 msgid "Failed to save the uploaded image"
 msgstr "Nem sikerült menteni a feltöltött képet"
 
+msgid "File is not a valid image"
+msgstr "A fájl nem érvényes kép"
+
 msgid "Filter by tags"
 msgstr "Szűrés címkék szerint"
 
