@@ -6,7 +6,6 @@ import {
   MousePointer2,
   Paintbrush,
   RotateCcw,
-  Save,
   Share2,
   Undo2,
   ZoomIn,
@@ -14,7 +13,6 @@ import {
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { cn } from '@/utils';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { IconButton } from '@/components/ui/icon-button';
+import { cn } from '@/utils';
 import type { EditorTool } from '@/utils/editor-types';
 
 const TOOLS: { icon: typeof Paintbrush; label: string; tool: EditorTool }[] = [
@@ -155,13 +154,6 @@ export function EditorFooter({
           </div>
 
           <div className='flex shrink-0 items-center gap-2'>
-            <Button
-              className='h-8 bg-emerald-600 px-2 text-emerald-950 hover:bg-emerald-500 sm:px-3'
-              disabled
-              size='sm'>
-              <Save className='size-4' />
-              <span className='hidden sm:inline'>{t`Save`}</span>
-            </Button>
             <Button
               className='h-8 border-zinc-700 bg-transparent px-2 text-zinc-200 hover:bg-zinc-800 sm:px-3'
               disabled
