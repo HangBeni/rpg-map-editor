@@ -11,6 +11,7 @@ export default function ErrorComponent({ error }: ErrorComponentProps) {
     strict: false,
     select: (state) => state.id === rootRouteId,
   });
+  const message = error instanceof Error ? error.message : undefined;
   console.error(error);
   return (
     <div className='flex min-h-screen items-center justify-center bg-background px-4'>
@@ -31,10 +32,10 @@ export default function ErrorComponent({ error }: ErrorComponentProps) {
           `}
         </p>
 
-        {process.env.NODE_ENV === 'development' && error.message && (
+        {process.env.NODE_ENV === 'development' && message && (
           <div className='mb-8 rounded-lg border border-border bg-muted/50 p-4 text-left'>
             <p className='font-mono text-xs break-all text-muted-foreground'>
-              {error.message}
+              {message}
             </p>
           </div>
         )}

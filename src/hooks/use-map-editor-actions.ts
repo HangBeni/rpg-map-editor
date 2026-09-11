@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useRouteContext } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { ulid } from 'ulidx';
 
@@ -48,6 +48,16 @@ export function useMapEditorActions({
   const [editingTokenId, setEditingTokenId] = useState<string | null>(null);
   const [viewingTokenId, setViewingTokenId] = useState<string | null>(null);
 
+  // Derive the active ids during render so a selection pointing at a token
+  // that has been removed from the map clears itself without an effect.
+  const tokenIds = new Set(tokens.map((token) => token.id));
+  const activeSelectedTokenId =
+    selectedTokenId && tokenIds.has(selectedTokenId) ? selectedTokenId : null;
+  const activeEditingTokenId =
+    editingTokenId && tokenIds.has(editingTokenId) ? editingTokenId : null;
+  const activeViewingTokenId =
+    viewingTokenId && tokenIds.has(viewingTokenId) ? viewingTokenId : null;
+
   const showActionError = (error: unknown) => {
     if (error instanceof Error) {
       toast.error(t`Error during action`, { description: error.message });
@@ -57,20 +67,6 @@ export function useMapEditorActions({
   const watchTransaction = (transaction: PersistableTransaction) => {
     void transaction.isPersisted.promise.catch(showActionError);
   };
-
-  useEffect(() => {
-    const tokenIds = new Set(tokens.map((token) => token.id));
-
-    if (selectedTokenId && !tokenIds.has(selectedTokenId)) {
-      setSelectedTokenId(null);
-    }
-    if (editingTokenId && !tokenIds.has(editingTokenId)) {
-      setEditingTokenId(null);
-    }
-    if (viewingTokenId && !tokenIds.has(viewingTokenId)) {
-      setViewingTokenId(null);
-    }
-  }, [editingTokenId, selectedTokenId, tokens, viewingTokenId]);
 
   const selectCell = (cell: ParsedCell | null) => {
     setEditingTokenId(null);
@@ -231,17 +227,17 @@ export function useMapEditorActions({
     applyTokenDrop,
     closeTokenEditor,
     closeTokenViewer,
-    editingTokenId,
+    editingTokenId: activeEditingTokenId,
     editToken,
     placeToken,
     removeToken,
     rotateToken,
     selectCell,
     selectedCell,
-    selectedTokenId,
+    selectedTokenId: activeSelectedTokenId,
     selectToken,
     updateToken,
-    viewingTokenId,
+    viewingTokenId: activeViewingTokenId,
     viewToken,
   };
 }

@@ -61,6 +61,7 @@ export default function MapGrid() {
     [data]
   );
   const totalFetched = maps.length;
+  // eslint-disable-next-line react/incompatible-library -- TanStack Table returns non-memoizable functions; React Compiler skips memoizing this component
   const table = useReactTable({
     data: maps,
     columns,

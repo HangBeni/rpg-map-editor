@@ -93,7 +93,11 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     tokens,
   });
 
-  const cells = useMemo(() => getTileCells(map, t`Uncategorized`), [map, t]);
+  const uncategorized = t`Uncategorized`;
+  const cells = useMemo(() => getTileCells(map, uncategorized), [
+    map,
+    uncategorized,
+  ]);
 
   const tileOptions = useMemo(() => getTileOptions(cells), [cells]);
   const tileCategories = useMemo(

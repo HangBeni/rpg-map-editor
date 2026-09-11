@@ -254,6 +254,7 @@ export function MapCanvas({
     [cells]
   );
   const tokensByPosition = useMemo(() => getTokensByPosition(tokens), [tokens]);
+  // eslint-disable-next-line react/incompatible-library -- TanStack Virtual returns non-memoizable functions; React Compiler skips memoizing this component
   const columnVirtualizer = useVirtualizer({
     count: width,
     estimateSize: () => MAP_CELL_SIZE,

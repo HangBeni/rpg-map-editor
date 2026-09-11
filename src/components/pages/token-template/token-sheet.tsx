@@ -138,16 +138,14 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     };
   }, [assetPreview]);
 
-  /*
-    biome-ignore lint/correctness/useExhaustiveDependencies: Revalidate the form
-    after a locale change if it was already submitted,
-    so the error messages update to the new language
-   */
+  const submissionAttempts = form.state.submissionAttempts;
+  // Revalidate the form after a locale change if it was already submitted,
+  // so the error messages update to the new language.
   useEffect(() => {
-    if (form.state.submissionAttempts) {
+    if (submissionAttempts) {
       form.validate('submit');
     }
-  }, [i18n.locale, form.validate, form.state.submissionAttempts]);
+  }, [form, i18n.locale, submissionAttempts]);
   return (
     <form
       className='flex min-h-svh flex-col bg-background text-foreground'
