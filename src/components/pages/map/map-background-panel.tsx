@@ -21,11 +21,10 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const { mutateAsync: removeAsset } = useMutation(
     trpc.asset.remove.mutationOptions()
   );
-  const { data: storedTextures = [] } = useQuery(
-    trpc.asset.list.queryOptions()
-  );
+
+  const { data: storedTextures } = useQuery(trpc.asset.list.queryOptions());
+
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const invalidate = async () =>
@@ -38,26 +37,28 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
       }),
     ]);
 
-  const handleFile = async (file: File) => {
-    setUploading(true);
-    try {
+  const { mutateAsync: uploadFile, isPending: uploading } = useMutation({
+    mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append('file', file);
       const uploaded = await uploadAsset({ data: formData });
       await setBackground({ mapId: map.id, assetId: uploaded.id });
+    },
+    onSuccess: async () => {
       await invalidate();
       toast.success(t`Background updated`);
-    } catch (error) {
+    },
+    onError: (error) => {
       if (Error.isError(error)) {
         toast.error(t`Error during action`, { description: error.message });
       }
-    } finally {
-      setUploading(false);
+    },
+    onSettled: () => {
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
-    }
-  };
+    },
+  });
 
   const handleSelect = async (assetId: string) => {
     if (assetId === map.backgroundAssetId) return;
@@ -158,13 +159,13 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
         </div>
       )}
 
-      {storedTextures.length > 0 && (
+      {storedTextures?.length && (
         <div className='flex flex-col gap-2'>
           <p className='text-xs font-medium text-muted-foreground'>
             {t`Stored textures`}
           </p>
           <div className='grid grid-cols-2 gap-2'>
-            {storedTextures.map((texture) => {
+            {storedTextures?.map((texture) => {
               const selected = texture.id === map.backgroundAssetId;
               return (
                 <div className='group relative' key={texture.id}>
@@ -234,7 +235,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) {
-            void handleFile(file);
+            void uploadFile(file);
           }
         }}
         ref={fileInputRef}
