@@ -168,8 +168,8 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
               const selected = texture.id === map.backgroundAssetId;
               return (
                 <div className='group relative' key={texture.id}>
-                  <Button
-                    className={`aspect-square w-full overflow-hidden rounded-md border transition-colors ${
+                  <button
+                    className={`relative aspect-square w-full overflow-hidden rounded-md border transition-colors ${
                       selected
                         ? 'border-primary ring-2 ring-primary/50'
                         : 'border-border hover:border-muted-foreground'
@@ -191,7 +191,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                         <Crop className='size-3' />
                       </span>
                     )}
-                  </Button>
+                  </button>
                   <div className='absolute top-0.5 right-0.5 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100'>
                     <Link
                       to='/asset/$id'
