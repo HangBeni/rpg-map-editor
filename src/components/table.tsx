@@ -57,7 +57,7 @@ export function DataGridTable<TData>(props: DataGridTableProps<TData>) {
         props.fetchNextPage();
       }
     },
-    [props.fetchNextPage, props.hasNextPage, props.isFetching]
+    [props]
   );
 
   useEffect(() => {
