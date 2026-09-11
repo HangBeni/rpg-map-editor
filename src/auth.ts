@@ -6,8 +6,8 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { ulid } from 'ulidx';
 
 import { db } from '@/db';
+import { appName } from '@/utils/name';
 
-import { name as appName } from '../package.json';
 export const OTP_EXPIRATION_TIME = 5;
 
 export const auth = betterAuth({
@@ -38,7 +38,7 @@ export const auth = betterAuth({
   plugins: [admin(), username(), openAPI(), tanstackStartCookies()],
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: false,
     minPasswordLength: 8,
     disableSignUp: true,
     password: {

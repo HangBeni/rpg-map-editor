@@ -57,7 +57,7 @@ export function DataGridTable<TData>(props: DataGridTableProps<TData>) {
         props.fetchNextPage();
       }
     },
-    [props.fetchNextPage, props.hasNextPage, props.isFetching]
+    [props]
   );
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export function DataGridTable<TData>(props: DataGridTableProps<TData>) {
       <div className='flex h-24 items-center justify-center rounded-lg border bg-destructive/10 p-4'>
         <div className='flex flex-col items-center gap-2 text-center'>
           <TriangleAlert className='size-5 text-destructive' />
-          <p className='font-medium text-destructive-foreground text-sm'>
+          <p className='text-destructive-foreground text-sm font-medium'>
             {t`An error occurred while loading the data.`}
           </p>
           <p className='text-destructive-foreground/80 text-sm'>
@@ -86,15 +86,15 @@ export function DataGridTable<TData>(props: DataGridTableProps<TData>) {
 
   return (
     <div
-      className={cn('min-w-0 max-w-full overflow-x-hidden', props.className)}>
+      className={cn('max-w-full min-w-0 overflow-x-hidden', props.className)}>
       <div className='flex flex-col gap-2 py-1 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex items-center gap-2'>
           <span className='text-muted-foreground'>{props.icon}</span>
-          <span className='font-medium text-muted-foreground text-xs uppercase tracking-wide'>
+          <span className='text-xs font-medium tracking-wide text-muted-foreground uppercase'>
             {props.title}
           </span>
         </div>
-        <div className='flex items-center gap-2 text-muted-foreground/80 text-xs'>
+        <div className='flex items-center gap-2 text-xs text-muted-foreground/80'>
           {props.isFetching && !props.isLoading && (
             <span className='inline-flex items-center gap-1'>
               <Loader2 className='size-3 animate-spin' />
@@ -105,7 +105,7 @@ export function DataGridTable<TData>(props: DataGridTableProps<TData>) {
       </div>
 
       <Table className='grid'>
-        <TableHeader className='border-border/40 border-b bg-transparent [&_tr]:border-b-0'>
+        <TableHeader className='border-b border-border/40 bg-transparent [&_tr]:border-b-0'>
           {props.table.getHeaderGroups().map((headerGroup) => (
             <TableRow
               className='flex hover:bg-transparent'
@@ -118,7 +118,7 @@ export function DataGridTable<TData>(props: DataGridTableProps<TData>) {
                   {header.isPlaceholder ? null : (
                     <Button
                       className={cn(
-                        'px-3 text-xs uppercase tracking-wide',
+                        'px-3 text-xs tracking-wide uppercase',
                         !header.column.getCanSort() && 'cursor-default'
                       )}
                       disabled={!header.column.getCanSort()}
@@ -149,8 +149,8 @@ export function DataGridTable<TData>(props: DataGridTableProps<TData>) {
         {isEmpty ? (
           <div className='flex h-full flex-col items-center justify-center gap-2 p-8 text-center'>
             <span className='text-muted-foreground'>{props.icon}</span>
-            <p className='font-semibold text-sm'>{props.emptyTitle}</p>
-            <p className='text-muted-foreground text-sm'>
+            <p className='text-sm font-semibold'>{props.emptyTitle}</p>
+            <p className='text-sm text-muted-foreground'>
               {props.emptyDescription}
             </p>
           </div>

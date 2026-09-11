@@ -3,7 +3,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Boxes, ListPlus } from 'lucide-react';
 import type { ButtonHTMLAttributes } from 'react';
 
@@ -49,6 +49,7 @@ export const CustomGroupsSection = withForm({
     onDynamic: tokenTemplateFormSchema,
   },
   render: function CustomGroupsSection({ form, tokenType }) {
+    const { t } = useLingui();
     const sensors = useSortableItemSensors();
 
     return (
@@ -73,20 +74,18 @@ export const CustomGroupsSection = withForm({
           return (
             <div>
               <SectionHeader
-                actionLabel={<Trans>Add Group</Trans>}
-                description={
-                  <Trans>Create orderable key-value metadata groups.</Trans>
-                }
+                actionLabel={t`Add Group`}
+                description={t`Create orderable key-value metadata groups.`}
                 icon={Boxes}
                 onAdd={() =>
                   groupsField.pushValue(createCustomGroup(groups.length))
                 }
                 tokenType={tokenType}
-                title={<Trans>Custom Groups</Trans>}
+                title={t`Custom Groups`}
               />
               {groups.length === 0 ? (
                 <EmptyState icon={Boxes} tokenType={tokenType}>
-                  <Trans>No custom groups yet. Add one to get started.</Trans>
+                  {t`No custom groups yet. Add one to get started.`}
                 </EmptyState>
               ) : (
                 <DndContext
@@ -231,7 +230,7 @@ function CustomGroup({
                         type='button'
                         variant='outline'>
                         <ListPlus className='size-4' />
-                        <Trans>Add Item</Trans>
+                        {t`Add Item`}
                       </Button>
                       <IconButton
                         className='hidden lg:flex'
@@ -279,6 +278,7 @@ function CustomGroupRows({
   removeRow: (itemIndex: number) => void;
   tokenType: TokenTemplateType;
 }) {
+  const { t } = useLingui();
   const sensors = useSortableItemSensors();
   const handleDragEnd = createSortableDragEndHandler(items, moveRow);
 
@@ -286,11 +286,11 @@ function CustomGroupRows({
     return (
       <div className='mt-4 pl-1 lg:pl-13'>
         <button
-          className='flex min-h-16 w-full items-center justify-center gap-2 rounded-md border border-dashed bg-background/55 px-3 text-muted-foreground text-sm transition hover:bg-accent hover:text-accent-foreground'
+          className='flex min-h-16 w-full items-center justify-center gap-2 rounded-md border border-dashed bg-background/55 px-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-accent-foreground'
           onClick={addRow}
           type='button'>
           <ListPlus className='size-4' />
-          <Trans>Add Item</Trans>
+          {t`Add Item`}
         </button>
       </div>
     );

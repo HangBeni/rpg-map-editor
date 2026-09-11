@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import type { Dispatch, SetStateAction } from 'react';
 
 import { AbilitiesSection } from '@/components/pages/token-template/abilities-section';
@@ -89,7 +89,7 @@ export function MetadataSectionTabs({
                             <SectionLabel section={section.value} />
                           </span>
                         </span>
-                        <span className='inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md border bg-muted/70 px-1.5 font-semibold text-muted-foreground text-xs tabular-nums'>
+                        <span className='inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md border bg-muted/70 px-1.5 text-xs font-semibold text-muted-foreground tabular-nums'>
                           <SectionCount form={form} section={section.value} />
                         </span>
                       </TabsTrigger>
@@ -162,14 +162,15 @@ function SectionCount({
 }
 
 function SectionLabel({ section }: { section: SheetSection }) {
+  const { t } = useLingui();
   switch (section) {
     case 'abilities':
-      return <Trans>Abilities</Trans>;
+      return t`Abilities`;
     case 'customGroups':
-      return <Trans>Custom Groups</Trans>;
+      return t`Custom Groups`;
     case 'extras':
-      return <Trans>Extras</Trans>;
+      return t`Extras`;
     case 'inventory':
-      return <Trans>Inventory</Trans>;
+      return t`Inventory`;
   }
 }

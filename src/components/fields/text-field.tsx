@@ -31,7 +31,7 @@ export function TextField(props: TextFieldProps) {
       {label && (
         <Label
           className={cn(
-            'gap-1 font-medium text-sm leading-none',
+            'gap-1 text-sm leading-none font-medium',
             error && 'text-destructive'
           )}>
           {label}
@@ -41,7 +41,7 @@ export function TextField(props: TextFieldProps) {
 
       <Input
         className={cn(
-          'px-3 font-normal text-sm',
+          'px-3 text-sm font-normal',
           error && 'border-destructive focus-visible:ring-destructive',
           className
         )}
@@ -56,12 +56,12 @@ export function TextField(props: TextFieldProps) {
       />
 
       {example && (
-        <span className='mt-1 text-muted-foreground text-xs'>
+        <span className='mt-1 text-xs text-muted-foreground'>
           {t`ex.: ${example}`}
         </span>
       )}
       {error && (
-        <span className='font-medium text-destructive text-sm'>{error}</span>
+        <span className='text-sm font-medium text-destructive'>{error}</span>
       )}
     </div>
   );

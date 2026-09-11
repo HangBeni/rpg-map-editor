@@ -1,26 +1,36 @@
-import { lingui } from '@lingui/vite-plugin';
+import { lingui, linguiTransformerBabelPreset } from '@lingui/vite-plugin';
+import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import { devtools } from '@tanstack/devtools-vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
-import viteReact from '@vitejs/plugin-react-swc';
+import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig, loadEnv } from 'vite';
+import { z } from 'zod';
 
 export default defineConfig(() => {
-  const env = loadEnv('', process.cwd(), '');
-  const port = env.PORT ? +env.PORT : undefined;
+  const env = z
+    .object({
+      PORT: z.coerce.number().int().positive().optional(),
+      VITE_PUBLIC_AUTH_BASE_URL: z.url().min(1).trim(),
+    })
+    .parse(loadEnv('', process.cwd(), ''));
   return {
-    server: { port, host: true },
+    server: { port: env.PORT, host: true },
     plugins: [
       devtools(),
       lingui(),
       tanstackStart(),
       tailwindcss(),
       nitro({ preset: 'bun', compatibilityDate: 'latest' }),
-      viteReact({ plugins: [['@lingui/swc-plugin', {}]] }),
+      viteReact({ compiler: true }),
+      babel({ presets: [linguiTransformerBabelPreset()] }),
     ],
     resolve: {
       tsconfigPaths: true,
+    },
+    ssr: {
+      external: ['better-auth'],
     },
   };
 });

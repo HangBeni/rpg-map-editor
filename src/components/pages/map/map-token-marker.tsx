@@ -98,7 +98,7 @@ export function MapTokenMarker({
             {...listeners}
             aria-label={name}
             className={cn(
-              'flex size-7 touch-none items-center justify-center rounded-full border bg-zinc-950/95 font-bold text-sm uppercase',
+              'flex size-7 touch-none items-center justify-center rounded-full border bg-zinc-950/95 text-sm font-bold uppercase',
               canWrite
                 ? 'cursor-grab active:cursor-grabbing'
                 : 'cursor-pointer',
@@ -135,7 +135,7 @@ export function MapTokenMarker({
           {canWrite && (
             <button
               aria-label={t`Edit token`}
-              className='absolute -top-5 -left-8 flex size-8 items-center justify-center rounded-full border border-sky-300/70 bg-sky-600 text-sky-50 shadow-black/40 shadow-md transition-colors hover:bg-sky-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200'
+              className='absolute -top-5 -left-8 flex size-8 items-center justify-center rounded-full border border-sky-300/70 bg-sky-600 text-sky-50 shadow-md shadow-black/40 transition-colors hover:bg-sky-500 focus-visible:ring-2 focus-visible:ring-sky-200 focus-visible:outline-none'
               onClick={(event) => {
                 event.stopPropagation();
                 onEdit();
@@ -148,7 +148,7 @@ export function MapTokenMarker({
           )}
           <button
             aria-label={t`View character sheet`}
-            className='absolute -bottom-9 left-1/2 flex size-8 -translate-x-1/2 items-center justify-center rounded-full border border-amber-300/70 bg-amber-600 text-amber-50 shadow-black/40 shadow-md transition-colors hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200'
+            className='absolute -bottom-9 left-1/2 flex size-8 -translate-x-1/2 items-center justify-center rounded-full border border-amber-300/70 bg-amber-600 text-amber-50 shadow-md shadow-black/40 transition-colors hover:bg-amber-500 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
             onClick={(event) => {
               event.stopPropagation();
               onView();
@@ -161,7 +161,7 @@ export function MapTokenMarker({
           {canWrite && (
             <button
               aria-label={t`Remove token`}
-              className='absolute -top-5 -right-8 flex size-8 items-center justify-center rounded-full border border-rose-300/70 bg-rose-600 text-rose-50 shadow-black/40 shadow-md transition-colors hover:bg-rose-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200'
+              className='absolute -top-5 -right-8 flex size-8 items-center justify-center rounded-full border border-rose-300/70 bg-rose-600 text-rose-50 shadow-md shadow-black/40 transition-colors hover:bg-rose-500 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none'
               onClick={(event) => {
                 event.stopPropagation();
                 onRemove();
@@ -200,7 +200,7 @@ export function MapTokenStackRow({
   return (
     <div
       className={cn(
-        'flex h-10 min-w-0 items-center gap-2 border-zinc-800/70 border-b px-2 last:border-b-0',
+        'flex h-10 min-w-0 items-center gap-2 border-b border-zinc-800/70 px-2 last:border-b-0',
         selected && 'bg-white/10'
       )}
       data-token-type={tokenType}
@@ -239,12 +239,12 @@ export function MapTokenStackRow({
               onView();
             }}
             type='button'>
-            <span className='block truncate font-medium text-[11px] text-zinc-100 leading-4'>
+            <span className='block truncate text-[11px] leading-4 font-medium text-zinc-100'>
               {name}
             </span>
             <span
               className={cn(
-                'mt-0.5 inline-flex max-w-full rounded-sm border px-1 text-[9px] uppercase leading-3',
+                'mt-0.5 inline-flex max-w-full rounded-sm border px-1 text-[9px] leading-3 uppercase',
                 tokenTypeEditorAccentClasses
               )}
               data-token-type={tokenType}>
@@ -256,7 +256,7 @@ export function MapTokenStackRow({
       </Tooltip>
       <button
         aria-label={t`View ${name} character sheet`}
-        className='flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-amber-500/15 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200'
+        className='flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-amber-500/15 hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
         onClick={(event) => {
           event.stopPropagation();
           onView();
@@ -268,7 +268,7 @@ export function MapTokenStackRow({
       {canWrite && (
         <button
           aria-label={t`Remove ${name}`}
-          className='flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200'
+          className='flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-200 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none'
           onClick={(event) => {
             event.stopPropagation();
             onRemove();

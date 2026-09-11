@@ -21,6 +21,6 @@ export function getSizeDimensions(size: 'S' | 'M' | 'L') {
         chunkSize: getOptimalChunkSize({ height: 128, width: 128 }),
       };
     default:
-      throw new Error(`Invalid size: ${size}`);
+      throw new Error(`Invalid size: ${String(size)}`);
   }
 }

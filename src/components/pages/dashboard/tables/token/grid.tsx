@@ -64,6 +64,7 @@ export default function TokenGrid() {
     [data]
   );
   const totalFetched = tokens.length;
+  // eslint-disable-next-line react/incompatible-library -- TanStack Table returns non-memoizable functions; React Compiler skips memoizing this component
   const table = useReactTable({
     data: tokens,
     columns,

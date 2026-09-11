@@ -1,4 +1,3 @@
-// biome-ignore assist/source/organizeImports: relations need to be the last
 export * from './schemas/auth';
 export * from './schemas/enums';
 export * from './schemas/map';

@@ -13,6 +13,99 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+msgid ""
+"\n"
+"                      Add abilities, inventory, custom groups, or notes in the\n"
+"                      token editor.\n"
+"                    "
+msgstr ""
+"\n"
+"                      Add abilities, inventory, custom groups, or notes in the\n"
+"                      token editor.\n"
+"                    "
+
+msgid ""
+"\n"
+"                    Extra notes and searchable labels for template browsing.\n"
+"                  "
+msgstr ""
+"\n"
+"                    Extra notes and searchable labels for template browsing.\n"
+"                  "
+
+msgid ""
+"\n"
+"                  Try searching from the homepage or check our navigation menu\n"
+"                  for all available pages.\n"
+"                "
+msgstr ""
+"\n"
+"                  Try searching from the homepage or check our navigation menu\n"
+"                  for all available pages.\n"
+"                "
+
+msgid ""
+"\n"
+"                Shape template identity, movement, and sheet defaults.\n"
+"              "
+msgstr ""
+"\n"
+"                Shape template identity, movement, and sheet defaults.\n"
+"              "
+
+msgid ""
+"\n"
+"              Creation is not wired to a save mutation yet. This page keeps the\n"
+"              editor ready without inventing map data.\n"
+"            "
+msgstr ""
+"\n"
+"              Creation is not wired to a save mutation yet. This page keeps the\n"
+"              editor ready without inventing map data.\n"
+"            "
+
+msgid ""
+"\n"
+"              If this problem persists, please contact our support team with the\n"
+"              error details above.\n"
+"            "
+msgstr ""
+"\n"
+"              If this problem persists, please contact our support team with the\n"
+"              error details above.\n"
+"            "
+
+msgid ""
+"\n"
+"              JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the\n"
+"              map grid."
+msgstr ""
+"\n"
+"              JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the\n"
+"              map grid."
+
+msgid ""
+"\n"
+"            The page you're looking for doesn't exist or has been moved. Let's\n"
+"            get you back on track.\n"
+"          "
+msgstr ""
+"\n"
+"            The page you're looking for doesn't exist or has been moved. Let's\n"
+"            get you back on track.\n"
+"          "
+
+msgid ""
+"\n"
+"            We encountered an unexpected error. Don't worry, our team has been\n"
+"            notified and we're working on it.\n"
+"          "
+msgstr ""
+"\n"
+"            We encountered an unexpected error. Don't worry, our team has been\n"
+"            notified and we're working on it.\n"
+"          "
+
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} selected"
@@ -41,9 +134,6 @@ msgstr "Abilities"
 msgid "Ability name"
 msgstr "Ability name"
 
-msgid "Add abilities, inventory, custom groups, or notes in the token editor."
-msgstr "Add abilities, inventory, custom groups, or notes in the token editor."
-
 msgid "Add Ability"
 msgstr "Add Ability"
 
@@ -68,8 +158,20 @@ msgstr "An unexpected error occurred"
 msgid "Are you sure you want to proceed?"
 msgstr "Are you sure you want to proceed?"
 
+msgid "Asset not found"
+msgstr "Asset not found"
+
 msgid "At a glance"
 msgstr "At a glance"
+
+msgid "Background"
+msgstr "Background"
+
+msgid "Background removed"
+msgstr "Background removed"
+
+msgid "Background updated"
+msgstr "Background updated"
 
 msgid "Basic Info"
 msgstr "Basic Info"
@@ -127,9 +229,6 @@ msgstr "Create Variant"
 
 msgid "Created"
 msgstr "Created"
-
-msgid "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
-msgstr "Creation is not wired to a save mutation yet. This page keeps the editor ready without inventing map data."
 
 msgid "Custom Groups"
 msgstr "Custom Groups"
@@ -203,9 +302,6 @@ msgstr "Error during action"
 msgid "ex.: {example}"
 msgstr "ex.: {example}"
 
-msgid "Extra notes and searchable labels for template browsing."
-msgstr "Extra notes and searchable labels for template browsing."
-
 msgid "Extras"
 msgstr "Extras"
 
@@ -218,6 +314,12 @@ msgstr "Failed to create map {0}"
 
 msgid "Failed to place token"
 msgstr "Failed to place token"
+
+msgid "Failed to save the uploaded image"
+msgstr "Failed to save the uploaded image"
+
+msgid "File is not a valid image"
+msgstr "File is not a valid image"
 
 msgid "Filter by tags"
 msgstr "Filter by tags"
@@ -276,8 +378,14 @@ msgstr "ID"
 msgid "Identity"
 msgstr "Identity"
 
-msgid "If this problem persists, please contact our support team with the error details above."
-msgstr "If this problem persists, please contact our support team with the error details above."
+msgid "Image asset not found"
+msgstr "Image asset not found"
+
+msgid "Image must be at most 4096 pixels wide and tall"
+msgstr "Image must be at most 4096 pixels wide and tall"
+
+msgid "Image must be smaller than 8 MB"
+msgstr "Image must be smaller than 8 MB"
 
 msgid "Increase quantity"
 msgstr "Increase quantity"
@@ -306,6 +414,9 @@ msgstr "Language"
 msgid "Large (128x128)"
 msgstr "Large (128x128)"
 
+msgid "Library"
+msgstr "Library"
+
 msgid "Light"
 msgstr "Light"
 
@@ -333,8 +444,14 @@ msgstr "Loading..."
 msgid "Looking for something specific?"
 msgstr "Looking for something specific?"
 
+msgid "Map background"
+msgstr "Map background"
+
 msgid "Map ID"
 msgstr "Map ID"
+
+msgid "Map not found"
+msgstr "Map not found"
 
 msgid "Map with id {input} not found"
 msgstr "Map with id {input} not found"
@@ -399,6 +516,9 @@ msgstr "New map"
 msgid "New Map"
 msgstr "New Map"
 
+msgid "New password must be at least 8 characters"
+msgstr "New password must be at least 8 characters"
+
 msgid "New Template"
 msgstr "New Template"
 
@@ -458,6 +578,9 @@ msgstr "NPC"
 
 msgid "Objects, hazards, and ambience"
 msgstr "Objects, hazards, and ambience"
+
+msgid "Only JPEG, PNG, and WebP images are supported"
+msgstr "Only JPEG, PNG, and WebP images are supported"
 
 msgid "Only map owners and GMs can edit tokens"
 msgstr "Only map owners and GMs can edit tokens"
@@ -552,6 +675,9 @@ msgstr "Redo"
 msgid "Refreshing"
 msgstr "Refreshing"
 
+msgid "Remove"
+msgstr "Remove"
+
 msgid "Remove {name}"
 msgstr "Remove {name}"
 
@@ -584,6 +710,9 @@ msgstr "Reorder item"
 
 msgid "Reorder row"
 msgstr "Reorder row"
+
+msgid "Replace texture"
+msgstr "Replace texture"
 
 msgid "Reset form"
 msgstr "Reset form"
@@ -660,9 +789,6 @@ msgstr "Set new session"
 msgid "Set up a new map"
 msgstr "Set up a new map"
 
-msgid "Shape template identity, movement, and sheet defaults."
-msgstr "Shape template identity, movement, and sheet defaults."
-
 msgid "Share"
 msgstr "Share"
 
@@ -693,6 +819,9 @@ msgstr "Speed"
 msgid "Step count"
 msgstr "Step count"
 
+msgid "Stored textures"
+msgstr "Stored textures"
+
 msgid "Structures"
 msgstr "Structures"
 
@@ -711,18 +840,20 @@ msgstr "Tags"
 msgid "Template description..."
 msgstr "Template description..."
 
-#. placeholder {0}: token.template.name
-msgid "Template: {0}"
-msgstr "Template: {0}"
+msgid "Template: "
+msgstr "Template: "
 
 msgid "Terrain"
 msgstr "Terrain"
 
-msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
-msgstr "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
+msgid "Texture deleted"
+msgstr "Texture deleted"
 
 msgid "Theme"
 msgstr "Theme"
+
+msgid "This asset is not stored in object storage"
+msgstr "This asset is not stored in object storage"
 
 msgid "This token changed elsewhere. Retry your edit."
 msgstr "This token changed elsewhere. Retry your edit."
@@ -769,9 +900,6 @@ msgstr "Tokens"
 msgid "Try Again"
 msgstr "Try Again"
 
-msgid "Try searching from the homepage or check our navigation menu for all available pages."
-msgstr "Try searching from the homepage or check our navigation menu for all available pages."
-
 msgid "Type"
 msgstr "Type"
 
@@ -796,11 +924,20 @@ msgstr "Updated"
 msgid "Upload placeholder"
 msgstr "Upload placeholder"
 
+msgid "Upload texture"
+msgstr "Upload texture"
+
+msgid "Uploading"
+msgstr "Uploading"
+
 msgid "User already exists"
 msgstr "User already exists"
 
 msgid "User has been deactivated"
 msgstr "User has been deactivated"
+
+msgid "Username is required"
+msgstr "Username is required"
 
 msgid "Value"
 msgstr "Value"
@@ -829,9 +966,6 @@ msgstr "Visible in public token template browsing."
 msgid "Water"
 msgstr "Water"
 
-msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
-msgstr "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
-
 #. placeholder {0}: auth.user.name
 msgid "Welcome Public {0}!"
 msgstr "Welcome Public {0}!"
@@ -854,8 +988,58 @@ msgstr "you"
 msgid "You do not have access to this map"
 msgstr "You do not have access to this map"
 
+msgid "You do not have permission to modify this map"
+msgstr "You do not have permission to modify this map"
+
+msgid "You must be signed in to upload assets"
+msgstr "You must be signed in to upload assets"
+
 msgid "Zoom in"
 msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
+
+msgid "Crop and rotate image"
+msgstr "Crop and rotate image"
+
+msgid "Delete image"
+msgstr "Delete image"
+
+msgid "Edit image"
+msgstr "Edit image"
+
+msgid "Failed to save the manipulated image"
+msgstr "Failed to save the manipulated image"
+
+msgid "Manipulated image saved"
+msgstr "Manipulated image saved"
+
+msgid "No background texture yet"
+msgstr "No background texture yet"
+
+msgid "Reset"
+msgstr "Reset"
+
+msgid "Rotate left"
+msgstr "Rotate left"
+
+msgid "Rotate right"
+msgstr "Rotate right"
+
+msgid ""
+"\n"
+"          Drag on the image to select a crop area. The original image is kept;\n"
+"          the result is saved as a new image.\n"
+"        "
+msgstr ""
+"\n"
+"          Drag on the image to select a crop area. The original image is kept;\n"
+"          the result is saved as a new image.\n"
+"        "
+
+msgid "You must be signed in to manipulate assets"
+msgstr "You must be signed in to manipulate assets"
+
+msgid "Manipulated image"
+msgstr "Manipulated image"

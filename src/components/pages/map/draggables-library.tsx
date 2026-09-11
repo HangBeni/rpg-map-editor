@@ -1,30 +1,25 @@
-import { Trans, useLingui } from '@lingui/react/macro';
-import { type JSX, useState } from 'react';
+import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 
+import { MapBackgroundPanel } from '@/components/pages/map/map-background-panel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 
 import { EditorSidePanel } from './editor-sidebar';
 import { TileLibraryContent } from './tile-content';
 import TokenContentLibary from './token-content-libary';
 
-type DraggablesSidebarTabs = 'tiles' | 'tokens';
-const tabs = [
-  {
-    label: <Trans>Tiles</Trans>,
-    value: 'tiles',
-  },
-  {
-    label: <Trans>Tokens</Trans>,
-    value: 'tokens',
-  },
-] as { label: JSX.Element; value: DraggablesSidebarTabs }[];
+type DraggablesSidebarTabs = 'background' | 'tiles' | 'tokens';
 
 export function DraggablesSidebar(
   props: Omit<
     React.ComponentProps<typeof TileLibraryContent>,
     'className' | 'scrollAreaClassName'
   > & {
+    background?: {
+      map: MapWithChunks;
+    };
     canWrite: boolean;
     onOpenChange?: (open: boolean) => void;
     onSelectTokenTemplate?: (templateId: string) => void;
@@ -34,7 +29,14 @@ export function DraggablesSidebar(
 ) {
   const { t } = useLingui();
   const [activeTab, setActiveTab] = useState<DraggablesSidebarTabs>('tiles');
+  // Defined in the component so labels re-render on language change.
+  const baseTabs: { label: string; value: DraggablesSidebarTabs }[] = [
+    { label: t`Tiles`, value: 'tiles' },
+    { label: t`Tokens`, value: 'tokens' },
+    { label: t`Background`, value: 'background' },
+  ];
   const {
+    background,
     canWrite,
     onOpenChange,
     onSelectTokenTemplate,
@@ -49,14 +51,14 @@ export function DraggablesSidebar(
       open={open}
       side='right'
       storageKey='map_editor_right_panel_open'
-      title={t`Tile Library`}
-      widthClassName='w-72'>
+      title={t`Library`}
+      widthClassName='w-92'>
       <Tabs
-        className='h-full'
+        className='min-h-0 flex-1'
         onValueChange={(tab) => setActiveTab(tab as DraggablesSidebarTabs)}
         value={activeTab}>
-        <TabsList className='w-full overflow-x-scroll *:min-w-max'>
-          {tabs.map((tab) => (
+        <TabsList className='w-full overflow-x-scroll rounded-none *:min-w-max'>
+          {baseTabs.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}
             </TabsTrigger>
@@ -69,6 +71,11 @@ export function DraggablesSidebar(
             {...tileLibraryProps}
           />
         </TabsContent>
+        {background && (
+          <TabsContent value='background' className='min-h-0 overflow-hidden'>
+            <MapBackgroundPanel map={background.map} />
+          </TabsContent>
+        )}
         <TabsContent value='tokens'>
           <TokenContentLibary
             canWrite={canWrite}

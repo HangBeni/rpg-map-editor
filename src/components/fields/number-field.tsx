@@ -27,7 +27,7 @@ export function NumberField({
       {label && (
         <Label
           className={cn(
-            'gap-1 font-medium text-sm leading-none',
+            'gap-1 text-sm leading-none font-medium',
             error && 'text-destructive'
           )}>
           {label}
@@ -36,7 +36,7 @@ export function NumberField({
       )}
       <Input
         className={cn(
-          'px-3 font-normal text-sm',
+          'px-3 text-sm font-normal',
           error && 'border-destructive focus-visible:ring-destructive',
           className
         )}
@@ -57,7 +57,7 @@ export function NumberField({
         type='text'
         {...rest}
       />
-      {error && <p className='font-medium text-destructive text-sm'>{error}</p>}
+      {error && <p className='text-sm font-medium text-destructive'>{error}</p>}
     </div>
   );
 }

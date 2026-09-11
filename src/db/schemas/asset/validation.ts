@@ -1,8 +1,8 @@
 import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
-import { assetTypeSchema } from '../enums/validation';
 import { asset } from '.';
+import { assetTypeSchema } from '../enums/validation';
 
 export const assetSchema = createSelectSchema(asset);
 

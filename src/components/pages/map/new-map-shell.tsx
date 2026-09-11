@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import { useMutation } from '@tanstack/react-query';
 import { redirect, useRouteContext } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -11,22 +11,25 @@ import {
 import { useAppForm } from '@/utils/form';
 
 export function NewMapShell() {
-  const { t } = useLingui();
   const { trpc, queryClient } = useRouteContext({
     from: '/_protected/map/$id',
   });
-
   const { mutateAsync: insert } = useMutation(
     trpc.map.insert.mutationOptions({
       onSuccess: (data) => {
         queryClient.invalidateQueries({
           queryKey: trpc.map.getMapById.queryKey(),
         });
-        redirect({ to: '/map/$id', params: { id: data }, throw: true });
+        redirect({
+          to: '/map/$id',
+          params: {
+            id: data,
+          },
+          throw: true,
+        });
       },
     })
   );
-
   const form = useAppForm({
     defaultValues: getDefaultMapValues(),
     validators: {
@@ -37,27 +40,28 @@ export function NewMapShell() {
         await insert(value);
       } catch (error) {
         if (Error.isError(error)) {
-          toast.error(t`Error during action`, { description: error.message });
+          toast.error(t`Error during action`, {
+            description: error.message,
+          });
         }
       }
     },
   });
-
   return (
     <div className='relative z-10 flex size-full items-center justify-center p-6'>
       <div className='w-full max-w-md rounded-lg border border-zinc-800 bg-zinc-950/80 p-6 shadow-[0_0_80px_rgba(34,197,94,0.12)]'>
         <div className='space-y-2'>
-          <p className='font-semibold text-emerald-400 text-xs uppercase tracking-[0.24em]'>
-            <Trans>New map</Trans>
+          <p className='text-xs font-semibold tracking-[0.24em] text-emerald-400 uppercase'>
+            {t`New map`}
           </p>
-          <h1 className='font-semibold text-2xl tracking-tight'>
-            <Trans>Set up a new map</Trans>
+          <h1 className='text-2xl font-semibold tracking-tight'>
+            {t`Set up a new map`}
           </h1>
-          <p className='text-sm text-zinc-500 leading-6'>
-            <Trans>
+          <p className='text-sm leading-6 text-zinc-500'>
+            {t`
               Creation is not wired to a save mutation yet. This page keeps the
               editor ready without inventing map data.
-            </Trans>
+            `}
           </p>
         </div>
 
@@ -84,7 +88,7 @@ export function NewMapShell() {
               )}
             </form.AppField>
             <form.SubmitButton className='mt-2 bg-emerald-600 text-emerald-950'>
-              <Trans>Create map</Trans>
+              {t`Create map`}
             </form.SubmitButton>
           </form.AppForm>
         </form>

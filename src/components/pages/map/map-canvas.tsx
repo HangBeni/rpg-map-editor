@@ -57,7 +57,7 @@ function MapTokenStackPopover({
       <PopoverTrigger asChild>
         <Button
           aria-label={t`${tokens.length} tokens on this cell`}
-          className='absolute right-0 bottom-0 z-30 flex h-5 min-w-5 items-center justify-center rounded-full border border-amber-300/70 bg-zinc-950/90 px-1 font-bold text-[10px] text-amber-100 shadow-black/40 shadow-sm backdrop-blur transition-colors hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200'
+          className='absolute right-0 bottom-0 z-30 flex h-5 min-w-5 items-center justify-center rounded-full border border-amber-300/70 bg-zinc-950/90 px-1 text-[10px] font-bold text-amber-100 shadow-sm shadow-black/40 backdrop-blur transition-colors hover:bg-zinc-900 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
           onClick={(event) => event.stopPropagation()}
           onKeyDown={(event) => event.stopPropagation()}
           onPointerDown={(event) => event.stopPropagation()}
@@ -76,7 +76,7 @@ function MapTokenStackPopover({
         onPointerDown={(event) => event.stopPropagation()}
         side='right'
         sideOffset={8}>
-        <div className='flex h-8 items-center justify-between border-zinc-800/80 border-b px-2 font-semibold text-[10px] text-zinc-400 uppercase'>
+        <div className='flex h-8 items-center justify-between border-b border-zinc-800/80 px-2 text-[10px] font-semibold text-zinc-400 uppercase'>
           <span>{t`Tokens`}</span>
           <span>{tokens.length}</span>
         </div>
@@ -104,6 +104,7 @@ function MapCanvasCell({
   canWrite,
   cell,
   column,
+  hasBackground,
   onEditToken,
   onPlaceToken,
   onRotateToken,
@@ -121,6 +122,7 @@ function MapCanvasCell({
   canWrite: boolean;
   cell: ParsedCell | undefined;
   column: number;
+  hasBackground: boolean;
   onEditToken: (tokenId: string) => void;
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
@@ -150,7 +152,8 @@ function MapCanvasCell({
     <div
       aria-label={`${column}, ${row}`}
       className={cn(
-        'absolute border-zinc-800/70 border-r border-b bg-[#0b0f12] transition-colors hover:bg-zinc-800/60',
+        'absolute border-r border-b border-zinc-800/70 transition-colors hover:bg-zinc-800/60',
+        hasBackground ? 'bg-transparent' : 'bg-[#0b0f12]',
         'data-[drop-hover=true]:bg-sky-950/40 data-[drop-hover=true]:outline-1 data-[drop-hover=true]:outline-sky-400',
         selected && 'outline-2 outline-emerald-500'
       )}
@@ -195,6 +198,7 @@ function MapCanvasCell({
 }
 
 export function MapCanvas({
+  backgroundUrl,
   canWrite,
   cells,
   height,
@@ -210,6 +214,7 @@ export function MapCanvas({
   tokens,
   width,
 }: {
+  backgroundUrl?: string;
   canWrite: boolean;
   cells: ParsedCell[];
   height: number;
@@ -249,6 +254,7 @@ export function MapCanvas({
     [cells]
   );
   const tokensByPosition = useMemo(() => getTokensByPosition(tokens), [tokens]);
+  // eslint-disable-next-line react/incompatible-library -- TanStack Virtual returns non-memoizable functions; React Compiler skips memoizing this component
   const columnVirtualizer = useVirtualizer({
     count: width,
     estimateSize: () => MAP_CELL_SIZE,
@@ -277,9 +283,23 @@ export function MapCanvas({
               rowVirtualizer.getTotalSize() + MAP_HEADER_SIZE + MAP_PADDING * 2,
             width: columnVirtualizer.getTotalSize() + MAP_PADDING * 2,
           }}>
+          {backgroundUrl && (
+            <img
+              alt=''
+              className='pointer-events-none absolute z-0 object-fill select-none'
+              draggable={false}
+              src={backgroundUrl}
+              style={{
+                height: height * MAP_CELL_SIZE,
+                left: MAP_PADDING,
+                top: MAP_PADDING + MAP_HEADER_SIZE,
+                width: width * MAP_CELL_SIZE,
+              }}
+            />
+          )}
           {virtualColumns.map((virtualColumn) => (
             <div
-              className='absolute flex items-center justify-center border-zinc-800 border-b text-[10px] text-zinc-600'
+              className='absolute flex items-center justify-center border-b border-zinc-800 text-[10px] text-zinc-600'
               key={`column-${virtualColumn.key}`}
               style={{
                 height: MAP_HEADER_SIZE,
@@ -301,6 +321,7 @@ export function MapCanvas({
                   canWrite={canWrite}
                   cell={cell}
                   column={column}
+                  hasBackground={!!backgroundUrl}
                   key={`${column}:${row}`}
                   onEditToken={onEditToken}
                   onPlaceToken={onPlaceToken}

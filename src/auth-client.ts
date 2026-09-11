@@ -1,6 +1,5 @@
 import {
   adminClient,
-  emailOTPClient,
   inferAdditionalFields,
   usernameClient,
 } from 'better-auth/client/plugins';
@@ -14,7 +13,6 @@ export const authClient = createAuthClient({
   plugins: [
     adminClient(),
     usernameClient(),
-    emailOTPClient(),
     inferAdditionalFields<typeof auth>(),
   ],
 });

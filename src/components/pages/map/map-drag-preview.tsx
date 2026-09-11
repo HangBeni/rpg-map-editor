@@ -16,7 +16,7 @@ export function MapDragPreview({
   return (
     <div
       className={cn(
-        'relative flex size-10 items-center justify-center rounded-full border font-bold text-sm uppercase shadow-xl',
+        'relative flex size-10 items-center justify-center rounded-full border text-sm font-bold uppercase shadow-xl',
         tokenTypeSelectedClasses,
         canceling && 'border-rose-400 bg-rose-950/80 text-rose-100'
       )}

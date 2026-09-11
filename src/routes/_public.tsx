@@ -10,7 +10,6 @@ export const Route = createFileRoute('/_public')({
 function RouteComponent() {
   return (
     <div className='flex flex-col gap-2 p-2'>
-      <h1 className='font-bold text-2xl'>JUST SAP IT! Start Public</h1>
       <div className='flex gap-2'>
         <LanguageSwitcher />
         <ThemeSwitcher />

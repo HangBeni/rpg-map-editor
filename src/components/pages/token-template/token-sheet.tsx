@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
 import { useHotkey } from '@tanstack/react-hotkeys';
 import { useMutation } from '@tanstack/react-query';
@@ -57,16 +57,16 @@ import { iconPresets, type SheetSection } from '@/utils/token-template';
 interface TokenSheetProps {
   tokenTemplate?: TokenTemplateWithAsset;
 }
-
 type TokenTemplateFormApi = TokenMetadataFormApi;
-
 export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   const { t, i18n } = useLingui();
   const { trpc, queryClient } = useRouteContext({
     from: '/_protected/token/$id',
   });
   const { toggleSidebar } = useSidebar();
-  const navigate = useNavigate({ from: '/token/$id' });
+  const navigate = useNavigate({
+    from: '/token/$id',
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeSection, setActiveSection] = useState<SheetSection>('inventory');
   const [assetPreview, setAssetPreview] = useState<string | null>(null);
@@ -74,30 +74,30 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     () => getTokenTemplateFormValues(tokenTemplate),
     [tokenTemplate]
   );
-
   const { mutateAsync: upsertTemplate } = useMutation(
     trpc.tokenTemplate.upsert.mutationOptions({
       onSuccess: async (saved) => {
         await Promise.all([
           queryClient.invalidateQueries({
-            queryKey: trpc.tokenTemplate.getById.queryKey({ id: saved.id }),
+            queryKey: trpc.tokenTemplate.getById.queryKey({
+              id: saved.id,
+            }),
           }),
           queryClient.invalidateQueries({
             queryKey: trpc.tokenTemplate.list.queryKey(),
           }),
         ]);
-
         await navigate({
           to: '/token/$id',
-          params: { id: saved.id },
+          params: {
+            id: saved.id,
+          },
           replace: true,
         });
-
         toast.success(t`Token template saved`);
       },
     })
   );
-
   const form = useAppForm({
     defaultValues,
     validationLogic: revalidateLogic({
@@ -114,12 +114,13 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
         form.reset(value);
       } catch (error) {
         if (Error.isError(error)) {
-          toast.error(t`Error during action`, { description: error.message });
+          toast.error(t`Error during action`, {
+            description: error.message,
+          });
         }
       }
     },
   });
-
   useHotkey(
     'Mod+S',
     () => {
@@ -130,24 +131,20 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       requireReset: true,
     }
   );
-
   useEffect(() => {
     return () => {
       if (assetPreview) URL.revokeObjectURL(assetPreview);
     };
   }, [assetPreview]);
 
-  /*
-    biome-ignore lint/correctness/useExhaustiveDependencies: Revalidate the form
-    after a locale change if it was already submitted,
-    so the error messages update to the new language
-   */
+  const submissionAttempts = form.state.submissionAttempts;
+  // Revalidate the form after a locale change if it was already submitted,
+  // so the error messages update to the new language.
   useEffect(() => {
-    if (form.state.submissionAttempts) {
+    if (submissionAttempts) {
       form.validate('submit');
     }
-  }, [i18n.locale, form.validate, form.state.submissionAttempts]);
-
+  }, [form, i18n.locale, submissionAttempts]);
   return (
     <form
       className='flex min-h-svh flex-col bg-background text-foreground'
@@ -176,7 +173,6 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     </form>
   );
 }
-
 function TokenSheetHeader({
   form,
   toggleSidebar,
@@ -185,7 +181,6 @@ function TokenSheetHeader({
   toggleSidebar: () => void;
 }) {
   const { t } = useLingui();
-
   return (
     <header className='flex flex-col gap-3 border-b bg-background/95 py-3 sm:flex-row sm:items-center sm:justify-between'>
       <div className='flex items-center gap-2'>
@@ -200,9 +195,7 @@ function TokenSheetHeader({
                 className='h-7 border-amber-500/40 bg-amber-500/10 px-3 text-amber-800 dark:text-amber-200'
                 variant='outline'>
                 <CircleDashed className='size-4' />
-                <span className='text-sm'>
-                  <Trans>Unsaved</Trans>
-                </span>
+                <span className='text-sm'>{t`Unsaved`}</span>
               </Badge>
             )
           }
@@ -216,10 +209,8 @@ function TokenSheetHeader({
     </header>
   );
 }
-
 function CreateVariantButton({ form }: { form: TokenTemplateFormApi }) {
   const { t } = useLingui();
-
   return (
     <form.Subscribe selector={(state) => state.values.id}>
       {(id) => (
@@ -239,7 +230,7 @@ function CreateVariantButton({ form }: { form: TokenTemplateFormApi }) {
               type='button'
               variant='outline'>
               <CopyPlus className='size-4' />
-              <Trans>Create Variant</Trans>
+              {t`Create Variant`}
             </Button>
           )}
         </form.Subscribe>
@@ -247,7 +238,6 @@ function CreateVariantButton({ form }: { form: TokenTemplateFormApi }) {
     </form.Subscribe>
   );
 }
-
 function ResetButton({ form }: { form: TokenTemplateFormApi }) {
   const { t } = useLingui();
 
@@ -271,8 +261,9 @@ function ResetButton({ form }: { form: TokenTemplateFormApi }) {
     </form.Subscribe>
   );
 }
-
 function SaveButton({ form }: { form: TokenTemplateFormApi }) {
+  const { t } = useLingui();
+
   return (
     <form.Subscribe selector={(state) => state.isDefaultValue}>
       {(isDefaultValue) => (
@@ -282,7 +273,7 @@ function SaveButton({ form }: { form: TokenTemplateFormApi }) {
               className='w-full sm:w-auto'
               disabled={isDefaultValue || isSubmitting}>
               <Save className='size-4' />
-              <Trans>Save</Trans>
+              {t`Save`}
             </form.SubmitButton>
           )}
         </form.Subscribe>
@@ -290,7 +281,6 @@ function SaveButton({ form }: { form: TokenTemplateFormApi }) {
     </form.Subscribe>
   );
 }
-
 function BasicInfoSection({
   assetPreview,
   fileInputRef,
@@ -314,13 +304,13 @@ function BasicInfoSection({
             tokenTypePanelClasses
           )}>
           <div className='flex flex-col gap-1'>
-            <h1 className='font-semibold text-xl tracking-tight'>
-              <Trans>Basic Info</Trans>
+            <h1 className='text-xl font-semibold tracking-tight'>
+              {t`Basic Info`}
             </h1>
-            <p className='text-muted-foreground text-sm'>
-              <Trans>
+            <p className='text-sm text-muted-foreground'>
+              {t`
                 Shape template identity, movement, and sheet defaults.
-              </Trans>
+              `}
             </p>
           </div>
 
@@ -350,8 +340,8 @@ function BasicInfoSection({
               </form.AppField>
               <div className='grid gap-4 md:grid-cols-[minmax(0,1fr)_10rem] md:items-start'>
                 <div className='grid gap-2'>
-                  <Label className='gap-1 font-medium text-sm leading-none'>
-                    <Trans>Type</Trans>
+                  <Label className='gap-1 text-sm leading-none font-medium'>
+                    {t`Type`}
                   </Label>
                   <form.AppField name='metadata.type'>
                     {(typeField) => (
@@ -382,7 +372,6 @@ function BasicInfoSection({
     </form.Subscribe>
   );
 }
-
 function IconPresetField({
   assetPreview,
   fileInputRef,
@@ -397,18 +386,16 @@ function IconPresetField({
   tokenType: TokenTemplateFormApi['state']['values']['metadata']['type'];
 }) {
   const { t } = useLingui();
+
   const clearAssetPreview = () => {
     setAssetPreview((previous) => {
       if (previous) URL.revokeObjectURL(previous);
       return null;
     });
   };
-
   return (
     <div className='grid gap-3'>
-      <Label className='text-muted-foreground text-xs'>
-        <Trans>Icon</Trans>
-      </Label>
+      <Label className='text-xs text-muted-foreground'>{t`Icon`}</Label>
       <input
         accept='image/*'
         className='hidden'
@@ -440,9 +427,7 @@ function IconPresetField({
         ) : (
           <>
             <Upload className='size-5 transition group-hover:-translate-y-0.5' />
-            <span className='text-xs'>
-              <Trans>Upload placeholder</Trans>
-            </span>
+            <span className='text-xs'>{t`Upload placeholder`}</span>
           </>
         )}
       </Button>
@@ -453,7 +438,7 @@ function IconPresetField({
               <DropdownMenuTrigger className='lg:hidden' asChild>
                 <Button type='button' variant='outline'>
                   <Images />
-                  <Trans>Or select an icon preset</Trans>
+                  {t`Or select an icon preset`}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className='grid grid-cols-4 gap-3'>
@@ -502,7 +487,6 @@ function IconPresetField({
     </div>
   );
 }
-
 function PublicField({
   form,
   tokenType,
@@ -529,8 +513,8 @@ function PublicField({
             </div>
             <div className='grid gap-1.5'>
               <CheckboxField label={t`Public`} optional />
-              <p className='text-muted-foreground text-xs leading-relaxed'>
-                <Trans>Visible in public token template browsing.</Trans>
+              <p className='text-xs leading-relaxed text-muted-foreground'>
+                {t`Visible in public token template browsing.`}
               </p>
             </div>
           </div>

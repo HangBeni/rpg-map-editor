@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Hash, MoreHorizontal, NotebookText } from 'lucide-react';
 import { useState } from 'react';
 
@@ -53,16 +53,14 @@ export const ExtrasSection = withForm({
           return (
             <div>
               <SectionHeader
-                actionLabel={<Trans>Add Tag</Trans>}
-                description={
-                  <Trans>
+                actionLabel={t`Add Tag`}
+                description={t`
                     Extra notes and searchable labels for template browsing.
-                  </Trans>
-                }
+                  `}
                 icon={MoreHorizontal}
                 onAdd={addTag}
                 tokenType={tokenType}
-                title={<Trans>Extras</Trans>}
+                title={t`Extras`}
               />
               <div className='grid gap-4 pt-4'>
                 <div
@@ -80,9 +78,7 @@ export const ExtrasSection = withForm({
                       data-token-type={tokenType}>
                       <NotebookText className='size-4' />
                     </div>
-                    <Label className='font-medium text-sm'>
-                      <Trans>Notes</Trans>
-                    </Label>
+                    <Label className='text-sm font-medium'>{t`Notes`}</Label>
                   </div>
                   <form.AppField name='metadata.extras.notes'>
                     {({ TextareaField }) => (
@@ -95,12 +91,12 @@ export const ExtrasSection = withForm({
                   </form.AppField>
                 </div>
                 <div className='grid gap-2'>
-                  <Label className='text-muted-foreground text-xs'>
-                    <Trans>Tags</Trans>
+                  <Label className='text-xs text-muted-foreground'>
+                    {t`Tags`}
                   </Label>
                   {tags.length === 0 ? (
                     <EmptyState icon={Hash} tokenType={tokenType}>
-                      <Trans>No tags yet. Add one to get started.</Trans>
+                      {t`No tags yet. Add one to get started.`}
                     </EmptyState>
                   ) : (
                     <div className='flex flex-wrap gap-2'>
@@ -192,7 +188,7 @@ function TagField({
                   type='button'>
                   <Badge
                     className={cn(
-                      'h-8 min-w-0 max-w-full justify-start px-2 text-left font-medium text-sm transition hover:bg-accent hover:text-accent-foreground',
+                      'h-8 max-w-full min-w-0 justify-start px-2 text-left text-sm font-medium transition hover:bg-accent hover:text-accent-foreground',
                       tokenTypeEditorAccentClasses,
                       error &&
                         'border-destructive bg-destructive/10 text-destructive'
@@ -206,7 +202,7 @@ function TagField({
                 </button>
               )}
               {error && (
-                <p className='font-medium text-destructive text-sm'>{error}</p>
+                <p className='text-sm font-medium text-destructive'>{error}</p>
               )}
             </div>
             <IconButton label={t`Remove tag`} onClick={onRemove} />

@@ -1,5 +1,5 @@
 import { useDraggable } from '@dnd-kit/core';
-import { Trans } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { FileQuestion } from 'lucide-react';
 import { useMemo } from 'react';
 
@@ -42,7 +42,6 @@ function TokenTemplateCard({
       tokenType: category,
     },
   });
-
   return (
     <button
       {...attributes}
@@ -60,22 +59,20 @@ function TokenTemplateCard({
       onClick={() => onSelect?.(template.id)}
       ref={setNodeRef}
       type='button'>
-      <span className='w-full truncate font-medium text-xs'>
+      <span className='w-full truncate text-xs font-medium'>
         {template.name}
       </span>
       {template.description ? (
-        <span className='mt-1 line-clamp-1 text-muted-foreground text-xs'>
+        <span className='mt-1 line-clamp-1 text-xs text-muted-foreground'>
           {template.description}
         </span>
       ) : null}
     </button>
   );
 }
-
 function getTokenTemplateCategory(template: TokenTemplateWithAsset) {
   return template.metadata.type || 'Uncategorized';
 }
-
 function getTokenTemplateGroups(templates: TokenTemplateWithAsset[]) {
   const groups = new Map<
     string,
@@ -85,7 +82,6 @@ function getTokenTemplateGroups(templates: TokenTemplateWithAsset[]) {
       templates: TokenTemplateWithAsset[];
     }
   >();
-
   for (const template of templates) {
     const category = getTokenTemplateCategory(template);
     const group = groups.get(category);
@@ -94,19 +90,16 @@ function getTokenTemplateGroups(templates: TokenTemplateWithAsset[]) {
       group.templates.push(template);
       continue;
     }
-
     groups.set(category, {
       category,
       count: 1,
       templates: [template],
     });
   }
-
   return Array.from(groups.values()).sort((first, second) =>
     first.category.localeCompare(second.category)
   );
 }
-
 export default function TokenContentLibary({
   canWrite,
   onSelectTemplate,
@@ -116,35 +109,33 @@ export default function TokenContentLibary({
   onSelectTemplate?: (templateId: string) => void;
   templates: TokenTemplateWithAsset[];
 }) {
+  const { t } = useLingui();
   const categoryGroups = useMemo(
     () => getTokenTemplateGroups(templates),
     [templates]
   );
-
   return (
     <div
       className='flex min-h-0 flex-1 flex-col transition-colors data-[token-drag-cancel-active=true]:bg-rose-950/20 data-[token-drag-cancel-active=true]:outline data-[token-drag-cancel-active=true]:outline-rose-400/60'
       data-token-drag-cancel-zone='true'>
       <div className='border-b p-3'>
-        <div className='flex items-center gap-2 font-semibold text-sm'>
+        <div className='flex items-center gap-2 text-sm font-semibold'>
           <FileQuestion className='size-4 text-sky-500' />
-          <Trans>Tokens</Trans>
+          {t`Tokens`}
         </div>
       </div>
       <ScrollArea className='min-h-0 flex-1'>
         <div className='space-y-2 p-3'>
           {categoryGroups.length === 0 ? (
-            <EmptyPanelText>
-              <Trans>No tokens found.</Trans>
-            </EmptyPanelText>
+            <EmptyPanelText>{t`No tokens found.`}</EmptyPanelText>
           ) : (
             <Accordion className='space-y-2' type='multiple'>
               {categoryGroups.map((item) => (
                 <AccordionItem
-                  className='border! rounded-md'
+                  className='rounded-md border!'
                   key={item.category}
                   value={item.category}>
-                  <AccordionTrigger className='h-8 items-center px-3 font-bold text-xs uppercase tracking-wide hover:no-underline'>
+                  <AccordionTrigger className='h-8 items-center px-3 text-xs font-bold tracking-wide uppercase hover:no-underline'>
                     <span>{item.category}</span>
                     <Badge
                       data-token-type={item.category}

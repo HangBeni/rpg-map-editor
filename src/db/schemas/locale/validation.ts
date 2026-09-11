@@ -9,7 +9,7 @@ export const localeSchema = z.enum(locales);
 export function getLocaleLabel(locale: Locale) {
   if (locale === 'en') return t`English`;
   if (locale === 'hu') return t`Hungarian`;
-  throw new Error(`Unknown locale: ${locale}`);
+  throw new Error(`Unknown locale: ${String(locale)}`);
 }
 
 export function isValidLocale(locale: string): locale is Locale {

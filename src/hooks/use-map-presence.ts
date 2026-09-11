@@ -138,13 +138,11 @@ export function useMapPresence({ mapId }: UseMapPresenceOptions) {
     }
 
     return [...activePresenceByUser]
-      .map(
-        ([viewerUserId, presence]): MapViewer => ({
-          isCurrentUser: viewerUserId === userId,
-          userId: viewerUserId,
-          username: presence.username,
-        })
-      )
+      .map(([viewerUserId, presence]): MapViewer => ({
+        isCurrentUser: viewerUserId === userId,
+        userId: viewerUserId,
+        username: presence.username,
+      }))
       .sort((first, second) => {
         if (first.isCurrentUser !== second.isCurrentUser) {
           return first.isCurrentUser ? -1 : 1;

@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 
 import {
   Select,
@@ -27,7 +27,7 @@ export function TypeSelect({
         <span className='flex min-w-0 items-center gap-3'>
           <SelectedIcon className='size-4 shrink-0' />
           <span className='min-w-0'>
-            <span className='block truncate font-medium text-sm'>
+            <span className='block truncate text-sm font-medium'>
               <TokenTypeLabel type={type} />
             </span>
           </span>
@@ -44,7 +44,7 @@ export function TypeSelect({
                   <span className='block font-medium'>
                     <TokenTypeLabel type={option.value} />
                   </span>
-                  <span className='block text-muted-foreground text-xs'>
+                  <span className='block text-xs text-muted-foreground'>
                     <TokenTypeDescription type={option.value} />
                   </span>
                 </span>
@@ -58,27 +58,31 @@ export function TypeSelect({
 }
 
 function TokenTypeLabel({ type }: { type: TokenTemplateType }) {
+  const { t } = useLingui();
+
   switch (type) {
     case 'character':
-      return <Trans>Character</Trans>;
+      return t`Character`;
     case 'monster':
-      return <Trans>Monster</Trans>;
+      return t`Monster`;
     case 'neutral':
-      return <Trans>Neutral</Trans>;
+      return t`Neutral`;
     case 'npc':
-      return <Trans>NPC</Trans>;
+      return t`NPC`;
   }
 }
 
 function TokenTypeDescription({ type }: { type: TokenTemplateType }) {
+  const { t } = useLingui();
+
   switch (type) {
     case 'character':
-      return <Trans>Player controlled heroes</Trans>;
+      return t`Player controlled heroes`;
     case 'monster':
-      return <Trans>Hostile creatures</Trans>;
+      return t`Hostile creatures`;
     case 'neutral':
-      return <Trans>Objects, hazards, and ambience</Trans>;
+      return t`Objects, hazards, and ambience`;
     case 'npc':
-      return <Trans>Non-player characters</Trans>;
+      return t`Non-player characters`;
   }
 }

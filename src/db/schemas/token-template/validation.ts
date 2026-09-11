@@ -2,8 +2,8 @@ import { t } from '@lingui/core/macro';
 import { createSelectSchema } from 'drizzle-zod';
 import z from 'zod';
 
-import { assetSchema } from '../asset/validation';
 import { tokenTemplate } from '.';
+import { assetSchema } from '../asset/validation';
 import {
   normalizeTokenTemplateMetadata,
   tokenTemplateMetadataSchema,

@@ -45,7 +45,8 @@ const multiSelectVariants = cva('m-1 rounded-sm', {
  * Props for MultiSelect component
  */
 interface MultiSelectProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof multiSelectVariants> {
   /**
    * An array of option objects to be displayed in the multi-select component.
@@ -123,7 +124,6 @@ export const MultiSelect = React.forwardRef<
       defaultValue = [],
       maxCount = 2,
       modalPopover = false,
-      asChild = false,
       enableSearch = false,
       className,
       value,
@@ -222,7 +222,7 @@ export const MultiSelect = React.forwardRef<
               </div>
             ) : (
               <div className='mx-auto flex w-full items-center justify-between'>
-                <span className='mr-2 text-muted-foreground text-sm'>
+                <span className='mr-2 text-sm text-muted-foreground'>
                   {placeholder || t`Select a value`}
                 </span>
                 <ChevronDown className='text-muted-foreground opacity-50' />

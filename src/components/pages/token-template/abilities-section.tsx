@@ -3,7 +3,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Sparkles } from 'lucide-react';
 
 import {
@@ -49,6 +49,7 @@ export const AbilitiesSection = withForm({
     onDynamic: tokenTemplateFormSchema,
   },
   render: function AbilitiesSection({ form, tokenType }) {
+    const { t } = useLingui();
     const sensors = useSortableItemSensors();
 
     return (
@@ -76,22 +77,18 @@ export const AbilitiesSection = withForm({
           return (
             <div>
               <SectionHeader
-                actionLabel={<Trans>Add Ability</Trans>}
-                description={
-                  <Trans>
-                    Reusable actions, traits, or stat rows for this template.
-                  </Trans>
-                }
+                actionLabel={t`Add Ability`}
+                description={t`Reusable actions, traits, or stat rows for this template.`}
                 icon={Sparkles}
                 onAdd={() =>
                   abilitiesField.pushValue(createAbility(items.length))
                 }
                 tokenType={tokenType}
-                title={<Trans>Abilities</Trans>}
+                title={t`Abilities`}
               />
               {items.length === 0 ? (
                 <EmptyState icon={Sparkles} tokenType={tokenType}>
-                  <Trans>No abilities yet. Add one to get started.</Trans>
+                  {t`No abilities yet. Add one to get started.`}
                 </EmptyState>
               ) : (
                 <DndContext
@@ -227,7 +224,7 @@ function AbilityItem({
                           'pt-1',
                           error && 'text-destructive hover:text-destructive'
                         )}>
-                        <Trans>Description</Trans>
+                        {t`Description`}
                       </AccordionTrigger>
                       <AccordionContent className='grid gap-2 pt-2 pb-0'>
                         <TextareaField

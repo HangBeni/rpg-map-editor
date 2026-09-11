@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { MessageSquare, Send, Users } from 'lucide-react';
 
 import { Accordion } from '@/components/ui/accordion';
@@ -33,26 +33,22 @@ export function EditorSidebarContent({
             <SidebarPanel
               count={0}
               icon={<Users className='size-4' />}
-              title={<Trans>Shared with</Trans>}
+              title={t`Shared with`}
               value='shared-with'>
-              <EmptyPanelText>
-                <Trans>No shared users yet.</Trans>
-              </EmptyPanelText>
+              <EmptyPanelText>{t`No shared users yet.`}</EmptyPanelText>
             </SidebarPanel>
 
             <SidebarPanel
               count={0}
               icon={<MessageSquare className='size-4' />}
-              title={<Trans>Comments</Trans>}
+              title={t`Comments`}
               value='comments'>
-              <EmptyPanelText>
-                <Trans>No comments yet.</Trans>
-              </EmptyPanelText>
+              <EmptyPanelText>{t`No comments yet.`}</EmptyPanelText>
             </SidebarPanel>
           </Accordion>
         </div>
       </ScrollArea>
-      <div className='flex gap-2 border-zinc-800 border-t p-2'>
+      <div className='flex gap-2 border-t border-zinc-800 p-2'>
         <Input
           className='h-9 border-zinc-700 bg-zinc-800/80 text-sm text-zinc-300'
           disabled={!selectedCell}

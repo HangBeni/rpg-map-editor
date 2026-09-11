@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import {
   Eraser,
   Grid3X3,
@@ -22,10 +22,8 @@ import {
 import { IconButton } from '@/components/ui/icon-button';
 
 export function EditorFooter() {
-  const { t } = useLingui();
-
   return (
-    <footer className='shrink-0 border-zinc-800 border-t bg-[#111418] px-2 py-2 md:h-12 md:px-3 md:py-0'>
+    <footer className='shrink-0 border-t border-zinc-800 bg-[#111418] px-2 py-2 md:h-12 md:px-3 md:py-0'>
       <div className='flex min-w-0 items-center md:grid md:h-full md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-3'>
         <div className='hidden items-center gap-2 md:flex'>
           <IconButton disabled label={t`Undo`}>
@@ -61,19 +59,19 @@ export function EditorFooter() {
               className='border-zinc-800 bg-[#111418] text-zinc-200'>
               <DropdownMenuItem className='bg-emerald-600/15 text-emerald-300 focus:bg-emerald-600/20 focus:text-emerald-200'>
                 <Paintbrush className='size-4' />
-                <Trans>Paint</Trans>
+                {t`Paint`}
               </DropdownMenuItem>
               <DropdownMenuItem className='focus:bg-zinc-800 focus:text-zinc-100'>
                 <Eraser className='size-4' />
-                <Trans>Erase</Trans>
+                {t`Erase`}
               </DropdownMenuItem>
               <DropdownMenuItem className='focus:bg-zinc-800 focus:text-zinc-100'>
                 <MousePointer2 className='size-4' />
-                <Trans>Select</Trans>
+                {t`Select`}
               </DropdownMenuItem>
               <DropdownMenuItem className='focus:bg-zinc-800 focus:text-zinc-100'>
                 <Hand className='size-4' />
-                <Trans>Pan</Trans>
+                {t`Pan`}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -114,9 +112,7 @@ export function EditorFooter() {
               disabled
               size='sm'>
               <Save className='size-4' />
-              <span className='hidden sm:inline'>
-                <Trans>Save</Trans>
-              </span>
+              <span className='hidden sm:inline'>{t`Save`}</span>
             </Button>
             <Button
               className='h-8 border-zinc-700 bg-transparent px-2 text-zinc-200 hover:bg-zinc-800 sm:px-3'
@@ -124,9 +120,7 @@ export function EditorFooter() {
               size='sm'
               variant='outline'>
               <Share2 className='size-4' />
-              <span className='hidden sm:inline'>
-                <Trans>Share</Trans>
-              </span>
+              <span className='hidden sm:inline'>{t`Share`}</span>
             </Button>
           </div>
         </div>
