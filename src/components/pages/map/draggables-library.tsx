@@ -21,6 +21,10 @@ const baseTabs = [
     label: t`Tokens`,
     value: 'tokens',
   },
+  {
+    label: t`Background`,
+    value: 'background',
+  },
 ] as { label: string; value: DraggablesSidebarTabs }[];
 
 export function DraggablesSidebar(
@@ -49,15 +53,6 @@ export function DraggablesSidebar(
     templates,
     ...tileLibraryProps
   } = props;
-  const tabs = background
-    ? [
-        {
-          label: t`Background`,
-          value: 'background' as const,
-        },
-        ...baseTabs,
-      ]
-    : baseTabs;
 
   return (
     <EditorSidePanel
@@ -72,7 +67,7 @@ export function DraggablesSidebar(
         onValueChange={(tab) => setActiveTab(tab as DraggablesSidebarTabs)}
         value={activeTab}>
         <TabsList className='w-full overflow-x-scroll rounded-none *:min-w-max'>
-          {tabs.map((tab) => (
+          {baseTabs.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}
             </TabsTrigger>
