@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
@@ -21,6 +21,7 @@ export const Route = createFileRoute('/_protected')({
   },
 });
 function RouteComponent() {
+  const { t } = useLingui();
   return (
     <div className='flex flex-col gap-2 p-2'>
       <div className='flex gap-2'>

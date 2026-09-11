@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Moon, Sun } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { cn } from '@/utils';
 import { useTheme } from './theme-provider';
 
 export function ThemeSwitcher() {
+  const { t } = useLingui();
   const { theme, setTheme } = useTheme();
   return (
     <DropdownMenu>

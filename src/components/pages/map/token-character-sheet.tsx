@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import {
   Backpack,
   BookOpen,
@@ -46,6 +46,7 @@ export function TokenCharacterSheet({
   token,
   setEdit,
 }: TokenCharacterSheetProps) {
+  const { t } = useLingui();
   const name = getPlacedTokenName(token);
   const metadata = normalizeTokenTemplateMetadata(token.metadata);
   const tokenType = metadata.type;

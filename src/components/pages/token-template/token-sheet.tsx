@@ -1,4 +1,3 @@
-import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
 import { useHotkey } from '@tanstack/react-hotkeys';
@@ -60,7 +59,7 @@ interface TokenSheetProps {
 }
 type TokenTemplateFormApi = TokenMetadataFormApi;
 export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
-  const { i18n } = useLingui();
+  const { t, i18n } = useLingui();
   const { trpc, queryClient } = useRouteContext({
     from: '/_protected/token/$id',
   });
@@ -181,6 +180,7 @@ function TokenSheetHeader({
   form: TokenTemplateFormApi;
   toggleSidebar: () => void;
 }) {
+  const { t } = useLingui();
   return (
     <header className='flex flex-col gap-3 border-b bg-background/95 py-3 sm:flex-row sm:items-center sm:justify-between'>
       <div className='flex items-center gap-2'>
@@ -210,6 +210,7 @@ function TokenSheetHeader({
   );
 }
 function CreateVariantButton({ form }: { form: TokenTemplateFormApi }) {
+  const { t } = useLingui();
   return (
     <form.Subscribe selector={(state) => state.values.id}>
       {(id) => (
@@ -238,6 +239,8 @@ function CreateVariantButton({ form }: { form: TokenTemplateFormApi }) {
   );
 }
 function ResetButton({ form }: { form: TokenTemplateFormApi }) {
+  const { t } = useLingui();
+
   return (
     <form.Subscribe selector={(state) => state.values.id}>
       {(id) => (
@@ -259,6 +262,8 @@ function ResetButton({ form }: { form: TokenTemplateFormApi }) {
   );
 }
 function SaveButton({ form }: { form: TokenTemplateFormApi }) {
+  const { t } = useLingui();
+
   return (
     <form.Subscribe selector={(state) => state.isDefaultValue}>
       {(isDefaultValue) => (
@@ -287,6 +292,8 @@ function BasicInfoSection({
   form: TokenTemplateFormApi;
   setAssetPreview: Dispatch<SetStateAction<string | null>>;
 }) {
+  const { t } = useLingui();
+
   return (
     <form.Subscribe selector={(state) => state.values.metadata.type}>
       {(tokenType) => (
@@ -378,6 +385,8 @@ function IconPresetField({
   setAssetPreview: Dispatch<SetStateAction<string | null>>;
   tokenType: TokenTemplateFormApi['state']['values']['metadata']['type'];
 }) {
+  const { t } = useLingui();
+
   const clearAssetPreview = () => {
     setAssetPreview((previous) => {
       if (previous) URL.revokeObjectURL(previous);
@@ -485,6 +494,8 @@ function PublicField({
   form: TokenTemplateFormApi;
   tokenType: TokenTemplateFormApi['state']['values']['metadata']['type'];
 }) {
+  const { t } = useLingui();
+
   return (
     <form.AppField name='public'>
       {({ CheckboxField, state }) => (

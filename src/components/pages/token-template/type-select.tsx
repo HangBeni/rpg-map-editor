@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 
 import {
   Select,
@@ -58,6 +58,8 @@ export function TypeSelect({
 }
 
 function TokenTypeLabel({ type }: { type: TokenTemplateType }) {
+  const { t } = useLingui();
+
   switch (type) {
     case 'character':
       return t`Character`;
@@ -71,6 +73,8 @@ function TokenTypeLabel({ type }: { type: TokenTemplateType }) {
 }
 
 function TokenTypeDescription({ type }: { type: TokenTemplateType }) {
+  const { t } = useLingui();
+
   switch (type) {
     case 'character':
       return t`Player controlled heroes`;

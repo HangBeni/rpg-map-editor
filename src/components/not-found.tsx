@@ -1,10 +1,11 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Home, Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
 export default function NotFoundComponent() {
+  const { t } = useLingui();
   return (
     <div className='flex min-h-screen items-center justify-center bg-background px-4'>
       <div className='w-full max-w-2xl text-center'>

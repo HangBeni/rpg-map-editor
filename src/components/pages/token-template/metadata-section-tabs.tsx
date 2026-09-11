@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import type { Dispatch, SetStateAction } from 'react';
 
 import { AbilitiesSection } from '@/components/pages/token-template/abilities-section';
@@ -162,6 +162,7 @@ function SectionCount({
 }
 
 function SectionLabel({ section }: { section: SheetSection }) {
+  const { t } = useLingui();
   switch (section) {
     case 'abilities':
       return t`Abilities`;

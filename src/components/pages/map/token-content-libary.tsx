@@ -1,5 +1,5 @@
 import { useDraggable } from '@dnd-kit/core';
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { FileQuestion } from 'lucide-react';
 import { useMemo } from 'react';
 
@@ -109,6 +109,7 @@ export default function TokenContentLibary({
   onSelectTemplate?: (templateId: string) => void;
   templates: TokenTemplateWithAsset[];
 }) {
+  const { t } = useLingui();
   const categoryGroups = useMemo(
     () => getTokenTemplateGroups(templates),
     [templates]

@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import {
   useInfiniteQuery,
   useMutation,
@@ -112,6 +112,7 @@ function TokenEditorShell({
   isNew?: boolean;
   tokenTemplate?: TokenTemplateWithAsset;
 }) {
+  const { t } = useLingui();
   const navigate = Route.useNavigate();
   const { trpc, queryClient } = Route.useRouteContext();
   const [search, setSearch] = useState<string | undefined>(undefined);
@@ -425,6 +426,7 @@ function TemplateRailLoadMoreItem({
   onLoadMore: () => void;
   style?: CSSProperties;
 }) {
+  const { t } = useLingui();
   return (
     <SidebarMenuItem
       className={cn(
@@ -470,6 +472,7 @@ function useCloseTokenSidebar() {
   };
 }
 function NewTemplateLink() {
+  const { t } = useLingui();
   const closeSidebar = useCloseTokenSidebar();
   return (
     <Link

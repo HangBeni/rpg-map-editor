@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -23,6 +23,7 @@ export const Route = createFileRoute('/login')({
   },
 });
 function RouteComponent() {
+  const { t } = useLingui();
   const navigate = Route.useNavigate();
   const { mutate: login } = useMutation({
     mutationFn: async (values: { credential: string; password: string }) => {

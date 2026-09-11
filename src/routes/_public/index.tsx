@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { createFileRoute } from '@tanstack/react-router';
 
 import SignOutButton from '@/components/sign-out-button';
@@ -9,6 +9,7 @@ export const Route = createFileRoute('/_public/')({
   component: RouteComponent,
 });
 function RouteComponent() {
+  const { t } = useLingui();
   const { auth } = Route.useRouteContext();
   return (
     <div className='flex flex-col gap-2'>

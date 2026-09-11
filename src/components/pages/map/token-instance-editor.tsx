@@ -1,4 +1,3 @@
-import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
 import { useSelector } from '@tanstack/react-form';
@@ -64,7 +63,7 @@ export function TokenInstanceEditor({
   onSave,
   token,
 }: TokenInstanceEditorProps) {
-  const { i18n } = useLingui();
+  const { t, i18n } = useLingui();
   const isMobile = useIsMobile();
   const [closeRequested, setCloseRequested] = useState(false);
   const [activeSection, setActiveSection] = useState<SheetSection>('inventory');
