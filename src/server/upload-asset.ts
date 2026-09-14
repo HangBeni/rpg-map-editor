@@ -69,12 +69,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
     } catch {
       throw new Error(i18n.t(msg`File is not a valid image`));
     }
-    if (
-      !width ||
-      !height ||
-      width > MAX_DIMENSION ||
-      height > MAX_DIMENSION
-    ) {
+    if (!width || !height || width > MAX_DIMENSION || height > MAX_DIMENSION) {
       throw new Error(
         i18n.t(msg`Image must be at most 4096 pixels wide and tall`)
       );

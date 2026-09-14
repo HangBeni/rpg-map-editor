@@ -1,7 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 import { useHotkey } from '@tanstack/react-hotkeys';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent } from 'react';
+import type {
+  CSSProperties,
+  KeyboardEvent,
+  MouseEvent,
+  PointerEvent,
+} from 'react';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -294,12 +299,15 @@ export function MapCanvas({
     },
     []
   );
-  const handlePanClickCapture = useCallback((event: MouseEvent<HTMLDivElement>) => {
-    if (!suppressNextClickRef.current) return;
-    suppressNextClickRef.current = false;
-    event.preventDefault();
-    event.stopPropagation();
-  }, []);
+  const handlePanClickCapture = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      if (!suppressNextClickRef.current) return;
+      suppressNextClickRef.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    []
+  );
   const handleRotationCancelChange = useCallback(
     (cancel: (() => void) | null) => {
       activeRotationCancelRef.current = cancel;

@@ -50,7 +50,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
   const [zoom, setZoom] = useState(1);
-  const [tool, setTool] = useState<EditorTool>('paint');
+  const [tool, setTool] = useState<EditorTool>('select');
   const disableTokenDrag = tool === 'pan';
   const zoomIn = () =>
     setZoom((value) => Math.min(ZOOM_MAX, +(value + ZOOM_STEP).toFixed(2)));

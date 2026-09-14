@@ -1,4 +1,4 @@
-export type EditorTool = 'paint' | 'erase' | 'select' | 'pan';
+export type EditorTool = 'erase' | 'select' | 'pan';
 
 export type ParsedCell = {
   key: string;

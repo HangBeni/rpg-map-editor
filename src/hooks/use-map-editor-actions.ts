@@ -296,7 +296,9 @@ export function useMapEditorActions({
 
     if (dragData.x === cell.x && dragData.y === cell.y) return;
 
-    const before = tokens.find((candidate) => candidate.id === dragData.tokenId);
+    const before = tokens.find(
+      (candidate) => candidate.id === dragData.tokenId
+    );
 
     try {
       const transaction = tokenInstancesCollection.update(

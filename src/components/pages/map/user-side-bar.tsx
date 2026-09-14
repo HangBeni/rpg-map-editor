@@ -37,12 +37,8 @@ function SharedWithList({
   return (
     <ul className='space-y-1'>
       {members.map((member) => (
-        <li
-          className='flex items-center justify-between gap-2'
-          key={member.id}>
-          <span className='truncate text-sm text-zinc-200'>
-            {member.name}
-          </span>
+        <li className='flex items-center justify-between gap-2' key={member.id}>
+          <span className='truncate text-sm text-zinc-200'>{member.name}</span>
           <Badge
             variant='secondary'
             className='bg-zinc-700 px-1.5 text-[10px] text-zinc-300'>
