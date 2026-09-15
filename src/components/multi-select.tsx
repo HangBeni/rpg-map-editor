@@ -67,8 +67,14 @@ interface MultiSelectProps
    */
   onValueChange: (value: string[]) => void;
 
-  /** The default selected values when the component mounts. */
+  /** The default selected values when the component mounts (uncontrolled mode). */
   defaultValue?: string[];
+
+  /**
+   * The selected values (controlled mode). When provided, the component is
+   * controlled and `onValueChange` must update this value.
+   */
+  value?: string[];
 
   /**
    * Placeholder text to be displayed when no values are selected.
@@ -106,6 +112,14 @@ interface MultiSelectProps
    * Optional, defaults to false.
    */
   enableSearch?: boolean;
+
+  /**
+   * Callback triggered with the current search text for server-side search.
+   * When provided, client-side filtering is disabled and the parent is
+   * expected to fetch and pass filtered `options`.
+   * Optional.
+   */
+  onSearchChange?: (value: string) => void;
 }
 
 export const MultiSelect = React.forwardRef<
@@ -119,43 +133,51 @@ export const MultiSelect = React.forwardRef<
       variant,
       placeholder,
       defaultValue = [],
+      value,
       maxCount = 2,
       modalPopover = false,
       enableSearch = false,
+      onSearchChange,
       className,
       ...props
     },
     ref
   ) => {
     const { t } = useLingui();
-    const [selectedValues, setSelectedValues] =
+    const isControlled = value !== undefined;
+    const [uncontrolledValues, setUncontrolledValues] =
       React.useState<string[]>(defaultValue);
+    const selectedValues = isControlled ? value : uncontrolledValues;
     const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
+
+    const updateValue = (next: string[]) => {
+      if (!isControlled) setUncontrolledValues(next);
+      onValueChange(next);
+    };
 
     const handleInputKeyDown = (
       event: React.KeyboardEvent<HTMLInputElement>
     ) => {
       if (event.key === 'Enter') {
         setIsPopoverOpen(true);
-      } else if (event.key === 'Backspace' && !event.currentTarget.value) {
-        const newSelectedValues = [...selectedValues];
-        newSelectedValues.pop();
-        setSelectedValues(newSelectedValues);
-        onValueChange(newSelectedValues);
+      } else if (
+        event.key === 'Backspace' &&
+        !event.currentTarget.value &&
+        selectedValues.length > 0
+      ) {
+        updateValue(selectedValues.slice(0, -1));
       }
     };
 
     const toggleOption = (option: string) => {
-      const newSelectedValues = selectedValues.includes(option)
-        ? selectedValues.filter((value) => value !== option)
+      const next = selectedValues.includes(option)
+        ? selectedValues.filter((v) => v !== option)
         : [...selectedValues, option];
-      setSelectedValues(newSelectedValues);
-      onValueChange(newSelectedValues);
+      updateValue(next);
     };
 
     const handleClear = () => {
-      setSelectedValues([]);
-      onValueChange([]);
+      updateValue([]);
     };
 
     const handleTogglePopover = () => {
@@ -222,7 +244,9 @@ export const MultiSelect = React.forwardRef<
           className='w-auto p-0'
           align='start'
           onEscapeKeyDown={() => setIsPopoverOpen(false)}>
-          <Command>
+          <Command
+            onValueChange={onSearchChange}
+            shouldFilter={!onSearchChange}>
             {enableSearch && (
               <CommandInput
                 placeholder={t`Search...`}

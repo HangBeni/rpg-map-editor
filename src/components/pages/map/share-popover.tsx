@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { Share2 } from 'lucide-react';
 import { useState } from 'react';
@@ -12,6 +12,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { useDebounce } from '@/hooks/use-debounce';
 import { cn } from '@/utils';
 
 const SHARE_ROLES = ['viewer', 'player', 'gm'] as const;
@@ -25,10 +26,24 @@ export function SharePopover({ mapId }: { mapId: string }) {
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState<ShareRole>('viewer');
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+  const [searchText, setSearchText] = useState('');
+
+  const debouncedSearch = useDebounce(searchText, 300);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (!nextOpen) {
+      setSearchText('');
+      setSelectedUserIds([]);
+    }
+  };
 
   const { data: users } = useQuery({
-    ...trpc.user.search.queryOptions({}),
+    ...trpc.user.search.queryOptions(
+      debouncedSearch ? { search: debouncedSearch } : {}
+    ),
     enabled: open,
+    placeholderData: keepPreviousData,
   });
   const { isPending: sharing, mutateAsync: share } = useMutation(
     trpc.map.share.mutationOptions()
@@ -55,8 +70,7 @@ export function SharePopover({ mapId }: { mapId: string }) {
       );
       const count = result.sharedCount;
       toast.success(t`Shared with ${count} users`);
-      setSelectedUserIds([]);
-      setOpen(false);
+      handleOpenChange(false);
     } catch (error) {
       toast.error(t`Could not share map`, {
         description: error instanceof Error ? error.message : undefined,
@@ -65,7 +79,7 @@ export function SharePopover({ mapId }: { mapId: string }) {
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button
           className='border-zinc-700 bg-transparent px-2 text-zinc-200 hover:bg-zinc-800 sm:px-3'
@@ -88,6 +102,7 @@ export function SharePopover({ mapId }: { mapId: string }) {
           <MultiSelect
             className='border-zinc-700 bg-zinc-900 text-zinc-200'
             enableSearch
+            onSearchChange={setSearchText}
             onValueChange={setSelectedUserIds}
             options={userOptions}
             placeholder={t`Search users...`}
@@ -116,7 +131,7 @@ export function SharePopover({ mapId }: { mapId: string }) {
           <div className='flex justify-end gap-2'>
             <Button
               className='text-zinc-300 hover:bg-zinc-800'
-              onClick={() => setOpen(false)}
+              onClick={() => handleOpenChange(false)}
               size='sm'
               variant='ghost'>
               {t`Cancel`}

@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { Eye, Send } from 'lucide-react';
@@ -17,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { NoteVisibility } from '@/db/schemas/enums/validation';
 import { isValidLocale } from '@/db/schemas/locale/validation';
 import type { Note } from '@/db/schemas/note/validation';
+import { useDebounce } from '@/hooks/use-debounce';
 import type {
   NoteComposerInput,
   NoteEditPatch,
@@ -161,12 +162,29 @@ export function NoteComposer({
     editingNote?.visibilityRules.userIds ?? []
   );
   const [visibilityOpen, setVisibilityOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
 
   const editingNoteId = editingNote?.id ?? null;
 
+  const showUserPicker = visibilityOpen && noteVisibility === 'custom';
+  const debouncedSearch = useDebounce(searchText, 300);
+
+  const handleVisibilityOpenChange = (nextOpen: boolean) => {
+    setVisibilityOpen(nextOpen);
+    if (!nextOpen) setSearchText('');
+  };
+
+  const handleVisibilityChange = (value: NoteVisibility) => {
+    setNoteVisibility(value);
+    if (value !== 'custom') setSearchText('');
+  };
+
   const { data: users } = useQuery({
-    ...trpc.user.search.queryOptions({}),
-    enabled: visibilityOpen && noteVisibility === 'custom',
+    ...trpc.user.search.queryOptions(
+      debouncedSearch ? { search: debouncedSearch } : {}
+    ),
+    enabled: showUserPicker,
+    placeholderData: keepPreviousData,
   });
 
   const visibilityOptions = [
@@ -221,7 +239,7 @@ export function NoteComposer({
 
     setNoteText('');
     setNoteUserIds([]);
-    setVisibilityOpen(false);
+    handleVisibilityOpenChange(false);
   };
 
   return (
@@ -265,7 +283,9 @@ export function NoteComposer({
         />
       </div>
       <div className='flex items-center gap-2'>
-        <Popover open={visibilityOpen} onOpenChange={setVisibilityOpen}>
+        <Popover
+          open={visibilityOpen}
+          onOpenChange={handleVisibilityOpenChange}>
           <PopoverTrigger asChild>
             <Button
               className='h-9 flex-1 justify-start gap-2 border-zinc-700 bg-transparent text-xs text-zinc-300 hover:bg-zinc-800'
@@ -290,7 +310,7 @@ export function NoteComposer({
                       : 'text-zinc-400 hover:text-zinc-200'
                   )}
                   key={option.value}
-                  onClick={() => setNoteVisibility(option.value)}
+                  onClick={() => handleVisibilityChange(option.value)}
                   type='button'>
                   {option.label}
                 </button>
@@ -301,6 +321,7 @@ export function NoteComposer({
                 className='border-zinc-700 bg-zinc-900 text-zinc-200'
                 enableSearch
                 maxCount={3}
+                onSearchChange={setSearchText}
                 onValueChange={setNoteUserIds}
                 options={userOptions}
                 placeholder={t`Share with...`}
