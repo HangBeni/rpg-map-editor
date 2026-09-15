@@ -106,6 +106,17 @@ msgstr ""
 "            notified and we're working on it.\n"
 "          "
 
+msgid ""
+"\n"
+"          Drag on the image to select a crop area. The original image is kept;\n"
+"          the result is saved as a new image.\n"
+"        "
+msgstr ""
+"\n"
+"          Drag on the image to select a crop area. The original image is kept;\n"
+"          the result is saved as a new image.\n"
+"        "
+
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} selected"
@@ -200,9 +211,6 @@ msgstr "Chunk size"
 msgid "Close {title}"
 msgstr "Close {title}"
 
-msgid "Comments"
-msgstr "Comments"
-
 msgid "Could not share map"
 msgstr "Could not share map"
 
@@ -233,6 +241,9 @@ msgstr "Create Variant"
 msgid "Created"
 msgstr "Created"
 
+msgid "Crop and rotate image"
+msgstr "Crop and rotate image"
+
 msgid "Custom Groups"
 msgstr "Custom Groups"
 
@@ -248,8 +259,14 @@ msgstr "Decor"
 msgid "Decrease quantity"
 msgstr "Decrease quantity"
 
+msgid "Delete"
+msgstr "Delete"
+
 msgid "Delete all"
 msgstr "Delete all"
+
+msgid "Delete image"
+msgstr "Delete image"
 
 msgid "Description"
 msgstr "Description"
@@ -269,14 +286,23 @@ msgstr "Edit"
 msgid "Edit {tokenName}"
 msgstr "Edit {tokenName}"
 
+msgid "Edit image"
+msgstr "Edit image"
+
 msgid "Edit placed token"
 msgstr "Edit placed token"
+
+msgid "Edit the note text..."
+msgstr "Edit the note text..."
 
 msgid "Edit this placed token instance."
 msgstr "Edit this placed token instance."
 
 msgid "Edit token"
 msgstr "Edit token"
+
+msgid "Editing note"
+msgstr "Editing note"
 
 msgid "Editor side panel."
 msgstr "Editor side panel."
@@ -296,9 +322,6 @@ msgstr "English"
 msgid "Enter a valid JSON object"
 msgstr "Enter a valid JSON object"
 
-msgid "Erase"
-msgstr "Erase"
-
 msgid "Error during action"
 msgstr "Error during action"
 
@@ -315,8 +338,14 @@ msgstr "Facing"
 msgid "Failed to create map {0}"
 msgstr "Failed to create map {0}"
 
+msgid "Failed to create note"
+msgstr "Failed to create note"
+
 msgid "Failed to place token"
 msgstr "Failed to place token"
+
+msgid "Failed to save the manipulated image"
+msgstr "Failed to save the manipulated image"
 
 msgid "Failed to save the uploaded image"
 msgstr "Failed to save the uploaded image"
@@ -450,6 +479,12 @@ msgstr "Loading..."
 msgid "Looking for something specific?"
 msgstr "Looking for something specific?"
 
+msgid "Manipulated image"
+msgstr "Manipulated image"
+
+msgid "Manipulated image saved"
+msgstr "Manipulated image saved"
+
 msgid "Map background"
 msgstr "Map background"
 
@@ -534,11 +569,11 @@ msgstr "New Template Variant"
 msgid "No abilities yet. Add one to get started."
 msgstr "No abilities yet. Add one to get started."
 
+msgid "No background texture yet"
+msgstr "No background texture yet"
+
 msgid "No character details yet"
 msgstr "No character details yet"
-
-msgid "No comments yet."
-msgstr "No comments yet."
 
 msgid "No custom groups yet. Add one to get started."
 msgstr "No custom groups yet. Add one to get started."
@@ -554,6 +589,9 @@ msgstr "No inventory items yet. Add one to get started."
 
 msgid "No maps found"
 msgstr "No maps found"
+
+msgid "No notes yet."
+msgstr "No notes yet."
 
 msgid "No results found."
 msgstr "No results found."
@@ -576,6 +614,15 @@ msgstr "No tokens found."
 msgid "Non-player characters"
 msgstr "Non-player characters"
 
+msgid "Note deleted"
+msgstr "Note deleted"
+
+msgid "Note not found"
+msgstr "Note not found"
+
+msgid "Note position is outside the map bounds"
+msgstr "Note position is outside the map bounds"
+
 msgid "Notes"
 msgstr "Notes"
 
@@ -587,6 +634,9 @@ msgstr "Objects, hazards, and ambience"
 
 msgid "Only JPEG, PNG, and WebP images are supported"
 msgstr "Only JPEG, PNG, and WebP images are supported"
+
+msgid "Only map owners and GMs can create GM-only notes"
+msgstr "Only map owners and GMs can create GM-only notes"
 
 msgid "Only map owners and GMs can edit tokens"
 msgstr "Only map owners and GMs can edit tokens"
@@ -603,11 +653,20 @@ msgstr "Only map owners and GMs can remove tokens"
 msgid "Only map owners can perform this action"
 msgstr "Only map owners can perform this action"
 
+msgid "Only map owners, GMs, and players can add notes"
+msgstr "Only map owners, GMs, and players can add notes"
+
 msgid "Only template owners can delete templates"
 msgstr "Only template owners can delete templates"
 
 msgid "Only template owners can edit templates"
 msgstr "Only template owners can edit templates"
+
+msgid "Only the note author, map owners, and GMs can delete notes"
+msgstr "Only the note author, map owners, and GMs can delete notes"
+
+msgid "Only the note author, map owners, and GMs can edit notes"
+msgstr "Only the note author, map owners, and GMs can edit notes"
 
 msgid "Open {title}"
 msgstr "Open {title}"
@@ -629,12 +688,6 @@ msgstr "Page"
 
 msgid "Page Not Found"
 msgstr "Page Not Found"
-
-msgid "Paint"
-msgstr "Paint"
-
-msgid "Pan"
-msgstr "Pan"
 
 msgid "Password"
 msgstr "Password"
@@ -726,17 +779,32 @@ msgstr "Reorder row"
 msgid "Replace texture"
 msgstr "Replace texture"
 
+msgid "Reset"
+msgstr "Reset"
+
 msgid "Reset form"
 msgstr "Reset form"
 
 msgid "Reset to saved"
 msgstr "Reset to saved"
 
+msgid "Reset zoom"
+msgstr "Reset zoom"
+
 msgid "Reusable actions, traits, or stat rows for this template."
 msgstr "Reusable actions, traits, or stat rows for this template."
 
 msgid "Roads"
 msgstr "Roads"
+
+msgid "Role"
+msgstr "Role"
+
+msgid "Rotate left"
+msgstr "Rotate left"
+
+msgid "Rotate right"
+msgstr "Rotate right"
 
 msgid "Rows per page"
 msgstr "Rows per page"
@@ -749,6 +817,9 @@ msgstr "Save"
 
 msgid "Save changes"
 msgstr "Save changes"
+
+msgid "Save note"
+msgstr "Save note"
 
 msgid "Search maps"
 msgstr "Search maps"
@@ -767,9 +838,6 @@ msgstr "Search users..."
 
 msgid "Search..."
 msgstr "Search..."
-
-msgid "Select"
-msgstr "Select"
 
 msgid "Select a cell first..."
 msgstr "Select a cell first..."
@@ -795,8 +863,8 @@ msgstr "Select users to share this map with."
 msgid "Select visibility"
 msgstr "Select visibility"
 
-msgid "Send comment"
-msgstr "Send comment"
+msgid "Send note"
+msgstr "Send note"
 
 msgid "Set a map-specific name and choose who can see this token."
 msgstr "Set a map-specific name and choose who can see this token."
@@ -933,6 +1001,9 @@ msgstr "Uncategorized"
 msgid "Undo"
 msgstr "Undo"
 
+msgid "Unknown user"
+msgstr "Unknown user"
+
 msgid "Unnamed ability"
 msgstr "Unnamed ability"
 
@@ -981,14 +1052,17 @@ msgstr "View {name} character sheet"
 msgid "View character sheet"
 msgstr "View character sheet"
 
+msgid "Viewer"
+msgstr "Viewer"
+
 msgid "Visibility"
 msgstr "Visibility"
 
 msgid "Visible in public token template browsing."
 msgstr "Visible in public token template browsing."
 
-msgid "Viewer"
-msgstr "Viewer"
+msgid "Visible to named users..."
+msgstr "Visible to named users..."
 
 msgid "Water"
 msgstr "Water"
@@ -1006,17 +1080,26 @@ msgstr "Welcome to TTRPG map editor"
 msgid "Width"
 msgstr "Width"
 
+msgid "Write a note for this cell..."
+msgstr "Write a note for this cell..."
+
 msgid "X feet"
 msgstr "X feet"
 
 msgid "you"
 msgstr "you"
 
+msgid "You"
+msgstr "You"
+
 msgid "You do not have access to this map"
 msgstr "You do not have access to this map"
 
 msgid "You do not have permission to modify this map"
 msgstr "You do not have permission to modify this map"
+
+msgid "You must be signed in to manipulate assets"
+msgstr "You must be signed in to manipulate assets"
 
 msgid "You must be signed in to upload assets"
 msgstr "You must be signed in to upload assets"
@@ -1026,50 +1109,3 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
-
-msgid "Crop and rotate image"
-msgstr "Crop and rotate image"
-
-msgid "Delete image"
-msgstr "Delete image"
-
-msgid "Edit image"
-msgstr "Edit image"
-
-msgid "Failed to save the manipulated image"
-msgstr "Failed to save the manipulated image"
-
-msgid "Manipulated image saved"
-msgstr "Manipulated image saved"
-
-msgid "No background texture yet"
-msgstr "No background texture yet"
-
-msgid "Reset"
-msgstr "Reset"
-
-msgid "Role"
-msgstr "Role"
-
-msgid "Rotate left"
-msgstr "Rotate left"
-
-msgid "Rotate right"
-msgstr "Rotate right"
-
-msgid ""
-"\n"
-"          Drag on the image to select a crop area. The original image is kept;\n"
-"          the result is saved as a new image.\n"
-"        "
-msgstr ""
-"\n"
-"          Drag on the image to select a crop area. The original image is kept;\n"
-"          the result is saved as a new image.\n"
-"        "
-
-msgid "You must be signed in to manipulate assets"
-msgstr "You must be signed in to manipulate assets"
-
-msgid "Manipulated image"
-msgstr "Manipulated image"
