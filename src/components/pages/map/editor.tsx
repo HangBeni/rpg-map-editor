@@ -8,12 +8,15 @@ import {
 } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
 import { useHotkeys } from '@tanstack/react-hotkeys';
+import { useRouteContext } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 
+import type { Note } from '@/db/schemas/note/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
+import { useMapNotes } from '@/hooks/use-map-notes';
 import { useMapPresence } from '@/hooks/use-map-presence';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { EditorTool } from '@/utils/editor-types';
@@ -27,7 +30,7 @@ import {
 import { DraggablesSidebar } from './draggables-library';
 import { EditorFooter } from './editor-footer';
 import { EditorTopbar } from './editor-topbar';
-import { MapCanvas } from './map-canvas';
+import { MapCanvas, type MapFocusRequest } from './map-canvas';
 import { MapDragPreview } from './map-drag-preview';
 import { NewMapShell } from './new-map-shell';
 import { TokenCharacterSheet } from './token-character-sheet';
@@ -45,8 +48,15 @@ const ZOOM_STEP = 0.1;
 
 export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const { t } = useLingui();
+  const { auth } = useRouteContext({
+    from: '/_protected/map/$id',
+  });
   const isMobile = useIsMobile();
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
+  const canCreateNote =
+    map?.accessRole === 'owner' ||
+    map?.accessRole === 'gm' ||
+    map?.accessRole === 'player';
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
   const [zoom, setZoom] = useState(1);
@@ -84,12 +94,23 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     tokens,
   } = useMapEditorData({ map, newMap });
 
+  const { notes, notesByPosition, notesCollection } = useMapNotes({
+    mapId: newMap ? undefined : map?.id,
+    accessRole: map?.accessRole,
+  });
+
+  const [focusRequest, setFocusRequest] = useState<MapFocusRequest | null>(
+    null
+  );
+
   const {
     applyTokenDrop,
     canRedo,
     canUndo,
     closeTokenEditor,
     closeTokenViewer,
+    createNote,
+    deleteNote,
     editingTokenId,
     editToken,
     placeToken,
@@ -101,12 +122,15 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     selectedTokenId,
     selectToken,
     undo,
+    updateNote,
     updateToken,
     viewingTokenId,
     viewToken,
   } = useMapEditorActions({
+    canCreateNote,
     canWrite,
     mapId: map?.id,
+    notesCollection,
     tokenInstancesCollection,
     tokenTemplatesById,
     tokens,
@@ -123,9 +147,35 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     () => getTileCategoryGroups(tileOptions, search),
     [tileOptions, search]
   );
+  const focusNote = (note: Note) => {
+    const cell = cells.find(
+      (candidate) => candidate.x === note.posX && candidate.y === note.posY
+    );
+    selectCell(
+      cell ?? {
+        key: `${note.posX}:${note.posY}`,
+        x: note.posX,
+        y: note.posY,
+        layer: '',
+        label: '',
+        category: '',
+        color: '',
+      }
+    );
+    setFocusRequest({ nonce: Date.now(), x: note.posX, y: note.posY });
+  };
+
   const sidebarProps = {
+    canCreateNote,
+    canManageNotes: canWrite,
     map,
+    notes,
+    onCreateNote: createNote,
+    onDeleteNote: deleteNote,
+    onFocusNote: focusNote,
+    onUpdateNote: updateNote,
     selectedCell,
+    userId: auth?.user.id,
   };
   const tileLibraryProps = {
     background: !newMap && map && canWrite ? { map } : undefined,
@@ -234,7 +284,9 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 canWrite={canWrite}
                 cells={cells}
                 disableTokenDrag={disableTokenDrag}
+                focusRequest={focusRequest}
                 height={map.height}
+                notesByPosition={notesByPosition}
                 panMode={tool === 'pan'}
                 showGrid={showGrid}
                 zoom={zoom}

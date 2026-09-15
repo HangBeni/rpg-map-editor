@@ -4,7 +4,12 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { ulid } from 'ulidx';
 
+import type { MapNotesCollection } from '@/collections/notes';
 import type { MapTokenInstancesCollection } from '@/collections/token-instances';
+import type { NoteVisibility } from '@/db/schemas/enums/validation';
+import type {
+  NoteVisibilityRules,
+} from '@/db/schemas/note/validation';
 import type {
   PlacedToken,
   TokenEdit,
@@ -22,9 +27,25 @@ export type MapEditorTokenDrop = {
   kind: 'cell';
 } | null;
 
+export interface NoteComposerInput {
+  visibility: NoteVisibility;
+  visibilityRules: NoteVisibilityRules;
+  text: string;
+  posX: number;
+  posY: number;
+}
+
+export interface NoteEditPatch {
+  visibility?: NoteVisibility;
+  visibilityRules?: NoteVisibilityRules;
+  text?: string;
+}
+
 interface UseMapEditorActionsOptions {
+  canCreateNote: boolean;
   canWrite: boolean;
   mapId: string | undefined;
+  notesCollection: MapNotesCollection | null;
   tokenInstancesCollection: MapTokenInstancesCollection | null;
   tokenTemplatesById: ReadonlyMap<string, TokenTemplateWithAsset>;
   tokens: PlacedToken[];
@@ -35,8 +56,10 @@ type PersistableTransaction = {
 };
 
 export function useMapEditorActions({
+  canCreateNote,
   canWrite,
   mapId,
+  notesCollection,
   tokenInstancesCollection,
   tokenTemplatesById,
   tokens,
@@ -333,12 +356,70 @@ export function useMapEditorActions({
     }
   };
 
+  const createNote = (input: NoteComposerInput) => {
+    if (!canCreateNote || !mapId || !notesCollection) return;
+
+    try {
+      const now = new Date();
+      const transaction = notesCollection.insert({
+        id: ulid(),
+        mapId,
+        ownerId: auth?.user.id ?? '',
+        visibility: input.visibility,
+        visibilityRules: input.visibilityRules,
+        content: { text: input.text },
+        posX: input.posX,
+        posY: input.posY,
+        createdAt: now,
+        updatedAt: now,
+      });
+      watchTransaction(transaction);
+    } catch (error) {
+      showActionError(error);
+    }
+  };
+
+  const updateNote = (noteId: string, patch: NoteEditPatch) => {
+    if (!notesCollection) return;
+
+    try {
+      const transaction = notesCollection.update(noteId, (draft) => {
+        if (patch.visibility !== undefined) {
+          draft.visibility = patch.visibility;
+        }
+        if (patch.visibilityRules !== undefined) {
+          draft.visibilityRules = patch.visibilityRules;
+        }
+        if (patch.text !== undefined) {
+          draft.content = { text: patch.text };
+        }
+        draft.updatedAt = new Date();
+      });
+      watchTransaction(transaction);
+    } catch (error) {
+      showActionError(error);
+    }
+  };
+
+  const deleteNote = (noteId: string) => {
+    if (!notesCollection) return;
+
+    try {
+      const transaction = notesCollection.delete(noteId);
+      watchTransaction(transaction);
+    } catch (error) {
+      showActionError(error);
+    }
+  };
+
   return {
     applyTokenDrop,
     canRedo,
     canUndo,
     closeTokenEditor,
     closeTokenViewer,
+    createNote,
+    deleteNote,
     editingTokenId: activeEditingTokenId,
     editToken,
     placeToken,
@@ -350,6 +431,7 @@ export function useMapEditorActions({
     selectedTokenId: activeSelectedTokenId,
     selectToken,
     undo,
+    updateNote,
     updateToken,
     viewingTokenId: activeViewingTokenId,
     viewToken,

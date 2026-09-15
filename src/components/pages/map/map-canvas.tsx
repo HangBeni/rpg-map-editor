@@ -7,7 +7,7 @@ import type {
   MouseEvent,
   PointerEvent,
 } from 'react';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +16,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import type { Note } from '@/db/schemas/note/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
@@ -23,6 +24,12 @@ import type { DragPoint } from '@/utils/map-dnd';
 import { getTokensByPosition } from '@/utils/token-instance';
 
 import { MapTokenMarker, MapTokenStackRow } from './map-token-marker';
+
+export interface MapFocusRequest {
+  nonce: number;
+  x: number;
+  y: number;
+}
 
 const MAP_CELL_SIZE = 46;
 const MAP_HEADER_SIZE = 24;
@@ -111,6 +118,8 @@ function MapCanvasCell({
   column,
   disableTokenDrag,
   hasBackground,
+  highlighted,
+  noteCount,
   onEditToken,
   onPlaceToken,
   onRotateToken,
@@ -131,6 +140,8 @@ function MapCanvasCell({
   column: number;
   disableTokenDrag: boolean;
   hasBackground: boolean;
+  highlighted: boolean;
+  noteCount: number;
   showGrid: boolean;
   onEditToken: (tokenId: string) => void;
   onPlaceToken?: (position: DragPoint) => boolean;
@@ -148,7 +159,17 @@ function MapCanvasCell({
 }) {
   const selectCell = () => {
     if (onPlaceToken?.({ x: column, y: row })) return;
-    onSelectCell(cell ?? null);
+    onSelectCell(
+      cell ?? {
+        key: `${column}:${row}`,
+        x: column,
+        y: row,
+        layer: '',
+        label: '',
+        category: '',
+        color: '',
+      }
+    );
   };
   const visibleToken = getVisibleToken(tokens, selectedTokenId);
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -165,7 +186,8 @@ function MapCanvasCell({
         showGrid && 'border-r border-b border-zinc-800/70',
         hasBackground ? 'bg-transparent' : 'bg-[#0b0f12]',
         'data-[drop-hover=true]:bg-sky-950/40 data-[drop-hover=true]:outline-1 data-[drop-hover=true]:outline-sky-400',
-        selected && 'outline-2 outline-emerald-500'
+        selected && 'outline-2 outline-emerald-500',
+        highlighted && 'bg-amber-400/15 ring-2 ring-amber-400'
       )}
       data-map-cell='true'
       data-map-x={column}
@@ -191,6 +213,17 @@ function MapCanvasCell({
           token={visibleToken}
         />
       )}
+      {noteCount > 0 ? (
+        <span
+          className={cn(
+            'pointer-events-none absolute top-1 right-1 z-20 rounded-full bg-amber-400/90 text-amber-950 shadow-sm',
+            noteCount === 1
+              ? 'h-2 w-2'
+              : 'flex h-3.5 min-w-3.5 items-center justify-center px-1 text-[9px] font-bold'
+          )}>
+          {noteCount > 1 ? noteCount : null}
+        </span>
+      ) : null}
       <MapTokenStackPopover
         canWrite={canWrite}
         onRemoveToken={onRemoveToken}
@@ -213,7 +246,9 @@ export function MapCanvas({
   canWrite,
   cells,
   disableTokenDrag,
+  focusRequest,
   height,
+  notesByPosition,
   onEditToken,
   onPlaceToken,
   panMode,
@@ -233,7 +268,9 @@ export function MapCanvas({
   canWrite: boolean;
   cells: ParsedCell[];
   disableTokenDrag: boolean;
+  focusRequest?: MapFocusRequest | null;
   height: number;
+  notesByPosition?: ReadonlyMap<string, Note[]>;
   onEditToken: (tokenId: string) => void;
   panMode: boolean;
   showGrid: boolean;
@@ -331,6 +368,56 @@ export function MapCanvas({
   );
   const tokensByPosition = useMemo(() => getTokensByPosition(tokens), [tokens]);
   const cellSize = MAP_CELL_SIZE * zoom;
+  const [highlightedKey, setHighlightedKey] = useState<string | null>(null);
+  const lastFocusNonceRef = useRef<number | null>(null);
+  const highlightTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!focusRequest) return;
+    if (focusRequest.nonce === lastFocusNonceRef.current) return;
+    lastFocusNonceRef.current = focusRequest.nonce;
+
+    const el = scrollContainerRef.current;
+    if (el) {
+      const targetLeft =
+        MAP_PADDING +
+        focusRequest.x * cellSize +
+        cellSize / 2 -
+        el.clientWidth / 2;
+      const targetTop =
+        MAP_PADDING +
+        MAP_HEADER_SIZE +
+        focusRequest.y * cellSize +
+        cellSize / 2 -
+        el.clientHeight / 2;
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+      el.scrollTo({
+        left: targetLeft,
+        top: targetTop,
+        behavior: reduceMotion ? 'auto' : 'smooth',
+      });
+    }
+
+    setHighlightedKey(`${focusRequest.x}:${focusRequest.y}`);
+    if (highlightTimeoutRef.current) {
+      window.clearTimeout(highlightTimeoutRef.current);
+    }
+    highlightTimeoutRef.current = window.setTimeout(
+      () => setHighlightedKey(null),
+      1500
+    );
+  }, [cellSize, focusRequest]);
+
+  useEffect(
+    () => () => {
+      if (highlightTimeoutRef.current) {
+        window.clearTimeout(highlightTimeoutRef.current);
+      }
+    },
+    []
+  );
   // eslint-disable-next-line react/incompatible-library -- TanStack Virtual returns non-memoizable functions; React Compiler skips memoizing this component
   const columnVirtualizer = useVirtualizer({
     count: width,
@@ -408,7 +495,10 @@ export function MapCanvas({
               const row = virtualRow.index;
               const column = virtualColumn.index;
               const cell = cellByPosition.get(`${column}:${row}`);
-              const selected = !!cell && selectedCell?.key === cell.key;
+              const selected =
+                !!selectedCell &&
+                selectedCell.x === column &&
+                selectedCell.y === row;
               return (
                 <MapCanvasCell
                   canWrite={canWrite}
@@ -416,7 +506,9 @@ export function MapCanvas({
                   column={column}
                   disableTokenDrag={disableTokenDrag}
                   hasBackground={!!backgroundUrl}
+                  highlighted={highlightedKey === `${column}:${row}`}
                   key={`${column}:${row}`}
+                  noteCount={notesByPosition?.get(`${column}:${row}`)?.length ?? 0}
                   onEditToken={onEditToken}
                   onPlaceToken={onPlaceToken}
                   onRemoveToken={onRemoveToken}

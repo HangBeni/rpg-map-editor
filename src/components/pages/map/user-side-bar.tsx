@@ -1,20 +1,26 @@
 import { useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
-import { MessageSquare, Send, Users } from 'lucide-react';
+import { MessageSquareText, Users } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { Accordion } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { MapRole } from '@/db/schemas/enums/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
+import type { Note } from '@/db/schemas/note/validation';
+import type {
+  NoteComposerInput,
+  NoteEditPatch,
+} from '@/hooks/use-map-editor-actions';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
 
 import { EditorSidePanel, SidebarPanel } from './editor-sidebar';
 import { EmptyPanelText } from './empty-panel-text';
+import { NoteComposer, NoteList } from './note-panel';
 
 function SharedWithList({
   members,
@@ -51,15 +57,31 @@ function SharedWithList({
 }
 
 export function EditorSidebarContent({
+  canCreateNote,
+  canManageNotes,
   className,
   map,
+  notes,
+  onCreateNote,
+  onDeleteNote,
+  onFocusNote,
+  onUpdateNote,
   scrollAreaClassName,
   selectedCell,
+  userId,
 }: {
+  canCreateNote: boolean;
+  canManageNotes: boolean;
   className?: string;
   map?: MapWithChunks;
+  notes: Note[];
+  onCreateNote: (input: NoteComposerInput) => void;
+  onDeleteNote: (noteId: string) => void;
+  onFocusNote: (note: Note) => void;
+  onUpdateNote: (noteId: string, patch: NoteEditPatch) => void;
   scrollAreaClassName?: string;
   selectedCell: ParsedCell | null;
+  userId?: string;
 }) {
   const { t } = useLingui();
   const { trpc } = useRouteContext({
@@ -71,13 +93,32 @@ export function EditorSidebarContent({
   });
   const sharedCount = Math.max((members?.length ?? 1) - 1, 0);
 
+  const [editingNote, setEditingNote] = useState<Note | null>(null);
+
+  const startEditNote = (note: Note) => setEditingNote(note);
+
+  const cancelEditNote = () => setEditingNote(null);
+
+  const handleSaveNote = (noteId: string, patch: NoteEditPatch) => {
+    onUpdateNote(noteId, patch);
+    setEditingNote(null);
+  };
+
+  const handleDeleteNote = (noteId: string) => {
+    onDeleteNote(noteId);
+    if (editingNote?.id === noteId) {
+      setEditingNote(null);
+    }
+    toast.success(t`Note deleted`);
+  };
+
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
       <ScrollArea className={cn('min-h-0 flex-1', scrollAreaClassName)}>
         <div className='mt-7 space-y-2 p-2 sm:mt-0'>
           <Accordion
             className='space-y-2'
-            defaultValue={['shared-with', 'comments']}
+            defaultValue={['shared-with', 'notes']}
             type='multiple'>
             <SidebarPanel
               count={sharedCount}
@@ -88,29 +129,39 @@ export function EditorSidebarContent({
             </SidebarPanel>
 
             <SidebarPanel
-              count={0}
-              icon={<MessageSquare className='size-4' />}
-              title={t`Comments`}
-              value='comments'>
-              <EmptyPanelText>{t`No comments yet.`}</EmptyPanelText>
+              count={notes.length}
+              icon={<MessageSquareText className='size-4' />}
+              title={t`Notes`}
+              value='notes'>
+              <NoteList
+                canCreateNote={canCreateNote}
+                canManageNotes={canManageNotes}
+                members={members}
+                notes={notes}
+                onDeleteNote={handleDeleteNote}
+                onFocusNote={onFocusNote}
+                onStartEditNote={startEditNote}
+                userId={userId}
+              />
             </SidebarPanel>
           </Accordion>
         </div>
       </ScrollArea>
-      <div className='flex gap-2 border-t border-zinc-800 p-2'>
-        <Input
-          className='h-9 border-zinc-700 bg-zinc-800/80 text-sm text-zinc-300'
-          disabled={!selectedCell}
-          placeholder={t`Select a cell first...`}
+      {canCreateNote ? (
+        <NoteComposer
+          canManageNotes={canManageNotes}
+          editingNote={editingNote}
+          key={
+            editingNote
+              ? `edit-${editingNote.id}`
+              : `cell-${selectedCell ? `${selectedCell.x},${selectedCell.y}` : 'none'}`
+          }
+          onCancelEdit={cancelEditNote}
+          onCreateNote={onCreateNote}
+          onSaveNote={handleSaveNote}
+          selectedCell={selectedCell}
         />
-        <Button
-          aria-label={t`Send comment`}
-          className='size-9 bg-emerald-600 text-emerald-950 hover:bg-emerald-500'
-          disabled={!selectedCell}
-          size='icon'>
-          <Send className='size-4' />
-        </Button>
-      </div>
+      ) : null}
     </div>
   );
 }
