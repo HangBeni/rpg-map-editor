@@ -11,8 +11,8 @@ import { useHotkeys } from '@tanstack/react-hotkeys';
 import { useRouteContext } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 
-import type { Note } from '@/db/schemas/note/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
+import type { Note } from '@/db/schemas/note/validation';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
@@ -221,7 +221,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
       hotkey: 'Mod+Y',
       callback: (event) => {
         event.preventDefault();
-        undo();
+        redo();
       },
     },
     {
