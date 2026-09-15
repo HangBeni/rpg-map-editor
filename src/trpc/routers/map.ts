@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, asc, count, desc, eq, ilike, ne, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, isNotNull, ne, or } from 'drizzle-orm';
 import z from 'zod';
 
 import { db } from '@/db';
@@ -59,9 +59,17 @@ export const mapRouter = router({
       const cursor = input.cursor ?? 0;
       const trimmedSearch = input.search.trim();
       const searchPattern = `%${trimmedSearch}%`;
+      // A map is visible if it is public, owned by the user, or shared with
+      // them (a map_member row). The member join is 1:1 (map_member has a
+      // (map_id, user_id) PK), so it never inflates the row count.
+      const memberJoin = and(
+        eq(mapMember.mapId, map.id),
+        eq(mapMember.userId, auth.user.id)
+      );
       const accessibleMaps = or(
         eq(map.public, true),
-        eq(map.ownerId, auth.user.id)
+        eq(map.ownerId, auth.user.id),
+        isNotNull(mapMember.userId)
       );
       const where = and(
         accessibleMaps,
@@ -77,10 +85,15 @@ export const mapRouter = router({
       orderBy.push(desc(map.updatedAt), asc(map.id));
 
       const [[total], data] = await Promise.all([
-        db.select({ totalRowCount: count() }).from(map).where(where),
         db
-          .select()
+          .select({ totalRowCount: count() })
           .from(map)
+          .leftJoin(mapMember, memberJoin)
+          .where(where),
+        db
+          .select(mapColumns)
+          .from(map)
+          .leftJoin(mapMember, memberJoin)
           .where(where)
           .orderBy(...orderBy)
           .limit(input.limit)
@@ -319,7 +332,13 @@ export const mapRouter = router({
             userId,
           }))
         )
-        .onConflictDoNothing();
+        // Re-sharing with an existing member applies the latest role (upsert
+        // on the (map_id, user_id) PK). Only `role` is updated, so the
+        // original `joined_at` is preserved.
+        .onConflictDoUpdate({
+          target: [mapMember.mapId, mapMember.userId],
+          set: { role: input.role },
+        });
 
       return { sharedCount: targetUserIds.length };
     }),
