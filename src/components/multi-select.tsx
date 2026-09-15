@@ -70,9 +70,6 @@ interface MultiSelectProps
   /** The default selected values when the component mounts. */
   defaultValue?: string[];
 
-  /** Controlled selected values. */
-  value?: string[];
-
   /**
    * Placeholder text to be displayed when no values are selected.
    * Optional, defaults to "Select options".
@@ -126,23 +123,14 @@ export const MultiSelect = React.forwardRef<
       modalPopover = false,
       enableSearch = false,
       className,
-      value,
       ...props
     },
     ref
   ) => {
     const { t } = useLingui();
-    const [internalSelectedValues, setInternalSelectedValues] =
+    const [selectedValues, setSelectedValues] =
       React.useState<string[]>(defaultValue);
     const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
-    const selectedValues = value ?? internalSelectedValues;
-
-    const setSelectedValues = (nextSelectedValues: string[]) => {
-      if (value === undefined) {
-        setInternalSelectedValues(nextSelectedValues);
-      }
-      onValueChange(nextSelectedValues);
-    };
 
     const handleInputKeyDown = (
       event: React.KeyboardEvent<HTMLInputElement>
@@ -153,6 +141,7 @@ export const MultiSelect = React.forwardRef<
         const newSelectedValues = [...selectedValues];
         newSelectedValues.pop();
         setSelectedValues(newSelectedValues);
+        onValueChange(newSelectedValues);
       }
     };
 
@@ -161,10 +150,12 @@ export const MultiSelect = React.forwardRef<
         ? selectedValues.filter((value) => value !== option)
         : [...selectedValues, option];
       setSelectedValues(newSelectedValues);
+      onValueChange(newSelectedValues);
     };
 
     const handleClear = () => {
       setSelectedValues([]);
+      onValueChange([]);
     };
 
     const handleTogglePopover = () => {
@@ -183,12 +174,12 @@ export const MultiSelect = React.forwardRef<
             onClick={handleTogglePopover}
             variant='outline'
             className={cn(
-              'flex h-auto w-full items-center justify-between rounded-sm border px-2.5 [&_svg]:pointer-events-auto',
+              'flex h-auto min-h-10 w-full items-center justify-between gap-2 rounded-sm border px-2.5 [&_svg]:pointer-events-auto',
               className
             )}>
-            {selectedValues.length > 0 ? (
-              <div className='flex w-full items-center justify-between'>
-                <div className='flex items-center'>
+            <div className='flex min-w-0 flex-1 flex-wrap items-center gap-1'>
+              {selectedValues.length > 0 ? (
+                <>
                   {selectedValues.slice(0, maxCount).map((value) => {
                     const option = options.find((o) => o.value === value);
                     const IconComponent = option?.icon;
@@ -217,17 +208,14 @@ export const MultiSelect = React.forwardRef<
                         t`+ ${selectedValues.length - maxCount} more`}
                     </Badge>
                   )}
-                </div>
-                <ChevronDown className='text-muted-foreground opacity-50' />
-              </div>
-            ) : (
-              <div className='mx-auto flex w-full items-center justify-between'>
-                <span className='mr-2 text-sm text-muted-foreground'>
+                </>
+              ) : (
+                <span className='truncate text-sm text-muted-foreground'>
                   {placeholder || t`Select a value`}
                 </span>
-                <ChevronDown className='text-muted-foreground opacity-50' />
-              </div>
-            )}
+              )}
+            </div>
+            <ChevronDown className='shrink-0 text-muted-foreground opacity-50' />
           </Button>
         </PopoverTrigger>
         <PopoverContent
