@@ -26,9 +26,9 @@ import type { EditorTool } from '@/utils/editor-types';
 import { SharePopover } from './share-popover';
 
 const TOOLS: { icon: typeof Paintbrush; label: string; tool: EditorTool }[] = [
-  { icon: Eraser, label: 'Erase', tool: 'erase' },
-  { icon: MousePointer2, label: 'Select', tool: 'select' },
-  { icon: Hand, label: 'Pan', tool: 'pan' },
+  { icon: Eraser, label: t`Erase`, tool: 'erase' },
+  { icon: MousePointer2, label: t`Select`, tool: 'select' },
+  { icon: Hand, label: t`Pan`, tool: 'pan' },
 ];
 
 export function EditorFooter({

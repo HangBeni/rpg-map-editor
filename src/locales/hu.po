@@ -285,6 +285,9 @@ msgstr "Angol"
 msgid "Enter a valid JSON object"
 msgstr "Adj meg egy érvényes JSON-objektumot"
 
+msgid "Erase"
+msgstr "Törlés"
+
 msgid "Error during action"
 msgstr "Hiba történt a művelet során"
 
@@ -652,6 +655,9 @@ msgstr "Oldal"
 msgid "Page Not Found"
 msgstr "Az oldal nem található"
 
+msgid "Pan"
+msgstr "Mozgatás"
+
 msgid "Password"
 msgstr "Jelszó"
 
@@ -802,6 +808,9 @@ msgstr "Felhasználók keresése..."
 msgid "Search..."
 msgstr "Keresés..."
 
+msgid "Select"
+msgstr "Kiválasztás"
+
 msgid "Select a cell first..."
 msgstr "Először jelölj ki egy cellát..."
 
@@ -843,6 +852,9 @@ msgstr "Megosztás"
 
 msgid "Share map"
 msgstr "Térkép megosztása"
+
+msgid "Share with..."
+msgstr "Megosztás ezzel..."
 
 msgid "Shared with"
 msgstr "Megosztva vele"
@@ -1023,9 +1035,6 @@ msgstr "Láthatóság"
 
 msgid "Visible in public token template browsing."
 msgstr "Látható a nyilvános token sablon böngészésben."
-
-msgid "Visible to named users..."
-msgstr "Látható a megnevezett felhasználók számára..."
 
 msgid "Water"
 msgstr "Víz"

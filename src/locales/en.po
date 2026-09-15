@@ -322,6 +322,9 @@ msgstr "English"
 msgid "Enter a valid JSON object"
 msgstr "Enter a valid JSON object"
 
+msgid "Erase"
+msgstr "Erase"
+
 msgid "Error during action"
 msgstr "Error during action"
 
@@ -689,6 +692,9 @@ msgstr "Page"
 msgid "Page Not Found"
 msgstr "Page Not Found"
 
+msgid "Pan"
+msgstr "Pan"
+
 msgid "Password"
 msgstr "Password"
 
@@ -839,6 +845,9 @@ msgstr "Search users..."
 msgid "Search..."
 msgstr "Search..."
 
+msgid "Select"
+msgstr "Select"
+
 msgid "Select a cell first..."
 msgstr "Select a cell first..."
 
@@ -880,6 +889,9 @@ msgstr "Share"
 
 msgid "Share map"
 msgstr "Share map"
+
+msgid "Share with..."
+msgstr "Share with..."
 
 msgid "Shared with"
 msgstr "Shared with"
@@ -1060,9 +1072,6 @@ msgstr "Visibility"
 
 msgid "Visible in public token template browsing."
 msgstr "Visible in public token template browsing."
-
-msgid "Visible to named users..."
-msgstr "Visible to named users..."
 
 msgid "Water"
 msgstr "Water"
