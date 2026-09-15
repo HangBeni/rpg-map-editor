@@ -26,26 +26,24 @@ export function SharePopover({ mapId }: { mapId: string }) {
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState<ShareRole>('viewer');
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
-  const [searchText, setSearchText] = useState('');
+  const [searchText, setSearchText] = useState<string | undefined>(undefined);
 
   const debouncedSearch = useDebounce(searchText, 300);
 
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
     if (!nextOpen) {
-      setSearchText('');
+      setSearchText(undefined);
       setSelectedUserIds([]);
     }
   };
 
   const { data: users } = useQuery({
-    ...trpc.user.search.queryOptions(
-      debouncedSearch ? { search: debouncedSearch } : {}
-    ),
+    ...trpc.user.search.queryOptions({ search: debouncedSearch }),
     enabled: open,
     placeholderData: keepPreviousData,
   });
-  const { isPending: sharing, mutateAsync: share } = useMutation(
+  const { mutateAsync: share, isPending: sharing } = useMutation(
     trpc.map.share.mutationOptions()
   );
 
