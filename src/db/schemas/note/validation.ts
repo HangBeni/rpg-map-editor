@@ -2,13 +2,25 @@ import z from 'zod';
 
 import { noteVisibilitySchema } from '../enums/validation';
 
+export const noteVisibilityRulesSchema = z.object({
+  userIds: z.array(z.string().min(1)).default([]),
+});
+
+export type NoteVisibilityRules = z.infer<typeof noteVisibilityRulesSchema>;
+
+export const noteContentSchema = z.object({
+  text: z.string().max(1000).default(''),
+});
+
+export type NoteContent = z.infer<typeof noteContentSchema>;
+
 export const noteSchema = z.object({
   id: z.string().min(1),
   mapId: z.string().min(1),
   ownerId: z.string().min(1),
   visibility: noteVisibilitySchema,
-  visibilityRules: z.record(z.string(), z.unknown()),
-  content: z.record(z.string(), z.unknown()),
+  visibilityRules: noteVisibilityRulesSchema,
+  content: noteContentSchema,
   posX: z.number().int(),
   posY: z.number().int(),
   createdAt: z.date(),
@@ -21,23 +33,33 @@ export const noteListSchema = z.object({
   mapId: z.string().min(1),
 });
 
-export const noteUpsertSchema = z.object({
-  id: z.string().min(1).optional(),
+export const noteInsertSchema = z.object({
   mapId: z.string().min(1),
   visibility: noteVisibilitySchema.default('gm_only'),
-  visibilityRules: z.record(z.string(), z.unknown()).default({}),
-  content: z.record(z.string(), z.unknown()).default({}),
-  posX: z.number().int().default(0),
-  posY: z.number().int().default(0),
+  visibilityRules: noteVisibilityRulesSchema.default({ userIds: [] }),
+  content: z.object({
+    text: z.string().trim().min(1).max(1000),
+  }),
+  posX: z.number().int().nonnegative().default(0),
+  posY: z.number().int().nonnegative().default(0),
+});
+
+export const noteUpdateSchema = z.object({
+  id: z.string().min(1),
+  visibility: noteVisibilitySchema.optional(),
+  visibilityRules: noteVisibilityRulesSchema.optional(),
+  content: z
+    .object({
+      text: z.string().trim().min(1).max(1000),
+    })
+    .optional(),
 });
 
 export const noteDeleteSchema = z.object({
   id: z.string().min(1),
 });
 
-export const noteInsertSchema = noteUpsertSchema;
-export const noteUpdateSchema = noteUpsertSchema.required({ id: true });
-
 export type NoteList = z.infer<typeof noteListSchema>;
-export type NoteUpsert = z.infer<typeof noteUpsertSchema>;
+export type NoteInsert = z.infer<typeof noteInsertSchema>;
+export type NoteUpdate = z.infer<typeof noteUpdateSchema>;
 export type NoteDelete = z.infer<typeof noteDeleteSchema>;

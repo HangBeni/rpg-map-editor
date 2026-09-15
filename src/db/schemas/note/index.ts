@@ -27,6 +27,11 @@ export const note = pgTable(
       .$type<Record<string, unknown>>()
       .default({})
       .notNull(),
+    visibilityUserIds: text()
+      .array()
+      .$type<string[]>()
+      .default([])
+      .notNull(),
     content: jsonb().$type<Record<string, unknown>>().default({}).notNull(),
     posX: integer().default(0).notNull(),
     posY: integer().default(0).notNull(),
