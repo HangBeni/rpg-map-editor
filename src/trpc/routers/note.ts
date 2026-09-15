@@ -1,3 +1,4 @@
+import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
@@ -14,7 +15,11 @@ import { getTransactionId } from '@/db/transaction-id';
 
 import { protectedProcedure, router } from '../init';
 
-async function getMapBounds(mapId: string) {
+async function assertInsideMap(
+  mapId: string,
+  input: { posX: number; posY: number },
+  i18n: I18n
+) {
   const [selectedMap] = await db
     .select({
       width: map.width,
@@ -24,18 +29,16 @@ async function getMapBounds(mapId: string) {
     .where(eq(map.id, mapId))
     .limit(1);
 
-  return selectedMap ?? null;
-}
-
-function assertInsideMap(
-  input: { posX: number; posY: number },
-  bounds: { width: number; height: number },
-  message: string
-) {
-  if (input.posX >= bounds.width || input.posY >= bounds.height) {
+  if (!selectedMap) {
+    throw new TRPCError({
+      code: 'NOT_FOUND',
+      message: i18n.t(msg`Map not found`),
+    });
+  }
+  if (input.posX >= selectedMap.width || input.posY >= selectedMap.height) {
     throw new TRPCError({
       code: 'BAD_REQUEST',
-      message,
+      message: i18n.t(msg`Note position is outside the map bounds`),
     });
   }
 }
@@ -62,6 +65,29 @@ async function getExistingNote(noteId: string) {
   return existingNote ?? null;
 }
 
+async function getModifiableNote(noteId: string, userId: string, i18n: I18n) {
+  const existingNote = await getExistingNote(noteId);
+  if (!existingNote) {
+    throw new TRPCError({
+      code: 'NOT_FOUND',
+      message: i18n.t(msg`Note not found`),
+    });
+  }
+
+  const accessRole = await getMapAccessRole(existingNote.mapId, userId);
+  const isAuthor = existingNote.ownerId === userId;
+  if (!isAuthor && accessRole !== 'owner' && accessRole !== 'gm') {
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: i18n.t(
+        msg`Only the note author, map owners, and GMs can modify notes`
+      ),
+    });
+  }
+
+  return { note: existingNote, accessRole };
+}
+
 export const noteRouter = router({
   insert: protectedProcedure
     .input(noteInsertSchema)
@@ -82,18 +108,7 @@ export const noteRouter = router({
         });
       }
 
-      const bounds = await getMapBounds(input.mapId);
-      if (!bounds) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: i18n.t(msg`Map not found`),
-        });
-      }
-      assertInsideMap(
-        input,
-        bounds,
-        i18n.t(msg`Note position is outside the map bounds`)
-      );
+      await assertInsideMap(input.mapId, input, i18n);
 
       return db.transaction(async (transaction) => {
         const [created] = await transaction
@@ -126,27 +141,11 @@ export const noteRouter = router({
   update: protectedProcedure
     .input(noteUpdateSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
-      const existingNote = await getExistingNote(input.id);
-      if (!existingNote) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: i18n.t(msg`Note not found`),
-        });
-      }
-
-      const accessRole = await getMapAccessRole(
-        existingNote.mapId,
-        auth.user.id
+      const { note: existingNote, accessRole } = await getModifiableNote(
+        input.id,
+        auth.user.id,
+        i18n
       );
-      const isAuthor = existingNote.ownerId === auth.user.id;
-      if (!isAuthor && accessRole !== 'owner' && accessRole !== 'gm') {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: i18n.t(
-            msg`Only the note author, map owners, and GMs can edit notes`
-          ),
-        });
-      }
       if (input.visibility === 'gm_only' && accessRole === 'player') {
         throw new TRPCError({
           code: 'FORBIDDEN',
@@ -201,27 +200,7 @@ export const noteRouter = router({
   delete: protectedProcedure
     .input(noteDeleteSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
-      const existingNote = await getExistingNote(input.id);
-      if (!existingNote) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: i18n.t(msg`Note not found`),
-        });
-      }
-
-      const accessRole = await getMapAccessRole(
-        existingNote.mapId,
-        auth.user.id
-      );
-      const isAuthor = existingNote.ownerId === auth.user.id;
-      if (!isAuthor && accessRole !== 'owner' && accessRole !== 'gm') {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: i18n.t(
-            msg`Only the note author, map owners, and GMs can delete notes`
-          ),
-        });
-      }
+      await getModifiableNote(input.id, auth.user.id, i18n);
 
       return db.transaction(async (transaction) => {
         const [deleted] = await transaction
