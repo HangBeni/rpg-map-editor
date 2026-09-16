@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { ClientOnly, createFileRoute, redirect } from '@tanstack/react-router';
 
+import { cleanupMapNotesCollectionsExcept, getMapNotesCollection } from '@/collections/notes';
 import { cleanupMapPresenceCollectionsExcept } from '@/collections/map-presence';
 import {
   cleanupMapTokenInstancesCollectionsExcept,
@@ -16,6 +17,7 @@ import { Loader } from '@/components/ui/loader';
 function cleanupInactiveMapCollections(
   keep: { mapId: string; userId: string } | undefined
 ) {
+  cleanupMapNotesCollectionsExcept(keep);
   cleanupMapPresenceCollectionsExcept(keep);
   cleanupMapTokenInstancesCollectionsExcept(keep);
   cleanupMapTokenTemplateReferencesCollectionsExcept(keep);
@@ -43,6 +45,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
       trpc,
       userId: auth.user.id,
     };
+    const notesCollection = getMapNotesCollection(collectionOptions);
     const tokenInstancesCollection =
       getMapTokenInstancesCollection(collectionOptions);
     const tokenTemplateReferencesCollection =
@@ -51,6 +54,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
     await Promise.all([
       tokenTemplatesQuery,
       queryClient.query(trpc.map.getMapById.queryOptions(id)),
+      notesCollection.preload(),
       tokenInstancesCollection.preload(),
       tokenTemplateReferencesCollection.preload(),
     ]);

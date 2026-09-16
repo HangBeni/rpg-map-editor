@@ -1,3 +1,5 @@
+export type EditorTool = 'erase' | 'select' | 'pan';
+
 export type ParsedCell = {
   key: string;
   x: number;

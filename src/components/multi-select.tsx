@@ -67,10 +67,13 @@ interface MultiSelectProps
    */
   onValueChange: (value: string[]) => void;
 
-  /** The default selected values when the component mounts. */
+  /** The default selected values when the component mounts (uncontrolled mode). */
   defaultValue?: string[];
 
-  /** Controlled selected values. */
+  /**
+   * The selected values (controlled mode). When provided, the component is
+   * controlled and `onValueChange` must update this value.
+   */
   value?: string[];
 
   /**
@@ -109,6 +112,14 @@ interface MultiSelectProps
    * Optional, defaults to false.
    */
   enableSearch?: boolean;
+
+  /**
+   * Callback triggered with the current search text for server-side search.
+   * When provided, client-side filtering is disabled and the parent is
+   * expected to fetch and pass filtered `options`.
+   * Optional.
+   */
+  onSearchChange?: (value: string) => void;
 }
 
 export const MultiSelect = React.forwardRef<
@@ -122,26 +133,26 @@ export const MultiSelect = React.forwardRef<
       variant,
       placeholder,
       defaultValue = [],
+      value,
       maxCount = 2,
       modalPopover = false,
       enableSearch = false,
+      onSearchChange,
       className,
-      value,
       ...props
     },
     ref
   ) => {
     const { t } = useLingui();
-    const [internalSelectedValues, setInternalSelectedValues] =
+    const isControlled = value !== undefined;
+    const [uncontrolledValues, setUncontrolledValues] =
       React.useState<string[]>(defaultValue);
+    const selectedValues = isControlled ? value : uncontrolledValues;
     const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
-    const selectedValues = value ?? internalSelectedValues;
 
-    const setSelectedValues = (nextSelectedValues: string[]) => {
-      if (value === undefined) {
-        setInternalSelectedValues(nextSelectedValues);
-      }
-      onValueChange(nextSelectedValues);
+    const updateValue = (next: string[]) => {
+      if (!isControlled) setUncontrolledValues(next);
+      onValueChange(next);
     };
 
     const handleInputKeyDown = (
@@ -149,22 +160,24 @@ export const MultiSelect = React.forwardRef<
     ) => {
       if (event.key === 'Enter') {
         setIsPopoverOpen(true);
-      } else if (event.key === 'Backspace' && !event.currentTarget.value) {
-        const newSelectedValues = [...selectedValues];
-        newSelectedValues.pop();
-        setSelectedValues(newSelectedValues);
+      } else if (
+        event.key === 'Backspace' &&
+        !event.currentTarget.value &&
+        selectedValues.length > 0
+      ) {
+        updateValue(selectedValues.slice(0, -1));
       }
     };
 
     const toggleOption = (option: string) => {
-      const newSelectedValues = selectedValues.includes(option)
-        ? selectedValues.filter((value) => value !== option)
+      const next = selectedValues.includes(option)
+        ? selectedValues.filter((v) => v !== option)
         : [...selectedValues, option];
-      setSelectedValues(newSelectedValues);
+      updateValue(next);
     };
 
     const handleClear = () => {
-      setSelectedValues([]);
+      updateValue([]);
     };
 
     const handleTogglePopover = () => {
@@ -183,12 +196,12 @@ export const MultiSelect = React.forwardRef<
             onClick={handleTogglePopover}
             variant='outline'
             className={cn(
-              'flex h-auto min-h-10 w-full items-center justify-between rounded-sm border px-2.5 [&_svg]:pointer-events-auto',
+              'flex h-auto min-h-10 w-full items-center justify-between gap-2 rounded-sm border px-2.5 [&_svg]:pointer-events-auto',
               className
             )}>
-            {selectedValues.length > 0 ? (
-              <div className='flex w-full items-center justify-between'>
-                <div className='flex items-center'>
+            <div className='flex min-w-0 flex-1 flex-wrap items-center gap-1'>
+              {selectedValues.length > 0 ? (
+                <>
                   {selectedValues.slice(0, maxCount).map((value) => {
                     const option = options.find((o) => o.value === value);
                     const IconComponent = option?.icon;
@@ -217,24 +230,23 @@ export const MultiSelect = React.forwardRef<
                         t`+ ${selectedValues.length - maxCount} more`}
                     </Badge>
                   )}
-                </div>
-                <ChevronDown className='text-muted-foreground opacity-50' />
-              </div>
-            ) : (
-              <div className='mx-auto flex w-full items-center justify-between'>
-                <span className='mr-2 text-sm text-muted-foreground'>
+                </>
+              ) : (
+                <span className='truncate text-sm text-muted-foreground'>
                   {placeholder || t`Select a value`}
                 </span>
-                <ChevronDown className='text-muted-foreground opacity-50' />
-              </div>
-            )}
+              )}
+            </div>
+            <ChevronDown className='shrink-0 text-muted-foreground opacity-50' />
           </Button>
         </PopoverTrigger>
         <PopoverContent
           className='w-auto p-0'
           align='start'
           onEscapeKeyDown={() => setIsPopoverOpen(false)}>
-          <Command>
+          <Command
+            onValueChange={onSearchChange}
+            shouldFilter={!onSearchChange}>
             {enableSearch && (
               <CommandInput
                 placeholder={t`Search...`}

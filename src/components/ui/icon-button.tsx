@@ -11,12 +11,14 @@ export function IconButton({
   children,
   disabled,
   label,
+  onClick,
   variant = 'default',
 }: {
   active?: boolean;
   children: React.ReactNode;
   disabled?: boolean;
   label: string;
+  onClick?: () => void;
   variant?: 'default' | 'ghost';
 }) {
   return (
@@ -31,6 +33,7 @@ export function IconButton({
             active && 'bg-emerald-600 text-emerald-950 hover:bg-emerald-500'
           )}
           disabled={disabled}
+          onClick={onClick}
           size='icon'
           variant='ghost'>
           {children}

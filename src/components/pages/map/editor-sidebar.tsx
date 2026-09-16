@@ -255,7 +255,7 @@ export function SidebarPanel({
 }) {
   return (
     <AccordionItem
-      className='overflow-hidden rounded-md border border-zinc-800 bg-zinc-950/30'
+      className='rounded-md border border-zinc-800 bg-zinc-950/30'
       value={value}>
       <AccordionTrigger className='h-8 items-center bg-zinc-800/70 px-3 py-0 text-xs font-bold tracking-wide text-zinc-300 uppercase hover:no-underline [&>svg]:text-zinc-500'>
         <span className='flex items-center gap-2'>

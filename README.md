@@ -111,6 +111,7 @@ The browser must use the authenticated same-origin endpoint:
 ```text
 /api/electric/token-instances/<map-id>
 /api/electric/map-presence/<map-id>
+/api/electric/notes/<map-id>
 ```
 
 It must not connect to port 3001 directly. The proxy fixes the table, columns,
@@ -124,14 +125,14 @@ docker compose -f docker-compose.dev.yml logs -f electric postgres
 docker compose -f docker-compose.dev.yml exec postgres sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select schemaname, tablename from pg_publication_tables where pubname = '\''electric_publication_default'\'' order by tablename;"'
 ```
 
-After the token-instance and map-presence shape requests, the publication must
-include `token_instance` and `map_presence`. If Electric uses a restricted
-production database role, operations must create the publication and add those
-tables before serving the shapes:
+After the token-instance, map-presence, and note shape requests, the publication
+must include `token_instance`, `map_presence`, and `note`. If Electric uses a
+restricted production database role, operations must create the publication and
+add those tables before serving the shapes:
 
 ```sql
 ALTER PUBLICATION electric_publication_default
-  ADD TABLE public.token_instance, public.map_presence;
+  ADD TABLE public.token_instance, public.map_presence, public.note;
 ```
 
 Map presence sends a heartbeat every five seconds. A connection that does not
@@ -153,6 +154,24 @@ docker compose -f docker-compose.dev.yml down
 To deliberately remove both Postgres and Electric local state, add `-v`. Clear
 both stores together so Electric's shape log does not disagree with the
 publication and replication slot.
+
+## Map notes
+
+Notes are short, cell-anchored comments on a map. A note stores a text body,
+its cell coordinates, an author, and a visibility level drawn from the existing
+`note_visibility` enum, so no migration or new service is required. Visibility
+is enforced in the Electric shape's `where` clause per role, so a client only
+ever receives the rows it is allowed to see:
+
+- **Public** (`players`) — visible to the owner, GMs, and players; not to viewers.
+- **Private** (`custom`) — visible to the author and the named users in
+  `visibility_rules.userIds`, in any role.
+- **GM only** (`gm_only`) — visible to the owner and GMs.
+
+Owners and GMs can create, edit, and delete any note; players can create notes
+and edit or delete their own; viewers can only read the notes visible to them.
+Multiple notes may share a cell, each tracked and edited independently. No new
+environment variables or services are introduced.
 
 ## Storage operations
 

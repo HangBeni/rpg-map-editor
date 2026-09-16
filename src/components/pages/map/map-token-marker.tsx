@@ -56,6 +56,7 @@ export function useTokenInstanceDraggable(
 
 export function MapTokenMarker({
   canWrite,
+  disableDrag = false,
   onEdit,
   onRemove,
   onRotate,
@@ -66,6 +67,7 @@ export function MapTokenMarker({
   token,
 }: {
   canWrite: boolean;
+  disableDrag?: boolean;
   onEdit: () => void;
   onRemove: () => void;
   onRotate: (rotation: number) => void;
@@ -77,7 +79,7 @@ export function MapTokenMarker({
 }) {
   const { t } = useLingui();
   const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
-    useTokenInstanceDraggable(token, undefined, !canWrite);
+    useTokenInstanceDraggable(token, undefined, !canWrite || disableDrag);
   const rotation = useTokenRotation({
     enabled: canWrite,
     onCancelChange: onRotationCancelChange,
@@ -98,8 +100,9 @@ export function MapTokenMarker({
             {...listeners}
             aria-label={name}
             className={cn(
-              'flex size-7 touch-none items-center justify-center rounded-full border bg-zinc-950/95 text-sm font-bold uppercase',
-              canWrite
+              'flex size-7 items-center justify-center rounded-full border bg-zinc-950/95 text-sm font-bold uppercase',
+              !disableDrag && 'touch-none',
+              canWrite && !disableDrag
                 ? 'cursor-grab active:cursor-grabbing'
                 : 'cursor-pointer',
               tokenTypeSelectedClasses,

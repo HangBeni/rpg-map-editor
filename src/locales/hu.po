@@ -73,6 +73,13 @@ msgid ""
 "          "
 msgstr "Váratlan hiba történt. Ne aggódj, a csapatunk értesítve lett, és dolgozunk rajta."
 
+msgid ""
+"\n"
+"          Drag on the image to select a crop area. The original image is kept;\n"
+"          the result is saved as a new image.\n"
+"        "
+msgstr "Húzz a képen, hogy kijelöld a vágási területet. Az eredeti kép megmarad, az eredmény új képként mentődik."
+
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} kijelölve"
@@ -167,8 +174,8 @@ msgstr "Darab méret"
 msgid "Close {title}"
 msgstr "Bezárás {title}"
 
-msgid "Comments"
-msgstr "Megjegyzések"
+msgid "Could not share map"
+msgstr "Nem sikerült megosztani a térképet"
 
 msgid "Create a map or change filters to see results here."
 msgstr "Hozzon létre egy térképet vagy módosítsa a szűrőket, hogy itt lássa az eredményeket."
@@ -197,6 +204,9 @@ msgstr "Másolat létrehozása"
 msgid "Created"
 msgstr "Létrehozva"
 
+msgid "Crop and rotate image"
+msgstr "Kép vágása és forgatása"
+
 msgid "Custom Groups"
 msgstr "Egyéni csoportok"
 
@@ -212,8 +222,14 @@ msgstr "Díszítés"
 msgid "Decrease quantity"
 msgstr "Mennyiség csökkentése"
 
+msgid "Delete"
+msgstr "Törlés"
+
 msgid "Delete all"
 msgstr "Összes törlése"
+
+msgid "Delete image"
+msgstr "Kép törlése"
 
 msgid "Description"
 msgstr "Leírás"
@@ -233,14 +249,23 @@ msgstr "Szerkesztés"
 msgid "Edit {tokenName}"
 msgstr "{tokenName} szerkesztése"
 
+msgid "Edit image"
+msgstr "Kép szerkesztése"
+
 msgid "Edit placed token"
 msgstr "Lehelyezett token szerkesztése"
+
+msgid "Edit the note text..."
+msgstr "Szerkeszd a megjegyzés szövegét..."
 
 msgid "Edit this placed token instance."
 msgstr "A lehelyezett tokenpéldány szerkesztése."
 
 msgid "Edit token"
 msgstr "Token szerkesztése"
+
+msgid "Editing note"
+msgstr "Megjegyzés szerkesztése"
 
 msgid "Editor side panel."
 msgstr "Szerkesztő oldalsáv."
@@ -279,8 +304,14 @@ msgstr "Irány"
 msgid "Failed to create map {0}"
 msgstr "Nem sikerült létrehozni a(z) {0} térképet"
 
+msgid "Failed to create note"
+msgstr "Nem sikerült létrehozni a megjegyzést"
+
 msgid "Failed to place token"
 msgstr "Nem sikerült elhelyezni a tokent"
+
+msgid "Failed to save the manipulated image"
+msgstr "Nem sikerült menteni a módosított képet"
 
 msgid "Failed to save the uploaded image"
 msgstr "Nem sikerült menteni a feltöltött képet"
@@ -293,6 +324,9 @@ msgstr "Szűrés címkék szerint"
 
 msgid "Fix the raw metadata before opening structured fields"
 msgstr "Javítsd a nyers metaadatokat a strukturált mezők megnyitása előtt"
+
+msgid "GM"
+msgstr "GM"
 
 msgid "GM only"
 msgstr "Csak GM"
@@ -411,6 +445,12 @@ msgstr "Betöltés..."
 msgid "Looking for something specific?"
 msgstr "Valami konkrétat keres?"
 
+msgid "Manipulated image"
+msgstr "Módosított kép"
+
+msgid "Manipulated image saved"
+msgstr "A módosított kép elmentve"
+
 msgid "Map background"
 msgstr "Térkép háttér"
 
@@ -495,11 +535,11 @@ msgstr "Új sablon másolat"
 msgid "No abilities yet. Add one to get started."
 msgstr "Még nincsenek képességek. Adj hozzá egyet a kezdéshez."
 
+msgid "No background texture yet"
+msgstr "Még nincs háttértextúra"
+
 msgid "No character details yet"
 msgstr "Még nincsenek karakteradatok"
-
-msgid "No comments yet."
-msgstr "Még nincsenek megjegyzések."
 
 msgid "No custom groups yet. Add one to get started."
 msgstr "Még nincsenek egyéni csoportok. Adj hozzá egyet a kezdéshez."
@@ -515,6 +555,9 @@ msgstr "Még nincsenek felszerelési tárgyak. Adj hozzá egyet a kezdéshez."
 
 msgid "No maps found"
 msgstr "Nincs térkép található"
+
+msgid "No notes yet."
+msgstr "Még nincs megjegyzés."
 
 msgid "No results found."
 msgstr "Nincs találat."
@@ -537,6 +580,15 @@ msgstr "Nem található ilyen token."
 msgid "Non-player characters"
 msgstr "Nem játékos karakterek"
 
+msgid "Note deleted"
+msgstr "Megjegyzés törölve"
+
+msgid "Note not found"
+msgstr "A megjegyzés nem található"
+
+msgid "Note position is outside the map bounds"
+msgstr "A megjegyzés pozíciója a térkép határain kívül esik"
+
 msgid "Notes"
 msgstr "Megjegyzések"
 
@@ -548,6 +600,9 @@ msgstr "Objektumok, veszélyek és hatások"
 
 msgid "Only JPEG, PNG, and WebP images are supported"
 msgstr "Csak JPEG, PNG és WebP képek támogatottak"
+
+msgid "Only map owners and GMs can create GM-only notes"
+msgstr "Csak a térkép tulajdonosai és a GM-ek hozhatnak létre GM-only megjegyzéseket"
 
 msgid "Only map owners and GMs can edit tokens"
 msgstr "Csak a térkép tulajdonosai és a GM-ek szerkeszthetik a tokeneket"
@@ -564,11 +619,20 @@ msgstr "Csak a térkép tulajdonosai és a GM-ek távolíthatják el a tokeneket
 msgid "Only map owners can perform this action"
 msgstr "Ezt a műveletet csak a térkép tulajdonosai hajthatják végre"
 
+msgid "Only map owners, GMs, and players can add notes"
+msgstr "Csak a térkép tulajdonosai, GM-jei és játékosai adhatnak hozzá megjegyzéseket"
+
 msgid "Only template owners can delete templates"
 msgstr "Csak a sablon tulajdonosai törölhetik a sablonokat"
 
 msgid "Only template owners can edit templates"
 msgstr "Csak a sablon tulajdonosai szerkeszthetik a sablonokat"
+
+msgid "Only the note author, map owners, and GMs can delete notes"
+msgstr "Csak a megjegyzés szerzője, a térkép tulajdonosai és GM-jei törölhetnek megjegyzéseket"
+
+msgid "Only the note author, map owners, and GMs can edit notes"
+msgstr "Csak a megjegyzés szerzője, a térkép tulajdonosai és GM-jei szerkeszthetnek megjegyzéseket"
 
 msgid "Open {title}"
 msgstr "Megnyitás {title}"
@@ -579,6 +643,9 @@ msgstr "Vagy válassz egy ikon előbeállítást"
 msgid "Orderable items with quantity and notes."
 msgstr "Rendezhető elemek mennyiséggel és megjegyzésekkel."
 
+msgid "Owner"
+msgstr "Tulajdonos"
+
 msgid "Owner ID"
 msgstr "Tulajdonos azonosítója"
 
@@ -588,11 +655,8 @@ msgstr "Oldal"
 msgid "Page Not Found"
 msgstr "Az oldal nem található"
 
-msgid "Paint"
-msgstr "Festés"
-
 msgid "Pan"
-msgstr "Pásztázás"
+msgstr "Mozgatás"
 
 msgid "Password"
 msgstr "Jelszó"
@@ -605,6 +669,9 @@ msgstr "Lehelyezett token mentve"
 
 msgid "Play"
 msgstr "Játék"
+
+msgid "Player"
+msgstr "Játékos"
 
 msgid "Player controlled heroes"
 msgstr "Játékos által irányított hősök"
@@ -681,17 +748,32 @@ msgstr "Sor átrendezése"
 msgid "Replace texture"
 msgstr "Textúra cseréje"
 
+msgid "Reset"
+msgstr "Visszaállítás"
+
 msgid "Reset form"
 msgstr "Űrlap visszaállítása"
 
 msgid "Reset to saved"
 msgstr "Visszaállítás a mentett állapotra"
 
+msgid "Reset zoom"
+msgstr "Nézet visszaállítása"
+
 msgid "Reusable actions, traits, or stat rows for this template."
 msgstr "Újrahasznosítható akciók, tulajdonságok vagy stat sorok ehhez a sablonhoz."
 
 msgid "Roads"
 msgstr "Utak"
+
+msgid "Role"
+msgstr "Szerep"
+
+msgid "Rotate left"
+msgstr "Forgatás balra"
+
+msgid "Rotate right"
+msgstr "Forgatás jobbra"
 
 msgid "Rows per page"
 msgstr "Sorok oldalanként"
@@ -705,6 +787,9 @@ msgstr "Mentés"
 msgid "Save changes"
 msgstr "Módosítások mentése"
 
+msgid "Save note"
+msgstr "Megjegyzés mentése"
+
 msgid "Search maps"
 msgstr "Térképek keresése"
 
@@ -717,11 +802,14 @@ msgstr "Lapkák keresése..."
 msgid "Search tokens"
 msgstr "Tokenek keresése"
 
+msgid "Search users..."
+msgstr "Felhasználók keresése..."
+
 msgid "Search..."
 msgstr "Keresés..."
 
 msgid "Select"
-msgstr "Kijelölés"
+msgstr "Kiválasztás"
 
 msgid "Select a cell first..."
 msgstr "Először jelölj ki egy cellát..."
@@ -741,10 +829,13 @@ msgstr "Válassz Térképeket vagy Tokeneket a műszerfal tartalmának megjelen�
 msgid "Select tool"
 msgstr "Eszköz kiválasztása"
 
+msgid "Select users to share this map with."
+msgstr "Válaszd ki, kivel osztod meg ezt a térképet."
+
 msgid "Select visibility"
 msgstr "Válassz láthatóságot"
 
-msgid "Send comment"
+msgid "Send note"
 msgstr "Megjegyzés küldése"
 
 msgid "Set a map-specific name and choose who can see this token."
@@ -759,8 +850,17 @@ msgstr "Új térkép beállítása"
 msgid "Share"
 msgstr "Megosztás"
 
+msgid "Share map"
+msgstr "Térkép megosztása"
+
+msgid "Share with..."
+msgstr "Megosztás ezzel..."
+
 msgid "Shared with"
 msgstr "Megosztva vele"
+
+msgid "Shared with {count} users"
+msgstr "Megosztva {count} felhasználóval"
 
 msgid "Sign In"
 msgstr "Bejelentkezés"
@@ -876,6 +976,9 @@ msgstr "Kategorizálatlan"
 msgid "Undo"
 msgstr "Visszavonás"
 
+msgid "Unknown user"
+msgstr "Ismeretlen felhasználó"
+
 msgid "Unnamed ability"
 msgstr "Névtelen képesség"
 
@@ -924,6 +1027,9 @@ msgstr "{name} karakterlapjának megtekintése"
 msgid "View character sheet"
 msgstr "Karakterlap megtekintése"
 
+msgid "Viewer"
+msgstr "Megtekintő"
+
 msgid "Visibility"
 msgstr "Láthatóság"
 
@@ -946,17 +1052,26 @@ msgstr "Üdvözöljük a TTRPG térkép szerkesztőben"
 msgid "Width"
 msgstr "Szélesség"
 
+msgid "Write a note for this cell..."
+msgstr "Írj egy megjegyzést ehhez a mezőhöz..."
+
 msgid "X feet"
 msgstr "X láb"
 
 msgid "you"
 msgstr "te"
 
+msgid "You"
+msgstr "Te"
+
 msgid "You do not have access to this map"
 msgstr "Nincs hozzáférésed ehhez a térképhez"
 
 msgid "You do not have permission to modify this map"
 msgstr "Nincs jogosaltságod a térkép módosításához"
+
+msgid "You must be signed in to manipulate assets"
+msgstr "A képek módosításához be kell jelentkezned"
 
 msgid "You must be signed in to upload assets"
 msgstr "A feltöltéshez be kell jelentkezned"
@@ -966,43 +1081,3 @@ msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
-
-msgid "Crop and rotate image"
-msgstr "Kép vágása és forgatása"
-
-msgid "Delete image"
-msgstr "Kép törlése"
-
-msgid "Edit image"
-msgstr "Kép szerkesztése"
-
-msgid "Failed to save the manipulated image"
-msgstr "Nem sikerült menteni a módosított képet"
-
-msgid "Manipulated image saved"
-msgstr "A módosított kép elmentve"
-
-msgid "No background texture yet"
-msgstr "Még nincs háttértextúra"
-
-msgid "Reset"
-msgstr "Visszaállítás"
-
-msgid "Rotate left"
-msgstr "Forgatás balra"
-
-msgid "Rotate right"
-msgstr "Forgatás jobbra"
-
-msgid ""
-"\n"
-"          Drag on the image to select a crop area. The original image is kept;\n"
-"          the result is saved as a new image.\n"
-"        "
-msgstr "Húzz a képen, hogy kijelöld a vágási területet. Az eredeti kép megmarad, az eredmény új képként mentődik."
-
-msgid "You must be signed in to manipulate assets"
-msgstr "A képek módosításához be kell jelentkezned"
-
-msgid "Manipulated image"
-msgstr "Módosított kép"

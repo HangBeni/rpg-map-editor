@@ -1,8 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 import { useHotkey } from '@tanstack/react-hotkeys';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { CSSProperties, KeyboardEvent } from 'react';
-import { useCallback, useMemo, useRef } from 'react';
+import type {
+  CSSProperties,
+  KeyboardEvent,
+  MouseEvent,
+  PointerEvent,
+} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -11,6 +16,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import type { Note } from '@/db/schemas/note/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
@@ -18,6 +24,12 @@ import type { DragPoint } from '@/utils/map-dnd';
 import { getTokensByPosition } from '@/utils/token-instance';
 
 import { MapTokenMarker, MapTokenStackRow } from './map-token-marker';
+
+export interface MapFocusRequest {
+  nonce: number;
+  x: number;
+  y: number;
+}
 
 const MAP_CELL_SIZE = 46;
 const MAP_HEADER_SIZE = 24;
@@ -104,7 +116,10 @@ function MapCanvasCell({
   canWrite,
   cell,
   column,
+  disableTokenDrag,
   hasBackground,
+  highlighted,
+  noteCount,
   onEditToken,
   onPlaceToken,
   onRotateToken,
@@ -116,13 +131,18 @@ function MapCanvasCell({
   row,
   selected,
   selectedTokenId,
+  showGrid,
   style,
   tokens,
 }: {
   canWrite: boolean;
   cell: ParsedCell | undefined;
   column: number;
+  disableTokenDrag: boolean;
   hasBackground: boolean;
+  highlighted: boolean;
+  noteCount: number;
+  showGrid: boolean;
   onEditToken: (tokenId: string) => void;
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
@@ -139,7 +159,17 @@ function MapCanvasCell({
 }) {
   const selectCell = () => {
     if (onPlaceToken?.({ x: column, y: row })) return;
-    onSelectCell(cell ?? null);
+    onSelectCell(
+      cell ?? {
+        key: `${column}:${row}`,
+        x: column,
+        y: row,
+        layer: '',
+        label: '',
+        category: '',
+        color: '',
+      }
+    );
   };
   const visibleToken = getVisibleToken(tokens, selectedTokenId);
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -152,10 +182,12 @@ function MapCanvasCell({
     <div
       aria-label={`${column}, ${row}`}
       className={cn(
-        'absolute border-r border-b border-zinc-800/70 transition-colors hover:bg-zinc-800/60',
+        'absolute transition-colors hover:bg-zinc-800/60',
+        showGrid && 'border-r border-b border-zinc-800/70',
         hasBackground ? 'bg-transparent' : 'bg-[#0b0f12]',
         'data-[drop-hover=true]:bg-sky-950/40 data-[drop-hover=true]:outline-1 data-[drop-hover=true]:outline-sky-400',
-        selected && 'outline-2 outline-emerald-500'
+        selected && 'outline-2 outline-emerald-500',
+        highlighted && 'bg-amber-400/15 ring-2 ring-amber-400'
       )}
       data-map-cell='true'
       data-map-x={column}
@@ -169,6 +201,7 @@ function MapCanvasCell({
       {visibleToken && (
         <MapTokenMarker
           canWrite={canWrite}
+          disableDrag={disableTokenDrag}
           key={visibleToken.id}
           onEdit={() => onEditToken(visibleToken.id)}
           onRemove={() => onRemoveToken(visibleToken.id)}
@@ -180,6 +213,17 @@ function MapCanvasCell({
           token={visibleToken}
         />
       )}
+      {noteCount > 0 ? (
+        <span
+          className={cn(
+            'pointer-events-none absolute top-1 right-1 z-20 rounded-full bg-amber-400/90 text-amber-950 shadow-sm',
+            noteCount === 1
+              ? 'h-2 w-2'
+              : 'flex h-3.5 min-w-3.5 items-center justify-center px-1 text-[9px] font-bold'
+          )}>
+          {noteCount > 1 ? noteCount : null}
+        </span>
+      ) : null}
       <MapTokenStackPopover
         canWrite={canWrite}
         onRemoveToken={onRemoveToken}
@@ -201,9 +245,13 @@ export function MapCanvas({
   backgroundUrl,
   canWrite,
   cells,
+  disableTokenDrag,
+  focusRequest,
   height,
+  notesByPosition,
   onEditToken,
   onPlaceToken,
+  panMode,
   onRotateToken,
   onSelectCell,
   onSelectToken,
@@ -211,14 +259,22 @@ export function MapCanvas({
   onViewToken,
   selectedCell,
   selectedTokenId,
+  showGrid,
   tokens,
   width,
+  zoom,
 }: {
   backgroundUrl?: string;
   canWrite: boolean;
   cells: ParsedCell[];
+  disableTokenDrag: boolean;
+  focusRequest?: MapFocusRequest | null;
   height: number;
+  notesByPosition?: ReadonlyMap<string, Note[]>;
   onEditToken: (tokenId: string) => void;
+  panMode: boolean;
+  showGrid: boolean;
+  zoom: number;
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
   onSelectCell: (cell: ParsedCell | null) => void;
@@ -232,6 +288,63 @@ export function MapCanvas({
 }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const activeRotationCancelRef = useRef<(() => void) | null>(null);
+  const panStateRef = useRef<{
+    pointerId: number;
+    scrollLeft: number;
+    scrollTop: number;
+    startX: number;
+    startY: number;
+  } | null>(null);
+  const suppressNextClickRef = useRef(false);
+  const handlePanPointerDown = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (!panMode || event.button !== 0 || event.pointerType !== 'mouse')
+        return;
+      const el = scrollContainerRef.current;
+      if (!el) return;
+      panStateRef.current = {
+        pointerId: event.pointerId,
+        scrollLeft: el.scrollLeft,
+        scrollTop: el.scrollTop,
+        startX: event.clientX,
+        startY: event.clientY,
+      };
+      el.setPointerCapture(event.pointerId);
+    },
+    [panMode]
+  );
+  const handlePanPointerMove = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      const pan = panStateRef.current;
+      const el = scrollContainerRef.current;
+      if (!pan || !el || pan.pointerId !== event.pointerId) return;
+      const dx = event.clientX - pan.startX;
+      const dy = event.clientY - pan.startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3)
+        suppressNextClickRef.current = true;
+      el.scrollLeft = pan.scrollLeft - dx;
+      el.scrollTop = pan.scrollTop - dy;
+    },
+    []
+  );
+  const handlePanPointerUp = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      const pan = panStateRef.current;
+      if (!pan || pan.pointerId !== event.pointerId) return;
+      panStateRef.current = null;
+      scrollContainerRef.current?.releasePointerCapture(event.pointerId);
+    },
+    []
+  );
+  const handlePanClickCapture = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      if (!suppressNextClickRef.current) return;
+      suppressNextClickRef.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    []
+  );
   const handleRotationCancelChange = useCallback(
     (cancel: (() => void) | null) => {
       activeRotationCancelRef.current = cancel;
@@ -254,27 +367,94 @@ export function MapCanvas({
     [cells]
   );
   const tokensByPosition = useMemo(() => getTokensByPosition(tokens), [tokens]);
+  const cellSize = MAP_CELL_SIZE * zoom;
+  const [highlightedKey, setHighlightedKey] = useState<string | null>(null);
+  const lastFocusNonceRef = useRef<number | null>(null);
+  const highlightTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!focusRequest) return;
+    if (focusRequest.nonce === lastFocusNonceRef.current) return;
+    lastFocusNonceRef.current = focusRequest.nonce;
+
+    const el = scrollContainerRef.current;
+    if (el) {
+      const targetLeft =
+        MAP_PADDING +
+        focusRequest.x * cellSize +
+        cellSize / 2 -
+        el.clientWidth / 2;
+      const targetTop =
+        MAP_PADDING +
+        MAP_HEADER_SIZE +
+        focusRequest.y * cellSize +
+        cellSize / 2 -
+        el.clientHeight / 2;
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+      el.scrollTo({
+        left: targetLeft,
+        top: targetTop,
+        behavior: reduceMotion ? 'auto' : 'smooth',
+      });
+    }
+
+    setHighlightedKey(`${focusRequest.x}:${focusRequest.y}`);
+    if (highlightTimeoutRef.current) {
+      window.clearTimeout(highlightTimeoutRef.current);
+    }
+    highlightTimeoutRef.current = window.setTimeout(
+      () => setHighlightedKey(null),
+      1500
+    );
+  }, [cellSize, focusRequest]);
+
+  useEffect(
+    () => () => {
+      if (highlightTimeoutRef.current) {
+        window.clearTimeout(highlightTimeoutRef.current);
+      }
+    },
+    []
+  );
   // eslint-disable-next-line react/incompatible-library -- TanStack Virtual returns non-memoizable functions; React Compiler skips memoizing this component
   const columnVirtualizer = useVirtualizer({
     count: width,
-    estimateSize: () => MAP_CELL_SIZE,
+    estimateSize: () => cellSize,
     getScrollElement: () => scrollContainerRef.current,
     horizontal: true,
     overscan: MAP_OVERSCAN,
   });
   const rowVirtualizer = useVirtualizer({
     count: height,
-    estimateSize: () => MAP_CELL_SIZE,
+    estimateSize: () => cellSize,
     getScrollElement: () => scrollContainerRef.current,
     overscan: MAP_OVERSCAN,
   });
+  const measureRef = useRef<() => void>(() => {});
+  measureRef.current = () => {
+    columnVirtualizer.measure();
+    rowVirtualizer.measure();
+  };
+  useEffect(() => {
+    measureRef.current();
+  }, [zoom]);
   const virtualColumns = columnVirtualizer.getVirtualItems();
   const virtualRows = rowVirtualizer.getVirtualItems();
 
   return (
     <div className='relative z-10 flex size-full items-center justify-center'>
       <div
-        className='relative max-h-full max-w-full overflow-scroll rounded-sm bg-background'
+        className={cn(
+          'relative max-h-full max-w-full overflow-scroll rounded-sm bg-background',
+          panMode && 'cursor-grab active:cursor-grabbing'
+        )}
+        onClickCapture={handlePanClickCapture}
+        onPointerCancel={handlePanPointerUp}
+        onPointerDown={handlePanPointerDown}
+        onPointerMove={handlePanPointerMove}
+        onPointerUp={handlePanPointerUp}
         ref={scrollContainerRef}>
         <div
           className='relative'
@@ -290,10 +470,10 @@ export function MapCanvas({
               draggable={false}
               src={backgroundUrl}
               style={{
-                height: height * MAP_CELL_SIZE,
+                height: height * cellSize,
                 left: MAP_PADDING,
                 top: MAP_PADDING + MAP_HEADER_SIZE,
-                width: width * MAP_CELL_SIZE,
+                width: width * cellSize,
               }}
             />
           )}
@@ -315,14 +495,20 @@ export function MapCanvas({
               const row = virtualRow.index;
               const column = virtualColumn.index;
               const cell = cellByPosition.get(`${column}:${row}`);
-              const selected = !!cell && selectedCell?.key === cell.key;
+              const selected =
+                !!selectedCell &&
+                selectedCell.x === column &&
+                selectedCell.y === row;
               return (
                 <MapCanvasCell
                   canWrite={canWrite}
                   cell={cell}
                   column={column}
+                  disableTokenDrag={disableTokenDrag}
                   hasBackground={!!backgroundUrl}
+                  highlighted={highlightedKey === `${column}:${row}`}
                   key={`${column}:${row}`}
+                  noteCount={notesByPosition?.get(`${column}:${row}`)?.length ?? 0}
                   onEditToken={onEditToken}
                   onPlaceToken={onPlaceToken}
                   onRemoveToken={onRemoveToken}
@@ -334,6 +520,7 @@ export function MapCanvas({
                   row={row}
                   selected={selected}
                   selectedTokenId={selectedTokenId}
+                  showGrid={showGrid}
                   style={{
                     height: virtualRow.size,
                     left: MAP_PADDING + virtualColumn.start,
