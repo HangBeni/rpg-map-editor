@@ -125,12 +125,6 @@ function RouteComponent() {
             </form>
           </div>
         </div>
-
-        <div className='mt-8 text-center'>
-          <p className='text-sm text-muted-foreground'>
-            {t`Need help? Contact your administrator.`}
-          </p>
-        </div>
       </div>
     </div>
   );
