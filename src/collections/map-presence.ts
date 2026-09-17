@@ -59,7 +59,6 @@ function createMapPresenceCollection({
         url: getShapeUrl(mapId),
         parser: mapPresenceParser,
         columnMapper: mapPresenceColumnMapper,
-        subsetMethod: 'POST',
       },
     })
   );

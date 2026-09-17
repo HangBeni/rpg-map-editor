@@ -80,8 +80,6 @@ function createMapTokenInstancesCollection({
         url: getShapeUrl(mapId),
         parser: tokenInstanceParser,
         columnMapper: tokenInstanceColumnMapper,
-        liveSse: false,
-        subsetMethod: 'POST',
       },
       onInsert: async ({ transaction }) => {
         const mutationFn = placeOptions.mutationFn;

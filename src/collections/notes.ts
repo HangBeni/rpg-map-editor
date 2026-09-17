@@ -78,8 +78,6 @@ function createMapNotesCollection({
         url: getShapeUrl(mapId),
         parser: noteParser,
         columnMapper: noteColumnMapper,
-        liveSse: false,
-        subsetMethod: 'POST',
       },
       onInsert: async ({ transaction }) => {
         const mutationFn = insertOptions.mutationFn;
