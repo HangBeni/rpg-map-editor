@@ -15,10 +15,7 @@ interface UseMapNotesOptions {
   accessRole: MapRole | undefined;
 }
 
-export function useMapNotes({
-  mapId,
-  accessRole,
-}: UseMapNotesOptions): {
+export function useMapNotes({ mapId, accessRole }: UseMapNotesOptions): {
   notes: Note[];
   notesByPosition: ReadonlyMap<string, Note[]>;
   notesCollection: MapNotesCollection | null;

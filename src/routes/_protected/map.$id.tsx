@@ -1,8 +1,11 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { ClientOnly, createFileRoute, redirect } from '@tanstack/react-router';
 
-import { cleanupMapNotesCollectionsExcept, getMapNotesCollection } from '@/collections/notes';
 import { cleanupMapPresenceCollectionsExcept } from '@/collections/map-presence';
+import {
+  cleanupMapNotesCollectionsExcept,
+  getMapNotesCollection,
+} from '@/collections/notes';
 import {
   cleanupMapTokenInstancesCollectionsExcept,
   getMapTokenInstancesCollection,

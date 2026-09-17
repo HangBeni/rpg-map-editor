@@ -167,9 +167,7 @@ function createMapNotesCollection({
   );
 }
 
-export function getMapNotesCollection(
-  options: MapNotesCollectionOptions
-) {
+export function getMapNotesCollection(options: MapNotesCollectionOptions) {
   const key = getCollectionKey(options.userId, options.mapId);
   const existingCollection = collections.get(key);
   if (existingCollection) return existingCollection;

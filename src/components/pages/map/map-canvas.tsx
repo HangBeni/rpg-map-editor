@@ -508,7 +508,9 @@ export function MapCanvas({
                   hasBackground={!!backgroundUrl}
                   highlighted={highlightedKey === `${column}:${row}`}
                   key={`${column}:${row}`}
-                  noteCount={notesByPosition?.get(`${column}:${row}`)?.length ?? 0}
+                  noteCount={
+                    notesByPosition?.get(`${column}:${row}`)?.length ?? 0
+                  }
                   onEditToken={onEditToken}
                   onPlaceToken={onPlaceToken}
                   onRemoveToken={onRemoveToken}

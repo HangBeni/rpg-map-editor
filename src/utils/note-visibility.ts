@@ -46,8 +46,12 @@ export function canSeeNote(
     if (note.visibility === 'players') return true;
     if (note.ownerId === userId) return true;
     return (
-      note.visibility === 'custom' && note.visibilityRules.userIds.includes(userId)
+      note.visibility === 'custom' &&
+      note.visibilityRules.userIds.includes(userId)
     );
   }
-  return note.visibility === 'custom' && note.visibilityRules.userIds.includes(userId);
+  return (
+    note.visibility === 'custom' &&
+    note.visibilityRules.userIds.includes(userId)
+  );
 }

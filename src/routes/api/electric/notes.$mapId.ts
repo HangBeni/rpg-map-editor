@@ -3,8 +3,8 @@ import { createFileRoute } from '@tanstack/react-router';
 import { auth } from '@/auth';
 import { getMapAccessRole } from '@/db/access';
 import { noteListSchema } from '@/db/schemas/note/validation';
-import { proxyElectricShape } from '@/electric/proxy';
 import { getNoteShapeDefinition } from '@/electric/note-shape';
+import { proxyElectricShape } from '@/electric/proxy';
 
 function privateResponse(body: string, status: number) {
   return new Response(body, {

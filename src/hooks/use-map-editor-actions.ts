@@ -7,9 +7,7 @@ import { ulid } from 'ulidx';
 import type { MapNotesCollection } from '@/collections/notes';
 import type { MapTokenInstancesCollection } from '@/collections/token-instances';
 import type { NoteVisibility } from '@/db/schemas/enums/validation';
-import type {
-  NoteVisibilityRules,
-} from '@/db/schemas/note/validation';
+import type { NoteVisibilityRules } from '@/db/schemas/note/validation';
 import type {
   PlacedToken,
   TokenEdit,
