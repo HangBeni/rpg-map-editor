@@ -22,7 +22,13 @@ export default defineConfig(() => {
       lingui(),
       tanstackStart(),
       tailwindcss(),
-      nitro({ preset: 'bun', compatibilityDate: 'latest' }),
+      nitro({
+        preset: 'bun',
+        compatibilityDate: 'latest',
+        features: {
+          websocket: true,
+        },
+      }),
       viteReact({ compiler: true }),
       babel({ presets: [linguiTransformerBabelPreset()] }),
     ],
