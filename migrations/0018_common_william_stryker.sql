@@ -1,0 +1,1 @@
+ALTER TABLE "map_presence" ALTER COLUMN "connection_id" SET DATA TYPE text;
