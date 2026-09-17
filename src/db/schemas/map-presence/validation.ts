@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const mapPresenceSchema = z.object({
   mapId: z.string().min(1),
   userId: z.string().min(1),
-  connectionId: z.uuid(),
+  connectionId: z.ulid(),
   username: z.string().min(1),
   lastSeenAt: z.date(),
 });

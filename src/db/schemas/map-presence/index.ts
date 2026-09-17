@@ -4,7 +4,6 @@ import {
   primaryKey,
   text,
   timestamp,
-  uuid,
 } from 'drizzle-orm/pg-core';
 
 import { user } from '@/db/schemas/auth';
@@ -19,7 +18,7 @@ export const mapPresence = pgTable(
     userId: text()
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
-    connectionId: uuid().notNull(),
+    connectionId: text().notNull(),
     username: text().notNull(),
     lastSeenAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
   },
