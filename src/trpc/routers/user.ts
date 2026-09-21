@@ -1,4 +1,4 @@
-import { and, asc, ilike, ne, or } from 'drizzle-orm';
+import { and, asc, ilike, inArray, ne, or } from 'drizzle-orm';
 import z from 'zod';
 
 import { db } from '@/db';
@@ -37,5 +37,16 @@ export const userRouter = router({
         )
         .orderBy(asc(user.name))
         .limit(input.limit);
+    }),
+  getByIds: protectedProcedure
+    .input(z.object({ ids: z.array(z.ulid()) }))
+    .query(async ({ input }) => {
+      return db
+        .select({
+          id: user.id,
+          name: user.name,
+        })
+        .from(user)
+        .where(inArray(user.id, input.ids));
     }),
 });

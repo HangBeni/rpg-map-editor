@@ -1,31 +1,36 @@
 import { useLingui } from '@lingui/react/macro';
+import { useQuery } from '@tanstack/react-query';
+import { useRouteContext } from '@tanstack/react-router';
 
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import type { MapViewer } from '@/hooks/use-map-presence';
 import { cn } from '@/utils';
 
 interface MapPresenceIndicatorProps {
-  isError: boolean;
-  isLoading: boolean;
-  viewers: MapViewer[];
+  presentUserIds: string[];
 }
 
 export function MapPresenceIndicator({
-  isError,
-  isLoading,
-  viewers,
+  presentUserIds,
 }: MapPresenceIndicatorProps) {
   const { t } = useLingui();
+  const { trpc, auth } = useRouteContext({ from: '/_protected/map/$id' });
+
+  const {
+    data: activeUsers,
+    isError,
+    isLoading,
+  } = useQuery(trpc.user.getByIds.queryOptions({ ids: presentUserIds }));
+
   const heading = t`People viewing this map`;
   const statusLabel = isError
     ? t`Live presence is unavailable.`
     : isLoading
       ? t`Loading map viewers…`
-      : `${heading}: ${viewers.length}`;
+      : `${heading}: ${activeUsers?.length}`;
 
   return (
     <Tooltip>
@@ -39,7 +44,7 @@ export function MapPresenceIndicator({
           role='status'>
           <div className='size-1.5 rounded-full bg-linear-to-br from-green-600 to-green-300' />
           <span aria-live='polite'>
-            {isError ? '?' : isLoading ? '…' : viewers.length}
+            {isError ? '?' : isLoading ? '…' : activeUsers?.length}
           </span>
         </span>
       </TooltipTrigger>
@@ -50,10 +55,10 @@ export function MapPresenceIndicator({
           <div className='grid gap-1.5'>
             <p className='font-semibold'>{heading}</p>
             <ul className='grid'>
-              {viewers.map((viewer) => (
-                <li key={viewer.userId}>
-                  {viewer.username}
-                  {viewer.isCurrentUser ? ` (${t`you`})` : null}
+              {activeUsers?.map((viewer) => (
+                <li key={viewer.id}>
+                  {viewer.name}
+                  {viewer.id === auth.user.id ? ` (${t`you`})` : null}
                 </li>
               ))}
             </ul>

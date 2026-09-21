@@ -17,7 +17,6 @@ import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
 import { useMapNotes } from '@/hooks/use-map-notes';
-import { useMapPresence } from '@/hooks/use-map-presence';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { EditorTool } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
@@ -76,9 +75,6 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   );
 
   const dragHover = useMapDragHover();
-  const presence = useMapPresence({
-    mapId: newMap ? undefined : map?.id,
-  });
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -247,11 +243,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
 
   return (
     <div className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-[#07090b] text-zinc-100'>
-      <EditorTopbar
-        mapName={map?.name}
-        newMap={newMap}
-        presence={newMap || !map ? undefined : presence}
-      />
+      <EditorTopbar mapName={map?.name} newMap={newMap} mapId={map?.id} />
 
       <DndContext
         autoScroll={false}
