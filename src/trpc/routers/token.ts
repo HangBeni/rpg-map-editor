@@ -3,10 +3,11 @@ import { TRPCError } from '@trpc/server';
 import { and, eq, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { hasMapWriteAccess } from '@/db/access';
+import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
 import { map, tokenInstance, tokenTemplate } from '@/db/schema';
 import {
   tokenInstanceDeleteSchema,
+  tokenInstanceListSchema,
   tokenMoveSchema,
   tokenPatchSchema,
   tokenPlaceSchema,
@@ -66,6 +67,39 @@ function tokenConflict(message: string) {
 }
 
 export const tokenRouter = router({
+  list: protectedProcedure
+    .input(tokenInstanceListSchema)
+    .query(async ({ ctx: { auth }, input }) => {
+      const userId = auth.user.id;
+      const accessRole = await getMapAccessRole(input.mapId, userId);
+      if (!accessRole) return [];
+
+      const baseCondition = eq(tokenInstance.mapId, input.mapId);
+
+      if (accessRole === 'owner') {
+        return db.select().from(tokenInstance).where(baseCondition);
+      }
+
+      if (accessRole === 'gm') {
+        return db
+          .select()
+          .from(tokenInstance)
+          .where(
+            and(
+              baseCondition,
+              or(
+                eq(tokenInstance.visibility, 'public'),
+                eq(tokenInstance.visibility, 'gm_only')
+              )
+            )
+          );
+      }
+
+      return db
+        .select()
+        .from(tokenInstance)
+        .where(and(baseCondition, eq(tokenInstance.visibility, 'public')));
+    }),
   place: protectedProcedure
     .input(tokenPlaceSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {

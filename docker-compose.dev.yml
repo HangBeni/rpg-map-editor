@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:17-alpine
-    command: ['postgres', '-c', 'wal_level=logical']
+    command: ['postgres']
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
@@ -16,20 +16,6 @@ services:
       interval: 2s
       timeout: 5s
       retries: 20
-
-  electric:
-    image: electricsql/electric:1.7.8
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-postgres}
-      ELECTRIC_SECRET: ${ELECTRIC_SECRET:-local-electric-secret}
-      ELECTRIC_STORAGE_DIR: /var/lib/electric/persistent
-    ports:
-      - '3001:3000'
-    volumes:
-      - electric_data:/var/lib/electric/persistent
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   rustfs:
     image: rustfs/rustfs:1.0.0-rc.5
@@ -50,5 +36,4 @@ services:
 
 volumes:
   postgres_data:
-  electric_data:
   rustfs_data:

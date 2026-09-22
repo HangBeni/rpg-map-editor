@@ -1,7 +1,7 @@
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { eq } from 'drizzle-orm';
+import { and, eq, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
@@ -9,6 +9,7 @@ import { map, note } from '@/db/schema';
 import {
   noteDeleteSchema,
   noteInsertSchema,
+  noteListSchema,
   noteUpdateSchema,
 } from '@/db/schemas/note/validation';
 import { getTransactionId } from '@/db/transaction-id';
@@ -89,6 +90,62 @@ async function getModifiableNote(noteId: string, userId: string, i18n: I18n) {
 }
 
 export const noteRouter = router({
+  list: protectedProcedure
+    .input(noteListSchema)
+    .query(async ({ ctx: { auth }, input }) => {
+      const userId = auth.user.id;
+      const accessRole = await getMapAccessRole(input.mapId, userId);
+      if (!accessRole) return [];
+
+      const selectFields = {
+        id: note.id,
+        mapId: note.mapId,
+        ownerId: note.ownerId,
+        visibility: note.visibility,
+        visibilityRules: note.visibilityRules,
+        content: note.content,
+        posX: note.posX,
+        posY: note.posY,
+        createdAt: note.createdAt,
+        updatedAt: note.updatedAt,
+      };
+
+      const baseCondition = eq(note.mapId, input.mapId);
+
+      if (accessRole === 'owner' || accessRole === 'gm') {
+        return db.select(selectFields).from(note).where(baseCondition);
+      }
+
+      if (accessRole === 'player') {
+        return db
+          .select(selectFields)
+          .from(note)
+          .where(
+            and(
+              baseCondition,
+              or(
+                eq(note.visibility, 'players'),
+                eq(note.ownerId, userId),
+                and(
+                  eq(note.visibility, 'custom'),
+                  sql`${userId} = ANY(${note.visibilityUserIds})`
+                )
+              )
+            )
+          );
+      }
+
+      return db
+        .select(selectFields)
+        .from(note)
+        .where(
+          and(
+            baseCondition,
+            eq(note.visibility, 'custom'),
+            sql`${userId} = ANY(${note.visibilityUserIds})`
+          )
+        );
+    }),
   insert: protectedProcedure
     .input(noteInsertSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {

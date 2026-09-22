@@ -1,17 +1,16 @@
-import { electricCollectionOptions } from '@tanstack/electric-db-collection';
+import { queryCollectionOptions } from '@tanstack/query-db-collection';
 import { createCollection } from '@tanstack/react-db';
 import type {
   MutationFunctionContext,
   QueryClient,
+  QueryFunctionContext,
 } from '@tanstack/react-query';
+import type { z } from 'zod';
 
-import type { TokenPatch } from '@/db/schemas/token-instance/validation';
-import {
-  electricTokenInstanceSchema,
-  tokenInstanceColumnMapper,
-  tokenInstanceParser,
-} from '@/electric/token-instance-shape';
+import { tokenInstanceSchema } from '@/db/schemas/token-instance/validation';
 import type { TRPCProxy } from '@/router';
+
+type TokenInstance = z.infer<typeof tokenInstanceSchema>;
 
 interface MapTokenInstancesCollectionOptions {
   mapId: string;
@@ -26,17 +25,6 @@ function getCollectionKey(userId: string, mapId: string) {
   return JSON.stringify([userId, mapId]);
 }
 
-function getShapeUrl(mapId: string) {
-  if (typeof window === 'undefined') {
-    throw new Error('Electric token collections require a browser origin');
-  }
-
-  return new URL(
-    `/api/electric/token-instances/${encodeURIComponent(mapId)}`,
-    window.location.origin
-  ).toString();
-}
-
 function createMutationContext(
   queryClient: QueryClient,
   mutationKey: readonly unknown[] | undefined,
@@ -49,53 +37,60 @@ function createMutationContext(
   };
 }
 
-function getMatchingStrategy(txids: number[]) {
-  const firstTxid = txids[0];
-  if (firstTxid === undefined) return;
-
-  return { txid: txids.length === 1 ? firstTxid : txids };
-}
-
 function createMapTokenInstancesCollection({
   mapId,
   queryClient,
   trpc,
   userId,
 }: MapTokenInstancesCollectionOptions) {
+  const listQueryOptions = trpc.token.list.queryOptions({ mapId });
+  const listQueryFn = listQueryOptions.queryFn;
+  const collectionQueryKey = [
+    ...listQueryOptions.queryKey,
+    'authenticated-user',
+    userId,
+  ] as const;
+
   const placeOptions = trpc.token.place.mutationOptions();
   const moveOptions = trpc.token.move.mutationOptions();
   const updateOptions = trpc.token.update.mutationOptions();
   const removeOptions = trpc.token.remove.mutationOptions();
 
   return createCollection(
-    electricCollectionOptions({
+    queryCollectionOptions({
       id: `map-token-instances:${getCollectionKey(userId, mapId)}`,
-      schema: electricTokenInstanceSchema,
+      queryKey: collectionQueryKey,
+      queryFn: async (context: QueryFunctionContext) => {
+        if (typeof listQueryFn !== 'function') return [];
+        return (await listQueryFn({
+          client: queryClient,
+          meta: context.meta,
+          queryKey: listQueryOptions.queryKey,
+          signal: context.signal,
+        })) as TokenInstance[];
+      },
+      queryClient,
+      schema: tokenInstanceSchema,
       getKey: (token) => token.id,
       compare: (first, second) =>
         first.createdAt.getTime() - second.createdAt.getTime() ||
         first.id.localeCompare(second.id),
-      syncMode: 'eager',
-      shapeOptions: {
-        url: getShapeUrl(mapId),
-        parser: tokenInstanceParser,
-        columnMapper: tokenInstanceColumnMapper,
-      },
-      onInsert: async ({ transaction }) => {
+      staleTime: 0,
+      onInsert: async ({ transaction, collection }) => {
         const mutationFn = placeOptions.mutationFn;
         if (!mutationFn) {
           throw new Error('Missing token.place mutation function');
         }
 
-        const txids = await Promise.all(
+        await Promise.all(
           transaction.mutations.map(async ({ modified: token }) => {
-            const result = await mutationFn(
+            await mutationFn(
               {
                 id: token.id,
                 mapId: token.mapId,
+                templateId: token.templateId,
                 posX: token.posX,
                 posY: token.posY,
-                templateId: token.templateId,
               },
               createMutationContext(
                 queryClient,
@@ -103,36 +98,34 @@ function createMapTokenInstancesCollection({
                 placeOptions.meta
               )
             );
-            return result.txid;
           })
         );
 
-        return getMatchingStrategy(txids);
+        void collection.utils.refetch();
       },
-      onUpdate: async ({ transaction }) => {
-        const txids = await Promise.all(
+      onUpdate: async ({ transaction, collection }) => {
+        const moveFn = moveOptions.mutationFn;
+        const updateFn = updateOptions.mutationFn;
+        if (!moveFn || !updateFn) {
+          throw new Error(
+            'Missing token.move or token.update mutation function'
+          );
+        }
+
+        await Promise.all(
           transaction.mutations.map(async (mutation) => {
-            const changedFields = Object.keys(mutation.changes);
+            const changes = mutation.changes;
             const token = mutation.modified;
-            const isPositionOnlyUpdate =
-              changedFields.some(
-                (field) => field === 'posX' || field === 'posY'
-              ) &&
-              changedFields.every((field) =>
-                ['posX', 'posY', 'modifiedBy', 'updatedAt'].includes(field)
-              );
+            const isMove =
+              changes.posX !== undefined || changes.posY !== undefined;
 
-            if (isPositionOnlyUpdate) {
-              if (!moveOptions.mutationFn) {
-                throw new Error('Missing token.move mutation function');
-              }
-
-              const result = await moveOptions.mutationFn(
+            if (isMove) {
+              await moveFn(
                 {
                   id: token.id,
-                  expectedVersion: mutation.original.version,
-                  posX: token.posX,
-                  posY: token.posY,
+                  expectedVersion: token.version,
+                  posX: changes.posX ?? token.posX,
+                  posY: changes.posY ?? token.posY,
                 },
                 createMutationContext(
                   queryClient,
@@ -140,48 +133,40 @@ function createMapTokenInstancesCollection({
                   moveOptions.meta
                 )
               );
-              return result.txid;
+            } else {
+              await updateFn(
+                {
+                  id: token.id,
+                  expectedVersion: token.version,
+                  templateId: changes.templateId,
+                  nameOverride: changes.nameOverride,
+                  posX: changes.posX,
+                  posY: changes.posY,
+                  rotation: changes.rotation,
+                  visibility: changes.visibility,
+                  metadata: changes.metadata,
+                },
+                createMutationContext(
+                  queryClient,
+                  updateOptions.mutationKey,
+                  updateOptions.meta
+                )
+              );
             }
-
-            if (!updateOptions.mutationFn) {
-              throw new Error('Missing token.update mutation function');
-            }
-
-            const changes = mutation.changes;
-            const patch: TokenPatch = {
-              id: token.id,
-              expectedVersion: mutation.original.version,
-              templateId: changes.templateId,
-              nameOverride: changes.nameOverride,
-              posX: changes.posX,
-              posY: changes.posY,
-              rotation: changes.rotation,
-              visibility: changes.visibility,
-              metadata: changes.metadata,
-            };
-            const result = await updateOptions.mutationFn(
-              patch,
-              createMutationContext(
-                queryClient,
-                updateOptions.mutationKey,
-                updateOptions.meta
-              )
-            );
-            return result.txid;
           })
         );
 
-        return getMatchingStrategy(txids);
+        void collection.utils.refetch();
       },
-      onDelete: async ({ transaction }) => {
+      onDelete: async ({ transaction, collection }) => {
         const mutationFn = removeOptions.mutationFn;
         if (!mutationFn) {
           throw new Error('Missing token.remove mutation function');
         }
 
-        const txids = await Promise.all(
+        await Promise.all(
           transaction.mutations.map(async (mutation) => {
-            const result = await mutationFn(
+            await mutationFn(
               {
                 id: mutation.original.id,
                 expectedVersion: mutation.original.version,
@@ -192,11 +177,10 @@ function createMapTokenInstancesCollection({
                 removeOptions.meta
               )
             );
-            return result.txid;
           })
         );
 
-        return getMatchingStrategy(txids);
+        void collection.utils.refetch();
       },
     })
   );

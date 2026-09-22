@@ -1,16 +1,16 @@
-import { electricCollectionOptions } from '@tanstack/electric-db-collection';
+import { queryCollectionOptions } from '@tanstack/query-db-collection';
 import { createCollection } from '@tanstack/react-db';
 import type {
   MutationFunctionContext,
   QueryClient,
+  QueryFunctionContext,
 } from '@tanstack/react-query';
+import type { z } from 'zod';
 
-import {
-  electricNoteSchema,
-  noteColumnMapper,
-  noteParser,
-} from '@/electric/note-shape';
+import { noteSchema } from '@/db/schemas/note/validation';
 import type { TRPCProxy } from '@/router';
+
+type Note = z.infer<typeof noteSchema>;
 
 interface MapNotesCollectionOptions {
   mapId: string;
@@ -25,17 +25,6 @@ function getCollectionKey(userId: string, mapId: string) {
   return JSON.stringify([userId, mapId]);
 }
 
-function getShapeUrl(mapId: string) {
-  if (typeof window === 'undefined') {
-    throw new Error('Electric note collections require a browser origin');
-  }
-
-  return new URL(
-    `/api/electric/notes/${encodeURIComponent(mapId)}`,
-    window.location.origin
-  ).toString();
-}
-
 function createMutationContext(
   queryClient: QueryClient,
   mutationKey: readonly unknown[] | undefined,
@@ -48,46 +37,53 @@ function createMutationContext(
   };
 }
 
-function getMatchingStrategy(txids: number[]) {
-  const firstTxid = txids[0];
-  if (firstTxid === undefined) return;
-
-  return { txid: txids.length === 1 ? firstTxid : txids };
-}
-
 function createMapNotesCollection({
   mapId,
   queryClient,
   trpc,
   userId,
 }: MapNotesCollectionOptions) {
+  const listQueryOptions = trpc.note.list.queryOptions({ mapId });
+  const listQueryFn = listQueryOptions.queryFn;
+  const collectionQueryKey = [
+    ...listQueryOptions.queryKey,
+    'authenticated-user',
+    userId,
+  ] as const;
+
   const insertOptions = trpc.note.insert.mutationOptions();
   const updateOptions = trpc.note.update.mutationOptions();
   const deleteOptions = trpc.note.delete.mutationOptions();
 
   return createCollection(
-    electricCollectionOptions({
+    queryCollectionOptions({
       id: `map-notes:${getCollectionKey(userId, mapId)}`,
-      schema: electricNoteSchema,
+      queryKey: collectionQueryKey,
+      queryFn: async (context: QueryFunctionContext) => {
+        if (typeof listQueryFn !== 'function') return [];
+        return (await listQueryFn({
+          client: queryClient,
+          meta: context.meta,
+          queryKey: listQueryOptions.queryKey,
+          signal: context.signal,
+        })) as Note[];
+      },
+      queryClient,
+      schema: noteSchema,
       getKey: (note) => note.id,
       compare: (first, second) =>
         first.createdAt.getTime() - second.createdAt.getTime() ||
         first.id.localeCompare(second.id),
-      syncMode: 'eager',
-      shapeOptions: {
-        url: getShapeUrl(mapId),
-        parser: noteParser,
-        columnMapper: noteColumnMapper,
-      },
-      onInsert: async ({ transaction }) => {
+      staleTime: 0,
+      onInsert: async ({ transaction, collection }) => {
         const mutationFn = insertOptions.mutationFn;
         if (!mutationFn) {
           throw new Error('Missing note.insert mutation function');
         }
 
-        const txids = await Promise.all(
+        await Promise.all(
           transaction.mutations.map(async ({ modified: note }) => {
-            const result = await mutationFn(
+            await mutationFn(
               {
                 mapId: note.mapId,
                 visibility: note.visibility,
@@ -102,23 +98,22 @@ function createMapNotesCollection({
                 insertOptions.meta
               )
             );
-            return result.txid;
           })
         );
 
-        return getMatchingStrategy(txids);
+        void collection.utils.refetch();
       },
-      onUpdate: async ({ transaction }) => {
+      onUpdate: async ({ transaction, collection }) => {
         const mutationFn = updateOptions.mutationFn;
         if (!mutationFn) {
           throw new Error('Missing note.update mutation function');
         }
 
-        const txids = await Promise.all(
+        await Promise.all(
           transaction.mutations.map(async (mutation) => {
             const changes = mutation.changes;
             const note = mutation.modified;
-            const result = await mutationFn(
+            await mutationFn(
               {
                 id: note.id,
                 visibility: changes.visibility,
@@ -131,21 +126,20 @@ function createMapNotesCollection({
                 updateOptions.meta
               )
             );
-            return result.txid;
           })
         );
 
-        return getMatchingStrategy(txids);
+        void collection.utils.refetch();
       },
-      onDelete: async ({ transaction }) => {
+      onDelete: async ({ transaction, collection }) => {
         const mutationFn = deleteOptions.mutationFn;
         if (!mutationFn) {
           throw new Error('Missing note.delete mutation function');
         }
 
-        const txids = await Promise.all(
+        await Promise.all(
           transaction.mutations.map(async (mutation) => {
-            const result = await mutationFn(
+            await mutationFn(
               {
                 id: mutation.original.id,
               },
@@ -155,11 +149,10 @@ function createMapNotesCollection({
                 deleteOptions.meta
               )
             );
-            return result.txid;
           })
         );
 
-        return getMatchingStrategy(txids);
+        void collection.utils.refetch();
       },
     })
   );
