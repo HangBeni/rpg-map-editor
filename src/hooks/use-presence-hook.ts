@@ -11,7 +11,7 @@ const presenceMessage = z.preprocess(
   })
 );
 
-const ws = new WebSocket(`ws://${clientEnv.VITE_PUBLIC_AUTH_BASE_URL}/api/ws`);
+const ws = new WebSocket(`${clientEnv.VITE_PUBLIC_AUTH_BASE_URL}/api/ws`);
 
 function send(
   type: 'subscribe' | 'ping' | 'unsubscribe',

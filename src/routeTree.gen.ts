@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dashboard'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as ApiWsRouteImport } from './routes/api/ws'
+import { Route as ApiWsRefetchRouteImport } from './routes/api/ws-refetch'
 import { Route as ProtectedAssetIdRouteImport } from './routes/_protected/asset.$id'
 import { Route as ProtectedMapIdRouteImport } from './routes/_protected/map.$id'
 import { Route as ProtectedTokenIdRouteImport } from './routes/_protected/token.$id'
@@ -49,6 +50,11 @@ const ApiWsRoute = ApiWsRouteImport.update({
   path: '/api/ws',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWsRefetchRoute = ApiWsRefetchRouteImport.update({
+  id: '/api/ws-refetch',
+  path: '/api/ws-refetch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProtectedAssetIdRoute = ProtectedAssetIdRouteImport.update({
   id: '/asset/$id',
   path: '/asset/$id',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/dashboard': typeof ProtectedDashboardRoute
   '/api/ws': typeof ApiWsRoute
+  '/api/ws-refetch': typeof ApiWsRefetchRoute
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
   '/token/$id': typeof ProtectedTokenIdRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/dashboard': typeof ProtectedDashboardRoute
   '/api/ws': typeof ApiWsRoute
+  '/api/ws-refetch': typeof ApiWsRefetchRoute
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
   '/token/$id': typeof ProtectedTokenIdRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_protected/dashboard': typeof ProtectedDashboardRoute
   '/api/ws': typeof ApiWsRoute
+  '/api/ws-refetch': typeof ApiWsRefetchRoute
   '/_public/': typeof PublicIndexRoute
   '/_protected/asset/$id': typeof ProtectedAssetIdRoute
   '/_protected/map/$id': typeof ProtectedMapIdRoute
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/dashboard'
     | '/api/ws'
+    | '/api/ws-refetch'
     | '/asset/$id'
     | '/map/$id'
     | '/token/$id'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/dashboard'
     | '/api/ws'
+    | '/api/ws-refetch'
     | '/asset/$id'
     | '/map/$id'
     | '/token/$id'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_protected/dashboard'
     | '/api/ws'
+    | '/api/ws-refetch'
     | '/_public/'
     | '/_protected/asset/$id'
     | '/_protected/map/$id'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   PublicRoute: typeof PublicRouteWithChildren
   LoginRoute: typeof LoginRoute
   ApiWsRoute: typeof ApiWsRoute
+  ApiWsRefetchRoute: typeof ApiWsRefetchRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -200,6 +213,13 @@ declare module '@tanstack/react-router' {
       path: '/api/ws'
       fullPath: '/api/ws'
       preLoaderRoute: typeof ApiWsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ws-refetch': {
+      id: '/api/ws-refetch'
+      path: '/api/ws-refetch'
+      fullPath: '/api/ws-refetch'
+      preLoaderRoute: typeof ApiWsRefetchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_protected/asset/$id': {
@@ -274,6 +294,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublicRoute: PublicRouteWithChildren,
   LoginRoute: LoginRoute,
   ApiWsRoute: ApiWsRoute,
+  ApiWsRefetchRoute: ApiWsRefetchRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
