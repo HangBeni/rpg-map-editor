@@ -1,6 +1,7 @@
 import type { I18n } from '@lingui/core';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
+import { DbClient, DbProvider } from '@tanstack/react-db';
 import type { QueryClient } from '@tanstack/react-query';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
@@ -79,6 +80,8 @@ export function getRouter() {
     queryClient,
   });
 
+  const dbClient = new DbClient({ queryClient, trpcClient });
+
   const router = createTanStackRouter({
     routeTree,
     context: { queryClient, trpc, i18n, auth: null },
@@ -95,7 +98,7 @@ export function getRouter() {
       return (
         <I18nProvider i18n={i18n}>
           <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
-            {props.children}
+            <DbProvider client={dbClient}>{props.children}</DbProvider>
           </TRPCProvider>
         </I18nProvider>
       );

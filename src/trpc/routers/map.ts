@@ -10,6 +10,7 @@ import {
   isNotNull,
   ne,
   or,
+  sql,
 } from 'drizzle-orm';
 import z from 'zod';
 
@@ -30,13 +31,15 @@ import {
 } from '@/db/schema';
 import { getSizeDimensions } from '@/db/schemas/map/size/validation';
 import { mapInsertSchema } from '@/db/schemas/map/validation';
+import { broadcastRefetch } from '@/server/refetch-bus';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
+import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   type MapTableSortColumn,
   mapListInputSchema,
 } from '@/utils/schemas/browsing';
 
-import { protectedProcedure, router } from '../init';
+import { adminProcedure, protectedProcedure, router } from '../init';
 
 async function getBackgroundUrl(
   backgroundAssetId: string | null | undefined
@@ -63,6 +66,21 @@ const sortableMapColumns = {
 } satisfies Record<MapTableSortColumn, (typeof map)[MapTableSortColumn]>;
 
 export const mapRouter = router({
+  getMapSharing: adminProcedure.query(async () => {
+    const mapsWithSharedUsers = await db
+      .select({
+        mapId: map.id,
+        mapName: map.name,
+        sharedUserCount: count(mapMember.userId),
+      })
+      .from(map)
+      .leftJoin(mapMember, eq(mapMember.mapId, map.id))
+      .groupBy(map.id)
+      .having(sql`count(${mapMember.userId}) > 0`)
+      .orderBy(desc(sql`count(${mapMember.userId})`));
+
+    return mapsWithSharedUsers;
+  }),
   list: protectedProcedure
     .input(mapListInputSchema)
     .query(async ({ ctx: { auth }, input }) => {
@@ -239,7 +257,6 @@ export const mapRouter = router({
         });
       }
 
-      let assetId: string | null = null;
       if (input.assetId) {
         const [imageAsset] = await db
           .select()
@@ -256,21 +273,7 @@ export const mapRouter = router({
             message: ctx.i18n.t(msg`Image asset not found`),
           });
         }
-        assetId = imageAsset.id;
       }
-
-      const [updated] = await db
-        .update(map)
-        .set({ backgroundAssetId: assetId })
-        .where(eq(map.id, input.mapId))
-        .returning({ id: map.id });
-      if (!updated) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: ctx.i18n.t(msg`Map not found`),
-        });
-      }
-      return updated.id;
     }),
   insert: protectedProcedure
     .input(mapInsertSchema)
@@ -349,6 +352,9 @@ export const mapRouter = router({
           target: [mapMember.mapId, mapMember.userId],
           set: { role: input.role },
         });
+
+      // Notify all connected clients that the sharing list changed.
+      broadcastRefetch(RefetchChannel.mapSharedWith);
 
       return { sharedCount: targetUserIds.length };
     }),

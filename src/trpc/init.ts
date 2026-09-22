@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import { initTRPC, TRPCError } from '@trpc/server';
 import type { FetchCreateContextFnOptions } from '@trpc/server/adapters/fetch';
 import { isAfter } from 'date-fns';
@@ -5,6 +6,7 @@ import superjson from 'superjson';
 import z, { ZodError } from 'zod/v4';
 
 import { auth } from '@/auth';
+import type { Role } from '@/db/schemas/auth/validation';
 import { getI18n } from '@/utils/lingui/i18n.server';
 
 export const createContext = async (opts: FetchCreateContextFnOptions) => {
@@ -38,4 +40,18 @@ const isProtected = middleware(({ next, ctx }) => {
   return next({ ctx: { ...ctx, auth: ctx.auth } });
 });
 
+const hasRole = (roles: Role[]) =>
+  middleware(async ({ next, ctx }) => {
+    if (!roles.some((role) => role === ctx.auth?.user.role)) {
+      throw new TRPCError({
+        code: 'UNAUTHORIZED',
+        message: ctx.i18n.t(
+          msg`You are not authorized to access this resource`
+        ),
+      });
+    }
+    return next({ ctx: { ...ctx, auth: ctx.auth } });
+  });
+
 export const protectedProcedure = procedure.use(isProtected);
+export const adminProcedure = protectedProcedure.use(hasRole(['admin']));
