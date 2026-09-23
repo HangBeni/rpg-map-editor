@@ -15,6 +15,8 @@ import {
 } from '@/collections/token-template-references';
 import MapEditor from '@/components/pages/map/editor';
 import { Loader } from '@/components/ui/loader';
+import { useRefetchQuery } from '@/hooks/use-refetch-bus';
+import { RefetchChannel } from '@/utils/refetch-channels';
 
 function cleanupInactiveMapCollections(
   keep: { mapId: string; userId: string } | undefined
@@ -90,6 +92,11 @@ function RouteComponent() {
 function ExistingMapEditor({ id }: { id: string }) {
   const { trpc } = Route.useRouteContext();
   const { data: map } = useSuspenseQuery(trpc.map.getMapById.queryOptions(id));
+
+  useRefetchQuery(
+    RefetchChannel.mapDetails(id),
+    trpc.map.getMapById.queryKey(id)
+  );
 
   return (
     <ClientOnly fallback={<Loader />}>

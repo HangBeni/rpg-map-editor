@@ -9,6 +9,8 @@ import { DataGridTable } from '@/components/table';
 import { Input } from '@/components/ui/input';
 import { useDashboardBrowserSearch } from '@/hooks/use-dashboard-browser-search';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useRefetchQuery } from '@/hooks/use-refetch-bus';
+import { RefetchChannel } from '@/utils/refetch-channels';
 import { MAP_FETCH_SIZE } from '@/utils/schemas/browsing';
 import { mapListInfiniteQueryConfig } from '@/utils/trpc';
 
@@ -41,6 +43,12 @@ export default function MapGrid() {
       sorting: mapSorting,
     }),
     [mapSorting, mapSearch]
+  );
+
+  useRefetchQuery(
+    RefetchChannel.mapList,
+    trpc.map.list.infiniteQueryOptions(queryInput, mapListInfiniteQueryConfig)
+      .queryKey
   );
 
   const {
