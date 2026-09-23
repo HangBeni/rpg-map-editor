@@ -9,6 +9,14 @@
  */
 export const RefetchChannel = {
   mapSharedWith: 'mapSharedWith',
+  mapList: 'mapList',
+  tokenTemplateList: 'tokenTemplateList',
+  mapDetails: (mapId: string) => `map:${mapId}:details`,
+  mapTokens: (mapId: string) => `map:${mapId}:tokens`,
+  mapNotes: (mapId: string) => `map:${mapId}:notes`,
 } as const;
 
-export type RefetchChannel = (typeof RefetchChannel)[keyof typeof RefetchChannel];
+export function getRefetchMapId(channel: string): string | null {
+  const match = /^map:([^:]+):(details|tokens|notes)$/.exec(channel);
+  return match?.[1] ?? null;
+}
