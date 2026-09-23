@@ -27,6 +27,8 @@ import {
   tokenTemplateGetByIdSchema,
   tokenTemplateUpsertSchema,
 } from '@/db/schemas/token-template/validation';
+import { broadcastRefetch } from '@/server/refetch-bus';
+import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   type TokenTableSortColumn,
   tokenTemplateListInputSchema,
@@ -288,6 +290,7 @@ export const tokenTemplateRouter = router({
         });
       }
 
+      broadcastRefetch(RefetchChannel.tokenTemplateList);
       return template;
     }),
   delete: protectedProcedure
@@ -311,6 +314,7 @@ export const tokenTemplateRouter = router({
         });
       }
 
+      broadcastRefetch(RefetchChannel.tokenTemplateList);
       return result[0];
     }),
 });

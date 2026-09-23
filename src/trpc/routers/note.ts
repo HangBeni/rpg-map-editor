@@ -13,6 +13,8 @@ import {
   noteUpdateSchema,
 } from '@/db/schemas/note/validation';
 import { getTransactionId } from '@/db/transaction-id';
+import { broadcastRefetch } from '@/server/refetch-bus';
+import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
@@ -167,7 +169,7 @@ export const noteRouter = router({
 
       await assertInsideMap(input.mapId, input, i18n);
 
-      return db.transaction(async (transaction) => {
+      const result = await db.transaction(async (transaction) => {
         const [created] = await transaction
           .insert(note)
           .values({
@@ -194,6 +196,8 @@ export const noteRouter = router({
 
         return { txid: await getTransactionId(transaction) };
       });
+      broadcastRefetch(RefetchChannel.mapNotes(input.mapId));
+      return result;
     }),
   update: protectedProcedure
     .input(noteUpdateSchema)
@@ -224,7 +228,7 @@ export const noteRouter = router({
       const visibilityUserIds =
         finalVisibility === 'custom' ? extractUserIds(finalRules) : [];
 
-      return db.transaction(async (transaction) => {
+      const result = await db.transaction(async (transaction) => {
         if (hasChanges) {
           const [updated] = await transaction
             .update(note)
@@ -253,13 +257,19 @@ export const noteRouter = router({
 
         return { txid: await getTransactionId(transaction) };
       });
+      broadcastRefetch(RefetchChannel.mapNotes(existingNote.mapId));
+      return result;
     }),
   delete: protectedProcedure
     .input(noteDeleteSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
-      await getModifiableNote(input.id, auth.user.id, i18n);
+      const { note: existingNote } = await getModifiableNote(
+        input.id,
+        auth.user.id,
+        i18n
+      );
 
-      return db.transaction(async (transaction) => {
+      const result = await db.transaction(async (transaction) => {
         const [deleted] = await transaction
           .delete(note)
           .where(eq(note.id, input.id))
@@ -274,5 +284,7 @@ export const noteRouter = router({
 
         return { txid: await getTransactionId(transaction) };
       });
+      broadcastRefetch(RefetchChannel.mapNotes(existingNote.mapId));
+      return result;
     }),
 });

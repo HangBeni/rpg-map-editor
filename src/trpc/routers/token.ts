@@ -14,6 +14,8 @@ import {
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import { getTransactionId } from '@/db/transaction-id';
+import { broadcastRefetch } from '@/server/refetch-bus';
+import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
@@ -138,7 +140,7 @@ export const tokenRouter = router({
         });
       }
 
-      return db.transaction(async (transaction) => {
+      const result = await db.transaction(async (transaction) => {
         const [created] = await transaction
           .insert(tokenInstance)
           .values({
@@ -162,6 +164,8 @@ export const tokenRouter = router({
 
         return { txid: await getTransactionId(transaction) };
       });
+      broadcastRefetch(RefetchChannel.mapTokens(input.mapId));
+      return result;
     }),
   move: protectedProcedure
     .input(tokenMoveSchema)
@@ -193,7 +197,7 @@ export const tokenRouter = router({
         i18n.t(msg`Token position is outside the map bounds`)
       );
 
-      return db.transaction(async (transaction) => {
+      const result = await db.transaction(async (transaction) => {
         const [updated] = await transaction
           .update(tokenInstance)
           .set({
@@ -218,6 +222,8 @@ export const tokenRouter = router({
 
         return { txid: await getTransactionId(transaction) };
       });
+      broadcastRefetch(RefetchChannel.mapTokens(existingToken.mapId));
+      return result;
     }),
   update: protectedProcedure
     .input(tokenPatchSchema)
@@ -278,7 +284,7 @@ export const tokenRouter = router({
         }
       }
 
-      return db.transaction(async (transaction) => {
+      const result = await db.transaction(async (transaction) => {
         const [updated] = await transaction
           .update(tokenInstance)
           .set({
@@ -308,6 +314,8 @@ export const tokenRouter = router({
 
         return { txid: await getTransactionId(transaction) };
       });
+      broadcastRefetch(RefetchChannel.mapTokens(existingToken.mapId));
+      return result;
     }),
   remove: protectedProcedure
     .input(tokenInstanceDeleteSchema)
@@ -334,7 +342,7 @@ export const tokenRouter = router({
         i18n.t(msg`Only map owners and GMs can remove tokens`)
       );
 
-      return db.transaction(async (transaction) => {
+      const result = await db.transaction(async (transaction) => {
         const [deleted] = await transaction
           .delete(tokenInstance)
           .where(
@@ -353,5 +361,7 @@ export const tokenRouter = router({
 
         return { txid: await getTransactionId(transaction) };
       });
+      broadcastRefetch(RefetchChannel.mapTokens(existingToken.mapId));
+      return result;
     }),
 });

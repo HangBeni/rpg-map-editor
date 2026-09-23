@@ -274,6 +274,20 @@ export const mapRouter = router({
           });
         }
       }
+      const [updated] = await db
+        .update(map)
+        .set({ backgroundAssetId: input.assetId ?? null })
+        .where(eq(map.id, input.mapId))
+        .returning({ id: map.id });
+      if (!updated) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: ctx.i18n.t(msg`Map not found`),
+        });
+      }
+      broadcastRefetch(RefetchChannel.mapDetails(input.mapId));
+      broadcastRefetch(RefetchChannel.mapList);
+      return updated.id;
     }),
   insert: protectedProcedure
     .input(mapInsertSchema)
@@ -295,6 +309,7 @@ export const mapRouter = router({
           message: ctx.i18n.t(msg`Failed to create map ${input.name}`),
         });
       }
+      broadcastRefetch(RefetchChannel.mapList);
       return created.id;
     }),
   share: protectedProcedure
@@ -355,6 +370,10 @@ export const mapRouter = router({
 
       // Notify all connected clients that the sharing list changed.
       broadcastRefetch(RefetchChannel.mapSharedWith);
+      broadcastRefetch(RefetchChannel.mapList);
+      broadcastRefetch(RefetchChannel.mapDetails(input.mapId));
+      broadcastRefetch(RefetchChannel.mapTokens(input.mapId));
+      broadcastRefetch(RefetchChannel.mapNotes(input.mapId));
 
       return { sharedCount: targetUserIds.length };
     }),
