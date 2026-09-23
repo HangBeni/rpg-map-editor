@@ -3,7 +3,7 @@ import { TRPCError } from '@trpc/server';
 import { and, eq, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
+import { getMapAccessRole } from '@/db/access';
 import { map, tokenInstance, tokenTemplate } from '@/db/schema';
 import {
   tokenInstanceDeleteSchema,
@@ -19,8 +19,15 @@ import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
-async function getEditableMap(mapId: string, userId: string, message: string) {
-  const canWrite = await hasMapWriteAccess(mapId, userId);
+async function getEditableMap(
+  mapId: string,
+  userId: string,
+  message: string,
+  allowPlayer = false
+) {
+  const role = await getMapAccessRole(mapId, userId);
+  const canWrite =
+    role === 'owner' || role === 'gm' || (allowPlayer && role === 'player');
   if (!canWrite) {
     throw new TRPCError({
       code: 'FORBIDDEN',
@@ -108,7 +115,8 @@ export const tokenRouter = router({
       const selectedMap = await getEditableMap(
         input.mapId,
         auth.user.id,
-        i18n.t(msg`Only map owners and GMs can place tokens`)
+        i18n.t(msg`Only map owners, GMs, and players can place tokens`),
+        true
       );
       assertInsideMap(
         input,

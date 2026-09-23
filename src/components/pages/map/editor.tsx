@@ -53,6 +53,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const isMobile = useIsMobile();
 
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
+  const canPlaceToken = canWrite || map?.accessRole === 'player';
   const canCreateNote = canWrite || map?.accessRole === 'player';
 
   const [search, setSearch] = useState('');
@@ -127,6 +128,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     viewToken,
   } = useMapEditorActions({
     canCreateNote,
+    canPlaceToken,
     canWrite,
     mapId: map?.id,
     notesCollection,
@@ -178,7 +180,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   };
   const tileLibraryProps = {
     background: !newMap && map && canWrite ? { map } : undefined,
-    canWrite,
+    canPlaceToken,
     categories: tileCategories,
     onOpenChange: isMobile ? setTokenLibraryOpen : undefined,
     onSelectTokenTemplate: isMobile
@@ -286,7 +288,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 showGrid={showGrid}
                 zoom={zoom}
                 onEditToken={editToken}
-                onPlaceToken={canWrite ? handlePlaceToken : undefined}
+                onPlaceToken={canPlaceToken ? handlePlaceToken : undefined}
                 onRemoveToken={removeToken}
                 onRotateToken={rotateToken}
                 onSelectCell={selectCell}
