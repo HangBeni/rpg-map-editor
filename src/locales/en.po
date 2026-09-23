@@ -647,8 +647,8 @@ msgstr "Only map owners and GMs can edit tokens"
 msgid "Only map owners and GMs can move tokens"
 msgstr "Only map owners and GMs can move tokens"
 
-msgid "Only map owners and GMs can place tokens"
-msgstr "Only map owners and GMs can place tokens"
+msgid "Only map owners, GMs, and players can place tokens"
+msgstr "Only map owners, GMs, and players can place tokens"
 
 msgid "Only map owners and GMs can remove tokens"
 msgstr "Only map owners and GMs can remove tokens"

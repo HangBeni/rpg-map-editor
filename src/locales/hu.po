@@ -610,8 +610,8 @@ msgstr "Csak a térkép tulajdonosai és a GM-ek szerkeszthetik a tokeneket"
 msgid "Only map owners and GMs can move tokens"
 msgstr "Csak a térkép tulajdonosai és a GM-ek mozgathatják a tokeneket"
 
-msgid "Only map owners and GMs can place tokens"
-msgstr "Csak a térkép tulajdonosai és a GM-ek helyezhetik el a tokeneket"
+msgid "Only map owners, GMs, and players can place tokens"
+msgstr "Csak a térkép tulajdonosai, a GM-ek és a játékosok helyezhetnek el tokeneket"
 
 msgid "Only map owners and GMs can remove tokens"
 msgstr "Csak a térkép tulajdonosai és a GM-ek távolíthatják el a tokeneket"
