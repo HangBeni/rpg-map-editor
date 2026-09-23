@@ -97,6 +97,10 @@ function ExistingMapEditor({ id }: { id: string }) {
     RefetchChannel.mapDetails(id),
     trpc.map.getMapById.queryKey(id)
   );
+  useRefetchQuery(
+    RefetchChannel.mapDetails(id),
+    trpc.map.sharedWith.queryKey(id)
+  );
 
   return (
     <ClientOnly fallback={<Loader />}>
