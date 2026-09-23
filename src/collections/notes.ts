@@ -169,12 +169,10 @@ export function getMapNotesCollection(options: MapNotesCollectionOptions) {
   if (existing) return existing.collection;
 
   const collection = createMapNotesCollection(options);
-  const unsubscribe =
-    typeof window === 'undefined'
-      ? () => {}
-      : onRefetch(RefetchChannel.mapNotes(options.mapId), () => {
-          void collection.utils.refetch();
-        });
+  const unsubscribe = onRefetch(RefetchChannel.mapNotes(options.mapId), () => {
+    void collection.utils.refetch();
+  });
+
   collections.set(key, { collection, unsubscribe });
   return collection;
 }

@@ -121,16 +121,14 @@ function createMapTokenInstancesCollection({
           transaction.mutations.map(async (mutation) => {
             const changes = mutation.changes;
             const token = mutation.modified;
-            const isMove =
-              changes.posX !== undefined || changes.posY !== undefined;
 
-            if (isMove) {
+            if (changes.posX !== undefined && changes.posY !== undefined) {
               await moveFn(
                 {
                   id: token.id,
                   expectedVersion: token.version,
-                  posX: changes.posX ?? token.posX,
-                  posY: changes.posY ?? token.posY,
+                  posX: changes.posX,
+                  posY: changes.posY,
                 },
                 createMutationContext(
                   queryClient,
@@ -199,12 +197,9 @@ export function getMapTokenInstancesCollection(
   if (existing) return existing.collection;
 
   const collection = createMapTokenInstancesCollection(options);
-  const unsubscribe =
-    typeof window === 'undefined'
-      ? () => {}
-      : onRefetch(RefetchChannel.mapTokens(options.mapId), () => {
-          void collection.utils.refetch();
-        });
+  const unsubscribe = onRefetch(RefetchChannel.mapTokens(options.mapId), () => {
+    void collection.utils.refetch();
+  });
   collections.set(key, { collection, unsubscribe });
   return collection;
 }
