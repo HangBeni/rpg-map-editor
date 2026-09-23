@@ -8,7 +8,9 @@ import type {
 import type { z } from 'zod';
 
 import { noteSchema } from '@/db/schemas/note/validation';
+import { onRefetch } from '@/hooks/use-refetch-bus';
 import type { TRPCProxy } from '@/router';
+import { RefetchChannel } from '@/utils/refetch-channels';
 
 type Note = z.infer<typeof noteSchema>;
 
@@ -19,7 +21,10 @@ interface MapNotesCollectionOptions {
   userId: string;
 }
 
-const collections = new Map<string, MapNotesCollection>();
+const collections = new Map<
+  string,
+  { collection: MapNotesCollection; unsubscribe: () => void }
+>();
 
 function getCollectionKey(userId: string, mapId: string) {
   return JSON.stringify([userId, mapId]);
@@ -160,11 +165,17 @@ function createMapNotesCollection({
 
 export function getMapNotesCollection(options: MapNotesCollectionOptions) {
   const key = getCollectionKey(options.userId, options.mapId);
-  const existingCollection = collections.get(key);
-  if (existingCollection) return existingCollection;
+  const existing = collections.get(key);
+  if (existing) return existing.collection;
 
   const collection = createMapNotesCollection(options);
-  collections.set(key, collection);
+  const unsubscribe =
+    typeof window === 'undefined'
+      ? () => {}
+      : onRefetch(RefetchChannel.mapNotes(options.mapId), () => {
+          void collection.utils.refetch();
+        });
+  collections.set(key, { collection, unsubscribe });
   return collection;
 }
 
@@ -173,9 +184,10 @@ export function cleanupMapNotesCollectionsExcept(
 ) {
   const keepKey = keep ? getCollectionKey(keep.userId, keep.mapId) : null;
 
-  for (const [key, collection] of collections) {
+  for (const [key, { collection, unsubscribe }] of collections) {
     if (key === keepKey) continue;
     collections.delete(key);
+    unsubscribe();
     void collection.cleanup();
   }
 }

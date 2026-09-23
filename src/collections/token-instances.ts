@@ -8,7 +8,9 @@ import type {
 import type { z } from 'zod';
 
 import { tokenInstanceSchema } from '@/db/schemas/token-instance/validation';
+import { onRefetch } from '@/hooks/use-refetch-bus';
 import type { TRPCProxy } from '@/router';
+import { RefetchChannel } from '@/utils/refetch-channels';
 
 type TokenInstance = z.infer<typeof tokenInstanceSchema>;
 
@@ -19,7 +21,10 @@ interface MapTokenInstancesCollectionOptions {
   userId: string;
 }
 
-const collections = new Map<string, MapTokenInstancesCollection>();
+const collections = new Map<
+  string,
+  { collection: MapTokenInstancesCollection; unsubscribe: () => void }
+>();
 
 function getCollectionKey(userId: string, mapId: string) {
   return JSON.stringify([userId, mapId]);
@@ -190,11 +195,17 @@ export function getMapTokenInstancesCollection(
   options: MapTokenInstancesCollectionOptions
 ) {
   const key = getCollectionKey(options.userId, options.mapId);
-  const existingCollection = collections.get(key);
-  if (existingCollection) return existingCollection;
+  const existing = collections.get(key);
+  if (existing) return existing.collection;
 
   const collection = createMapTokenInstancesCollection(options);
-  collections.set(key, collection);
+  const unsubscribe =
+    typeof window === 'undefined'
+      ? () => {}
+      : onRefetch(RefetchChannel.mapTokens(options.mapId), () => {
+          void collection.utils.refetch();
+        });
+  collections.set(key, { collection, unsubscribe });
   return collection;
 }
 
@@ -203,9 +214,10 @@ export function cleanupMapTokenInstancesCollectionsExcept(
 ) {
   const keepKey = keep ? getCollectionKey(keep.userId, keep.mapId) : null;
 
-  for (const [key, collection] of collections) {
+  for (const [key, { collection, unsubscribe }] of collections) {
     if (key === keepKey) continue;
     collections.delete(key);
+    unsubscribe();
     void collection.cleanup();
   }
 }
