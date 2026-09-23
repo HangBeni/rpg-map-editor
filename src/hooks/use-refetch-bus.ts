@@ -1,3 +1,4 @@
+import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import z from 'zod';
 
@@ -6,7 +7,7 @@ import { clientEnv } from '@/utils/client-env';
 const refetchMessage = z.preprocess(
   (data: string) => JSON.parse(data),
   z.object({
-    type: z.literal('refetch'),
+    type: z.enum(['refetch', 'subscribed']),
     channel: z.string(),
   })
 );
@@ -56,7 +57,7 @@ function connect() {
       const set = listeners.get(msg.channel);
       if (set) for (const cb of set) cb();
     } catch {
-      // ignore non-refetch messages
+      // ignore unrelated messages
     }
   });
 }
@@ -93,4 +94,11 @@ export function useRefetchBroadcast(channel: string, callback: () => void) {
   // oxlint-disable-next-line react/refs
   callbackRef.current = callback;
   useEffect(() => onRefetch(channel, () => callbackRef.current()), [channel]);
+}
+
+export function useRefetchQuery(channel: string, queryKey: QueryKey) {
+  const queryClient = useQueryClient();
+  useRefetchBroadcast(channel, () => {
+    void queryClient.invalidateQueries({ queryKey });
+  });
 }
