@@ -34,6 +34,7 @@ export const noteListSchema = z.object({
 });
 
 export const noteInsertSchema = z.object({
+  id: z.string().min(1).optional(),
   mapId: z.string().min(1),
   visibility: noteVisibilitySchema.default('gm_only'),
   visibilityRules: noteVisibilityRulesSchema.default({ userIds: [] }),

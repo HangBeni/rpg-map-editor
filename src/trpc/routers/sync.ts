@@ -1,0 +1,74 @@
+import { TRPCError } from '@trpc/server';
+import z from 'zod';
+
+import { getMapAccessRole } from '@/db/access';
+import { collectionChanges } from '@/server/collection-sync';
+import { listPresence } from '@/server/presence';
+import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
+
+import { protectedProcedure, router } from '../init';
+
+export const syncRouter = router({
+  /**
+   * SSE subscription that streams refetch-channel change notifications to
+   * the client. Events carry only a channel name (plus a presence snapshot
+   * for map-scoped subscriptions); clients refetch their own authorized
+   * lists in response. The first event has a null channel and acts as a
+   * "ready" signal so collections do a fresh list after connect or reconnect.
+   *
+   * @input mapId Optional map to subscribe to. When set, only events for
+   *        that map (plus global channels) are forwarded and access is
+   *        checked. When omitted, global channels are forwarded.
+   * @yields An event with the channel name and, for presence changes on a
+   *        subscribed map, the current presence list.
+   */
+  listen: protectedProcedure
+    .input(z.object({ mapId: z.string().min(1).optional() }))
+    .subscription(async function* ({ ctx, input, signal }) {
+      if (
+        input.mapId &&
+        !(await getMapAccessRole(input.mapId, ctx.auth.user.id))
+      ) {
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      }
+
+      // Subscribe before sending ready, so a change during the first list is
+      // queued. A new ready event after SSE reconnect triggers a fresh list.
+      const events = collectionChanges(signal);
+      yield {
+        channel: null,
+        presence: input.mapId ? listPresence(input.mapId) : undefined,
+      };
+      try {
+        for await (const [channel] of events) {
+          const isPresenceChange =
+            !!input.mapId && channel === `presence:${input.mapId}`;
+          if (
+            channel === RefetchChannel.mapList ||
+            channel === RefetchChannel.tokenTemplateList ||
+            (channel === RefetchChannel.mapSharedWith &&
+              ctx.auth.user.role === 'admin') ||
+            isPresenceChange ||
+            (input.mapId && getRefetchMapId(channel) === input.mapId)
+          ) {
+            if (
+              isPresenceChange &&
+              input.mapId &&
+              !(await getMapAccessRole(input.mapId, ctx.auth.user.id))
+            ) {
+              throw new TRPCError({ code: 'FORBIDDEN' });
+            }
+            yield {
+              channel: channel as string,
+              presence:
+                isPresenceChange && input.mapId
+                  ? listPresence(input.mapId)
+                  : undefined,
+            };
+          }
+        }
+      } catch (error) {
+        if (!signal?.aborted) throw error;
+      }
+    }),
+});

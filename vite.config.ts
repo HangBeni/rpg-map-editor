@@ -25,9 +25,6 @@ export default defineConfig(() => {
       nitro({
         preset: 'bun',
         compatibilityDate: 'latest',
-        features: {
-          websocket: true,
-        },
       }),
       viteReact({ compiler: true }),
       babel({ presets: [linguiTransformerBabelPreset()] }),

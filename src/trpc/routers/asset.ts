@@ -5,7 +5,7 @@ import z from 'zod';
 
 import { db } from '@/db';
 import { asset, map, tokenTemplate } from '@/db/schema';
-import { broadcastRefetch } from '@/server/refetch-bus';
+import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key, removeObject } from '@/storage/minio';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
@@ -64,10 +64,10 @@ export const assetRouter = router({
       }
       await db.delete(asset).where(eq(asset.id, input.id));
       for (const backgroundMap of backgroundMaps) {
-        broadcastRefetch(RefetchChannel.mapDetails(backgroundMap.id));
+        publishCollectionChange(RefetchChannel.mapDetails(backgroundMap.id));
       }
       if (templates.length > 0) {
-        broadcastRefetch(RefetchChannel.tokenTemplateList);
+        publishCollectionChange(RefetchChannel.tokenTemplateList);
       }
       return input.id;
     }),

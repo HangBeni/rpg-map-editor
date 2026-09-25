@@ -10,7 +10,6 @@ import {
   isNotNull,
   ne,
   or,
-  sql,
 } from 'drizzle-orm';
 import z from 'zod';
 
@@ -31,7 +30,7 @@ import {
 } from '@/db/schema';
 import { getSizeDimensions } from '@/db/schemas/map/size/validation';
 import { mapInsertSchema } from '@/db/schemas/map/validation';
-import { broadcastRefetch } from '@/server/refetch-bus';
+import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import { RefetchChannel } from '@/utils/refetch-channels';
 import {
@@ -39,7 +38,7 @@ import {
   mapListInputSchema,
 } from '@/utils/schemas/browsing';
 
-import { adminProcedure, protectedProcedure, router } from '../init';
+import { protectedProcedure, router } from '../init';
 
 async function getBackgroundUrl(
   backgroundAssetId: string | null | undefined
@@ -66,21 +65,6 @@ const sortableMapColumns = {
 } satisfies Record<MapTableSortColumn, (typeof map)[MapTableSortColumn]>;
 
 export const mapRouter = router({
-  getMapSharing: adminProcedure.query(async () => {
-    const mapsWithSharedUsers = await db
-      .select({
-        mapId: map.id,
-        mapName: map.name,
-        sharedUserCount: count(mapMember.userId),
-      })
-      .from(map)
-      .leftJoin(mapMember, eq(mapMember.mapId, map.id))
-      .groupBy(map.id)
-      .having(sql`count(${mapMember.userId}) > 0`)
-      .orderBy(desc(sql`count(${mapMember.userId})`));
-
-    return mapsWithSharedUsers;
-  }),
   list: protectedProcedure
     .input(mapListInputSchema)
     .query(async ({ ctx: { auth }, input }) => {
@@ -285,8 +269,8 @@ export const mapRouter = router({
           message: ctx.i18n.t(msg`Map not found`),
         });
       }
-      broadcastRefetch(RefetchChannel.mapDetails(input.mapId));
-      broadcastRefetch(RefetchChannel.mapList);
+      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
+      publishCollectionChange(RefetchChannel.mapList);
       return updated.id;
     }),
   insert: protectedProcedure
@@ -309,7 +293,7 @@ export const mapRouter = router({
           message: ctx.i18n.t(msg`Failed to create map ${input.name}`),
         });
       }
-      broadcastRefetch(RefetchChannel.mapList);
+      publishCollectionChange(RefetchChannel.mapList);
       return created.id;
     }),
   share: protectedProcedure
@@ -369,11 +353,11 @@ export const mapRouter = router({
         });
 
       // Notify all connected clients that the sharing list changed.
-      broadcastRefetch(RefetchChannel.mapSharedWith);
-      broadcastRefetch(RefetchChannel.mapList);
-      broadcastRefetch(RefetchChannel.mapDetails(input.mapId));
-      broadcastRefetch(RefetchChannel.mapTokens(input.mapId));
-      broadcastRefetch(RefetchChannel.mapNotes(input.mapId));
+      publishCollectionChange(RefetchChannel.mapSharedWith);
+      publishCollectionChange(RefetchChannel.mapList);
+      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
+      publishCollectionChange(RefetchChannel.mapTokens(input.mapId));
+      publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
 
       return { sharedCount: targetUserIds.length };
     }),

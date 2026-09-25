@@ -41,6 +41,7 @@ export interface NoteEditPatch {
 
 interface UseMapEditorActionsOptions {
   canCreateNote: boolean;
+  canEditToken: boolean;
   canPlaceToken: boolean;
   canWrite: boolean;
   mapId: string | undefined;
@@ -56,6 +57,7 @@ type PersistableTransaction = {
 
 export function useMapEditorActions({
   canCreateNote,
+  canEditToken,
   canPlaceToken,
   canWrite,
   mapId,
@@ -145,7 +147,7 @@ export function useMapEditorActions({
   };
 
   const editToken = (tokenId: string) => {
-    if (!canWrite) return;
+    if (!canEditToken) return;
 
     setViewingTokenId(null);
     setSelectedCell(null);
@@ -195,7 +197,7 @@ export function useMapEditorActions({
   };
 
   const rotateToken = (tokenId: string, rotation: number) => {
-    if (!canWrite || !tokenInstancesCollection) return;
+    if (!canEditToken || !tokenInstancesCollection) return;
     const token = tokens.find((candidate) => candidate.id === tokenId);
 
     try {
@@ -222,8 +224,8 @@ export function useMapEditorActions({
   const updateToken = async (input: TokenEdit) => {
     const before = tokens.find((candidate) => candidate.id === input.id);
     try {
-      if (!canWrite) {
-        throw new Error(t`Only map owners and GMs can edit tokens`);
+      if (!canEditToken) {
+        throw new Error(t`Only map owners, GMs, and players can edit tokens`);
       }
       if (!tokenInstancesCollection) {
         throw new Error(t`Token collection is not available`);
@@ -319,7 +321,7 @@ export function useMapEditorActions({
       return;
     }
 
-    if (!canWrite) return;
+    if (!canEditToken) return;
 
     if (dragData.x === cell.x && dragData.y === cell.y) return;
 

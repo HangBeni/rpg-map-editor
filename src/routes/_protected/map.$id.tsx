@@ -1,10 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { ClientOnly, createFileRoute, redirect } from '@tanstack/react-router';
+import { useEffect } from 'react';
 
 import {
   cleanupMapNotesCollectionsExcept,
   getMapNotesCollection,
 } from '@/collections/notes';
+import { subscribeCollection } from '@/collections/utils/subscribe';
 import {
   cleanupMapTokenInstancesCollectionsExcept,
   getMapTokenInstancesCollection,
@@ -13,39 +15,60 @@ import {
   cleanupMapTokenTemplateReferencesCollectionsExcept,
   getMapTokenTemplateReferencesCollection,
 } from '@/collections/token-template-references';
+import {
+  cleanupTokenTemplatesCollectionsExcept,
+  getTokenTemplatesCollection,
+} from '@/collections/token-templates';
 import MapEditor from '@/components/pages/map/editor';
 import { Loader } from '@/components/ui/loader';
-import { useRefetchQuery } from '@/hooks/use-refetch-bus';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
+/**
+ * Destroy all cached map collections except the one for the map being
+ * opened.
+ *
+ * Called on route enter (keep the incoming map, drop the previous one) and
+ * on route leave (drop everything) so each map's SSE listeners and
+ * in-memory rows are released as soon as the editor is no longer showing it.
+ *
+ * @param keep The user+map whose map-scoped collections stay alive, or
+ *        undefined to drop all of them.
+ * @param userId The user whose token templates collection stays alive, or
+ *        undefined to drop it.
+ */
 function cleanupInactiveMapCollections(
-  keep: { mapId: string; userId: string } | undefined
+  keep: { mapId: string; userId: string } | undefined,
+  userId?: string
 ) {
   cleanupMapNotesCollectionsExcept(keep);
   cleanupMapTokenInstancesCollectionsExcept(keep);
   cleanupMapTokenTemplateReferencesCollectionsExcept(keep);
+  cleanupTokenTemplatesCollectionsExcept(userId);
 }
 
 export const Route = createFileRoute('/_protected/map/$id')({
   ssr: false,
-  loader: async ({ context: { auth, queryClient, trpc }, params: { id } }) => {
+  loader: async ({
+    context: { auth, queryClient, trpc, trpcClient },
+    params: { id },
+  }) => {
     if (!auth) {
       throw redirect({ to: '/login' });
     }
 
-    const tokenTemplatesQuery = queryClient.query(
-      trpc.tokenTemplate.listForEditor.queryOptions()
-    );
+    const tokenTemplatesCollection = getTokenTemplatesCollection({
+      trpcClient,
+      userId: auth.user.id,
+    });
 
     if (id === '_new') {
-      await tokenTemplatesQuery;
+      await tokenTemplatesCollection.preload();
       return { id, newMap: true };
     }
 
     const collectionOptions = {
       mapId: id,
-      queryClient,
-      trpc,
+      trpcClient,
       userId: auth.user.id,
     };
     const notesCollection = getMapNotesCollection(collectionOptions);
@@ -55,7 +78,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
       getMapTokenTemplateReferencesCollection(collectionOptions);
 
     await Promise.all([
-      tokenTemplatesQuery,
+      tokenTemplatesCollection.preload(),
       queryClient.query(trpc.map.getMapById.queryOptions(id)),
       notesCollection.preload(),
       tokenInstancesCollection.preload(),
@@ -65,12 +88,14 @@ export const Route = createFileRoute('/_protected/map/$id')({
   },
   onEnter: ({ context: { auth }, params: { id } }) => {
     cleanupInactiveMapCollections(
-      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined
+      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined,
+      auth?.user.id
     );
   },
   onStay: ({ context: { auth }, params: { id } }) => {
     cleanupInactiveMapCollections(
-      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined
+      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined,
+      auth?.user.id
     );
   },
   onLeave: () => {
@@ -89,14 +114,28 @@ function RouteComponent() {
   return <ExistingMapEditor id={id} />;
 }
 
-function ExistingMapEditor({ id }: { id: string }) {
-  const { trpc } = Route.useRouteContext();
-  const { data: map } = useSuspenseQuery(trpc.map.getMapById.queryOptions(id));
-
-  useRefetchQuery(
-    RefetchChannel.mapDetails(id),
-    trpc.map.sharedWith.queryKey(id)
+function ExistingMapEditor({ id: mapId }: { id: string }) {
+  const { queryClient, trpc, trpcClient } = Route.useRouteContext();
+  const { data: map } = useSuspenseQuery(
+    trpc.map.getMapById.queryOptions(mapId)
   );
+
+  useEffect(() => {
+    const subscription = subscribeCollection(
+      trpcClient,
+      mapId,
+      RefetchChannel.mapDetails(mapId),
+      () => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.map.getMapById.queryKey(mapId),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: trpc.map.sharedWith.queryKey(mapId),
+        });
+      }
+    );
+    return () => subscription.unsubscribe();
+  }, [mapId, queryClient, trpc, trpcClient]);
 
   return (
     <ClientOnly fallback={<Loader />}>

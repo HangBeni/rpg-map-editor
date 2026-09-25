@@ -27,7 +27,7 @@ import {
   tokenTemplateGetByIdSchema,
   tokenTemplateUpsertSchema,
 } from '@/db/schemas/token-template/validation';
-import { broadcastRefetch } from '@/server/refetch-bus';
+import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   type TokenTableSortColumn,
@@ -71,6 +71,17 @@ function getTokenTemplateTagFilter(tags: string[]) {
       where btrim(template_tag.value) in (${selectedTags})
     )
   `;
+}
+
+function listEditorTemplates(userId: string) {
+  return db
+    .select(tokenTemplateWithAssetCols)
+    .from(tokenTemplate)
+    .leftJoin(asset, eq(tokenTemplate.iconAssetId, asset.id))
+    .where(
+      or(eq(tokenTemplate.createdBy, userId), eq(tokenTemplate.public, true))
+    )
+    .orderBy(asc(tokenTemplateTypeCategory), asc(tokenTemplate.name));
 }
 
 export const tokenTemplateRouter = router({
@@ -163,19 +174,9 @@ export const tokenTemplateRouter = router({
 
       return template;
     }),
-  listForEditor: protectedProcedure.query(async ({ ctx: { auth } }) => {
-    return db
-      .select(tokenTemplateWithAssetCols)
-      .from(tokenTemplate)
-      .leftJoin(asset, eq(tokenTemplate.iconAssetId, asset.id))
-      .where(
-        or(
-          eq(tokenTemplate.createdBy, auth.user.id),
-          eq(tokenTemplate.public, true)
-        )
-      )
-      .orderBy(asc(tokenTemplateTypeCategory), asc(tokenTemplate.name));
-  }),
+  listForEditor: protectedProcedure.query(({ ctx: { auth } }) =>
+    listEditorTemplates(auth.user.id)
+  ),
   listReferencedByMap: protectedProcedure
     .input(tokenInstanceListSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
@@ -290,7 +291,7 @@ export const tokenTemplateRouter = router({
         });
       }
 
-      broadcastRefetch(RefetchChannel.tokenTemplateList);
+      publishCollectionChange(RefetchChannel.tokenTemplateList);
       return template;
     }),
   delete: protectedProcedure
@@ -314,7 +315,7 @@ export const tokenTemplateRouter = router({
         });
       }
 
-      broadcastRefetch(RefetchChannel.tokenTemplateList);
+      publishCollectionChange(RefetchChannel.tokenTemplateList);
       return result[0];
     }),
 });

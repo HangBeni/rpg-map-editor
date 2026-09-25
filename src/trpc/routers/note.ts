@@ -2,18 +2,19 @@ import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, or, sql } from 'drizzle-orm';
+import z from 'zod';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
 import { map, note } from '@/db/schema';
+import type { MapRole } from '@/db/schemas/enums/validation';
 import {
-  noteDeleteSchema,
   noteInsertSchema,
   noteListSchema,
+  noteSchema,
   noteUpdateSchema,
 } from '@/db/schemas/note/validation';
-import { getTransactionId } from '@/db/transaction-id';
-import { broadcastRefetch } from '@/server/refetch-bus';
+import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
@@ -79,7 +80,10 @@ async function getModifiableNote(noteId: string, userId: string, i18n: I18n) {
 
   const accessRole = await getMapAccessRole(existingNote.mapId, userId);
   const isAuthor = existingNote.ownerId === userId;
-  if (!isAuthor && accessRole !== 'owner' && accessRole !== 'gm') {
+  if (
+    !accessRole ||
+    (!isAuthor && accessRole !== 'owner' && accessRole !== 'gm')
+  ) {
     throw new TRPCError({
       code: 'FORBIDDEN',
       message: i18n.t(
@@ -91,64 +95,65 @@ async function getModifiableNote(noteId: string, userId: string, i18n: I18n) {
   return { note: existingNote, accessRole };
 }
 
+const noteFields = {
+  id: note.id,
+  mapId: note.mapId,
+  ownerId: note.ownerId,
+  visibility: note.visibility,
+  visibilityRules: note.visibilityRules,
+  content: note.content,
+  posX: note.posX,
+  posY: note.posY,
+  createdAt: note.createdAt,
+  updatedAt: note.updatedAt,
+};
+
+function listNotesForMap(mapId: string, userId: string, role: MapRole) {
+  const base = eq(note.mapId, mapId);
+  if (role === 'owner' || role === 'gm') {
+    return db.select(noteFields).from(note).where(base);
+  }
+  if (role === 'player') {
+    return db
+      .select(noteFields)
+      .from(note)
+      .where(
+        and(
+          base,
+          or(
+            eq(note.visibility, 'players'),
+            eq(note.ownerId, userId),
+            and(
+              eq(note.visibility, 'custom'),
+              sql`${userId} = ANY(${note.visibilityUserIds})`
+            )
+          )
+        )
+      );
+  }
+  return db
+    .select(noteFields)
+    .from(note)
+    .where(
+      and(
+        base,
+        eq(note.visibility, 'custom'),
+        sql`${userId} = ANY(${note.visibilityUserIds})`
+      )
+    );
+}
+
 export const noteRouter = router({
-  list: protectedProcedure
+  listForMap: protectedProcedure
     .input(noteListSchema)
     .query(async ({ ctx: { auth }, input }) => {
       const userId = auth.user.id;
       const accessRole = await getMapAccessRole(input.mapId, userId);
       if (!accessRole) return [];
 
-      const selectFields = {
-        id: note.id,
-        mapId: note.mapId,
-        ownerId: note.ownerId,
-        visibility: note.visibility,
-        visibilityRules: note.visibilityRules,
-        content: note.content,
-        posX: note.posX,
-        posY: note.posY,
-        createdAt: note.createdAt,
-        updatedAt: note.updatedAt,
-      };
-
-      const baseCondition = eq(note.mapId, input.mapId);
-
-      if (accessRole === 'owner' || accessRole === 'gm') {
-        return db.select(selectFields).from(note).where(baseCondition);
-      }
-
-      if (accessRole === 'player') {
-        return db
-          .select(selectFields)
-          .from(note)
-          .where(
-            and(
-              baseCondition,
-              or(
-                eq(note.visibility, 'players'),
-                eq(note.ownerId, userId),
-                and(
-                  eq(note.visibility, 'custom'),
-                  sql`${userId} = ANY(${note.visibilityUserIds})`
-                )
-              )
-            )
-          );
-      }
-
-      return db
-        .select(selectFields)
-        .from(note)
-        .where(
-          and(
-            baseCondition,
-            eq(note.visibility, 'custom'),
-            sql`${userId} = ANY(${note.visibilityUserIds})`
-          )
-        );
+      return listNotesForMap(input.mapId, userId, accessRole);
     }),
-  insert: protectedProcedure
+  create: protectedProcedure
     .input(noteInsertSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const accessRole = await getMapAccessRole(input.mapId, auth.user.id);
@@ -169,39 +174,43 @@ export const noteRouter = router({
 
       await assertInsideMap(input.mapId, input, i18n);
 
-      const result = await db.transaction(async (transaction) => {
-        const [created] = await transaction
-          .insert(note)
-          .values({
-            mapId: input.mapId,
-            ownerId: auth.user.id,
-            visibility: input.visibility,
-            visibilityRules: input.visibilityRules,
-            visibilityUserIds:
-              input.visibility === 'custom'
-                ? extractUserIds(input.visibilityRules)
-                : [],
-            content: input.content,
-            posX: input.posX,
-            posY: input.posY,
-          })
-          .returning({ id: note.id });
+      const [created] = await db
+        .insert(note)
+        .values({
+          id: input.id,
+          mapId: input.mapId,
+          ownerId: auth.user.id,
+          visibility: input.visibility,
+          visibilityRules: input.visibilityRules,
+          visibilityUserIds:
+            input.visibility === 'custom'
+              ? extractUserIds(input.visibilityRules)
+              : [],
+          content: input.content,
+          posX: input.posX,
+          posY: input.posY,
+        })
+        .returning();
 
-        if (!created) {
-          throw new TRPCError({
-            code: 'INTERNAL_SERVER_ERROR',
-            message: i18n.t(msg`Failed to create note`),
-          });
-        }
-
-        return { txid: await getTransactionId(transaction) };
-      });
-      broadcastRefetch(RefetchChannel.mapNotes(input.mapId));
-      return result;
+      if (!created) {
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: i18n.t(msg`Failed to create note`),
+        });
+      }
+      const item = noteSchema.parse(created);
+      publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
+      return item;
     }),
   update: protectedProcedure
-    .input(noteUpdateSchema)
-    .mutation(async ({ ctx: { auth, i18n }, input }) => {
+    .input(
+      z.object({
+        id: z.string().min(1),
+        data: noteUpdateSchema.omit({ id: true }),
+      })
+    )
+    .mutation(async ({ ctx: { auth, i18n }, input: request }) => {
+      const input = { id: request.id, ...request.data };
       const { note: existingNote, accessRole } = await getModifiableNote(
         input.id,
         auth.user.id,
@@ -228,40 +237,43 @@ export const noteRouter = router({
       const visibilityUserIds =
         finalVisibility === 'custom' ? extractUserIds(finalRules) : [];
 
-      const result = await db.transaction(async (transaction) => {
-        if (hasChanges) {
-          const [updated] = await transaction
-            .update(note)
-            .set({
-              ...(input.visibility !== undefined && {
-                visibility: input.visibility,
-              }),
-              ...(input.visibilityRules !== undefined && {
-                visibilityRules: input.visibilityRules,
-              }),
-              ...(input.content !== undefined && {
-                content: input.content,
-              }),
-              visibilityUserIds,
-            })
-            .where(eq(note.id, input.id))
-            .returning({ id: note.id });
+      if (hasChanges) {
+        const [updated] = await db
+          .update(note)
+          .set({
+            ...(input.visibility !== undefined && {
+              visibility: input.visibility,
+            }),
+            ...(input.visibilityRules !== undefined && {
+              visibilityRules: input.visibilityRules,
+            }),
+            ...(input.content !== undefined && {
+              content: input.content,
+            }),
+            visibilityUserIds,
+          })
+          .where(eq(note.id, input.id))
+          .returning({ id: note.id });
 
-          if (!updated) {
-            throw new TRPCError({
-              code: 'NOT_FOUND',
-              message: i18n.t(msg`Note not found`),
-            });
-          }
+        if (!updated) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: i18n.t(msg`Note not found`),
+          });
         }
-
-        return { txid: await getTransactionId(transaction) };
-      });
-      broadcastRefetch(RefetchChannel.mapNotes(existingNote.mapId));
-      return result;
+      }
+      const [item] = await db
+        .select(noteFields)
+        .from(note)
+        .where(eq(note.id, input.id))
+        .limit(1);
+      if (!item) throw new TRPCError({ code: 'NOT_FOUND' });
+      const parsedItem = noteSchema.parse(item);
+      publishCollectionChange(RefetchChannel.mapNotes(existingNote.mapId));
+      return parsedItem;
     }),
   delete: protectedProcedure
-    .input(noteDeleteSchema)
+    .input(z.object({ id: z.string().min(1) }))
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const { note: existingNote } = await getModifiableNote(
         input.id,
@@ -269,22 +281,19 @@ export const noteRouter = router({
         i18n
       );
 
-      const result = await db.transaction(async (transaction) => {
-        const [deleted] = await transaction
-          .delete(note)
-          .where(eq(note.id, input.id))
-          .returning({ id: note.id });
+      const [deleted] = await db
+        .delete(note)
+        .where(eq(note.id, input.id))
+        .returning();
 
-        if (!deleted) {
-          throw new TRPCError({
-            code: 'NOT_FOUND',
-            message: i18n.t(msg`Note not found`),
-          });
-        }
-
-        return { txid: await getTransactionId(transaction) };
-      });
-      broadcastRefetch(RefetchChannel.mapNotes(existingNote.mapId));
-      return result;
+      if (!deleted) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: i18n.t(msg`Note not found`),
+        });
+      }
+      const item = noteSchema.parse(deleted);
+      publishCollectionChange(RefetchChannel.mapNotes(existingNote.mapId));
+      return item;
     }),
 });

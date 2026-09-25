@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, eq, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
@@ -13,9 +13,9 @@ import {
   tokenPlaceSchema,
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
-import { getTransactionId } from '@/db/transaction-id';
-import { broadcastRefetch } from '@/server/refetch-bus';
+import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
+import { getReadableTokenVisibilities } from '@/utils/token-instance';
 
 import { protectedProcedure, router } from '../init';
 
@@ -52,7 +52,7 @@ async function getEditableMap(
     });
   }
 
-  return selectedMap;
+  return { ...selectedMap, role };
 }
 
 function assertInsideMap(
@@ -76,40 +76,27 @@ function tokenConflict(message: string) {
 }
 
 export const tokenRouter = router({
-  list: protectedProcedure
+  listForMap: protectedProcedure
     .input(tokenInstanceListSchema)
     .query(async ({ ctx: { auth }, input }) => {
       const userId = auth.user.id;
       const accessRole = await getMapAccessRole(input.mapId, userId);
       if (!accessRole) return [];
 
-      const baseCondition = eq(tokenInstance.mapId, input.mapId);
-
-      if (accessRole === 'owner') {
-        return db.select().from(tokenInstance).where(baseCondition);
-      }
-
-      if (accessRole === 'gm') {
-        return db
-          .select()
-          .from(tokenInstance)
-          .where(
-            and(
-              baseCondition,
-              or(
-                eq(tokenInstance.visibility, 'public'),
-                eq(tokenInstance.visibility, 'gm_only')
-              )
-            )
-          );
-      }
-
       return db
         .select()
         .from(tokenInstance)
-        .where(and(baseCondition, eq(tokenInstance.visibility, 'public')));
+        .where(
+          and(
+            eq(tokenInstance.mapId, input.mapId),
+            inArray(
+              tokenInstance.visibility,
+              getReadableTokenVisibilities(accessRole)
+            )
+          )
+        );
     }),
-  place: protectedProcedure
+  create: protectedProcedure
     .input(tokenPlaceSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const selectedMap = await getEditableMap(
@@ -148,32 +135,28 @@ export const tokenRouter = router({
         });
       }
 
-      const result = await db.transaction(async (transaction) => {
-        const [created] = await transaction
-          .insert(tokenInstance)
-          .values({
-            id: input.id,
-            mapId: input.mapId,
-            templateId: input.templateId,
-            posX: input.posX,
-            posY: input.posY,
-            metadata: normalizeTokenTemplateMetadata(template.metadata),
-            ownerId: auth.user.id,
-            modifiedBy: auth.user.id,
-          })
-          .returning({ id: tokenInstance.id });
+      const [created] = await db
+        .insert(tokenInstance)
+        .values({
+          id: input.id,
+          mapId: input.mapId,
+          templateId: input.templateId,
+          posX: input.posX,
+          posY: input.posY,
+          metadata: normalizeTokenTemplateMetadata(template.metadata),
+          ownerId: auth.user.id,
+          modifiedBy: auth.user.id,
+        })
+        .returning();
 
-        if (!created) {
-          throw new TRPCError({
-            code: 'INTERNAL_SERVER_ERROR',
-            message: i18n.t(msg`Failed to place token`),
-          });
-        }
-
-        return { txid: await getTransactionId(transaction) };
-      });
-      broadcastRefetch(RefetchChannel.mapTokens(input.mapId));
-      return result;
+      if (!created) {
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: i18n.t(msg`Failed to place token`),
+        });
+      }
+      publishCollectionChange(RefetchChannel.mapTokens(input.mapId));
+      return created;
     }),
   move: protectedProcedure
     .input(tokenMoveSchema)
@@ -182,6 +165,7 @@ export const tokenRouter = router({
         .select({
           id: tokenInstance.id,
           mapId: tokenInstance.mapId,
+          visibility: tokenInstance.visibility,
         })
         .from(tokenInstance)
         .where(eq(tokenInstance.id, input.id))
@@ -197,41 +181,43 @@ export const tokenRouter = router({
       const selectedMap = await getEditableMap(
         existingToken.mapId,
         auth.user.id,
-        i18n.t(msg`Only map owners and GMs can move tokens`)
+        i18n.t(msg`Only map owners, GMs, and players can move tokens`),
+        true
       );
+      if (selectedMap.role === 'player' && existingToken.visibility !== 'public') {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(msg`Players can only move public tokens`),
+        });
+      }
       assertInsideMap(
         input,
         selectedMap,
         i18n.t(msg`Token position is outside the map bounds`)
       );
 
-      const result = await db.transaction(async (transaction) => {
-        const [updated] = await transaction
-          .update(tokenInstance)
-          .set({
-            posX: input.posX,
-            posY: input.posY,
-            modifiedBy: auth.user.id,
-            version: sql`${tokenInstance.version} + 1`,
-          })
-          .where(
-            and(
-              eq(tokenInstance.id, input.id),
-              eq(tokenInstance.version, input.expectedVersion)
-            )
+      const [updated] = await db
+        .update(tokenInstance)
+        .set({
+          posX: input.posX,
+          posY: input.posY,
+          modifiedBy: auth.user.id,
+          version: sql`${tokenInstance.version} + 1`,
+        })
+        .where(
+          and(
+            eq(tokenInstance.id, input.id),
+            eq(tokenInstance.version, input.expectedVersion)
           )
-          .returning({ id: tokenInstance.id });
+        )
+        .returning({ id: tokenInstance.id });
 
-        if (!updated) {
-          throw tokenConflict(
-            i18n.t(msg`This token changed elsewhere. Retry your edit.`)
-          );
-        }
-
-        return { txid: await getTransactionId(transaction) };
-      });
-      broadcastRefetch(RefetchChannel.mapTokens(existingToken.mapId));
-      return result;
+      if (!updated) {
+        throw tokenConflict(
+          i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+        );
+      }
+      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId));
     }),
   update: protectedProcedure
     .input(tokenPatchSchema)
@@ -243,6 +229,7 @@ export const tokenRouter = router({
           posX: tokenInstance.posX,
           posY: tokenInstance.posY,
           templateId: tokenInstance.templateId,
+          visibility: tokenInstance.visibility,
         })
         .from(tokenInstance)
         .where(eq(tokenInstance.id, input.id))
@@ -258,8 +245,15 @@ export const tokenRouter = router({
       const selectedMap = await getEditableMap(
         existingToken.mapId,
         auth.user.id,
-        i18n.t(msg`Only map owners and GMs can edit tokens`)
+        i18n.t(msg`Only map owners, GMs, and players can edit tokens`),
+        true
       );
+      if (selectedMap.role === 'player' && existingToken.visibility !== 'public') {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(msg`Players can only edit public tokens`),
+        });
+      }
       assertInsideMap(
         {
           posX: input.posX ?? existingToken.posX,
@@ -292,40 +286,36 @@ export const tokenRouter = router({
         }
       }
 
-      const result = await db.transaction(async (transaction) => {
-        const [updated] = await transaction
-          .update(tokenInstance)
-          .set({
-            templateId: input.templateId,
-            nameOverride: input.nameOverride,
-            posX: input.posX,
-            posY: input.posY,
-            rotation: input.rotation,
-            visibility: input.visibility,
-            metadata: input.metadata,
-            modifiedBy: auth.user.id,
-            version: sql`${tokenInstance.version} + 1`,
-          })
-          .where(
-            and(
-              eq(tokenInstance.id, input.id),
-              eq(tokenInstance.version, input.expectedVersion)
-            )
+      const [updated] = await db
+        .update(tokenInstance)
+        .set({
+          templateId: input.templateId,
+          nameOverride: input.nameOverride,
+          posX: input.posX,
+          posY: input.posY,
+          rotation: input.rotation,
+          visibility: input.visibility,
+          metadata: input.metadata,
+          modifiedBy: auth.user.id,
+          version: sql`${tokenInstance.version} + 1`,
+        })
+        .where(
+          and(
+            eq(tokenInstance.id, input.id),
+            eq(tokenInstance.version, input.expectedVersion)
           )
-          .returning({ id: tokenInstance.id });
+        )
+        .returning();
 
-        if (!updated) {
-          throw tokenConflict(
-            i18n.t(msg`This token changed elsewhere. Retry your edit.`)
-          );
-        }
-
-        return { txid: await getTransactionId(transaction) };
-      });
-      broadcastRefetch(RefetchChannel.mapTokens(existingToken.mapId));
-      return result;
+      if (!updated) {
+        throw tokenConflict(
+          i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+        );
+      }
+      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId));
+      return updated;
     }),
-  remove: protectedProcedure
+  delete: protectedProcedure
     .input(tokenInstanceDeleteSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const [existingToken] = await db
@@ -350,26 +340,22 @@ export const tokenRouter = router({
         i18n.t(msg`Only map owners and GMs can remove tokens`)
       );
 
-      const result = await db.transaction(async (transaction) => {
-        const [deleted] = await transaction
-          .delete(tokenInstance)
-          .where(
-            and(
-              eq(tokenInstance.id, input.id),
-              eq(tokenInstance.version, input.expectedVersion)
-            )
+      const [deleted] = await db
+        .delete(tokenInstance)
+        .where(
+          and(
+            eq(tokenInstance.id, input.id),
+            eq(tokenInstance.version, input.expectedVersion)
           )
-          .returning({ id: tokenInstance.id });
+        )
+        .returning();
 
-        if (!deleted) {
-          throw tokenConflict(
-            i18n.t(msg`This token changed elsewhere. Retry your edit.`)
-          );
-        }
-
-        return { txid: await getTransactionId(transaction) };
-      });
-      broadcastRefetch(RefetchChannel.mapTokens(existingToken.mapId));
-      return result;
+      if (!deleted) {
+        throw tokenConflict(
+          i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+        );
+      }
+      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId));
+      return deleted;
     }),
 });

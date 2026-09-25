@@ -45,6 +45,8 @@ function getVisibleToken(
 }
 
 function MapTokenStackPopover({
+  canEditGmTokens,
+  canRemove,
   canWrite,
   onRemoveToken,
   onSelectToken,
@@ -52,6 +54,8 @@ function MapTokenStackPopover({
   selectedTokenId,
   tokens,
 }: {
+  canEditGmTokens: boolean;
+  canRemove: boolean;
   canWrite: boolean;
   onRemoveToken: (tokenId: string) => void;
   onSelectToken: (tokenId: string) => void;
@@ -96,6 +100,8 @@ function MapTokenStackPopover({
           <div className='py-1'>
             {tokens.map((token) => (
               <MapTokenStackRow
+                canEditGmTokens={canEditGmTokens}
+                canRemove={canRemove}
                 canWrite={canWrite}
                 key={token.id}
                 onRemove={() => onRemoveToken(token.id)}
@@ -113,6 +119,8 @@ function MapTokenStackPopover({
 }
 
 function MapCanvasCell({
+  canEditGmTokens,
+  canRemove,
   canWrite,
   cell,
   column,
@@ -135,6 +143,8 @@ function MapCanvasCell({
   style,
   tokens,
 }: {
+  canEditGmTokens: boolean;
+  canRemove: boolean;
   canWrite: boolean;
   cell: ParsedCell | undefined;
   column: number;
@@ -200,6 +210,8 @@ function MapCanvasCell({
       tabIndex={0}>
       {visibleToken && (
         <MapTokenMarker
+          canEditGmTokens={canEditGmTokens}
+          canRemove={canRemove}
           canWrite={canWrite}
           disableDrag={disableTokenDrag}
           key={visibleToken.id}
@@ -225,6 +237,8 @@ function MapCanvasCell({
         </span>
       ) : null}
       <MapTokenStackPopover
+        canEditGmTokens={canEditGmTokens}
+        canRemove={canRemove}
         canWrite={canWrite}
         onRemoveToken={onRemoveToken}
         onSelectToken={onSelectToken}
@@ -243,6 +257,8 @@ function MapCanvasCell({
 
 export function MapCanvas({
   backgroundUrl,
+  canEditGmTokens,
+  canRemove,
   canWrite,
   cells,
   disableTokenDrag,
@@ -265,6 +281,8 @@ export function MapCanvas({
   zoom,
 }: {
   backgroundUrl?: string;
+  canEditGmTokens: boolean;
+  canRemove: boolean;
   canWrite: boolean;
   cells: ParsedCell[];
   disableTokenDrag: boolean;
@@ -501,6 +519,8 @@ export function MapCanvas({
                 selectedCell.y === row;
               return (
                 <MapCanvasCell
+                  canEditGmTokens={canEditGmTokens}
+                  canRemove={canRemove}
                   canWrite={canWrite}
                   cell={cell}
                   column={column}

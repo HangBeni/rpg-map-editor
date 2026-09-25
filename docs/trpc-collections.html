@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tRPC collections — how the map editor stays in sync</title>
+    <meta
+      name="description"
+      content="How the map editor replaced its WebSocket refetch bus with a tRPC SSE subscription that drives TanStack DB collections, and how presence now rides the same stream." />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f9fc;
+        --paper: #fff;
+        --ink: #18263c;
+        --muted: #53657b;
+        --line: #d8e1ec;
+        --accent: #175aa4;
+        --code: #eef3fa;
+        --warn: #fff2da;
+        --server: #eaf1fa;
+        --client: #e8f5ed;
+        --success: #17633b;
+        --removed: #fdecec;
+        --removed-ink: #8a2b2b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101a29;
+          --paper: #172437;
+          --ink: #ecf3fb;
+          --muted: #b3c2d3;
+          --line: #34465e;
+          --accent: #8abfff;
+          --code: #1e3048;
+          --warn: #473923;
+          --server: #20354f;
+          --client: #1b3b32;
+          --success: #95d6ae;
+          --removed: #3a2326;
+          --removed-ink: #e0a0a0;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.65 system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      main {
+        width: min(100% - 36px, 1000px);
+        margin: 0 auto;
+        padding: 48px 0 72px;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, 'Iowan Old Style', serif;
+        line-height: 1.2;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 3.15rem);
+        margin: 8px 0 16px;
+      }
+      h2 {
+        font-size: 1.65rem;
+        margin: 0 0 14px;
+      }
+      p,
+      li {
+        max-width: 70ch;
+      }
+      p {
+        margin: 0 0 16px;
+      }
+      a {
+        color: var(--accent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .eyebrow {
+        color: var(--accent);
+        font:
+          700 0.78rem/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 1.13rem;
+      }
+      .notice,
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px 22px;
+      }
+      .notice {
+        background: var(--warn);
+        margin: 24px 0 0;
+      }
+      .notice p:last-child,
+      .card p:last-child {
+        margin-bottom: 0;
+      }
+      section {
+        border-top: 1px solid var(--line);
+        margin-top: 34px;
+        padding-top: 32px;
+      }
+      figure {
+        margin: 22px 0;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-top: 10px;
+      }
+      .diagram {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 20px;
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: 90px repeat(4, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 9px;
+      }
+      .lane + .lane {
+        margin-top: 12px;
+      }
+      .lane-label {
+        align-self: center;
+        color: var(--muted);
+        font:
+          700 0.75rem/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .step {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 12px;
+        min-width: 0;
+        font-size: 0.88rem;
+        line-height: 1.45;
+      }
+      .step strong {
+        display: block;
+        font-size: 0.94rem;
+        margin-bottom: 3px;
+      }
+      .step code {
+        font-size: 0.82em;
+      }
+      .step.server {
+        background: var(--server);
+      }
+      .step.client {
+        background: var(--client);
+      }
+      .step:not(:last-child)::after {
+        content: '→';
+        position: absolute;
+        top: 50%;
+        right: -11px;
+        z-index: 1;
+        transform: translateY(-50%);
+        color: var(--accent);
+        background: var(--paper);
+        font:
+          700 1.1rem/1 system-ui,
+          sans-serif;
+      }
+      .bridge {
+        text-align: center;
+        color: var(--accent);
+        font-weight: 700;
+        padding: 3px 0 3px 90px;
+      }
+      .snapshot {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 18px;
+      }
+      .snapshot-side {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .snapshot-side strong {
+        display: block;
+        margin-bottom: 9px;
+      }
+      .rows {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .row {
+        display: inline-block;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--code);
+        padding: 3px 8px;
+        font:
+          0.8rem/1.4 ui-monospace,
+          monospace;
+      }
+      .snapshot-arrow {
+        color: var(--accent);
+        font-size: 1.7rem;
+        line-height: 1;
+        text-align: center;
+      }
+      .snapshot-arrow span {
+        display: block;
+        color: var(--muted);
+        font:
+          0.75rem/1.4 system-ui,
+          sans-serif;
+        max-width: 130px;
+      }
+      .key-point {
+        color: var(--success);
+        font-weight: 700;
+      }
+      /* Migration comparison */
+      .swap {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin: 18px 0;
+      }
+      .swap-col {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px 18px;
+        background: var(--paper);
+      }
+      .swap-col h3 {
+        margin: 0 0 12px;
+        font:
+          700 0.8rem/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .swap-col.before h3 {
+        color: var(--removed-ink);
+      }
+      .swap-col.after h3 {
+        color: var(--success);
+      }
+      .swap-col ul {
+        margin: 0;
+        padding-left: 1.2em;
+      }
+      .swap-col li {
+        margin: 8px 0;
+        font-size: 0.92rem;
+      }
+      .swap-col code {
+        font-size: 0.85em;
+      }
+      /* Data-path cards */
+      .paths {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin: 18px 0;
+      }
+      .path-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px 18px;
+        background: var(--paper);
+      }
+      .path-card h3 {
+        margin: 0 0 6px;
+        font-size: 1.02rem;
+      }
+      .path-card .tag {
+        display: inline-block;
+        font:
+          700 0.72rem/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .path-card p {
+        margin: 0 0 8px;
+        font-size: 0.92rem;
+      }
+      .path-card ul {
+        margin: 0;
+        padding-left: 1.2em;
+      }
+      .path-card li {
+        margin: 6px 0;
+        font-size: 0.9rem;
+      }
+      .path-card code {
+        font-size: 0.85em;
+      }
+      /* Channel table */
+      .table-wrap {
+        overflow-x: auto;
+        margin: 18px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+        min-width: 520px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font:
+          700 0.74rem/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      td code {
+        font-size: 0.85em;
+        white-space: nowrap;
+      }
+      ol,
+      ul {
+        padding-left: 1.4em;
+      }
+      li {
+        padding-left: 0.25em;
+        margin: 10px 0;
+      }
+      code,
+      pre {
+        font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+        font-size: 0.86em;
+      }
+      code {
+        background: var(--code);
+        padding: 2px 4px;
+        border-radius: 3px;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        background: var(--code);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px;
+        overflow-x: auto;
+        line-height: 1.55;
+      }
+      pre code {
+        background: transparent;
+        padding: 0;
+        overflow-wrap: normal;
+      }
+      .small {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      @media (max-width: 720px) {
+        .lane {
+          grid-template-columns: 1fr;
+        }
+        .lane-label {
+          margin-top: 3px;
+        }
+        .step:not(:last-child)::after {
+          content: '↓';
+          top: auto;
+          bottom: -15px;
+          right: 50%;
+          transform: translateX(50%);
+        }
+        .bridge {
+          padding-left: 0;
+        }
+        .snapshot {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .snapshot-arrow {
+          font-size: 0;
+        }
+        .snapshot-arrow::before {
+          content: '↓';
+          font-size: 1.7rem;
+        }
+        .snapshot-arrow span {
+          margin: 0 auto;
+        }
+        .swap,
+        .paths {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="eyebrow">rpg-map-editor / architecture note</div>
+        <h1>How the map editor stays in sync</h1>
+        <p class="lead">
+          The editor no longer uses a WebSocket refetch bus. A single tRPC
+          subscription streams change signals over SSE, and each TanStack DB
+          collection listens on that stream to re-run its own authorized list
+          query. Presence now rides the same stream instead of a second socket.
+        </p>
+        <div class="notice">
+          <strong>One idea, two consumers:</strong> a mutation writes to
+          PostgreSQL, then publishes a named channel. Every connected browser
+          that cares about that channel re-fetches its own authorized snapshot.
+          The signal carries no row data, so what each client sees is always
+          scoped to its own login.
+        </div>
+      </header>
+
+      <section aria-labelledby="change">
+        <h2 id="change">What changed</h2>
+        <p>
+          The previous design kept editor data in TanStack Query and bridged it
+          into TanStack DB with <code>@tanstack/query-db-collection</code>. A
+          dedicated WebSocket (<code>crossws</code>) fanned out “refetch this
+          channel” messages, and a second WebSocket carried presence. This
+          branch removes all of that and lets the collections own their own
+          server query and change listener.
+        </p>
+        <div class="swap">
+          <div class="swap-col before">
+            <h3>Before</h3>
+            <ul>
+              <li>
+                <code>@tanstack/query-db-collection</code> bridged TanStack
+                Query into TanStack DB.
+              </li>
+              <li>
+                <code>crossws</code> WebSocket at <code>/api/ws-refetch</code>
+                fanned out refetch signals.
+              </li>
+              <li>
+                <code>src/server/refetch-bus.ts</code> kept a map of channel →
+                connected peers.
+              </li>
+              <li>
+                <code>src/hooks/use-refetch-bus.ts</code> held one client socket
+                and invalidated React Query caches.
+              </li>
+              <li>
+                Presence ran on a separate <code>/api/ws</code> socket with ping
+                / subscribe / unsubscribe messages.
+              </li>
+              <li>
+                <code>src/db/transaction-id.ts</code> read
+                <code>pg_current_xact_id()</code>.
+              </li>
+            </ul>
+          </div>
+          <div class="swap-col after">
+            <h3>Now</h3>
+            <ul>
+              <li>
+                Each collection declares its own tRPC <code>list</code> query
+                plus a change-channel listener.
+              </li>
+              <li>
+                One tRPC subscription, <code>sync.listen</code>, streams
+                channels over SSE via <code>httpSubscriptionLink</code>.
+              </li>
+              <li>
+                <code>src/server/collection-sync.ts</code> is a plain in-process
+                <code>EventEmitter</code>.
+              </li>
+              <li>
+                <code>src/collections/subscribe.ts</code> shares one
+                <code>sync.listen</code> per map across all its channels.
+              </li>
+              <li>
+                <code>src/collections/trpc.ts</code> implements the TanStack DB
+                sync override (re-list, then truncate and rewrite).
+              </li>
+              <li>
+                Presence is a tRPC router (<code>ping</code> /
+                <code>leave</code>) publishing a <code>presence:{mapId}</code>
+                channel on the same stream.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p>
+          The client tRPC client is built with a <code>splitLink</code>:
+          operations of type <code>subscription</code> go to
+          <code>httpSubscriptionLink</code> (SSE), and everything else stays on
+          <code>httpBatchStreamLink</code>. The WebSocket feature is removed
+          from the Vite/Nitro config, and <code>crossws</code> is dropped from
+          the dependencies.
+        </p>
+      </section>
+
+      <section aria-labelledby="paths">
+        <h2 id="paths">Two data paths</h2>
+        <p>
+          Not everything moved to collections. Editor data that is edited on the
+          canvas is a TanStack DB collection. A couple of read-only map facts
+          still live in TanStack Query and are invalidated by the same stream.
+        </p>
+        <div class="paths">
+          <div class="path-card">
+            <span class="tag">TanStack DB collections</span>
+            <h3>Editable editor data</h3>
+            <p>Owned by the collection, kept fresh by the SSE signal.</p>
+            <ul>
+              <li>Map tokens — <code>token.listForMap</code></li>
+              <li>Map notes — <code>note.listForMap</code></li>
+              <li>
+                Editor token templates —
+                <code>tokenTemplate.listForEditor</code>
+              </li>
+              <li>
+                Referenced templates —
+                <code>tokenTemplate.listReferencedByMap</code>
+              </li>
+              <li>Admin shared maps — <code>map.getMapSharing</code></li>
+            </ul>
+          </div>
+          <div class="path-card">
+            <span class="tag">TanStack Query</span>
+            <h3>Read-only map facts</h3>
+            <p>Invalidated on the map’s <code>details</code> channel.</p>
+            <ul>
+              <li>
+                Map details — <code>map.getMapById</code> (name, chunks, access
+                role)
+              </li>
+              <li>Map sharing — <code>map.sharedWith</code></li>
+            </ul>
+          </div>
+        </div>
+        <p>
+          Both paths are driven by the same <code>sync.listen</code> stream. A
+          collection re-runs its list query; a React Query cache is invalidated
+          and refetched. The stream itself only ever carries a channel name.
+        </p>
+      </section>
+
+      <section aria-labelledby="flow">
+        <h2 id="flow">A token edit, from canvas to every screen</h2>
+        <figure>
+          <div
+            class="diagram"
+            role="img"
+            aria-label="The collection sends a token mutation to the tRPC router. The router checks access and version, saves PostgreSQL, and publishes a map change signal. Each connected client reruns its authorized map list and replaces its collection snapshot. The live query renders the result.">
+            <div class="lane">
+              <div class="lane-label">Write</div>
+              <div class="step client">
+                <strong>1 · Collection</strong> The TanStack DB
+                <code>onUpdate</code> handler calls
+                <code>token.update</code> with the changed fields and the
+                original version.
+              </div>
+              <div class="step server">
+                <strong>2 · Router</strong> <code>token.update</code> checks map
+                access and the row version, then writes PostgreSQL.
+              </div>
+              <div class="step server">
+                <strong>3 · Signal</strong> After the write it calls
+                <code>publishCollectionChange</code> for
+                <code>map:{id}:tokens</code>.
+              </div>
+              <div class="step server">
+                <strong>4 · Bus</strong> The in-process
+                <code>EventEmitter</code> emits that channel to every connected
+                <code>sync.listen</code> subscription.
+              </div>
+            </div>
+            <div class="bridge" aria-hidden="true">
+              ↓ one SSE stream per browser carries the changed channel
+            </div>
+            <div class="lane">
+              <div class="lane-label">Readers</div>
+              <div class="step client">
+                <strong>5 · Listener</strong> Each browser’s
+                <code>subscribeCollection</code> matches the channel to its
+                registered callbacks.
+              </div>
+              <div class="step client">
+                <strong>6 · List</strong> Each browser re-runs
+                <code>token.listForMap({ mapId })</code> under its own login.
+              </div>
+              <div class="step client">
+                <strong>7 · Sync</strong> The sync override truncates the
+                collection and writes the fresh snapshot.
+              </div>
+              <div class="step client">
+                <strong>8 · View</strong> <code>useLiveQuery</code> re-renders
+                the rows the current user may see.
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            The browser that made the edit also receives the signal and
+            re-lists, so its optimistic state is reconciled with server truth.
+            The signal carries a channel name, not row data.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="sync">
+        <h2 id="sync">How a collection stays in sync</h2>
+        <p>
+          <code>trpcCollectionOptions()</code> supplies the TanStack DB
+          <code>sync</code> override. On first load and on every change signal
+          it calls the collection’s <code>list</code> query, then replaces the
+          whole collection in one transaction: <code>begin</code>,
+          <code>truncate</code>, <code>write</code>, <code>commit</code>, then
+          <code>markReady</code>.
+        </p>
+        <p>
+          Refreshes are serialized through a promise chain, so overlapping
+          signals never interleave a half-written snapshot. A
+          <code>ready</code> flag means <code>markError</code> is only called
+          before the first successful load; after that a failed refresh simply
+          keeps the last good snapshot.
+        </p>
+        <figure>
+          <div
+            class="diagram snapshot"
+            role="img"
+            aria-label="Before a disconnect the browser has tokens A and B. While offline A is deleted and C is added. On reconnect the ready signal triggers a fresh authorized list, replacing the collection with B and C.">
+            <div class="snapshot-side">
+              <strong>Before disconnect</strong>
+              <div class="rows">
+                <span class="row">token A</span><span class="row">token B</span>
+              </div>
+            </div>
+            <div class="snapshot-arrow" aria-hidden="true">
+              →<span>reconnect → ready → list again</span>
+            </div>
+            <div class="snapshot-side">
+              <strong>After reconnect</strong>
+              <div class="rows">
+                <span class="row">token B</span><span class="row">token C</span>
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            No event log or transaction ID is needed. When the SSE stream ends,
+            the tRPC client re-subscribes; the first yield is a ready signal
+            (<code>channel: null</code>) that re-lists every listening
+            collection, catching anything missed while offline.
+          </figcaption>
+        </figure>
+        <pre><code>createCollection({
+  ...trpcCollectionOptions({
+    id: `map-token-instances:${JSON.stringify([userId, mapId])}`,
+    getKey: (token) =&gt; token.id,
+    list: () =&gt; trpcClient.token.listForMap.query({ mapId }),
+    listen: (refresh) =&gt;
+      subscribeCollection(
+        trpcClient, mapId, RefetchChannel.mapTokens(mapId), refresh,
+      ),
+  }),
+  schema: tokenInstanceSchema,
+  onUpdate: async ({ transaction }) =&gt; {
+    for (const { original, changes } of transaction.mutations) {
+      await trpcClient.token.update.mutate(
+        tokenPatchSchema.parse({
+          ...changes,
+          id: original.id,
+          expectedVersion: original.version,
+        }),
+      )
+    }
+  },
+})
+
+useLiveQuery((query) =&gt;
+  query.from({ token: tokenCollection })
+    .where(({ token }) =&gt;
+      and(
+        eq(token.mapId, mapId),
+        inArray(token.visibility, getReadableTokenVisibilities(accessRole)),
+      ),
+    )
+)</code></pre>
+        <p>
+          The collection lives in memory. Its declaration chooses the server
+          query and the channel to watch; <code>useLiveQuery</code> applies the
+          editor’s local display filter on top of the authorized snapshot.
+        </p>
+      </section>
+
+      <section aria-labelledby="channels">
+        <h2 id="channels">Channels and who publishes them</h2>
+        <p>
+          A channel is just a string. Map-scoped channels embed the map id;
+          global channels do not. The <code>sync.listen</code> subscription
+          filters by the map it was opened for, so a map subscription only
+          receives its own channels plus presence, while a global subscription
+          only receives the non-map channels.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Channel</th>
+                <th>Scope</th>
+                <th>Published by</th>
+                <th>Consumed by</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>map:{id}:tokens</code></td>
+                <td>map</td>
+                <td>
+                  <code>token.create</code> / <code>update</code> /
+                  <code>delete</code>
+                </td>
+                <td>token instances, referenced templates</td>
+              </tr>
+              <tr>
+                <td><code>map:{id}:notes</code></td>
+                <td>map</td>
+                <td>
+                  <code>note.create</code> / <code>update</code> /
+                  <code>delete</code>
+                </td>
+                <td>map notes</td>
+              </tr>
+              <tr>
+                <td><code>map:{id}:details</code></td>
+                <td>map</td>
+                <td><code>map.share</code></td>
+                <td>
+                  React Query <code>getMapById</code>, <code>sharedWith</code>
+                </td>
+              </tr>
+              <tr>
+                <td><code>presence:{id}</code></td>
+                <td>map</td>
+                <td><code>presence.ping</code> / <code>leave</code>, sweep</td>
+                <td>presence indicator</td>
+              </tr>
+              <tr>
+                <td><code>map-list</code></td>
+                <td>global</td>
+                <td><code>asset.*</code>, <code>map.share</code></td>
+                <td>map list</td>
+              </tr>
+              <tr>
+                <td><code>token-template-list</code></td>
+                <td>global</td>
+                <td><code>tokenTemplate.*</code></td>
+                <td>editor templates, referenced templates</td>
+              </tr>
+              <tr>
+                <td><code>map-shared-with</code></td>
+                <td>global</td>
+                <td><code>map.share</code></td>
+                <td>admin shared-maps panel</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <code>map.share</code> is the one mutation that touches several scopes
+          at once: it publishes <code>map-list</code>,
+          <code>map-shared-with</code>, and the <code>details</code>,
+          <code>tokens</code>, and <code>notes</code> channels for every map
+          whose sharing changed.
+        </p>
+      </section>
+
+      <section aria-labelledby="presence">
+        <h2 id="presence">Presence on the same stream</h2>
+        <p>
+          Presence no longer needs its own socket. The editor topbar opens a
+          <code>subscribeCollection</code> listener on
+          <code>presence:{mapId}</code> and calls <code>presence.ping</code>
+          every ten seconds. The server keeps an in-memory
+          <code>mapId → sessionId → lastSeen</code> map, drops sessions that go
+          quiet for thirty seconds on a ten-second sweep, and publishes the
+          channel whenever the set changes.
+        </p>
+        <p>
+          The <code>sync.listen</code> subscription includes the current
+          presence list in its initial yield and in every event, so a client
+          learns who is on the map from the stream it already has open. On
+          unmount or going offline the hook calls <code>presence.leave</code>.
+          The hook no longer takes a user id; the server reads it from the
+          session.
+        </p>
+      </section>
+
+      <section aria-labelledby="filters">
+        <h2 id="filters">Server authorization and local filtering</h2>
+        <p>
+          Every map collection passes <code>mapId</code> to its list query. The
+          server checks map access and returns only the rows that user may read.
+          The token router checks membership and row visibility; the note router
+          also applies author, player, and named-user rules. Referenced
+          templates come only from tokens readable on that map, and the editor
+          template list contains public or owned templates.
+        </p>
+        <figure>
+          <div
+            class="diagram snapshot"
+            role="img"
+            aria-label="The server returns only readable tokens for map A. The live query applies the editor display filter to that map-scoped collection.">
+            <div class="snapshot-side">
+              <strong>Authorized map A collection</strong>
+              <div class="rows">
+                <span class="row">A · token 1</span
+                ><span class="row">A · token 2</span>
+              </div>
+            </div>
+            <div class="snapshot-arrow" aria-hidden="true">
+              →<span>live query filter</span>
+            </div>
+            <div class="snapshot-side">
+              <strong>Editor on map A</strong>
+              <div class="rows">
+                <span class="row">token 1</span><span class="row">token 2</span>
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            The local filter only changes the editor view. Server access checks
+            decide which rows enter the collection in the first place.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="areas">
+        <h2 id="areas">Where each part lives</h2>
+        <ul>
+          <li>
+            <code>src/collections/trpc.ts</code> — the snapshot sync override.
+            The files beside it (<code>notes.ts</code>,
+            <code>token-instances.ts</code>, <code>token-templates.ts</code>,
+            <code>token-template-references.ts</code>,
+            <code>test-presence.ts</code>) declare each collection’s list,
+            listener, schema, and mutation handlers.
+          </li>
+          <li>
+            <code>src/collections/subscribe.ts</code> — shares one
+            <code>sync.listen</code> per map across channels.
+          </li>
+          <li>
+            <code>src/server/collection-sync.ts</code> — the in-process
+            <code>EventEmitter</code> bus.
+            <code>src/trpc/routers/sync.ts</code> — the
+            <code>sync.listen</code> subscription that streams it over SSE.
+          </li>
+          <li>
+            <code>src/trpc/routers/presence.ts</code> and
+            <code>src/server/presence.ts</code> — presence ping/leave and the
+            session store.
+          </li>
+          <li>
+            <code>src/router.tsx</code> — builds <code>trpcClient</code> with a
+            <code>splitLink</code> and puts it in the route context.
+            <code>src/routes/_protected/map.$id.tsx</code> — preloads the
+            collections in the loader and invalidates the map React Query caches
+            on the <code>details</code> channel.
+          </li>
+          <li>
+            <code>src/hooks/use-map-editor-data.ts</code>,
+            <code>use-map-notes.ts</code>, and <code>use-presence-hook.ts</code>
+            — read the collections and presence from the route context.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="limits">
+        <h2 id="limits">Current limits</h2>
+        <p>
+          Each signal re-runs the whole map-scoped list and replaces that
+          collection’s snapshot. Very large maps may want more selective sync
+          later. Change signals live only in this server process, so separate
+          server instances do not notify each other’s connected clients; a
+          reconnect still fetches the latest database state.
+        </p>
+        <p>
+          Token writes send the edited row’s original version. If another write
+          won first, the router rejects the stale update and the next list
+          refresh restores the server state. Note inserts generate their id on
+          the client, which the router now accepts. Mutation handlers process
+          every row in a TanStack DB transaction.
+        </p>
+      </section>
+
+      <section aria-labelledby="verify">
+        <h2 id="verify">Manual validation</h2>
+        <ol>
+          <li>
+            Run <code>bun run check:type</code>, <code>bun run lint</code>, and
+            <code>bun run build</code>.
+          </li>
+          <li>
+            In the running app, open two accounts on the same map. Create,
+            update, hide, and delete tokens and notes; confirm each sees only
+            its authorized rows and that both screens update without a reload.
+          </li>
+          <li>
+            Switch maps and confirm the editor shows only that map’s rows. Check
+            template references and, as an admin on the dashboard, the
+            shared-maps panel.
+          </li>
+          <li>
+            Watch the presence indicator update as a second browser joins and
+            leaves the map.
+          </li>
+          <li>
+            Disconnect one browser, make changes in the other, then reconnect.
+            Confirm a fresh list restores current tokens and notes without
+            reloading the page.
+          </li>
+        </ol>
+        <p class="small">
+          No development server, browser, or test command was run while writing
+          this note.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

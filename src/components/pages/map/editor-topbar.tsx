@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { Link, useRouteContext } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Brush, Library } from 'lucide-react';
 
 import { buttonVariants } from '@/components/ui/button';
@@ -18,15 +18,9 @@ export function EditorTopbar({
   newMap: boolean;
   mapId: string | undefined;
 }) {
-  const { auth } = useRouteContext({
-    from: '/_protected/map/$id',
-  });
   const { t } = useLingui();
 
-  const { presence } = usePresence({
-    mapId,
-    userId: auth.user.id,
-  });
+  const { presence } = usePresence({ mapId });
 
   return (
     <header className='flex h-12 shrink-0 items-center justify-between border-b border-zinc-800 bg-[#111418] px-2'>

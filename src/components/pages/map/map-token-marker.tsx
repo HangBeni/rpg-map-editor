@@ -55,6 +55,8 @@ export function useTokenInstanceDraggable(
 }
 
 export function MapTokenMarker({
+  canEditGmTokens,
+  canRemove,
   canWrite,
   disableDrag = false,
   onEdit,
@@ -66,6 +68,8 @@ export function MapTokenMarker({
   selected,
   token,
 }: {
+  canEditGmTokens: boolean;
+  canRemove: boolean;
   canWrite: boolean;
   disableDrag?: boolean;
   onEdit: () => void;
@@ -78,10 +82,11 @@ export function MapTokenMarker({
   token: PlacedToken;
 }) {
   const { t } = useLingui();
+  const canEdit = canWrite && (token.visibility !== 'gm_only' || canEditGmTokens);
   const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
-    useTokenInstanceDraggable(token, undefined, !canWrite || disableDrag);
+    useTokenInstanceDraggable(token, undefined, !canEdit || disableDrag);
   const rotation = useTokenRotation({
-    enabled: canWrite,
+    enabled: canEdit,
     onCancelChange: onRotationCancelChange,
     onRotate,
     rotation: token.rotation,
@@ -102,7 +107,7 @@ export function MapTokenMarker({
             className={cn(
               'flex size-7 items-center justify-center rounded-full border bg-zinc-950/95 text-sm font-bold uppercase',
               !disableDrag && 'touch-none',
-              canWrite && !disableDrag
+              canEdit && !disableDrag
                 ? 'cursor-grab active:cursor-grabbing'
                 : 'cursor-pointer',
               tokenTypeSelectedClasses,
@@ -135,7 +140,7 @@ export function MapTokenMarker({
       </Tooltip>
       {selected && (
         <>
-          {canWrite && (
+          {canEdit && (
             <button
               aria-label={t`Edit token`}
               className='absolute -top-5 -left-8 flex size-8 items-center justify-center rounded-full border border-sky-300/70 bg-sky-600 text-sky-50 shadow-md shadow-black/40 transition-colors hover:bg-sky-500 focus-visible:ring-2 focus-visible:ring-sky-200 focus-visible:outline-none'
@@ -161,7 +166,7 @@ export function MapTokenMarker({
             type='button'>
             <BookOpen className='size-3.5' />
           </button>
-          {canWrite && (
+          {canRemove && (
             <button
               aria-label={t`Remove token`}
               className='absolute -top-5 -right-8 flex size-8 items-center justify-center rounded-full border border-rose-300/70 bg-rose-600 text-rose-50 shadow-md shadow-black/40 transition-colors hover:bg-rose-500 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none'
@@ -182,6 +187,8 @@ export function MapTokenMarker({
 }
 
 export function MapTokenStackRow({
+  canEditGmTokens,
+  canRemove,
   canWrite,
   onRemove,
   onSelect,
@@ -189,6 +196,8 @@ export function MapTokenStackRow({
   selected,
   token,
 }: {
+  canEditGmTokens: boolean;
+  canRemove: boolean;
   canWrite: boolean;
   onRemove: () => void;
   onSelect: () => void;
@@ -197,8 +206,9 @@ export function MapTokenStackRow({
   token: PlacedToken;
 }) {
   const { t } = useLingui();
+  const canEdit = canWrite && (token.visibility !== 'gm_only' || canEditGmTokens);
   const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
-    useTokenInstanceDraggable(token, 'stack', !canWrite);
+    useTokenInstanceDraggable(token, 'stack', !canEdit);
 
   return (
     <div
@@ -214,7 +224,7 @@ export function MapTokenStackRow({
         aria-label={t`Drag ${name}`}
         className={cn(
           'flex size-7 shrink-0 touch-none items-center justify-center rounded-full border bg-zinc-950/95',
-          canWrite ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
+          canEdit ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
           tokenTypeSelectedClasses,
           selected && 'ring-1 ring-white/70',
           isDragging && 'opacity-40'
@@ -268,7 +278,7 @@ export function MapTokenStackRow({
         type='button'>
         <BookOpen className='size-3.5' />
       </button>
-      {canWrite && (
+      {canRemove && (
         <button
           aria-label={t`Remove ${name}`}
           className='flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-200 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none'

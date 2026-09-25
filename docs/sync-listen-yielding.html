@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How the tRPC subscription yields</title>
+    <meta
+      name="description"
+      content="A deep dive into the async-generator yielding behind sync.listen: the in-process event bus, the server generator, and the client SSE consumer, traced yield by yield." />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f9fc;
+        --paper: #fff;
+        --ink: #18263c;
+        --muted: #53657b;
+        --line: #d8e1ec;
+        --accent: #175aa4;
+        --code: #eef3fa;
+        --warn: #fff2da;
+        --server: #eaf1fa;
+        --client: #e8f5ed;
+        --success: #17633b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101a29;
+          --paper: #172437;
+          --ink: #ecf3fb;
+          --muted: #b3c2d3;
+          --line: #34465e;
+          --accent: #8abfff;
+          --code: #1e3048;
+          --warn: #473923;
+          --server: #20354f;
+          --client: #1b3b32;
+          --success: #95d6ae;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.65 system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      main {
+        width: min(100% - 36px, 1000px);
+        margin: 0 auto;
+        padding: 48px 0 72px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia, 'Iowan Old Style', serif;
+        line-height: 1.25;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 3.15rem);
+        margin: 8px 0 16px;
+      }
+      h2 {
+        font-size: 1.6rem;
+        margin: 0 0 14px;
+      }
+      h3 {
+        font-size: 1.1rem;
+        margin: 22px 0 8px;
+      }
+      p,
+      li {
+        max-width: 72ch;
+      }
+      p {
+        margin: 0 0 16px;
+      }
+      a {
+        color: var(--accent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .eyebrow {
+        color: var(--accent);
+        font:
+          700 0.78rem/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 1.13rem;
+      }
+      .notice {
+        background: var(--warn);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px 22px;
+        margin: 24px 0 0;
+      }
+      .notice p:last-child {
+        margin-bottom: 0;
+      }
+      section {
+        border-top: 1px solid var(--line);
+        margin-top: 34px;
+        padding-top: 32px;
+      }
+      figure {
+        margin: 22px 0;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-top: 10px;
+        max-width: 72ch;
+      }
+      .diagram {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 20px;
+      }
+      /* Yield timeline */
+      .timeline {
+        display: flex;
+        align-items: stretch;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+      }
+      .tl-node {
+        flex: 0 0 auto;
+        width: 172px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 12px;
+        background: var(--paper);
+        min-height: 132px;
+      }
+      .tl-kind {
+        font:
+          700 0.72rem/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+      }
+      .tl-node.yield {
+        background: var(--server);
+        border-color: var(--accent);
+      }
+      .tl-node.yield .tl-kind {
+        color: var(--accent);
+      }
+      .tl-node.wait {
+        border-style: dashed;
+      }
+      .tl-node.wait .tl-kind {
+        color: var(--muted);
+      }
+      .tl-node.end {
+        background: var(--code);
+      }
+      .tl-node.end .tl-kind {
+        color: var(--muted);
+      }
+      .tl-value {
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+      .tl-value code {
+        font-size: 0.82em;
+      }
+      .tl-trigger {
+        margin-top: 9px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--line);
+        color: var(--muted);
+        font-size: 0.77rem;
+        line-height: 1.4;
+      }
+      .tl-arrow {
+        flex: 0 0 auto;
+        align-self: center;
+        color: var(--accent);
+        font:
+          700 1.15rem/1 system-ui,
+          sans-serif;
+      }
+      /* Code + notes */
+      pre {
+        background: var(--code);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px;
+        overflow-x: auto;
+        line-height: 1.55;
+        margin: 14px 0 4px;
+      }
+      code {
+        font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+        font-size: 0.86em;
+      }
+      p code,
+      li code {
+        background: var(--code);
+        padding: 2px 4px;
+        border-radius: 3px;
+        overflow-wrap: anywhere;
+      }
+      pre code {
+        background: transparent;
+        padding: 0;
+        overflow-wrap: normal;
+      }
+      .filetag {
+        display: inline-block;
+        font:
+          700 0.74rem/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        background: var(--code);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 3px 9px;
+        margin-bottom: 2px;
+      }
+      .readlike {
+        margin: 14px 0 0;
+        padding: 16px 18px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--accent);
+        border-radius: 6px;
+      }
+      .readlike h3 {
+        margin: 0 0 10px;
+      }
+      .readlike ul {
+        margin: 0;
+        padding-left: 1.3em;
+      }
+      .readlike li {
+        margin: 9px 0;
+        font-size: 0.92rem;
+      }
+      ol,
+      ul {
+        padding-left: 1.4em;
+      }
+      li {
+        padding-left: 0.25em;
+        margin: 10px 0;
+      }
+      /* Filter table */
+      .table-wrap {
+        overflow-x: auto;
+        margin: 18px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+        min-width: 480px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font:
+          700 0.74rem/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      td code {
+        font-size: 0.85em;
+        white-space: nowrap;
+      }
+      .yes {
+        color: var(--success);
+        font-weight: 700;
+      }
+      .no {
+        color: var(--muted);
+      }
+      .small {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .key {
+        color: var(--success);
+        font-weight: 700;
+      }
+      @media (max-width: 640px) {
+        .tl-node {
+          width: 158px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="eyebrow">rpg-map-editor / deep dive</div>
+        <h1>How the tRPC subscription yields</h1>
+        <p class="lead">
+          <code>sync.listen</code> is an async generator on the server and a
+          stream of messages on the wire. This page explains what a
+          <code>yield</code> actually does in that setup, then walks the three
+          real files that make it work.
+        </p>
+        <div class="notice">
+          <p>
+            <strong>The one-line model:</strong> the generator runs once, sends
+            a “ready” value, then parks itself inside a
+            <code>for await</code> loop waiting on an event bus. Each time the
+            bus fires, the generator wakes, filters the event,
+            <code>yield</code>s it, and parks again. Disconnecting the client
+            aborts the bus iterator, the loop ends, and the generator completes.
+          </p>
+        </div>
+      </header>
+
+      <section aria-labelledby="big">
+        <h2 id="big">The big picture</h2>
+        <p>A tRPC <code>.subscription()</code> has three faces at once:</p>
+        <ul>
+          <li>
+            <strong>On the server</strong> it is an
+            <em>async generator function</em>. Each <code>yield</code> produces
+            one value; between yields the function is suspended, not running.
+          </li>
+          <li>
+            <strong>On the wire</strong> it is a long-lived
+            <em>Server-Sent Events</em> (SSE) stream. Every value the generator
+            yields is serialized into one <code>data:</code> line and pushed to
+            the browser.
+          </li>
+          <li>
+            <strong>On the client</strong> it is a <em>callback</em>: the tRPC
+            client calls your <code>onData</code>
+            handler once per message.
+          </li>
+        </ul>
+        <p>
+          The subtle part is the direction of control. An async generator is
+          technically <em>pull</em>-based — the runtime calls
+          <code>.next()</code> to get the next value. But here the generator is
+          almost always <em>blocked inside the <code>for await</code></em
+          >, waiting for the next bus event. So it behaves like a
+          <em>push</em> stream: a value appears exactly when an event arrives,
+          not when the client asks for one. The generator is a state machine
+          that spends most of its life asleep at the <code>for await</code>.
+        </p>
+        <p>
+          There are two distinct kinds of yield. The
+          <span class="key">ready</span> yield happens exactly once,
+          immediately, and carries <code>channel: null</code>. It tells every
+          listening collection “I’m connected, list now.” The
+          <span class="key">change</span> yields happen zero or more times over
+          the life of the connection, each carrying a real channel name.
+        </p>
+        <figure>
+          <div
+            class="diagram"
+            role="img"
+            aria-label="A timeline of the generator's life. It connects, yields a ready value with channel null, parks in the for-await, then wakes to yield a map tokens change, parks again, wakes to yield a presence change, parks again, and finally aborts when the client disconnects.">
+            <div class="timeline">
+              <div class="tl-node end">
+                <div class="tl-kind">Connect</div>
+                <div class="tl-value">
+                  Client opens
+                  <code>sync.listen({ mapId })</code> over SSE.
+                </div>
+                <div class="tl-trigger">access check passes</div>
+              </div>
+              <div class="tl-arrow" aria-hidden="true">→</div>
+              <div class="tl-node yield">
+                <div class="tl-kind">Yield ① · ready</div>
+                <div class="tl-value">
+                  <code>{ channel: null, presence }</code>
+                </div>
+                <div class="tl-trigger">
+                  once, right after subscribing to the bus
+                </div>
+              </div>
+              <div class="tl-arrow" aria-hidden="true">→</div>
+              <div class="tl-node wait">
+                <div class="tl-kind">Suspend</div>
+                <div class="tl-value">
+                  Parked at <code>for await</code>, blocked on the bus.
+                </div>
+                <div class="tl-trigger">no event yet — using no CPU</div>
+              </div>
+              <div class="tl-arrow" aria-hidden="true">→</div>
+              <div class="tl-node yield">
+                <div class="tl-kind">Yield ② · change</div>
+                <div class="tl-value">
+                  <code>{ channel: 'map:1:tokens' }</code>
+                </div>
+                <div class="tl-trigger">
+                  a <code>token.update</code> published it
+                </div>
+              </div>
+              <div class="tl-arrow" aria-hidden="true">→</div>
+              <div class="tl-node wait">
+                <div class="tl-kind">Suspend</div>
+                <div class="tl-value">
+                  Back at <code>for await</code>, waiting.
+                </div>
+                <div class="tl-trigger">next event, whenever it comes</div>
+              </div>
+              <div class="tl-arrow" aria-hidden="true">→</div>
+              <div class="tl-node yield">
+                <div class="tl-kind">Yield ③ · change</div>
+                <div class="tl-value">
+                  <code>{ channel: 'presence:1', presence }</code>
+                </div>
+                <div class="tl-trigger">
+                  a <code>presence.ping</code> published it
+                </div>
+              </div>
+              <div class="tl-arrow" aria-hidden="true">→</div>
+              <div class="tl-node end">
+                <div class="tl-kind">Abort</div>
+                <div class="tl-value">
+                  Client disconnects. The <code>signal</code> aborts, the
+                  <code>for await</code> closes, the generator ends.
+                </div>
+                <div class="tl-trigger">SSE stream ends</div>
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            The dashed “Suspend” boxes are where the generator lives most of the
+            time: parked, waiting for the bus. Each solid “Yield” box is one
+            value pushed over the open stream.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="bus">
+        <h2 id="bus">Layer 1 — the in-process bus</h2>
+        <span class="filetag">src/server/collection-sync.ts</span>
+        <pre><code>import { EventEmitter, on } from 'node:events';
+
+const changes = new EventEmitter();
+changes.setMaxListeners(0);
+
+export function publishCollectionChange(channel: string) {
+  changes.emit('change', channel);
+}
+
+export function collectionChanges(signal?: AbortSignal) {
+  return on(changes, 'change', { signal });
+}</code></pre>
+        <div class="readlike">
+          <h3>Read it like this</h3>
+          <ul>
+            <li>
+              <code>changes</code> is a single module-level
+              <code>EventEmitter</code>. Any router, after a write, calls
+              <code>publishCollectionChange(channel)</code>, which just does
+              <code>emit('change', channel)</code>.
+            </li>
+            <li>
+              <code>on(emitter, 'change', { signal })</code> is Node’s helper
+              that turns an event into an <em>async iterable</em>. It yields an
+              array of the event’s arguments each time the event fires — so each
+              yield is <code>[channel]</code>. That is why the consumer
+              destructures with
+              <code>for await (const [channel] of events)</code>.
+            </li>
+            <li>
+              The <code>{ signal }</code> option is the key to cleanup: when the
+              <code>AbortSignal</code> fires (the client’s SSE connection
+              closes), the iterator stops yielding and resolves to done. That is
+              what ends the generator — no manual unsubscribe bookkeeping.
+            </li>
+            <li>
+              <code>setMaxListeners(0)</code> removes the “too many listeners”
+              warning, because every connected subscription is a listener on
+              this one emitter.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="gen">
+        <h2 id="gen">Layer 2 — the generator</h2>
+        <span class="filetag">src/trpc/routers/sync.ts</span>
+        <pre><code>listen: protectedProcedure
+  .input(z.object({ mapId: z.string().min(1).optional() }))
+  .subscription(async function* ({ ctx, input, signal }) {
+    if (
+      input.mapId &amp;&amp;
+      !(await getMapAccessRole(input.mapId, ctx.auth.user.id))
+    ) {
+      throw new TRPCError({ code: 'FORBIDDEN' });
+    }
+
+    // Subscribe before sending ready, so a change during the first list is
+    // queued. A new ready event after SSE reconnect triggers a fresh list.
+    const events = collectionChanges(signal);
+
+    yield {
+      channel: null,
+      presence: input.mapId ? listPresence(input.mapId) : undefined,
+    };
+
+    try {
+      for await (const [channel] of events) {
+        const isPresenceChange =
+          !!input.mapId &amp;&amp; channel === `presence:${input.mapId}`;
+        if (
+          channel === RefetchChannel.mapList ||
+          channel === RefetchChannel.tokenTemplateList ||
+          (channel === RefetchChannel.mapSharedWith &amp;&amp;
+            ctx.auth.user.role === 'admin') ||
+          isPresenceChange ||
+          (input.mapId &amp;&amp; getRefetchMapId(channel) === input.mapId)
+        ) {
+          if (
+            isPresenceChange &amp;&amp;
+            input.mapId &amp;&amp;
+            !(await getMapAccessRole(input.mapId, ctx.auth.user.id))
+          ) {
+            throw new TRPCError({ code: 'FORBIDDEN' });
+          }
+          yield {
+            channel: channel as string,
+            presence:
+              isPresenceChange &amp;&amp; input.mapId
+                ? listPresence(input.mapId)
+                : undefined,
+          };
+        }
+      }
+    } catch (error) {
+      if (!signal?.aborted) throw error;
+    }
+  }),</code></pre>
+        <div class="readlike">
+          <h3>Read it like this</h3>
+          <ul>
+            <li>
+              <strong>Access check first.</strong> If this is a map subscription
+              and the user can’t read that map, throw before yielding anything.
+            </li>
+            <li>
+              <strong>Subscribe, then yield ready — in that order.</strong>
+              <code>collectionChanges(signal)</code> registers the bus listener
+              <em>before</em> the ready <code>yield</code>. So a change that
+              lands while the client is still doing its initial list is buffered
+              by the iterator and delivered on the first loop iteration. Nothing
+              is lost in the gap.
+            </li>
+            <li>
+              <strong>The ready yield.</strong>
+              <code>{ channel: null, presence }</code>.
+              <code>channel: null</code>
+              is the sentinel that means “re-list everything.”
+              <code>presence</code> is filled only for a map subscription.
+            </li>
+            <li>
+              <strong>The loop is the whole show.</strong>
+              <code>for await</code> blocks on the bus. Each event is a channel
+              string. The <code>if</code> decides whether <em>this</em>
+              subscription should see it, and only then does it
+              <code>yield</code>. Events that don’t match are dropped silently —
+              the generator just loops back to the <code>for await</code>.
+            </li>
+            <li>
+              <strong>Presence is re-checked before it’s sent.</strong> If a
+              user loses map access mid-stream, the next presence event throws
+              and the stream ends, instead of leaking presence to someone who no
+              longer belongs.
+            </li>
+            <li>
+              <strong>Abort vs. error.</strong> If the loop throws and the
+              <code>signal</code> is <em>not</em> aborted, the error is rethrown
+              (the stream ends in an error). If the signal <em>is</em> aborted
+              (the client left), the error is swallowed — a normal disconnect is
+              not a failure.
+            </li>
+          </ul>
+        </div>
+        <h3>What a subscription actually receives</h3>
+        <p>
+          The <code>if</code> filter is how one shared bus serves many different
+          subscriptions. A subscription opened with a <code>mapId</code> only
+          gets its own map’s channels plus presence. One opened without a
+          <code>mapId</code> only gets the global channels.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Channel</th>
+                <th>Map subscription</th>
+                <th>Global subscription</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <code>map:1:tokens</code> / <code>notes</code> /
+                  <code>details</code>
+                </td>
+                <td class="yes">only if it is map 1</td>
+                <td class="no">never</td>
+              </tr>
+              <tr>
+                <td><code>presence:1</code></td>
+                <td class="yes">only if it is map 1</td>
+                <td class="no">never</td>
+              </tr>
+              <tr>
+                <td><code>map-list</code></td>
+                <td class="yes">yes</td>
+                <td class="yes">yes</td>
+              </tr>
+              <tr>
+                <td><code>token-template-list</code></td>
+                <td class="yes">yes</td>
+                <td class="yes">yes</td>
+              </tr>
+              <tr>
+                <td><code>map-shared-with</code></td>
+                <td class="yes">admins only</td>
+                <td class="yes">admins only</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="client">
+        <h2 id="client">Layer 3 — the client consumer</h2>
+        <span class="filetag">src/collections/subscribe.ts</span>
+        <pre><code>type Stream = {
+  listeners: Map&lt;string, Set&lt;(event: CollectionEvent) =&gt; void&gt;&gt;;
+  subscription: { unsubscribe: () =&gt; void };
+};
+
+type CollectionEvent = { channel: string | null; presence?: string[] };
+
+const streams = new WeakMap&lt;TRPCClient&lt;AppRouter&gt;, Map&lt;string, Stream&gt;&gt;();
+
+export function subscribeCollection(
+  client: TRPCClient&lt;AppRouter&gt;,
+  mapId: string | undefined,
+  channel: string,
+  refresh: (event: CollectionEvent) =&gt; void
+) {
+  let byMap = streams.get(client);
+  if (!byMap) {
+    byMap = new Map();
+    streams.set(client, byMap);
+  }
+  const key = mapId ?? '';
+  let stream = byMap.get(key);
+  if (!stream) {
+    const listeners = new Map&lt;string, Set&lt;(event: CollectionEvent) =&gt; void&gt;&gt;();
+    const subscription = client.sync.listen.subscribe(
+      { mapId },
+      {
+        onData: (event) =&gt; {
+          const callbacks = event.channel
+            ? listeners.get(event.channel)
+            : new Set([...listeners.values()].flatMap((set) =&gt; [...set]));
+          callbacks?.forEach((callback) =&gt; callback(event));
+        },
+      }
+    );
+    stream = { listeners, subscription };
+    byMap.set(key, stream);
+  }
+  let callbacks = stream.listeners.get(channel);
+  if (!callbacks) {
+    callbacks = new Set();
+    stream.listeners.set(channel, callbacks);
+  }
+  callbacks.add(refresh);
+  let active = true;
+
+  return {
+    unsubscribe: () =&gt; {
+      if (!active) return;
+      active = false;
+      callbacks.delete(refresh);
+      if (callbacks.size === 0) stream.listeners.delete(channel);
+      if (stream.listeners.size === 0) {
+        stream.subscription.unsubscribe();
+        if (byMap.get(key) === stream) byMap.delete(key);
+      }
+    },
+  };
+}</code></pre>
+        <div class="readlike">
+          <h3>Read it like this</h3>
+          <ul>
+            <li>
+              <strong>One SSE stream per (client, map).</strong>
+              <code>streams</code> is a <code>WeakMap</code> from the tRPC
+              client to a map of <code>mapId → Stream</code>. Every collection
+              on the same map shares a single
+              <code>sync.listen</code> subscription. The
+              <code>WeakMap</code> means a discarded client and all its streams
+              are garbage-collected together.
+            </li>
+            <li>
+              <strong><code>onData</code> is the client end of a yield.</strong>
+              Each server yield arrives here once. If <code>event.channel</code>
+              is a real channel, only that channel’s callbacks fire. If it is
+              <code>null</code> (the ready signal), <em>every</em> registered
+              callback fires — that is how a reconnect re-lists all the map’s
+              collections at once.
+            </li>
+            <li>
+              <strong>Reference counting.</strong> Each call adds a
+              <code>refresh</code> to the channel’s <code>Set</code>.
+              <code>unsubscribe</code> removes it. When a channel’s set empties
+              the channel is dropped, and when <em>all</em> channels are gone
+              the SSE subscription is closed. So the stream only stays open
+              while something is actually listening.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="trace">
+        <h2 id="trace">A yield-by-yield trace</h2>
+        <p>
+          Follow one <code>token.update</code> for map <code>1</code> from the
+          write to the browser. The same value travels the whole way; each hop
+          is one step of the machinery above.
+        </p>
+        <ol>
+          <li>
+            <strong>Router writes, then publishes.</strong> After the
+            <code>UPDATE</code> commits, the token router calls
+            <code>publishCollectionChange('map:1:tokens')</code>.
+          </li>
+          <li>
+            <strong>Bus emits.</strong>
+            <code>changes.emit('change', 'map:1:tokens')</code>. Every connected
+            generator that is parked at its <code>for await</code> wakes with
+            <code>[channel] = ['map:1:tokens']</code>.
+          </li>
+          <li>
+            <strong>Each generator filters.</strong> A subscription for map
+            <code>1</code> matches (<code>getRefetchMapId(channel) === '1'</code
+            >) and yields
+            <code>{ channel: 'map:1:tokens', presence: undefined }</code>. A
+            subscription for map <code>2</code>, or a global one, drops it.
+          </li>
+          <li>
+            <strong>Wire.</strong> tRPC serializes the yield into one SSE line:
+          </li>
+        </ol>
+        <pre><code>data: {"channel":"map:1:tokens","presence":null}
+</code></pre>
+        <ol start="5">
+          <li>
+            <strong>Client <code>onData</code>.</strong> The map-1 stream’s
+            <code>onData</code> runs. <code>event.channel</code> is
+            <code>'map:1:tokens'</code>, so it looks up that channel’s callback
+            set and calls each one.
+          </li>
+          <li>
+            <strong>Refresh.</strong> Each callback is a collection’s sync
+            refresh: it re-runs
+            <code>token.listForMap({ mapId: '1' })</code> under that browser’s
+            own login, then truncates and rewrites the collection.
+            <code>useLiveQuery</code> re-renders.
+          </li>
+        </ol>
+        <p>
+          Notice the browser that made the edit is in that callback set too, so
+          it re-lists and reconciles its optimistic state with the server.
+        </p>
+      </section>
+
+      <section aria-labelledby="reconnect">
+        <h2 id="reconnect">Reconnect and the ready yield</h2>
+        <p>
+          The ready yield is what makes reconnecting safe. When the SSE stream
+          drops, the tRPC client re-subscribes. The generator runs from the top
+          again: it re-subscribes to the bus, then yields
+          <code>{ channel: null, presence }</code> again. On the client,
+          <code>channel: null</code> fans out to <em>every</em> registered
+          callback, so each collection re-lists and catches up on anything that
+          happened while it was offline.
+        </p>
+        <p>
+          The “subscribe before ready” ordering is what closes the race: because
+          the bus listener is attached before the ready value is sent, a change
+          that lands during the initial list is already queued on the iterator
+          and will be delivered right after. The generator never has to guess
+          whether it missed an event — it either yields it or the next ready
+          will force a fresh list.
+        </p>
+      </section>
+
+      <section aria-labelledby="why">
+        <h2 id="why">Why a generator</h2>
+        <ul>
+          <li>
+            <strong>Push over an open stream.</strong> A generator plus SSE
+            gives the server a way to send a value at an arbitrary future
+            moment, with no client polling and no second socket.
+          </li>
+          <li>
+            <strong>Per-connection filtering for free.</strong> The same shared
+            bus feeds every connection; the <code>if</code> in each generator
+            decides what that one connection is allowed to see. Authorization is
+            enforced per stream, not per client type.
+          </li>
+          <li>
+            <strong>Cleanup by abort, not bookkeeping.</strong> Tying the bus
+            iterator to the request <code>AbortSignal</code> means a disconnect
+            ends the loop on its own. There is no list of sockets to prune.
+          </li>
+          <li>
+            <strong>A signal, not a payload.</strong> The generator only ever
+            yields a channel name (plus presence). It never sends row data, so
+            each client always re-fetches its own authorized snapshot.
+          </li>
+        </ul>
+        <p class="small">
+          Companion page:
+          <a href="./trpc-collections.html">how the map editor stays in sync</a>
+          covers the collections and presence this stream drives.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

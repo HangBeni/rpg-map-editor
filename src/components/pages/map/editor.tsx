@@ -55,6 +55,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
   const canPlaceToken = canWrite || map?.accessRole === 'player';
   const canCreateNote = canWrite || map?.accessRole === 'player';
+  const canEditToken = canWrite || map?.accessRole === 'player';
 
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
@@ -128,6 +129,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     viewToken,
   } = useMapEditorActions({
     canCreateNote,
+    canEditToken,
     canPlaceToken,
     canWrite,
     mapId: map?.id,
@@ -278,7 +280,9 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
             ) : (
               <MapCanvas
                 backgroundUrl={map.backgroundUrl}
-                canWrite={canWrite}
+                canEditGmTokens={canWrite}
+                canRemove={canWrite}
+                canWrite={canEditToken}
                 cells={cells}
                 disableTokenDrag={disableTokenDrag}
                 focusRequest={focusRequest}
@@ -342,7 +346,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
           key={viewingToken.id}
           onClose={closeTokenViewer}
           token={viewingToken}
-          setEdit={canWrite ? editToken : undefined}
+          setEdit={canEditToken ? editToken : undefined}
         />
       ) : null}
     </div>

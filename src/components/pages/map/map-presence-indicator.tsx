@@ -58,7 +58,7 @@ export function MapPresenceIndicator({
               {activeUsers?.map((viewer) => (
                 <li key={viewer.id}>
                   {viewer.name}
-                  {viewer.id === auth.user.id ? ` (${t`you`})` : null}
+                  {viewer.id === auth?.user.id ? ` (${t`you`})` : null}
                 </li>
               ))}
             </ul>
