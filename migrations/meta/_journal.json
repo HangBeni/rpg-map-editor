@@ -134,6 +134,13 @@
       "when": 1789640051054,
       "tag": "0018_common_william_stryker",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1790435511718,
+      "tag": "0019_equal_sunfire",
+      "breakpoints": true
     }
   ]
 }
