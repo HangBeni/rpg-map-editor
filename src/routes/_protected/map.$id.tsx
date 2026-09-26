@@ -77,13 +77,25 @@ export const Route = createFileRoute('/_protected/map/$id')({
     const tokenTemplateReferencesCollection =
       getMapTokenTemplateReferencesCollection(collectionOptions);
 
-    await Promise.all([
+    const [, selectedMap] = await Promise.all([
       tokenTemplatesCollection.preload(),
       queryClient.query(trpc.map.getMapById.queryOptions(id)),
       notesCollection.preload(),
       tokenInstancesCollection.preload(),
       tokenTemplateReferencesCollection.preload(),
     ]);
+    if (
+      selectedMap &&
+      !selectedMap.public &&
+      selectedMap.ownerId !== auth.user.id
+    ) {
+      const firstView = await trpcClient.map.markViewed.mutate(id);
+      if (firstView) {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.map.list.pathKey(),
+        });
+      }
+    }
     return { newMap: false, id };
   },
   onEnter: ({ context: { auth }, params: { id } }) => {

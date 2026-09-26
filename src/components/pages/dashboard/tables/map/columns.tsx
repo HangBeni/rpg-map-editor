@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ColumnDef } from '@tanstack/react-table';
 
-import type { MapMeta } from '@/db/schemas/map/validation';
+import type { MapListItem } from '@/db/schemas/map/validation';
 
-export function useMapColumns(): ColumnDef<MapMeta>[] {
+export function useMapColumns(): ColumnDef<MapListItem>[] {
   const { t } = useLingui();
   return [
     {

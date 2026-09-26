@@ -4,6 +4,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
 } from 'drizzle-orm/pg-core';
@@ -36,3 +37,17 @@ export const map = pgTable(
   (table) => [index('map_owner_id_idx').on(table.ownerId)]
 );
 export const mapColumns = getTableColumns(map);
+
+// A row means a private map share has not yet been opened by this user.
+export const mapView = pgTable(
+  'map_view',
+  {
+    mapId: text()
+      .notNull()
+      .references(() => map.id, { onDelete: 'cascade' }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+  },
+  (table) => [primaryKey({ columns: [table.mapId, table.userId] })]
+);
