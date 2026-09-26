@@ -141,6 +141,13 @@
       "when": 1790435511718,
       "tag": "0019_equal_sunfire",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1790440029218,
+      "tag": "0020_gigantic_doctor_spectrum",
+      "breakpoints": true
     }
   ]
 }

@@ -81,7 +81,7 @@ function RouteComponent() {
       <div className='flex w-full flex-col gap-6'>
         <div className='flex flex-col justify-between gap-3 border-b pb-4 sm:flex-row sm:items-center lg:justify-between'>
           <MultiSelect
-            className='w-full sm:w-64'
+            className='w-full sm:w-max'
             onValueChange={(value) =>
               setTypes(
                 value.filter((item): item is DashboardItemType =>
