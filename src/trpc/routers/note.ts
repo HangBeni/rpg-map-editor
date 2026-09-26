@@ -292,7 +292,10 @@ export const noteRouter = router({
         .limit(1);
       if (!item) throw new TRPCError({ code: 'NOT_FOUND' });
       const parsedItem = noteSchema.parse(item);
-      publishCollectionChange(RefetchChannel.mapNotes(existingNote.mapId), parsedItem.id);
+      publishCollectionChange(
+        RefetchChannel.mapNotes(existingNote.mapId),
+        parsedItem.id
+      );
       return parsedItem;
     }),
   delete: protectedProcedure
@@ -316,7 +319,10 @@ export const noteRouter = router({
         });
       }
       const item = noteSchema.parse(deleted);
-      publishCollectionChange(RefetchChannel.mapNotes(existingNote.mapId), item.id);
+      publishCollectionChange(
+        RefetchChannel.mapNotes(existingNote.mapId),
+        item.id
+      );
       return item;
     }),
 });

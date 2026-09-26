@@ -182,7 +182,10 @@ export const tokenRouter = router({
           message: i18n.t(msg`Failed to place token`),
         });
       }
-      publishCollectionChange(RefetchChannel.mapTokens(input.mapId), created.id);
+      publishCollectionChange(
+        RefetchChannel.mapTokens(input.mapId),
+        created.id
+      );
       return created;
     }),
   move: protectedProcedure
@@ -247,7 +250,10 @@ export const tokenRouter = router({
           i18n.t(msg`This token changed elsewhere. Retry your edit.`)
         );
       }
-      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId), input.id);
+      publishCollectionChange(
+        RefetchChannel.mapTokens(existingToken.mapId),
+        input.id
+      );
     }),
   update: protectedProcedure
     .input(tokenPatchSchema)
@@ -345,7 +351,10 @@ export const tokenRouter = router({
           i18n.t(msg`This token changed elsewhere. Retry your edit.`)
         );
       }
-      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId), updated.id);
+      publishCollectionChange(
+        RefetchChannel.mapTokens(existingToken.mapId),
+        updated.id
+      );
       return updated;
     }),
   delete: protectedProcedure
@@ -388,7 +397,10 @@ export const tokenRouter = router({
           i18n.t(msg`This token changed elsewhere. Retry your edit.`)
         );
       }
-      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId), deleted.id);
+      publishCollectionChange(
+        RefetchChannel.mapTokens(existingToken.mapId),
+        deleted.id
+      );
       return deleted;
     }),
 });
