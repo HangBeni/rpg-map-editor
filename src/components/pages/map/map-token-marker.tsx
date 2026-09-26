@@ -82,7 +82,8 @@ export function MapTokenMarker({
   token: PlacedToken;
 }) {
   const { t } = useLingui();
-  const canEdit = canWrite && (token.visibility !== 'gm_only' || canEditGmTokens);
+  const canEdit =
+    canWrite && (token.visibility !== 'gm_only' || canEditGmTokens);
   const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
     useTokenInstanceDraggable(token, undefined, !canEdit || disableDrag);
   const rotation = useTokenRotation({
@@ -206,7 +207,8 @@ export function MapTokenStackRow({
   token: PlacedToken;
 }) {
   const { t } = useLingui();
-  const canEdit = canWrite && (token.visibility !== 'gm_only' || canEditGmTokens);
+  const canEdit =
+    canWrite && (token.visibility !== 'gm_only' || canEditGmTokens);
   const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
     useTokenInstanceDraggable(token, 'stack', !canEdit);
 

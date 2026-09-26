@@ -6,7 +6,6 @@ import {
   cleanupMapNotesCollectionsExcept,
   getMapNotesCollection,
 } from '@/collections/notes';
-import { subscribeCollection } from '@/collections/utils/subscribe';
 import {
   cleanupMapTokenInstancesCollectionsExcept,
   getMapTokenInstancesCollection,
@@ -19,6 +18,7 @@ import {
   cleanupTokenTemplatesCollectionsExcept,
   getTokenTemplatesCollection,
 } from '@/collections/token-templates';
+import { subscribeCollection } from '@/collections/utils/subscribe';
 import MapEditor from '@/components/pages/map/editor';
 import { Loader } from '@/components/ui/loader';
 import { RefetchChannel } from '@/utils/refetch-channels';

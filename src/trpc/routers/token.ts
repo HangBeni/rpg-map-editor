@@ -184,7 +184,10 @@ export const tokenRouter = router({
         i18n.t(msg`Only map owners, GMs, and players can move tokens`),
         true
       );
-      if (selectedMap.role === 'player' && existingToken.visibility !== 'public') {
+      if (
+        selectedMap.role === 'player' &&
+        existingToken.visibility !== 'public'
+      ) {
         throw new TRPCError({
           code: 'FORBIDDEN',
           message: i18n.t(msg`Players can only move public tokens`),
@@ -248,7 +251,10 @@ export const tokenRouter = router({
         i18n.t(msg`Only map owners, GMs, and players can edit tokens`),
         true
       );
-      if (selectedMap.role === 'player' && existingToken.visibility !== 'public') {
+      if (
+        selectedMap.role === 'player' &&
+        existingToken.visibility !== 'public'
+      ) {
         throw new TRPCError({
           code: 'FORBIDDEN',
           message: i18n.t(msg`Players can only edit public tokens`),
