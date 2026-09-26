@@ -1,4 +1,4 @@
-import { useLiveQuery } from '@tanstack/react-db';
+import { eq, useLiveQuery } from '@tanstack/react-db';
 import { useRouteContext } from '@tanstack/react-router';
 import { useMemo } from 'react';
 
@@ -15,15 +15,12 @@ interface UseMapNotesOptions {
   accessRole: MapRole | undefined;
 }
 
-export function useMapNotes({
-  mapId,
-  accessRole,
-}: UseMapNotesOptions): {
+export function useMapNotes({ mapId, accessRole }: UseMapNotesOptions): {
   notes: Note[];
   notesByPosition: ReadonlyMap<string, Note[]>;
   notesCollection: MapNotesCollection | null;
 } {
-  const { auth, queryClient, trpc } = useRouteContext({
+  const { auth, trpcClient } = useRouteContext({
     from: '/_protected/map/$id',
   });
   const userId = auth?.user.id;
@@ -33,19 +30,20 @@ export function useMapNotes({
 
     return getMapNotesCollection({
       mapId,
-      queryClient,
-      trpc,
+      trpcClient,
       userId,
     });
-  }, [mapId, queryClient, trpc, userId]);
+  }, [mapId, trpcClient, userId]);
 
   const liveNotes = useLiveQuery(
     (query) => {
-      if (!notesCollection) return null;
+      if (!notesCollection || !mapId) return null;
 
-      return query.from({ note: notesCollection });
+      return query
+        .from({ note: notesCollection })
+        .where(({ note }) => eq(note.mapId, mapId));
     },
-    [notesCollection]
+    [mapId, notesCollection]
   );
 
   const notes = useMemo(() => {

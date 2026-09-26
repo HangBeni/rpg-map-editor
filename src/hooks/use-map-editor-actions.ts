@@ -7,9 +7,7 @@ import { ulid } from 'ulidx';
 import type { MapNotesCollection } from '@/collections/notes';
 import type { MapTokenInstancesCollection } from '@/collections/token-instances';
 import type { NoteVisibility } from '@/db/schemas/enums/validation';
-import type {
-  NoteVisibilityRules,
-} from '@/db/schemas/note/validation';
+import type { NoteVisibilityRules } from '@/db/schemas/note/validation';
 import type {
   PlacedToken,
   TokenEdit,
@@ -43,6 +41,8 @@ export interface NoteEditPatch {
 
 interface UseMapEditorActionsOptions {
   canCreateNote: boolean;
+  canEditToken: boolean;
+  canPlaceToken: boolean;
   canWrite: boolean;
   mapId: string | undefined;
   notesCollection: MapNotesCollection | null;
@@ -57,6 +57,8 @@ type PersistableTransaction = {
 
 export function useMapEditorActions({
   canCreateNote,
+  canEditToken,
+  canPlaceToken,
   canWrite,
   mapId,
   notesCollection,
@@ -145,7 +147,7 @@ export function useMapEditorActions({
   };
 
   const editToken = (tokenId: string) => {
-    if (!canWrite) return;
+    if (!canEditToken) return;
 
     setViewingTokenId(null);
     setSelectedCell(null);
@@ -195,7 +197,7 @@ export function useMapEditorActions({
   };
 
   const rotateToken = (tokenId: string, rotation: number) => {
-    if (!canWrite || !tokenInstancesCollection) return;
+    if (!canEditToken || !tokenInstancesCollection) return;
     const token = tokens.find((candidate) => candidate.id === tokenId);
 
     try {
@@ -222,8 +224,8 @@ export function useMapEditorActions({
   const updateToken = async (input: TokenEdit) => {
     const before = tokens.find((candidate) => candidate.id === input.id);
     try {
-      if (!canWrite) {
-        throw new Error(t`Only map owners and GMs can edit tokens`);
+      if (!canEditToken) {
+        throw new Error(t`Only map owners, GMs, and players can edit tokens`);
       }
       if (!tokenInstancesCollection) {
         throw new Error(t`Token collection is not available`);
@@ -279,7 +281,7 @@ export function useMapEditorActions({
   };
 
   const placeToken = (templateId: string, position: DragPoint) => {
-    if (!canWrite || !mapId || !tokenInstancesCollection) return false;
+    if (!canPlaceToken || !mapId || !tokenInstancesCollection) return false;
 
     try {
       const template = tokenTemplatesById.get(templateId);
@@ -297,11 +299,13 @@ export function useMapEditorActions({
       });
       const transaction = tokenInstancesCollection.insert(instance);
       watchTransaction(transaction);
-      record({
-        id: instance.id,
-        redo: () => insertToken(instance),
-        undo: () => deleteToken(instance.id),
-      });
+      if (canWrite) {
+        record({
+          id: instance.id,
+          redo: () => insertToken(instance),
+          undo: () => deleteToken(instance.id),
+        });
+      }
       return true;
     } catch (error) {
       showActionError(error);
@@ -310,12 +314,14 @@ export function useMapEditorActions({
   };
 
   const applyTokenDrop = (drop: MapEditorTokenDrop) => {
-    if (!canWrite || !mapId || !drop || !tokenInstancesCollection) return;
+    if (!mapId || !drop || !tokenInstancesCollection) return;
     const { cell, dragData } = drop;
     if (dragData.kind === 'token-template') {
       placeToken(dragData.templateId, cell);
       return;
     }
+
+    if (!canEditToken) return;
 
     if (dragData.x === cell.x && dragData.y === cell.y) return;
 

@@ -9,7 +9,7 @@ import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validat
 const readableTokenVisibilities = {
   owner: ['public', 'gm_only', 'hidden'],
   gm: ['public', 'gm_only', 'hidden'],
-  player: ['public'],
+  player: ['public', 'gm_only'],
   viewer: ['public'],
 } as const satisfies Record<MapRole, readonly TokenVisibility[]>;
 

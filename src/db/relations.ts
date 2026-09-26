@@ -6,7 +6,6 @@ import { map } from '@/db/schemas/map';
 import { mapChunk } from '@/db/schemas/map-chunk';
 import { mapFogChunk } from '@/db/schemas/map-fog-chunk';
 import { mapMember } from '@/db/schemas/map-member';
-import { mapPresence } from '@/db/schemas/map-presence';
 import { note } from '@/db/schemas/note';
 import { tokenInstance } from '@/db/schemas/token-instance';
 import { tokenTemplate } from '@/db/schemas/token-template';
@@ -16,7 +15,6 @@ export const userRelations = relations(user, ({ many }) => ({
   accounts: many(account),
   ownedMaps: many(map),
   mapMemberships: many(mapMember),
-  mapPresences: many(mapPresence),
   assets: many(asset),
   tokenInstances: many(tokenInstance),
   notes: many(note),
@@ -43,7 +41,6 @@ export const mapRelations = relations(map, ({ one, many }) => ({
     references: [user.id],
   }),
   members: many(mapMember),
-  presences: many(mapPresence),
   chunks: many(mapChunk),
   fogChunks: many(mapFogChunk),
   tokenInstances: many(tokenInstance),
@@ -57,17 +54,6 @@ export const mapMemberRelations = relations(mapMember, ({ one }) => ({
   }),
   user: one(user, {
     fields: [mapMember.userId],
-    references: [user.id],
-  }),
-}));
-
-export const mapPresenceRelations = relations(mapPresence, ({ one }) => ({
-  map: one(map, {
-    fields: [mapPresence.mapId],
-    references: [map.id],
-  }),
-  user: one(user, {
-    fields: [mapPresence.userId],
     references: [user.id],
   }),
 }));

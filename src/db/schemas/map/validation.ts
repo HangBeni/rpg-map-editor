@@ -18,11 +18,12 @@ export const mapSchema = z.object({
 
 export const mapWithChunksSchema = mapSchema.extend({
   accessRole: mapRoleSchema,
-  backgroundUrl: z.string().trim().url().optional(),
+  backgroundUrl: z.url().trim().optional(),
   chunks: z.array(mapChunkSchema.omit({ mapId: true })),
 });
 export const mapInsertSchema = z.object({
   name: z.string().min(1),
+  public: z.coerce.boolean<boolean>().default(false).nonoptional(),
   size: z.literal(['S', 'M', 'L']).default('M').nonoptional(),
 });
 
@@ -33,6 +34,7 @@ export const mapDeleteSchema = z.object({
 export function getDefaultMapValues(): MapInsert {
   return {
     name: '',
+    public: false,
     size: 'M',
   };
 }
@@ -41,3 +43,4 @@ export type MapWithChunks = z.infer<typeof mapWithChunksSchema>;
 export type MapInsert = z.infer<typeof mapInsertSchema>;
 export type MapDelete = z.infer<typeof mapDeleteSchema>;
 export type MapMeta = z.infer<typeof mapSchema>;
+export type MapListItem = MapMeta & { isOwner: boolean; isUnread: boolean };

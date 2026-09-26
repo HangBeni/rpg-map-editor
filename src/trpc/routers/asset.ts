@@ -4,8 +4,10 @@ import { and, desc, eq } from 'drizzle-orm';
 import z from 'zod';
 
 import { db } from '@/db';
-import { asset } from '@/db/schema';
+import { asset, map, tokenTemplate } from '@/db/schema';
+import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key, removeObject } from '@/storage/minio';
+import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
@@ -45,11 +47,28 @@ export const assetRouter = router({
           message: ctx.i18n.t(msg`Asset not found`),
         });
       }
+      const [backgroundMaps, templates] = await Promise.all([
+        db
+          .select({ id: map.id })
+          .from(map)
+          .where(eq(map.backgroundAssetId, input.id)),
+        db
+          .select({ id: tokenTemplate.id })
+          .from(tokenTemplate)
+          .where(eq(tokenTemplate.iconAssetId, input.id))
+          .limit(1),
+      ]);
       const key = getS3Key(row.url);
       if (key) {
         await removeObject(key).catch(() => undefined);
       }
       await db.delete(asset).where(eq(asset.id, input.id));
+      for (const backgroundMap of backgroundMaps) {
+        publishCollectionChange(RefetchChannel.mapDetails(backgroundMap.id));
+      }
+      if (templates.length > 0) {
+        publishCollectionChange(RefetchChannel.tokenTemplateList);
+      }
       return input.id;
     }),
   getUrl: protectedProcedure

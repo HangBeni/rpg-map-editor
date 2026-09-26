@@ -19,9 +19,6 @@ import { Route as ProtectedMapIdRouteImport } from './routes/_protected/map.$id'
 import { Route as ProtectedTokenIdRouteImport } from './routes/_protected/token.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
-import { Route as ApiElectricMapPresenceMapIdRouteImport } from './routes/api/electric/map-presence.$mapId'
-import { Route as ApiElectricNotesMapIdRouteImport } from './routes/api/electric/notes.$mapId'
-import { Route as ApiElectricTokenInstancesMapIdRouteImport } from './routes/api/electric/token-instances.$mapId'
 
 const ProtectedRoute = ProtectedRouteImport.update({
   id: '/_protected',
@@ -71,23 +68,6 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   path: '/api/trpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiElectricMapPresenceMapIdRoute =
-  ApiElectricMapPresenceMapIdRouteImport.update({
-    id: '/api/electric/map-presence/$mapId',
-    path: '/api/electric/map-presence/$mapId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiElectricNotesMapIdRoute = ApiElectricNotesMapIdRouteImport.update({
-  id: '/api/electric/notes/$mapId',
-  path: '/api/electric/notes/$mapId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiElectricTokenInstancesMapIdRoute =
-  ApiElectricTokenInstancesMapIdRouteImport.update({
-    id: '/api/electric/token-instances/$mapId',
-    path: '/api/electric/token-instances/$mapId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
@@ -98,9 +78,6 @@ export interface FileRoutesByFullPath {
   '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
-  '/api/electric/map-presence/$mapId': typeof ApiElectricMapPresenceMapIdRoute
-  '/api/electric/notes/$mapId': typeof ApiElectricNotesMapIdRoute
-  '/api/electric/token-instances/$mapId': typeof ApiElectricTokenInstancesMapIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
@@ -111,9 +88,6 @@ export interface FileRoutesByTo {
   '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
-  '/api/electric/map-presence/$mapId': typeof ApiElectricMapPresenceMapIdRoute
-  '/api/electric/notes/$mapId': typeof ApiElectricNotesMapIdRoute
-  '/api/electric/token-instances/$mapId': typeof ApiElectricTokenInstancesMapIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -127,9 +101,6 @@ export interface FileRoutesById {
   '/_protected/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
-  '/api/electric/map-presence/$mapId': typeof ApiElectricMapPresenceMapIdRoute
-  '/api/electric/notes/$mapId': typeof ApiElectricNotesMapIdRoute
-  '/api/electric/token-instances/$mapId': typeof ApiElectricTokenInstancesMapIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -142,9 +113,6 @@ export interface FileRouteTypes {
     | '/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
-    | '/api/electric/map-presence/$mapId'
-    | '/api/electric/notes/$mapId'
-    | '/api/electric/token-instances/$mapId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -155,9 +123,6 @@ export interface FileRouteTypes {
     | '/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
-    | '/api/electric/map-presence/$mapId'
-    | '/api/electric/notes/$mapId'
-    | '/api/electric/token-instances/$mapId'
   id:
     | '__root__'
     | '/_protected'
@@ -170,9 +135,6 @@ export interface FileRouteTypes {
     | '/_protected/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
-    | '/api/electric/map-presence/$mapId'
-    | '/api/electric/notes/$mapId'
-    | '/api/electric/token-instances/$mapId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -181,9 +143,6 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
-  ApiElectricMapPresenceMapIdRoute: typeof ApiElectricMapPresenceMapIdRoute
-  ApiElectricNotesMapIdRoute: typeof ApiElectricNotesMapIdRoute
-  ApiElectricTokenInstancesMapIdRoute: typeof ApiElectricTokenInstancesMapIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -258,27 +217,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/electric/map-presence/$mapId': {
-      id: '/api/electric/map-presence/$mapId'
-      path: '/api/electric/map-presence/$mapId'
-      fullPath: '/api/electric/map-presence/$mapId'
-      preLoaderRoute: typeof ApiElectricMapPresenceMapIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/electric/notes/$mapId': {
-      id: '/api/electric/notes/$mapId'
-      path: '/api/electric/notes/$mapId'
-      fullPath: '/api/electric/notes/$mapId'
-      preLoaderRoute: typeof ApiElectricNotesMapIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/electric/token-instances/$mapId': {
-      id: '/api/electric/token-instances/$mapId'
-      path: '/api/electric/token-instances/$mapId'
-      fullPath: '/api/electric/token-instances/$mapId'
-      preLoaderRoute: typeof ApiElectricTokenInstancesMapIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -317,9 +255,6 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
-  ApiElectricMapPresenceMapIdRoute: ApiElectricMapPresenceMapIdRoute,
-  ApiElectricNotesMapIdRoute: ApiElectricNotesMapIdRoute,
-  ApiElectricTokenInstancesMapIdRoute: ApiElectricTokenInstancesMapIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

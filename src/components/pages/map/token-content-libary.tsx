@@ -22,18 +22,18 @@ import {
 import { EmptyPanelText } from './empty-panel-text';
 
 function TokenTemplateCard({
-  canWrite,
+  canPlaceToken,
   category,
   onSelect,
   template,
 }: {
-  canWrite: boolean;
+  canPlaceToken: boolean;
   category: string;
   onSelect?: (templateId: string) => void;
   template: TokenTemplateWithAsset;
 }) {
   const { attributes, isDragging, listeners, setNodeRef } = useDraggable({
-    disabled: !canWrite,
+    disabled: !canPlaceToken,
     id: getTokenTemplateDragId(template.id),
     data: {
       kind: 'token-template',
@@ -49,13 +49,13 @@ function TokenTemplateCard({
       data-token-type={category}
       className={cn(
         'flex h-16 min-w-0 touch-none flex-col items-start justify-center rounded-md border px-2 text-left transition-colors',
-        canWrite
+        canPlaceToken
           ? 'cursor-grab active:cursor-grabbing'
           : 'cursor-not-allowed opacity-60',
         tokenTypeHoverBorderClasses,
         isDragging && 'opacity-50 ring-2 ring-sky-400/60'
       )}
-      disabled={!canWrite}
+      disabled={!canPlaceToken}
       onClick={() => onSelect?.(template.id)}
       ref={setNodeRef}
       type='button'>
@@ -101,11 +101,11 @@ function getTokenTemplateGroups(templates: TokenTemplateWithAsset[]) {
   );
 }
 export default function TokenContentLibary({
-  canWrite,
+  canPlaceToken,
   onSelectTemplate,
   templates,
 }: {
-  canWrite: boolean;
+  canPlaceToken: boolean;
   onSelectTemplate?: (templateId: string) => void;
   templates: TokenTemplateWithAsset[];
 }) {
@@ -151,7 +151,7 @@ export default function TokenContentLibary({
                     <div className='grid grid-cols-2 gap-1'>
                       {item.templates.map((template) => (
                         <TokenTemplateCard
-                          canWrite={canWrite}
+                          canPlaceToken={canPlaceToken}
                           category={item.category}
                           key={template.id}
                           onSelect={onSelectTemplate}

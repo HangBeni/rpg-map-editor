@@ -10,16 +10,10 @@ import { mapBrowsingSearchDefaults } from '@/utils/schemas/browsing';
 export const Route = createFileRoute('/_protected')({
   component: RouteComponent,
   beforeLoad: ({ context: { auth } }) => {
-    if (!auth) {
-      throw redirect({
-        to: '/login',
-      });
-    }
-    return {
-      auth,
-    };
+    if (!auth) throw redirect({ to: '/login' });
   },
 });
+
 function RouteComponent() {
   const { t } = useLingui();
   return (

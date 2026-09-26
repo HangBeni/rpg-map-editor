@@ -20,7 +20,7 @@ export function DraggablesSidebar(
     background?: {
       map: MapWithChunks;
     };
-    canWrite: boolean;
+    canPlaceToken: boolean;
     onOpenChange?: (open: boolean) => void;
     onSelectTokenTemplate?: (templateId: string) => void;
     open?: boolean;
@@ -37,7 +37,7 @@ export function DraggablesSidebar(
   ];
   const {
     background,
-    canWrite,
+    canPlaceToken,
     onOpenChange,
     onSelectTokenTemplate,
     open,
@@ -78,7 +78,7 @@ export function DraggablesSidebar(
         )}
         <TabsContent value='tokens'>
           <TokenContentLibary
-            canWrite={canWrite}
+            canPlaceToken={canPlaceToken}
             onSelectTemplate={onSelectTokenTemplate}
             templates={templates}
           />

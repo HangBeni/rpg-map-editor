@@ -1,6 +1,18 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, asc, count, desc, eq, ilike, isNotNull, ne, or } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNotNull,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
 import z from 'zod';
 
 import { db } from '@/db';
@@ -16,11 +28,14 @@ import {
   mapChunkColumnsWithoutMapId,
   mapColumns,
   mapMember,
+  mapView,
   user,
 } from '@/db/schema';
 import { getSizeDimensions } from '@/db/schemas/map/size/validation';
 import { mapInsertSchema } from '@/db/schemas/map/validation';
+import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
+import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   type MapTableSortColumn,
   mapListInputSchema,
@@ -66,6 +81,10 @@ export const mapRouter = router({
         eq(mapMember.mapId, map.id),
         eq(mapMember.userId, auth.user.id)
       );
+      const viewJoin = and(
+        eq(mapView.mapId, map.id),
+        eq(mapView.userId, auth.user.id)
+      );
       const accessibleMaps = or(
         eq(map.public, true),
         eq(map.ownerId, auth.user.id),
@@ -91,9 +110,14 @@ export const mapRouter = router({
           .leftJoin(mapMember, memberJoin)
           .where(where),
         db
-          .select(mapColumns)
+          .select({
+            ...mapColumns,
+            isOwner: sql<boolean>`CASE WHEN ${map.ownerId} = ${auth.user.id} THEN TRUE ELSE FALSE END`,
+            isUnread: sql<boolean>`CASE WHEN ${mapView.userId} IS NOT NULL THEN TRUE ELSE FALSE END`,
+          })
           .from(map)
           .leftJoin(mapMember, memberJoin)
+          .leftJoin(mapView, viewJoin)
           .where(where)
           .orderBy(...orderBy)
           .limit(input.limit)
@@ -111,6 +135,18 @@ export const mapRouter = router({
           totalRowCount,
         },
       };
+    }),
+  markViewed: protectedProcedure
+    .input(z.string().min(1))
+    .mutation(async ({ ctx: { auth }, input }) => {
+      if (!(await getMapAccessRole(input, auth.user.id))) {
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      }
+      const removed = await db
+        .delete(mapView)
+        .where(and(eq(mapView.mapId, input), eq(mapView.userId, auth.user.id)))
+        .returning({ mapId: mapView.mapId });
+      return removed.length > 0;
     }),
   getMapById: protectedProcedure
     .input(z.string().nullish())
@@ -229,7 +265,6 @@ export const mapRouter = router({
         });
       }
 
-      let assetId: string | null = null;
       if (input.assetId) {
         const [imageAsset] = await db
           .select()
@@ -246,12 +281,10 @@ export const mapRouter = router({
             message: ctx.i18n.t(msg`Image asset not found`),
           });
         }
-        assetId = imageAsset.id;
       }
-
       const [updated] = await db
         .update(map)
-        .set({ backgroundAssetId: assetId })
+        .set({ backgroundAssetId: input.assetId ?? null })
         .where(eq(map.id, input.mapId))
         .returning({ id: map.id });
       if (!updated) {
@@ -260,6 +293,8 @@ export const mapRouter = router({
           message: ctx.i18n.t(msg`Map not found`),
         });
       }
+      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
+      publishCollectionChange(RefetchChannel.mapList);
       return updated.id;
     }),
   insert: protectedProcedure
@@ -270,6 +305,7 @@ export const mapRouter = router({
         .insert(map)
         .values({
           name: input.name,
+          public: input.public,
           ownerId: ctx.auth.user.id,
           width,
           height,
@@ -282,6 +318,7 @@ export const mapRouter = router({
           message: ctx.i18n.t(msg`Failed to create map ${input.name}`),
         });
       }
+      publishCollectionChange(RefetchChannel.mapList);
       return created.id;
     }),
   share: protectedProcedure
@@ -303,7 +340,7 @@ export const mapRouter = router({
       }
 
       const [selectedMap] = await db
-        .select({ id: map.id, ownerId: map.ownerId })
+        .select({ id: map.id, ownerId: map.ownerId, public: map.public })
         .from(map)
         .where(eq(map.id, input.mapId))
         .limit(1);
@@ -323,22 +360,49 @@ export const mapRouter = router({
         return { sharedCount: 0 };
       }
 
-      await db
-        .insert(mapMember)
-        .values(
-          targetUserIds.map((userId) => ({
-            mapId: input.mapId,
-            role: input.role,
-            userId,
-          }))
-        )
-        // Re-sharing with an existing member applies the latest role (upsert
-        // on the (map_id, user_id) PK). Only `role` is updated, so the
-        // original `joined_at` is preserved.
-        .onConflictDoUpdate({
-          target: [mapMember.mapId, mapMember.userId],
-          set: { role: input.role },
-        });
+      await db.transaction(async (tx) => {
+        const newMembers = await tx
+          .insert(mapMember)
+          .values(
+            targetUserIds.map((userId) => ({
+              mapId: input.mapId,
+              role: input.role,
+              userId,
+            }))
+          )
+          .onConflictDoNothing()
+          .returning({ userId: mapMember.userId });
+
+        const newUserIds = new Set(newMembers.map((member) => member.userId));
+        const existingUserIds = targetUserIds.filter(
+          (userId) => !newUserIds.has(userId)
+        );
+        if (existingUserIds.length > 0) {
+          await tx
+            .update(mapMember)
+            .set({ role: input.role })
+            .where(
+              and(
+                eq(mapMember.mapId, input.mapId),
+                inArray(mapMember.userId, existingUserIds)
+              )
+            );
+        }
+        if (!selectedMap.public && newMembers.length > 0) {
+          await tx
+            .insert(mapView)
+            .values(
+              newMembers.map(({ userId }) => ({ mapId: input.mapId, userId }))
+            );
+        }
+      });
+
+      // Notify all connected clients that the sharing list changed.
+      publishCollectionChange(RefetchChannel.mapSharedWith);
+      publishCollectionChange(RefetchChannel.mapList);
+      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
+      publishCollectionChange(RefetchChannel.mapTokens(input.mapId));
+      publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
 
       return { sharedCount: targetUserIds.length };
     }),

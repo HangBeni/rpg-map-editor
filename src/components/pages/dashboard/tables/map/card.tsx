@@ -2,15 +2,31 @@ import { useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import type { Row } from '@tanstack/react-table';
 import { Clock, Eye, EyeOff, Ruler, SplitSquareVertical } from 'lucide-react';
-import type * as React from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { Badge } from '@/components/ui/badge';
-import type { MapMeta } from '@/db/schemas/map/validation';
+import type { MapListItem } from '@/db/schemas/map/validation';
 import { formatDate } from '@/utils';
 
-export function MapCard({ row }: { row: Row<MapMeta> }) {
+const JUST_CREATED_DURATION_MS = 60_000;
+
+export function MapCard({ row }: { row: Row<MapListItem> }) {
   const { t } = useLingui();
   const map = row.original;
+  const [justCreated, setJustCreated] = useState(
+    () => Date.now() - map.createdAt.getTime() < JUST_CREATED_DURATION_MS
+  );
+
+  useEffect(() => {
+    if (!justCreated) return;
+    const remaining =
+      map.createdAt.getTime() + JUST_CREATED_DURATION_MS - Date.now();
+    const timeout = setTimeout(
+      () => setJustCreated(false),
+      Math.max(0, remaining)
+    );
+    return () => clearTimeout(timeout);
+  }, [justCreated, map.createdAt]);
 
   return (
     <Link
@@ -26,16 +42,22 @@ export function MapCard({ row }: { row: Row<MapMeta> }) {
             {map.id}
           </p>
         </div>
-        <Badge
-          className='shrink-0 gap-1 rounded-md'
-          variant={map.public ? 'secondary' : 'outline'}>
-          {map.public ? (
-            <Eye className='size-3' />
-          ) : (
-            <EyeOff className='size-3' />
-          )}
-          {map.public ? t`Public` : t`Private`}
-        </Badge>
+        <div className='flex shrink-0 flex-col items-end gap-1'>
+          {!map.public &&
+            (map.isOwner
+              ? justCreated && <Badge variant='active'>{t`Just created`}</Badge>
+              : map.isUnread && <Badge variant='active'>{t`New`}</Badge>)}
+          <Badge
+            className='gap-1 rounded-md'
+            variant={map.public ? 'secondary' : 'outline'}>
+            {map.public ? (
+              <Eye className='size-3' />
+            ) : (
+              <EyeOff className='size-3' />
+            )}
+            {map.public ? t`Public` : t`Private`}
+          </Badge>
+        </div>
       </div>
 
       <div className='mt-5 grid grid-cols-2 gap-2'>
@@ -66,7 +88,7 @@ function MapMetric({
   label,
   value,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   value: string;
 }) {

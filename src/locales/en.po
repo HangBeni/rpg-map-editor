@@ -440,6 +440,9 @@ msgstr "Inventory"
 msgid "Item name"
 msgstr "Item name"
 
+msgid "Just created"
+msgstr "Just created"
+
 msgid "Key"
 msgstr "Key"
 
@@ -542,9 +545,6 @@ msgstr "Name override"
 msgid "Nature"
 msgstr "Nature"
 
-msgid "Need help? Contact your administrator."
-msgstr "Need help? Contact your administrator."
-
 msgid "Need immediate assistance?"
 msgstr "Need immediate assistance?"
 
@@ -641,15 +641,6 @@ msgstr "Only JPEG, PNG, and WebP images are supported"
 msgid "Only map owners and GMs can create GM-only notes"
 msgstr "Only map owners and GMs can create GM-only notes"
 
-msgid "Only map owners and GMs can edit tokens"
-msgstr "Only map owners and GMs can edit tokens"
-
-msgid "Only map owners and GMs can move tokens"
-msgstr "Only map owners and GMs can move tokens"
-
-msgid "Only map owners and GMs can place tokens"
-msgstr "Only map owners and GMs can place tokens"
-
 msgid "Only map owners and GMs can remove tokens"
 msgstr "Only map owners and GMs can remove tokens"
 
@@ -659,17 +650,23 @@ msgstr "Only map owners can perform this action"
 msgid "Only map owners, GMs, and players can add notes"
 msgstr "Only map owners, GMs, and players can add notes"
 
+msgid "Only map owners, GMs, and players can edit tokens"
+msgstr "Only map owners, GMs, and players can edit tokens"
+
+msgid "Only map owners, GMs, and players can move tokens"
+msgstr "Only map owners, GMs, and players can move tokens"
+
+msgid "Only map owners, GMs, and players can place tokens"
+msgstr "Only map owners, GMs, and players can place tokens"
+
 msgid "Only template owners can delete templates"
 msgstr "Only template owners can delete templates"
 
 msgid "Only template owners can edit templates"
 msgstr "Only template owners can edit templates"
 
-msgid "Only the note author, map owners, and GMs can delete notes"
-msgstr "Only the note author, map owners, and GMs can delete notes"
-
-msgid "Only the note author, map owners, and GMs can edit notes"
-msgstr "Only the note author, map owners, and GMs can edit notes"
+msgid "Only the note author, map owners, and GMs can modify notes"
+msgstr "Only the note author, map owners, and GMs can modify notes"
 
 msgid "Open {title}"
 msgstr "Open {title}"
@@ -713,11 +710,20 @@ msgstr "Player"
 msgid "Player controlled heroes"
 msgstr "Player controlled heroes"
 
+msgid "Players can only edit public tokens"
+msgstr "Players can only edit public tokens"
+
+msgid "Players can only move public tokens"
+msgstr "Players can only move public tokens"
+
 msgid "Position"
 msgstr "Position"
 
 msgid "Private"
 msgstr "Private"
+
+msgid "Private ( Share with anybody)"
+msgstr "Private ( Share with anybody)"
 
 msgid "Private template notes"
 msgstr "Private template notes"

@@ -78,6 +78,15 @@ export function NewMapShell() {
                 <TextField placeholder={t`Name`} label={t`Name`} />
               )}
             </form.AppField>
+            <form.AppField name='public'>
+              {({ CheckboxField, state }) => (
+                <CheckboxField
+                  label={
+                    state.value ? t`Public` : t`Private ( Share with anybody)`
+                  }
+                />
+              )}
+            </form.AppField>
             <form.AppField name='size'>
               {({ SelectField }) => (
                 <SelectField

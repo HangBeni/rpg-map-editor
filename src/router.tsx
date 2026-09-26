@@ -9,8 +9,11 @@ import { getRequest } from '@tanstack/react-start/server';
 import {
   createTRPCClient,
   httpBatchStreamLink,
+  httpSubscriptionLink,
   loggerLink,
+  splitLink,
 } from '@trpc/client';
+import type { TRPCClient } from '@trpc/client';
 import {
   createTRPCOptionsProxy,
   type TRPCOptionsProxy,
@@ -45,6 +48,7 @@ export type TRPCProxy = TRPCOptionsProxy<AppRouter>;
 export interface RouterAppContext {
   queryClient: QueryClient;
   trpc: TRPCProxy;
+  trpcClient: TRPCClient<AppRouter>;
   auth: AuthType | null;
   i18n: I18n;
 }
@@ -64,12 +68,19 @@ export function getRouter() {
       loggerLink({
         enabled: (op) => op.direction === 'down' && op.result instanceof Error,
       }),
-      httpBatchStreamLink({
-        transformer: superjson,
-        url: `${getBaseUrl()}/api/trpc`,
-        async headers() {
-          return await getRequestHeaders();
-        },
+      splitLink({
+        condition: (operation) => operation.type === 'subscription',
+        true: httpSubscriptionLink({
+          transformer: superjson,
+          url: `${getBaseUrl()}/api/trpc`,
+        }),
+        false: httpBatchStreamLink({
+          transformer: superjson,
+          url: `${getBaseUrl()}/api/trpc`,
+          async headers() {
+            return await getRequestHeaders();
+          },
+        }),
       }),
     ],
   });
@@ -81,7 +92,7 @@ export function getRouter() {
 
   const router = createTanStackRouter({
     routeTree,
-    context: { queryClient, trpc, i18n, auth: null },
+    context: { queryClient, trpc, trpcClient, i18n, auth: null },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: DefaultCatchBoundary,

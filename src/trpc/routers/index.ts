@@ -2,8 +2,9 @@ import { router } from '@/trpc/init';
 
 import { assetRouter } from './asset';
 import { mapRouter } from './map';
-import { mapPresenceRouter } from './map-presence';
 import { noteRouter } from './note';
+import { presenceRouter } from './presence';
+import { syncRouter } from './sync';
 import { tokenRouter } from './token';
 import { tokenTemplateRouter } from './token-template';
 import { userRouter } from './user';
@@ -12,7 +13,8 @@ export const appRouter = router({
   asset: assetRouter,
   map: mapRouter,
   note: noteRouter,
-  presence: mapPresenceRouter,
+  presence: presenceRouter,
+  sync: syncRouter,
   token: tokenRouter,
   tokenTemplate: tokenTemplateRouter,
   user: userRouter,

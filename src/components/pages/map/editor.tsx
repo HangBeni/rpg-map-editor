@@ -17,7 +17,6 @@ import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
 import { useMapNotes } from '@/hooks/use-map-notes';
-import { useMapPresence } from '@/hooks/use-map-presence';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { EditorTool } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
@@ -54,7 +53,9 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const isMobile = useIsMobile();
 
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
+  const canPlaceToken = canWrite || map?.accessRole === 'player';
   const canCreateNote = canWrite || map?.accessRole === 'player';
+  const canEditToken = canWrite || map?.accessRole === 'player';
 
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
@@ -76,9 +77,6 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   );
 
   const dragHover = useMapDragHover();
-  const presence = useMapPresence({
-    mapId: newMap ? undefined : map?.id,
-  });
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -131,6 +129,8 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     viewToken,
   } = useMapEditorActions({
     canCreateNote,
+    canEditToken,
+    canPlaceToken,
     canWrite,
     mapId: map?.id,
     notesCollection,
@@ -182,7 +182,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   };
   const tileLibraryProps = {
     background: !newMap && map && canWrite ? { map } : undefined,
-    canWrite,
+    canPlaceToken,
     categories: tileCategories,
     onOpenChange: isMobile ? setTokenLibraryOpen : undefined,
     onSelectTokenTemplate: isMobile
@@ -247,11 +247,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
 
   return (
     <div className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-[#07090b] text-zinc-100'>
-      <EditorTopbar
-        mapName={map?.name}
-        newMap={newMap}
-        presence={newMap || !map ? undefined : presence}
-      />
+      <EditorTopbar mapName={map?.name} newMap={newMap} mapId={map?.id} />
 
       <DndContext
         autoScroll={false}
@@ -284,7 +280,9 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
             ) : (
               <MapCanvas
                 backgroundUrl={map.backgroundUrl}
-                canWrite={canWrite}
+                canEditGmTokens={canWrite}
+                canRemove={canWrite}
+                canWrite={canEditToken}
                 cells={cells}
                 disableTokenDrag={disableTokenDrag}
                 focusRequest={focusRequest}
@@ -294,7 +292,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 showGrid={showGrid}
                 zoom={zoom}
                 onEditToken={editToken}
-                onPlaceToken={canWrite ? handlePlaceToken : undefined}
+                onPlaceToken={canPlaceToken ? handlePlaceToken : undefined}
                 onRemoveToken={removeToken}
                 onRotateToken={rotateToken}
                 onSelectCell={selectCell}
@@ -348,7 +346,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
           key={viewingToken.id}
           onClose={closeTokenViewer}
           token={viewingToken}
-          setEdit={canWrite ? editToken : undefined}
+          setEdit={canEditToken ? editToken : undefined}
         />
       ) : null}
     </div>

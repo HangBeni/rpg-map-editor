@@ -1,226 +1,137 @@
-import { electricCollectionOptions } from '@tanstack/electric-db-collection';
 import { createCollection } from '@tanstack/react-db';
-import type {
-  MutationFunctionContext,
-  QueryClient,
-} from '@tanstack/react-query';
+import type { TRPCClient } from '@trpc/client';
+import { scopedTrpcCollectionOptions } from 'trpc-db-collection';
 
-import type { TokenPatch } from '@/db/schemas/token-instance/validation';
 import {
-  electricTokenInstanceSchema,
-  tokenInstanceColumnMapper,
-  tokenInstanceParser,
-} from '@/electric/token-instance-shape';
-import type { TRPCProxy } from '@/router';
+  tokenInstanceSchema,
+  tokenPatchSchema,
+  tokenPlaceSchema,
+} from '@/db/schemas/token-instance/validation';
+import type { AppRouter } from '@/trpc/routers';
+import { RefetchChannel } from '@/utils/refetch-channels';
+
+import { subscribeCollection } from './utils/subscribe';
 
 interface MapTokenInstancesCollectionOptions {
   mapId: string;
-  queryClient: QueryClient;
-  trpc: TRPCProxy;
+  trpcClient: TRPCClient<AppRouter>;
   userId: string;
 }
 
 const collections = new Map<string, MapTokenInstancesCollection>();
 
+/**
+ * Cache key for a per-user, per-map collection instance.
+ *
+ * @returns A stable string key shared by the getter and cleanup functions.
+ */
 function getCollectionKey(userId: string, mapId: string) {
   return JSON.stringify([userId, mapId]);
 }
 
-function getShapeUrl(mapId: string) {
-  if (typeof window === 'undefined') {
-    throw new Error('Electric token collections require a browser origin');
-  }
-
-  return new URL(
-    `/api/electric/token-instances/${encodeURIComponent(mapId)}`,
-    window.location.origin
-  ).toString();
-}
-
-function createMutationContext(
-  queryClient: QueryClient,
-  mutationKey: readonly unknown[] | undefined,
-  meta: Record<string, unknown> | undefined
-): MutationFunctionContext {
-  return {
-    client: queryClient,
-    meta,
-    mutationKey,
-  };
-}
-
-function getMatchingStrategy(txids: number[]) {
-  const firstTxid = txids[0];
-  if (firstTxid === undefined) return;
-
-  return { txid: txids.length === 1 ? firstTxid : txids };
-}
-
+/**
+ * Create the TanStack DB collection of token instances placed on a map.
+ *
+ * The collection mirrors `token.listForMap` (visibility-filtered server-side)
+ * and refreshes on the `map:{id}:tokens` channel. Local mutations are
+ * optimistic: each transaction row is pushed to the matching tRPC mutation
+ * with `expectedVersion` for optimistic concurrency, and other clients pick
+ * the change up through the channel broadcast.
+ *
+ * @returns A TanStack DB collection of token instance rows, ordered by
+ *        creation time and id.
+ */
 function createMapTokenInstancesCollection({
   mapId,
-  queryClient,
-  trpc,
+  trpcClient,
   userId,
 }: MapTokenInstancesCollectionOptions) {
-  const placeOptions = trpc.token.place.mutationOptions();
-  const moveOptions = trpc.token.move.mutationOptions();
-  const updateOptions = trpc.token.update.mutationOptions();
-  const removeOptions = trpc.token.remove.mutationOptions();
-
-  return createCollection(
-    electricCollectionOptions({
+  return createCollection({
+    ...scopedTrpcCollectionOptions({
       id: `map-token-instances:${getCollectionKey(userId, mapId)}`,
-      schema: electricTokenInstanceSchema,
       getKey: (token) => token.id,
-      compare: (first, second) =>
-        first.createdAt.getTime() - second.createdAt.getTime() ||
-        first.id.localeCompare(second.id),
-      syncMode: 'eager',
-      shapeOptions: {
-        url: getShapeUrl(mapId),
-        parser: tokenInstanceParser,
-        columnMapper: tokenInstanceColumnMapper,
-        liveSse: false,
-        subsetMethod: 'POST',
-      },
-      onInsert: async ({ transaction }) => {
-        const mutationFn = placeOptions.mutationFn;
-        if (!mutationFn) {
-          throw new Error('Missing token.place mutation function');
-        }
-
-        const txids = await Promise.all(
-          transaction.mutations.map(async ({ modified: token }) => {
-            const result = await mutationFn(
-              {
-                id: token.id,
-                mapId: token.mapId,
-                posX: token.posX,
-                posY: token.posY,
-                templateId: token.templateId,
-              },
-              createMutationContext(
-                queryClient,
-                placeOptions.mutationKey,
-                placeOptions.meta
-              )
-            );
-            return result.txid;
+      list: () => trpcClient.token.listForMap.query({ mapId }),
+      getOne: (id) => trpcClient.token.getForMap.query({ mapId, id }),
+      listen: (refresh) =>
+        subscribeCollection(
+          trpcClient,
+          mapId,
+          RefetchChannel.mapTokens(mapId),
+          refresh
+        ),
+    }),
+    schema: tokenInstanceSchema,
+    compare: (first, second) =>
+      first.createdAt.getTime() - second.createdAt.getTime() ||
+      first.id.localeCompare(second.id),
+    onInsert: async ({ transaction }) => {
+      for (const { modified: token } of transaction.mutations) {
+        await trpcClient.token.create.mutate(
+          tokenPlaceSchema.parse({
+            id: token.id,
+            mapId: token.mapId,
+            templateId: token.templateId,
+            posX: token.posX,
+            posY: token.posY,
           })
         );
-
-        return getMatchingStrategy(txids);
-      },
-      onUpdate: async ({ transaction }) => {
-        const txids = await Promise.all(
-          transaction.mutations.map(async (mutation) => {
-            const changedFields = Object.keys(mutation.changes);
-            const token = mutation.modified;
-            const isPositionOnlyUpdate =
-              changedFields.some(
-                (field) => field === 'posX' || field === 'posY'
-              ) &&
-              changedFields.every((field) =>
-                ['posX', 'posY', 'modifiedBy', 'updatedAt'].includes(field)
-              );
-
-            if (isPositionOnlyUpdate) {
-              if (!moveOptions.mutationFn) {
-                throw new Error('Missing token.move mutation function');
-              }
-
-              const result = await moveOptions.mutationFn(
-                {
-                  id: token.id,
-                  expectedVersion: mutation.original.version,
-                  posX: token.posX,
-                  posY: token.posY,
-                },
-                createMutationContext(
-                  queryClient,
-                  moveOptions.mutationKey,
-                  moveOptions.meta
-                )
-              );
-              return result.txid;
-            }
-
-            if (!updateOptions.mutationFn) {
-              throw new Error('Missing token.update mutation function');
-            }
-
-            const changes = mutation.changes;
-            const patch: TokenPatch = {
-              id: token.id,
-              expectedVersion: mutation.original.version,
-              templateId: changes.templateId,
-              nameOverride: changes.nameOverride,
-              posX: changes.posX,
-              posY: changes.posY,
-              rotation: changes.rotation,
-              visibility: changes.visibility,
-              metadata: changes.metadata,
-            };
-            const result = await updateOptions.mutationFn(
-              patch,
-              createMutationContext(
-                queryClient,
-                updateOptions.mutationKey,
-                updateOptions.meta
-              )
-            );
-            return result.txid;
+      }
+    },
+    onUpdate: async ({ transaction }) => {
+      for (const { original, changes } of transaction.mutations) {
+        await trpcClient.token.update.mutate(
+          tokenPatchSchema.parse({
+            ...changes,
+            id: original.id,
+            expectedVersion: original.version,
           })
         );
-
-        return getMatchingStrategy(txids);
-      },
-      onDelete: async ({ transaction }) => {
-        const mutationFn = removeOptions.mutationFn;
-        if (!mutationFn) {
-          throw new Error('Missing token.remove mutation function');
-        }
-
-        const txids = await Promise.all(
-          transaction.mutations.map(async (mutation) => {
-            const result = await mutationFn(
-              {
-                id: mutation.original.id,
-                expectedVersion: mutation.original.version,
-              },
-              createMutationContext(
-                queryClient,
-                removeOptions.mutationKey,
-                removeOptions.meta
-              )
-            );
-            return result.txid;
-          })
-        );
-
-        return getMatchingStrategy(txids);
-      },
-    })
-  );
+      }
+    },
+    onDelete: async ({ transaction }) => {
+      for (const { original } of transaction.mutations) {
+        await trpcClient.token.delete.mutate({
+          id: original.id,
+          expectedVersion: original.version,
+        });
+      }
+    },
+  });
 }
 
+/**
+ * Get (or create) the shared token instances collection for a user and map.
+ *
+ * Memoized per user+map so the route loader, editor hooks, and cleanup all
+ * operate on the same live collection and its single subscription.
+ *
+ * @param options The map id, tRPC client, and user id that scope the collection.
+ * @returns The shared collection instance for that user and map.
+ */
 export function getMapTokenInstancesCollection(
   options: MapTokenInstancesCollectionOptions
 ) {
   const key = getCollectionKey(options.userId, options.mapId);
-  const existingCollection = collections.get(key);
-  if (existingCollection) return existingCollection;
-
+  const existing = collections.get(key);
+  if (existing) return existing;
   const collection = createMapTokenInstancesCollection(options);
   collections.set(key, collection);
   return collection;
 }
 
+/**
+ * Destroy all token instances collections except the one for `keep`.
+ *
+ * Called when the editor route is entered or left so abandoned maps stop
+ * holding their SSE listeners and in-memory rows.
+ *
+ * @param keep The user+map whose collection should stay alive, or undefined
+ *        to destroy all of them.
+ */
 export function cleanupMapTokenInstancesCollectionsExcept(
   keep: { mapId: string; userId: string } | undefined
 ) {
   const keepKey = keep ? getCollectionKey(keep.userId, keep.mapId) : null;
-
   for (const [key, collection] of collections) {
     if (key === keepKey) continue;
     collections.delete(key);

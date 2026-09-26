@@ -4,6 +4,7 @@ import { ArrowLeft, Brush, Library } from 'lucide-react';
 
 import { buttonVariants } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
+import { usePresence } from '@/hooks/use-presence-hook';
 import { cn } from '@/utils';
 
 import { MapPresenceIndicator } from './map-presence-indicator';
@@ -11,13 +12,15 @@ import { MapPresenceIndicator } from './map-presence-indicator';
 export function EditorTopbar({
   mapName,
   newMap,
-  presence,
+  mapId,
 }: {
   mapName: string | undefined;
   newMap: boolean;
-  presence: React.ComponentProps<typeof MapPresenceIndicator> | undefined;
+  mapId: string | undefined;
 }) {
   const { t } = useLingui();
+
+  const { presence } = usePresence({ mapId });
 
   return (
     <header className='flex h-12 shrink-0 items-center justify-between border-b border-zinc-800 bg-[#111418] px-2'>
@@ -39,7 +42,7 @@ export function EditorTopbar({
       <div className='flex items-center gap-2 text-sm font-semibold'>
         <Library className='size-4 text-emerald-400' />
         <span>{newMap ? t`New Map` : mapName}</span>
-        {presence ? <MapPresenceIndicator {...presence} /> : null}
+        <MapPresenceIndicator presentUserIds={presence} />
       </div>
 
       <div className='hidden items-center gap-2 text-sm font-bold sm:flex'>

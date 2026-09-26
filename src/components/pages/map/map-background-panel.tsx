@@ -159,7 +159,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
         </div>
       )}
 
-      {storedTextures?.length && (
+      {(storedTextures?.length ?? 0) > 0 && (
         <div className='flex flex-col gap-2'>
           <p className='text-xs font-medium text-muted-foreground'>
             {t`Stored textures`}

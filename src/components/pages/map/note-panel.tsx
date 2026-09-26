@@ -257,9 +257,11 @@ export function NoteComposer({
         </div>
       ) : null}
       <div className='grid gap-1'>
-        <p className='text-foreground-muted text-[11px] italic'>
-          ({`${selectedCell?.x},${selectedCell?.y}`})
-        </p>
+        {selectedCell && (
+          <p className='text-foreground-muted text-[11px] italic'>
+            ({`${selectedCell.x},${selectedCell.y}`})
+          </p>
+        )}
 
         <Textarea
           className='resize-none border-zinc-700 bg-zinc-800/80 text-sm text-zinc-300'

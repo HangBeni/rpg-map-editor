@@ -1,13 +1,13 @@
-import { inArray, useLiveQuery } from '@tanstack/react-db';
+import { and, eq, inArray, useLiveQuery } from '@tanstack/react-db';
 import { useRouteContext } from '@tanstack/react-router';
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 
 import {
   getMapTokenInstancesCollection,
   type MapTokenInstancesCollection,
 } from '@/collections/token-instances';
 import { getMapTokenTemplateReferencesCollection } from '@/collections/token-template-references';
-import { createTokenTemplatesCollection } from '@/collections/token-templates';
+import { getTokenTemplatesCollection } from '@/collections/token-templates';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
@@ -29,7 +29,7 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
   tokenTemplatesById: ReadonlyMap<string, TokenTemplateWithAsset>;
   tokens: PlacedToken[];
 } {
-  const { auth, queryClient, trpc } = useRouteContext({
+  const { auth, trpcClient } = useRouteContext({
     from: '/_protected/map/$id',
   });
   const mapId = newMap ? undefined : map?.id;
@@ -41,41 +41,46 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
 
     return getMapTokenInstancesCollection({
       mapId,
-      queryClient,
-      trpc,
+      trpcClient,
       userId,
     });
-  }, [mapId, queryClient, trpc, userId]);
+  }, [mapId, trpcClient, userId]);
 
   const tokenTemplateReferencesCollection = useMemo(() => {
     if (!mapId || !userId) return null;
 
     return getMapTokenTemplateReferencesCollection({
       mapId,
-      queryClient,
-      trpc,
+      trpcClient,
       userId,
     });
-  }, [mapId, queryClient, trpc, userId]);
+  }, [mapId, trpcClient, userId]);
 
   const tokenTemplatesCollection = useMemo(
-    () => createTokenTemplatesCollection({ queryClient, trpc }),
-    [queryClient, trpc]
+    () =>
+      getTokenTemplatesCollection({
+        trpcClient,
+        userId: userId ?? '',
+      }),
+    [trpcClient, userId]
   );
 
   const liveTokenInstances = useLiveQuery(
     (query) => {
-      if (!tokenInstancesCollection || !accessRole) return null;
+      if (!tokenInstancesCollection || !accessRole || !mapId) return null;
 
       return query
         .from({ token: tokenInstancesCollection })
         .where(({ token }) =>
-          inArray(token.visibility, [
-            ...getReadableTokenVisibilities(accessRole),
-          ])
+          and(
+            eq(token.mapId, mapId),
+            inArray(token.visibility, [
+              ...getReadableTokenVisibilities(accessRole),
+            ])
+          )
         );
     },
-    [accessRole, tokenInstancesCollection]
+    [accessRole, mapId, tokenInstancesCollection]
   );
   const tokenTemplateReferences = useLiveQuery(
     () => tokenTemplateReferencesCollection,
@@ -95,51 +100,6 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
 
     return templates;
   }, [tokenTemplateReferences.data, tokenTemplates.data]);
-
-  const referenceSyncSignature = useMemo(() => {
-    if (!mapId) return null;
-
-    const readableTemplateIds = [
-      ...new Set(
-        (liveTokenInstances.data ?? []).map((token) => token.templateId)
-      ),
-    ].sort();
-    const loadedReferenceIds = [
-      ...new Set(
-        (tokenTemplateReferences.data ?? []).map((template) => template.id)
-      ),
-    ].sort();
-    const referencesMatch =
-      readableTemplateIds.length === loadedReferenceIds.length &&
-      readableTemplateIds.every(
-        (templateId, index) => templateId === loadedReferenceIds[index]
-      );
-
-    return referencesMatch ? null : `${mapId}:${readableTemplateIds.join(',')}`;
-  }, [liveTokenInstances.data, mapId, tokenTemplateReferences.data]);
-  const lastRequestedTemplateSignature = useRef<string | null>(null);
-
-  // If the reference sync signature changes, we need to refetch the token template references collection.
-  useEffect(() => {
-    if (!referenceSyncSignature) {
-      lastRequestedTemplateSignature.current = null;
-      return;
-    }
-
-    if (
-      !tokenTemplateReferencesCollection ||
-      lastRequestedTemplateSignature.current === referenceSyncSignature
-    ) {
-      return;
-    }
-
-    lastRequestedTemplateSignature.current = referenceSyncSignature;
-    void tokenTemplateReferencesCollection.utils
-      .refetch({
-        throwOnError: true,
-      })
-      .catch(() => undefined);
-  }, [referenceSyncSignature, tokenTemplateReferencesCollection]);
 
   const tokens = useMemo(
     () =>
