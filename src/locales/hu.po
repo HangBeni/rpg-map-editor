@@ -403,6 +403,9 @@ msgstr "Felszerelés"
 msgid "Item name"
 msgstr "Tárgy neve"
 
+msgid "Just created"
+msgstr "Most létrehozva"
+
 msgid "Key"
 msgstr "Kulcs"
 
@@ -505,9 +508,6 @@ msgstr "Egyedi név"
 msgid "Nature"
 msgstr "Természet"
 
-msgid "Need help? Contact your administrator."
-msgstr "Segítségre van szüksége? Vegye fel a kapcsolatot a rendszergazdájával."
-
 msgid "Need immediate assistance?"
 msgstr "Azonnali segítségre van szüksége?"
 
@@ -604,15 +604,6 @@ msgstr "Csak JPEG, PNG és WebP képek támogatottak"
 msgid "Only map owners and GMs can create GM-only notes"
 msgstr "Csak a térkép tulajdonosai és a GM-ek hozhatnak létre GM-only megjegyzéseket"
 
-msgid "Only map owners and GMs can edit tokens"
-msgstr "Csak a térkép tulajdonosai és a GM-ek szerkeszthetik a tokeneket"
-
-msgid "Only map owners and GMs can move tokens"
-msgstr "Csak a térkép tulajdonosai és a GM-ek mozgathatják a tokeneket"
-
-msgid "Only map owners, GMs, and players can place tokens"
-msgstr "Csak a térkép tulajdonosai, a GM-ek és a játékosok helyezhetnek el tokeneket"
-
 msgid "Only map owners and GMs can remove tokens"
 msgstr "Csak a térkép tulajdonosai és a GM-ek távolíthatják el a tokeneket"
 
@@ -622,17 +613,23 @@ msgstr "Ezt a műveletet csak a térkép tulajdonosai hajthatják végre"
 msgid "Only map owners, GMs, and players can add notes"
 msgstr "Csak a térkép tulajdonosai, GM-jei és játékosai adhatnak hozzá megjegyzéseket"
 
+msgid "Only map owners, GMs, and players can edit tokens"
+msgstr "Csak a térkép tulajdonosai, GM-jei és játékosai szerkeszthetik a tokeneket"
+
+msgid "Only map owners, GMs, and players can move tokens"
+msgstr "Csak a térkép tulajdonosai, GM-jei és játékosai mozgathatják a tokeneket"
+
+msgid "Only map owners, GMs, and players can place tokens"
+msgstr "Csak a térkép tulajdonosai, a GM-ek és a játékosok helyezhetnek el tokeneket"
+
 msgid "Only template owners can delete templates"
 msgstr "Csak a sablon tulajdonosai törölhetik a sablonokat"
 
 msgid "Only template owners can edit templates"
 msgstr "Csak a sablon tulajdonosai szerkeszthetik a sablonokat"
 
-msgid "Only the note author, map owners, and GMs can delete notes"
-msgstr "Csak a megjegyzés szerzője, a térkép tulajdonosai és GM-jei törölhetnek megjegyzéseket"
-
-msgid "Only the note author, map owners, and GMs can edit notes"
-msgstr "Csak a megjegyzés szerzője, a térkép tulajdonosai és GM-jei szerkeszthetnek megjegyzéseket"
+msgid "Only the note author, map owners, and GMs can modify notes"
+msgstr "Csak a megjegyzés szerzője, a térkép tulajdonosai és a GM-ek módosíthatják a megjegyzéseket"
 
 msgid "Open {title}"
 msgstr "Megnyitás {title}"
@@ -676,11 +673,20 @@ msgstr "Játékos"
 msgid "Player controlled heroes"
 msgstr "Játékos által irányított hősök"
 
+msgid "Players can only edit public tokens"
+msgstr "A játékosok csak a nyilvános tokeneket szerkeszthetik"
+
+msgid "Players can only move public tokens"
+msgstr "A játékosok csak a nyilvános tokeneket mozgathatják"
+
 msgid "Position"
 msgstr "Pozíció"
 
 msgid "Private"
 msgstr "Privát"
+
+msgid "Private ( Share with anybody)"
+msgstr "Privát ( Oszd meg bárkivel )"
 
 msgid "Private template notes"
 msgstr "Privát sablon megjegyzések"
