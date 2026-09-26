@@ -44,7 +44,7 @@ export function subscribeCollection(
 ) {
   let byMap = streams.get(client);
   if (!byMap) {
-    byMap = new Map();
+    byMap = new Map<string, Stream>();
     streams.set(client, byMap);
   }
   const key = mapId ?? '';

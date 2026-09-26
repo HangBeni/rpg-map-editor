@@ -60,11 +60,11 @@ export const syncRouter = router({
             }
             yield {
               channel: channel as string,
-              key,
               presence:
                 isPresenceChange && input.mapId
                   ? listPresence(input.mapId)
                   : undefined,
+              key,
             };
           }
         }
