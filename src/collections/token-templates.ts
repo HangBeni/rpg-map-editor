@@ -1,12 +1,12 @@
 import { createCollection } from '@tanstack/react-db';
 import type { TRPCClient } from '@trpc/client';
+import { scopedTrpcCollectionOptions } from 'trpc-db-collection';
 
 import { tokenTemplateWithAssetSchema } from '@/db/schemas/token-template/validation';
 import type { AppRouter } from '@/trpc/routers';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { subscribeCollection } from './utils/subscribe';
-import { trpcCollectionOptions } from './utils/trpc';
 
 const collections = new Map<string, TokenTemplatesCollection>();
 
@@ -30,7 +30,7 @@ export function createTokenTemplatesCollection({
   userId: string;
 }) {
   return createCollection({
-    ...trpcCollectionOptions({
+    ...scopedTrpcCollectionOptions({
       id: `editor-token-templates:${userId}`,
       getKey: (template) => template.id,
       list: () => trpcClient.tokenTemplate.listForEditor.query(),

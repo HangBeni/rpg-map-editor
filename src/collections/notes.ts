@@ -1,12 +1,12 @@
 import { createCollection } from '@tanstack/react-db';
 import type { TRPCClient } from '@trpc/client';
+import { scopedTrpcCollectionOptions } from 'trpc-db-collection';
 
 import { noteSchema } from '@/db/schemas/note/validation';
 import type { AppRouter } from '@/trpc/routers';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { subscribeCollection } from './utils/subscribe';
-import { trpcCollectionOptions } from './utils/trpc';
 
 interface MapNotesCollectionOptions {
   mapId: string;
@@ -43,13 +43,11 @@ function createMapNotesCollection({
   userId,
 }: MapNotesCollectionOptions) {
   return createCollection({
-    ...trpcCollectionOptions({
+    ...scopedTrpcCollectionOptions({
       id: `map-notes:${getCollectionKey(userId, mapId)}`,
       getKey: (note) => note.id,
-      list: async () =>
-        noteSchema
-          .array()
-          .parse(await trpcClient.note.listForMap.query({ mapId })),
+      list: () => trpcClient.note.listForMap.query({ mapId }),
+      getOne: (id) => trpcClient.note.getForMap.query({ mapId, id }),
       listen: (refresh) =>
         subscribeCollection(
           trpcClient,

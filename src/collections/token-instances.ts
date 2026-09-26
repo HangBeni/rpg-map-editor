@@ -1,5 +1,6 @@
 import { createCollection } from '@tanstack/react-db';
 import type { TRPCClient } from '@trpc/client';
+import { scopedTrpcCollectionOptions } from 'trpc-db-collection';
 
 import {
   tokenInstanceSchema,
@@ -10,7 +11,6 @@ import type { AppRouter } from '@/trpc/routers';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { subscribeCollection } from './utils/subscribe';
-import { trpcCollectionOptions } from './utils/trpc';
 
 interface MapTokenInstancesCollectionOptions {
   mapId: string;
@@ -47,10 +47,11 @@ function createMapTokenInstancesCollection({
   userId,
 }: MapTokenInstancesCollectionOptions) {
   return createCollection({
-    ...trpcCollectionOptions({
+    ...scopedTrpcCollectionOptions({
       id: `map-token-instances:${getCollectionKey(userId, mapId)}`,
       getKey: (token) => token.id,
       list: () => trpcClient.token.listForMap.query({ mapId }),
+      getOne: (id) => trpcClient.token.getForMap.query({ mapId, id }),
       listen: (refresh) =>
         subscribeCollection(
           trpcClient,

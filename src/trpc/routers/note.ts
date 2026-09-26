@@ -108,8 +108,16 @@ const noteFields = {
   updatedAt: note.updatedAt,
 };
 
-function listNotesForMap(mapId: string, userId: string, role: MapRole) {
-  const base = eq(note.mapId, mapId);
+function listNotesForMap(
+  mapId: string,
+  userId: string,
+  role: MapRole,
+  noteId?: string
+) {
+  const base = and(
+    eq(note.mapId, mapId),
+    noteId ? eq(note.id, noteId) : undefined
+  );
   if (role === 'owner' || role === 'gm') {
     return db.select(noteFields).from(note).where(base);
   }
@@ -146,12 +154,27 @@ function listNotesForMap(mapId: string, userId: string, role: MapRole) {
 export const noteRouter = router({
   listForMap: protectedProcedure
     .input(noteListSchema)
+    .output(noteSchema.array())
     .query(async ({ ctx: { auth }, input }) => {
       const userId = auth.user.id;
       const accessRole = await getMapAccessRole(input.mapId, userId);
       if (!accessRole) return [];
 
       return listNotesForMap(input.mapId, userId, accessRole);
+    }),
+  getForMap: protectedProcedure
+    .input(noteListSchema.extend({ id: z.string().min(1) }))
+    .output(noteSchema.nullable())
+    .query(async ({ ctx: { auth }, input }) => {
+      const accessRole = await getMapAccessRole(input.mapId, auth.user.id);
+      if (!accessRole) return null;
+      const [item] = await listNotesForMap(
+        input.mapId,
+        auth.user.id,
+        accessRole,
+        input.id
+      ).limit(1);
+      return item ?? null;
     }),
   create: protectedProcedure
     .input(noteInsertSchema)
@@ -199,7 +222,7 @@ export const noteRouter = router({
         });
       }
       const item = noteSchema.parse(created);
-      publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
+      publishCollectionChange(RefetchChannel.mapNotes(input.mapId), item.id);
       return item;
     }),
   update: protectedProcedure
@@ -269,7 +292,7 @@ export const noteRouter = router({
         .limit(1);
       if (!item) throw new TRPCError({ code: 'NOT_FOUND' });
       const parsedItem = noteSchema.parse(item);
-      publishCollectionChange(RefetchChannel.mapNotes(existingNote.mapId));
+      publishCollectionChange(RefetchChannel.mapNotes(existingNote.mapId), parsedItem.id);
       return parsedItem;
     }),
   delete: protectedProcedure
@@ -293,7 +316,7 @@ export const noteRouter = router({
         });
       }
       const item = noteSchema.parse(deleted);
-      publishCollectionChange(RefetchChannel.mapNotes(existingNote.mapId));
+      publishCollectionChange(RefetchChannel.mapNotes(existingNote.mapId), item.id);
       return item;
     }),
 });

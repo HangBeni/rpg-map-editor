@@ -7,7 +7,11 @@ type Stream = {
   subscription: { unsubscribe: () => void };
 };
 
-type CollectionEvent = { channel: string | null; presence?: string[] };
+type CollectionEvent = {
+  channel: string | null;
+  key?: string;
+  presence?: string[];
+};
 
 const streams = new WeakMap<TRPCClient<AppRouter>, Map<string, Stream>>();
 

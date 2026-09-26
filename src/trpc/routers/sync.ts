@@ -11,10 +11,10 @@ import { protectedProcedure, router } from '../init';
 export const syncRouter = router({
   /**
    * SSE subscription that streams refetch-channel change notifications to
-   * the client. Events carry only a channel name (plus a presence snapshot
-   * for map-scoped subscriptions); clients refetch their own authorized
-   * lists in response. The first event has a null channel and acts as a
-   * "ready" signal so collections do a fresh list after connect or reconnect.
+   * the client. Row changes include a key so collections can fetch one row
+   * through an authorized query. Other changes reload the authorized list.
+   * The first event has a null channel and triggers a fresh list after
+   * connect or reconnect. Map subscriptions also receive presence snapshots.
    *
    * @input mapId Optional map to subscribe to. When set, only events for
    *        that map (plus global channels) are forwarded and access is
@@ -40,7 +40,7 @@ export const syncRouter = router({
         presence: input.mapId ? listPresence(input.mapId) : undefined,
       };
       try {
-        for await (const [channel] of events) {
+        for await (const { channel, key } of events) {
           const isPresenceChange =
             !!input.mapId && channel === `presence:${input.mapId}`;
           if (
@@ -60,6 +60,7 @@ export const syncRouter = router({
             }
             yield {
               channel: channel as string,
+              key,
               presence:
                 isPresenceChange && input.mapId
                   ? listPresence(input.mapId)

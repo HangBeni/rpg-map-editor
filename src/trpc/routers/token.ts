@@ -8,6 +8,7 @@ import { map, tokenInstance, tokenTemplate } from '@/db/schema';
 import {
   tokenInstanceDeleteSchema,
   tokenInstanceListSchema,
+  tokenInstanceSchema,
   tokenMoveSchema,
   tokenPatchSchema,
   tokenPlaceSchema,
@@ -78,6 +79,7 @@ function tokenConflict(message: string) {
 export const tokenRouter = router({
   listForMap: protectedProcedure
     .input(tokenInstanceListSchema)
+    .output(tokenInstanceSchema.array())
     .query(async ({ ctx: { auth }, input }) => {
       const userId = auth.user.id;
       const accessRole = await getMapAccessRole(input.mapId, userId);
@@ -95,6 +97,31 @@ export const tokenRouter = router({
             )
           )
         );
+    }),
+  getForMap: protectedProcedure
+    .input(
+      tokenInstanceListSchema.extend({ id: tokenInstanceDeleteSchema.shape.id })
+    )
+    .output(tokenInstanceSchema.nullable())
+    .query(async ({ ctx: { auth }, input }) => {
+      const accessRole = await getMapAccessRole(input.mapId, auth.user.id);
+      if (!accessRole) return null;
+
+      const [token] = await db
+        .select()
+        .from(tokenInstance)
+        .where(
+          and(
+            eq(tokenInstance.mapId, input.mapId),
+            eq(tokenInstance.id, input.id),
+            inArray(
+              tokenInstance.visibility,
+              getReadableTokenVisibilities(accessRole)
+            )
+          )
+        )
+        .limit(1);
+      return token ?? null;
     }),
   create: protectedProcedure
     .input(tokenPlaceSchema)
@@ -155,7 +182,7 @@ export const tokenRouter = router({
           message: i18n.t(msg`Failed to place token`),
         });
       }
-      publishCollectionChange(RefetchChannel.mapTokens(input.mapId));
+      publishCollectionChange(RefetchChannel.mapTokens(input.mapId), created.id);
       return created;
     }),
   move: protectedProcedure
@@ -220,7 +247,7 @@ export const tokenRouter = router({
           i18n.t(msg`This token changed elsewhere. Retry your edit.`)
         );
       }
-      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId));
+      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId), input.id);
     }),
   update: protectedProcedure
     .input(tokenPatchSchema)
@@ -318,7 +345,7 @@ export const tokenRouter = router({
           i18n.t(msg`This token changed elsewhere. Retry your edit.`)
         );
       }
-      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId));
+      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId), updated.id);
       return updated;
     }),
   delete: protectedProcedure
@@ -361,7 +388,7 @@ export const tokenRouter = router({
           i18n.t(msg`This token changed elsewhere. Retry your edit.`)
         );
       }
-      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId));
+      publishCollectionChange(RefetchChannel.mapTokens(existingToken.mapId), deleted.id);
       return deleted;
     }),
 });
