@@ -1,6 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
-import { BookOpen, GripVertical, Pencil, Trash2 } from 'lucide-react';
+import { BookOpen, GripVertical, Trash2 } from 'lucide-react';
 
 import {
   Tooltip,
@@ -56,11 +56,8 @@ export function useTokenInstanceDraggable(
 
 export function MapTokenMarker({
   canEditGmTokens,
-  canRemove,
   canWrite,
   disableDrag = false,
-  onEdit,
-  onRemove,
   onRotate,
   onRotationCancelChange,
   onSelect,
@@ -69,11 +66,8 @@ export function MapTokenMarker({
   token,
 }: {
   canEditGmTokens: boolean;
-  canRemove: boolean;
   canWrite: boolean;
   disableDrag?: boolean;
-  onEdit: () => void;
-  onRemove: () => void;
   onRotate: (rotation: number) => void;
   onRotationCancelChange: (cancel: (() => void) | null) => void;
   onSelect: () => void;
@@ -81,13 +75,12 @@ export function MapTokenMarker({
   selected: boolean;
   token: PlacedToken;
 }) {
-  const { t } = useLingui();
   const canEdit =
     canWrite && (token.visibility !== 'gm_only' || canEditGmTokens);
   const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
     useTokenInstanceDraggable(token, undefined, !canEdit || disableDrag);
   const rotation = useTokenRotation({
-    enabled: canEdit,
+    enabled: canEdit && !disableDrag,
     onCancelChange: onRotationCancelChange,
     onRotate,
     rotation: token.rotation,
@@ -106,7 +99,7 @@ export function MapTokenMarker({
             {...listeners}
             aria-label={name}
             className={cn(
-              'flex size-7 items-center justify-center rounded-full border bg-zinc-950/95 text-sm font-bold uppercase',
+              'flex items-center justify-center rounded-full border bg-zinc-950/95 text-sm font-bold uppercase',
               !disableDrag && 'touch-none',
               canEdit && !disableDrag
                 ? 'cursor-grab active:cursor-grabbing'
@@ -118,6 +111,7 @@ export function MapTokenMarker({
               rotation.isRotating && 'cursor-crosshair'
             )}
             data-token-type={tokenType}
+            data-token-rotatable={canEdit && !disableDrag}
             onContextMenu={rotation.onContextMenu}
             onClick={(event) => {
               event.stopPropagation();
@@ -132,57 +126,18 @@ export function MapTokenMarker({
             onPointerMoveCapture={rotation.onPointerMoveCapture}
             onPointerUpCapture={rotation.onPointerUpCapture}
             ref={setNodeRef}
-            style={{ transform: `rotate(${rotation.previewRotation}deg)` }}
+            style={{
+              width: 'var(--map-token-size)',
+              height: 'var(--map-token-size)',
+              fontSize: 'var(--map-token-font)',
+              transform: `rotate(${rotation.previewRotation}deg)`,
+            }}
             type='button'>
             {getTokenInitial(name)}
           </button>
         </TooltipTrigger>
         <TooltipContent sideOffset={6}>{name}</TooltipContent>
       </Tooltip>
-      {selected && (
-        <>
-          {canEdit && (
-            <button
-              aria-label={t`Edit token`}
-              className='absolute -top-5 -left-8 flex size-8 items-center justify-center rounded-full border border-sky-300/70 bg-sky-600 text-sky-50 shadow-md shadow-black/40 transition-colors hover:bg-sky-500 focus-visible:ring-2 focus-visible:ring-sky-200 focus-visible:outline-none'
-              onClick={(event) => {
-                event.stopPropagation();
-                onEdit();
-              }}
-              onPointerDown={(event) => event.stopPropagation()}
-              title={t`Edit token`}
-              type='button'>
-              <Pencil className='size-3.5' />
-            </button>
-          )}
-          <button
-            aria-label={t`View character sheet`}
-            className='absolute -bottom-9 left-1/2 flex size-8 -translate-x-1/2 items-center justify-center rounded-full border border-amber-300/70 bg-amber-600 text-amber-50 shadow-md shadow-black/40 transition-colors hover:bg-amber-500 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
-            onClick={(event) => {
-              event.stopPropagation();
-              onView();
-            }}
-            onPointerDown={(event) => event.stopPropagation()}
-            title={t`View character sheet`}
-            type='button'>
-            <BookOpen className='size-3.5' />
-          </button>
-          {canRemove && (
-            <button
-              aria-label={t`Remove token`}
-              className='absolute -top-5 -right-8 flex size-8 items-center justify-center rounded-full border border-rose-300/70 bg-rose-600 text-rose-50 shadow-md shadow-black/40 transition-colors hover:bg-rose-500 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none'
-              onClick={(event) => {
-                event.stopPropagation();
-                onRemove();
-              }}
-              onPointerDown={(event) => event.stopPropagation()}
-              title={t`Remove token`}
-              type='button'>
-              <Trash2 className='size-3.5' />
-            </button>
-          )}
-        </>
-      )}
     </div>
   );
 }
@@ -215,7 +170,7 @@ export function MapTokenStackRow({
   return (
     <div
       className={cn(
-        'flex h-10 min-w-0 items-center gap-2 border-b border-zinc-800/70 px-2 last:border-b-0',
+        'flex min-h-11 min-w-0 items-center gap-2 border-b border-zinc-800/70 px-2 last:border-b-0',
         selected && 'bg-white/10'
       )}
       data-token-type={tokenType}
@@ -225,7 +180,7 @@ export function MapTokenStackRow({
         {...listeners}
         aria-label={t`Drag ${name}`}
         className={cn(
-          'flex size-7 shrink-0 touch-none items-center justify-center rounded-full border bg-zinc-950/95',
+          'flex size-11 shrink-0 touch-none items-center justify-center rounded-full border bg-zinc-950/95',
           canEdit ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
           tokenTypeSelectedClasses,
           selected && 'ring-1 ring-white/70',
@@ -271,7 +226,7 @@ export function MapTokenStackRow({
       </Tooltip>
       <button
         aria-label={t`View ${name} character sheet`}
-        className='flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-amber-500/15 hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
+        className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-amber-500/15 hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
         onClick={(event) => {
           event.stopPropagation();
           onView();
@@ -283,7 +238,7 @@ export function MapTokenStackRow({
       {canRemove && (
         <button
           aria-label={t`Remove ${name}`}
-          className='flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-200 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none'
+          className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-200 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none'
           onClick={(event) => {
             event.stopPropagation();
             onRemove();

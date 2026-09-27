@@ -1,5 +1,7 @@
 import type { DragMoveEvent } from '@dnd-kit/core';
 
+import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
+
 export type TokenTemplateDragData = {
   kind: 'token-template';
   templateId: string;
@@ -90,7 +92,29 @@ export function getCellDropFromPoint(
   y: number
 ): CellDropTarget | null {
   const element = getClosestElementFromPoint(x, y, '[data-map-cell]');
-  if (!element) return null;
+  if (!element) {
+    const canvas = getClosestElementFromPoint(x, y, '[data-map-viewport]');
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const size = Number(canvas.dataset.cellSize);
+    const cameraX = Number(canvas.dataset.cameraX);
+    const cameraY = Number(canvas.dataset.cameraY);
+    if (
+      !Number.isFinite(size) ||
+      size <= 0 ||
+      !Number.isFinite(cameraX) ||
+      !Number.isFinite(cameraY)
+    )
+      return null;
+    const cellX = Math.floor((x - rect.left - cameraX) / size);
+    const cellY = Math.floor((y - rect.top - cameraY) / size);
+    if (
+      Math.abs(cellX) > MAX_CELL_COORDINATE ||
+      Math.abs(cellY) > MAX_CELL_COORDINATE
+    )
+      return null;
+    return { element: canvas, x: cellX, y: cellY };
+  }
 
   const cellX = Number.parseInt(element.dataset.mapX ?? '', 10);
   const cellY = Number.parseInt(element.dataset.mapY ?? '', 10);

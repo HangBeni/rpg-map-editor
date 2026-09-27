@@ -28,9 +28,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { MOBILE_BREAKPOINT } from '@/hooks/use-mobile';
 import { cn } from '@/utils';
-import { getToggleOffset } from '@/utils/tailwind';
 
 const PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 type EditorPanelSide = 'left' | 'right';
@@ -65,17 +63,17 @@ function writeStoredPanelOpen(storageKey: string, open: boolean) {
   document.cookie = `${storageKey}=${open}; path=/; max-age=${PANEL_COOKIE_MAX_AGE}; samesite=lax`;
 }
 function useStoredPanelOpen(storageKey: string) {
-  const [open, setOpenState] = React.useState(true);
+  const [open, setOpenState] = React.useState(false);
   const [isSheet, setIsSheet] = React.useState(false);
   React.useEffect(() => {
     const mediaQuery = window.matchMedia(
-      `(max-width: ${MOBILE_BREAKPOINT - 1}px)`
+      '(max-width: 1023px), (pointer: coarse)'
     );
     const syncPanelState = () => {
       const storedOpen = readStoredPanelOpen(storageKey);
       const sheetMode = mediaQuery.matches;
       setIsSheet(sheetMode);
-      setOpenState(storedOpen ?? !sheetMode);
+      setOpenState(sheetMode ? false : (storedOpen ?? false));
     };
     syncPanelState();
     mediaQuery.addEventListener('change', syncPanelState);
@@ -100,13 +98,11 @@ function EditorPanelToggle({
   onOpenChange,
   open,
   side,
-  widthClassName,
 }: {
   label: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
   side: EditorPanelSide;
-  widthClassName: string;
 }) {
   const Icon =
     side === 'left'
@@ -116,13 +112,17 @@ function EditorPanelToggle({
       : open
         ? PanelRightClose
         : PanelRightOpen;
-  const offset = getToggleOffset(open, widthClassName);
+  const offset = open
+    ? side === 'left'
+      ? 'calc(16rem + 1rem)'
+      : 'calc(23rem + 1rem)'
+    : '0.75rem';
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
           aria-label={label}
-          className='fixed top-14 z-60 size-9 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-lg shadow-black/30 backdrop-blur transition-[left,right,background-color,color,border-color] hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100'
+          className='fixed top-3 z-60 size-11 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-lg shadow-black/30 backdrop-blur transition-[left,right,background-color,color,border-color] hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100'
           style={side === 'left' ? { left: offset } : { right: offset }}
           onClick={() => onOpenChange(!open)}
           size='icon'
@@ -149,7 +149,7 @@ function EditorSheetCloseButton({
       <TooltipTrigger asChild>
         <Button
           aria-label={label}
-          className='size-9 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-lg shadow-black/30 backdrop-blur transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100'
+          className='size-11 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-lg shadow-black/30 backdrop-blur transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100'
           onClick={onClose}
           size='icon'
           type='button'
@@ -200,13 +200,13 @@ export function EditorSidePanel({
           onOpenChange={setOpen}
           open={open}
           side={side}
-          widthClassName={widthClassName}
         />
       )}
 
       {isSheet ? (
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent
+            data-token-drag-cancel-zone='true'
             className='w-[min(22rem,calc(100vw-1.5rem))] gap-0 border-zinc-800 bg-[#111418] p-0 text-zinc-100 [&>button]:hidden'
             side={side}
             showCloseButton={false}>
@@ -228,9 +228,10 @@ export function EditorSidePanel({
       ) : (
         open && (
           <aside
+            data-token-drag-cancel-zone='true'
             className={cn(
-              'hidden shrink-0 flex-col border-zinc-800 bg-[#111418] md:flex',
-              side === 'left' ? 'border-r' : 'border-l',
+              'absolute top-16 bottom-24 z-40 flex flex-col overflow-hidden rounded-xl border border-slate-600/70 bg-slate-950/95 shadow-xl',
+              side === 'left' ? 'left-3' : 'right-3',
               widthClassName
             )}>
             {children}

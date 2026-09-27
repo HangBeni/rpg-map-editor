@@ -1,10 +1,11 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
-import z from 'zod';
 
 import { db } from '@/db';
+import { withMapBounds } from '@/db/map-bounds';
 import { asset, map, tokenTemplate } from '@/db/schema';
+import { assetDeleteSchema } from '@/db/schemas/asset/validation';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key, removeObject } from '@/storage/minio';
 import { RefetchChannel } from '@/utils/refetch-channels';
@@ -34,7 +35,7 @@ export const assetRouter = router({
     );
   }),
   remove: protectedProcedure
-    .input(z.object({ id: z.string().min(1) }))
+    .input(assetDeleteSchema)
     .mutation(async ({ ctx, input }) => {
       const [row] = await db
         .select()
@@ -64,15 +65,18 @@ export const assetRouter = router({
       }
       await db.delete(asset).where(eq(asset.id, input.id));
       for (const backgroundMap of backgroundMaps) {
+        await withMapBounds(backgroundMap.id, async () => undefined);
         publishCollectionChange(RefetchChannel.mapDetails(backgroundMap.id));
       }
+      if (backgroundMaps.length > 0)
+        publishCollectionChange(RefetchChannel.mapList);
       if (templates.length > 0) {
         publishCollectionChange(RefetchChannel.tokenTemplateList);
       }
       return input.id;
     }),
   getUrl: protectedProcedure
-    .input(z.object({ id: z.string().min(1) }))
+    .input(assetDeleteSchema)
     .query(async ({ ctx, input }) => {
       const [row] = await db
         .select()

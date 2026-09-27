@@ -44,6 +44,15 @@ export const currentUserProfileUpdateSchema = z.object({
     .optional(),
 });
 
+export const userSearchInputSchema = z.object({
+  limit: z.number().int().positive().max(100).default(20),
+  search: z.string().max(100).default(''),
+});
+
+export const userGetByIdsInputSchema = z.object({
+  ids: z.array(z.ulid()),
+});
+
 export type CurrentUserProfileUpdate = z.infer<
   typeof currentUserProfileUpdateSchema
 >;

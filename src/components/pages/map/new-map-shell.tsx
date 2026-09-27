@@ -1,9 +1,8 @@
 import { t } from '@lingui/core/macro';
 import { useMutation } from '@tanstack/react-query';
-import { redirect, useRouteContext } from '@tanstack/react-router';
+import { useNavigate, useRouteContext } from '@tanstack/react-router';
 import { toast } from 'sonner';
 
-import { sizeOptions } from '@/db/schemas/map/size';
 import {
   getDefaultMapValues,
   mapInsertSchema,
@@ -11,6 +10,7 @@ import {
 import { useAppForm } from '@/utils/form';
 
 export function NewMapShell() {
+  const navigate = useNavigate();
   const { trpc, queryClient } = useRouteContext({
     from: '/_protected/map/$id',
   });
@@ -20,12 +20,11 @@ export function NewMapShell() {
         queryClient.invalidateQueries({
           queryKey: trpc.map.getMapById.queryKey(),
         });
-        redirect({
+        void navigate({
           to: '/map/$id',
           params: {
             id: data,
           },
-          throw: true,
         });
       },
     })
@@ -58,10 +57,7 @@ export function NewMapShell() {
             {t`Set up a new map`}
           </h1>
           <p className='text-sm leading-6 text-zinc-500'>
-            {t`
-              Creation is not wired to a save mutation yet. This page keeps the
-              editor ready without inventing map data.
-            `}
+            {t`Start with a 16×16 grid. Your map grows as you add content.`}
           </p>
         </div>
 
@@ -84,15 +80,6 @@ export function NewMapShell() {
                   label={
                     state.value ? t`Public` : t`Private ( Share with anybody)`
                   }
-                />
-              )}
-            </form.AppField>
-            <form.AppField name='size'>
-              {({ SelectField }) => (
-                <SelectField
-                  placeholder={t`Size`}
-                  label={t`Size`}
-                  items={sizeOptions}
                 />
               )}
             </form.AppField>

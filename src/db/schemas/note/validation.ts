@@ -1,5 +1,7 @@
 import z from 'zod';
 
+import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
+
 import { noteVisibilitySchema } from '../enums/validation';
 
 export const noteVisibilityRulesSchema = z.object({
@@ -33,6 +35,10 @@ export const noteListSchema = z.object({
   mapId: z.string().min(1),
 });
 
+export const noteGetForMapSchema = noteListSchema.extend({
+  id: z.string().min(1),
+});
+
 export const noteInsertSchema = z.object({
   id: z.string().min(1).optional(),
   mapId: z.string().min(1),
@@ -41,8 +47,18 @@ export const noteInsertSchema = z.object({
   content: z.object({
     text: z.string().trim().min(1).max(1000),
   }),
-  posX: z.number().int().nonnegative().default(0),
-  posY: z.number().int().nonnegative().default(0),
+  posX: z
+    .number()
+    .int()
+    .min(-MAX_CELL_COORDINATE)
+    .max(MAX_CELL_COORDINATE)
+    .default(0),
+  posY: z
+    .number()
+    .int()
+    .min(-MAX_CELL_COORDINATE)
+    .max(MAX_CELL_COORDINATE)
+    .default(0),
 });
 
 export const noteUpdateSchema = z.object({
@@ -56,11 +72,17 @@ export const noteUpdateSchema = z.object({
     .optional(),
 });
 
+export const noteUpdateInputSchema = z.object({
+  id: z.string().min(1),
+  data: noteUpdateSchema.omit({ id: true }),
+});
+
 export const noteDeleteSchema = z.object({
   id: z.string().min(1),
 });
 
 export type NoteList = z.infer<typeof noteListSchema>;
+export type NoteGetForMap = z.infer<typeof noteGetForMapSchema>;
 export type NoteInsert = z.infer<typeof noteInsertSchema>;
 export type NoteUpdate = z.infer<typeof noteUpdateSchema>;
 export type NoteDelete = z.infer<typeof noteDeleteSchema>;

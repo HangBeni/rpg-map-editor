@@ -1,10 +1,10 @@
 import { TRPCError } from '@trpc/server';
-import z from 'zod';
 
 import { getMapAccessRole } from '@/db/access';
 import { collectionChanges } from '@/server/collection-sync';
 import { listPresence } from '@/server/presence';
 import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
+import { syncListenInputSchema } from '@/utils/schemas/presence/validation';
 
 import { protectedProcedure, router } from '../init';
 
@@ -23,7 +23,7 @@ export const syncRouter = router({
    *        subscribed map, the current presence list.
    */
   listen: protectedProcedure
-    .input(z.object({ mapId: z.string().min(1).optional() }))
+    .input(syncListenInputSchema)
     .subscription(async function* ({ ctx, input, signal }) {
       if (
         input.mapId &&

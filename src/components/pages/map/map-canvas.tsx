@@ -1,13 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { useHotkey } from '@tanstack/react-hotkeys';
-import { useVirtualizer } from '@tanstack/react-virtual';
-import type {
-  CSSProperties,
-  KeyboardEvent,
-  MouseEvent,
-  PointerEvent,
-} from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, Pencil, RotateCcw, RotateCw, Trash2, X } from 'lucide-react';
+import type { CSSProperties, KeyboardEvent } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { PointerEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -16,11 +12,22 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { Note } from '@/db/schemas/note/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
+import {
+  MAP_CELL_SIZE,
+  MIN_MAP_ZOOM,
+  MAX_MAP_ZOOM,
+  MAX_CELL_COORDINATE,
+  getVisibleCells,
+  getVisibleChunks,
+  type GridBounds,
+} from '@/utils/map-grid';
+import { getPlacedTokenName } from '@/utils/token-instance';
 import { getTokensByPosition } from '@/utils/token-instance';
 
 import { MapTokenMarker, MapTokenStackRow } from './map-token-marker';
@@ -31,10 +38,49 @@ export interface MapFocusRequest {
   y: number;
 }
 
-const MAP_CELL_SIZE = 46;
-const MAP_HEADER_SIZE = 24;
-const MAP_PADDING = 40;
-const MAP_OVERSCAN = 4;
+export interface MapAreaBounds {
+  minX: number;
+  minY: number;
+  width: number;
+  height: number;
+}
+
+type AreaHandle = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+
+const AREA_HANDLE_DEFS: { id: AreaHandle; cursor: string }[] = [
+  { id: 'n', cursor: 'ns-resize' },
+  { id: 's', cursor: 'ns-resize' },
+  { id: 'w', cursor: 'ew-resize' },
+  { id: 'e', cursor: 'ew-resize' },
+  { id: 'nw', cursor: 'nwse-resize' },
+  { id: 'se', cursor: 'nwse-resize' },
+  { id: 'ne', cursor: 'nesw-resize' },
+  { id: 'sw', cursor: 'nesw-resize' },
+];
+
+function computeAreaDrag(
+  start: MapAreaBounds,
+  handle: AreaHandle,
+  dx: number,
+  dy: number
+): MapAreaBounds {
+  const clamp = (value: number, lo: number, hi: number) =>
+    Math.max(lo, Math.min(hi, value));
+  let { minX, minY, width, height } = start;
+  if (handle.includes('e'))
+    width = clamp(start.width + dx, 1, MAX_CELL_COORDINATE - start.minX + 1);
+  if (handle.includes('w')) {
+    width = clamp(start.width - dx, 1, start.minX + MAX_CELL_COORDINATE + 1);
+    minX = start.minX + (start.width - width);
+  }
+  if (handle.includes('s'))
+    height = clamp(start.height + dy, 1, MAX_CELL_COORDINATE - start.minY + 1);
+  if (handle.includes('n')) {
+    height = clamp(start.height - dy, 1, start.minY + MAX_CELL_COORDINATE + 1);
+    minY = start.minY + (start.height - height);
+  }
+  return { minX, minY, width, height };
+}
 
 function getVisibleToken(
   tokens: PlacedToken[],
@@ -64,7 +110,7 @@ function MapTokenStackPopover({
   tokens: PlacedToken[];
 }) {
   const { t } = useLingui();
-  const stackHeight = Math.min(tokens.length * 40, 224);
+  const stackHeight = Math.min(tokens.length * 45, 240);
 
   if (tokens.length <= 1) return null;
 
@@ -73,7 +119,7 @@ function MapTokenStackPopover({
       <PopoverTrigger asChild>
         <Button
           aria-label={t`${tokens.length} tokens on this cell`}
-          className='absolute right-0 bottom-0 z-30 flex h-5 min-w-5 items-center justify-center rounded-full border border-amber-300/70 bg-zinc-950/90 px-1 text-[10px] font-bold text-amber-100 shadow-sm shadow-black/40 backdrop-blur transition-colors hover:bg-zinc-900 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
+          className='size-11 border-slate-600 text-sm'
           onClick={(event) => event.stopPropagation()}
           onKeyDown={(event) => event.stopPropagation()}
           onPointerDown={(event) => event.stopPropagation()}
@@ -85,7 +131,7 @@ function MapTokenStackPopover({
       </PopoverTrigger>
       <PopoverContent
         align='center'
-        className='w-52 p-1'
+        className='w-72 p-1'
         collisionPadding={12}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => event.stopPropagation()}
@@ -118,53 +164,45 @@ function MapTokenStackPopover({
   );
 }
 
-function MapCanvasCell({
+const EMPTY_TOKENS: PlacedToken[] = [];
+
+const MapCanvasCell = memo(function MapCanvasCell({
   canEditGmTokens,
-  canRemove,
   canWrite,
   cell,
   column,
   disableTokenDrag,
-  hasBackground,
   highlighted,
   noteCount,
-  onEditToken,
   onPlaceToken,
   onRotateToken,
   onRotationCancelChange,
   onSelectCell,
   onSelectToken,
-  onRemoveToken,
   onViewToken,
   row,
   selected,
   selectedTokenId,
-  showGrid,
-  style,
+  cellSize,
   tokens,
 }: {
   canEditGmTokens: boolean;
-  canRemove: boolean;
   canWrite: boolean;
   cell: ParsedCell | undefined;
   column: number;
   disableTokenDrag: boolean;
-  hasBackground: boolean;
   highlighted: boolean;
   noteCount: number;
-  showGrid: boolean;
-  onEditToken: (tokenId: string) => void;
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
   onRotationCancelChange: (cancel: (() => void) | null) => void;
   onSelectCell: (cell: ParsedCell | null) => void;
   onSelectToken: (tokenId: string) => void;
-  onRemoveToken: (tokenId: string) => void;
   onViewToken: (tokenId: string) => void;
   row: number;
   selected: boolean;
   selectedTokenId: string | null;
-  style: CSSProperties;
+  cellSize: number;
   tokens: PlacedToken[];
 }) {
   const selectCell = () => {
@@ -183,7 +221,11 @@ function MapCanvasCell({
   };
   const visibleToken = getVisibleToken(tokens, selectedTokenId);
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (
+      event.target !== event.currentTarget ||
+      (event.key !== 'Enter' && event.key !== ' ')
+    )
+      return;
     event.preventDefault();
     selectCell();
   };
@@ -192,9 +234,7 @@ function MapCanvasCell({
     <div
       aria-label={`${column}, ${row}`}
       className={cn(
-        'absolute transition-colors hover:bg-zinc-800/60',
-        showGrid && 'border-r border-b border-zinc-800/70',
-        hasBackground ? 'bg-transparent' : 'bg-[#0b0f12]',
+        'pointer-events-auto absolute transition-colors hover:bg-zinc-800/30',
         'data-[drop-hover=true]:bg-sky-950/40 data-[drop-hover=true]:outline-1 data-[drop-hover=true]:outline-sky-400',
         selected && 'outline-2 outline-emerald-500',
         highlighted && 'bg-amber-400/15 ring-2 ring-amber-400'
@@ -202,21 +242,32 @@ function MapCanvasCell({
       data-map-cell='true'
       data-map-x={column}
       data-map-y={row}
-      key={`${column}:${row}`}
       onClick={selectCell}
       onKeyDown={handleKeyDown}
-      role='button'
-      style={style}
-      tabIndex={0}>
+      style={
+        {
+          left: column * cellSize,
+          top: row * cellSize,
+          width: cellSize,
+          height: cellSize,
+          '--map-token-size': `${cellSize * 0.8}px`,
+          '--map-token-font': `${Math.max(10, cellSize * 0.3)}px`,
+        } as CSSProperties
+      }
+      tabIndex={selected ? 0 : -1}>
+      {cell?.label && !visibleToken ? (
+        <span
+          className='pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden p-1 text-center text-xs'
+          style={{ color: cell.color }}>
+          {cell.label}
+        </span>
+      ) : null}
       {visibleToken && (
         <MapTokenMarker
           canEditGmTokens={canEditGmTokens}
-          canRemove={canRemove}
           canWrite={canWrite}
           disableDrag={disableTokenDrag}
           key={visibleToken.id}
-          onEdit={() => onEditToken(visibleToken.id)}
-          onRemove={() => onRemoveToken(visibleToken.id)}
           onRotate={(rotation) => onRotateToken(visibleToken.id, rotation)}
           onRotationCancelChange={onRotationCancelChange}
           onSelect={() => onSelectToken(visibleToken.id)}
@@ -236,63 +287,39 @@ function MapCanvasCell({
           {noteCount > 1 ? noteCount : null}
         </span>
       ) : null}
-      <MapTokenStackPopover
-        canEditGmTokens={canEditGmTokens}
-        canRemove={canRemove}
-        canWrite={canWrite}
-        onRemoveToken={onRemoveToken}
-        onSelectToken={onSelectToken}
-        onViewToken={onViewToken}
-        selectedTokenId={selectedTokenId}
-        tokens={tokens}
-      />
-      {column === 0 && (
-        <span className='absolute top-1/2 -left-5 -translate-y-1/2 text-[10px] text-zinc-600'>
-          {row}
+      {tokens.length > 1 ? (
+        <span className='pointer-events-none absolute right-0 bottom-0 rounded bg-slate-950 px-0.5 text-[9px] text-amber-200'>
+          {tokens.length}
         </span>
-      )}
+      ) : null}
     </div>
   );
+});
+
+export interface MapViewRequest {
+  nonce: number;
+  kind: 'fit' | 'origin';
 }
 
-export function MapCanvas({
-  backgroundUrl,
-  canEditGmTokens,
-  canRemove,
-  canWrite,
-  cells,
-  disableTokenDrag,
-  focusRequest,
-  height,
-  notesByPosition,
-  onEditToken,
-  onPlaceToken,
-  panMode,
-  onRotateToken,
-  onSelectCell,
-  onSelectToken,
-  onRemoveToken,
-  onViewToken,
-  selectedCell,
-  selectedTokenId,
-  showGrid,
-  tokens,
-  width,
-  zoom,
-}: {
-  backgroundUrl?: string;
+interface MapCanvasProps {
+  map: MapWithChunks;
   canEditGmTokens: boolean;
   canRemove: boolean;
   canWrite: boolean;
   cells: ParsedCell[];
   disableTokenDrag: boolean;
   focusRequest?: MapFocusRequest | null;
-  height: number;
-  notesByPosition?: ReadonlyMap<string, Note[]>;
-  onEditToken: (tokenId: string) => void;
+  viewRequest?: MapViewRequest | null;
+  notesByPosition: ReadonlyMap<string, Note[]>;
   panMode: boolean;
+  rightClickPans: boolean;
   showGrid: boolean;
   zoom: number;
+  onZoomChange: (zoom: number) => void;
+  onViewportChange: (range: GridBounds) => void;
+  onNavigationStart: () => void;
+  onEditToken: (tokenId: string) => void;
+  onSetBounds?: (bounds: MapAreaBounds) => void;
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
   onSelectCell: (cell: ParsedCell | null) => void;
@@ -302,67 +329,528 @@ export function MapCanvas({
   selectedCell: ParsedCell | null;
   selectedTokenId: string | null;
   tokens: PlacedToken[];
-  width: number;
-}) {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+}
+
+export function MapCanvas({
+  map,
+  canEditGmTokens,
+  canRemove,
+  canWrite,
+  cells,
+  disableTokenDrag,
+  focusRequest,
+  viewRequest,
+  notesByPosition,
+  panMode,
+  rightClickPans,
+  showGrid,
+  zoom,
+  onZoomChange,
+  onViewportChange,
+  onNavigationStart,
+  onEditToken,
+  onSetBounds,
+  onPlaceToken,
+  onRotateToken,
+  onSelectCell,
+  onSelectToken,
+  onRemoveToken,
+  onViewToken,
+  selectedCell,
+  selectedTokenId,
+  tokens,
+}: MapCanvasProps) {
+  const { t } = useLingui();
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  const [camera, setCamera] = useState({ x: 64, y: 64 });
+  const [spacePan, setSpacePan] = useState(false);
+  const [navigating, setNavigating] = useState(false);
+  const [hover, setHover] = useState<DragPoint | null>(null);
+  const pointers = useRef(new Map<number, DragPoint>());
+  const gesture = useRef<{ center: DragPoint; distance: number } | null>(null);
+  const suppressClick = useRef(false);
   const activeRotationCancelRef = useRef<(() => void) | null>(null);
-  const panStateRef = useRef<{
+  // Drag-driven active-area override: body moves, handles resize.
+  const [areaDraft, setAreaDraft] = useState<MapAreaBounds | null>(null);
+  const areaDrag = useRef<{
     pointerId: number;
-    scrollLeft: number;
-    scrollTop: number;
     startX: number;
     startY: number;
+    handle: AreaHandle;
+    start: MapAreaBounds;
+    dragging: boolean;
   } | null>(null);
-  const suppressNextClickRef = useRef(false);
-  const handlePanPointerDown = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
-      if (!panMode || event.button !== 0 || event.pointerType !== 'mouse')
-        return;
-      const el = scrollContainerRef.current;
-      if (!el) return;
-      panStateRef.current = {
-        pointerId: event.pointerId,
-        scrollLeft: el.scrollLeft,
-        scrollTop: el.scrollTop,
-        startX: event.clientX,
-        startY: event.clientY,
+  // Event handlers need the latest camera even between two pointer frames.
+  const stateRef = useRef({ camera, zoom });
+  const callbacksRef = useRef({ onZoomChange, onNavigationStart });
+  useEffect(() => {
+    callbacksRef.current = { onZoomChange, onNavigationStart };
+  }, [onZoomChange, onNavigationStart]);
+  const size = MAP_CELL_SIZE * zoom;
+  const previousZoom = useRef(zoom);
+  const cameraFrame = useRef<number | null>(null);
+  const publishedZoom = useRef(zoom);
+  useEffect(
+    () => () => {
+      if (cameraFrame.current !== null)
+        cancelAnimationFrame(cameraFrame.current);
+    },
+    []
+  );
+  const moveCamera = useCallback(
+    (next: DragPoint, nextZoom = stateRef.current.zoom, schedule = false) => {
+      const limit = MAX_CELL_COORDINATE * MAP_CELL_SIZE * nextZoom;
+      const bounded = {
+        x: Math.max(-limit, Math.min(limit, next.x)),
+        y: Math.max(-limit, Math.min(limit, next.y)),
       };
-      el.setPointerCapture(event.pointerId);
-    },
-    [panMode]
-  );
-  const handlePanPointerMove = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
-      const pan = panStateRef.current;
-      const el = scrollContainerRef.current;
-      if (!pan || !el || pan.pointerId !== event.pointerId) return;
-      const dx = event.clientX - pan.startX;
-      const dy = event.clientY - pan.startY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3)
-        suppressNextClickRef.current = true;
-      el.scrollLeft = pan.scrollLeft - dx;
-      el.scrollTop = pan.scrollTop - dy;
-    },
-    []
-  );
-  const handlePanPointerUp = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
-      const pan = panStateRef.current;
-      if (!pan || pan.pointerId !== event.pointerId) return;
-      panStateRef.current = null;
-      scrollContainerRef.current?.releasePointerCapture(event.pointerId);
+      stateRef.current = { camera: bounded, zoom: nextZoom };
+      previousZoom.current = nextZoom;
+      const publish = () => {
+        cameraFrame.current = null;
+        const state = stateRef.current;
+        setCamera(state.camera);
+        if (publishedZoom.current !== state.zoom) {
+          publishedZoom.current = state.zoom;
+          callbacksRef.current.onZoomChange(state.zoom);
+        }
+      };
+      if (schedule) {
+        if (cameraFrame.current === null)
+          cameraFrame.current = requestAnimationFrame(publish);
+      } else {
+        if (cameraFrame.current !== null)
+          cancelAnimationFrame(cameraFrame.current);
+        publish();
+      }
     },
     []
   );
-  const handlePanClickCapture = useCallback(
-    (event: MouseEvent<HTMLDivElement>) => {
-      if (!suppressNextClickRef.current) return;
-      suppressNextClickRef.current = false;
+  const zoomAt = useCallback(
+    (nextZoom: number, anchor: DragPoint) => {
+      const state = stateRef.current;
+      const value = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, nextZoom));
+      const ratio = value / state.zoom;
+      moveCamera(
+        {
+          x: anchor.x - (anchor.x - state.camera.x) * ratio,
+          y: anchor.y - (anchor.y - state.camera.y) * ratio,
+        },
+        value
+      );
+    },
+    [moveCamera]
+  );
+
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const resize = new ResizeObserver(([entry]) => {
+      if (entry)
+        setViewport({
+          width: entry.contentRect.width,
+          height: entry.contentRect.height,
+        });
+    });
+    resize.observe(el);
+    return () => resize.disconnect();
+  }, []);
+  useEffect(() => {
+    if (zoom !== previousZoom.current)
+      zoomAt(zoom, { x: viewport.width / 2, y: viewport.height / 2 });
+  }, [zoom, viewport.width, viewport.height, zoomAt]);
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const unit =
+        event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1;
+      if (event.ctrlKey || event.metaKey) {
+        zoomAt(stateRef.current.zoom * Math.exp(-event.deltaY * unit * 0.01), {
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top,
+        });
+      } else {
+        const current = stateRef.current.camera;
+        moveCamera(
+          {
+            x:
+              current.x - (event.shiftKey ? event.deltaY : event.deltaX) * unit,
+            y: current.y - (event.shiftKey ? 0 : event.deltaY) * unit,
+          },
+          stateRef.current.zoom,
+          true
+        );
+      }
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
+  }, [moveCamera, zoomAt]);
+  useEffect(() => {
+    const down = (event: globalThis.KeyboardEvent) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        target.closest(
+          'input, textarea, select, [contenteditable=true], [role=dialog]'
+        )
+      )
+        return;
+      if (event.code === 'Space' && target === document.body) {
+        event.preventDefault();
+        setSpacePan(true);
+      }
+      if (
+        event.code === 'Space' &&
+        target instanceof Node &&
+        viewportRef.current?.contains(target)
+      ) {
+        // Space on a focused token/button retains its native activation behavior.
+        if (target === viewportRef.current) {
+          event.preventDefault();
+          setSpacePan(true);
+        }
+      }
+    };
+    const up = (event: globalThis.KeyboardEvent) => {
+      if (event.code === 'Space') setSpacePan(false);
+    };
+    const blur = () => {
+      setSpacePan(false);
+      pointers.current.clear();
+      gesture.current = null;
+      areaDrag.current = null;
+      setAreaDraft(null);
+      setNavigating(false);
+    };
+    const releasePointer = (event: globalThis.PointerEvent) => {
+      pointers.current.delete(event.pointerId);
+      if (!pointers.current.size) {
+        gesture.current = null;
+        setNavigating(false);
+      }
+    };
+    window.addEventListener('pointerup', releasePointer);
+    window.addEventListener('pointercancel', releasePointer);
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('pointerup', releasePointer);
+      window.removeEventListener('pointercancel', releasePointer);
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
+    };
+  }, []);
+  const focusNonce = useRef<number | null>(null);
+  useEffect(() => {
+    if (
+      !focusRequest ||
+      focusNonce.current === focusRequest.nonce ||
+      !viewport.width
+    )
+      return;
+    focusNonce.current = focusRequest.nonce;
+    moveCamera({
+      x: viewport.width / 2 - (focusRequest.x + 0.5) * size,
+      y: viewport.height / 2 - (focusRequest.y + 0.5) * size,
+    });
+  }, [focusRequest, viewport, size, moveCamera]);
+  const viewNonce = useRef<number | null>(null);
+  useEffect(() => {
+    if (
+      !viewRequest ||
+      viewNonce.current === viewRequest.nonce ||
+      !viewport.width
+    )
+      return;
+    viewNonce.current = viewRequest.nonce;
+    if (viewRequest.kind === 'origin') {
+      moveCamera({
+        x: viewport.width / 2 - size / 2,
+        y: viewport.height / 2 - size / 2,
+      });
+    } else {
+      const nextZoom = Math.max(
+        MIN_MAP_ZOOM,
+        Math.min(
+          MAX_MAP_ZOOM,
+          (viewport.width - 128) / (map.width * MAP_CELL_SIZE),
+          (viewport.height - 128) / (map.height * MAP_CELL_SIZE)
+        )
+      );
+      moveCamera(
+        {
+          x:
+            viewport.width / 2 -
+            (map.minX + map.width / 2) * MAP_CELL_SIZE * nextZoom,
+          y:
+            viewport.height / 2 -
+            (map.minY + map.height / 2) * MAP_CELL_SIZE * nextZoom,
+        },
+        nextZoom
+      );
+    }
+  }, [viewRequest, viewport, map, size, moveCamera]);
+
+  const visible = getVisibleCells(
+    camera,
+    viewport.width,
+    viewport.height,
+    zoom
+  );
+  const range = getVisibleChunks(visible, map.chunkSize);
+  const { minX, minY, maxX, maxY } = range;
+  useEffect(() => {
+    if (viewport.width && viewport.height)
+      onViewportChange({ minX, minY, maxX, maxY });
+  }, [
+    minX,
+    minY,
+    maxX,
+    maxY,
+    viewport.width,
+    viewport.height,
+    onViewportChange,
+  ]);
+  const cellByPosition = useMemo(
+    () => new Map(cells.map((cell) => [`${cell.x}:${cell.y}`, cell])),
+    [cells]
+  );
+  const tokensByPosition = useMemo(() => getTokensByPosition(tokens), [tokens]);
+  const occupied = useMemo(() => {
+    const positions = new Set([
+      ...cellByPosition.keys(),
+      ...tokensByPosition.keys(),
+      ...notesByPosition.keys(),
+    ]);
+    if (selectedCell) positions.add(`${selectedCell.x}:${selectedCell.y}`);
+    return positions;
+  }, [cellByPosition, tokensByPosition, notesByPosition, selectedCell]);
+  const selectedToken = tokens.find((token) => token.id === selectedTokenId);
+  const canEditSelected =
+    canWrite &&
+    selectedToken &&
+    (selectedToken.visibility !== 'gm_only' || canEditGmTokens);
+  const cellAt = (point: DragPoint) => {
+    const rect = viewportRef.current!.getBoundingClientRect();
+    return {
+      x: Math.max(
+        -MAX_CELL_COORDINATE,
+        Math.min(
+          MAX_CELL_COORDINATE,
+          Math.floor(
+            (point.x - rect.left - stateRef.current.camera.x) /
+              (MAP_CELL_SIZE * stateRef.current.zoom)
+          )
+        )
+      ),
+      y: Math.max(
+        -MAX_CELL_COORDINATE,
+        Math.min(
+          MAX_CELL_COORDINATE,
+          Math.floor(
+            (point.y - rect.top - stateRef.current.camera.y) /
+              (MAP_CELL_SIZE * stateRef.current.zoom)
+          )
+        )
+      ),
+    };
+  };
+  const selectPosition = (point: DragPoint) => {
+    if (onPlaceToken?.(point)) return;
+    onSelectCell(
+      cellByPosition.get(`${point.x}:${point.y}`) ?? {
+        key: `${point.x}:${point.y}`,
+        ...point,
+        layer: '',
+        label: '',
+        category: '',
+        color: '',
+      }
+    );
+  };
+  const startAreaDrag = (
+    event: PointerEvent<HTMLElement>,
+    handle: AreaHandle
+  ) => {
+    if (!onSetBounds || event.button !== 0) return;
+    if (panMode || spacePan || navigating) return;
+    if (areaDrag.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setHover(null);
+    areaDrag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      handle,
+      start: {
+        minX: map.minX,
+        minY: map.minY,
+        width: map.width,
+        height: map.height,
+      },
+      dragging: false,
+    };
+  };
+  const onAreaPointerMove = (event: PointerEvent<HTMLElement>) => {
+    const drag = areaDrag.current;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.dragging) {
+      if (Math.hypot(dx, dy) < 4) return;
+      drag.dragging = true;
+    }
+    const px = MAP_CELL_SIZE * stateRef.current.zoom;
+    setAreaDraft(
+      computeAreaDrag(
+        drag.start,
+        drag.handle,
+        Math.round(dx / px),
+        Math.round(dy / px)
+      )
+    );
+  };
+  const onAreaPointerUp = (event: PointerEvent<HTMLElement>) => {
+    const drag = areaDrag.current;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    areaDrag.current = null;
+    if (drag.dragging) {
+      const draft = areaDraft;
+      setAreaDraft(null);
+      if (
+        draft &&
+        (draft.minX !== map.minX ||
+          draft.minY !== map.minY ||
+          draft.width !== map.width ||
+          draft.height !== map.height)
+      )
+        onSetBounds?.(draft);
+    }
+  };
+  const onAreaPointerCancel = (event: PointerEvent<HTMLElement>) => {
+    const drag = areaDrag.current;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    areaDrag.current = null;
+    setAreaDraft(null);
+  };
+  const measureGesture = () => {
+    const [a, b] = [...pointers.current.values()];
+    if (!a) return null;
+    return {
+      center: b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : a,
+      distance: b ? Math.hypot(b.x - a.x, b.y - a.y) : 0,
+    };
+  };
+  const pointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    const rightPan = event.button === 2 && rightClickPans;
+    if (event.button !== 0 && event.button !== 1 && !rightPan) return;
+    // Let the token's capture handler start rotation before canvas panning.
+    if (
+      rightPan &&
+      !spacePan &&
+      !panMode &&
+      !pointers.current.size &&
+      event.target instanceof Element &&
+      event.target.closest('[data-token-rotatable="true"]')
+    )
+      return;
+    // Portaled token-stack menus are not part of the canvas gesture surface.
+    if (
+      !(event.target instanceof Node) ||
+      !event.currentTarget.contains(event.target)
+    )
+      return;
+    pointers.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+    if (pointers.current.size === 1) suppressClick.current = false;
+    if (
+      pointers.current.size >= 2 ||
+      panMode ||
+      spacePan ||
+      event.button === 1 ||
+      rightPan
+    ) {
+      activeRotationCancelRef.current?.();
+      areaDrag.current = null;
+      setAreaDraft(null);
+      callbacksRef.current.onNavigationStart();
+      suppressClick.current = true;
+      setHover(null);
+      setNavigating(true);
+      gesture.current = measureGesture();
+      for (const id of pointers.current.keys())
+        event.currentTarget.setPointerCapture(id);
       event.preventDefault();
       event.stopPropagation();
-    },
-    []
-  );
+    }
+  };
+  const pointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!gesture.current && !areaDrag.current) {
+      const next = cellAt({ x: event.clientX, y: event.clientY });
+      setHover((current) =>
+        current?.x === next.x && current.y === next.y ? current : next
+      );
+    }
+    if (!pointers.current.has(event.pointerId)) return;
+    pointers.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+    const before = gesture.current;
+    const after = measureGesture();
+    if (!before || !after) return;
+    // Panning uses pointer deltas; only pinch zoom needs the viewport origin.
+    const rect =
+      before.distance > 0
+        ? event.currentTarget.getBoundingClientRect()
+        : { left: 0, top: 0 };
+    const nextZoom =
+      before.distance > 0 && after.distance > 0
+        ? Math.max(
+            MIN_MAP_ZOOM,
+            Math.min(
+              MAX_MAP_ZOOM,
+              (stateRef.current.zoom * after.distance) / before.distance
+            )
+          )
+        : stateRef.current.zoom;
+    const ratio = nextZoom / stateRef.current.zoom;
+    const current = stateRef.current.camera;
+    moveCamera(
+      {
+        x:
+          after.center.x -
+          rect.left -
+          (before.center.x - rect.left - current.x) * ratio,
+        y:
+          after.center.y -
+          rect.top -
+          (before.center.y - rect.top - current.y) * ratio,
+      },
+      nextZoom,
+      true
+    );
+    gesture.current = after;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const pointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    pointers.current.delete(event.pointerId);
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    if (gesture.current) gesture.current = measureGesture();
+    if (!pointers.current.size) setNavigating(false);
+  };
   const handleRotationCancelChange = useCallback(
     (cancel: (() => void) | null) => {
       activeRotationCancelRef.current = cancel;
@@ -372,190 +860,378 @@ export function MapCanvas({
   useHotkey(
     'Escape',
     (event) => {
-      const cancelRotation = activeRotationCancelRef.current;
-      if (!cancelRotation) return;
-
-      event.preventDefault();
-      cancelRotation();
+      if (
+        event.target instanceof HTMLElement &&
+        (event.target.closest('[role=dialog]') ||
+          event.target.closest('input, textarea, select, [contenteditable]'))
+      )
+        return;
+      activeRotationCancelRef.current?.();
+      onSelectCell(null);
     },
     { requireReset: true }
   );
-  const cellByPosition = useMemo(
-    () => new Map(cells.map((cell) => [`${cell.x}:${cell.y}`, cell])),
-    [cells]
-  );
-  const tokensByPosition = useMemo(() => getTokensByPosition(tokens), [tokens]);
-  const cellSize = MAP_CELL_SIZE * zoom;
-  const [highlightedKey, setHighlightedKey] = useState<string | null>(null);
-  const lastFocusNonceRef = useRef<number | null>(null);
-  const highlightTimeoutRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (!focusRequest) return;
-    if (focusRequest.nonce === lastFocusNonceRef.current) return;
-    lastFocusNonceRef.current = focusRequest.nonce;
-
-    const el = scrollContainerRef.current;
-    if (el) {
-      const targetLeft =
-        MAP_PADDING +
-        focusRequest.x * cellSize +
-        cellSize / 2 -
-        el.clientWidth / 2;
-      const targetTop =
-        MAP_PADDING +
-        MAP_HEADER_SIZE +
-        focusRequest.y * cellSize +
-        cellSize / 2 -
-        el.clientHeight / 2;
-      const reduceMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-      ).matches;
-      el.scrollTo({
-        left: targetLeft,
-        top: targetTop,
-        behavior: reduceMotion ? 'auto' : 'smooth',
-      });
-    }
-
-    setHighlightedKey(`${focusRequest.x}:${focusRequest.y}`);
-    if (highlightTimeoutRef.current) {
-      window.clearTimeout(highlightTimeoutRef.current);
-    }
-    highlightTimeoutRef.current = window.setTimeout(
-      () => setHighlightedKey(null),
-      1500
-    );
-  }, [cellSize, focusRequest]);
-
-  useEffect(
-    () => () => {
-      if (highlightTimeoutRef.current) {
-        window.clearTimeout(highlightTimeoutRef.current);
-      }
-    },
-    []
-  );
-  // eslint-disable-next-line react/incompatible-library -- TanStack Virtual returns non-memoizable functions; React Compiler skips memoizing this component
-  const columnVirtualizer = useVirtualizer({
-    count: width,
-    estimateSize: () => cellSize,
-    getScrollElement: () => scrollContainerRef.current,
-    horizontal: true,
-    overscan: MAP_OVERSCAN,
-  });
-  const rowVirtualizer = useVirtualizer({
-    count: height,
-    estimateSize: () => cellSize,
-    getScrollElement: () => scrollContainerRef.current,
-    overscan: MAP_OVERSCAN,
-  });
-  const measureRef = useRef<() => void>(() => {});
-  measureRef.current = () => {
-    columnVirtualizer.measure();
-    rowVirtualizer.measure();
+  // While dragging, the area (and the background stretched to it) previews
+  // the draft; otherwise both mirror the committed map.
+  const area = areaDraft ?? {
+    minX: map.minX,
+    minY: map.minY,
+    width: map.width,
+    height: map.height,
   };
+  const background = areaDraft
+    ? {
+        x: area.minX,
+        y: area.minY,
+        width: area.width,
+        height: area.height,
+      }
+    : {
+        x: map.backgroundX,
+        y: map.backgroundY,
+        width: map.backgroundWidth,
+        height: map.backgroundHeight,
+      };
+
   useEffect(() => {
-    measureRef.current();
-  }, [zoom]);
-  const virtualColumns = columnVirtualizer.getVirtualItems();
-  const virtualRows = rowVirtualizer.getVirtualItems();
+    if (!selectedCell) return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const active = document.activeElement;
+    if (!active || !viewport.contains(active)) return;
+    const el = viewport.querySelector<HTMLElement>(
+      `[data-map-x="${selectedCell.x}"][data-map-y="${selectedCell.y}"]`
+    );
+    if (el && el !== active) el.focus();
+  }, [selectedCell]);
 
   return (
-    <div className='relative z-10 flex size-full items-center justify-center'>
+    <>
       <div
+        ref={viewportRef}
+        tabIndex={0}
+        role='region'
+        aria-label={t`Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan.`}
         className={cn(
-          'relative max-h-full max-w-full overflow-scroll rounded-sm bg-background',
-          panMode && 'cursor-grab active:cursor-grabbing'
+          'absolute inset-0 touch-none overflow-hidden bg-[#080c10] outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-inset',
+          (panMode || spacePan) && 'cursor-grab',
+          navigating && 'cursor-grabbing'
         )}
-        onClickCapture={handlePanClickCapture}
-        onPointerCancel={handlePanPointerUp}
-        onPointerDown={handlePanPointerDown}
-        onPointerMove={handlePanPointerMove}
-        onPointerUp={handlePanPointerUp}
-        ref={scrollContainerRef}>
+        data-map-viewport='true'
+        data-camera-x={camera.x}
+        data-camera-y={camera.y}
+        data-cell-size={size}
+        onPointerDownCapture={pointerDown}
+        onPointerMoveCapture={pointerMove}
+        onPointerUpCapture={pointerUp}
+        onPointerCancelCapture={pointerUp}
+        onPointerLeave={() => setHover(null)}
+        onClickCapture={(event) => {
+          if (suppressClick.current || panMode || spacePan) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget)
+            selectPosition(cellAt({ x: event.clientX, y: event.clientY }));
+        }}
+        onContextMenu={(event) => {
+          if (rightClickPans) event.preventDefault();
+        }}
+        onKeyDown={(event) => {
+          const target = event.target;
+          const isGridTarget =
+            target === event.currentTarget ||
+            (target instanceof Element && target.hasAttribute('data-map-cell'));
+          if (!isGridTarget) return;
+          const point = selectedCell ?? { x: 0, y: 0 };
+          const delta = {
+            ArrowLeft: [-1, 0],
+            ArrowRight: [1, 0],
+            ArrowUp: [0, -1],
+            ArrowDown: [0, 1],
+          }[event.key];
+          if (delta) {
+            event.preventDefault();
+            const next = {
+              x: Math.max(
+                -MAX_CELL_COORDINATE,
+                Math.min(MAX_CELL_COORDINATE, point.x + delta[0]!)
+              ),
+              y: Math.max(
+                -MAX_CELL_COORDINATE,
+                Math.min(MAX_CELL_COORDINATE, point.y + delta[1]!)
+              ),
+            };
+            onSelectCell(
+              cellByPosition.get(`${next.x}:${next.y}`) ?? {
+                ...next,
+                key: `${next.x}:${next.y}`,
+                layer: '',
+                label: '',
+                category: '',
+                color: '',
+              }
+            );
+            viewportRef.current
+              ?.querySelector<HTMLElement>(
+                `[data-map-x="${next.x}"][data-map-y="${next.y}"]`
+              )
+              ?.focus();
+            if (
+              next.x < visible.minX ||
+              next.x >= visible.maxX ||
+              next.y < visible.minY ||
+              next.y >= visible.maxY
+            )
+              moveCamera({
+                x: viewport.width / 2 - (next.x + 0.5) * size,
+                y: viewport.height / 2 - (next.y + 0.5) * size,
+              });
+          } else if (event.key === 'Enter' && target === event.currentTarget) {
+            event.preventDefault();
+            selectPosition(point);
+          }
+        }}>
         <div
-          className='relative'
-          style={{
-            height:
-              rowVirtualizer.getTotalSize() + MAP_HEADER_SIZE + MAP_PADDING * 2,
-            width: columnVirtualizer.getTotalSize() + MAP_PADDING * 2,
-          }}>
-          {backgroundUrl && (
+          className='pointer-events-none absolute inset-0 will-change-transform'
+          style={{ transform: `translate3d(${camera.x}px, ${camera.y}px, 0)` }}>
+          <div
+            className='pointer-events-none absolute border border-dashed border-slate-600/30 bg-slate-800/10'
+            style={{
+              left: (area.minX - map.chunkSize) * size,
+              top: (area.minY - map.chunkSize) * size,
+              width: (area.width + map.chunkSize * 2) * size,
+              height: (area.height + map.chunkSize * 2) * size,
+            }}
+          />
+          <div
+            className='pointer-events-none absolute bg-[#10181f]'
+            style={{
+              left: area.minX * size,
+              top: area.minY * size,
+              width: area.width * size,
+              height: area.height * size,
+            }}
+          />
+          {map.backgroundUrl ? (
             <img
               alt=''
-              className='pointer-events-none absolute z-0 object-fill select-none'
+              src={map.backgroundUrl}
               draggable={false}
-              src={backgroundUrl}
+              className='pointer-events-none absolute max-w-none object-fill select-none'
               style={{
-                height: height * cellSize,
-                left: MAP_PADDING,
-                top: MAP_PADDING + MAP_HEADER_SIZE,
-                width: width * cellSize,
+                left: background.x * size,
+                top: background.y * size,
+                width: background.width * size,
+                height: background.height * size,
               }}
             />
-          )}
-          {virtualColumns.map((virtualColumn) => (
+          ) : null}
+          {showGrid ? (
             <div
-              className='absolute flex items-center justify-center border-b border-zinc-800 text-[10px] text-zinc-600'
-              key={`column-${virtualColumn.key}`}
+              className='pointer-events-none absolute'
               style={{
-                height: MAP_HEADER_SIZE,
-                left: MAP_PADDING + virtualColumn.start,
-                top: MAP_PADDING,
-                width: virtualColumn.size,
-              }}>
-              {virtualColumn.index + 1}
-            </div>
-          ))}
-          {virtualRows.flatMap((virtualRow) =>
-            virtualColumns.map((virtualColumn) => {
-              const row = virtualRow.index;
-              const column = virtualColumn.index;
-              const cell = cellByPosition.get(`${column}:${row}`);
-              const selected =
-                !!selectedCell &&
-                selectedCell.x === column &&
-                selectedCell.y === row;
-              return (
-                <MapCanvasCell
-                  canEditGmTokens={canEditGmTokens}
-                  canRemove={canRemove}
-                  canWrite={canWrite}
-                  cell={cell}
-                  column={column}
-                  disableTokenDrag={disableTokenDrag}
-                  hasBackground={!!backgroundUrl}
-                  highlighted={highlightedKey === `${column}:${row}`}
-                  key={`${column}:${row}`}
-                  noteCount={
-                    notesByPosition?.get(`${column}:${row}`)?.length ?? 0
-                  }
-                  onEditToken={onEditToken}
-                  onPlaceToken={onPlaceToken}
-                  onRemoveToken={onRemoveToken}
-                  onRotateToken={onRotateToken}
-                  onRotationCancelChange={handleRotationCancelChange}
-                  onSelectCell={onSelectCell}
-                  onSelectToken={onSelectToken}
-                  onViewToken={onViewToken}
-                  row={row}
-                  selected={selected}
-                  selectedTokenId={selectedTokenId}
-                  showGrid={showGrid}
-                  style={{
-                    height: virtualRow.size,
-                    left: MAP_PADDING + virtualColumn.start,
-                    top: MAP_PADDING + MAP_HEADER_SIZE + virtualRow.start,
-                    width: virtualColumn.size,
-                  }}
-                  tokens={tokensByPosition.get(`${column}:${row}`) ?? []}
-                />
-              );
-            })
-          )}
+                backgroundImage:
+                  'linear-gradient(to right, #64748b30 1px, transparent 1px), linear-gradient(to bottom, #64748b30 1px, transparent 1px)',
+                backgroundSize: `${size}px ${size}px`,
+                left: (visible.minX - 1) * size,
+                top: (visible.minY - 1) * size,
+                width: (visible.maxX - visible.minX + 2) * size,
+                height: (visible.maxY - visible.minY + 2) * size,
+              }}
+            />
+          ) : null}
+          <div
+            className='pointer-events-none absolute border-2 border-slate-400/60'
+            style={{
+              left: area.minX * size,
+              top: area.minY * size,
+              width: area.width * size,
+              height: area.height * size,
+            }}
+          />
+          {hover && !navigating ? (
+            <div
+              className='pointer-events-none absolute border border-sky-300/60 bg-sky-300/10'
+              style={{
+                left: hover.x * size,
+                top: hover.y * size,
+                width: size,
+                height: size,
+              }}
+            />
+          ) : null}
+          {[...occupied].map((key) => {
+            const [x, y] = key.split(':').map(Number);
+            if (
+              x === undefined ||
+              y === undefined ||
+              x < visible.minX ||
+              x >= visible.maxX ||
+              y < visible.minY ||
+              y >= visible.maxY
+            )
+              return null;
+            return (
+              <MapCanvasCell
+                key={key}
+                canEditGmTokens={canEditGmTokens}
+                canWrite={canWrite}
+                cell={cellByPosition.get(key)}
+                column={x}
+                row={y}
+                disableTokenDrag={disableTokenDrag || spacePan || navigating}
+                highlighted={focusRequest?.x === x && focusRequest?.y === y}
+                noteCount={notesByPosition.get(key)?.length ?? 0}
+                onPlaceToken={onPlaceToken}
+                onRotateToken={onRotateToken}
+                onRotationCancelChange={handleRotationCancelChange}
+                onSelectCell={onSelectCell}
+                onSelectToken={onSelectToken}
+                onViewToken={onViewToken}
+                selected={selectedCell?.x === x && selectedCell?.y === y}
+                selectedTokenId={selectedTokenId}
+                tokens={tokensByPosition.get(key) ?? EMPTY_TOKENS}
+                cellSize={size}
+              />
+            );
+          })}
+          {onSetBounds && !navigating
+            ? AREA_HANDLE_DEFS.map(({ id, cursor }) => {
+                const handleSize = 12;
+                const left =
+                  (id.includes('w')
+                    ? area.minX
+                    : id.includes('e')
+                      ? area.minX + area.width
+                      : area.minX + area.width / 2) *
+                    size -
+                  handleSize / 2;
+                const top =
+                  (id.includes('n')
+                    ? area.minY
+                    : id.includes('s')
+                      ? area.minY + area.height
+                      : area.minY + area.height / 2) *
+                    size -
+                  handleSize / 2;
+                return (
+                  <div
+                    key={id}
+                    className='pointer-events-auto absolute z-30 rounded-sm border border-slate-500 bg-slate-300/90'
+                    style={{
+                      left,
+                      top,
+                      width: handleSize,
+                      height: handleSize,
+                      cursor,
+                      touchAction: 'none',
+                    }}
+                    onPointerCancel={onAreaPointerCancel}
+                    onPointerDown={(event) => startAreaDrag(event, id)}
+                    onPointerMove={onAreaPointerMove}
+                    onPointerUp={onAreaPointerUp}
+                  />
+                );
+              })
+            : null}
         </div>
       </div>
-    </div>
+      {selectedToken ? (
+        <div
+          className='absolute top-16 left-1/2 z-30 flex max-w-[calc(100%-7rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-600 bg-slate-950/95 p-1 shadow-lg'
+          data-token-drag-cancel-zone='true'
+          aria-label={t`Selected token`}>
+          <MapTokenStackPopover
+            canEditGmTokens={canEditGmTokens}
+            canRemove={canRemove}
+            canWrite={canWrite}
+            onRemoveToken={onRemoveToken}
+            onSelectToken={onSelectToken}
+            onViewToken={onViewToken}
+            selectedTokenId={selectedTokenId}
+            tokens={
+              tokensByPosition.get(
+                `${selectedToken.posX}:${selectedToken.posY}`
+              ) ?? []
+            }
+          />
+          <span className='max-w-36 truncate px-2 text-sm'>
+            {getPlacedTokenName(selectedToken)}
+          </span>
+          <Button
+            size='icon'
+            variant='ghost'
+            className='size-11'
+            aria-label={t`View character sheet`}
+            onClick={() => onViewToken(selectedToken.id)}>
+            <BookOpen />
+          </Button>
+          {canEditSelected ? (
+            <>
+              <Button
+                size='icon'
+                variant='ghost'
+                className='size-11'
+                aria-label={t`Edit token`}
+                onClick={() => onEditToken(selectedToken.id)}>
+                <Pencil />
+              </Button>
+              <Button
+                size='icon'
+                variant='ghost'
+                className='size-11'
+                aria-label={t`Rotate left`}
+                onClick={() =>
+                  onRotateToken(
+                    selectedToken.id,
+                    (selectedToken.rotation + 315) % 360
+                  )
+                }>
+                <RotateCcw />
+              </Button>
+              <Button
+                size='icon'
+                variant='ghost'
+                className='size-11'
+                aria-label={t`Rotate right`}
+                onClick={() =>
+                  onRotateToken(
+                    selectedToken.id,
+                    (selectedToken.rotation + 45) % 360
+                  )
+                }>
+                <RotateCw />
+              </Button>
+            </>
+          ) : null}
+          {canRemove ? (
+            <Button
+              size='icon'
+              variant='ghost'
+              className='size-11 text-rose-300'
+              aria-label={t`Remove token`}
+              onClick={() => onRemoveToken(selectedToken.id)}>
+              <Trash2 />
+            </Button>
+          ) : null}
+          <Button
+            size='icon'
+            variant='ghost'
+            className='size-11'
+            aria-label={t`Clear selection`}
+            onClick={() => onSelectCell(null)}>
+            <X />
+          </Button>
+        </div>
+      ) : null}
+      <div className='pointer-events-none absolute bottom-24 left-3 rounded bg-slate-950/80 px-2 py-1 text-xs text-slate-400'>
+        {hover ? `${hover.x}, ${hover.y} · ` : ''}
+        {area.width} × {area.height}
+      </div>
+    </>
   );
 }

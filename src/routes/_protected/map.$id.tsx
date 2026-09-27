@@ -79,7 +79,9 @@ export const Route = createFileRoute('/_protected/map/$id')({
 
     const [, selectedMap] = await Promise.all([
       tokenTemplatesCollection.preload(),
-      queryClient.query(trpc.map.getMapById.queryOptions(id)),
+      queryClient.query(
+        trpc.map.getMapById.queryOptions({ id, includeChunks: false })
+      ),
       notesCollection.preload(),
       tokenInstancesCollection.preload(),
       tokenTemplateReferencesCollection.preload(),
@@ -129,7 +131,7 @@ function RouteComponent() {
 function ExistingMapEditor({ id: mapId }: { id: string }) {
   const { queryClient, trpc, trpcClient } = Route.useRouteContext();
   const { data: map } = useSuspenseQuery(
-    trpc.map.getMapById.queryOptions(mapId)
+    trpc.map.getMapById.queryOptions({ id: mapId, includeChunks: false })
   );
 
   useEffect(() => {
@@ -137,10 +139,15 @@ function ExistingMapEditor({ id: mapId }: { id: string }) {
       trpcClient,
       mapId,
       RefetchChannel.mapDetails(mapId),
-      () => {
+      (event) => {
         void queryClient.invalidateQueries({
-          queryKey: trpc.map.getMapById.queryKey(mapId),
+          queryKey: trpc.map.getMapById.pathKey(),
         });
+        if (event.channel === null) {
+          void queryClient.invalidateQueries({
+            queryKey: trpc.map.getChunks.pathKey(),
+          });
+        }
         void queryClient.invalidateQueries({
           queryKey: trpc.map.sharedWith.queryKey(mapId),
         });
@@ -151,7 +158,7 @@ function ExistingMapEditor({ id: mapId }: { id: string }) {
 
   return (
     <ClientOnly fallback={<Loader />}>
-      <MapEditor map={map} />
+      <MapEditor key={mapId} map={map} />
     </ClientOnly>
   );
 }

@@ -5,9 +5,11 @@ import type { MapDragData } from '@/utils/map-dnd';
 import { tokenTypeSelectedClasses } from '@/utils/token-sheet-styles';
 
 export function MapDragPreview({
+  size,
   canceling,
   dragData,
 }: {
+  size: number;
   canceling: boolean;
   dragData: MapDragData | null;
 }) {
@@ -15,8 +17,13 @@ export function MapDragPreview({
 
   return (
     <div
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.max(10, size * 0.375),
+      }}
       className={cn(
-        'relative flex size-10 items-center justify-center rounded-full border text-sm font-bold uppercase shadow-xl',
+        'relative flex items-center justify-center rounded-full border text-sm font-bold uppercase shadow-xl',
         tokenTypeSelectedClasses,
         canceling && 'border-rose-400 bg-rose-950/80 text-rose-100'
       )}

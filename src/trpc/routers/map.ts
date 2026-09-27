@@ -6,6 +6,8 @@ import {
   count,
   desc,
   eq,
+  gte,
+  lte,
   ilike,
   inArray,
   isNotNull,
@@ -13,7 +15,6 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
-import z from 'zod';
 
 import { db } from '@/db';
 import {
@@ -21,6 +22,7 @@ import {
   hasMapWriteAccess,
   resolveMapAccessRole,
 } from '@/db/access';
+import { withMapBounds } from '@/db/map-bounds';
 import {
   asset,
   map,
@@ -31,10 +33,18 @@ import {
   mapView,
   user,
 } from '@/db/schema';
-import { getSizeDimensions } from '@/db/schemas/map/size/validation';
-import { mapInsertSchema } from '@/db/schemas/map/validation';
+import {
+  getMapByIdInputSchema,
+  mapChunksInputSchema,
+  mapIdInputSchema,
+  mapInsertSchema,
+  mapShareInputSchema,
+  setMapBackgroundInputSchema,
+  setMapBoundsInputSchema,
+} from '@/db/schemas/map/validation';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
+import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
 import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   type MapTableSortColumn,
@@ -137,7 +147,7 @@ export const mapRouter = router({
       };
     }),
   markViewed: protectedProcedure
-    .input(z.string().min(1))
+    .input(mapIdInputSchema)
     .mutation(async ({ ctx: { auth }, input }) => {
       if (!(await getMapAccessRole(input, auth.user.id))) {
         throw new TRPCError({ code: 'FORBIDDEN' });
@@ -148,9 +158,32 @@ export const mapRouter = router({
         .returning({ mapId: mapView.mapId });
       return removed.length > 0;
     }),
+  getChunks: protectedProcedure
+    .input(mapChunksInputSchema)
+    .query(async ({ ctx: { auth }, input }) => {
+      if (!(await getMapAccessRole(input.mapId, auth.user.id))) {
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      }
+      return db
+        .select(mapChunkColumnsWithoutMapId)
+        .from(mapChunk)
+        .where(
+          and(
+            eq(mapChunk.mapId, input.mapId),
+            gte(mapChunk.chunkX, input.minX),
+            lte(mapChunk.chunkX, input.maxX),
+            gte(mapChunk.chunkY, input.minY),
+            lte(mapChunk.chunkY, input.maxY)
+          )
+        );
+    }),
   getMapById: protectedProcedure
-    .input(z.string().nullish())
-    .query(async ({ input, ctx: { auth, i18n } }) => {
+    .input(getMapByIdInputSchema)
+    .query(async ({ input: request, ctx: { auth, i18n } }) => {
+      const input =
+        typeof request === 'object' && request ? request.id : request;
+      const includeChunks =
+        typeof request === 'object' && request ? request.includeChunks : true;
       if (!input) {
         return;
       }
@@ -182,10 +215,12 @@ export const mapRouter = router({
         });
       }
 
-      const mapChunks = await db
-        .select(mapChunkColumnsWithoutMapId)
-        .from(mapChunk)
-        .where(eq(mapChunk.mapId, input));
+      const mapChunks = includeChunks
+        ? await db
+            .select(mapChunkColumnsWithoutMapId)
+            .from(mapChunk)
+            .where(eq(mapChunk.mapId, input))
+        : [];
       const backgroundUrl = await getBackgroundUrl(
         selectedMap.mapData.backgroundAssetId
       );
@@ -197,7 +232,7 @@ export const mapRouter = router({
       };
     }),
   sharedWith: protectedProcedure
-    .input(z.string().min(1))
+    .input(mapIdInputSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
       const accessRole = await getMapAccessRole(input, auth.user.id);
       if (!accessRole) {
@@ -249,12 +284,7 @@ export const mapRouter = router({
       ];
     }),
   setBackground: protectedProcedure
-    .input(
-      z.object({
-        mapId: z.string().min(1),
-        assetId: z.string().min(1).nullable().optional(),
-      })
-    )
+    .input(setMapBackgroundInputSchema)
     .mutation(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
         throw new TRPCError({
@@ -282,25 +312,84 @@ export const mapRouter = router({
           });
         }
       }
-      const [updated] = await db
-        .update(map)
-        .set({ backgroundAssetId: input.assetId ?? null })
-        .where(eq(map.id, input.mapId))
-        .returning({ id: map.id });
-      if (!updated) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: ctx.i18n.t(msg`Map not found`),
-        });
-      }
+      const updated = await withMapBounds(input.mapId, async (tx, current) => {
+        const [updated] = await tx
+          .update(map)
+          .set({
+            backgroundAssetId: input.assetId ?? null,
+            // First attachment fits the current map; replacing an image preserves alignment.
+            ...(!current.backgroundAssetId && input.assetId
+              ? {
+                  backgroundX: current.minX,
+                  backgroundY: current.minY,
+                  backgroundWidth: current.width,
+                  backgroundHeight: current.height,
+                }
+              : {}),
+          })
+          .where(eq(map.id, input.mapId))
+          .returning({ id: map.id });
+        if (!updated) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: ctx.i18n.t(msg`Map not found`),
+          });
+        }
+        return updated;
+      });
       publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
       publishCollectionChange(RefetchChannel.mapList);
       return updated.id;
     }),
+  setBounds: protectedProcedure
+    .input(setMapBoundsInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: ctx.i18n.t(
+            msg`You do not have permission to modify this map`
+          ),
+        });
+      }
+      // Manual override sets the active area exactly; it is not recomputed
+      // from content and is not bound to the 1:1 growth rule.
+      const [current] = await db
+        .select({ id: map.id, backgroundAssetId: map.backgroundAssetId })
+        .from(map)
+        .where(eq(map.id, input.mapId))
+        .limit(1);
+      if (!current) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Map not found' });
+      }
+      await db
+        .update(map)
+        .set({
+          minX: input.minX,
+          minY: input.minY,
+          width: input.width,
+          height: input.height,
+          ...(current.backgroundAssetId
+            ? {
+                backgroundX: input.minX,
+                backgroundY: input.minY,
+                backgroundWidth: input.width,
+                backgroundHeight: input.height,
+              }
+            : {}),
+        })
+        .where(eq(map.id, input.mapId));
+      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
+      return input.mapId;
+    }),
   insert: protectedProcedure
     .input(mapInsertSchema)
     .mutation(async ({ input, ctx }) => {
-      const { chunkSize, height, width } = getSizeDimensions(input.size);
+      const { chunkSize, width, height } = {
+        chunkSize: DEFAULT_CHUNK_SIZE,
+        width: 16,
+        height: 16,
+      };
       const [created] = await db
         .insert(map)
         .values({
@@ -310,6 +399,10 @@ export const mapRouter = router({
           width,
           height,
           chunkSize,
+          initialWidth: width,
+          initialHeight: height,
+          backgroundWidth: width,
+          backgroundHeight: height,
         })
         .returning({ id: map.id });
       if (!created) {
@@ -322,13 +415,7 @@ export const mapRouter = router({
       return created.id;
     }),
   share: protectedProcedure
-    .input(
-      z.object({
-        mapId: z.string().min(1),
-        role: z.enum(['viewer', 'player', 'gm']).default('viewer'),
-        userIds: z.array(z.string().min(1)).min(1).max(100),
-      })
-    )
+    .input(mapShareInputSchema)
     .mutation(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
         throw new TRPCError({
