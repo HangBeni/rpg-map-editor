@@ -331,7 +331,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   );
 
   return (
-    <div className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-[#07090b] text-zinc-100'>
+    <div className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-[#07090b] text-zinc-100 scheme-dark'>
       <EditorTopbar mapName={map?.name} newMap={newMap} mapId={map?.id} />
 
       <DndContext

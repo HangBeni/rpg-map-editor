@@ -58,7 +58,7 @@ export function DraggablesSidebar(
         className='min-h-0 flex-1'
         onValueChange={(tab) => setActiveTab(tab as DraggablesSidebarTabs)}
         value={activeTab}>
-        <TabsList className='w-full overflow-x-scroll rounded-none *:min-w-max'>
+        <TabsList className='w-full overflow-hidden rounded-none *:min-w-max'>
           {baseTabs.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}
