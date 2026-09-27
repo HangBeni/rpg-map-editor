@@ -15,6 +15,7 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
+import { isDeepStrictEqual } from 'node:util';
 
 import { db } from '@/db';
 import {
@@ -42,6 +43,10 @@ import {
   setMapBackgroundInputSchema,
   setMapBoundsInputSchema,
 } from '@/db/schemas/map/validation';
+import {
+  tileStrokeSchema,
+  type TileStrokeChange,
+} from '@/db/schemas/tile-definition/validation';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
@@ -176,6 +181,128 @@ export const mapRouter = router({
             lte(mapChunk.chunkY, input.maxY)
           )
         );
+    }),
+  paintTiles: protectedProcedure
+    .input(tileStrokeSchema)
+    .mutation(async ({ ctx: { auth }, input }) => {
+      const role = await getMapAccessRole(input.mapId, auth.user.id);
+      if (!role) throw new TRPCError({ code: 'NOT_FOUND' });
+      if (role !== 'owner' && role !== 'gm')
+        throw new TRPCError({ code: 'FORBIDDEN' });
+
+      const result = await withMapBounds(
+        input.mapId,
+        async (tx, currentMap) => {
+          const grouped = new Map<string, typeof input.changes>();
+          for (const change of input.changes) {
+            const chunkX = Math.floor(change.x / currentMap.chunkSize);
+            const chunkY = Math.floor(change.y / currentMap.chunkSize);
+            const groupKey = `${chunkX}:${chunkY}`;
+            const group = grouped.get(groupKey) ?? [];
+            group.push(change);
+            grouped.set(groupKey, group);
+          }
+
+          const changed: {
+            x: number;
+            y: number;
+            before: TileStrokeChange['expected'];
+            after: TileStrokeChange['next'];
+          }[] = [];
+          let expandsBounds = false;
+
+          for (const [groupKey, group] of grouped) {
+            const [chunkX, chunkY] = groupKey.split(':').map(Number);
+            const [chunk] = await tx
+              .select()
+              .from(mapChunk)
+              .where(
+                and(
+                  eq(mapChunk.mapId, input.mapId),
+                  eq(mapChunk.chunkX, chunkX!),
+                  eq(mapChunk.chunkY, chunkY!),
+                  eq(mapChunk.layer, 'terrain')
+                )
+              )
+              .for('update');
+            const tiles = { ...chunk?.tiles };
+            let chunkChanged = false;
+
+            for (const change of group) {
+              const localX = change.x - chunkX! * currentMap.chunkSize;
+              const localY = change.y - chunkY! * currentMap.chunkSize;
+              const key = `${localX},${localY}`;
+              const before = (
+                Object.hasOwn(tiles, key) ? tiles[key] : null
+              ) as TileStrokeChange['expected'];
+              if (!isDeepStrictEqual(before, change.expected))
+                throw new TRPCError({
+                  code: 'CONFLICT',
+                  message: 'A tile changed while this stroke was being edited.',
+                });
+              if (isDeepStrictEqual(before, change.next)) continue;
+
+              if (change.next) {
+                tiles[key] = change.next;
+                if (
+                  change.x < currentMap.minX ||
+                  change.x >= currentMap.minX + currentMap.width ||
+                  change.y < currentMap.minY ||
+                  change.y >= currentMap.minY + currentMap.height
+                )
+                  expandsBounds = true;
+              } else {
+                delete tiles[key];
+              }
+              chunkChanged = true;
+              changed.push({
+                x: change.x,
+                y: change.y,
+                before,
+                after: change.next,
+              });
+            }
+
+            if (!chunkChanged) continue;
+            if (chunk) {
+              await tx
+                .update(mapChunk)
+                .set({
+                  tiles,
+                  version: sql`${mapChunk.version} + 1`,
+                })
+                .where(
+                  and(
+                    eq(mapChunk.mapId, input.mapId),
+                    eq(mapChunk.chunkX, chunkX!),
+                    eq(mapChunk.chunkY, chunkY!),
+                    eq(mapChunk.layer, 'terrain')
+                  )
+                );
+            } else {
+              await tx.insert(mapChunk).values({
+                mapId: input.mapId,
+                chunkX: chunkX!,
+                chunkY: chunkY!,
+                layer: 'terrain',
+                tiles,
+                version: 1,
+              });
+            }
+          }
+          return { changed, expandsBounds };
+        },
+        ({ expandsBounds }) => expandsBounds
+      );
+
+      if (result.changed.length) {
+        publishCollectionChange(RefetchChannel.mapChunks(input.mapId));
+        if (result.expandsBounds) {
+          publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
+          publishCollectionChange(RefetchChannel.mapList);
+        }
+      }
+      return result;
     }),
   getMapById: protectedProcedure
     .input(getMapByIdInputSchema)

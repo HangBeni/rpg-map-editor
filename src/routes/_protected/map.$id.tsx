@@ -135,25 +135,44 @@ function ExistingMapEditor({ id: mapId }: { id: string }) {
   );
 
   useEffect(() => {
-    const subscription = subscribeCollection(
+    const detailsSubscription = subscribeCollection(
       trpcClient,
       mapId,
       RefetchChannel.mapDetails(mapId),
-      (event) => {
+      () => {
         void queryClient.invalidateQueries({
           queryKey: trpc.map.getMapById.pathKey(),
         });
-        if (event.channel === null) {
-          void queryClient.invalidateQueries({
-            queryKey: trpc.map.getChunks.pathKey(),
-          });
-        }
         void queryClient.invalidateQueries({
           queryKey: trpc.map.sharedWith.queryKey(mapId),
         });
       }
     );
-    return () => subscription.unsubscribe();
+    const chunksSubscription = subscribeCollection(
+      trpcClient,
+      mapId,
+      RefetchChannel.mapChunks(mapId),
+      () => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.map.getChunks.pathKey(),
+        });
+      }
+    );
+    const librarySubscription = subscribeCollection(
+      trpcClient,
+      mapId,
+      RefetchChannel.tileLibrary,
+      () => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.tileDefinition.list.pathKey(),
+        });
+      }
+    );
+    return () => {
+      detailsSubscription.unsubscribe();
+      chunksSubscription.unsubscribe();
+      librarySubscription.unsubscribe();
+    };
   }, [mapId, queryClient, trpc, trpcClient]);
 
   return (

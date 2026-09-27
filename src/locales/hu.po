@@ -814,6 +814,9 @@ msgstr "Felhasználók keresése..."
 msgid "Search..."
 msgstr "Keresés..."
 
+msgid "See through tiles"
+msgstr "Átlátszó lapkák"
+
 msgid "Select"
 msgstr "Kiválasztás"
 

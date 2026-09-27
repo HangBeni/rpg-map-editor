@@ -5,6 +5,7 @@ import { mapRouter } from './map';
 import { noteRouter } from './note';
 import { presenceRouter } from './presence';
 import { syncRouter } from './sync';
+import { tileDefinitionRouter } from './tile-definition';
 import { tokenRouter } from './token';
 import { tokenTemplateRouter } from './token-template';
 import { userRouter } from './user';
@@ -16,6 +17,7 @@ export const appRouter = router({
   presence: presenceRouter,
   sync: syncRouter,
   token: tokenRouter,
+  tileDefinition: tileDefinitionRouter,
   tokenTemplate: tokenTemplateRouter,
   user: userRouter,
 });

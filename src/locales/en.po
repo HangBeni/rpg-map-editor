@@ -851,6 +851,9 @@ msgstr "Search users..."
 msgid "Search..."
 msgstr "Search..."
 
+msgid "See through tiles"
+msgstr "See through tiles"
+
 msgid "Select"
 msgstr "Select"
 

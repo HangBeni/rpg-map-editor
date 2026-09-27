@@ -135,11 +135,14 @@ export function useMapEditorActions({
     ) => {
       if (!tokenInstancesCollection) return;
       try {
-        const transaction = tokenInstancesCollection.update(tokenId, (draft) => {
-          Object.assign(draft, patch);
-          draft.modifiedBy = userId ?? draft.modifiedBy;
-          draft.updatedAt = new Date();
-        });
+        const transaction = tokenInstancesCollection.update(
+          tokenId,
+          (draft) => {
+            Object.assign(draft, patch);
+            draft.modifiedBy = userId ?? draft.modifiedBy;
+            draft.updatedAt = new Date();
+          }
+        );
         watchTransaction(transaction);
       } catch (error) {
         showActionError(error);
@@ -233,11 +236,14 @@ export function useMapEditorActions({
       const token = tokens.find((candidate) => candidate.id === tokenId);
 
       try {
-        const transaction = tokenInstancesCollection.update(tokenId, (draft) => {
-          draft.rotation = rotation;
-          draft.modifiedBy = userId ?? draft.modifiedBy;
-          draft.updatedAt = new Date();
-        });
+        const transaction = tokenInstancesCollection.update(
+          tokenId,
+          (draft) => {
+            draft.rotation = rotation;
+            draft.modifiedBy = userId ?? draft.modifiedBy;
+            draft.updatedAt = new Date();
+          }
+        );
         watchTransaction(transaction);
       } catch (error) {
         showActionError(error);
@@ -280,17 +286,20 @@ export function useMapEditorActions({
           throw new Error(t`Token template not found`);
         }
 
-        const transaction = tokenInstancesCollection.update(input.id, (draft) => {
-          draft.templateId = input.templateId;
-          draft.nameOverride = input.nameOverride;
-          draft.posX = input.posX;
-          draft.posY = input.posY;
-          draft.rotation = input.rotation;
-          draft.visibility = input.visibility;
-          draft.metadata = input.metadata;
-          draft.modifiedBy = userId ?? draft.modifiedBy;
-          draft.updatedAt = new Date();
-        });
+        const transaction = tokenInstancesCollection.update(
+          input.id,
+          (draft) => {
+            draft.templateId = input.templateId;
+            draft.nameOverride = input.nameOverride;
+            draft.posX = input.posX;
+            draft.posY = input.posY;
+            draft.rotation = input.rotation;
+            draft.visibility = input.visibility;
+            draft.metadata = input.metadata;
+            draft.modifiedBy = userId ?? draft.modifiedBy;
+            draft.updatedAt = new Date();
+          }
+        );
         await transaction.isPersisted.promise;
       } catch (error) {
         showActionError(error);
@@ -471,7 +480,14 @@ export function useMapEditorActions({
         showActionError(error);
       }
     },
-    [canCreateNote, mapId, notesCollection, userId, watchTransaction, showActionError]
+    [
+      canCreateNote,
+      mapId,
+      notesCollection,
+      userId,
+      watchTransaction,
+      showActionError,
+    ]
   );
 
   const updateNote = useCallback(
@@ -524,6 +540,7 @@ export function useMapEditorActions({
     editingTokenId: activeEditingTokenId,
     editToken,
     placeToken,
+    record,
     redo,
     removeToken,
     rotateToken,

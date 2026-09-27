@@ -1,4 +1,4 @@
-export type EditorTool = 'erase' | 'select' | 'pan';
+export type EditorTool = 'brush' | 'erase' | 'select' | 'pan';
 
 export type ParsedCell = {
   key: string;
@@ -8,17 +8,6 @@ export type ParsedCell = {
   label: string;
   category: string;
   color: string;
-};
-
-export type TileOption = {
-  id: string;
-  label: string;
-  category: string;
-  color: string;
-  count: number;
-};
-
-export type TileCategoryGroup = {
-  category: string;
-  options: TileOption[];
+  character?: string;
+  value?: unknown;
 };

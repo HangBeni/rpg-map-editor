@@ -1,10 +1,13 @@
 import { t } from '@lingui/core/macro';
 import {
   Crosshair,
+  Eraser,
   Expand,
+  Eye,
   Grid3X3,
   Hand,
   MousePointer2,
+  Paintbrush,
   Undo2,
   ZoomIn,
   ZoomOut,
@@ -16,6 +19,7 @@ import type { EditorTool } from '@/utils/editor-types';
 import { SharePopover } from './share-popover';
 
 export function EditorFooter({
+  canEditTiles,
   canRedo,
   canUndo,
   mapId,
@@ -24,14 +28,17 @@ export function EditorFooter({
   onFit,
   onOrigin,
   onToggleGrid,
+  onToggleSeeThroughTiles,
   onToolChange,
   onUndo,
   onZoomIn,
   onZoomOut,
+  seeThroughTiles,
   showGrid,
   tool,
   zoom,
 }: {
+  canEditTiles?: boolean;
   canRedo?: boolean;
   canUndo?: boolean;
   mapId?: string;
@@ -40,10 +47,12 @@ export function EditorFooter({
   onFit?: () => void;
   onOrigin?: () => void;
   onToggleGrid?: () => void;
+  onToggleSeeThroughTiles?: () => void;
   onToolChange?: (tool: EditorTool) => void;
   onUndo?: () => void;
   onZoomIn?: () => void;
   onZoomOut?: () => void;
+  seeThroughTiles?: boolean;
   showGrid?: boolean;
   tool?: EditorTool;
   zoom?: number;
@@ -68,6 +77,20 @@ export function EditorFooter({
           label={t`Pan`}
           onClick={() => onToolChange?.('pan')}>
           <Hand />
+        </IconButton>
+        <IconButton
+          active={tool === 'brush'}
+          disabled={!canEditTiles}
+          label={t`Paint tiles`}
+          onClick={() => onToolChange?.('brush')}>
+          <Paintbrush />
+        </IconButton>
+        <IconButton
+          active={tool === 'erase'}
+          disabled={!canEditTiles}
+          label={t`Erase tiles`}
+          onClick={() => onToolChange?.('erase')}>
+          <Eraser />
         </IconButton>
         <IconButton disabled={!canUndo} label={t`Undo`} onClick={onUndo}>
           <Undo2 />
@@ -104,6 +127,12 @@ export function EditorFooter({
           label={t`Toggle grid`}
           onClick={onToggleGrid}>
           <Grid3X3 />
+        </IconButton>
+        <IconButton
+          active={seeThroughTiles}
+          label={t`See through tiles`}
+          onClick={onToggleSeeThroughTiles}>
+          <Eye />
         </IconButton>
       </div>
       <div className='pointer-events-auto rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'>

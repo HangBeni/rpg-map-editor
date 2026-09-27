@@ -9,7 +9,8 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 /** All spatial writers lock the map first, then mutate content and recompute bounds. */
 export async function withMapBounds<T>(
   mapId: string,
-  write: (tx: Transaction, current: typeof map.$inferSelect) => Promise<T>
+  write: (tx: Transaction, current: typeof map.$inferSelect) => Promise<T>,
+  shouldRecompute: (result: T) => boolean = () => true
 ) {
   return db.transaction(async (tx) => {
     const [locked] = await tx
@@ -19,6 +20,7 @@ export async function withMapBounds<T>(
       .for('update');
     if (!locked) throw new TRPCError({ code: 'NOT_FOUND' });
     const result = await write(tx, locked);
+    if (!shouldRecompute(result)) return result;
     const [current] = await tx.select().from(map).where(eq(map.id, mapId));
     if (!current) throw new TRPCError({ code: 'NOT_FOUND' });
     // Aggregate on the server; tile payloads never travel to the client for bounds.
