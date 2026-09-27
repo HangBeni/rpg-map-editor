@@ -29,12 +29,13 @@ export function DraggablesSidebar(
 ) {
   const { t } = useLingui();
   const [activeTab, setActiveTab] = useState<DraggablesSidebarTabs>('tokens');
-  // Defined in the component so labels re-render on language change.
+
   const baseTabs: { label: string; value: DraggablesSidebarTabs }[] = [
     { label: t`Visible tiles`, value: 'tiles' },
     { label: t`Tokens`, value: 'tokens' },
     { label: t`Background`, value: 'background' },
   ];
+
   const {
     background,
     canPlaceToken,
@@ -58,13 +59,11 @@ export function DraggablesSidebar(
         onValueChange={(tab) => setActiveTab(tab as DraggablesSidebarTabs)}
         value={activeTab}>
         <TabsList className='w-full overflow-x-scroll rounded-none *:min-w-max'>
-          {baseTabs
-            .filter((tab) => tab.value !== 'background' || !!background)
-            .map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value}>
-                {tab.label}
-              </TabsTrigger>
-            ))}
+          {baseTabs.map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value}>
+              {tab.label}
+            </TabsTrigger>
+          ))}
         </TabsList>
         <TabsContent value='tiles' className='min-h-0 overflow-auto'>
           <TileLibraryContent
@@ -73,11 +72,13 @@ export function DraggablesSidebar(
             {...tileLibraryProps}
           />
         </TabsContent>
-        {background && (
-          <TabsContent value='background' className='min-h-0 overflow-hidden'>
+        <TabsContent value='background' className='min-h-0 overflow-hidden'>
+          {background ? (
             <MapBackgroundPanel map={background.map} />
-          </TabsContent>
-        )}
+          ) : (
+            t`No background available`
+          )}
+        </TabsContent>
         <TabsContent value='tokens' className='min-h-0 overflow-auto'>
           <TokenContentLibary
             canPlaceToken={canPlaceToken}
