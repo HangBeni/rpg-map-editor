@@ -116,6 +116,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const canceledDrag = useRef(false);
 
   const dragHover = useMapDragHover();
+  const { finishDrag } = dragHover;
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -289,14 +290,23 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     },
   ]);
 
-  const handlePlaceToken = (position: DragPoint) => {
-    if (!pendingTokenTemplateId) return false;
-    if (!placeToken(pendingTokenTemplateId, position)) return false;
+  const handlePlaceToken = useCallback(
+    (position: DragPoint) => {
+      if (!pendingTokenTemplateId) return false;
+      if (!placeToken(pendingTokenTemplateId, position)) return false;
 
+      setPendingTokenTemplateId(null);
+      setTokenLibraryOpen(false);
+      return true;
+    },
+    [pendingTokenTemplateId, placeToken]
+  );
+
+  const handleNavigationStart = useCallback(() => {
+    canceledDrag.current = true;
     setPendingTokenTemplateId(null);
-    setTokenLibraryOpen(false);
-    return true;
-  };
+    finishDrag();
+  }, [finishDrag]);
 
   const { mutateAsync: setMapBounds } = useMutation(
     trpc.map.setBounds.mutationOptions()
@@ -362,11 +372,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 viewRequest={viewRequest}
                 onViewportChange={onViewportChange}
                 onZoomChange={setZoom}
-                onNavigationStart={() => {
-                  canceledDrag.current = true;
-                  setPendingTokenTemplateId(null);
-                  dragHover.finishDrag();
-                }}
+                onNavigationStart={handleNavigationStart}
                 canEditGmTokens={canWrite}
                 canRemove={canWrite}
                 canWrite={canEditToken}

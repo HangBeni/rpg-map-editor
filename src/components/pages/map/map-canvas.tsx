@@ -110,7 +110,7 @@ function MapTokenStackPopover({
   tokens: PlacedToken[];
 }) {
   const { t } = useLingui();
-  const stackHeight = Math.min(tokens.length * 48, 240);
+  const stackHeight = Math.min(tokens.length * 45, 240);
 
   if (tokens.length <= 1) return null;
 
@@ -242,10 +242,8 @@ const MapCanvasCell = memo(function MapCanvasCell({
       data-map-cell='true'
       data-map-x={column}
       data-map-y={row}
-      key={`${column}:${row}`}
       onClick={selectCell}
       onKeyDown={handleKeyDown}
-      role='button'
       style={
         {
           left: column * cellSize,
@@ -256,7 +254,7 @@ const MapCanvasCell = memo(function MapCanvasCell({
           '--map-token-font': `${Math.max(10, cellSize * 0.3)}px`,
         } as CSSProperties
       }
-      tabIndex={0}>
+      tabIndex={selected ? 0 : -1}>
       {cell?.label && !visibleToken ? (
         <span
           className='pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden p-1 text-center text-xs'
@@ -682,9 +680,11 @@ export function MapCanvas({
   ) => {
     if (!onSetBounds || event.button !== 0) return;
     if (panMode || spacePan || navigating) return;
+    if (areaDrag.current) return;
     event.preventDefault();
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
+    setHover(null);
     areaDrag.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -795,7 +795,7 @@ export function MapCanvas({
     }
   };
   const pointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!gesture.current) {
+    if (!gesture.current && !areaDrag.current) {
       const next = cellAt({ x: event.clientX, y: event.clientY });
       setHover((current) =>
         current?.x === next.x && current.y === next.y ? current : next
@@ -862,7 +862,8 @@ export function MapCanvas({
     (event) => {
       if (
         event.target instanceof HTMLElement &&
-        event.target.closest('[role=dialog]')
+        (event.target.closest('[role=dialog]') ||
+          event.target.closest('input, textarea, select, [contenteditable]'))
       )
         return;
       activeRotationCancelRef.current?.();
@@ -892,6 +893,18 @@ export function MapCanvas({
         width: map.backgroundWidth,
         height: map.backgroundHeight,
       };
+
+  useEffect(() => {
+    if (!selectedCell) return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const active = document.activeElement;
+    if (!active || !viewport.contains(active)) return;
+    const el = viewport.querySelector<HTMLElement>(
+      `[data-map-x="${selectedCell.x}"][data-map-y="${selectedCell.y}"]`
+    );
+    if (el && el !== active) el.focus();
+  }, [selectedCell]);
 
   return (
     <>
@@ -928,7 +941,11 @@ export function MapCanvas({
           if (rightClickPans) event.preventDefault();
         }}
         onKeyDown={(event) => {
-          if (event.target !== event.currentTarget) return;
+          const target = event.target;
+          const isGridTarget =
+            target === event.currentTarget ||
+            (target instanceof Element && target.hasAttribute('data-map-cell'));
+          if (!isGridTarget) return;
           const point = selectedCell ?? { x: 0, y: 0 };
           const delta = {
             ArrowLeft: [-1, 0],
@@ -958,6 +975,11 @@ export function MapCanvas({
                 color: '',
               }
             );
+            viewportRef.current
+              ?.querySelector<HTMLElement>(
+                `[data-map-x="${next.x}"][data-map-y="${next.y}"]`
+              )
+              ?.focus();
             if (
               next.x < visible.minX ||
               next.x >= visible.maxX ||
@@ -968,7 +990,7 @@ export function MapCanvas({
                 x: viewport.width / 2 - (next.x + 0.5) * size,
                 y: viewport.height / 2 - (next.y + 0.5) * size,
               });
-          } else if (event.key === 'Enter') {
+          } else if (event.key === 'Enter' && target === event.currentTarget) {
             event.preventDefault();
             selectPosition(point);
           }
