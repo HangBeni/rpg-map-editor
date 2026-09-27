@@ -15,7 +15,6 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
-import z from 'zod';
 
 import { db } from '@/db';
 import {
@@ -34,10 +33,18 @@ import {
   mapView,
   user,
 } from '@/db/schema';
-import { mapInsertSchema } from '@/db/schemas/map/validation';
+import {
+  getMapByIdInputSchema,
+  mapChunksInputSchema,
+  mapIdInputSchema,
+  mapInsertSchema,
+  mapShareInputSchema,
+  setMapBackgroundInputSchema,
+  setMapBoundsInputSchema,
+} from '@/db/schemas/map/validation';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
-import { DEFAULT_CHUNK_SIZE, MAX_CELL_COORDINATE } from '@/utils/map-grid';
+import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
 import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   type MapTableSortColumn,
@@ -140,7 +147,7 @@ export const mapRouter = router({
       };
     }),
   markViewed: protectedProcedure
-    .input(z.string().min(1))
+    .input(mapIdInputSchema)
     .mutation(async ({ ctx: { auth }, input }) => {
       if (!(await getMapAccessRole(input, auth.user.id))) {
         throw new TRPCError({ code: 'FORBIDDEN' });
@@ -152,40 +159,7 @@ export const mapRouter = router({
       return removed.length > 0;
     }),
   getChunks: protectedProcedure
-    .input(
-      z
-        .object({
-          mapId: z.string().min(1),
-          minX: z
-            .number()
-            .int()
-            .min(-MAX_CELL_COORDINATE)
-            .max(MAX_CELL_COORDINATE),
-          minY: z
-            .number()
-            .int()
-            .min(-MAX_CELL_COORDINATE)
-            .max(MAX_CELL_COORDINATE),
-          maxX: z
-            .number()
-            .int()
-            .min(-MAX_CELL_COORDINATE)
-            .max(MAX_CELL_COORDINATE),
-          maxY: z
-            .number()
-            .int()
-            .min(-MAX_CELL_COORDINATE)
-            .max(MAX_CELL_COORDINATE),
-        })
-        .refine(
-          (range) =>
-            range.maxX >= range.minX &&
-            range.maxY >= range.minY &&
-            range.maxX - range.minX < 128 &&
-            range.maxY - range.minY < 128,
-          'Chunk range must be ordered and smaller than 128 by 128.'
-        )
-    )
+    .input(mapChunksInputSchema)
     .query(async ({ ctx: { auth }, input }) => {
       if (!(await getMapAccessRole(input.mapId, auth.user.id))) {
         throw new TRPCError({ code: 'FORBIDDEN' });
@@ -204,15 +178,7 @@ export const mapRouter = router({
         );
     }),
   getMapById: protectedProcedure
-    .input(
-      z.union([
-        z.string().nullish(),
-        z.object({
-          id: z.string().min(1),
-          includeChunks: z.boolean().default(true),
-        }),
-      ])
-    )
+    .input(getMapByIdInputSchema)
     .query(async ({ input: request, ctx: { auth, i18n } }) => {
       const input =
         typeof request === 'object' && request ? request.id : request;
@@ -266,7 +232,7 @@ export const mapRouter = router({
       };
     }),
   sharedWith: protectedProcedure
-    .input(z.string().min(1))
+    .input(mapIdInputSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
       const accessRole = await getMapAccessRole(input, auth.user.id);
       if (!accessRole) {
@@ -318,12 +284,7 @@ export const mapRouter = router({
       ];
     }),
   setBackground: protectedProcedure
-    .input(
-      z.object({
-        mapId: z.string().min(1),
-        assetId: z.string().min(1).nullable().optional(),
-      })
-    )
+    .input(setMapBackgroundInputSchema)
     .mutation(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
         throw new TRPCError({
@@ -381,22 +342,7 @@ export const mapRouter = router({
       return updated.id;
     }),
   setBounds: protectedProcedure
-    .input(
-      z
-        .object({
-          mapId: z.string().min(1),
-          minX: z.number().int().min(-MAX_CELL_COORDINATE),
-          minY: z.number().int().min(-MAX_CELL_COORDINATE),
-          width: z.number().int().positive().max(MAX_CELL_COORDINATE * 2),
-          height: z.number().int().positive().max(MAX_CELL_COORDINATE * 2),
-        })
-        .refine(
-          (value) =>
-            value.minX + value.width <= MAX_CELL_COORDINATE &&
-            value.minY + value.height <= MAX_CELL_COORDINATE,
-          'Bounds exceed the supported coordinate range'
-        )
-    )
+    .input(setMapBoundsInputSchema)
     .mutation(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
         throw new TRPCError({
@@ -469,13 +415,7 @@ export const mapRouter = router({
       return created.id;
     }),
   share: protectedProcedure
-    .input(
-      z.object({
-        mapId: z.string().min(1),
-        role: z.enum(['viewer', 'player', 'gm']).default('viewer'),
-        userIds: z.array(z.string().min(1)).min(1).max(100),
-      })
-    )
+    .input(mapShareInputSchema)
     .mutation(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
         throw new TRPCError({

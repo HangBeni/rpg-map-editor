@@ -1,19 +1,17 @@
 import { and, asc, ilike, inArray, ne, or } from 'drizzle-orm';
-import z from 'zod';
 
 import { db } from '@/db';
 import { user } from '@/db/schema';
+import {
+  userGetByIdsInputSchema,
+  userSearchInputSchema,
+} from '@/db/schemas/auth/validation';
 
 import { protectedProcedure, router } from '../init';
 
 export const userRouter = router({
   search: protectedProcedure
-    .input(
-      z.object({
-        limit: z.number().int().positive().max(100).default(20),
-        search: z.string().max(100).default(''),
-      })
-    )
+    .input(userSearchInputSchema)
     .query(async ({ ctx: { auth }, input }) => {
       const trimmedSearch = input.search.trim();
       const searchPattern = `%${trimmedSearch}%`;
@@ -39,7 +37,7 @@ export const userRouter = router({
         .limit(input.limit);
     }),
   getByIds: protectedProcedure
-    .input(z.object({ ids: z.array(z.ulid()) }))
+    .input(userGetByIdsInputSchema)
     .query(async ({ input }) => {
       return db
         .select({

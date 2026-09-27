@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
+
 import { mapRoleSchema } from '../enums/validation';
 import { mapChunkSchema } from '../map-chunk/validation';
 
@@ -32,6 +34,67 @@ export const mapWithChunksSchema = mapSchema.extend({
 export const mapInsertSchema = z.object({
   name: z.string().min(1),
   public: z.coerce.boolean<boolean>().default(false).nonoptional(),
+});
+
+export const mapIdInputSchema = z.string().min(1);
+
+export const mapChunksInputSchema = z
+  .object({
+    mapId: mapIdInputSchema,
+    minX: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
+    minY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
+    maxX: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
+    maxY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
+  })
+  .refine(
+    (range) =>
+      range.maxX >= range.minX &&
+      range.maxY >= range.minY &&
+      range.maxX - range.minX < 128 &&
+      range.maxY - range.minY < 128,
+    'Chunk range must be ordered and smaller than 128 by 128.'
+  );
+
+export const getMapByIdInputSchema = z.union([
+  mapIdInputSchema.nullish(),
+  z.object({
+    id: mapIdInputSchema,
+    includeChunks: z.boolean().default(true),
+  }),
+]);
+
+export const setMapBackgroundInputSchema = z.object({
+  mapId: mapIdInputSchema,
+  assetId: z.string().min(1).nullable().optional(),
+});
+
+export const setMapBoundsInputSchema = z
+  .object({
+    mapId: mapIdInputSchema,
+    minX: z.number().int().min(-MAX_CELL_COORDINATE),
+    minY: z.number().int().min(-MAX_CELL_COORDINATE),
+    width: z
+      .number()
+      .int()
+      .positive()
+      .max(MAX_CELL_COORDINATE * 2),
+    height: z
+      .number()
+      .int()
+      .positive()
+      .max(MAX_CELL_COORDINATE * 2),
+  })
+  .refine(
+    (value) =>
+      value.minX + value.width <= MAX_CELL_COORDINATE &&
+      value.minY + value.height <= MAX_CELL_COORDINATE,
+    'Bounds exceed the supported coordinate range'
+  );
+
+export const mapShareInputSchema = z.object({
+  mapId: mapIdInputSchema,
+  role: z.enum(['viewer', 'player', 'gm']).default('viewer'),
+  userIds: z.array(z.string().min(1)).min(1).max(100),
 });
 
 export const mapDeleteSchema = z.object({

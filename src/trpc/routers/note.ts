@@ -2,7 +2,6 @@ import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, or, sql } from 'drizzle-orm';
-import z from 'zod';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
@@ -10,10 +9,12 @@ import { withMapBounds } from '@/db/map-bounds';
 import { note } from '@/db/schema';
 import type { MapRole } from '@/db/schemas/enums/validation';
 import {
+  noteDeleteSchema,
+  noteGetForMapSchema,
   noteInsertSchema,
   noteListSchema,
   noteSchema,
-  noteUpdateSchema,
+  noteUpdateInputSchema,
 } from '@/db/schemas/note/validation';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
@@ -136,7 +137,7 @@ export const noteRouter = router({
       return listNotesForMap(input.mapId, userId, accessRole);
     }),
   getForMap: protectedProcedure
-    .input(noteListSchema.extend({ id: z.string().min(1) }))
+    .input(noteGetForMapSchema)
     .output(noteSchema.nullable())
     .query(async ({ ctx: { auth }, input }) => {
       const accessRole = await getMapAccessRole(input.mapId, auth.user.id);
@@ -202,12 +203,7 @@ export const noteRouter = router({
       return item;
     }),
   update: protectedProcedure
-    .input(
-      z.object({
-        id: z.string().min(1),
-        data: noteUpdateSchema.omit({ id: true }),
-      })
-    )
+    .input(noteUpdateInputSchema)
     .mutation(async ({ ctx: { auth, i18n }, input: request }) => {
       const input = { id: request.id, ...request.data };
       const { note: existingNote, accessRole } = await getModifiableNote(
@@ -275,7 +271,7 @@ export const noteRouter = router({
       return parsedItem;
     }),
   delete: protectedProcedure
-    .input(z.object({ id: z.string().min(1) }))
+    .input(noteDeleteSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const { note: existingNote } = await getModifiableNote(
         input.id,

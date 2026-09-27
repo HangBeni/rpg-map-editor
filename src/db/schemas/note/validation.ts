@@ -35,6 +35,10 @@ export const noteListSchema = z.object({
   mapId: z.string().min(1),
 });
 
+export const noteGetForMapSchema = noteListSchema.extend({
+  id: z.string().min(1),
+});
+
 export const noteInsertSchema = z.object({
   id: z.string().min(1).optional(),
   mapId: z.string().min(1),
@@ -68,11 +72,17 @@ export const noteUpdateSchema = z.object({
     .optional(),
 });
 
+export const noteUpdateInputSchema = z.object({
+  id: z.string().min(1),
+  data: noteUpdateSchema.omit({ id: true }),
+});
+
 export const noteDeleteSchema = z.object({
   id: z.string().min(1),
 });
 
 export type NoteList = z.infer<typeof noteListSchema>;
+export type NoteGetForMap = z.infer<typeof noteGetForMapSchema>;
 export type NoteInsert = z.infer<typeof noteInsertSchema>;
 export type NoteUpdate = z.infer<typeof noteUpdateSchema>;
 export type NoteDelete = z.infer<typeof noteDeleteSchema>;
