@@ -4,6 +4,7 @@ import { and, eq, inArray, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
+import { withMapBounds } from '@/db/map-bounds';
 import { map, tokenInstance, tokenTemplate } from '@/db/schema';
 import {
   tokenInstanceDeleteSchema,
@@ -54,19 +55,6 @@ async function getEditableMap(
   }
 
   return { ...selectedMap, role };
-}
-
-function assertInsideMap(
-  input: { posX: number; posY: number },
-  selectedMap: { width: number; height: number },
-  message: string
-) {
-  if (input.posX >= selectedMap.width || input.posY >= selectedMap.height) {
-    throw new TRPCError({
-      code: 'BAD_REQUEST',
-      message,
-    });
-  }
 }
 
 function tokenConflict(message: string) {
@@ -126,16 +114,11 @@ export const tokenRouter = router({
   create: protectedProcedure
     .input(tokenPlaceSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
-      const selectedMap = await getEditableMap(
+      await getEditableMap(
         input.mapId,
         auth.user.id,
         i18n.t(msg`Only map owners, GMs, and players can place tokens`),
         true
-      );
-      assertInsideMap(
-        input,
-        selectedMap,
-        i18n.t(msg`Token position is outside the map bounds`)
       );
 
       const [template] = await db
@@ -162,26 +145,31 @@ export const tokenRouter = router({
         });
       }
 
-      const [created] = await db
-        .insert(tokenInstance)
-        .values({
-          id: input.id,
-          mapId: input.mapId,
-          templateId: input.templateId,
-          posX: input.posX,
-          posY: input.posY,
-          metadata: normalizeTokenTemplateMetadata(template.metadata),
-          ownerId: auth.user.id,
-          modifiedBy: auth.user.id,
-        })
-        .returning();
+      const created = await withMapBounds(input.mapId, async (tx) => {
+        const [created] = await tx
+          .insert(tokenInstance)
+          .values({
+            id: input.id,
+            mapId: input.mapId,
+            templateId: input.templateId,
+            posX: input.posX,
+            posY: input.posY,
+            metadata: normalizeTokenTemplateMetadata(template.metadata),
+            ownerId: auth.user.id,
+            modifiedBy: auth.user.id,
+          })
+          .returning();
 
-      if (!created) {
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: i18n.t(msg`Failed to place token`),
-        });
-      }
+        if (!created) {
+          throw new TRPCError({
+            code: 'INTERNAL_SERVER_ERROR',
+            message: i18n.t(msg`Failed to place token`),
+          });
+        }
+        return created;
+      });
+      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
+      publishCollectionChange(RefetchChannel.mapList);
       publishCollectionChange(
         RefetchChannel.mapTokens(input.mapId),
         created.id
@@ -223,33 +211,33 @@ export const tokenRouter = router({
           message: i18n.t(msg`Players can only move public tokens`),
         });
       }
-      assertInsideMap(
-        input,
-        selectedMap,
-        i18n.t(msg`Token position is outside the map bounds`)
-      );
 
-      const [updated] = await db
-        .update(tokenInstance)
-        .set({
-          posX: input.posX,
-          posY: input.posY,
-          modifiedBy: auth.user.id,
-          version: sql`${tokenInstance.version} + 1`,
-        })
-        .where(
-          and(
-            eq(tokenInstance.id, input.id),
-            eq(tokenInstance.version, input.expectedVersion)
+      await withMapBounds(existingToken.mapId, async (tx) => {
+        const [updated] = await tx
+          .update(tokenInstance)
+          .set({
+            posX: input.posX,
+            posY: input.posY,
+            modifiedBy: auth.user.id,
+            version: sql`${tokenInstance.version} + 1`,
+          })
+          .where(
+            and(
+              eq(tokenInstance.id, input.id),
+              eq(tokenInstance.version, input.expectedVersion)
+            )
           )
-        )
-        .returning({ id: tokenInstance.id });
+          .returning({ id: tokenInstance.id });
 
-      if (!updated) {
-        throw tokenConflict(
-          i18n.t(msg`This token changed elsewhere. Retry your edit.`)
-        );
-      }
+        if (!updated) {
+          throw tokenConflict(
+            i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+          );
+        }
+        return updated;
+      });
+      publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
+      publishCollectionChange(RefetchChannel.mapList);
       publishCollectionChange(
         RefetchChannel.mapTokens(existingToken.mapId),
         input.id
@@ -293,14 +281,6 @@ export const tokenRouter = router({
           message: i18n.t(msg`Players can only edit public tokens`),
         });
       }
-      assertInsideMap(
-        {
-          posX: input.posX ?? existingToken.posX,
-          posY: input.posY ?? existingToken.posY,
-        },
-        selectedMap,
-        i18n.t(msg`Token position is outside the map bounds`)
-      );
 
       if (input.templateId && input.templateId !== existingToken.templateId) {
         const [template] = await db
@@ -325,31 +305,46 @@ export const tokenRouter = router({
         }
       }
 
-      const [updated] = await db
-        .update(tokenInstance)
-        .set({
-          templateId: input.templateId,
-          nameOverride: input.nameOverride,
-          posX: input.posX,
-          posY: input.posY,
-          rotation: input.rotation,
-          visibility: input.visibility,
-          metadata: input.metadata,
-          modifiedBy: auth.user.id,
-          version: sql`${tokenInstance.version} + 1`,
-        })
-        .where(
-          and(
-            eq(tokenInstance.id, input.id),
-            eq(tokenInstance.version, input.expectedVersion)
+      const positionChanged =
+        (input.posX !== undefined && input.posX !== existingToken.posX) ||
+        (input.posY !== undefined && input.posY !== existingToken.posY);
+      const writeToken = async (tx: Pick<typeof db, 'update'>) => {
+        const [updated] = await tx
+          .update(tokenInstance)
+          .set({
+            templateId: input.templateId,
+            nameOverride: input.nameOverride,
+            posX: input.posX,
+            posY: input.posY,
+            rotation: input.rotation,
+            visibility: input.visibility,
+            metadata: input.metadata,
+            modifiedBy: auth.user.id,
+            version: sql`${tokenInstance.version} + 1`,
+          })
+          .where(
+            and(
+              eq(tokenInstance.id, input.id),
+              eq(tokenInstance.version, input.expectedVersion)
+            )
           )
-        )
-        .returning();
+          .returning();
 
-      if (!updated) {
-        throw tokenConflict(
-          i18n.t(msg`This token changed elsewhere. Retry your edit.`)
-        );
+        if (!updated) {
+          throw tokenConflict(
+            i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+          );
+        }
+        return updated;
+      };
+      // Non-spatial edits are a single version-checked UPDATE. Only movement
+      // needs the map lock and the content-wide bounds calculation.
+      const updated = positionChanged
+        ? await withMapBounds(existingToken.mapId, writeToken)
+        : await writeToken(db);
+      if (positionChanged) {
+        publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
+        publishCollectionChange(RefetchChannel.mapList);
       }
       publishCollectionChange(
         RefetchChannel.mapTokens(existingToken.mapId),
@@ -382,21 +377,26 @@ export const tokenRouter = router({
         i18n.t(msg`Only map owners and GMs can remove tokens`)
       );
 
-      const [deleted] = await db
-        .delete(tokenInstance)
-        .where(
-          and(
-            eq(tokenInstance.id, input.id),
-            eq(tokenInstance.version, input.expectedVersion)
+      const deleted = await withMapBounds(existingToken.mapId, async (tx) => {
+        const [deleted] = await tx
+          .delete(tokenInstance)
+          .where(
+            and(
+              eq(tokenInstance.id, input.id),
+              eq(tokenInstance.version, input.expectedVersion)
+            )
           )
-        )
-        .returning();
+          .returning();
 
-      if (!deleted) {
-        throw tokenConflict(
-          i18n.t(msg`This token changed elsewhere. Retry your edit.`)
-        );
-      }
+        if (!deleted) {
+          throw tokenConflict(
+            i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+          );
+        }
+        return deleted;
+      });
+      publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
+      publishCollectionChange(RefetchChannel.mapList);
       publishCollectionChange(
         RefetchChannel.mapTokens(existingToken.mapId),
         deleted.id

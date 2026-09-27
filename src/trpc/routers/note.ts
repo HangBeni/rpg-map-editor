@@ -6,7 +6,8 @@ import z from 'zod';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
-import { map, note } from '@/db/schema';
+import { withMapBounds } from '@/db/map-bounds';
+import { note } from '@/db/schema';
 import type { MapRole } from '@/db/schemas/enums/validation';
 import {
   noteInsertSchema,
@@ -18,34 +19,6 @@ import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
-
-async function assertInsideMap(
-  mapId: string,
-  input: { posX: number; posY: number },
-  i18n: I18n
-) {
-  const [selectedMap] = await db
-    .select({
-      width: map.width,
-      height: map.height,
-    })
-    .from(map)
-    .where(eq(map.id, mapId))
-    .limit(1);
-
-  if (!selectedMap) {
-    throw new TRPCError({
-      code: 'NOT_FOUND',
-      message: i18n.t(msg`Map not found`),
-    });
-  }
-  if (input.posX >= selectedMap.width || input.posY >= selectedMap.height) {
-    throw new TRPCError({
-      code: 'BAD_REQUEST',
-      message: i18n.t(msg`Note position is outside the map bounds`),
-    });
-  }
-}
 
 function extractUserIds(rules: { userIds?: unknown }): string[] {
   const raw = rules.userIds;
@@ -195,32 +168,35 @@ export const noteRouter = router({
         });
       }
 
-      await assertInsideMap(input.mapId, input, i18n);
+      const created = await withMapBounds(input.mapId, async (tx) => {
+        const [created] = await tx
+          .insert(note)
+          .values({
+            id: input.id,
+            mapId: input.mapId,
+            ownerId: auth.user.id,
+            visibility: input.visibility,
+            visibilityRules: input.visibilityRules,
+            visibilityUserIds:
+              input.visibility === 'custom'
+                ? extractUserIds(input.visibilityRules)
+                : [],
+            content: input.content,
+            posX: input.posX,
+            posY: input.posY,
+          })
+          .returning();
 
-      const [created] = await db
-        .insert(note)
-        .values({
-          id: input.id,
-          mapId: input.mapId,
-          ownerId: auth.user.id,
-          visibility: input.visibility,
-          visibilityRules: input.visibilityRules,
-          visibilityUserIds:
-            input.visibility === 'custom'
-              ? extractUserIds(input.visibilityRules)
-              : [],
-          content: input.content,
-          posX: input.posX,
-          posY: input.posY,
-        })
-        .returning();
-
-      if (!created) {
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: i18n.t(msg`Failed to create note`),
-        });
-      }
+        if (!created) {
+          throw new TRPCError({
+            code: 'INTERNAL_SERVER_ERROR',
+            message: i18n.t(msg`Failed to create note`),
+          });
+        }
+        return created;
+      });
+      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
+      publishCollectionChange(RefetchChannel.mapList);
       const item = noteSchema.parse(created);
       publishCollectionChange(RefetchChannel.mapNotes(input.mapId), item.id);
       return item;
@@ -307,17 +283,22 @@ export const noteRouter = router({
         i18n
       );
 
-      const [deleted] = await db
-        .delete(note)
-        .where(eq(note.id, input.id))
-        .returning();
+      const deleted = await withMapBounds(existingNote.mapId, async (tx) => {
+        const [deleted] = await tx
+          .delete(note)
+          .where(eq(note.id, input.id))
+          .returning();
 
-      if (!deleted) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: i18n.t(msg`Note not found`),
-        });
-      }
+        if (!deleted) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: i18n.t(msg`Note not found`),
+          });
+        }
+        return deleted;
+      });
+      publishCollectionChange(RefetchChannel.mapDetails(existingNote.mapId));
+      publishCollectionChange(RefetchChannel.mapList);
       const item = noteSchema.parse(deleted);
       publishCollectionChange(
         RefetchChannel.mapNotes(existingNote.mapId),

@@ -1,5 +1,7 @@
 import z from 'zod';
 
+import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
+
 import { noteVisibilitySchema } from '../enums/validation';
 
 export const noteVisibilityRulesSchema = z.object({
@@ -41,8 +43,18 @@ export const noteInsertSchema = z.object({
   content: z.object({
     text: z.string().trim().min(1).max(1000),
   }),
-  posX: z.number().int().nonnegative().default(0),
-  posY: z.number().int().nonnegative().default(0),
+  posX: z
+    .number()
+    .int()
+    .min(-MAX_CELL_COORDINATE)
+    .max(MAX_CELL_COORDINATE)
+    .default(0),
+  posY: z
+    .number()
+    .int()
+    .min(-MAX_CELL_COORDINATE)
+    .max(MAX_CELL_COORDINATE)
+    .default(0),
 });
 
 export const noteUpdateSchema = z.object({

@@ -9,6 +9,14 @@ export const mapSchema = z.object({
   name: z.string().min(1),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
+  minX: z.number().int(),
+  minY: z.number().int(),
+  initialWidth: z.number().int().positive(),
+  initialHeight: z.number().int().positive(),
+  backgroundX: z.number().int(),
+  backgroundY: z.number().int(),
+  backgroundWidth: z.number().int().positive(),
+  backgroundHeight: z.number().int().positive(),
   chunkSize: z.number().int().positive(),
   public: z.stringbool().default(false).nonoptional(),
   backgroundAssetId: z.string().min(1).nullable(),
@@ -24,7 +32,6 @@ export const mapWithChunksSchema = mapSchema.extend({
 export const mapInsertSchema = z.object({
   name: z.string().min(1),
   public: z.coerce.boolean<boolean>().default(false).nonoptional(),
-  size: z.literal(['S', 'M', 'L']).default('M').nonoptional(),
 });
 
 export const mapDeleteSchema = z.object({
@@ -35,7 +42,6 @@ export function getDefaultMapValues(): MapInsert {
   return {
     name: '',
     public: false,
-    size: 'M',
   };
 }
 

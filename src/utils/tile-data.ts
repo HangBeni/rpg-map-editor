@@ -57,10 +57,14 @@ function getTileCategory(value: unknown, fallback: string) {
   ).toLowerCase();
 }
 
-function getTileColor(value: unknown, index: number) {
+function getTileColor(value: unknown, label: string) {
   const color = getStringField(value, ['color', 'hex', 'backgroundColor']);
   if (color) return color;
-  return FALLBACK_COLORS[index % FALLBACK_COLORS.length] ?? '#4f8f5d';
+  let hash = 0;
+  for (const char of label) {
+    hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  }
+  return FALLBACK_COLORS[hash % FALLBACK_COLORS.length] ?? '#4f8f5d';
 }
 
 export function getTileCells(
@@ -69,8 +73,8 @@ export function getTileCells(
 ) {
   if (!map) return [];
 
-  return map.chunks.flatMap((chunk, chunkIndex) =>
-    Object.entries(chunk.tiles).flatMap(([key, value], tileIndex) => {
+  return map.chunks.flatMap((chunk) =>
+    Object.entries(chunk.tiles).flatMap(([key, value]) => {
       const position = parseCellKey(key);
       if (!position) return [];
 
@@ -81,7 +85,7 @@ export function getTileCells(
         layer: chunk.layer,
         label: getTileLabel(value, key),
         category: getTileCategory(value, uncategorized),
-        color: getTileColor(value, chunkIndex + tileIndex),
+        color: getTileColor(value, getTileLabel(value, key)),
       } satisfies ParsedCell;
     })
   );
@@ -145,55 +149,4 @@ export function getTileCategoryGroups(
   }));
 
   return [...categories, ...unknownCategories] satisfies TileCategoryGroup[];
-}
-
-const ALLOWED_CHUNK_SIZES = [8, 16, 32, 64] as const;
-
-export type ChunkSize = (typeof ALLOWED_CHUNK_SIZES)[number];
-
-export type GetOptimalChunkSizeInput = {
-  width: number;
-  height: number;
-
-  /**
-   * Target number of chunks per map layer.
-   * 100–200 is a good default range for realtime map editing.
-   */
-  targetCountChunks?: number;
-};
-
-export function getOptimalChunkSize({
-  width,
-  height,
-  targetCountChunks = 144,
-}: GetOptimalChunkSizeInput): ChunkSize {
-  if (!Number.isInteger(width) || width <= 0) {
-    throw new Error('Map width must be a positive integer.');
-  }
-
-  if (!Number.isInteger(height) || height <= 0) {
-    throw new Error('Map height must be a positive integer.');
-  }
-
-  if (!Number.isInteger(targetCountChunks) || targetCountChunks <= 0) {
-    throw new Error('targetChunks must be a positive integer.');
-  }
-
-  const mapArea = width * height;
-  const rawSize = Math.sqrt(mapArea / targetCountChunks);
-
-  return ALLOWED_CHUNK_SIZES.reduce<ChunkSize>((best, current) => {
-    const bestDiff = Math.abs(best - rawSize);
-    const currentDiff = Math.abs(current - rawSize);
-
-    if (currentDiff < bestDiff) return current;
-
-    /**
-     * Tie-breaker:
-     * prefer smaller chunks because they reduce realtime conflict scope.
-     */
-    if (currentDiff === bestDiff && current < best) return current;
-
-    return best;
-  }, ALLOWED_CHUNK_SIZES[0]);
 }

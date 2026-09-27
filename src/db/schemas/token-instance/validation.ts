@@ -1,6 +1,8 @@
 import { t } from '@lingui/core/macro';
 import z from 'zod';
 
+import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
+
 import { assetSchema } from '../asset/validation';
 import { tokenVisibilitySchema } from '../enums/validation';
 import { tokenTemplateMetadataSchema } from '../token-template/metadata/validation';
@@ -60,23 +62,23 @@ export const tokenPlaceSchema = z.object({
   id: z.string().min(1).optional(),
   mapId: z.string().min(1),
   templateId: z.string().min(1),
-  posX: z.number().int().nonnegative(),
-  posY: z.number().int().nonnegative(),
+  posX: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
+  posY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
 });
 
 export const tokenMoveSchema = z.object({
   id: z.string().min(1),
   expectedVersion: z.number().int().positive(),
-  posX: z.number().int().nonnegative(),
-  posY: z.number().int().nonnegative(),
+  posX: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
+  posY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
 });
 
 export const tokenEditSchema = z.object({
   id: z.string().min(1),
   templateId: z.string().min(1),
   nameOverride: z.string().trim().min(1).nullable(),
-  posX: z.number().int().nonnegative(),
-  posY: z.number().int().nonnegative(),
+  posX: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
+  posY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
   rotation: z.number().int(),
   visibility: tokenVisibilitySchema,
   metadata: z.record(z.string(), z.unknown()),

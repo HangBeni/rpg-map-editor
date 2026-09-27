@@ -4,6 +4,7 @@ import { and, desc, eq } from 'drizzle-orm';
 import z from 'zod';
 
 import { db } from '@/db';
+import { withMapBounds } from '@/db/map-bounds';
 import { asset, map, tokenTemplate } from '@/db/schema';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key, removeObject } from '@/storage/minio';
@@ -64,8 +65,11 @@ export const assetRouter = router({
       }
       await db.delete(asset).where(eq(asset.id, input.id));
       for (const backgroundMap of backgroundMaps) {
+        await withMapBounds(backgroundMap.id, async () => undefined);
         publishCollectionChange(RefetchChannel.mapDetails(backgroundMap.id));
       }
+      if (backgroundMaps.length > 0)
+        publishCollectionChange(RefetchChannel.mapList);
       if (templates.length > 0) {
         publishCollectionChange(RefetchChannel.tokenTemplateList);
       }
