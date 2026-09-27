@@ -1,11 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Brush, Library } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
-import { buttonVariants } from '@/components/ui/button';
-import { IconButton } from '@/components/ui/icon-button';
 import { usePresence } from '@/hooks/use-presence-hook';
-import { cn } from '@/utils';
 
 import { MapPresenceIndicator } from './map-presence-indicator';
 
@@ -19,38 +16,21 @@ export function EditorTopbar({
   mapId: string | undefined;
 }) {
   const { t } = useLingui();
-
   const { presence } = usePresence({ mapId });
-
   return (
-    <header className='flex h-12 shrink-0 items-center justify-between border-b border-zinc-800 bg-[#111418] px-2'>
-      <div className='flex items-center gap-2'>
-        <Link
-          to='/dashboard'
-          className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }))}>
-          <IconButton label={t`Go back`} variant='ghost'>
-            <ArrowLeft />
-          </IconButton>
-        </Link>
-        <div className='flex h-8 items-center gap-3 rounded-md border border-zinc-700 bg-zinc-800/60 px-3 text-sm text-zinc-300'>
-          <Brush className='size-4 text-emerald-400' />
-          {t`Builder`}
-          <span className='size-4 rounded-full bg-zinc-950' />
-        </div>
-      </div>
-
-      <div className='flex items-center gap-2 text-sm font-semibold'>
-        <Library className='size-4 text-emerald-400' />
-        <span>{newMap ? t`New Map` : mapName}</span>
-        <MapPresenceIndicator presentUserIds={presence} />
-      </div>
-
-      <div className='hidden items-center gap-2 text-sm font-bold sm:flex'>
-        <div className='flex size-7 items-center justify-center rounded-md bg-emerald-500 text-emerald-950'>
-          <Library className='size-4' />
-        </div>
-        <span>RealmForge</span>
-      </div>
+    <header
+      data-token-drag-cancel-zone='true'
+      className='absolute top-3 left-1/2 z-40 flex h-11 max-w-[calc(100%-9rem)] -translate-x-1/2 items-center gap-2 rounded-xl border border-slate-600/70 bg-slate-950/95 pr-3 text-slate-100 shadow-lg'>
+      <Link
+        to='/dashboard'
+        aria-label={t`Go back`}
+        className='flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-sky-400'>
+        <ArrowLeft className='size-5' />
+      </Link>
+      <span className='truncate text-sm font-medium'>
+        {newMap ? t`New Map` : mapName}
+      </span>
+      <MapPresenceIndicator presentUserIds={presence} />
     </header>
   );
 }

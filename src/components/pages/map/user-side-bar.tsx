@@ -182,7 +182,7 @@ export function UserSideBar(
       widthClassName='w-64'>
       <EditorSidebarContent
         className='h-full'
-        scrollAreaClassName='h-[calc(100svh-96px)]'
+        scrollAreaClassName='h-full'
         {...props}
       />
     </EditorSidePanel>

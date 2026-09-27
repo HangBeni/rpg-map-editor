@@ -30,7 +30,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const invalidate = async () =>
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: trpc.map.getMapById.queryKey(map.id),
+        queryKey: trpc.map.getMapById.pathKey(),
       }),
       queryClient.invalidateQueries({
         queryKey: trpc.asset.list.queryKey(),
@@ -154,7 +154,8 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
           <p className='text-xs text-muted-foreground'>
             {t`
               JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the
-              map grid.`}
+              active area, which grows square (1:1) when content is placed
+              outside it. Drag the area handles on the canvas to resize it.`}
           </p>
         </div>
       )}

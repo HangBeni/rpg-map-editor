@@ -8,18 +8,26 @@ import {
 } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
 import { useHotkeys } from '@tanstack/react-hotkeys';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
+import { Button } from '@/components/ui/button';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { Note } from '@/db/schemas/note/validation';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
 import { useMapNotes } from '@/hooks/use-map-notes';
-import { useIsMobile } from '@/hooks/use-mobile';
 import type { EditorTool } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
+import {
+  MAP_CELL_SIZE,
+  MIN_MAP_ZOOM,
+  MAX_MAP_ZOOM,
+  type GridBounds,
+} from '@/utils/map-grid';
 import {
   getTileCategoryGroups,
   getTileCells,
@@ -29,7 +37,12 @@ import {
 import { DraggablesSidebar } from './draggables-library';
 import { EditorFooter } from './editor-footer';
 import { EditorTopbar } from './editor-topbar';
-import { MapCanvas, type MapFocusRequest } from './map-canvas';
+import {
+  MapCanvas,
+  type MapAreaBounds,
+  type MapFocusRequest,
+  type MapViewRequest,
+} from './map-canvas';
 import { MapDragPreview } from './map-drag-preview';
 import { NewMapShell } from './new-map-shell';
 import { TokenCharacterSheet } from './token-character-sheet';
@@ -41,16 +54,13 @@ interface MapEditorProps {
   newMap?: boolean;
 }
 
-const ZOOM_MIN = 0.25;
-const ZOOM_MAX = 4;
 const ZOOM_STEP = 0.1;
 
 export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const { t } = useLingui();
-  const { auth } = useRouteContext({
+  const { auth, queryClient, trpc } = useRouteContext({
     from: '/_protected/map/$id',
   });
-  const isMobile = useIsMobile();
 
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
   const canPlaceToken = canWrite || map?.accessRole === 'player';
@@ -60,21 +70,50 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
   const [zoom, setZoom] = useState(1);
+  const [viewRequest, setViewRequest] = useState<MapViewRequest | null>({
+    nonce: 0,
+    kind: 'fit',
+  });
+  const [viewportRange, setViewportRange] = useState<GridBounds | null>(null);
+  const onViewportChange = useCallback((range: GridBounds) => {
+    setViewportRange((previous) =>
+      previous &&
+      previous.minX === range.minX &&
+      previous.minY === range.minY &&
+      previous.maxX === range.maxX &&
+      previous.maxY === range.maxY
+        ? previous
+        : range
+    );
+  }, []);
+  const chunkInput = {
+    mapId: map?.id ?? '',
+    ...(viewportRange ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 }),
+  };
+  const chunkQuery = useQuery({
+    ...trpc.map.getChunks.queryOptions(chunkInput, {
+      trpc: { abortOnUnmount: true },
+    }),
+    enabled: !!map && !!viewportRange && !newMap,
+    staleTime: Infinity,
+    gcTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: 'always',
+    refetchOnReconnect: 'always',
+  });
   const [tool, setTool] = useState<EditorTool>('select');
 
   const disableTokenDrag = tool === 'pan';
   const zoomIn = () =>
-    setZoom((value) => Math.min(ZOOM_MAX, +(value + ZOOM_STEP).toFixed(2)));
+    setZoom((value) => Math.min(MAX_MAP_ZOOM, +(value + ZOOM_STEP).toFixed(2)));
   const zoomOut = () =>
-    setZoom((value) => Math.max(ZOOM_MIN, +(value - ZOOM_STEP).toFixed(2)));
+    setZoom((value) => Math.max(MIN_MAP_ZOOM, +(value - ZOOM_STEP).toFixed(2)));
   const resetZoom = () => setZoom(1);
 
   const [pendingTokenTemplateId, setPendingTokenTemplateId] = useState<
     string | null
   >(null);
-  const [tokenLibraryOpen, setTokenLibraryOpen] = useState<boolean | undefined>(
-    undefined
-  );
+  const [tokenLibraryOpen, setTokenLibraryOpen] = useState(false);
+  const canceledDrag = useRef(false);
 
   const dragHover = useMapDragHover();
 
@@ -141,8 +180,12 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
 
   const uncategorized = t`Uncategorized`;
   const cells = useMemo(
-    () => getTileCells(map, uncategorized),
-    [map, uncategorized]
+    () =>
+      getTileCells(
+        map ? { ...map, chunks: chunkQuery.data ?? [] } : undefined,
+        uncategorized
+      ),
+    [map, chunkQuery.data, uncategorized]
   );
 
   const tileOptions = useMemo(() => getTileOptions(cells), [cells]);
@@ -184,14 +227,12 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     background: !newMap && map && canWrite ? { map } : undefined,
     canPlaceToken,
     categories: tileCategories,
-    onOpenChange: isMobile ? setTokenLibraryOpen : undefined,
-    onSelectTokenTemplate: isMobile
-      ? (templateId: string) => {
-          setPendingTokenTemplateId(templateId);
-          setTokenLibraryOpen(false);
-        }
-      : undefined,
-    open: isMobile ? tokenLibraryOpen : undefined,
+    onOpenChange: setTokenLibraryOpen,
+    onSelectTokenTemplate: (templateId: string) => {
+      setPendingTokenTemplateId(templateId);
+      setTokenLibraryOpen(false);
+    },
+    open: tokenLibraryOpen,
     search,
     setSearch,
     templates: tokenTemplates,
@@ -209,10 +250,22 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const handleDragEnd = (event: DragEndEvent) => {
     const drop = dragHover.getDrop(event);
     dragHover.finishDrag();
-    applyTokenDrop(drop);
+    if (!canceledDrag.current) applyTokenDrop(drop);
   };
 
   useHotkeys([
+    {
+      hotkey: 'Escape',
+      callback: (event) => {
+        if (
+          event.target instanceof HTMLElement &&
+          event.target.closest('[role=dialog]')
+        )
+          return;
+        setPendingTokenTemplateId(null);
+        selectCell(null);
+      },
+    },
     {
       hotkey: 'Mod+Z',
       callback: (event) => {
@@ -237,13 +290,35 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   ]);
 
   const handlePlaceToken = (position: DragPoint) => {
-    if (!isMobile || !pendingTokenTemplateId) return false;
+    if (!pendingTokenTemplateId) return false;
     if (!placeToken(pendingTokenTemplateId, position)) return false;
 
     setPendingTokenTemplateId(null);
     setTokenLibraryOpen(false);
     return true;
   };
+
+  const { mutateAsync: setMapBounds } = useMutation(
+    trpc.map.setBounds.mutationOptions()
+  );
+  const handleSetBounds = useCallback(
+    async (bounds: MapAreaBounds) => {
+      if (!map) return;
+      try {
+        await setMapBounds({ mapId: map.id, ...bounds });
+        await queryClient.invalidateQueries({
+          queryKey: trpc.map.getMapById.pathKey(),
+        });
+        toast.success(t`Active area updated`);
+      } catch (error) {
+        if (Error.isError(error))
+          toast.error(t`Error during action`, {
+            description: error.message,
+          });
+      }
+    },
+    [map, setMapBounds, queryClient, t, trpc.map.getMapById]
+  );
 
   return (
     <div className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-[#07090b] text-zinc-100'>
@@ -255,12 +330,16 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
         onDragCancel={dragHover.finishDrag}
         onDragEnd={handleDragEnd}
         onDragMove={dragHover.onDragMove}
-        onDragStart={dragHover.onDragStart}
+        onDragStart={(event) => {
+          canceledDrag.current = false;
+          setPendingTokenTemplateId(null);
+          dragHover.onDragStart(event);
+        }}
         sensors={sensors}>
-        <div className='flex min-h-0 flex-1'>
+        <div className='absolute inset-0'>
           <UserSideBar {...sidebarProps} />
 
-          <main className='relative min-w-0 flex-1 bg-[#030405]'>
+          <main className='absolute inset-0 bg-[#030405]'>
             {isTokenDataLoading ? (
               <div className='absolute inset-0 z-40 grid place-items-center bg-[#030405]'>
                 <div className='animate-pulse text-sm font-medium text-zinc-300'>
@@ -279,16 +358,24 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
               <NewMapShell />
             ) : (
               <MapCanvas
-                backgroundUrl={map.backgroundUrl}
+                map={map}
+                viewRequest={viewRequest}
+                onViewportChange={onViewportChange}
+                onZoomChange={setZoom}
+                onNavigationStart={() => {
+                  canceledDrag.current = true;
+                  setPendingTokenTemplateId(null);
+                  dragHover.finishDrag();
+                }}
                 canEditGmTokens={canWrite}
                 canRemove={canWrite}
                 canWrite={canEditToken}
                 cells={cells}
                 disableTokenDrag={disableTokenDrag}
                 focusRequest={focusRequest}
-                height={map.height}
                 notesByPosition={notesByPosition}
                 panMode={tool === 'pan'}
+                rightClickPans={tool === 'select'}
                 showGrid={showGrid}
                 zoom={zoom}
                 onEditToken={editToken}
@@ -297,19 +384,50 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 onRotateToken={rotateToken}
                 onSelectCell={selectCell}
                 onSelectToken={selectToken}
+                onSetBounds={canWrite ? handleSetBounds : undefined}
                 onViewToken={viewToken}
                 selectedCell={selectedCell}
                 selectedTokenId={selectedTokenId}
                 tokens={tokens}
-                width={map.width}
               />
             )}
+            {map &&
+            viewportRange &&
+            (chunkQuery.isPending || chunkQuery.isError) ? (
+              <div
+                role={chunkQuery.isError ? 'alert' : 'status'}
+                className='absolute bottom-40 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
+                {chunkQuery.isError
+                  ? t`Tiles could not be loaded. This area may contain content.`
+                  : t`Loading tiles…`}
+                {chunkQuery.isError ? (
+                  <Button
+                    variant='outline'
+                    className='min-h-11'
+                    onClick={() =>
+                      void chunkQuery.refetch()
+                    }>{t`Retry`}</Button>
+                ) : null}
+              </div>
+            ) : null}
+            {pendingTokenTemplateId ? (
+              <div className='absolute top-16 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-sky-500 bg-slate-950 px-3 py-1 text-sm'>
+                {t`Choose a cell to place the token`}
+                <Button
+                  variant='ghost'
+                  className='min-h-11'
+                  onClick={() =>
+                    setPendingTokenTemplateId(null)
+                  }>{t`Cancel`}</Button>
+              </div>
+            ) : null}
           </main>
 
           <DraggablesSidebar {...tileLibraryProps} />
         </div>
         <DragOverlay>
           <MapDragPreview
+            size={MAP_CELL_SIZE * zoom * 0.8}
             canceling={dragHover.cancelingTemplateDrop}
             dragData={dragHover.activeDragData}
           />
@@ -322,6 +440,8 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
         mapId={map?.id}
         onRedo={redo}
         onResetZoom={resetZoom}
+        onFit={() => setViewRequest({ nonce: Date.now(), kind: 'fit' })}
+        onOrigin={() => setViewRequest({ nonce: Date.now(), kind: 'origin' })}
         onToolChange={setTool}
         onToggleGrid={() => setShowGrid((value) => !value)}
         onUndo={undo}

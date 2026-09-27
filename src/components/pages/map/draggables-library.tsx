@@ -28,10 +28,10 @@ export function DraggablesSidebar(
   }
 ) {
   const { t } = useLingui();
-  const [activeTab, setActiveTab] = useState<DraggablesSidebarTabs>('tiles');
+  const [activeTab, setActiveTab] = useState<DraggablesSidebarTabs>('tokens');
   // Defined in the component so labels re-render on language change.
   const baseTabs: { label: string; value: DraggablesSidebarTabs }[] = [
-    { label: t`Tiles`, value: 'tiles' },
+    { label: t`Visible tiles`, value: 'tiles' },
     { label: t`Tokens`, value: 'tokens' },
     { label: t`Background`, value: 'background' },
   ];
@@ -58,16 +58,18 @@ export function DraggablesSidebar(
         onValueChange={(tab) => setActiveTab(tab as DraggablesSidebarTabs)}
         value={activeTab}>
         <TabsList className='w-full overflow-x-scroll rounded-none *:min-w-max'>
-          {baseTabs.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.label}
-            </TabsTrigger>
-          ))}
+          {baseTabs
+            .filter((tab) => tab.value !== 'background' || !!background)
+            .map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value}>
+                {tab.label}
+              </TabsTrigger>
+            ))}
         </TabsList>
-        <TabsContent value='tiles'>
+        <TabsContent value='tiles' className='min-h-0 overflow-auto'>
           <TileLibraryContent
             className='h-full'
-            scrollAreaClassName='h-[calc(100svh-144px)]'
+            scrollAreaClassName='h-full'
             {...tileLibraryProps}
           />
         </TabsContent>
@@ -76,7 +78,7 @@ export function DraggablesSidebar(
             <MapBackgroundPanel map={background.map} />
           </TabsContent>
         )}
-        <TabsContent value='tokens'>
+        <TabsContent value='tokens' className='min-h-0 overflow-auto'>
           <TokenContentLibary
             canPlaceToken={canPlaceToken}
             onSelectTemplate={onSelectTokenTemplate}

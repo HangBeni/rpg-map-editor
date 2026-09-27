@@ -79,10 +79,7 @@ export function SharePopover({ mapId }: { mapId: string }) {
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button
-          className='border-zinc-700 bg-transparent px-2 text-zinc-200 hover:bg-zinc-800 sm:px-3'
-          size='sm'
-          variant='outline'>
+        <Button type='button' aria-label={t`Share map`} variant='ghost'>
           <Share2 className='size-4' />
           <span className='hidden sm:inline'>{t`Share`}</span>
         </Button>
