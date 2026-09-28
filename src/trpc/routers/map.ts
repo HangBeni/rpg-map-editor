@@ -71,6 +71,37 @@ async function getBackgroundUrl(
   return key ? getPresignedUrl(key) : undefined;
 }
 
+async function getTileAssetUrls(
+  chunks: { tiles: Record<string, unknown> }[]
+): Promise<Record<string, string>> {
+  const assetIds = new Set<string>();
+  for (const chunk of chunks) {
+    for (const value of Object.values(chunk.tiles)) {
+      if (
+        value &&
+        typeof value === 'object' &&
+        !Array.isArray(value) &&
+        (value as Record<string, unknown>).kind === 'texture' &&
+        typeof (value as Record<string, unknown>).assetId === 'string'
+      )
+        assetIds.add((value as Record<string, unknown>).assetId as string);
+    }
+  }
+  if (assetIds.size === 0) return {};
+  const assets = await db
+    .select()
+    .from(asset)
+    .where(inArray(asset.id, [...assetIds]));
+  const urls: Record<string, string> = {};
+  await Promise.all(
+    assets.map(async (row) => {
+      const key = getS3Key(row.url);
+      if (key) urls[row.id] = await getPresignedUrl(key);
+    })
+  );
+  return urls;
+}
+
 const sortableMapColumns = {
   id: map.id,
   name: map.name,
@@ -169,7 +200,7 @@ export const mapRouter = router({
       if (!(await getMapAccessRole(input.mapId, auth.user.id))) {
         throw new TRPCError({ code: 'FORBIDDEN' });
       }
-      return db
+      const chunks = await db
         .select(mapChunkColumnsWithoutMapId)
         .from(mapChunk)
         .where(
@@ -181,6 +212,10 @@ export const mapRouter = router({
             lte(mapChunk.chunkY, input.maxY)
           )
         );
+      return {
+        chunks,
+        tileAssetUrls: await getTileAssetUrls(chunks),
+      };
     }),
   paintTiles: protectedProcedure
     .input(tileStrokeSchema)
@@ -193,6 +228,29 @@ export const mapRouter = router({
       const result = await withMapBounds(
         input.mapId,
         async (tx, currentMap) => {
+          const imageAssetIds = [
+            ...new Set(
+              input.changes.flatMap(({ next }) => {
+                if (!next || typeof next !== 'object' || Array.isArray(next))
+                  return [];
+                const value = next as Record<string, unknown>;
+                return value.kind === 'texture' &&
+                  typeof value.assetId === 'string'
+                  ? [value.assetId]
+                  : [];
+              })
+            ),
+          ].sort();
+          if (imageAssetIds.length) {
+            const imageAssets = await tx
+              .select({ id: asset.id })
+              .from(asset)
+              .where(inArray(asset.id, imageAssetIds))
+              .orderBy(asset.id)
+              .for('share');
+            if (imageAssets.length !== imageAssetIds.length)
+              throw new TRPCError({ code: 'NOT_FOUND' });
+          }
           const grouped = new Map<string, typeof input.changes>();
           for (const change of input.changes) {
             const chunkX = Math.floor(change.x / currentMap.chunkSize);
@@ -356,6 +414,7 @@ export const mapRouter = router({
         accessRole,
         backgroundUrl,
         chunks: mapChunks,
+        tileAssetUrls: await getTileAssetUrls(mapChunks),
       };
     }),
   sharedWith: protectedProcedure

@@ -1,29 +1,60 @@
+import { t } from '@lingui/core/macro';
 import { z } from 'zod';
 
 import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
 
-export const tileAppearanceSchema = z.object({
-  kind: z.literal('character'),
-  character: z
-    .string()
-    .refine(
-      (value) => Array.from(value).length === 1 && !/\p{Cc}/u.test(value)
-    ),
-  name: z.string().min(1),
-  category: z.string().min(1),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-});
+const tileCharacterSchema = z
+  .string()
+  .refine((value) => Array.from(value).length === 1 && !/\p{Cc}/u.test(value));
+const tileColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+const tileSizeSchema = z.number().int().min(1).max(10);
 
-export const tileDefinitionInsertSchema = z.object({
-  name: z.string().trim().min(1).max(40),
-  character: tileAppearanceSchema.shape.character,
-  category: z.string().trim().min(1).max(32),
-  color: tileAppearanceSchema.shape.color,
-});
+export const tileRegionSchema = z
+  .object({
+    x: z.number().int().min(0).max(9),
+    y: z.number().int().min(0).max(9),
+    width: tileSizeSchema,
+    height: tileSizeSchema,
+  })
+  .refine((region) => region.x < region.width && region.y < region.height);
 
-export const tileDefinitionUpdateSchema = tileDefinitionInsertSchema.extend({
-  id: z.string().min(1),
-});
+export const tileAppearanceSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('character'),
+    character: tileCharacterSchema,
+    name: z.string().min(1),
+    category: z.string().min(1),
+    color: tileColorSchema,
+  }),
+  z.object({
+    kind: z.literal('texture'),
+    assetId: z.string().min(1),
+    width: tileSizeSchema.optional(),
+    height: tileSizeSchema.optional(),
+    region: tileRegionSchema.optional(),
+    name: z.string().min(1),
+    category: z.string().min(1),
+    color: tileColorSchema,
+  }),
+]);
+
+export const tileDefinitionInsertSchema = z
+  .object({
+    name: z.string().trim().min(1).max(40),
+    character: tileCharacterSchema.optional(),
+    assetId: z.string().min(1).optional(),
+    category: z.string().trim().min(1).max(32),
+    color: tileColorSchema,
+  })
+  .refine((value) => value.character || value.assetId, {
+    message: 'Provide a character or a texture',
+  });
+
+export const tileDefinitionUpdateSchema = tileDefinitionInsertSchema.safeExtend(
+  {
+    id: z.string().min(1),
+  }
+);
 
 export const tileDefinitionDeleteSchema = z.object({
   id: z.string().min(1),
@@ -32,9 +63,14 @@ export const tileDefinitionDeleteSchema = z.object({
 export const tileDefinitionSchema = z.object({
   id: z.string(),
   name: z.string(),
-  character: tileAppearanceSchema.shape.character,
+  character: tileCharacterSchema.nullable(),
+  assetId: z.string().nullable(),
+  width: tileSizeSchema,
+  height: tileSizeSchema,
   category: z.string(),
-  color: tileAppearanceSchema.shape.color,
+  color: tileColorSchema,
+  previewUrl: z.string().nullable(),
+  isComplex: z.boolean(),
   createdBy: z.string(),
   createdAt: z.date(),
   updatedAt: z.date(),
@@ -66,3 +102,39 @@ export type TileDefinitionInsert = z.infer<typeof tileDefinitionInsertSchema>;
 export type TileDefinitionUpdate = z.infer<typeof tileDefinitionUpdateSchema>;
 export type TileStrokeChange = z.infer<typeof tileStrokeChangeSchema>;
 export type TileStroke = z.infer<typeof tileStrokeSchema>;
+
+export const complexTileSchema = z.object({
+  name: z.string().trim().min(1).max(40),
+  category: z.string().trim().min(1).max(32),
+  layers: z
+    .array(
+      z
+        .object({
+          x: z.number().int().min(0).max(9),
+          y: z.number().int().min(0).max(9),
+          width: tileSizeSchema,
+          height: tileSizeSchema,
+          rotation: z
+            .union([
+              z.literal(0),
+              z.literal(90),
+              z.literal(180),
+              z.literal(270),
+            ])
+            .default(0),
+        })
+        .refine(
+          (layer) =>
+            layer.x + layer.width <= 10 && layer.y + layer.height <= 10,
+          {
+            error: () => t`Layer dimensions must fit within a 10x10 grid`,
+          }
+        )
+    )
+    .min(1)
+    .max(30),
+});
+
+export type ComplexTileLayer = z.infer<
+  typeof complexTileSchema
+>['layers'][number];

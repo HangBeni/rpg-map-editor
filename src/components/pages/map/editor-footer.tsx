@@ -28,13 +28,13 @@ export function EditorFooter({
   onFit,
   onOrigin,
   onToggleGrid,
-  onToggleSeeThroughTiles,
+  onToggleShowTiles,
   onToolChange,
   onUndo,
   onZoomIn,
   onZoomOut,
-  seeThroughTiles,
   showGrid,
+  showTiles,
   tool,
   zoom,
 }: {
@@ -47,13 +47,13 @@ export function EditorFooter({
   onFit?: () => void;
   onOrigin?: () => void;
   onToggleGrid?: () => void;
-  onToggleSeeThroughTiles?: () => void;
+  onToggleShowTiles?: () => void;
   onToolChange?: (tool: EditorTool) => void;
   onUndo?: () => void;
   onZoomIn?: () => void;
   onZoomOut?: () => void;
-  seeThroughTiles?: boolean;
   showGrid?: boolean;
+  showTiles?: boolean;
   tool?: EditorTool;
   zoom?: number;
 }) {
@@ -129,9 +129,9 @@ export function EditorFooter({
           <Grid3X3 />
         </IconButton>
         <IconButton
-          active={seeThroughTiles}
-          label={t`See through tiles`}
-          onClick={onToggleSeeThroughTiles}>
+          active={showTiles}
+          label={t`Show tiles`}
+          onClick={onToggleShowTiles}>
           <Eye />
         </IconButton>
       </div>

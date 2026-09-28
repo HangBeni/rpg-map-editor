@@ -1,7 +1,8 @@
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { Layers, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Layers, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { toast } from 'sonner';
 
 import {
   Accordion,
@@ -20,6 +21,7 @@ import type {
 import { cn } from '@/utils';
 import { getTileTextColor } from '@/utils/tile-data';
 
+import { ComplexTileManager } from './complex-tile-manager';
 import { EmptyPanelText } from './empty-panel-text';
 
 function categoryLabel(category: string) {
@@ -41,16 +43,27 @@ function categoryLabel(category: string) {
   }
 }
 
+type TileForm = {
+  name: string;
+  character: string;
+  assetId: string | null;
+  category: string;
+  color: string;
+  previewUrl: string | null;
+};
+
 export function TileLibraryContent({
   activeTileId,
   className,
   onCreateTile,
+  onComplexTileCreated,
   onDeleteTile,
+  onRetry,
   onSelectTile,
+  onUploadTileAsset,
   onUpdateTile,
   isError,
   isLoading,
-  onRetry,
   search,
   setSearch,
   scrollAreaClassName,
@@ -59,27 +72,34 @@ export function TileLibraryContent({
   activeTileId: string | null;
   className?: string;
   onCreateTile: (tile: TileDefinitionInsert) => Promise<TileDefinition>;
+  onComplexTileCreated: (tile: TileDefinition) => void;
   onDeleteTile: (id: string) => Promise<unknown>;
+  onRetry: () => void;
   onSelectTile: (tile: TileDefinition | null) => void;
+  onUploadTileAsset?: (file: File) => Promise<{ id: string }>;
   onUpdateTile: (
     tile: TileDefinitionInsert & { id: string }
   ) => Promise<TileDefinition>;
   isError: boolean;
   isLoading: boolean;
-  onRetry: () => void;
   search: string;
   setSearch: (value: string) => void;
   scrollAreaClassName?: string;
   tiles: TileDefinition[];
 }) {
   const { t: translate } = useLingui();
-  const [form, setForm] = useState<TileDefinitionInsert | null>(null);
+  const [form, setForm] = useState<TileForm | null>(null);
+  const [complexOpen, setComplexOpen] = useState(false);
+  const [editingComplexTile, setEditingComplexTile] =
+    useState<TileDefinition | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const normalizedSearch = search.trim().toLowerCase();
   const filtered = tiles.filter((tile) =>
-    `${tile.name} ${tile.character} ${tile.category}`
+    `${tile.name} ${tile.character ?? ''} ${tile.category}`
       .toLowerCase()
       .includes(normalizedSearch)
   );
@@ -94,25 +114,52 @@ export function TileLibraryContent({
 
   const create = () => {
     setEditingId(null);
-    setForm({ name: '', character: '', category: 'terrain', color: '#4f8f5d' });
+    setForm({
+      name: '',
+      character: '',
+      assetId: null,
+      category: '',
+      color: '#4f8f5d',
+      previewUrl: null,
+    });
   };
   const edit = (tile: TileDefinition) => {
+    if (tile.isComplex) {
+      setEditingComplexTile(tile);
+      setComplexOpen(true);
+      return;
+    }
     setEditingId(tile.id);
     setForm({
       name: tile.name,
-      character: tile.character,
+      character: tile.character ?? '',
+      assetId: tile.assetId,
       category: tile.category,
       color: tile.color,
+      previewUrl: tile.previewUrl,
     });
   };
-  const save = async (event: React.FormEvent<HTMLFormElement>) => {
+  const canSave =
+    !!form &&
+    !!form.name.trim() &&
+    (!!form.character || !!form.assetId) &&
+    !saving;
+
+  const save = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!form || saving) return;
+    if (!form || !canSave) return;
     setSaving(true);
     try {
+      const payload: TileDefinitionInsert = {
+        name: form.name.trim(),
+        character: form.character || undefined,
+        assetId: form.assetId ?? undefined,
+        category: form.category,
+        color: form.color,
+      };
       const saved = editingId
-        ? await onUpdateTile({ ...form, id: editingId })
-        : await onCreateTile(form);
+        ? await onUpdateTile({ ...payload, id: editingId })
+        : await onCreateTile(payload);
       if (!editingId) onSelectTile(saved);
       setForm(null);
       setEditingId(null);
@@ -129,6 +176,30 @@ export function TileLibraryContent({
       setDeletingId(null);
     } catch {
       // The editor reports the mutation error.
+    }
+  };
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !onUploadTileAsset) return;
+    setUploading(true);
+    try {
+      const uploaded = await onUploadTileAsset(file);
+      setForm((current) =>
+        current
+          ? {
+              ...current,
+              assetId: uploaded.id,
+              previewUrl: URL.createObjectURL(file),
+            }
+          : current
+      );
+    } catch (error) {
+      toast.error(translate`Failed to upload texture`, {
+        description: error instanceof Error ? error.message : undefined,
+      });
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -148,6 +219,18 @@ export function TileLibraryContent({
             </Button>
           </div>
         </div>
+        <Button
+          className='w-full'
+          size='sm'
+          type='button'
+          variant='outline'
+          onClick={() => {
+            setEditingComplexTile(null);
+            setComplexOpen(true);
+          }}>
+          <Layers />
+          {translate`Create complex tile`}
+        </Button>
         <div className='relative'>
           <Search className='absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-500' />
           <Input
@@ -183,7 +266,6 @@ export function TileLibraryContent({
                   })
                 }
                 placeholder='~'
-                required
                 value={form.character}
               />
               <Input
@@ -205,6 +287,46 @@ export function TileLibraryContent({
                 value={form.color}
               />
             </div>
+            <div className='flex items-center gap-2'>
+              <Button
+                disabled={uploading || !onUploadTileAsset}
+                size='sm'
+                type='button'
+                variant='outline'
+                onClick={() => fileInputRef.current?.click()}>
+                <Upload />
+                {uploading ? translate`Uploading…` : translate`Upload texture`}
+              </Button>
+              {form.previewUrl ? (
+                <img
+                  alt=''
+                  src={form.previewUrl}
+                  className='h-8 w-8 rounded-md border border-zinc-700 object-cover'
+                />
+              ) : null}
+              {form.assetId ? (
+                <Button
+                  size='sm'
+                  type='button'
+                  variant='ghost'
+                  onClick={() =>
+                    setForm((current) =>
+                      current
+                        ? { ...current, assetId: null, previewUrl: null }
+                        : current
+                    )
+                  }>
+                  {translate`Remove`}
+                </Button>
+              ) : null}
+              <input
+                ref={fileInputRef}
+                type='file'
+                accept='image/jpeg,image/png,image/webp'
+                className='hidden'
+                onChange={handleFileChange}
+              />
+            </div>
             <div className='flex justify-end gap-2'>
               <Button
                 onClick={() => {
@@ -215,7 +337,7 @@ export function TileLibraryContent({
                 variant='ghost'>
                 {translate`Cancel`}
               </Button>
-              <Button disabled={saving} type='submit'>
+              <Button disabled={!canSave} type='submit'>
                 {saving ? translate`Saving…` : translate`Save tile`}
               </Button>
             </div>
@@ -236,12 +358,11 @@ export function TileLibraryContent({
             <EmptyPanelText>{translate`Loading tiles…`}</EmptyPanelText>
           ) : categories.length === 0 ? (
             <EmptyPanelText>
-              {translate`Create a character tile to start painting this map.`}
+              {translate`Create a tile to start painting this map.`}
             </EmptyPanelText>
           ) : (
             <Accordion
-              className='space-y-2'
-              defaultValue={categories.map(([category]) => category)}
+              className='space-y-3'
               key={categories.map(([category]) => category).join('|')}
               type='multiple'>
               {categories.map(([category, options]) => (
@@ -282,30 +403,44 @@ export function TileLibraryContent({
                               </div>
                             </div>
                           ) : (
-                            <>
+                            <span
+                              aria-pressed={activeTileId === tile.id}
+                              className={cn(
+                                'flex h-auto min-w-0 flex-1 items-center justify-between gap-2 rounded-md border px-2 text-left text-zinc-200 hover:border-emerald-500/70',
+                                activeTileId === tile.id
+                                  ? 'border-emerald-400 bg-emerald-950/40'
+                                  : 'border-zinc-800 bg-zinc-900/70'
+                              )}>
                               <button
-                                aria-pressed={activeTileId === tile.id}
-                                className={cn(
-                                  'flex h-16 min-w-0 flex-1 items-center gap-2 rounded-md border px-2 text-left text-zinc-200 hover:border-emerald-500/70',
-                                  activeTileId === tile.id
-                                    ? 'border-emerald-400 bg-emerald-950/40'
-                                    : 'border-zinc-800 bg-zinc-900/70'
-                                )}
                                 onClick={() => onSelectTile(tile)}
+                                className='grid min-w-0 flex-1 justify-items-center gap-2 self-stretch pt-1'
                                 type='button'>
-                                <span
-                                  className='flex size-9 shrink-0 items-center justify-center rounded-sm border border-white/10 text-lg font-bold text-white'
-                                  style={{
-                                    backgroundColor: tile.color,
-                                    color: getTileTextColor(tile.color),
-                                  }}>
-                                  {tile.character}
-                                </span>
+                                {tile.assetId && tile.previewUrl ? (
+                                  <img
+                                    alt=''
+                                    src={tile.previewUrl}
+                                    className='size-10 shrink-0 rounded-sm border border-white/10 object-contain'
+                                  />
+                                ) : (
+                                  <span
+                                    className='flex size-10 shrink-0 items-center justify-center rounded-sm border border-white/10 text-lg font-bold text-white'
+                                    style={{
+                                      backgroundColor: tile.color,
+                                      color: getTileTextColor(tile.color),
+                                    }}>
+                                    {tile.character}
+                                  </span>
+                                )}
                                 <span className='min-w-0 truncate text-xs'>
                                   {tile.name}
+                                  {tile.width > 1 || tile.height > 1 ? (
+                                    <span className='block text-[10px] text-zinc-400'>
+                                      {tile.width} × {tile.height}
+                                    </span>
+                                  ) : null}
                                 </span>
                               </button>
-                              <div className='flex flex-col'>
+                              <div className='grid py-2'>
                                 <Button
                                   aria-label={translate`Edit ${tile.name}`}
                                   onClick={() => edit(tile)}
@@ -319,11 +454,12 @@ export function TileLibraryContent({
                                   onClick={() => setDeletingId(tile.id)}
                                   size='icon'
                                   type='button'
-                                  variant='ghost'>
+                                  variant='ghost'
+                                  className='text-rose-400 hover:text-rose-500'>
                                   <Trash2 />
                                 </Button>
                               </div>
-                            </>
+                            </span>
                           )}
                         </div>
                       ))}
@@ -337,8 +473,21 @@ export function TileLibraryContent({
       </ScrollArea>
 
       <div className='border-t border-zinc-800 p-3 text-[11px] leading-4 text-zinc-500'>
-        {translate`Select a tile, then click or drag on the map to paint.`}
+        {translate`Select a tile, then click or drag on the map to paint. Complex tiles are placed with a single click.`}
       </div>
+      {complexOpen ? (
+        <ComplexTileManager
+          tile={editingComplexTile ?? undefined}
+          onClose={() => {
+            setComplexOpen(false);
+            setEditingComplexTile(null);
+          }}
+          onSaved={(tile) => {
+            onComplexTileCreated(tile);
+            onSelectTile(tile);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

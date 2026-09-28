@@ -8,6 +8,8 @@ export type ParsedCell = {
   label: string;
   category: string;
   color: string;
+  assetId?: string;
+  region?: { x: number; y: number; width: number; height: number };
   character?: string;
   value?: unknown;
 };

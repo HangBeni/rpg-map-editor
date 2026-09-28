@@ -72,6 +72,27 @@ export async function removeObject(key: string) {
   await client.removeObject(serverEnv.S3_BUCKET, key);
 }
 
+/**
+ * List object keys under a prefix (e.g. `tiles/`). Returns an empty array
+ * when the prefix has no objects.
+ */
+export async function listObjectKeys(
+  prefix: string,
+  recursive = true
+): Promise<string[]> {
+  const client = await getClient();
+  const keys: string[] = [];
+  await new Promise<void>((resolve, reject) => {
+    const stream = client.listObjects(serverEnv.S3_BUCKET, prefix, recursive);
+    stream.on('data', (item) => {
+      if (item.name) keys.push(item.name);
+    });
+    stream.on('end', resolve);
+    stream.on('error', reject);
+  });
+  return keys;
+}
+
 export async function getObject(key: string): Promise<Buffer> {
   const client = await getClient();
   const stream = await client.getObject(serverEnv.S3_BUCKET, key);

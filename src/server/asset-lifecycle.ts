@@ -1,0 +1,80 @@
+import { eq, sql } from 'drizzle-orm';
+
+import { db } from '@/db';
+import {
+  asset,
+  map,
+  mapChunk,
+  tileDefinition,
+  tokenTemplate,
+} from '@/db/schema';
+import { getS3Key, removeObject } from '@/storage/minio';
+
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+export async function isAssetReferenced(tx: Transaction, assetId: string) {
+  const [backgrounds, templates, tiles, paintedCells] = await Promise.all([
+    tx
+      .select({ id: map.id })
+      .from(map)
+      .where(eq(map.backgroundAssetId, assetId))
+      .limit(1),
+    tx
+      .select({ id: tokenTemplate.id })
+      .from(tokenTemplate)
+      .where(eq(tokenTemplate.iconAssetId, assetId))
+      .limit(1),
+    tx
+      .select({ id: tileDefinition.id })
+      .from(tileDefinition)
+      .where(eq(tileDefinition.assetId, assetId))
+      .limit(1),
+    tx
+      .select({ mapId: mapChunk.mapId })
+      .from(mapChunk)
+      .where(sql`EXISTS (
+        SELECT 1 FROM jsonb_each(${mapChunk.tiles}) AS cell(key, value)
+        WHERE cell.value->>'kind' = 'texture'
+          AND cell.value->>'assetId' = ${assetId}
+      )`)
+      .limit(1),
+  ]);
+  return !!(
+    backgrounds.length ||
+    templates.length ||
+    tiles.length ||
+    paintedCells.length
+  );
+}
+
+export async function removeStoredObject(key: string) {
+  try {
+    await removeObject(key);
+  } catch (error) {
+    console.error(`Failed to remove stored object ${key}`, error);
+  }
+}
+
+export async function removeUnusedComplexTileAsset(assetId: string | null) {
+  if (!assetId) return;
+  try {
+    const key = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(asset)
+        .where(eq(asset.id, assetId))
+        .for('update');
+      const key = row && getS3Key(row.url);
+      if (key !== `tiles/${assetId}.png`) return null;
+      if (await isAssetReferenced(tx, assetId)) return null;
+      await tx.delete(asset).where(eq(asset.id, assetId));
+      return key;
+    });
+    if (key) await removeStoredObject(key);
+  } catch (error) {
+    console.error(
+      `Failed to remove unused complex tile asset ${assetId}`,
+      error
+    );
+  }
+}

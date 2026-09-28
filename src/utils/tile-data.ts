@@ -1,4 +1,5 @@
 import type { MapWithChunks } from '@/db/schemas/map/validation';
+import { tileRegionSchema } from '@/db/schemas/tile-definition/validation';
 
 import type { ParsedCell } from './editor-types';
 
@@ -73,6 +74,22 @@ function getTileCharacter(value: unknown): string | undefined {
     : undefined;
 }
 
+function getTileAssetId(value: unknown): string | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const record = value as Record<string, unknown>;
+  return record.kind === 'texture' && typeof record.assetId === 'string'
+    ? record.assetId
+    : undefined;
+}
+
+function getTileRegion(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const region = (value as Record<string, unknown>).region;
+  if (!region) return;
+  const parsed = tileRegionSchema.safeParse(region);
+  return parsed.success ? parsed.data : undefined;
+}
+
 export function getTileCells(
   map: MapWithChunks | undefined,
   uncategorized: string
@@ -92,6 +109,8 @@ export function getTileCells(
         label: getTileLabel(value, key),
         category: getTileCategory(value, uncategorized),
         color: getTileColor(value, getTileLabel(value, key)),
+        assetId: getTileAssetId(value),
+        region: getTileRegion(value),
         character: getTileCharacter(value),
         value,
       } satisfies ParsedCell;

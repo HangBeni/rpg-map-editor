@@ -3,12 +3,13 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { withMapBounds } from '@/db/map-bounds';
-import { asset, map, tokenTemplate } from '@/db/schema';
+import { asset } from '@/db/schema';
 import { assetDeleteSchema } from '@/db/schemas/asset/validation';
-import { publishCollectionChange } from '@/server/collection-sync';
-import { getPresignedUrl, getS3Key, removeObject } from '@/storage/minio';
-import { RefetchChannel } from '@/utils/refetch-channels';
+import {
+  isAssetReferenced,
+  removeStoredObject,
+} from '@/server/asset-lifecycle';
+import { getPresignedUrl, getS3Key } from '@/storage/minio';
 
 import { protectedProcedure, router } from '../init';
 
@@ -37,42 +38,28 @@ export const assetRouter = router({
   remove: protectedProcedure
     .input(assetDeleteSchema)
     .mutation(async ({ ctx, input }) => {
-      const [row] = await db
-        .select()
-        .from(asset)
-        .where(eq(asset.id, input.id))
-        .limit(1);
-      if (!row || row.createdBy !== ctx.auth.user.id) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: ctx.i18n.t(msg`Asset not found`),
-        });
-      }
-      const [backgroundMaps, templates] = await Promise.all([
-        db
-          .select({ id: map.id })
-          .from(map)
-          .where(eq(map.backgroundAssetId, input.id)),
-        db
-          .select({ id: tokenTemplate.id })
-          .from(tokenTemplate)
-          .where(eq(tokenTemplate.iconAssetId, input.id))
-          .limit(1),
-      ]);
-      const key = getS3Key(row.url);
-      if (key) {
-        await removeObject(key).catch(() => undefined);
-      }
-      await db.delete(asset).where(eq(asset.id, input.id));
-      for (const backgroundMap of backgroundMaps) {
-        await withMapBounds(backgroundMap.id, async () => undefined);
-        publishCollectionChange(RefetchChannel.mapDetails(backgroundMap.id));
-      }
-      if (backgroundMaps.length > 0)
-        publishCollectionChange(RefetchChannel.mapList);
-      if (templates.length > 0) {
-        publishCollectionChange(RefetchChannel.tokenTemplateList);
-      }
+      const key = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .select()
+          .from(asset)
+          .where(eq(asset.id, input.id))
+          .for('update');
+        if (!row || row.createdBy !== ctx.auth.user.id) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: ctx.i18n.t(msg`Asset not found`),
+          });
+        }
+        if (await isAssetReferenced(tx, input.id)) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: ctx.i18n.t(msg`This image is still in use`),
+          });
+        }
+        await tx.delete(asset).where(eq(asset.id, input.id));
+        return getS3Key(row.url);
+      });
+      if (key) await removeStoredObject(key);
       return input.id;
     }),
   getUrl: protectedProcedure

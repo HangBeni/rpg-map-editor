@@ -8,7 +8,7 @@ import {
 } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
 import { useHotkeys } from '@tanstack/react-hotkeys';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -27,6 +27,7 @@ import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
 import { useMapNotes } from '@/hooks/use-map-notes';
+import { uploadAsset } from '@/server/upload-asset';
 import type { EditorTool } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
 import {
@@ -72,7 +73,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
 
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
-  const [seeThroughTiles, setSeeThroughTiles] = useState(false);
+  const [showTiles, setShowTiles] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [viewRequest, setViewRequest] = useState<MapViewRequest | null>({
     nonce: 0,
@@ -94,16 +95,19 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     mapId: map?.id ?? '',
     ...(viewportRange ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 }),
   };
-  const chunkQuery = useQuery({
-    ...trpc.map.getChunks.queryOptions(chunkInput, {
-      trpc: { abortOnUnmount: true },
-    }),
-    enabled: !!map && !!viewportRange && !newMap,
-    staleTime: Infinity,
-    gcTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: 'always',
-    refetchOnReconnect: 'always',
-  });
+  const { data, isPending, isError, isSuccess, refetch, isFetching } = useQuery(
+    {
+      ...trpc.map.getChunks.queryOptions(chunkInput, {
+        trpc: { abortOnUnmount: true },
+      }),
+      enabled: !!map && !!viewportRange && !newMap,
+      placeholderData: keepPreviousData,
+      staleTime: Infinity,
+      gcTime: 5 * 60 * 1000,
+      refetchOnWindowFocus: 'always',
+      refetchOnReconnect: 'always',
+    }
+  );
   const [tool, setTool] = useState<EditorTool>('select');
   const [activeTileId, setActiveTileId] = useState<string | null>(null);
   const tileDefinitionsQuery = useQuery(
@@ -207,24 +211,40 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const cells = useMemo(
     () =>
       getTileCells(
-        map ? { ...map, chunks: chunkQuery.data ?? [] } : undefined,
+        map ? { ...map, chunks: data?.chunks ?? [] } : undefined,
         uncategorized
       ),
-    [map, chunkQuery.data, uncategorized]
+    [map, data, uncategorized]
   );
 
-  const tileAppearance = useMemo<TileAppearance | null>(
-    () =>
-      activeTile
-        ? {
-            kind: 'character',
-            character: activeTile.character,
-            name: activeTile.name,
-            category: activeTile.category,
-            color: activeTile.color,
-          }
-        : null,
-    [activeTile]
+  const tileAppearance = useMemo<TileAppearance | null>(() => {
+    if (!activeTile) return null;
+    const base = {
+      name: activeTile.name,
+      category: activeTile.category,
+      color: activeTile.color,
+    };
+    if (activeTile.assetId)
+      return {
+        kind: 'texture',
+        assetId: activeTile.assetId,
+        width: activeTile.width,
+        height: activeTile.height,
+        ...base,
+      };
+    if (activeTile.character)
+      return { kind: 'character', character: activeTile.character, ...base };
+    return null;
+  }, [activeTile]);
+  const tileAssetUrls = useMemo(
+    () => ({
+      ...map?.tileAssetUrls,
+      ...data?.tileAssetUrls,
+      ...(activeTile?.assetId && activeTile.previewUrl
+        ? { [activeTile.assetId]: activeTile.previewUrl }
+        : {}),
+    }),
+    [map?.tileAssetUrls, data?.tileAssetUrls, activeTile]
   );
   const showTileError = useCallback(
     (error: unknown) => {
@@ -311,6 +331,12 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
       trpc.tileDefinition.list,
     ]
   );
+  const handleUploadTileAsset = useCallback(async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('folder', 'tiles');
+    return uploadAsset({ data: formData });
+  }, []);
   const handleSelectTile = useCallback(
     (tile: TileDefinition | null) => {
       if (tile && !canWrite) {
@@ -422,6 +448,19 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     canPlaceToken,
     activeTileId: activeTile?.id ?? null,
     onCreateTile: handleCreateTile,
+    onComplexTileCreated: (tile: TileDefinition) => {
+      queryClient.setQueryData<TileDefinition[]>(
+        trpc.tileDefinition.list.queryKey(),
+        (current) => [
+          ...(current ?? []).filter((item) => item.id !== tile.id),
+          tile,
+        ]
+      );
+      invalidateTileLibrary();
+      void queryClient.invalidateQueries({
+        queryKey: trpc.asset.list.queryKey(),
+      });
+    },
     onDeleteTile: handleDeleteTile,
     onOpenChange: setTokenLibraryOpen,
     onSelectTile: handleSelectTile,
@@ -430,6 +469,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
       setTool('select');
       setTokenLibraryOpen(false);
     },
+    onUploadTileAsset: handleUploadTileAsset,
     onUpdateTile: handleUpdateTile,
     isError: tileDefinitionsQuery.isError,
     isLoading: tileDefinitionsQuery.isPending,
@@ -572,9 +612,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 map={map}
                 tileTool={tool}
                 activeTile={tileAppearance}
-                canPaintTiles={
-                  !!canWrite && chunkQuery.isSuccess && !chunkQuery.isFetching
-                }
+                canPaintTiles={!!canWrite && isSuccess && !isFetching}
                 onTileStroke={handleTileStroke}
                 viewRequest={viewRequest}
                 onViewportChange={onViewportChange}
@@ -585,12 +623,13 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 canWrite={canEditToken}
                 cells={cells}
                 disableTokenDrag={disableTokenDrag}
-                dimTiles={seeThroughTiles}
+                dimTiles={!showTiles}
                 focusRequest={focusRequest}
                 notesByPosition={notesByPosition}
                 panMode={tool === 'pan'}
                 rightClickPans={tool !== 'pan'}
                 showGrid={showGrid}
+                tileAssetUrls={tileAssetUrls}
                 zoom={zoom}
                 onEditToken={editToken}
                 onPlaceToken={canPlaceToken ? handlePlaceToken : undefined}
@@ -605,22 +644,18 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 tokens={tokens}
               />
             )}
-            {map &&
-            viewportRange &&
-            (chunkQuery.isPending || chunkQuery.isError) ? (
+            {map && viewportRange && (isPending || isError) ? (
               <div
-                role={chunkQuery.isError ? 'alert' : 'status'}
+                role={isError ? 'alert' : 'status'}
                 className='absolute bottom-40 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
-                {chunkQuery.isError
+                {isError
                   ? t`Tiles could not be loaded. This area may contain content.`
                   : t`Loading tiles…`}
-                {chunkQuery.isError ? (
+                {isError ? (
                   <Button
                     variant='outline'
                     className='min-h-11'
-                    onClick={() =>
-                      void chunkQuery.refetch()
-                    }>{t`Retry`}</Button>
+                    onClick={() => void refetch()}>{t`Retry`}</Button>
                 ) : null}
               </div>
             ) : null}
@@ -664,14 +699,12 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
         onOrigin={() => setViewRequest({ nonce: Date.now(), kind: 'origin' })}
         onToolChange={setTool}
         onToggleGrid={() => setShowGrid((value) => !value)}
-        onToggleSeeThroughTiles={() =>
-          setSeeThroughTiles((value) => !value)
-        }
+        onToggleShowTiles={() => setShowTiles((value) => !value)}
         onUndo={undo}
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
-        seeThroughTiles={seeThroughTiles}
         showGrid={showGrid}
+        showTiles={showTiles}
         tool={tool}
         zoom={zoom}
       />

@@ -1130,7 +1130,33 @@
           "name": "character",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "asset_id": {
+          "name": "asset_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "width": {
+          "name": "width",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "height": {
+          "name": "height",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "complex_layout": {
+          "name": "complex_layout",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         },
         "category": {
           "name": "category",
@@ -1183,6 +1209,19 @@
         }
       },
       "foreignKeys": {
+        "tile_definition_asset_id_asset_id_fk": {
+          "name": "tile_definition_asset_id_asset_id_fk",
+          "tableFrom": "tile_definition",
+          "tableTo": "asset",
+          "columnsFrom": [
+            "asset_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
         "tile_definition_created_by_user_id_fk": {
           "name": "tile_definition_created_by_user_id_fk",
           "tableFrom": "tile_definition",
