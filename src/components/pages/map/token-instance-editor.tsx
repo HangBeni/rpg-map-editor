@@ -2,7 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
 import { useSelector } from '@tanstack/react-form';
 import { useHotkey } from '@tanstack/react-hotkeys';
-import { useBlocker } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import { useBlocker, useRouteContext } from '@tanstack/react-router';
 import { Eye, type LucideIcon, Save, Swords } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -63,7 +64,24 @@ export function TokenInstanceEditor({
   const isMobile = useIsMobile();
   const [closeRequested, setCloseRequested] = useState(false);
   const [activeSection, setActiveSection] = useState<SheetSection>('inventory');
+  const { trpc } = useRouteContext({ from: '/_protected/map/$id' });
   const tokenName = getPlacedTokenName(token);
+  const userIds = useMemo(
+    () =>
+      [
+        ...new Set(
+          [token.ownerId, token.modifiedBy].filter((id): id is string => !!id)
+        ),
+      ],
+    [token.ownerId, token.modifiedBy]
+  );
+  const { data: users } = useQuery(
+    trpc.user.getByIds.queryOptions({ ids: userIds })
+  );
+  const userNameById = useMemo(() => {
+    const map = new Map((users ?? []).map((u) => [u.id, u.name]));
+    return (id: string | null) => (id ? map.get(id) ?? id : null);
+  }, [users]);
   const tokenMetadata = useMemo(
     () => normalizeTokenTemplateMetadata(token.metadata),
     [token.metadata]
@@ -299,10 +317,13 @@ export function TokenInstanceEditor({
             <dl className='grid gap-2 border-t px-4 py-3 font-mono text-[11px] text-muted-foreground'>
               <RecordDetail label={t`Token ID`} value={token.id} />
               <RecordDetail label={t`Map ID`} value={token.mapId} />
-              <RecordDetail label={t`Owner ID`} value={token.ownerId ?? '—'} />
+              <RecordDetail
+                label={t`Owner`}
+                value={userNameById(token.ownerId) ?? '—'}
+              />
               <RecordDetail
                 label={t`Modified by`}
-                value={token.modifiedBy ?? '—'}
+                value={userNameById(token.modifiedBy) ?? '—'}
               />
               <RecordDetail label={t`Version`} value={String(token.version)} />
               <RecordDetail
