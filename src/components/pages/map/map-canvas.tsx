@@ -365,6 +365,7 @@ interface MapCanvasProps {
   dimTiles: boolean;
   onTileStroke: (changes: TileStrokeChange[]) => Promise<void>;
   disableTokenDrag: boolean;
+  dragging: boolean;
   focusRequest?: MapFocusRequest | null;
   viewRequest?: MapViewRequest | null;
   notesByPosition: ReadonlyMap<string, Note[]>;
@@ -401,6 +402,7 @@ export function MapCanvas({
   dimTiles,
   onTileStroke,
   disableTokenDrag,
+  dragging,
   focusRequest,
   viewRequest,
   notesByPosition,
@@ -1136,7 +1138,12 @@ export function MapCanvas({
       event.stopPropagation();
       return;
     }
-    if (
+    if (dragging) {
+      // The drag preview and drop-hover highlight already show the target
+      // cell, so skip hover updates while dragging. Each hover change
+      // re-renders the whole canvas, which makes token drags feel laggy.
+      if (hover) setHover(null);
+    } else if (
       !gesture.current &&
       !areaDrag.current &&
       wheelIdleTimer.current === null

@@ -7,6 +7,7 @@ export type TokenTemplateDragData = {
   templateId: string;
   name: string;
   tokenType: string;
+  gridSize: number;
 };
 
 export type TokenInstanceDragData = {
@@ -16,6 +17,7 @@ export type TokenInstanceDragData = {
   y: number;
   name: string;
   tokenType: string;
+  gridSize: number;
 };
 
 export type MapDragData = TokenTemplateDragData | TokenInstanceDragData;
@@ -38,7 +40,8 @@ export function isMapDragData(value: unknown): value is MapDragData {
     return (
       typeof data.templateId === 'string' &&
       typeof data.name === 'string' &&
-      typeof data.tokenType === 'string'
+      typeof data.tokenType === 'string' &&
+      typeof data.gridSize === 'number'
     );
   }
 
@@ -48,7 +51,8 @@ export function isMapDragData(value: unknown): value is MapDragData {
     typeof data.x === 'number' &&
     typeof data.y === 'number' &&
     typeof data.name === 'string' &&
-    typeof data.tokenType === 'string'
+    typeof data.tokenType === 'string' &&
+    typeof data.gridSize === 'number'
   );
 }
 

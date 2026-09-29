@@ -623,6 +623,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 canWrite={canEditToken}
                 cells={cells}
                 disableTokenDrag={disableTokenDrag}
+                dragging={dragHover.activeDragData !== null}
                 dimTiles={!showTiles}
                 focusRequest={focusRequest}
                 notesByPosition={notesByPosition}
@@ -684,16 +685,18 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
             ({ activatorEvent, activeNodeRect, transform }) => {
               const point = activatorEvent && getClientPoint(activatorEvent);
               if (!point || !activeNodeRect) return transform;
-              const halfSize = MAP_CELL_SIZE * zoom * 0.4;
+              // Keep the pointer on the center of the preview's top-left
+              // cell, which is the cell the token footprint anchors to.
+              const halfCell = MAP_CELL_SIZE * zoom * 0.4;
               return {
                 ...transform,
-                x: transform.x + point.x - activeNodeRect.left - halfSize,
-                y: transform.y + point.y - activeNodeRect.top - halfSize,
+                x: transform.x + point.x - activeNodeRect.left - halfCell,
+                y: transform.y + point.y - activeNodeRect.top - halfCell,
               };
             },
           ]}>
           <MapDragPreview
-            size={MAP_CELL_SIZE * zoom * 0.8}
+            cellSize={MAP_CELL_SIZE * zoom}
             canceling={dragHover.cancelingTemplateDrop}
             dragData={dragHover.activeDragData}
           />

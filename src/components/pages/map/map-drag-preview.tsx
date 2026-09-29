@@ -5,22 +5,26 @@ import type { MapDragData } from '@/utils/map-dnd';
 import { tokenTypeSelectedClasses } from '@/utils/token-sheet-styles';
 
 export function MapDragPreview({
-  size,
+  cellSize,
   canceling,
   dragData,
 }: {
-  size: number;
+  cellSize: number;
   canceling: boolean;
   dragData: MapDragData | null;
 }) {
   if (!dragData) return null;
 
+  // Match the on-map marker footprint so the preview shows where the
+  // token will land. The pointer sits on the top-left cell.
+  const previewSize = cellSize * (dragData.gridSize - 0.2);
+
   return (
     <div
       style={{
-        width: size,
-        height: size,
-        fontSize: Math.max(10, size * 0.375),
+        width: previewSize,
+        height: previewSize,
+        fontSize: Math.max(10, previewSize * 0.375),
       }}
       className={cn(
         'relative flex items-center justify-center rounded-full border text-sm font-bold uppercase shadow-xl',

@@ -49,6 +49,7 @@ export function useTokenInstanceDraggable(
       y: token.posY,
       name,
       tokenType,
+      gridSize: getTokenGridSize(token.metadata),
     } satisfies TokenInstanceDragData,
   });
 
