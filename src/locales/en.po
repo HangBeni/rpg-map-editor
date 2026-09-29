@@ -172,9 +172,6 @@ msgstr "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle o
 msgid "Asset not found"
 msgstr "Asset not found"
 
-msgid "This image is still in use"
-msgstr "This image is still in use"
-
 msgid "At a glance"
 msgstr "At a glance"
 
@@ -222,9 +219,6 @@ msgstr "Clear selection"
 
 msgid "Close {title}"
 msgstr "Close {title}"
-
-msgid "Column"
-msgstr "Column"
 
 msgid "Complex tile manager"
 msgstr "Complex tile manager"
@@ -482,9 +476,6 @@ msgstr "Image must be at most 4096 pixels wide and tall"
 msgid "Image must be smaller than 8 MB"
 msgstr "Image must be smaller than 8 MB"
 
-msgid "Images snap to whole cells and stretch to the selected size. Empty outer cells are trimmed; gaps inside the footprint stay transparent."
-msgstr "Images snap to whole cells and stretch to the selected size. Empty outer cells are trimmed; gaps inside the footprint stay transparent."
-
 msgid "Increase quantity"
 msgstr "Increase quantity"
 
@@ -511,6 +502,9 @@ msgstr "Key is required"
 
 msgid "Language"
 msgstr "Language"
+
+msgid "Layer dimensions must fit within a 10x10 grid"
+msgstr "Layer dimensions must fit within a 10x10 grid"
 
 msgid "Layers (top first)"
 msgstr "Layers (top first)"
@@ -896,9 +890,6 @@ msgstr "Rotate left"
 msgid "Rotate right"
 msgstr "Rotate right"
 
-msgid "Row"
-msgstr "Row"
-
 msgid "Rows per page"
 msgstr "Rows per page"
 
@@ -995,6 +986,22 @@ msgstr "Set up a new map"
 msgid "Share"
 msgstr "Share"
 
+#. placeholder {0}: tile.name
+msgid "Share {0}"
+msgstr "Share {0}"
+
+msgid "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
+msgstr "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
+
+msgid "Shared with you"
+msgstr "Shared with you"
+
+msgid "Could not update tile access"
+msgstr "Could not update tile access"
+
+msgid "Could not load users"
+msgstr "Could not load users"
+
 msgid "Share map"
 msgstr "Share map"
 
@@ -1069,6 +1076,9 @@ msgstr "Theme"
 
 msgid "This asset is not stored in object storage"
 msgstr "This asset is not stored in object storage"
+
+msgid "This image is still in use"
+msgstr "This image is still in use"
 
 msgid "This token changed elsewhere. Retry your edit."
 msgstr "This token changed elsewhere. Retry your edit."

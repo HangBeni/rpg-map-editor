@@ -166,6 +166,9 @@ function ExistingMapEditor({ id: mapId }: { id: string }) {
         void queryClient.invalidateQueries({
           queryKey: trpc.tileDefinition.list.pathKey(),
         });
+        void queryClient.invalidateQueries({
+          queryKey: trpc.tileDefinition.sharedWith.pathKey(),
+        });
       }
     );
     return () => {

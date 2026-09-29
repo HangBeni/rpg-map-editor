@@ -138,9 +138,6 @@ msgstr "Rendezd el a képeket egy 10 × 10-es rácson. Húzással mozgathatod, a
 msgid "Asset not found"
 msgstr "Az eszköz nem található"
 
-msgid "This image is still in use"
-msgstr "Ez a kép még használatban van"
-
 msgid "At a glance"
 msgstr "Áttekintés"
 
@@ -188,9 +185,6 @@ msgstr "Kiválasztás törlése"
 
 msgid "Close {title}"
 msgstr "Bezárás {title}"
-
-msgid "Column"
-msgstr "Oszlop"
 
 msgid "Complex tile manager"
 msgstr "Összetett csempék szerkesztője"
@@ -448,9 +442,6 @@ msgstr "A kép legfeljebb 4096 pixel lehet széles és magas"
 msgid "Image must be smaller than 8 MB"
 msgstr "A képnak 8 MB-nál kisebbnek kell lennie"
 
-msgid "Images snap to whole cells and stretch to the selected size. Empty outer cells are trimmed; gaps inside the footprint stay transparent."
-msgstr "A képek egész mezőkhöz igazodnak, és a kiválasztott méretre nyúlnak. A külső üres mezők levágásra kerülnek, a belső hézagok átlátszóak maradnak."
-
 msgid "Increase quantity"
 msgstr "Mennyiség növelése"
 
@@ -477,6 +468,9 @@ msgstr "Szükséges megadni a kulcsot"
 
 msgid "Language"
 msgstr "Nyelv"
+
+msgid "Layer dimensions must fit within a 10x10 grid"
+msgstr "A réteg méreteinek illeszkedniük kell egy 10x10-es rácsba"
 
 msgid "Layers (top first)"
 msgstr "Rétegek (legfelső elöl)"
@@ -862,9 +856,6 @@ msgstr "Forgatás balra"
 msgid "Rotate right"
 msgstr "Forgatás jobbra"
 
-msgid "Row"
-msgstr "Sor"
-
 msgid "Rows per page"
 msgstr "Sorok oldalanként"
 
@@ -961,6 +952,22 @@ msgstr "Új térkép beállítása"
 msgid "Share"
 msgstr "Megosztás"
 
+#. placeholder {0}: tile.name
+msgid "Share {0}"
+msgstr "{0} megosztása"
+
+msgid "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
+msgstr "A kiválasztott felhasználók láthatják és használhatják ezt a csempét. Csak te szerkesztheted, törölheted vagy oszthatod meg. A hozzáférés módosításához mentsd a változtatásokat."
+
+msgid "Shared with you"
+msgstr "Veled megosztva"
+
+msgid "Could not update tile access"
+msgstr "Nem sikerült módosítani a csempe hozzáférését"
+
+msgid "Could not load users"
+msgstr "Nem sikerült betölteni a felhasználókat"
+
 msgid "Share map"
 msgstr "Térkép megosztása"
 
@@ -1035,6 +1042,9 @@ msgstr "Téma"
 
 msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
+
+msgid "This image is still in use"
+msgstr "Ez a kép még használatban van"
 
 msgid "This token changed elsewhere. Retry your edit."
 msgstr "Ezt a tokent máshol módosították. Próbáld újra a szerkesztést."

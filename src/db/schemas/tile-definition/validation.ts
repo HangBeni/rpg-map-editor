@@ -60,6 +60,14 @@ export const tileDefinitionDeleteSchema = z.object({
   id: z.string().min(1),
 });
 
+export const tileShareInputSchema = z.object({
+  tileId: z.string().min(1),
+});
+
+export const tileSetAccessInputSchema = tileShareInputSchema.extend({
+  userIds: z.array(z.string().min(1)),
+});
+
 export const tileDefinitionSchema = z.object({
   id: z.string(),
   name: z.string(),

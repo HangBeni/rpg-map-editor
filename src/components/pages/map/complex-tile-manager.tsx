@@ -450,7 +450,6 @@ export function ComplexTileManager({
                 <div className='absolute inset-0 flex items-center justify-center bg-zinc-950 text-sm text-zinc-400'>{t`Loading...`}</div>
               ) : null}
             </div>
-            <p className='mt-2 text-xs text-muted-foreground'>{t`Images snap to whole cells and stretch to the selected size. Empty outer cells are trimmed; gaps inside the footprint stay transparent.`}</p>
           </div>
           <fieldset disabled={busy} className='min-w-0 space-y-4'>
             <label className='block space-y-1 text-sm'>
@@ -510,50 +509,7 @@ export function ComplexTileManager({
             </div>
             {selected ? (
               <div className='space-y-3 border-t pt-3'>
-                <div className='grid grid-cols-2 gap-2'>
-                  {(['x', 'y', 'width', 'height'] as const).map((field) => (
-                    <label key={field} className='space-y-1 text-xs'>
-                      <span>
-                        {
-                          {
-                            x: t`Column`,
-                            y: t`Row`,
-                            width: t`Width`,
-                            height: t`Height`,
-                          }[field]
-                        }
-                      </span>
-                      <Input
-                        type='number'
-                        min={1}
-                        max={
-                          field === 'x'
-                            ? 11 - selected.width
-                            : field === 'y'
-                              ? 11 - selected.height
-                              : field === 'width'
-                                ? 10 - selected.x
-                                : 10 - selected.y
-                        }
-                        value={
-                          selected[field] +
-                          (field === 'x' || field === 'y' ? 1 : 0)
-                        }
-                        onChange={(event) => {
-                          const raw = event.target.valueAsNumber;
-                          if (!Number.isFinite(raw)) return;
-                          const max = Number(event.target.max);
-                          updateLayer(selected.id, {
-                            [field]:
-                              clamp(Math.round(raw), 1, max) -
-                              (field === 'x' || field === 'y' ? 1 : 0),
-                          });
-                        }}
-                      />
-                    </label>
-                  ))}
-                </div>
-                <div className='flex flex-wrap gap-1'>
+                <div className='grid gap-1'>
                   <Button
                     type='button'
                     variant='outline'
@@ -561,40 +517,48 @@ export function ComplexTileManager({
                     <Copy />
                     {t`Duplicate`}
                   </Button>
-                  <Button
-                    type='button'
-                    size='icon'
-                    variant='outline'
-                    aria-label={t`Rotate left`}
-                    onClick={() => rotateSelected(-1)}>
-                    <RotateCcw />
-                  </Button>
-                  <Button
-                    type='button'
-                    size='icon'
-                    variant='outline'
-                    aria-label={t`Rotate right`}
-                    onClick={() => rotateSelected(1)}>
-                    <RotateCw />
-                  </Button>
-                  <Button
-                    type='button'
-                    size='icon'
-                    variant='outline'
-                    aria-label={t`Bring forward`}
-                    disabled={layers.at(-1)?.id === selectedId}
-                    onClick={() => reorder(1)}>
-                    <ArrowUp />
-                  </Button>
-                  <Button
-                    type='button'
-                    size='icon'
-                    variant='outline'
-                    aria-label={t`Send backward`}
-                    disabled={layers[0]?.id === selectedId}
-                    onClick={() => reorder(-1)}>
-                    <ArrowDown />
-                  </Button>
+                  <div className='flex w-full gap-2'>
+                    <Button
+                      type='button'
+                      size='icon'
+                      variant='outline'
+                      className='flex-1'
+                      aria-label={t`Rotate left`}
+                      onClick={() => rotateSelected(-1)}>
+                      <RotateCcw />
+                    </Button>
+                    <Button
+                      type='button'
+                      size='icon'
+                      variant='outline'
+                      className='flex-1'
+                      aria-label={t`Rotate right`}
+                      onClick={() => rotateSelected(1)}>
+                      <RotateCw />
+                    </Button>
+                  </div>
+                  <div className='flex w-full gap-2'>
+                    <Button
+                      type='button'
+                      size='icon'
+                      variant='outline'
+                      className='flex-1'
+                      aria-label={t`Bring forward`}
+                      disabled={layers.at(-1)?.id === selectedId}
+                      onClick={() => reorder(1)}>
+                      <ArrowUp />
+                    </Button>
+                    <Button
+                      type='button'
+                      size='icon'
+                      variant='outline'
+                      className='flex-1'
+                      aria-label={t`Send backward`}
+                      disabled={layers[0]?.id === selectedId}
+                      onClick={() => reorder(-1)}>
+                      <ArrowDown />
+                    </Button>
+                  </div>
                   <Button
                     type='button'
                     variant='outline'
@@ -620,23 +584,23 @@ export function ComplexTileManager({
                 </div>
               </div>
             ) : null}
-            <p className='text-xs text-muted-foreground'>{t`Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint.`}</p>
+            <p className='text-justify text-xs text-muted-foreground'>{t`Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint.`}</p>
+            <div className='grid gap-2'>
+              <Button
+                type='button'
+                disabled={
+                  busy || !layers.length || !name.trim() || !category.trim()
+                }
+                onClick={() => void save()}>
+                {saving ? t`Saving…` : t`Save complex tile`}
+              </Button>
+              <Button
+                type='button'
+                variant='ghost'
+                disabled={saving}
+                onClick={onClose}>{t`Cancel`}</Button>
+            </div>
           </fieldset>
-        </div>
-        <div className='flex justify-end gap-2'>
-          <Button
-            type='button'
-            variant='ghost'
-            disabled={saving}
-            onClick={onClose}>{t`Cancel`}</Button>
-          <Button
-            type='button'
-            disabled={
-              busy || !layers.length || !name.trim() || !category.trim()
-            }
-            onClick={() => void save()}>
-            {saving ? t`Saving…` : t`Save complex tile`}
-          </Button>
         </div>
       </DialogContent>
     </Dialog>

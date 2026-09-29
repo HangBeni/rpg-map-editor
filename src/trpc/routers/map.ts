@@ -6,6 +6,7 @@ import {
   count,
   desc,
   eq,
+  exists,
   gte,
   lte,
   ilike,
@@ -32,6 +33,8 @@ import {
   mapColumns,
   mapMember,
   mapView,
+  tileDefinition,
+  tileShare,
   user,
 } from '@/db/schema';
 import {
@@ -245,7 +248,37 @@ export const mapRouter = router({
             const imageAssets = await tx
               .select({ id: asset.id })
               .from(asset)
-              .where(inArray(asset.id, imageAssetIds))
+              .where(
+                and(
+                  inArray(asset.id, imageAssetIds),
+                  or(
+                    eq(asset.createdBy, auth.user.id),
+                    exists(
+                      tx
+                        .select({ id: tileDefinition.id })
+                        .from(tileDefinition)
+                        .innerJoin(
+                          tileShare,
+                          eq(tileShare.tileId, tileDefinition.id)
+                        )
+                        .where(
+                          and(
+                            eq(tileDefinition.assetId, asset.id),
+                            eq(tileShare.userId, auth.user.id)
+                          )
+                        )
+                    ),
+                    // Placed textures belong to the map's content and remain
+                    // usable by its editors after library access is revoked.
+                    sql`EXISTS (
+                    SELECT 1 FROM ${mapChunk}, jsonb_each(${mapChunk.tiles}) AS cell
+                    WHERE ${mapChunk.mapId} = ${input.mapId}
+                      AND cell.value->>'kind' = 'texture'
+                      AND cell.value->>'assetId' = ${asset.id}
+                  )`
+                  )
+                )
+              )
               .orderBy(asset.id)
               .for('share');
             if (imageAssets.length !== imageAssetIds.length)

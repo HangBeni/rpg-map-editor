@@ -1,12 +1,20 @@
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, or } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { asset, tileDefinition } from '@/db/schema';
+import {
+  asset,
+  tileDefinition,
+  tileDefinitionColumns,
+  tileShare,
+  user,
+} from '@/db/schema';
 import {
   tileDefinitionDeleteSchema,
   tileDefinitionInsertSchema,
   tileDefinitionUpdateSchema,
+  tileSetAccessInputSchema,
+  tileShareInputSchema,
 } from '@/db/schemas/tile-definition/validation';
 import {
   removeStoredObject,
@@ -62,18 +70,97 @@ async function withPreviewUrl(
   return withPreview;
 }
 
+async function assertOwnedAsset(assetId: string | undefined, userId: string) {
+  if (!assetId) return;
+  const [owned] = await db
+    .select({ id: asset.id })
+    .from(asset)
+    .where(and(eq(asset.id, assetId), eq(asset.createdBy, userId)));
+  if (!owned) throw new TRPCError({ code: 'NOT_FOUND' });
+}
+
 export const tileDefinitionRouter = router({
   list: protectedProcedure.query(async ({ ctx: { auth } }) => {
     const rows = await db
-      .select()
+      .select(tileDefinitionColumns)
       .from(tileDefinition)
-      .where(eq(tileDefinition.createdBy, auth.user.id))
+      .leftJoin(
+        tileShare,
+        and(
+          eq(tileShare.tileId, tileDefinition.id),
+          eq(tileShare.userId, auth.user.id)
+        )
+      )
+      .where(
+        or(
+          eq(tileDefinition.createdBy, auth.user.id),
+          isNotNull(tileShare.userId)
+        )
+      )
       .orderBy(asc(tileDefinition.category), asc(tileDefinition.name));
     return resolvePreviewUrls(rows);
   }),
+  sharedWith: protectedProcedure
+    .input(tileShareInputSchema)
+    .query(async ({ ctx: { auth }, input }) => {
+      const [owned] = await db
+        .select({ id: tileDefinition.id })
+        .from(tileDefinition)
+        .where(
+          and(
+            eq(tileDefinition.id, input.tileId),
+            eq(tileDefinition.createdBy, auth.user.id)
+          )
+        );
+      if (!owned) throw new TRPCError({ code: 'NOT_FOUND' });
+      return db
+        .select({ id: user.id, name: user.name })
+        .from(tileShare)
+        .innerJoin(user, eq(user.id, tileShare.userId))
+        .where(eq(tileShare.tileId, input.tileId))
+        .orderBy(asc(user.name));
+    }),
+  setAccess: protectedProcedure
+    .input(tileSetAccessInputSchema)
+    .mutation(async ({ ctx: { auth }, input }) => {
+      await db.transaction(async (tx) => {
+        const [owned] = await tx
+          .select({ id: tileDefinition.id })
+          .from(tileDefinition)
+          .where(
+            and(
+              eq(tileDefinition.id, input.tileId),
+              eq(tileDefinition.createdBy, auth.user.id)
+            )
+          )
+          .for('update');
+        if (!owned) throw new TRPCError({ code: 'NOT_FOUND' });
+        const userIds = [...new Set(input.userIds)];
+        if (userIds.includes(auth.user.id))
+          throw new TRPCError({ code: 'BAD_REQUEST' });
+        if (userIds.length) {
+          const recipients = await tx
+            .select({ id: user.id })
+            .from(user)
+            .where(inArray(user.id, userIds));
+          if (recipients.length !== userIds.length)
+            throw new TRPCError({ code: 'NOT_FOUND' });
+        }
+        await tx.delete(tileShare).where(eq(tileShare.tileId, input.tileId));
+        if (userIds.length) {
+          await tx
+            .insert(tileShare)
+            .values(
+              userIds.map((userId) => ({ tileId: input.tileId, userId }))
+            );
+        }
+      });
+      publishCollectionChange(RefetchChannel.tileLibrary);
+    }),
   create: protectedProcedure
     .input(tileDefinitionInsertSchema)
     .mutation(async ({ ctx: { auth }, input }) => {
+      await assertOwnedAsset(input.assetId, auth.user.id);
       const [created] = await db
         .insert(tileDefinition)
         .values({
@@ -92,6 +179,7 @@ export const tileDefinitionRouter = router({
   update: protectedProcedure
     .input(tileDefinitionUpdateSchema)
     .mutation(async ({ ctx: { auth }, input }) => {
+      await assertOwnedAsset(input.assetId, auth.user.id);
       const [updated] = await db
         .update(tileDefinition)
         .set({

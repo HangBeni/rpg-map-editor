@@ -230,8 +230,8 @@ export function EditorSidePanel({
           <aside
             data-token-drag-cancel-zone='true'
             className={cn(
-              'absolute top-16 bottom-24 z-40 flex flex-col overflow-hidden rounded-xl border border-slate-600/70 bg-slate-950/95 shadow-xl',
-              side === 'left' ? 'left-3' : 'right-3',
+              'absolute top-8 bottom-12 z-40 flex flex-col overflow-hidden rounded-xl border border-slate-600/70 bg-slate-950/95 shadow-xl',
+              side === 'left' ? 'left-2' : 'right-2',
               widthClassName
             )}>
             {children}
