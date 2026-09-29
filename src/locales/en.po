@@ -1269,3 +1269,15 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
+
+msgid "Token size (cells)"
+msgstr "Token size (cells)"
+
+msgid "Decrease token size"
+msgstr "Decrease token size"
+
+msgid "Increase token size"
+msgstr "Increase token size"
+
+msgid "Compared with a 1 × 1 token"
+msgstr "Compared with a 1 × 1 token"

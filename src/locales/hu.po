@@ -1235,3 +1235,15 @@ msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
+
+msgid "Token size (cells)"
+msgstr "Token mérete (cellák)"
+
+msgid "Decrease token size"
+msgstr "Token méretének csökkentése"
+
+msgid "Increase token size"
+msgstr "Token méretének növelése"
+
+msgid "Compared with a 1 × 1 token"
+msgstr "Összehasonlítás egy 1 × 1 méretű tokennel"

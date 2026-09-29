@@ -42,7 +42,7 @@ import {
 } from '@/utils/map-grid';
 import { getTileTextColor } from '@/utils/tile-data';
 import { getPlacedTokenName } from '@/utils/token-instance';
-import { getTokensByPosition } from '@/utils/token-instance';
+import { getTokensByPosition, getTokenGridSize } from '@/utils/token-instance';
 
 import { MapTokenMarker, MapTokenStackRow } from './map-token-marker';
 
@@ -96,12 +96,17 @@ function computeAreaDrag(
   return { minX, minY, width, height };
 }
 
-function getVisibleToken(
+function getVisibleTokens(
   tokens: PlacedToken[],
   selectedTokenId: string | null
 ) {
-  const selectedToken = tokens.find((token) => token.id === selectedTokenId);
-  return selectedToken ?? tokens.at(-1) ?? null;
+  const tokensBySize = new Map<number, PlacedToken>();
+  for (const token of tokens) {
+    const size = getTokenGridSize(token.metadata);
+    if (tokensBySize.get(size)?.id !== selectedTokenId)
+      tokensBySize.set(size, token);
+  }
+  return [...tokensBySize.values()];
 }
 
 function MapTokenStackPopover({
@@ -238,7 +243,7 @@ const MapCanvasCell = memo(function MapCanvasCell({
       }
     );
   };
-  const visibleToken = getVisibleToken(tokens, selectedTokenId);
+  const visibleTokens = getVisibleTokens(tokens, selectedTokenId);
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (
       event.target !== event.currentTarget ||
@@ -301,15 +306,16 @@ const MapCanvasCell = memo(function MapCanvasCell({
           }}>
           {cell.character}
         </span>
-      ) : cell?.label && !visibleToken ? (
+      ) : cell?.label && visibleTokens.length === 0 ? (
         <span
           className='pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden p-1 text-center text-xs'
           style={{ color: cell.color, opacity: dimTiles ? 0.3 : 1 }}>
           {cell.label}
         </span>
       ) : null}
-      {visibleToken && (
+      {visibleTokens.map((visibleToken) => (
         <MapTokenMarker
+          cellSize={cellSize}
           canEditGmTokens={canEditGmTokens}
           canWrite={canWrite}
           disableDrag={disableTokenDrag}
@@ -321,7 +327,7 @@ const MapCanvasCell = memo(function MapCanvasCell({
           selected={selectedTokenId === visibleToken.id}
           token={visibleToken}
         />
-      )}
+      ))}
       {noteCount > 0 ? (
         <span
           className={cn(
@@ -1434,12 +1440,18 @@ export function MapCanvas({
           ) : null}
           {[...occupied].map((key) => {
             const [x, y] = key.split(':').map(Number);
+            const footprint = Math.max(
+              1,
+              ...(tokensByPosition.get(key) ?? []).map((token) =>
+                getTokenGridSize(token.metadata)
+              )
+            );
             if (
               x === undefined ||
               y === undefined ||
-              x < renderBounds.minX ||
+              x + footprint <= renderBounds.minX ||
               x >= renderBounds.maxX ||
-              y < renderBounds.minY ||
+              y + footprint <= renderBounds.minY ||
               y >= renderBounds.maxY
             )
               return null;

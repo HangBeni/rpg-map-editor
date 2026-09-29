@@ -8,6 +8,8 @@ import {
   CopyPlus,
   Globe2,
   Images,
+  Minus,
+  Plus,
   RotateCcw,
   Save,
   Swords,
@@ -37,6 +39,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSidebar } from '@/components/ui/sidebar';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
@@ -315,13 +318,16 @@ function BasicInfoSection({
           </div>
 
           <div className='grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]'>
-            <IconPresetField
-              assetPreview={assetPreview}
-              fileInputRef={fileInputRef}
-              form={form}
-              setAssetPreview={setAssetPreview}
-              tokenType={tokenType}
-            />
+            <div className='grid content-start gap-4'>
+              <IconPresetField
+                assetPreview={assetPreview}
+                fileInputRef={fileInputRef}
+                form={form}
+                setAssetPreview={setAssetPreview}
+                tokenType={tokenType}
+              />
+              <TokenSizeField form={form} assetPreview={assetPreview} />
+            </div>
 
             <div className='grid content-start gap-4'>
               <form.AppField name='name'>
@@ -372,6 +378,115 @@ function BasicInfoSection({
     </form.Subscribe>
   );
 }
+
+function TokenSizeField({
+  form,
+  assetPreview,
+}: {
+  form: TokenTemplateFormApi;
+  assetPreview: string | null;
+}) {
+  const { t } = useLingui();
+  return (
+    <form.AppField name='metadata.gridSize'>
+      {(field) => {
+        const size = field.state.value;
+        // Both samples share a cell scale, even at the maximum 10x10 size.
+        const cellSize = 192 / (size + 2);
+        return (
+          <div className='space-y-3'>
+            <Label>{t`Token size (cells)`}</Label>
+            <div className='flex items-center gap-2'>
+              <Button
+                type='button'
+                variant='outline'
+                size='icon'
+                aria-label={t`Decrease token size`}
+                disabled={size <= 1}
+                onClick={() => field.handleChange(size - 1)}>
+                <Minus />
+              </Button>
+              <Input
+                type='number'
+                min={1}
+                max={10}
+                step={1}
+                aria-label={t`Token size (cells)`}
+                className='text-center'
+                value={size}
+                onBlur={field.handleBlur}
+                onChange={(event) => {
+                  const value = event.target.valueAsNumber;
+                  if (Number.isInteger(value) && value >= 1 && value <= 10)
+                    field.handleChange(value);
+                }}
+              />
+              <Button
+                type='button'
+                variant='outline'
+                size='icon'
+                aria-label={t`Increase token size`}
+                disabled={size >= 10}
+                onClick={() => field.handleChange(size + 1)}>
+                <Plus />
+              </Button>
+            </div>
+            <form.Subscribe
+              selector={(state) => state.values.metadata.iconPreset}>
+              {(iconPreset) => (
+                <div className='rounded-md border bg-background p-3'>
+                  <div
+                    className='flex items-end justify-center'
+                    style={{ gap: cellSize }}>
+                    {[size, 1].map((sampleSize, index) => (
+                      <div
+                        key={index}
+                        className='grid justify-items-center gap-2'>
+                        <div
+                          className='relative border border-border'
+                          style={{
+                            width: cellSize * sampleSize,
+                            height: cellSize * sampleSize,
+                            backgroundImage:
+                              'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)',
+                            backgroundSize: `${cellSize}px ${cellSize}px`,
+                          }}>
+                          <div
+                            className='absolute flex items-center justify-center overflow-hidden rounded-full border border-primary bg-primary/10'
+                            style={{
+                              inset: cellSize * 0.1,
+                              fontSize: cellSize * sampleSize * 0.3,
+                            }}>
+                            {assetPreview ? (
+                              <img
+                                src={assetPreview}
+                                alt=''
+                                className='size-full object-contain'
+                              />
+                            ) : (
+                              (iconPresets.find(
+                                (preset) => preset.id === iconPreset
+                              )?.value ?? '?')
+                            )}
+                          </div>
+                        </div>
+                        <span className='text-[10px] whitespace-nowrap text-muted-foreground'>
+                          {sampleSize} × {sampleSize}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className='mt-2 text-center text-xs text-muted-foreground'>{t`Compared with a 1 × 1 token`}</p>
+                </div>
+              )}
+            </form.Subscribe>
+          </div>
+        );
+      }}
+    </form.AppField>
+  );
+}
+
 function IconPresetField({
   assetPreview,
   fileInputRef,

@@ -30,8 +30,15 @@ export async function withMapBounds<T>(
       max_x: number;
       max_y: number;
     }>(sql`
-      WITH positions AS (
-        SELECT pos_x::bigint AS x, pos_y::bigint AS y FROM token_instance WHERE map_id = ${mapId}
+      WITH token_positions AS (
+        SELECT pos_x::bigint AS x, pos_y::bigint AS y,
+               CASE WHEN metadata->>'gridSize' ~ '^(10|[1-9])$'
+                 THEN (metadata->>'gridSize')::integer ELSE 1 END AS size
+        FROM token_instance WHERE map_id = ${mapId}
+      ), positions AS (
+        SELECT x, y FROM token_positions
+        UNION ALL
+        SELECT x + size - 1, y + size - 1 FROM token_positions
         UNION ALL
         SELECT pos_x, pos_y FROM note WHERE map_id = ${mapId}
         UNION ALL

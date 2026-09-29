@@ -6,6 +6,7 @@ import { tokenTemplate } from '.';
 import { assetSchema } from '../asset/validation';
 import {
   normalizeTokenTemplateMetadata,
+  tokenGridSizeSchema,
   tokenTemplateMetadataSchema,
   tokenTemplateTypeSchema,
 } from './metadata/validation';
@@ -87,6 +88,7 @@ export const tokenTemplateMetadataFormSchema = z.object({
   type: tokenTemplateTypeSchema,
   stepCount: z.number().int().nonnegative().nullish(),
   iconPreset: z.string(),
+  gridSize: tokenGridSizeSchema,
   inventory: z.array(tokenTemplateInventoryItemFormSchema),
   abilities: z.array(tokenTemplateAbilityFormSchema),
   customGroups: z.array(tokenTemplateCustomGroupFormSchema),

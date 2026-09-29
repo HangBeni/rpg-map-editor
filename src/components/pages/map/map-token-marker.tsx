@@ -14,11 +14,16 @@ import {
   getTokenInstanceDragId,
   type TokenInstanceDragData,
 } from '@/utils/map-dnd';
-import { getPlacedTokenName, getPlacedTokenType } from '@/utils/token-instance';
+import {
+  getPlacedTokenName,
+  getPlacedTokenType,
+  getTokenGridSize,
+} from '@/utils/token-instance';
 import {
   tokenTypeEditorAccentClasses,
   tokenTypeSelectedClasses,
 } from '@/utils/token-sheet-styles';
+import { iconPresets } from '@/utils/token-template';
 
 function getTokenInitial(name: string) {
   return name.trim().slice(0, 1) || '?';
@@ -55,6 +60,7 @@ export function useTokenInstanceDraggable(
 }
 
 export function MapTokenMarker({
+  cellSize,
   canEditGmTokens,
   canWrite,
   disableDrag = false,
@@ -65,6 +71,7 @@ export function MapTokenMarker({
   selected,
   token,
 }: {
+  cellSize: number;
   canEditGmTokens: boolean;
   canWrite: boolean;
   disableDrag?: boolean;
@@ -85,13 +92,20 @@ export function MapTokenMarker({
     onRotate,
     rotation: token.rotation,
   });
+  const gridSize = getTokenGridSize(token.metadata);
+  const markerSize = cellSize * (gridSize - 0.2);
+  const preset = iconPresets.find(
+    (preset) => preset.id === token.metadata.iconPreset
+  );
 
   return (
     <div
-      className={cn(
-        'absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2',
-        selected && 'z-20'
-      )}>
+      className='absolute -translate-x-1/2 -translate-y-1/2'
+      style={{
+        left: (cellSize * gridSize) / 2,
+        top: (cellSize * gridSize) / 2,
+        zIndex: 10 + (10 - gridSize) * 2 + (selected ? 1 : 0),
+      }}>
       <Tooltip>
         <TooltipTrigger asChild>
           <button
@@ -127,13 +141,22 @@ export function MapTokenMarker({
             onPointerUpCapture={rotation.onPointerUpCapture}
             ref={setNodeRef}
             style={{
-              width: 'var(--map-token-size)',
-              height: 'var(--map-token-size)',
-              fontSize: 'var(--map-token-font)',
+              width: markerSize,
+              height: markerSize,
+              fontSize: Math.max(10, cellSize * gridSize * 0.3),
               transform: `rotate(${rotation.previewRotation}deg)`,
             }}
             type='button'>
-            {getTokenInitial(name)}
+            {token.template.iconAsset?.url ? (
+              <img
+                src={token.template.iconAsset.url}
+                alt=''
+                draggable={false}
+                className='size-full rounded-full object-contain'
+              />
+            ) : (
+              (preset?.value ?? getTokenInitial(name))
+            )}
           </button>
         </TooltipTrigger>
         <TooltipContent sideOffset={6}>{name}</TooltipContent>

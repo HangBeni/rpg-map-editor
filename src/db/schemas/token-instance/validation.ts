@@ -5,7 +5,10 @@ import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
 
 import { assetSchema } from '../asset/validation';
 import { tokenVisibilitySchema } from '../enums/validation';
-import { tokenTemplateMetadataSchema } from '../token-template/metadata/validation';
+import {
+  tokenGridSizeSchema,
+  tokenTemplateMetadataSchema,
+} from '../token-template/metadata/validation';
 import {
   parseTokenTemplateMetadata,
   tokenTemplateMetadataFormSchema,
@@ -81,7 +84,7 @@ export const tokenEditSchema = z.object({
   posY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
   rotation: z.number().int(),
   visibility: tokenVisibilitySchema,
-  metadata: z.record(z.string(), z.unknown()),
+  metadata: z.looseObject({ gridSize: tokenGridSizeSchema.optional() }),
 });
 
 export const tokenPatchSchema = tokenEditSchema

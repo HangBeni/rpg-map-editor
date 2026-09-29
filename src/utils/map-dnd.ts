@@ -92,9 +92,8 @@ export function getCellDropFromPoint(
   y: number
 ): CellDropTarget | null {
   const element = getClosestElementFromPoint(x, y, '[data-map-cell]');
-  if (!element) {
-    const canvas = getClosestElementFromPoint(x, y, '[data-map-viewport]');
-    if (!canvas) return null;
+  const canvas = getClosestElementFromPoint(x, y, '[data-map-viewport]');
+  if (canvas) {
     const rect = canvas.getBoundingClientRect();
     const size = Number(canvas.dataset.cellSize);
     const cameraX = Number(canvas.dataset.cameraX);
@@ -113,8 +112,19 @@ export function getCellDropFromPoint(
       Math.abs(cellY) > MAX_CELL_COORDINATE
     )
       return null;
-    return { element: canvas, x: cellX, y: cellY };
+    return {
+      element:
+        element &&
+        Number(element.dataset.mapX) === cellX &&
+        Number(element.dataset.mapY) === cellY
+          ? element
+          : canvas,
+      x: cellX,
+      y: cellY,
+    };
   }
+
+  if (!element) return null;
 
   const cellX = Number.parseInt(element.dataset.mapX ?? '', 10);
   const cellY = Number.parseInt(element.dataset.mapY ?? '', 10);

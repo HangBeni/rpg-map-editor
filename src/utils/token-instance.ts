@@ -51,6 +51,16 @@ export function getPlacedTokenType(token: PlacedToken) {
   return normalizeTokenTemplateMetadata(token.metadata).type;
 }
 
+export function getTokenGridSize(metadata: Record<string, unknown>) {
+  const size = metadata.gridSize;
+  return typeof size === 'number' &&
+    Number.isInteger(size) &&
+    size >= 1 &&
+    size <= 10
+    ? size
+    : 1;
+}
+
 export function getTokensByPosition(tokens: PlacedToken[]) {
   const tokensByPosition = new Map<string, PlacedToken[]>();
 

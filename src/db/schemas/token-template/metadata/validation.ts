@@ -8,6 +8,7 @@ export const tokenTemplateTypes = [
 ] as const;
 
 export const tokenTemplateTypeSchema = z.enum(tokenTemplateTypes);
+export const tokenGridSizeSchema = z.number().int().min(1).max(10);
 
 export const tokenTemplateInventoryItemSchema = z.object({
   id: z.string().min(1),
@@ -49,6 +50,7 @@ export const tokenTemplateMetadataSchema = z
     type: tokenTemplateTypeSchema.default('character'),
     stepCount: z.number().int().nonnegative().nullish(),
     iconPreset: z.string().default('swords'),
+    gridSize: tokenGridSizeSchema.default(1),
     inventory: z.array(tokenTemplateInventoryItemSchema).default([]),
     abilities: z.array(tokenTemplateAbilitySchema).default([]),
     customGroups: z.array(tokenTemplateCustomGroupSchema).default([]),

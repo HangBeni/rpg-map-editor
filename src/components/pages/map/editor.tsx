@@ -29,7 +29,7 @@ import { useMapEditorData } from '@/hooks/use-map-editor-data';
 import { useMapNotes } from '@/hooks/use-map-notes';
 import { uploadAsset } from '@/server/upload-asset';
 import type { EditorTool } from '@/utils/editor-types';
-import type { DragPoint } from '@/utils/map-dnd';
+import { getClientPoint, type DragPoint } from '@/utils/map-dnd';
 import {
   MAP_CELL_SIZE,
   MIN_MAP_ZOOM,
@@ -679,7 +679,19 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
 
           <DraggablesSidebar {...tileLibraryProps} />
         </div>
-        <DragOverlay>
+        <DragOverlay
+          modifiers={[
+            ({ activatorEvent, activeNodeRect, transform }) => {
+              const point = activatorEvent && getClientPoint(activatorEvent);
+              if (!point || !activeNodeRect) return transform;
+              const halfSize = MAP_CELL_SIZE * zoom * 0.4;
+              return {
+                ...transform,
+                x: transform.x + point.x - activeNodeRect.left - halfSize,
+                y: transform.y + point.y - activeNodeRect.top - halfSize,
+              };
+            },
+          ]}>
           <MapDragPreview
             size={MAP_CELL_SIZE * zoom * 0.8}
             canceling={dragHover.cancelingTemplateDrop}

@@ -252,6 +252,7 @@ export const tokenRouter = router({
           mapId: tokenInstance.mapId,
           posX: tokenInstance.posX,
           posY: tokenInstance.posY,
+          metadata: tokenInstance.metadata,
           templateId: tokenInstance.templateId,
           visibility: tokenInstance.visibility,
         })
@@ -307,7 +308,9 @@ export const tokenRouter = router({
 
       const positionChanged =
         (input.posX !== undefined && input.posX !== existingToken.posX) ||
-        (input.posY !== undefined && input.posY !== existingToken.posY);
+        (input.posY !== undefined && input.posY !== existingToken.posY) ||
+        (input.metadata !== undefined &&
+          input.metadata.gridSize !== existingToken.metadata.gridSize);
       const writeToken = async (tx: Pick<typeof db, 'update'>) => {
         const [updated] = await tx
           .update(tokenInstance)
@@ -337,7 +340,7 @@ export const tokenRouter = router({
         }
         return updated;
       };
-      // Non-spatial edits are a single version-checked UPDATE. Only movement
+      // Non-spatial edits are a single version-checked UPDATE. Movement and size
       // needs the map lock and the content-wide bounds calculation.
       const updated = positionChanged
         ? await withMapBounds(existingToken.mapId, writeToken)
