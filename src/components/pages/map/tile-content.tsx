@@ -389,7 +389,7 @@ export function TileLibraryContent({
                     </Badge>
                   </AccordionTrigger>
                   <AccordionContent className='p-1 pb-1'>
-                    <div className='grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-1'>
+                    <div className='grid grid-cols-[repeat(auto-fit,minmax(min(100%,120px),1fr))] gap-1'>
                       {options.map((tile) => (
                         <div className='relative flex min-w-0' key={tile.id}>
                           {deletingId === tile.id ? (
