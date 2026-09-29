@@ -30,17 +30,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { Switch } from '@/components/ui/switch';
 import {
   editorFormSchema,
   type PlacedToken,
   type TokenEdit,
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
-import {
-  parseTokenTemplateMetadata,
-  type TokenTemplateType,
-} from '@/db/schemas/token-template/validation';
+import { type TokenTemplateType } from '@/db/schemas/token-template/validation';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
@@ -67,9 +63,6 @@ export function TokenInstanceEditor({
   const isMobile = useIsMobile();
   const [closeRequested, setCloseRequested] = useState(false);
   const [activeSection, setActiveSection] = useState<SheetSection>('inventory');
-  const [metadataMode, setMetadataMode] = useState<'structured' | 'raw'>(
-    'structured'
-  );
   const tokenName = getPlacedTokenName(token);
   const tokenMetadata = useMemo(
     () => normalizeTokenTemplateMetadata(token.metadata),
@@ -98,10 +91,6 @@ export function TokenInstanceEditor({
       onDynamic: editorFormSchema,
     },
     onSubmit: async ({ value }) => {
-      const metadata =
-        metadataMode === 'raw'
-          ? parseTokenTemplateMetadata(value.metadataJson)
-          : value.metadata;
       await onSave({
         id: token.id,
         templateId: token.templateId,
@@ -110,12 +99,12 @@ export function TokenInstanceEditor({
         posY: token.posY,
         rotation: token.rotation,
         visibility: value.visibility,
-        metadata,
+        metadata: value.metadata,
       });
       form.reset({
         ...value,
-        metadata,
-        metadataJson: JSON.stringify(metadata, null, 2),
+        metadata: normalizeTokenTemplateMetadata(value.metadata),
+        metadataJson: JSON.stringify(value.metadata, null, 2),
       });
       toast.success(t`Placed token saved`);
       onClose();
@@ -163,28 +152,6 @@ export function TokenInstanceEditor({
   const presetIcon = iconPresets.find(
     (preset) => preset.id === tokenMetadata.iconPreset
   );
-  const switchMetadataMode = (mode: 'structured' | 'raw') => {
-    if (mode === metadataMode) return;
-    if (mode === 'raw') {
-      form.setFieldValue(
-        'metadataJson',
-        JSON.stringify(form.state.values.metadata, null, 2)
-      );
-      setMetadataMode('raw');
-      return;
-    }
-    try {
-      const metadata = parseTokenTemplateMetadata(
-        form.state.values.metadataJson
-      );
-      form.setFieldValue('metadata', metadata);
-      form.setFieldValue('metadataJson', JSON.stringify(metadata, null, 2));
-      setMetadataMode('structured');
-    } catch {
-      void form.validateField('metadataJson', 'submit');
-      toast.error(t`Fix the raw metadata before opening structured fields`);
-    }
-  };
   const requestClose = () => {
     if (form.state.isDirty) {
       setCloseRequested(true);
@@ -317,38 +284,12 @@ export function TokenInstanceEditor({
           </section>
 
           <section className='grid gap-3'>
-            <div className='flex items-center justify-end gap-2 px-1'>
-              <Switch
-                checked={metadataMode === 'raw'}
-                id='json-mode'
-                onCheckedChange={(checked) =>
-                  switchMetadataMode(checked ? 'raw' : 'structured')
-                }
-              />
-              <label
-                className='text-sm font-medium text-muted-foreground'
-                htmlFor='json-mode'>
-                {t`Raw JSON`}
-              </label>
-            </div>
-            {metadataMode === 'structured' ? (
-              <MetadataSectionTabs
-                activeSection={activeSection}
-                form={form as unknown as TokenMetadataFormApi}
-                layout={isMobile ? 'sheet' : 'dialog'}
-                setActiveSection={setActiveSection}
-              />
-            ) : (
-              <form.AppField name='metadataJson'>
-                {({ TextareaField }) => (
-                  <TextareaField
-                    className='min-h-80 resize-y bg-muted/30 font-mono text-xs leading-5'
-                    label={t`Metadata`}
-                    spellCheck={false}
-                  />
-                )}
-              </form.AppField>
-            )}
+            <MetadataSectionTabs
+              activeSection={activeSection}
+              form={form as unknown as TokenMetadataFormApi}
+              layout={isMobile ? 'sheet' : 'dialog'}
+              setActiveSection={setActiveSection}
+            />
           </section>
 
           <details className='rounded-lg border bg-card/40 text-xs'>
