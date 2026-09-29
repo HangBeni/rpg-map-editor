@@ -1,17 +1,7 @@
 import type { MapWithChunks } from '@/db/schemas/map/validation';
+import { tileRegionSchema } from '@/db/schemas/tile-definition/validation';
 
-import type { ParsedCell, TileCategoryGroup, TileOption } from './editor-types';
-
-export const CATEGORY_ORDER = [
-  'terrain',
-  'structures',
-  'nature',
-  'roads',
-  'water',
-  'decor',
-  'tokens',
-  'uncategorized',
-] as const;
+import type { ParsedCell } from './editor-types';
 
 const FALLBACK_COLORS = [
   '#4f8f5d',
@@ -23,6 +13,15 @@ const FALLBACK_COLORS = [
   '#7b61c9',
   '#2fa876',
 ];
+
+export function getTileTextColor(color: string) {
+  const red = Number.parseInt(color.slice(1, 3), 16);
+  const green = Number.parseInt(color.slice(3, 5), 16);
+  const blue = Number.parseInt(color.slice(5, 7), 16);
+  return (red * 299 + green * 587 + blue * 114) / 1000 > 155
+    ? '#111827'
+    : '#ffffff';
+}
 
 function parseCellKey(key: string) {
   const parts = key.split(/[,|:]/).map((part) => Number.parseInt(part, 10));
@@ -67,6 +66,30 @@ function getTileColor(value: unknown, label: string) {
   return FALLBACK_COLORS[hash % FALLBACK_COLORS.length] ?? '#4f8f5d';
 }
 
+function getTileCharacter(value: unknown): string | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const record = value as Record<string, unknown>;
+  return record.kind === 'character' && typeof record.character === 'string'
+    ? record.character
+    : undefined;
+}
+
+function getTileAssetId(value: unknown): string | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const record = value as Record<string, unknown>;
+  return record.kind === 'texture' && typeof record.assetId === 'string'
+    ? record.assetId
+    : undefined;
+}
+
+function getTileRegion(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const region = (value as Record<string, unknown>).region;
+  if (!region) return;
+  const parsed = tileRegionSchema.safeParse(region);
+  return parsed.success ? parsed.data : undefined;
+}
+
 export function getTileCells(
   map: MapWithChunks | undefined,
   uncategorized: string
@@ -86,67 +109,11 @@ export function getTileCells(
         label: getTileLabel(value, key),
         category: getTileCategory(value, uncategorized),
         color: getTileColor(value, getTileLabel(value, key)),
+        assetId: getTileAssetId(value),
+        region: getTileRegion(value),
+        character: getTileCharacter(value),
+        value,
       } satisfies ParsedCell;
     })
   );
-}
-
-export function getTileOptions(cells: ParsedCell[]) {
-  const options = new Map<string, TileOption>();
-
-  for (const cell of cells) {
-    const id = `${cell.category}:${cell.label}:${cell.color}`;
-    const current = options.get(id);
-    if (current) {
-      current.count += 1;
-      continue;
-    }
-    options.set(id, {
-      id,
-      label: cell.label,
-      category: cell.category,
-      color: cell.color,
-      count: 1,
-    });
-  }
-
-  return [...options.values()].sort((a, b) =>
-    `${a.category}:${a.label}`.localeCompare(`${b.category}:${b.label}`)
-  );
-}
-
-export function getTileCategoryGroups(
-  tileOptions: TileOption[],
-  search: string
-) {
-  const normalizedSearch = search.trim().toLowerCase();
-  const filteredOptions = tileOptions.filter((option) =>
-    option.label.toLowerCase().includes(normalizedSearch)
-  );
-
-  const categories = CATEGORY_ORDER.map((category) => ({
-    category,
-    options: filteredOptions.filter((option) => option.category === category),
-  })).filter(({ category, options }) => {
-    if (options.length > 0) return true;
-    return tileOptions.some((option) => option.category === category);
-  });
-
-  const unknownCategories = [
-    ...new Set(
-      filteredOptions
-        .map((option) => option.category)
-        .filter(
-          (category) =>
-            !CATEGORY_ORDER.includes(
-              category as (typeof CATEGORY_ORDER)[number]
-            )
-        )
-    ),
-  ].map((category) => ({
-    category,
-    options: filteredOptions.filter((option) => option.category === category),
-  }));
-
-  return [...categories, ...unknownCategories] satisfies TileCategoryGroup[];
 }

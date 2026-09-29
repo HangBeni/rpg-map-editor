@@ -2,8 +2,17 @@ import { useLingui } from '@lingui/react/macro';
 import { useHotkey } from '@tanstack/react-hotkeys';
 import { BookOpen, Pencil, RotateCcw, RotateCw, Trash2, X } from 'lucide-react';
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { PointerEvent } from 'react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -14,9 +23,13 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { Note } from '@/db/schemas/note/validation';
+import type {
+  TileAppearance,
+  TileStrokeChange,
+} from '@/db/schemas/tile-definition/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import { cn } from '@/utils';
-import type { ParsedCell } from '@/utils/editor-types';
+import type { EditorTool, ParsedCell } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
 import {
   MAP_CELL_SIZE,
@@ -27,8 +40,9 @@ import {
   getVisibleChunks,
   type GridBounds,
 } from '@/utils/map-grid';
+import { getTileTextColor } from '@/utils/tile-data';
 import { getPlacedTokenName } from '@/utils/token-instance';
-import { getTokensByPosition } from '@/utils/token-instance';
+import { getTokensByPosition, getTokenGridSize } from '@/utils/token-instance';
 
 import { MapTokenMarker, MapTokenStackRow } from './map-token-marker';
 
@@ -82,12 +96,17 @@ function computeAreaDrag(
   return { minX, minY, width, height };
 }
 
-function getVisibleToken(
+function getVisibleTokens(
   tokens: PlacedToken[],
   selectedTokenId: string | null
 ) {
-  const selectedToken = tokens.find((token) => token.id === selectedTokenId);
-  return selectedToken ?? tokens.at(-1) ?? null;
+  const tokensBySize = new Map<number, PlacedToken>();
+  for (const token of tokens) {
+    const size = getTokenGridSize(token.metadata);
+    if (tokensBySize.get(size)?.id !== selectedTokenId)
+      tokensBySize.set(size, token);
+  }
+  return [...tokensBySize.values()];
 }
 
 function MapTokenStackPopover({
@@ -165,6 +184,7 @@ function MapTokenStackPopover({
 }
 
 const EMPTY_TOKENS: PlacedToken[] = [];
+const MAX_STROKE_CELLS = 512;
 
 const MapCanvasCell = memo(function MapCanvasCell({
   canEditGmTokens,
@@ -172,6 +192,7 @@ const MapCanvasCell = memo(function MapCanvasCell({
   cell,
   column,
   disableTokenDrag,
+  dimTiles,
   highlighted,
   noteCount,
   onPlaceToken,
@@ -183,6 +204,7 @@ const MapCanvasCell = memo(function MapCanvasCell({
   row,
   selected,
   selectedTokenId,
+  tileAssetUrls,
   cellSize,
   tokens,
 }: {
@@ -191,6 +213,7 @@ const MapCanvasCell = memo(function MapCanvasCell({
   cell: ParsedCell | undefined;
   column: number;
   disableTokenDrag: boolean;
+  dimTiles: boolean;
   highlighted: boolean;
   noteCount: number;
   onPlaceToken?: (position: DragPoint) => boolean;
@@ -202,6 +225,7 @@ const MapCanvasCell = memo(function MapCanvasCell({
   row: number;
   selected: boolean;
   selectedTokenId: string | null;
+  tileAssetUrls?: Record<string, string>;
   cellSize: number;
   tokens: PlacedToken[];
 }) {
@@ -219,7 +243,7 @@ const MapCanvasCell = memo(function MapCanvasCell({
       }
     );
   };
-  const visibleToken = getVisibleToken(tokens, selectedTokenId);
+  const visibleTokens = getVisibleTokens(tokens, selectedTokenId);
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (
       event.target !== event.currentTarget ||
@@ -255,15 +279,43 @@ const MapCanvasCell = memo(function MapCanvasCell({
         } as CSSProperties
       }
       tabIndex={selected ? 0 : -1}>
-      {cell?.label && !visibleToken ? (
+      {cell?.assetId && tileAssetUrls?.[cell.assetId] ? (
+        <div className='pointer-events-none absolute inset-0 z-0 overflow-hidden'>
+          <img
+            alt=''
+            src={tileAssetUrls[cell.assetId]}
+            className='pointer-events-none absolute max-w-none object-fill'
+            style={{
+              opacity: dimTiles ? 0.3 : 1,
+              width: `${(cell.region?.width ?? 1) * 100}%`,
+              height: `${(cell.region?.height ?? 1) * 100}%`,
+              left: `${-(cell.region?.x ?? 0) * 100}%`,
+              top: `${-(cell.region?.y ?? 0) * 100}%`,
+              objectFit: cell.region ? 'fill' : 'cover',
+            }}
+          />
+        </div>
+      ) : cell?.character ? (
         <span
-          className='pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden p-1 text-center text-xs'
-          style={{ color: cell.color }}>
+          className='pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden p-1 text-center font-bold'
+          style={{
+            backgroundColor: cell.color,
+            color: getTileTextColor(cell.color),
+            fontSize: Math.max(6, cellSize * 0.55),
+            opacity: dimTiles ? 0.3 : 1,
+          }}>
+          {cell.character}
+        </span>
+      ) : cell?.label && visibleTokens.length === 0 ? (
+        <span
+          className='pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden p-1 text-center text-xs'
+          style={{ color: cell.color, opacity: dimTiles ? 0.3 : 1 }}>
           {cell.label}
         </span>
       ) : null}
-      {visibleToken && (
+      {visibleTokens.map((visibleToken) => (
         <MapTokenMarker
+          cellSize={cellSize}
           canEditGmTokens={canEditGmTokens}
           canWrite={canWrite}
           disableDrag={disableTokenDrag}
@@ -275,11 +327,11 @@ const MapCanvasCell = memo(function MapCanvasCell({
           selected={selectedTokenId === visibleToken.id}
           token={visibleToken}
         />
-      )}
+      ))}
       {noteCount > 0 ? (
         <span
           className={cn(
-            'pointer-events-none absolute top-1 right-1 z-20 rounded-full bg-amber-400/90 text-amber-950 shadow-sm',
+            'pointer-events-none absolute top-1 right-1 z-30 rounded-full bg-amber-400/90 text-amber-950 shadow-sm',
             noteCount === 1
               ? 'h-2 w-2'
               : 'flex h-3.5 min-w-3.5 items-center justify-center px-1 text-[9px] font-bold'
@@ -288,7 +340,7 @@ const MapCanvasCell = memo(function MapCanvasCell({
         </span>
       ) : null}
       {tokens.length > 1 ? (
-        <span className='pointer-events-none absolute right-0 bottom-0 rounded bg-slate-950 px-0.5 text-[9px] text-amber-200'>
+        <span className='pointer-events-none absolute right-0 bottom-0 z-10 rounded bg-slate-950 px-0.5 text-[9px] text-amber-200'>
           {tokens.length}
         </span>
       ) : null}
@@ -307,13 +359,20 @@ interface MapCanvasProps {
   canRemove: boolean;
   canWrite: boolean;
   cells: ParsedCell[];
+  tileTool: EditorTool;
+  activeTile: TileAppearance | null;
+  canPaintTiles: boolean;
+  dimTiles: boolean;
+  onTileStroke: (changes: TileStrokeChange[]) => Promise<void>;
   disableTokenDrag: boolean;
+  dragging: boolean;
   focusRequest?: MapFocusRequest | null;
   viewRequest?: MapViewRequest | null;
   notesByPosition: ReadonlyMap<string, Note[]>;
   panMode: boolean;
   rightClickPans: boolean;
   showGrid: boolean;
+  tileAssetUrls?: Record<string, string>;
   zoom: number;
   onZoomChange: (zoom: number) => void;
   onViewportChange: (range: GridBounds) => void;
@@ -337,13 +396,20 @@ export function MapCanvas({
   canRemove,
   canWrite,
   cells,
+  tileTool,
+  activeTile,
+  canPaintTiles,
+  dimTiles,
+  onTileStroke,
   disableTokenDrag,
+  dragging,
   focusRequest,
   viewRequest,
   notesByPosition,
   panMode,
   rightClickPans,
   showGrid,
+  tileAssetUrls,
   zoom,
   onZoomChange,
   onViewportChange,
@@ -362,11 +428,24 @@ export function MapCanvas({
 }: MapCanvasProps) {
   const { t } = useLingui();
   const viewportRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
-  const [camera, setCamera] = useState({ x: 64, y: 64 });
+  const [renderRange, setRenderRange] = useState<GridBounds | null>(null);
+  const renderRangeRef = useRef<GridBounds | null>(null);
   const [spacePan, setSpacePan] = useState(false);
   const [navigating, setNavigating] = useState(false);
   const [hover, setHover] = useState<DragPoint | null>(null);
+  const [strokePreview, setStrokePreview] = useState(
+    new Map<string, TileAppearance | null>()
+  );
+  const [strokeSaving, setStrokeSaving] = useState(false);
+  const tileStroke = useRef<{
+    pointerId: number;
+    last: DragPoint;
+    lastClient: DragPoint;
+    changes: Map<string, TileStrokeChange>;
+    exceeded: boolean;
+  } | null>(null);
   const pointers = useRef(new Map<number, DragPoint>());
   const gesture = useRef<{ center: DragPoint; distance: number } | null>(null);
   const suppressClick = useRef(false);
@@ -381,8 +460,13 @@ export function MapCanvas({
     start: MapAreaBounds;
     dragging: boolean;
   } | null>(null);
-  // Event handlers need the latest camera even between two pointer frames.
-  const stateRef = useRef({ camera, zoom });
+  // The camera moves independently of React's cell and chunk rendering.
+  const stateRef = useRef({ camera: { x: 64, y: 64 }, zoom });
+  const renderedViewRef = useRef({
+    ...viewport,
+    zoom,
+    chunkSize: map.chunkSize,
+  });
   const callbacksRef = useRef({ onZoomChange, onNavigationStart });
   useEffect(() => {
     callbacksRef.current = { onZoomChange, onNavigationStart };
@@ -390,14 +474,55 @@ export function MapCanvas({
   const size = MAP_CELL_SIZE * zoom;
   const previousZoom = useRef(zoom);
   const cameraFrame = useRef<number | null>(null);
+  const wheelIdleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const publishedZoom = useRef(zoom);
   useEffect(
     () => () => {
       if (cameraFrame.current !== null)
         cancelAnimationFrame(cameraFrame.current);
+      if (wheelIdleTimer.current !== null) clearTimeout(wheelIdleTimer.current);
     },
     []
   );
+  const paintCamera = useCallback(() => {
+    const scene = sceneRef.current;
+    const viewportElement = viewportRef.current;
+    if (!scene || !viewportElement) return;
+    const { camera, zoom: liveZoom } = stateRef.current;
+    const rendered = renderedViewRef.current;
+    // During pinch zoom, scale the existing scene; rebuild cell sizes on release.
+    scene.style.transform = `translate3d(${camera.x}px, ${camera.y}px, 0) scale(${liveZoom / rendered.zoom})`;
+    viewportElement.dataset.cameraX = String(camera.x);
+    viewportElement.dataset.cameraY = String(camera.y);
+    viewportElement.dataset.cellSize = String(MAP_CELL_SIZE * liveZoom);
+    if (!rendered.width || !rendered.height) return;
+
+    const nextRange = getVisibleChunks(
+      getVisibleCells(camera, rendered.width, rendered.height, liveZoom),
+      rendered.chunkSize
+    );
+    const previous = renderRangeRef.current;
+    if (
+      !previous ||
+      previous.minX !== nextRange.minX ||
+      previous.minY !== nextRange.minY ||
+      previous.maxX !== nextRange.maxX ||
+      previous.maxY !== nextRange.maxY
+    ) {
+      renderRangeRef.current = nextRange;
+      setRenderRange(nextRange);
+    }
+  }, []);
+  const commitZoom = useCallback(() => {
+    if (publishedZoom.current !== stateRef.current.zoom) {
+      publishedZoom.current = stateRef.current.zoom;
+      callbacksRef.current.onZoomChange(stateRef.current.zoom);
+    }
+  }, []);
+  useLayoutEffect(() => {
+    renderedViewRef.current = { ...viewport, zoom, chunkSize: map.chunkSize };
+    paintCamera();
+  }, [viewport, zoom, map.chunkSize, paintCamera]);
   const moveCamera = useCallback(
     (next: DragPoint, nextZoom = stateRef.current.zoom, schedule = false) => {
       const limit = MAX_CELL_COORDINATE * MAP_CELL_SIZE * nextZoom;
@@ -409,12 +534,7 @@ export function MapCanvas({
       previousZoom.current = nextZoom;
       const publish = () => {
         cameraFrame.current = null;
-        const state = stateRef.current;
-        setCamera(state.camera);
-        if (publishedZoom.current !== state.zoom) {
-          publishedZoom.current = state.zoom;
-          callbacksRef.current.onZoomChange(state.zoom);
-        }
+        paintCamera();
       };
       if (schedule) {
         if (cameraFrame.current === null)
@@ -423,12 +543,13 @@ export function MapCanvas({
         if (cameraFrame.current !== null)
           cancelAnimationFrame(cameraFrame.current);
         publish();
+        commitZoom();
       }
     },
-    []
+    [paintCamera, commitZoom]
   );
   const zoomAt = useCallback(
-    (nextZoom: number, anchor: DragPoint) => {
+    (nextZoom: number, anchor: DragPoint, schedule = false) => {
       const state = stateRef.current;
       const value = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, nextZoom));
       const ratio = value / state.zoom;
@@ -437,7 +558,8 @@ export function MapCanvas({
           x: anchor.x - (anchor.x - state.camera.x) * ratio,
           y: anchor.y - (anchor.y - state.camera.y) * ratio,
         },
-        value
+        value,
+        schedule
       );
     },
     [moveCamera]
@@ -456,7 +578,7 @@ export function MapCanvas({
     resize.observe(el);
     return () => resize.disconnect();
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (zoom !== previousZoom.current)
       zoomAt(zoom, { x: viewport.width / 2, y: viewport.height / 2 });
   }, [zoom, viewport.width, viewport.height, zoomAt]);
@@ -465,14 +587,36 @@ export function MapCanvas({
     if (!el) return;
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
-      const rect = el.getBoundingClientRect();
+      if (wheelIdleTimer.current === null) {
+        activeRotationCancelRef.current?.();
+        tileStroke.current = null;
+        setStrokePreview(new Map());
+        areaDrag.current = null;
+        setAreaDraft(null);
+        setHover(null);
+        setNavigating(true);
+        callbacksRef.current.onNavigationStart();
+      } else {
+        clearTimeout(wheelIdleTimer.current);
+      }
+      wheelIdleTimer.current = setTimeout(() => {
+        wheelIdleTimer.current = null;
+        commitZoom();
+        if (!gesture.current) setNavigating(false);
+      }, 120);
       const unit =
-        event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1;
+        event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? renderedViewRef.current.height
+            : 1;
       if (event.ctrlKey || event.metaKey) {
-        zoomAt(stateRef.current.zoom * Math.exp(-event.deltaY * unit * 0.01), {
-          x: event.clientX - rect.left,
-          y: event.clientY - rect.top,
-        });
+        const rect = el.getBoundingClientRect();
+        zoomAt(
+          stateRef.current.zoom * Math.exp(-event.deltaY * unit * 0.01),
+          { x: event.clientX - rect.left, y: event.clientY - rect.top },
+          true
+        );
       } else {
         const current = stateRef.current.camera;
         moveCamera(
@@ -488,7 +632,7 @@ export function MapCanvas({
     };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
-  }, [moveCamera, zoomAt]);
+  }, [moveCamera, zoomAt, commitZoom]);
   useEffect(() => {
     const down = (event: globalThis.KeyboardEvent) => {
       const target = event.target;
@@ -522,15 +666,19 @@ export function MapCanvas({
       setSpacePan(false);
       pointers.current.clear();
       gesture.current = null;
+      tileStroke.current = null;
+      setStrokePreview(new Map());
       areaDrag.current = null;
       setAreaDraft(null);
       setNavigating(false);
+      commitZoom();
     };
     const releasePointer = (event: globalThis.PointerEvent) => {
       pointers.current.delete(event.pointerId);
       if (!pointers.current.size) {
         gesture.current = null;
-        setNavigating(false);
+        if (wheelIdleTimer.current === null) setNavigating(false);
+        commitZoom();
       }
     };
     window.addEventListener('pointerup', releasePointer);
@@ -545,7 +693,7 @@ export function MapCanvas({
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', blur);
     };
-  }, []);
+  }, [commitZoom]);
   const focusNonce = useRef<number | null>(null);
   useEffect(() => {
     if (
@@ -597,28 +745,44 @@ export function MapCanvas({
     }
   }, [viewRequest, viewport, map, size, moveCamera]);
 
-  const visible = getVisibleCells(
-    camera,
-    viewport.width,
-    viewport.height,
-    zoom
-  );
-  const range = getVisibleChunks(visible, map.chunkSize);
-  const { minX, minY, maxX, maxY } = range;
+  // Keep the prefetched chunk margin mounted so panning within it is transform-only.
+  const renderBounds = {
+    minX: Math.max(
+      -MAX_CELL_COORDINATE,
+      (renderRange?.minX ?? 0) * map.chunkSize
+    ),
+    minY: Math.max(
+      -MAX_CELL_COORDINATE,
+      (renderRange?.minY ?? 0) * map.chunkSize
+    ),
+    maxX: Math.min(
+      MAX_CELL_COORDINATE + 1,
+      ((renderRange?.maxX ?? -1) + 1) * map.chunkSize
+    ),
+    maxY: Math.min(
+      MAX_CELL_COORDINATE + 1,
+      ((renderRange?.maxY ?? -1) + 1) * map.chunkSize
+    ),
+  };
   useEffect(() => {
-    if (viewport.width && viewport.height)
-      onViewportChange({ minX, minY, maxX, maxY });
-  }, [
-    minX,
-    minY,
-    maxX,
-    maxY,
-    viewport.width,
-    viewport.height,
-    onViewportChange,
-  ]);
-  const cellByPosition = useMemo(
-    () => new Map(cells.map((cell) => [`${cell.x}:${cell.y}`, cell])),
+    if (renderRange) onViewportChange(renderRange);
+  }, [renderRange, onViewportChange]);
+  const cellByPosition = useMemo(() => {
+    const positions = new Map<string, ParsedCell>();
+    for (const cell of cells) {
+      const key = `${cell.x}:${cell.y}`;
+      if (!positions.has(key) || cell.layer === 'terrain')
+        positions.set(key, cell);
+    }
+    return positions;
+  }, [cells]);
+  const terrainCellByPosition = useMemo(
+    () =>
+      new Map(
+        cells
+          .filter((cell) => cell.layer === 'terrain')
+          .map((cell) => [`${cell.x}:${cell.y}`, cell])
+      ),
     [cells]
   );
   const tokensByPosition = useMemo(() => getTokensByPosition(tokens), [tokens]);
@@ -627,10 +791,17 @@ export function MapCanvas({
       ...cellByPosition.keys(),
       ...tokensByPosition.keys(),
       ...notesByPosition.keys(),
+      ...strokePreview.keys(),
     ]);
     if (selectedCell) positions.add(`${selectedCell.x}:${selectedCell.y}`);
     return positions;
-  }, [cellByPosition, tokensByPosition, notesByPosition, selectedCell]);
+  }, [
+    cellByPosition,
+    tokensByPosition,
+    notesByPosition,
+    selectedCell,
+    strokePreview,
+  ]);
   const selectedToken = tokens.find((token) => token.id === selectedTokenId);
   const canEditSelected =
     canWrite &&
@@ -660,6 +831,158 @@ export function MapCanvas({
         )
       ),
     };
+  };
+  const addTileStrokeCell = (position: DragPoint) => {
+    const stroke = tileStroke.current;
+    if (!stroke) return;
+    // A complex tile is one atomic stamp, never repeated along the drag path.
+    if (
+      tileTool === 'brush' &&
+      activeTile?.kind === 'texture' &&
+      ((activeTile.width ?? 1) > 1 || (activeTile.height ?? 1) > 1)
+    ) {
+      if (stroke.changes.size) return;
+      const width = activeTile.width ?? 1;
+      const height = activeTile.height ?? 1;
+      if (
+        position.x + width - 1 > MAX_CELL_COORDINATE ||
+        position.y + height - 1 > MAX_CELL_COORDINATE
+      ) {
+        stroke.exceeded = true;
+        return;
+      }
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const key = `${position.x + x}:${position.y + y}`;
+          stroke.changes.set(key, {
+            x: position.x + x,
+            y: position.y + y,
+            expected: (terrainCellByPosition.get(key)?.value ??
+              null) as TileStrokeChange['expected'],
+            next: { ...activeTile, region: { x, y, width, height } },
+          });
+        }
+      }
+      return;
+    }
+    const key = `${position.x}:${position.y}`;
+    if (stroke.changes.has(key)) return;
+    if (stroke.changes.size >= MAX_STROKE_CELLS) {
+      stroke.exceeded = true;
+      return;
+    }
+    const current = terrainCellByPosition.get(key);
+    if (tileTool === 'erase' && !current) return;
+    const next = tileTool === 'erase' ? null : activeTile;
+    if (!next && tileTool !== 'erase') return;
+    const change: TileStrokeChange = {
+      x: position.x,
+      y: position.y,
+      expected: (current?.value ?? null) as TileStrokeChange['expected'],
+      next,
+    };
+    stroke.changes.set(key, change);
+  };
+  const addTileStrokeSegment = (from: DragPoint, to: DragPoint) => {
+    if (
+      tileTool === 'brush' &&
+      activeTile?.kind === 'texture' &&
+      ((activeTile.width ?? 1) > 1 || (activeTile.height ?? 1) > 1)
+    )
+      return;
+    const previousSize = tileStroke.current?.changes.size ?? 0;
+    let x = from.x;
+    let y = from.y;
+    const dx = Math.abs(to.x - from.x);
+    const sx = from.x < to.x ? 1 : -1;
+    const dy = -Math.abs(to.y - from.y);
+    const sy = from.y < to.y ? 1 : -1;
+    let error = dx + dy;
+    while (true) {
+      addTileStrokeCell({ x, y });
+      if (x === to.x && y === to.y) break;
+      const twiceError = 2 * error;
+      if (twiceError >= dy) {
+        error += dy;
+        x += sx;
+      }
+      if (twiceError <= dx) {
+        error += dx;
+        y += sy;
+      }
+    }
+    if (tileStroke.current && tileStroke.current.changes.size > previousSize) {
+      setStrokePreview(
+        new Map(
+          [...tileStroke.current.changes].map(([key, change]) => [
+            key,
+            change.next as TileAppearance | null,
+          ])
+        )
+      );
+    }
+  };
+  const startTileStroke = (event: PointerEvent<HTMLDivElement>) => {
+    if (
+      !canPaintTiles ||
+      strokeSaving ||
+      (tileTool !== 'brush' && tileTool !== 'erase') ||
+      (tileTool === 'brush' && !activeTile) ||
+      !!tileStroke.current ||
+      pointers.current.size > 0 ||
+      event.button !== 0 ||
+      panMode ||
+      spacePan ||
+      wheelIdleTimer.current !== null ||
+      (event.target instanceof Element &&
+        event.target.closest('[data-token-type], [data-map-area-handle]'))
+    )
+      return false;
+    const position = cellAt({ x: event.clientX, y: event.clientY });
+    tileStroke.current = {
+      pointerId: event.pointerId,
+      last: position,
+      lastClient: { x: event.clientX, y: event.clientY },
+      changes: new Map(),
+      exceeded: false,
+    };
+    addTileStrokeCell(position);
+    if (tileStroke.current.changes.size)
+      setStrokePreview(
+        new Map(
+          [...tileStroke.current.changes].map(([key, change]) => [
+            key,
+            change.next as TileAppearance | null,
+          ])
+        )
+      );
+    setHover(null);
+    suppressClick.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+    event.stopPropagation();
+    return true;
+  };
+  const finishTileStroke = (
+    event: PointerEvent<HTMLDivElement>,
+    canceled = false
+  ) => {
+    const stroke = tileStroke.current;
+    if (!stroke || stroke.pointerId !== event.pointerId) return;
+    tileStroke.current = null;
+    if (canceled || stroke.exceeded || !stroke.changes.size) {
+      setStrokePreview(new Map());
+      if (stroke.exceeded)
+        toast.error(t`Tile stroke is too long; try a shorter drag`);
+      return;
+    }
+    setStrokeSaving(true);
+    void onTileStroke([...stroke.changes.values()])
+      .catch(() => undefined)
+      .finally(() => {
+        setStrokePreview(new Map());
+        setStrokeSaving(false);
+      });
   };
   const selectPosition = (point: DragPoint) => {
     if (onPlaceToken?.(point)) return;
@@ -768,6 +1091,16 @@ export function MapCanvas({
       !event.currentTarget.contains(event.target)
     )
       return;
+    if (
+      tileStroke.current &&
+      tileStroke.current.pointerId !== event.pointerId
+    ) {
+      const previousStroke = tileStroke.current;
+      tileStroke.current = null;
+      setStrokePreview(new Map());
+      pointers.current.set(previousStroke.pointerId, previousStroke.lastClient);
+    }
+    if (startTileStroke(event)) return;
     pointers.current.set(event.pointerId, {
       x: event.clientX,
       y: event.clientY,
@@ -795,7 +1128,26 @@ export function MapCanvas({
     }
   };
   const pointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!gesture.current && !areaDrag.current) {
+    const stroke = tileStroke.current;
+    if (stroke?.pointerId === event.pointerId) {
+      const next = cellAt({ x: event.clientX, y: event.clientY });
+      addTileStrokeSegment(stroke.last, next);
+      stroke.last = next;
+      stroke.lastClient = { x: event.clientX, y: event.clientY };
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (dragging) {
+      // The drag preview and drop-hover highlight already show the target
+      // cell, so skip hover updates while dragging. Each hover change
+      // re-renders the whole canvas, which makes token drags feel laggy.
+      if (hover) setHover(null);
+    } else if (
+      !gesture.current &&
+      !areaDrag.current &&
+      wheelIdleTimer.current === null
+    ) {
       const next = cellAt({ x: event.clientX, y: event.clientY });
       setHover((current) =>
         current?.x === next.x && current.y === next.y ? current : next
@@ -845,11 +1197,19 @@ export function MapCanvas({
     event.stopPropagation();
   };
   const pointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    finishTileStroke(event);
     pointers.current.delete(event.pointerId);
     if (event.currentTarget.hasPointerCapture(event.pointerId))
       event.currentTarget.releasePointerCapture(event.pointerId);
     if (gesture.current) gesture.current = measureGesture();
-    if (!pointers.current.size) setNavigating(false);
+    if (!pointers.current.size) {
+      if (wheelIdleTimer.current === null) setNavigating(false);
+      commitZoom();
+    }
+  };
+  const pointerCancel = (event: PointerEvent<HTMLDivElement>) => {
+    finishTileStroke(event, true);
+    pointerUp(event);
   };
   const handleRotationCancelChange = useCallback(
     (cancel: (() => void) | null) => {
@@ -866,6 +1226,11 @@ export function MapCanvas({
           event.target.closest('input, textarea, select, [contenteditable]'))
       )
         return;
+      if (tileStroke.current) {
+        tileStroke.current = null;
+        setStrokePreview(new Map());
+        return;
+      }
       activeRotationCancelRef.current?.();
       onSelectCell(null);
     },
@@ -914,18 +1279,15 @@ export function MapCanvas({
         role='region'
         aria-label={t`Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan.`}
         className={cn(
-          'absolute inset-0 touch-none overflow-hidden bg-[#080c10] outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-inset',
+          'absolute inset-0 touch-none overflow-hidden bg-[#080c10] outline-none select-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-inset',
           (panMode || spacePan) && 'cursor-grab',
           navigating && 'cursor-grabbing'
         )}
         data-map-viewport='true'
-        data-camera-x={camera.x}
-        data-camera-y={camera.y}
-        data-cell-size={size}
         onPointerDownCapture={pointerDown}
         onPointerMoveCapture={pointerMove}
         onPointerUpCapture={pointerUp}
-        onPointerCancelCapture={pointerUp}
+        onPointerCancelCapture={pointerCancel}
         onPointerLeave={() => setHover(null)}
         onClickCapture={(event) => {
           if (suppressClick.current || panMode || spacePan) {
@@ -980,6 +1342,13 @@ export function MapCanvas({
                 `[data-map-x="${next.x}"][data-map-y="${next.y}"]`
               )
               ?.focus();
+            const live = stateRef.current;
+            const visible = getVisibleCells(
+              live.camera,
+              viewport.width,
+              viewport.height,
+              live.zoom
+            );
             if (
               next.x < visible.minX ||
               next.x >= visible.maxX ||
@@ -987,8 +1356,12 @@ export function MapCanvas({
               next.y >= visible.maxY
             )
               moveCamera({
-                x: viewport.width / 2 - (next.x + 0.5) * size,
-                y: viewport.height / 2 - (next.y + 0.5) * size,
+                x:
+                  viewport.width / 2 -
+                  (next.x + 0.5) * MAP_CELL_SIZE * live.zoom,
+                y:
+                  viewport.height / 2 -
+                  (next.y + 0.5) * MAP_CELL_SIZE * live.zoom,
               });
           } else if (event.key === 'Enter' && target === event.currentTarget) {
             event.preventDefault();
@@ -996,8 +1369,8 @@ export function MapCanvas({
           }
         }}>
         <div
-          className='pointer-events-none absolute inset-0 will-change-transform'
-          style={{ transform: `translate3d(${camera.x}px, ${camera.y}px, 0)` }}>
+          ref={sceneRef}
+          className='pointer-events-none absolute inset-0 origin-top-left will-change-transform'>
           <div
             className='pointer-events-none absolute border border-dashed border-slate-600/30 bg-slate-800/10'
             style={{
@@ -1037,10 +1410,10 @@ export function MapCanvas({
                 backgroundImage:
                   'linear-gradient(to right, #64748b30 1px, transparent 1px), linear-gradient(to bottom, #64748b30 1px, transparent 1px)',
                 backgroundSize: `${size}px ${size}px`,
-                left: (visible.minX - 1) * size,
-                top: (visible.minY - 1) * size,
-                width: (visible.maxX - visible.minX + 2) * size,
-                height: (visible.maxY - visible.minY + 2) * size,
+                left: renderBounds.minX * size,
+                top: renderBounds.minY * size,
+                width: (renderBounds.maxX - renderBounds.minX) * size,
+                height: (renderBounds.maxY - renderBounds.minY) * size,
               }}
             />
           ) : null}
@@ -1059,30 +1432,68 @@ export function MapCanvas({
               style={{
                 left: hover.x * size,
                 top: hover.y * size,
-                width: size,
-                height: size,
+                width:
+                  size *
+                  (tileTool === 'brush' && activeTile?.kind === 'texture'
+                    ? (activeTile.width ?? 1)
+                    : 1),
+                height:
+                  size *
+                  (tileTool === 'brush' && activeTile?.kind === 'texture'
+                    ? (activeTile.height ?? 1)
+                    : 1),
               }}
             />
           ) : null}
           {[...occupied].map((key) => {
             const [x, y] = key.split(':').map(Number);
+            const footprint = Math.max(
+              1,
+              ...(tokensByPosition.get(key) ?? []).map((token) =>
+                getTokenGridSize(token.metadata)
+              )
+            );
             if (
               x === undefined ||
               y === undefined ||
-              x < visible.minX ||
-              x >= visible.maxX ||
-              y < visible.minY ||
-              y >= visible.maxY
+              x + footprint <= renderBounds.minX ||
+              x >= renderBounds.maxX ||
+              y + footprint <= renderBounds.minY ||
+              y >= renderBounds.maxY
             )
               return null;
+            const preview = strokePreview.get(key);
+            const cell = strokePreview.has(key)
+              ? preview
+                ? {
+                    key,
+                    x,
+                    y,
+                    layer: 'terrain',
+                    label: preview.name,
+                    category: preview.category,
+                    color: preview.color,
+                    assetId:
+                      preview.kind === 'texture' ? preview.assetId : undefined,
+                    region:
+                      preview.kind === 'texture' ? preview.region : undefined,
+                    character:
+                      preview.kind === 'character'
+                        ? preview.character
+                        : undefined,
+                    value: preview,
+                  }
+                : undefined
+              : cellByPosition.get(key);
             return (
               <MapCanvasCell
                 key={key}
                 canEditGmTokens={canEditGmTokens}
                 canWrite={canWrite}
-                cell={cellByPosition.get(key)}
+                cell={cell}
                 column={x}
                 row={y}
+                dimTiles={dimTiles}
                 disableTokenDrag={disableTokenDrag || spacePan || navigating}
                 highlighted={focusRequest?.x === x && focusRequest?.y === y}
                 noteCount={notesByPosition.get(key)?.length ?? 0}
@@ -1094,6 +1505,7 @@ export function MapCanvas({
                 onViewToken={onViewToken}
                 selected={selectedCell?.x === x && selectedCell?.y === y}
                 selectedTokenId={selectedTokenId}
+                tileAssetUrls={tileAssetUrls}
                 tokens={tokensByPosition.get(key) ?? EMPTY_TOKENS}
                 cellSize={size}
               />
@@ -1121,6 +1533,7 @@ export function MapCanvas({
                 return (
                   <div
                     key={id}
+                    data-map-area-handle='true'
                     className='pointer-events-auto absolute z-30 rounded-sm border border-slate-500 bg-slate-300/90'
                     style={{
                       left,

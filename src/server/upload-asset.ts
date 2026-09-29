@@ -13,6 +13,13 @@ import { getI18n } from '@/utils/lingui/i18n.server';
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const MAX_DIMENSION = 4096;
 
+/**
+ * Bucket folders uploads may land in. Backgrounds stay in `assets/`,
+ * tile textures go to their own `tiles/` folder.
+ */
+const UPLOAD_FOLDERS = ['assets', 'tiles'] as const;
+type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
+
 const IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -35,7 +42,13 @@ export const uploadAsset = createServerFn({ method: 'POST' })
     if (!(file instanceof File)) {
       throw new Error('Missing file');
     }
-    return { file };
+    const rawFolder = data.get('folder');
+    const folder: UploadFolder =
+      typeof rawFolder === 'string' &&
+      (UPLOAD_FOLDERS as readonly string[]).includes(rawFolder)
+        ? (rawFolder as UploadFolder)
+        : 'assets';
+    return { file, folder };
   })
   .handler(async ({ data }) => {
     const request = getRequest();
@@ -48,7 +61,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
       throw new Error(i18n.t(msg`You must be signed in to upload assets`));
     }
 
-    const { file } = data;
+    const { file, folder } = data;
     const ext = IMAGE_TYPES[file.type];
     if (!ext) {
       throw new Error(
@@ -76,7 +89,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
     }
 
     const id = ulid();
-    const key = `assets/${id}.${ext}`;
+    const key = `${folder}/${id}.${ext}`;
     await putObject(key, body, file.type);
 
     const [created] = await db

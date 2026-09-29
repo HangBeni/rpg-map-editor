@@ -8,20 +8,14 @@ import {
   CopyPlus,
   Globe2,
   Images,
+  Minus,
+  Plus,
   RotateCcw,
   Save,
   Swords,
   Upload,
 } from 'lucide-react';
-import {
-  type Dispatch,
-  type RefObject,
-  type SetStateAction,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import {
@@ -37,6 +31,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSidebar } from '@/components/ui/sidebar';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
@@ -44,6 +39,7 @@ import {
   getTokenTemplateFormValues,
   tokenTemplateFormSchema,
 } from '@/db/schemas/token-template/validation';
+import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
 import {
@@ -69,7 +65,11 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeSection, setActiveSection] = useState<SheetSection>('inventory');
-  const [assetPreview, setAssetPreview] = useState<string | null>(null);
+  const [uploadedIcon, setUploadedIcon] = useState<{
+    id: string;
+    url: string;
+  } | null>(null);
+  const [uploading, setUploading] = useState(false);
   const defaultValues = useMemo(
     () => getTokenTemplateFormValues(tokenTemplate),
     [tokenTemplate]
@@ -108,7 +108,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       onDynamic: tokenTemplateFormSchema,
     },
     onSubmit: async ({ value }) => {
-      if (form.state.isDefaultValue) return;
+      if (form.state.isDefaultValue || uploading) return;
       try {
         await upsertTemplate(value);
         form.reset(value);
@@ -124,7 +124,8 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   useHotkey(
     'Mod+S',
     () => {
-      if (form.state.isDefaultValue || form.state.isSubmitting) return;
+      if (form.state.isDefaultValue || form.state.isSubmitting || uploading)
+        return;
       form.handleSubmit();
     },
     {
@@ -133,9 +134,27 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   );
   useEffect(() => {
     return () => {
-      if (assetPreview) URL.revokeObjectURL(assetPreview);
+      if (uploadedIcon) URL.revokeObjectURL(uploadedIcon.url);
     };
-  }, [assetPreview]);
+  }, [uploadedIcon]);
+
+  const handleIconUpload = async (file: File) => {
+    if (uploading || form.state.isSubmitting) return;
+    setUploading(true);
+    try {
+      const data = new FormData();
+      data.set('file', file);
+      const uploaded = await uploadAsset({ data });
+      setUploadedIcon({ id: uploaded.id, url: URL.createObjectURL(file) });
+      form.setFieldValue('iconAssetId', uploaded.id);
+    } catch (error) {
+      toast.error(t`Error during action`, {
+        description: error instanceof Error ? error.message : undefined,
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const submissionAttempts = form.state.submissionAttempts;
   // Revalidate the form after a locale change if it was already submitted,
@@ -155,20 +174,33 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       }}
       noValidate>
       <form.AppForm>
-        <TokenSheetHeader form={form} toggleSidebar={toggleSidebar} />
-        <main className='grid flex-1 gap-3 overflow-auto p-3 sm:p-4 lg:p-6'>
-          <BasicInfoSection
-            assetPreview={assetPreview}
-            fileInputRef={fileInputRef}
-            form={form}
-            setAssetPreview={setAssetPreview}
-          />
-          <MetadataSectionTabs
-            activeSection={activeSection}
-            setActiveSection={setActiveSection}
-            form={form}
-          />
-        </main>
+        <fieldset disabled={uploading} className='contents'>
+          <TokenSheetHeader form={form} toggleSidebar={toggleSidebar} />
+          <main className='grid flex-1 gap-3 overflow-auto p-3 sm:p-4 lg:p-6'>
+            <form.Subscribe selector={(state) => state.values.iconAssetId}>
+              {(iconAssetId) => (
+                <BasicInfoSection
+                  assetPreview={
+                    uploadedIcon && iconAssetId === uploadedIcon.id
+                      ? uploadedIcon.url
+                      : iconAssetId === tokenTemplate?.iconAsset?.id
+                        ? (tokenTemplate?.iconAsset?.url ?? null)
+                        : null
+                  }
+                  fileInputRef={fileInputRef}
+                  form={form}
+                  onUpload={handleIconUpload}
+                  uploading={uploading}
+                />
+              )}
+            </form.Subscribe>
+            <MetadataSectionTabs
+              activeSection={activeSection}
+              setActiveSection={setActiveSection}
+              form={form}
+            />
+          </main>
+        </fieldset>
       </form.AppForm>
     </form>
   );
@@ -285,12 +317,14 @@ function BasicInfoSection({
   assetPreview,
   fileInputRef,
   form,
-  setAssetPreview,
+  onUpload,
+  uploading,
 }: {
   assetPreview: string | null;
   fileInputRef: RefObject<HTMLInputElement | null>;
   form: TokenTemplateFormApi;
-  setAssetPreview: Dispatch<SetStateAction<string | null>>;
+  onUpload: (file: File) => Promise<void>;
+  uploading: boolean;
 }) {
   const { t } = useLingui();
 
@@ -315,13 +349,17 @@ function BasicInfoSection({
           </div>
 
           <div className='grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]'>
-            <IconPresetField
-              assetPreview={assetPreview}
-              fileInputRef={fileInputRef}
-              form={form}
-              setAssetPreview={setAssetPreview}
-              tokenType={tokenType}
-            />
+            <div className='grid content-start gap-4'>
+              <IconPresetField
+                assetPreview={assetPreview}
+                fileInputRef={fileInputRef}
+                form={form}
+                onUpload={onUpload}
+                uploading={uploading}
+                tokenType={tokenType}
+              />
+              <TokenSizeField form={form} assetPreview={assetPreview} />
+            </div>
 
             <div className='grid content-start gap-4'>
               <form.AppField name='name'>
@@ -372,40 +410,144 @@ function BasicInfoSection({
     </form.Subscribe>
   );
 }
+function TokenSizeField({
+  form,
+  assetPreview,
+}: {
+  form: TokenTemplateFormApi;
+  assetPreview: string | null;
+}) {
+  const { t } = useLingui();
+  return (
+    <form.AppField name='metadata.gridSize'>
+      {(field) => {
+        const size = field.state.value;
+        // Both samples share a cell scale, even at the maximum 10x10 size.
+        const cellSize = 192 / (size + 2);
+        return (
+          <div className='space-y-3'>
+            <Label>{t`Token size (cells)`}</Label>
+            <div className='flex items-center gap-2'>
+              <Button
+                type='button'
+                variant='outline'
+                size='icon'
+                aria-label={t`Decrease token size`}
+                disabled={size <= 1}
+                onClick={() => field.handleChange(size - 1)}>
+                <Minus />
+              </Button>
+              <Input
+                type='number'
+                min={1}
+                max={10}
+                step={1}
+                aria-label={t`Token size (cells)`}
+                className='text-center'
+                value={size}
+                onBlur={field.handleBlur}
+                onChange={(event) => {
+                  const value = event.target.valueAsNumber;
+                  if (Number.isInteger(value) && value >= 1 && value <= 10)
+                    field.handleChange(value);
+                }}
+              />
+              <Button
+                type='button'
+                variant='outline'
+                size='icon'
+                aria-label={t`Increase token size`}
+                disabled={size >= 10}
+                onClick={() => field.handleChange(size + 1)}>
+                <Plus />
+              </Button>
+            </div>
+            <form.Subscribe
+              selector={(state) => state.values.metadata.iconPreset}>
+              {(iconPreset) => (
+                <div className='rounded-md border bg-background p-3'>
+                  <div
+                    className='flex items-end justify-center'
+                    style={{ gap: cellSize }}>
+                    {[size, 1].map((sampleSize, index) => (
+                      <div
+                        key={index}
+                        className='grid justify-items-center gap-2'>
+                        <div
+                          className='relative border border-border'
+                          style={{
+                            width: cellSize * sampleSize,
+                            height: cellSize * sampleSize,
+                            backgroundImage:
+                              'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)',
+                            backgroundSize: `${cellSize}px ${cellSize}px`,
+                          }}>
+                          <div
+                            className='absolute flex items-center justify-center overflow-hidden rounded-full border border-primary bg-primary/10'
+                            style={{
+                              inset: cellSize * 0.1,
+                              fontSize: cellSize * sampleSize * 0.3,
+                            }}>
+                            {assetPreview ? (
+                              <img
+                                src={assetPreview}
+                                alt=''
+                                className='size-full object-contain'
+                              />
+                            ) : (
+                              (iconPresets.find(
+                                (preset) => preset.id === iconPreset
+                              )?.value ?? '?')
+                            )}
+                          </div>
+                        </div>
+                        <span className='text-[10px] whitespace-nowrap text-muted-foreground'>
+                          {sampleSize} × {sampleSize}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className='mt-2 text-center text-xs text-muted-foreground'>{t`Compared with a 1 × 1 token`}</p>
+                </div>
+              )}
+            </form.Subscribe>
+          </div>
+        );
+      }}
+    </form.AppField>
+  );
+}
+
 function IconPresetField({
   assetPreview,
   fileInputRef,
   form,
-  setAssetPreview,
+  onUpload,
+  uploading,
   tokenType,
 }: {
   assetPreview: string | null;
   fileInputRef: RefObject<HTMLInputElement | null>;
   form: TokenTemplateFormApi;
-  setAssetPreview: Dispatch<SetStateAction<string | null>>;
+  onUpload: (file: File) => Promise<void>;
+  uploading: boolean;
   tokenType: TokenTemplateFormApi['state']['values']['metadata']['type'];
 }) {
   const { t } = useLingui();
 
   const clearAssetPreview = () => {
-    setAssetPreview((previous) => {
-      if (previous) URL.revokeObjectURL(previous);
-      return null;
-    });
+    form.setFieldValue('iconAssetId', null);
   };
   return (
     <div className='grid gap-3'>
       <Label className='text-xs text-muted-foreground'>{t`Icon`}</Label>
       <input
-        accept='image/*'
+        accept='image/jpeg,image/png,image/webp'
         className='hidden'
         onChange={(event) => {
           const file = event.target.files?.[0];
-          if (!file) return;
-          setAssetPreview((previous) => {
-            if (previous) URL.revokeObjectURL(previous);
-            return URL.createObjectURL(file);
-          });
+          event.target.value = '';
+          if (file) void onUpload(file);
         }}
         ref={fileInputRef}
         type='file'
@@ -427,7 +569,9 @@ function IconPresetField({
         ) : (
           <>
             <Upload className='size-5 transition group-hover:-translate-y-0.5' />
-            <span className='text-xs'>{t`Upload placeholder`}</span>
+            <span className='text-xs'>
+              {uploading ? t`Uploading…` : t`Upload image`}
+            </span>
           </>
         )}
       </Button>

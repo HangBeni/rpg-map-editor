@@ -8,31 +8,35 @@ import {
 } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
 import { useHotkeys } from '@tanstack/react-hotkeys';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { ulid } from 'ulidx';
 
 import { Button } from '@/components/ui/button';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { Note } from '@/db/schemas/note/validation';
+import type {
+  TileAppearance,
+  TileDefinition,
+  TileDefinitionInsert,
+  TileStrokeChange,
+} from '@/db/schemas/tile-definition/validation';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
 import { useMapNotes } from '@/hooks/use-map-notes';
+import { uploadAsset } from '@/server/upload-asset';
 import type { EditorTool } from '@/utils/editor-types';
-import type { DragPoint } from '@/utils/map-dnd';
+import { getClientPoint, type DragPoint } from '@/utils/map-dnd';
 import {
   MAP_CELL_SIZE,
   MIN_MAP_ZOOM,
   MAX_MAP_ZOOM,
   type GridBounds,
 } from '@/utils/map-grid';
-import {
-  getTileCategoryGroups,
-  getTileCells,
-  getTileOptions,
-} from '@/utils/tile-data';
+import { getTileCells } from '@/utils/tile-data';
 
 import { DraggablesSidebar } from './draggables-library';
 import { EditorFooter } from './editor-footer';
@@ -69,6 +73,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
 
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
+  const [showTiles, setShowTiles] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [viewRequest, setViewRequest] = useState<MapViewRequest | null>({
     nonce: 0,
@@ -90,19 +95,41 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     mapId: map?.id ?? '',
     ...(viewportRange ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 }),
   };
-  const chunkQuery = useQuery({
-    ...trpc.map.getChunks.queryOptions(chunkInput, {
-      trpc: { abortOnUnmount: true },
-    }),
-    enabled: !!map && !!viewportRange && !newMap,
-    staleTime: Infinity,
-    gcTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: 'always',
-    refetchOnReconnect: 'always',
-  });
+  const { data, isPending, isError, isSuccess, refetch, isFetching } = useQuery(
+    {
+      ...trpc.map.getChunks.queryOptions(chunkInput, {
+        trpc: { abortOnUnmount: true },
+      }),
+      enabled: !!map && !!viewportRange && !newMap,
+      placeholderData: keepPreviousData,
+      staleTime: Infinity,
+      gcTime: 5 * 60 * 1000,
+      refetchOnWindowFocus: 'always',
+      refetchOnReconnect: 'always',
+    }
+  );
   const [tool, setTool] = useState<EditorTool>('select');
+  const [activeTileId, setActiveTileId] = useState<string | null>(null);
+  const tileDefinitionsQuery = useQuery(
+    trpc.tileDefinition.list.queryOptions()
+  );
+  const tileDefinitions = tileDefinitionsQuery.data ?? [];
+  const activeTile =
+    tileDefinitions.find((tile) => tile.id === activeTileId) ?? null;
+  const { mutateAsync: createTileDefinition } = useMutation(
+    trpc.tileDefinition.create.mutationOptions()
+  );
+  const { mutateAsync: updateTileDefinition } = useMutation(
+    trpc.tileDefinition.update.mutationOptions()
+  );
+  const { mutateAsync: deleteTileDefinition } = useMutation(
+    trpc.tileDefinition.delete.mutationOptions()
+  );
+  const { mutateAsync: paintTiles } = useMutation(
+    trpc.map.paintTiles.mutationOptions()
+  );
 
-  const disableTokenDrag = tool === 'pan';
+  const disableTokenDrag = tool !== 'select';
   const zoomIn = () =>
     setZoom((value) => Math.min(MAX_MAP_ZOOM, +(value + ZOOM_STEP).toFixed(2)));
   const zoomOut = () =>
@@ -155,6 +182,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     editingTokenId,
     editToken,
     placeToken,
+    record,
     redo,
     removeToken,
     rotateToken,
@@ -183,16 +211,207 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const cells = useMemo(
     () =>
       getTileCells(
-        map ? { ...map, chunks: chunkQuery.data ?? [] } : undefined,
+        map ? { ...map, chunks: data?.chunks ?? [] } : undefined,
         uncategorized
       ),
-    [map, chunkQuery.data, uncategorized]
+    [map, data, uncategorized]
   );
 
-  const tileOptions = useMemo(() => getTileOptions(cells), [cells]);
-  const tileCategories = useMemo(
-    () => getTileCategoryGroups(tileOptions, search),
-    [tileOptions, search]
+  const tileAppearance = useMemo<TileAppearance | null>(() => {
+    if (!activeTile) return null;
+    const base = {
+      name: activeTile.name,
+      category: activeTile.category,
+      color: activeTile.color,
+    };
+    if (activeTile.assetId)
+      return {
+        kind: 'texture',
+        assetId: activeTile.assetId,
+        width: activeTile.width,
+        height: activeTile.height,
+        ...base,
+      };
+    if (activeTile.character)
+      return { kind: 'character', character: activeTile.character, ...base };
+    return null;
+  }, [activeTile]);
+  const tileAssetUrls = useMemo(
+    () => ({
+      ...map?.tileAssetUrls,
+      ...data?.tileAssetUrls,
+      ...(activeTile?.assetId && activeTile.previewUrl
+        ? { [activeTile.assetId]: activeTile.previewUrl }
+        : {}),
+    }),
+    [map?.tileAssetUrls, data?.tileAssetUrls, activeTile]
+  );
+  const showTileError = useCallback(
+    (error: unknown) => {
+      toast.error(t`Error during action`, {
+        description: error instanceof Error ? error.message : undefined,
+      });
+    },
+    [t]
+  );
+  const invalidateTileLibrary = useCallback(() => {
+    void queryClient.invalidateQueries({
+      queryKey: trpc.tileDefinition.list.pathKey(),
+    });
+  }, [queryClient, trpc.tileDefinition.list]);
+  const handleCreateTile = useCallback(
+    async (tile: TileDefinitionInsert) => {
+      try {
+        const created = await createTileDefinition(tile);
+        queryClient.setQueryData<TileDefinition[]>(
+          trpc.tileDefinition.list.queryKey(),
+          (current) => [...(current ?? []), created]
+        );
+        invalidateTileLibrary();
+        return created;
+      } catch (error) {
+        showTileError(error);
+        throw error;
+      }
+    },
+    [
+      createTileDefinition,
+      invalidateTileLibrary,
+      queryClient,
+      showTileError,
+      trpc.tileDefinition.list,
+    ]
+  );
+  const handleUpdateTile = useCallback(
+    async (tile: TileDefinitionInsert & { id: string }) => {
+      try {
+        const updated = await updateTileDefinition(tile);
+        queryClient.setQueryData<TileDefinition[]>(
+          trpc.tileDefinition.list.queryKey(),
+          (current) =>
+            (current ?? []).map((item) =>
+              item.id === updated.id ? updated : item
+            )
+        );
+        invalidateTileLibrary();
+        return updated;
+      } catch (error) {
+        showTileError(error);
+        throw error;
+      }
+    },
+    [
+      updateTileDefinition,
+      invalidateTileLibrary,
+      queryClient,
+      showTileError,
+      trpc.tileDefinition.list,
+    ]
+  );
+  const handleDeleteTile = useCallback(
+    async (id: string) => {
+      try {
+        await deleteTileDefinition({ id });
+        queryClient.setQueryData<TileDefinition[]>(
+          trpc.tileDefinition.list.queryKey(),
+          (current) => (current ?? []).filter((item) => item.id !== id)
+        );
+        setActiveTileId((current) => (current === id ? null : current));
+        invalidateTileLibrary();
+      } catch (error) {
+        showTileError(error);
+        throw error;
+      }
+    },
+    [
+      deleteTileDefinition,
+      invalidateTileLibrary,
+      queryClient,
+      showTileError,
+      trpc.tileDefinition.list,
+    ]
+  );
+  const handleUploadTileAsset = useCallback(async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('folder', 'tiles');
+    return uploadAsset({ data: formData });
+  }, []);
+  const handleSelectTile = useCallback(
+    (tile: TileDefinition | null) => {
+      if (tile && !canWrite) {
+        toast.error(t`Only map owners and GMs can paint tiles`);
+        return;
+      }
+      setActiveTileId(tile?.id ?? null);
+      setTool(tile ? 'brush' : 'select');
+      if (tile) setPendingTokenTemplateId(null);
+    },
+    [canWrite, t]
+  );
+
+  const applyTileChanges = useCallback(
+    async (changes: TileStrokeChange[]) => {
+      if (!map) return { changed: [], expandsBounds: false };
+      let result: Awaited<ReturnType<typeof paintTiles>>;
+      try {
+        result = await paintTiles({ mapId: map.id, changes });
+      } catch (error) {
+        showTileError(error);
+        void queryClient.invalidateQueries({
+          queryKey: trpc.map.getChunks.pathKey(),
+        });
+        throw error;
+      }
+
+      await queryClient
+        .invalidateQueries({ queryKey: trpc.map.getChunks.pathKey() })
+        .catch(() => undefined);
+      if (result.expandsBounds)
+        void queryClient.invalidateQueries({
+          queryKey: trpc.map.getMapById.pathKey(),
+        });
+      return result;
+    },
+    [
+      map,
+      paintTiles,
+      queryClient,
+      showTileError,
+      trpc.map.getChunks,
+      trpc.map.getMapById,
+    ]
+  );
+  const handleTileStroke = useCallback(
+    async (changes: TileStrokeChange[]) => {
+      const result = await applyTileChanges(changes);
+      if (!result.changed.length) return;
+      const committed = result.changed;
+      record({
+        id: ulid(),
+        undo: async () => {
+          await applyTileChanges(
+            committed.map(({ x, y, before, after }) => ({
+              x,
+              y,
+              expected: after,
+              next: before,
+            }))
+          );
+        },
+        redo: async () => {
+          await applyTileChanges(
+            committed.map(({ x, y, before, after }) => ({
+              x,
+              y,
+              expected: before,
+              next: after,
+            }))
+          );
+        },
+      });
+    },
+    [applyTileChanges, record]
   );
   const focusNote = (note: Note) => {
     const cell = cells.find(
@@ -227,17 +446,39 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const tileLibraryProps = {
     background: !newMap && map && canWrite ? { map } : undefined,
     canPlaceToken,
-    categories: tileCategories,
+    activeTileId: activeTile?.id ?? null,
+    onCreateTile: handleCreateTile,
+    onComplexTileCreated: (tile: TileDefinition) => {
+      queryClient.setQueryData<TileDefinition[]>(
+        trpc.tileDefinition.list.queryKey(),
+        (current) => [
+          ...(current ?? []).filter((item) => item.id !== tile.id),
+          tile,
+        ]
+      );
+      invalidateTileLibrary();
+      void queryClient.invalidateQueries({
+        queryKey: trpc.asset.list.queryKey(),
+      });
+    },
+    onDeleteTile: handleDeleteTile,
     onOpenChange: setTokenLibraryOpen,
+    onSelectTile: handleSelectTile,
     onSelectTokenTemplate: (templateId: string) => {
       setPendingTokenTemplateId(templateId);
+      setTool('select');
       setTokenLibraryOpen(false);
     },
+    onUploadTileAsset: handleUploadTileAsset,
+    onUpdateTile: handleUpdateTile,
+    isError: tileDefinitionsQuery.isError,
+    isLoading: tileDefinitionsQuery.isPending,
+    onRetry: () => void tileDefinitionsQuery.refetch(),
     open: tokenLibraryOpen,
     search,
     setSearch,
     templates: tokenTemplates,
-    tileCount: tileOptions.length,
+    tiles: tileDefinitions,
   };
   const editingToken = useMemo(
     () => tokens.find((token) => token.id === editingTokenId),
@@ -369,6 +610,10 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
             ) : (
               <MapCanvas
                 map={map}
+                tileTool={tool}
+                activeTile={tileAppearance}
+                canPaintTiles={!!canWrite && isSuccess && !isFetching}
+                onTileStroke={handleTileStroke}
                 viewRequest={viewRequest}
                 onViewportChange={onViewportChange}
                 onZoomChange={setZoom}
@@ -378,11 +623,14 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 canWrite={canEditToken}
                 cells={cells}
                 disableTokenDrag={disableTokenDrag}
+                dragging={dragHover.activeDragData !== null}
+                dimTiles={!showTiles}
                 focusRequest={focusRequest}
                 notesByPosition={notesByPosition}
                 panMode={tool === 'pan'}
-                rightClickPans={tool === 'select'}
+                rightClickPans={tool !== 'pan'}
                 showGrid={showGrid}
+                tileAssetUrls={tileAssetUrls}
                 zoom={zoom}
                 onEditToken={editToken}
                 onPlaceToken={canPlaceToken ? handlePlaceToken : undefined}
@@ -397,22 +645,18 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 tokens={tokens}
               />
             )}
-            {map &&
-            viewportRange &&
-            (chunkQuery.isPending || chunkQuery.isError) ? (
+            {map && viewportRange && (isPending || isError) ? (
               <div
-                role={chunkQuery.isError ? 'alert' : 'status'}
+                role={isError ? 'alert' : 'status'}
                 className='absolute bottom-40 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
-                {chunkQuery.isError
+                {isError
                   ? t`Tiles could not be loaded. This area may contain content.`
                   : t`Loading tiles…`}
-                {chunkQuery.isError ? (
+                {isError ? (
                   <Button
                     variant='outline'
                     className='min-h-11'
-                    onClick={() =>
-                      void chunkQuery.refetch()
-                    }>{t`Retry`}</Button>
+                    onClick={() => void refetch()}>{t`Retry`}</Button>
                 ) : null}
               </div>
             ) : null}
@@ -427,13 +671,32 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                   }>{t`Cancel`}</Button>
               </div>
             ) : null}
+            {tool === 'brush' && !activeTile && canWrite ? (
+              <div className='absolute top-16 left-1/2 z-40 -translate-x-1/2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
+                {t`Select a tile from the library to paint`}
+              </div>
+            ) : null}
           </main>
 
           <DraggablesSidebar {...tileLibraryProps} />
         </div>
-        <DragOverlay>
+        <DragOverlay
+          modifiers={[
+            ({ activatorEvent, activeNodeRect, transform }) => {
+              const point = activatorEvent && getClientPoint(activatorEvent);
+              if (!point || !activeNodeRect) return transform;
+              // Keep the pointer on the center of the preview's top-left
+              // cell, which is the cell the token footprint anchors to.
+              const halfCell = MAP_CELL_SIZE * zoom * 0.4;
+              return {
+                ...transform,
+                x: transform.x + point.x - activeNodeRect.left - halfCell,
+                y: transform.y + point.y - activeNodeRect.top - halfCell,
+              };
+            },
+          ]}>
           <MapDragPreview
-            size={MAP_CELL_SIZE * zoom * 0.8}
+            cellSize={MAP_CELL_SIZE * zoom}
             canceling={dragHover.cancelingTemplateDrop}
             dragData={dragHover.activeDragData}
           />
@@ -441,6 +704,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
       </DndContext>
 
       <EditorFooter
+        canEditTiles={!!canWrite}
         canRedo={canRedo}
         canUndo={canUndo}
         mapId={map?.id}
@@ -450,10 +714,12 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
         onOrigin={() => setViewRequest({ nonce: Date.now(), kind: 'origin' })}
         onToolChange={setTool}
         onToggleGrid={() => setShowGrid((value) => !value)}
+        onToggleShowTiles={() => setShowTiles((value) => !value)}
         onUndo={undo}
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
         showGrid={showGrid}
+        showTiles={showTiles}
         tool={tool}
         zoom={zoom}
       />

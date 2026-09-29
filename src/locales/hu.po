@@ -41,13 +41,6 @@ msgstr "Állítsd be a sablon azonosítását, mozgását és lapértelmezéseit
 
 msgid ""
 "\n"
-"              Creation is not wired to a save mutation yet. This page keeps the\n"
-"              editor ready without inventing map data.\n"
-"            "
-msgstr "A létrehozás még nem kapcsolódik egy mentési művelethez. Ez az oldal a szerkesztőt kész állapotban tartja, anélkül, hogy térképadatokat találna ki."
-
-msgid ""
-"\n"
 "              If this problem persists, please contact our support team with the\n"
 "              error details above.\n"
 "            "
@@ -56,8 +49,9 @@ msgstr "Ha a probléma továbbra is fennáll, vedd fel a kapcsolatot a támogat�
 msgid ""
 "\n"
 "              JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the\n"
-"              map grid."
-msgstr "JPEG, PNG vagy WebP, legfeljebb 8 MB. A kép a térkép rácsgét kitöltve nyúlik ki."
+"              active area, which grows square (1:1) when content is placed\n"
+"              outside it. Drag the area handles on the canvas to resize it."
+msgstr "JPEG, PNG vagy WebP legfeljebb 8 MB. A kép az aktív terület kitöltésére nyúlik, amely négyzet alakúra (1:1) nő, ha tartalom kerül a területen kívülre. Húzd a területfogantyúkat a vásznon a méretezéshez."
 
 msgid ""
 "\n"
@@ -102,11 +96,17 @@ msgstr "{name} másolat"
 msgid "+ {0} more"
 msgstr "+ további {0}"
 
+msgid "10 × 10 workspace"
+msgstr "10 × 10-es munkaterület"
+
 msgid "Abilities"
 msgstr "Képességek"
 
 msgid "Ability name"
 msgstr "Képesség neve"
+
+msgid "Active area updated"
+msgstr "Aktív terület frissítve"
 
 msgid "Add Ability"
 msgstr "Képesség hozzáadása"
@@ -132,6 +132,9 @@ msgstr "Váratlan hiba történt"
 msgid "Are you sure you want to proceed?"
 msgstr "Biztosan folytatod?"
 
+msgid "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset."
+msgstr "Rendezd el a képeket egy 10 × 10-es rácson. Húzással mozgathatod, a sarokfogantyúval vagy a méretmezőkkel átméretezheted őket. A körvonalazott terület egyetlen csempeképként lesz mentve."
+
 msgid "Asset not found"
 msgstr "Az eszköz nem található"
 
@@ -153,14 +156,20 @@ msgstr "Alapvető információk"
 msgid "Bonus"
 msgstr "Bónusz"
 
-msgid "Builder"
-msgstr "Szerkesztő"
+msgid "Bring forward"
+msgstr "Előrébb hozás"
 
 msgid "Cancel"
 msgstr "Mégse"
 
+msgid "Category"
+msgstr "Kategória"
+
 msgid "Character"
 msgstr "Karakter"
+
+msgid "Choose a cell to place the token"
+msgstr "Válassz egy mezőt a token elhelyezéséhez"
 
 msgid "Choose your preferred sign-in method"
 msgstr "Válassza ki a kívánt bejelentkezési módot"
@@ -171,20 +180,35 @@ msgstr "Darab"
 msgid "Chunk size"
 msgstr "Darab méret"
 
+msgid "Clear selection"
+msgstr "Kiválasztás törlése"
+
 msgid "Close {title}"
 msgstr "Bezárás {title}"
+
+msgid "Complex tile manager"
+msgstr "Összetett csempék szerkesztője"
 
 msgid "Could not share map"
 msgstr "Nem sikerült megosztani a térképet"
 
+msgid "Create"
+msgstr "Létrehozás"
+
 msgid "Create a map or change filters to see results here."
 msgstr "Hozzon létre egy térképet vagy módosítsa a szűrőket, hogy itt lássa az eredményeket."
+
+msgid "Create a tile to start painting this map."
+msgstr "Hozz létre egy lapkát, hogy rajzolhass erre a térképre."
 
 msgid "Create a token template or change filters to see results here."
 msgstr "Hozzon létre egy token sablont vagy módosítsa a szűrőket, hogy itt lássa az eredményeket."
 
 msgid "Create and manage templates"
 msgstr "Sablonok létrehozása és kezelése"
+
+msgid "Create complex tile"
+msgstr "Összetett csempe létrehozása"
 
 msgid "Create map"
 msgstr "Térkép létrehozása"
@@ -225,6 +249,14 @@ msgstr "Mennyiség csökkentése"
 msgid "Delete"
 msgstr "Törlés"
 
+#. placeholder {0}: tile.name
+msgid "Delete {0}"
+msgstr "{0} törlése"
+
+#. placeholder {0}: tile.name
+msgid "Delete {0}?"
+msgstr "Törlöd: {0}?"
+
 msgid "Delete all"
 msgstr "Összes törlése"
 
@@ -240,11 +272,15 @@ msgstr "Részletek"
 msgid "Drag {name}"
 msgstr "Húzd {name}"
 
-msgid "Drag tiles onto the canvas, or click to select and inspect."
-msgstr "Húzz lapkákat a vászonra, vagy kattints a kijelöléshez és megtekintéshez."
+msgid "Duplicate"
+msgstr "Másolás"
 
 msgid "Edit"
 msgstr "Szerkesztés"
+
+#. placeholder {0}: tile.name
+msgid "Edit {0}"
+msgstr "{0} szerkesztése"
 
 msgid "Edit {tokenName}"
 msgstr "{tokenName} szerkesztése"
@@ -285,8 +321,8 @@ msgstr "Angol"
 msgid "Enter a valid JSON object"
 msgstr "Adj meg egy érvényes JSON-objektumot"
 
-msgid "Erase"
-msgstr "Törlés"
+msgid "Erase tiles"
+msgstr "Lapkák törlése"
 
 msgid "Error during action"
 msgstr "Hiba történt a művelet során"
@@ -307,8 +343,14 @@ msgstr "Nem sikerült létrehozni a(z) {0} térképet"
 msgid "Failed to create note"
 msgstr "Nem sikerült létrehozni a megjegyzést"
 
+msgid "Failed to load the complex tile"
+msgstr "Az összetett csempe betöltése sikertelen"
+
 msgid "Failed to place token"
 msgstr "Nem sikerült elhelyezni a tokent"
+
+msgid "Failed to save the complex tile"
+msgstr "Az összetett csempe mentése sikertelen"
 
 msgid "Failed to save the manipulated image"
 msgstr "Nem sikerült menteni a módosított képet"
@@ -316,14 +358,23 @@ msgstr "Nem sikerült menteni a módosított képet"
 msgid "Failed to save the uploaded image"
 msgstr "Nem sikerült menteni a feltöltött képet"
 
+msgid "Failed to upload texture"
+msgstr "Nem sikerült feltölteni a textúrát"
+
 msgid "File is not a valid image"
 msgstr "A fájl nem érvényes kép"
 
 msgid "Filter by tags"
 msgstr "Szűrés címkék szerint"
 
+msgid "Fit map"
+msgstr "Térkép illesztése"
+
 msgid "Fix the raw metadata before opening structured fields"
 msgstr "Javítsd a nyers metaadatokat a strukturált mezők megnyitása előtt"
+
+msgid "Footprint: {width} × {height} cells"
+msgstr "Elfoglalt terület: {width} × {height} mező"
 
 msgid "GM"
 msgstr "GM"
@@ -348,6 +399,9 @@ msgstr "Ugrás az utolsó oldalra"
 
 msgid "Go to next page"
 msgstr "Ugrás a következő oldalra"
+
+msgid "Go to origin"
+msgstr "Ugrás az origóhoz"
 
 msgid "Go to previous page"
 msgstr "Ugrás az előző oldalra"
@@ -415,8 +469,11 @@ msgstr "Szükséges megadni a kulcsot"
 msgid "Language"
 msgstr "Nyelv"
 
-msgid "Large (128x128)"
-msgstr "Nagy (128x128)"
+msgid "Layer dimensions must fit within a 10x10 grid"
+msgstr "A réteg méreteinek illeszkedniük kell egy 10x10-es rácsba"
+
+msgid "Layers (top first)"
+msgstr "Rétegek (legfelső elöl)"
 
 msgid "Library"
 msgstr "Könyvtár"
@@ -442,6 +499,9 @@ msgstr "Térképnézők betöltése…"
 msgid "Loading more"
 msgstr "Több betöltése"
 
+msgid "Loading tiles…"
+msgstr "Lapkák betöltése…"
+
 msgid "Loading..."
 msgstr "Betöltés..."
 
@@ -457,20 +517,26 @@ msgstr "A módosított kép elmentve"
 msgid "Map background"
 msgstr "Térkép háttér"
 
+msgid "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
+msgstr "Térkévtábla. A nyilakkal válassz mezőt, az Enter aktiválja. Szóközzel vagy két ujjal húzható."
+
 msgid "Map ID"
 msgstr "Térképazonosító"
 
 msgid "Map not found"
 msgstr "A térkép nem található"
 
+msgid "Map tools"
+msgstr "Térképeszközök"
+
+msgid "Map view"
+msgstr "Térkép nézet"
+
 msgid "Map with id {input} not found"
 msgstr "A(z) {input} azonosítójú térkép nem található"
 
 msgid "Maps"
 msgstr "Térképek"
-
-msgid "Medium (64x64)"
-msgstr "Közepes (64x64)"
 
 msgid "Metadata"
 msgstr "Metaadatok"
@@ -535,6 +601,9 @@ msgstr "Új sablon másolat"
 msgid "No abilities yet. Add one to get started."
 msgstr "Még nincsenek képességek. Adj hozzá egyet a kezdéshez."
 
+msgid "No background available"
+msgstr "Nincs elérhető háttér"
+
 msgid "No background texture yet"
 msgstr "Még nincs háttértextúra"
 
@@ -568,9 +637,6 @@ msgstr "Még nincsenek megosztott felhasználók."
 msgid "No tags yet. Add one to get started."
 msgstr "Még nincsenek címkék. Adj hozzá egyet a kezdéshez."
 
-msgid "No tiles found in this map yet."
-msgstr "Ezen a térképen még nincsenek lapkák."
-
 msgid "No tokens found"
 msgstr "Nincs token található"
 
@@ -586,9 +652,6 @@ msgstr "Megjegyzés törölve"
 msgid "Note not found"
 msgstr "A megjegyzés nem található"
 
-msgid "Note position is outside the map bounds"
-msgstr "A megjegyzés pozíciója a térkép határain kívül esik"
-
 msgid "Notes"
 msgstr "Megjegyzések"
 
@@ -603,6 +666,9 @@ msgstr "Csak JPEG, PNG és WebP képek támogatottak"
 
 msgid "Only map owners and GMs can create GM-only notes"
 msgstr "Csak a térkép tulajdonosai és a GM-ek hozhatnak létre GM-only megjegyzéseket"
+
+msgid "Only map owners and GMs can paint tiles"
+msgstr "Csak a térkép tulajdonosa és a GM-ek rajzolhatnak lapkákat"
 
 msgid "Only map owners and GMs can remove tokens"
 msgstr "Csak a térkép tulajdonosai és a GM-ek távolíthatják el a tokeneket"
@@ -651,6 +717,9 @@ msgstr "Oldal"
 
 msgid "Page Not Found"
 msgstr "Az oldal nem található"
+
+msgid "Paint tiles"
+msgstr "Lapkák rajzolása"
 
 msgid "Pan"
 msgstr "Mozgatás"
@@ -766,6 +835,12 @@ msgstr "Visszaállítás a mentett állapotra"
 msgid "Reset zoom"
 msgstr "Nézet visszaállítása"
 
+msgid "Resize image"
+msgstr "Kép átméretezése"
+
+msgid "Retry"
+msgstr "Újrapróbálás"
+
 msgid "Reusable actions, traits, or stat rows for this template."
 msgstr "Újrahasznosítható akciók, tulajdonságok vagy stat sorok ehhez a sablonhoz."
 
@@ -793,8 +868,20 @@ msgstr "Mentés"
 msgid "Save changes"
 msgstr "Módosítások mentése"
 
+msgid "Save complex tile"
+msgstr "Összetett csempe mentése"
+
 msgid "Save note"
 msgstr "Megjegyzés mentése"
+
+msgid "Save tile"
+msgstr "Lapka mentése"
+
+msgid "Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint."
+msgstr "Mentéskor a rétegek egyetlen képpé egyesülnek. Válaszd ki a csempetárban, majd kattints a térképre az elhelyezéshez. A visszavonás a teljes elfoglalt területet helyreállítja."
+
+msgid "Saving…"
+msgstr "Mentés…"
 
 msgid "Search maps"
 msgstr "Térképek keresése"
@@ -823,6 +910,12 @@ msgstr "Először jelölj ki egy cellát..."
 msgid "Select a date"
 msgstr "Válassz dátumot"
 
+msgid "Select a tile from the library to paint"
+msgstr "Válassz lapkát a tárból a rajzoláshoz"
+
+msgid "Select a tile, then click or drag on the map to paint. Complex tiles are placed with a single click."
+msgstr "Válassz egy csempét, majd kattints vagy húzz a térképen a festéshez. Az összetett csempék egyetlen kattintással helyezhetők el."
+
 msgid "Select a value"
 msgstr "Válassz értéket"
 
@@ -832,14 +925,17 @@ msgstr "Ikon kiválasztása"
 msgid "Select Maps or Tokens to show dashboard content."
 msgstr "Válassz Térképeket vagy Tokeneket a műszerfal tartalmának megjelenítéséhez."
 
-msgid "Select tool"
-msgstr "Eszköz kiválasztása"
-
 msgid "Select users to share this map with."
 msgstr "Válaszd ki, kivel osztod meg ezt a térképet."
 
 msgid "Select visibility"
 msgstr "Válassz láthatóságot"
+
+msgid "Selected token"
+msgstr "Kiválasztott token"
+
+msgid "Send backward"
+msgstr "Hátrébb küldés"
 
 msgid "Send note"
 msgstr "Megjegyzés küldése"
@@ -856,6 +952,22 @@ msgstr "Új térkép beállítása"
 msgid "Share"
 msgstr "Megosztás"
 
+#. placeholder {0}: tile.name
+msgid "Share {0}"
+msgstr "{0} megosztása"
+
+msgid "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
+msgstr "A kiválasztott felhasználók láthatják és használhatják ezt a csempét. Csak te szerkesztheted, törölheted vagy oszthatod meg. A hozzáférés módosításához mentsd a változtatásokat."
+
+msgid "Shared with you"
+msgstr "Veled megosztva"
+
+msgid "Could not update tile access"
+msgstr "Nem sikerült módosítani a csempe hozzáférését"
+
+msgid "Could not load users"
+msgstr "Nem sikerült betölteni a felhasználókat"
+
 msgid "Share map"
 msgstr "Térkép megosztása"
 
@@ -867,6 +979,9 @@ msgstr "Megosztva vele"
 
 msgid "Shared with {count} users"
 msgstr "Megosztva {count} felhasználóval"
+
+msgid "Show tiles"
+msgstr "Lapkák megjelenítése"
 
 msgid "Sign In"
 msgstr "Bejelentkezés"
@@ -880,14 +995,14 @@ msgstr "Kijelentkezés"
 msgid "Size"
 msgstr "Méret"
 
-msgid "Small (24x24)"
-msgstr "Kicsi (24x24)"
-
 msgid "Something went wrong"
 msgstr "Valami hiba történt"
 
 msgid "Speed"
 msgstr "Sebesség"
+
+msgid "Start with a 16×16 grid. Your map grows as you add content."
+msgstr "Kezdd egy 16×16-os ráccsal. A térképed nő, ahogy hozzáadsz tartalmat."
 
 msgid "Step count"
 msgstr "Lépésszám"
@@ -928,14 +1043,32 @@ msgstr "Téma"
 msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
 
+msgid "This image is still in use"
+msgstr "Ez a kép még használatban van"
+
 msgid "This token changed elsewhere. Retry your edit."
 msgstr "Ezt a tokent máshol módosították. Próbáld újra a szerkesztést."
+
+msgid "Tile character"
+msgstr "Lapka karaktere"
+
+msgid "Tile color"
+msgstr "Lapka színe"
 
 msgid "Tile Library"
 msgstr "Lapkatár"
 
-msgid "Tiles"
-msgstr "Lapka"
+msgid "Tile library could not be loaded."
+msgstr "Nem sikerült betölteni a lapkatárat."
+
+msgid "Tile name"
+msgstr "Lapka neve"
+
+msgid "Tile stroke is too long; try a shorter drag"
+msgstr "A lapka húzás túl hosszú; próbálj rövidebbet"
+
+msgid "Tiles could not be loaded. This area may contain content."
+msgstr "Nem sikerült betölteni a lapkákat. Ez a terület tartalmazhat tartalmat."
 
 msgid "Toggle grid"
 msgstr "Rács be/ki"
@@ -951,9 +1084,6 @@ msgstr "Tokenazonosító"
 
 msgid "Token not found"
 msgstr "Token nem található"
-
-msgid "Token position is outside the map bounds"
-msgstr "Token pozíciója a térkép határain kívül van"
 
 msgid "Token template id is undefined"
 msgstr "Token sablon azonosító nincs meghatározva"
@@ -997,6 +1127,12 @@ msgstr "Nincs mentve"
 msgid "Updated"
 msgstr "Frissítve"
 
+msgid "Upload images"
+msgstr "Képek feltöltése"
+
+msgid "Upload images to start building your tile."
+msgstr "Tölts fel képeket a csempe összeállításához."
+
 msgid "Upload placeholder"
 msgstr "Helyettesítő feltöltése"
 
@@ -1005,6 +1141,18 @@ msgstr "Textúra feltöltése"
 
 msgid "Uploading"
 msgstr "Feltöltés"
+
+msgid "Uploading…"
+msgstr "Feltöltés…"
+
+msgid "Upload image"
+msgstr "Kép feltöltése"
+
+msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
+msgstr "Legfeljebb 4096 × 4096 képpontos, álló JPEG-, PNG- vagy WebP-képet használj"
+
+msgid "Use up to 30 JPEG, PNG, or WebP images, at most 8 MB each and 32 MB in total"
+msgstr "Legfeljebb 30 JPEG-, PNG- vagy WebP-képet használj, képenként legfeljebb 8 MB, összesen legfeljebb 32 MB méretben"
 
 msgid "User already exists"
 msgstr "A felhasználó már létezik"
@@ -1041,6 +1189,9 @@ msgstr "Láthatóság"
 
 msgid "Visible in public token template browsing."
 msgstr "Látható a nyilvános token sablon böngészésben."
+
+msgid "Visible tiles"
+msgstr "Látható lapkák"
 
 msgid "Water"
 msgstr "Víz"
@@ -1087,3 +1238,15 @@ msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
+
+msgid "Token size (cells)"
+msgstr "Token mérete (cellák)"
+
+msgid "Decrease token size"
+msgstr "Token méretének csökkentése"
+
+msgid "Increase token size"
+msgstr "Token méretének növelése"
+
+msgid "Compared with a 1 × 1 token"
+msgstr "Összehasonlítás egy 1 × 1 méretű tokennel"

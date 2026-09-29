@@ -7,6 +7,7 @@ import { mapChunk } from '@/db/schemas/map-chunk';
 import { mapFogChunk } from '@/db/schemas/map-fog-chunk';
 import { mapMember } from '@/db/schemas/map-member';
 import { note } from '@/db/schemas/note';
+import { tileDefinition } from '@/db/schemas/tile-definition';
 import { tokenInstance } from '@/db/schemas/token-instance';
 import { tokenTemplate } from '@/db/schemas/token-template';
 
@@ -19,6 +20,7 @@ export const userRelations = relations(user, ({ many }) => ({
   tokenInstances: many(tokenInstance),
   notes: many(note),
   tokenTemplates: many(tokenTemplate),
+  tileDefinitions: many(tileDefinition),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -94,6 +96,13 @@ export const tokenTemplateRelations = relations(
     tokenInstances: many(tokenInstance),
   })
 );
+
+export const tileDefinitionRelations = relations(tileDefinition, ({ one }) => ({
+  creator: one(user, {
+    fields: [tileDefinition.createdBy],
+    references: [user.id],
+  }),
+}));
 
 export const tokenInstanceRelations = relations(tokenInstance, ({ one }) => ({
   map: one(map, {

@@ -30,6 +30,7 @@ export const mapWithChunksSchema = mapSchema.extend({
   accessRole: mapRoleSchema,
   backgroundUrl: z.url().trim().optional(),
   chunks: z.array(mapChunkSchema.omit({ mapId: true })),
+  tileAssetUrls: z.record(z.string(), z.string()).optional(),
 });
 export const mapInsertSchema = z.object({
   name: z.string().min(1),

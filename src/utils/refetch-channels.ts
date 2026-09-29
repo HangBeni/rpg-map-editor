@@ -8,7 +8,9 @@ export const RefetchChannel = {
   mapSharedWith: 'mapSharedWith',
   mapList: 'mapList',
   tokenTemplateList: 'tokenTemplateList',
+  tileLibrary: 'tileLibrary',
   mapDetails: (mapId: string) => `map:${mapId}:details`,
+  mapChunks: (mapId: string) => `map:${mapId}:chunks`,
   mapTokens: (mapId: string) => `map:${mapId}:tokens`,
   mapNotes: (mapId: string) => `map:${mapId}:notes`,
 } as const;
@@ -19,10 +21,10 @@ export const RefetchChannel = {
  * Used by the `sync.listen` subscription to decide whether an event is
  * relevant to the subscribing client's map.
  *
- * @param channel A channel name, e.g. `map:{id}:details`.
+ * @param channel A per-map channel name, e.g. `map:{id}:details`.
  * @returns The map id, or null if the channel is not a per-map channel.
  */
 export function getRefetchMapId(channel: string): string | null {
-  const match = /^map:([^:]+):(details|tokens|notes)$/.exec(channel);
+  const match = /^map:([^:]+):(details|chunks|tokens|notes)$/.exec(channel);
   return match?.[1] ?? null;
 }

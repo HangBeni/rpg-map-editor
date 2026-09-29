@@ -244,12 +244,11 @@ export const MultiSelect = React.forwardRef<
           className='w-auto p-0'
           align='start'
           onEscapeKeyDown={() => setIsPopoverOpen(false)}>
-          <Command
-            onValueChange={onSearchChange}
-            shouldFilter={!onSearchChange}>
+          <Command shouldFilter={!onSearchChange}>
             {enableSearch && (
               <CommandInput
                 placeholder={t`Search...`}
+                onValueChange={onSearchChange}
                 onKeyDown={handleInputKeyDown}
               />
             )}

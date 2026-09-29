@@ -14,6 +14,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 import { cn } from '@/utils';
 import { getTokenTemplateDragId } from '@/utils/map-dnd';
+import { getTokenGridSize } from '@/utils/token-instance';
 import {
   tokenTypeBadgeClasses,
   tokenTypeHoverBorderClasses,
@@ -40,6 +41,7 @@ function TokenTemplateCard({
       templateId: template.id,
       name: template.name,
       tokenType: category,
+      gridSize: getTokenGridSize(template.metadata),
     },
   });
   return (

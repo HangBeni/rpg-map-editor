@@ -27,3 +27,5 @@ out
 
 src/locales/*.ts
 .hallmark
+
+assets

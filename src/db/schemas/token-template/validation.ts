@@ -6,6 +6,7 @@ import { tokenTemplate } from '.';
 import { assetSchema } from '../asset/validation';
 import {
   normalizeTokenTemplateMetadata,
+  tokenGridSizeSchema,
   tokenTemplateMetadataSchema,
   tokenTemplateTypeSchema,
 } from './metadata/validation';
@@ -87,6 +88,7 @@ export const tokenTemplateMetadataFormSchema = z.object({
   type: tokenTemplateTypeSchema,
   stepCount: z.number().int().nonnegative().nullish(),
   iconPreset: z.string(),
+  gridSize: tokenGridSizeSchema,
   inventory: z.array(tokenTemplateInventoryItemFormSchema),
   abilities: z.array(tokenTemplateAbilityFormSchema),
   customGroups: z.array(tokenTemplateCustomGroupFormSchema),
@@ -103,6 +105,7 @@ export function parseTokenTemplateMetadata(value: string) {
 
 export const tokenTemplateFormSchema = z.object({
   id: z.string().min(1).optional(),
+  iconAssetId: z.string().min(1).nullable().optional(),
   name: z
     .string()
     .trim()
@@ -126,6 +129,7 @@ export const tokenTemplateUpdateSchema = tokenTemplateUpsertSchema.required({
 export function getDefaultTokenTemplateValues(): TokenTemplateForm {
   return {
     name: t`New Template`,
+    iconAssetId: null,
     description: null,
     public: false,
     metadata: normalizeTokenTemplateMetadata({}),
@@ -138,6 +142,7 @@ export function getTokenTemplateFormValues(
   if (!template) return getDefaultTokenTemplateValues();
   return {
     id: template.id,
+    iconAssetId: template.iconAsset?.id ?? null,
     name: template.name,
     description: template.description,
     public: template.public,

@@ -55,17 +55,6 @@ msgstr ""
 
 msgid ""
 "\n"
-"              Creation is not wired to a save mutation yet. This page keeps the\n"
-"              editor ready without inventing map data.\n"
-"            "
-msgstr ""
-"\n"
-"              Creation is not wired to a save mutation yet. This page keeps the\n"
-"              editor ready without inventing map data.\n"
-"            "
-
-msgid ""
-"\n"
 "              If this problem persists, please contact our support team with the\n"
 "              error details above.\n"
 "            "
@@ -78,11 +67,13 @@ msgstr ""
 msgid ""
 "\n"
 "              JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the\n"
-"              map grid."
+"              active area, which grows square (1:1) when content is placed\n"
+"              outside it. Drag the area handles on the canvas to resize it."
 msgstr ""
 "\n"
 "              JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the\n"
-"              map grid."
+"              active area, which grows square (1:1) when content is placed\n"
+"              outside it. Drag the area handles on the canvas to resize it."
 
 msgid ""
 "\n"
@@ -139,11 +130,17 @@ msgstr "{name} Variant"
 msgid "+ {0} more"
 msgstr "+ {0} more"
 
+msgid "10 × 10 workspace"
+msgstr "10 × 10 workspace"
+
 msgid "Abilities"
 msgstr "Abilities"
 
 msgid "Ability name"
 msgstr "Ability name"
+
+msgid "Active area updated"
+msgstr "Active area updated"
 
 msgid "Add Ability"
 msgstr "Add Ability"
@@ -169,6 +166,9 @@ msgstr "An unexpected error occurred"
 msgid "Are you sure you want to proceed?"
 msgstr "Are you sure you want to proceed?"
 
+msgid "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset."
+msgstr "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset."
+
 msgid "Asset not found"
 msgstr "Asset not found"
 
@@ -190,14 +190,20 @@ msgstr "Basic Info"
 msgid "Bonus"
 msgstr "Bonus"
 
-msgid "Builder"
-msgstr "Builder"
+msgid "Bring forward"
+msgstr "Bring forward"
 
 msgid "Cancel"
 msgstr "Cancel"
 
+msgid "Category"
+msgstr "Category"
+
 msgid "Character"
 msgstr "Character"
+
+msgid "Choose a cell to place the token"
+msgstr "Choose a cell to place the token"
 
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
@@ -208,20 +214,35 @@ msgstr "Chunk"
 msgid "Chunk size"
 msgstr "Chunk size"
 
+msgid "Clear selection"
+msgstr "Clear selection"
+
 msgid "Close {title}"
 msgstr "Close {title}"
+
+msgid "Complex tile manager"
+msgstr "Complex tile manager"
 
 msgid "Could not share map"
 msgstr "Could not share map"
 
+msgid "Create"
+msgstr "Create"
+
 msgid "Create a map or change filters to see results here."
 msgstr "Create a map or change filters to see results here."
+
+msgid "Create a tile to start painting this map."
+msgstr "Create a tile to start painting this map."
 
 msgid "Create a token template or change filters to see results here."
 msgstr "Create a token template or change filters to see results here."
 
 msgid "Create and manage templates"
 msgstr "Create and manage templates"
+
+msgid "Create complex tile"
+msgstr "Create complex tile"
 
 msgid "Create map"
 msgstr "Create map"
@@ -262,6 +283,14 @@ msgstr "Decrease quantity"
 msgid "Delete"
 msgstr "Delete"
 
+#. placeholder {0}: tile.name
+msgid "Delete {0}"
+msgstr "Delete {0}"
+
+#. placeholder {0}: tile.name
+msgid "Delete {0}?"
+msgstr "Delete {0}?"
+
 msgid "Delete all"
 msgstr "Delete all"
 
@@ -277,11 +306,15 @@ msgstr "Details"
 msgid "Drag {name}"
 msgstr "Drag {name}"
 
-msgid "Drag tiles onto the canvas, or click to select and inspect."
-msgstr "Drag tiles onto the canvas, or click to select and inspect."
+msgid "Duplicate"
+msgstr "Duplicate"
 
 msgid "Edit"
 msgstr "Edit"
+
+#. placeholder {0}: tile.name
+msgid "Edit {0}"
+msgstr "Edit {0}"
 
 msgid "Edit {tokenName}"
 msgstr "Edit {tokenName}"
@@ -322,8 +355,8 @@ msgstr "English"
 msgid "Enter a valid JSON object"
 msgstr "Enter a valid JSON object"
 
-msgid "Erase"
-msgstr "Erase"
+msgid "Erase tiles"
+msgstr "Erase tiles"
 
 msgid "Error during action"
 msgstr "Error during action"
@@ -344,8 +377,14 @@ msgstr "Failed to create map {0}"
 msgid "Failed to create note"
 msgstr "Failed to create note"
 
+msgid "Failed to load the complex tile"
+msgstr "Failed to load the complex tile"
+
 msgid "Failed to place token"
 msgstr "Failed to place token"
+
+msgid "Failed to save the complex tile"
+msgstr "Failed to save the complex tile"
 
 msgid "Failed to save the manipulated image"
 msgstr "Failed to save the manipulated image"
@@ -353,14 +392,23 @@ msgstr "Failed to save the manipulated image"
 msgid "Failed to save the uploaded image"
 msgstr "Failed to save the uploaded image"
 
+msgid "Failed to upload texture"
+msgstr "Failed to upload texture"
+
 msgid "File is not a valid image"
 msgstr "File is not a valid image"
 
 msgid "Filter by tags"
 msgstr "Filter by tags"
 
+msgid "Fit map"
+msgstr "Fit map"
+
 msgid "Fix the raw metadata before opening structured fields"
 msgstr "Fix the raw metadata before opening structured fields"
+
+msgid "Footprint: {width} × {height} cells"
+msgstr "Footprint: {width} × {height} cells"
 
 msgid "GM"
 msgstr "GM"
@@ -385,6 +433,9 @@ msgstr "Go to last page"
 
 msgid "Go to next page"
 msgstr "Go to next page"
+
+msgid "Go to origin"
+msgstr "Go to origin"
 
 msgid "Go to previous page"
 msgstr "Go to previous page"
@@ -452,8 +503,11 @@ msgstr "Key is required"
 msgid "Language"
 msgstr "Language"
 
-msgid "Large (128x128)"
-msgstr "Large (128x128)"
+msgid "Layer dimensions must fit within a 10x10 grid"
+msgstr "Layer dimensions must fit within a 10x10 grid"
+
+msgid "Layers (top first)"
+msgstr "Layers (top first)"
 
 msgid "Library"
 msgstr "Library"
@@ -479,6 +533,9 @@ msgstr "Loading map viewers…"
 msgid "Loading more"
 msgstr "Loading more"
 
+msgid "Loading tiles…"
+msgstr "Loading tiles…"
+
 msgid "Loading..."
 msgstr "Loading..."
 
@@ -494,20 +551,26 @@ msgstr "Manipulated image saved"
 msgid "Map background"
 msgstr "Map background"
 
+msgid "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
+msgstr "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
+
 msgid "Map ID"
 msgstr "Map ID"
 
 msgid "Map not found"
 msgstr "Map not found"
 
+msgid "Map tools"
+msgstr "Map tools"
+
+msgid "Map view"
+msgstr "Map view"
+
 msgid "Map with id {input} not found"
 msgstr "Map with id {input} not found"
 
 msgid "Maps"
 msgstr "Maps"
-
-msgid "Medium (64x64)"
-msgstr "Medium (64x64)"
 
 msgid "Metadata"
 msgstr "Metadata"
@@ -572,6 +635,9 @@ msgstr "New Template Variant"
 msgid "No abilities yet. Add one to get started."
 msgstr "No abilities yet. Add one to get started."
 
+msgid "No background available"
+msgstr "No background available"
+
 msgid "No background texture yet"
 msgstr "No background texture yet"
 
@@ -605,9 +671,6 @@ msgstr "No shared users yet."
 msgid "No tags yet. Add one to get started."
 msgstr "No tags yet. Add one to get started."
 
-msgid "No tiles found in this map yet."
-msgstr "No tiles found in this map yet."
-
 msgid "No tokens found"
 msgstr "No tokens found"
 
@@ -623,9 +686,6 @@ msgstr "Note deleted"
 msgid "Note not found"
 msgstr "Note not found"
 
-msgid "Note position is outside the map bounds"
-msgstr "Note position is outside the map bounds"
-
 msgid "Notes"
 msgstr "Notes"
 
@@ -640,6 +700,9 @@ msgstr "Only JPEG, PNG, and WebP images are supported"
 
 msgid "Only map owners and GMs can create GM-only notes"
 msgstr "Only map owners and GMs can create GM-only notes"
+
+msgid "Only map owners and GMs can paint tiles"
+msgstr "Only map owners and GMs can paint tiles"
 
 msgid "Only map owners and GMs can remove tokens"
 msgstr "Only map owners and GMs can remove tokens"
@@ -688,6 +751,9 @@ msgstr "Page"
 
 msgid "Page Not Found"
 msgstr "Page Not Found"
+
+msgid "Paint tiles"
+msgstr "Paint tiles"
 
 msgid "Pan"
 msgstr "Pan"
@@ -803,6 +869,12 @@ msgstr "Reset to saved"
 msgid "Reset zoom"
 msgstr "Reset zoom"
 
+msgid "Resize image"
+msgstr "Resize image"
+
+msgid "Retry"
+msgstr "Retry"
+
 msgid "Reusable actions, traits, or stat rows for this template."
 msgstr "Reusable actions, traits, or stat rows for this template."
 
@@ -830,8 +902,20 @@ msgstr "Save"
 msgid "Save changes"
 msgstr "Save changes"
 
+msgid "Save complex tile"
+msgstr "Save complex tile"
+
 msgid "Save note"
 msgstr "Save note"
+
+msgid "Save tile"
+msgstr "Save tile"
+
+msgid "Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint."
+msgstr "Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint."
+
+msgid "Saving…"
+msgstr "Saving…"
 
 msgid "Search maps"
 msgstr "Search maps"
@@ -860,6 +944,12 @@ msgstr "Select a cell first..."
 msgid "Select a date"
 msgstr "Select a date"
 
+msgid "Select a tile from the library to paint"
+msgstr "Select a tile from the library to paint"
+
+msgid "Select a tile, then click or drag on the map to paint. Complex tiles are placed with a single click."
+msgstr "Select a tile, then click or drag on the map to paint. Complex tiles are placed with a single click."
+
 msgid "Select a value"
 msgstr "Select a value"
 
@@ -869,14 +959,17 @@ msgstr "Select icon preset"
 msgid "Select Maps or Tokens to show dashboard content."
 msgstr "Select Maps or Tokens to show dashboard content."
 
-msgid "Select tool"
-msgstr "Select tool"
-
 msgid "Select users to share this map with."
 msgstr "Select users to share this map with."
 
 msgid "Select visibility"
 msgstr "Select visibility"
+
+msgid "Selected token"
+msgstr "Selected token"
+
+msgid "Send backward"
+msgstr "Send backward"
 
 msgid "Send note"
 msgstr "Send note"
@@ -893,6 +986,22 @@ msgstr "Set up a new map"
 msgid "Share"
 msgstr "Share"
 
+#. placeholder {0}: tile.name
+msgid "Share {0}"
+msgstr "Share {0}"
+
+msgid "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
+msgstr "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
+
+msgid "Shared with you"
+msgstr "Shared with you"
+
+msgid "Could not update tile access"
+msgstr "Could not update tile access"
+
+msgid "Could not load users"
+msgstr "Could not load users"
+
 msgid "Share map"
 msgstr "Share map"
 
@@ -904,6 +1013,9 @@ msgstr "Shared with"
 
 msgid "Shared with {count} users"
 msgstr "Shared with {count} users"
+
+msgid "Show tiles"
+msgstr "Show tiles"
 
 msgid "Sign In"
 msgstr "Sign In"
@@ -917,14 +1029,14 @@ msgstr "Sign out"
 msgid "Size"
 msgstr "Size"
 
-msgid "Small (24x24)"
-msgstr "Small (24x24)"
-
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
 msgid "Speed"
 msgstr "Speed"
+
+msgid "Start with a 16×16 grid. Your map grows as you add content."
+msgstr "Start with a 16×16 grid. Your map grows as you add content."
 
 msgid "Step count"
 msgstr "Step count"
@@ -965,14 +1077,32 @@ msgstr "Theme"
 msgid "This asset is not stored in object storage"
 msgstr "This asset is not stored in object storage"
 
+msgid "This image is still in use"
+msgstr "This image is still in use"
+
 msgid "This token changed elsewhere. Retry your edit."
 msgstr "This token changed elsewhere. Retry your edit."
+
+msgid "Tile character"
+msgstr "Tile character"
+
+msgid "Tile color"
+msgstr "Tile color"
 
 msgid "Tile Library"
 msgstr "Tile Library"
 
-msgid "Tiles"
-msgstr "Tiles"
+msgid "Tile library could not be loaded."
+msgstr "Tile library could not be loaded."
+
+msgid "Tile name"
+msgstr "Tile name"
+
+msgid "Tile stroke is too long; try a shorter drag"
+msgstr "Tile stroke is too long; try a shorter drag"
+
+msgid "Tiles could not be loaded. This area may contain content."
+msgstr "Tiles could not be loaded. This area may contain content."
 
 msgid "Toggle grid"
 msgstr "Toggle grid"
@@ -988,9 +1118,6 @@ msgstr "Token ID"
 
 msgid "Token not found"
 msgstr "Token not found"
-
-msgid "Token position is outside the map bounds"
-msgstr "Token position is outside the map bounds"
 
 msgid "Token template id is undefined"
 msgstr "Token template id is undefined"
@@ -1034,6 +1161,12 @@ msgstr "Unsaved"
 msgid "Updated"
 msgstr "Updated"
 
+msgid "Upload images"
+msgstr "Upload images"
+
+msgid "Upload images to start building your tile."
+msgstr "Upload images to start building your tile."
+
 msgid "Upload placeholder"
 msgstr "Upload placeholder"
 
@@ -1042,6 +1175,18 @@ msgstr "Upload texture"
 
 msgid "Uploading"
 msgstr "Uploading"
+
+msgid "Uploading…"
+msgstr "Uploading…"
+
+msgid "Upload image"
+msgstr "Upload image"
+
+msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
+msgstr "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
+
+msgid "Use up to 30 JPEG, PNG, or WebP images, at most 8 MB each and 32 MB in total"
+msgstr "Use up to 30 JPEG, PNG, or WebP images, at most 8 MB each and 32 MB in total"
 
 msgid "User already exists"
 msgstr "User already exists"
@@ -1078,6 +1223,9 @@ msgstr "Visibility"
 
 msgid "Visible in public token template browsing."
 msgstr "Visible in public token template browsing."
+
+msgid "Visible tiles"
+msgstr "Visible tiles"
 
 msgid "Water"
 msgstr "Water"
@@ -1124,3 +1272,15 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
+
+msgid "Token size (cells)"
+msgstr "Token size (cells)"
+
+msgid "Decrease token size"
+msgstr "Decrease token size"
+
+msgid "Increase token size"
+msgstr "Increase token size"
+
+msgid "Compared with a 1 × 1 token"
+msgstr "Compared with a 1 × 1 token"
