@@ -1145,6 +1145,9 @@ msgstr "Feltöltés"
 msgid "Uploading…"
 msgstr "Feltöltés…"
 
+msgid "Upload image"
+msgstr "Kép feltöltése"
+
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Legfeljebb 4096 × 4096 képpontos, álló JPEG-, PNG- vagy WebP-képet használj"
 

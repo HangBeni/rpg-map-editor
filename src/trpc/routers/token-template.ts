@@ -6,6 +6,7 @@ import {
   count,
   desc,
   eq,
+  exists,
   ilike,
   inArray,
   or,
@@ -23,11 +24,13 @@ import {
 import { tokenInstanceListSchema } from '@/db/schemas/token-instance/validation';
 import {
   type TokenTemplate,
+  type TokenTemplateWithAsset,
   tokenTemplateDeleteSchema,
   tokenTemplateGetByIdSchema,
   tokenTemplateUpsertSchema,
 } from '@/db/schemas/token-template/validation';
 import { publishCollectionChange } from '@/server/collection-sync';
+import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   type TokenTableSortColumn,
@@ -73,8 +76,19 @@ function getTokenTemplateTagFilter(tags: string[]) {
   `;
 }
 
-function listEditorTemplates(userId: string) {
-  return db
+async function resolveIconUrl(
+  template: TokenTemplateWithAsset
+): Promise<TokenTemplateWithAsset> {
+  const key = template.iconAsset && getS3Key(template.iconAsset.url);
+  if (!key || !template.iconAsset) return template;
+  return {
+    ...template,
+    iconAsset: { ...template.iconAsset, url: await getPresignedUrl(key) },
+  };
+}
+
+async function listEditorTemplates(userId: string) {
+  const templates = await db
     .select(tokenTemplateWithAssetCols)
     .from(tokenTemplate)
     .leftJoin(asset, eq(tokenTemplate.iconAssetId, asset.id))
@@ -82,6 +96,7 @@ function listEditorTemplates(userId: string) {
       or(eq(tokenTemplate.createdBy, userId), eq(tokenTemplate.public, true))
     )
     .orderBy(asc(tokenTemplateTypeCategory), asc(tokenTemplate.name));
+  return Promise.all(templates.map(resolveIconUrl));
 }
 
 export const tokenTemplateRouter = router({
@@ -139,7 +154,7 @@ export const tokenTemplateRouter = router({
         cursor + data.length < totalRowCount ? cursor + data.length : undefined;
 
       return {
-        data,
+        data: await Promise.all(data.map(resolveIconUrl)),
         nextCursor,
         meta: {
           tags: tagRows.map(({ tag }) => tag),
@@ -172,7 +187,7 @@ export const tokenTemplateRouter = router({
         });
       }
 
-      return template;
+      return resolveIconUrl(template);
     }),
   listForEditor: protectedProcedure.query(({ ctx: { auth } }) =>
     listEditorTemplates(auth.user.id)
@@ -188,7 +203,7 @@ export const tokenTemplateRouter = router({
         });
       }
 
-      return db
+      const templates = await db
         .selectDistinct(tokenTemplateWithAssetCols)
         .from(tokenInstance)
         .innerJoin(
@@ -205,6 +220,7 @@ export const tokenTemplateRouter = router({
             )
           )
         );
+      return Promise.all(templates.map(resolveIconUrl));
     }),
   getAllWithCategories: protectedProcedure.query(async ({ ctx: { auth } }) => {
     const category = tokenTemplateTypeCategory;
@@ -258,6 +274,39 @@ export const tokenTemplateRouter = router({
     .input(tokenTemplateUpsertSchema)
     .mutation(async ({ ctx, input }) => {
       const { auth } = ctx;
+      if (input.iconAssetId) {
+        const [icon] = await db
+          .select({ id: asset.id })
+          .from(asset)
+          .where(
+            and(
+              eq(asset.id, input.iconAssetId),
+              or(
+                eq(asset.createdBy, auth.user.id),
+                exists(
+                  db
+                    .select({ id: tokenTemplate.id })
+                    .from(tokenTemplate)
+                    .where(
+                      and(
+                        eq(tokenTemplate.iconAssetId, asset.id),
+                        or(
+                          eq(tokenTemplate.createdBy, auth.user.id),
+                          eq(tokenTemplate.public, true)
+                        )
+                      )
+                    )
+                )
+              ),
+              eq(asset.type, 'image')
+            )
+          );
+        if (!icon)
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: ctx.i18n.t(msg`Asset not found`),
+          });
+      }
       const [template] = await db
         .insert(tokenTemplate)
         .values({
@@ -275,7 +324,7 @@ export const tokenTemplateRouter = router({
           set: {
             name: input.name,
             description: input.description ?? null,
-            iconAssetId: input.iconAssetId ?? null,
+            iconAssetId: input.iconAssetId,
             public: input.public,
             metadata: input.metadata,
             modifiedBy: auth.user.id,
