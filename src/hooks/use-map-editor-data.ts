@@ -30,7 +30,7 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
   tokens: PlacedToken[];
 } {
   const { auth, trpcClient } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const mapId = newMap ? undefined : map?.id;
   const accessRole = map?.accessRole;

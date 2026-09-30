@@ -26,7 +26,7 @@ export function TileShareDialog({
 }) {
   const { t } = useLingui();
   const { trpc, queryClient } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const [search, setSearch] = useState('');
   const [selectedUsers, setSelectedUsers] = useState<

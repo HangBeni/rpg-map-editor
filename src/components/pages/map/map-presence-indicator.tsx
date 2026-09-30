@@ -17,7 +17,7 @@ export function MapPresenceIndicator({
   presentUserIds,
 }: MapPresenceIndicatorProps) {
   const { t } = useLingui();
-  const { trpc, auth } = useRouteContext({ from: '/_protected/map/$id' });
+  const { trpc, auth } = useRouteContext({ from: '/_protected' });
 
   const {
     data: activeUsers,
