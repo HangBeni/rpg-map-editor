@@ -1,50 +1,12 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
-import { ClientOnly, createFileRoute, redirect } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import {
-  cleanupMapNotesCollectionsExcept,
-  getMapNotesCollection,
-} from '@/collections/notes';
-import {
-  cleanupMapTokenInstancesCollectionsExcept,
-  getMapTokenInstancesCollection,
-} from '@/collections/token-instances';
-import {
-  cleanupMapTokenTemplateReferencesCollectionsExcept,
-  getMapTokenTemplateReferencesCollection,
-} from '@/collections/token-template-references';
-import {
-  cleanupTokenTemplatesCollectionsExcept,
-  getTokenTemplatesCollection,
-} from '@/collections/token-templates';
-import { subscribeCollection } from '@/collections/utils/subscribe';
+import { cleanupInactiveMapCollections } from '@/collections/map-editor';
+import { getMapNotesCollection } from '@/collections/notes';
+import { getMapTokenInstancesCollection } from '@/collections/token-instances';
+import { getMapTokenTemplateReferencesCollection } from '@/collections/token-template-references';
+import { getTokenTemplatesCollection } from '@/collections/token-templates';
 import MapEditor from '@/components/pages/map/editor';
-import { Loader } from '@/components/ui/loader';
-import { RefetchChannel } from '@/utils/refetch-channels';
-
-/**
- * Destroy all cached map collections except the one for the map being
- * opened.
- *
- * Called on route enter (keep the incoming map, drop the previous one) and
- * on route leave (drop everything) so each map's SSE listeners and
- * in-memory rows are released as soon as the editor is no longer showing it.
- *
- * @param keep The user+map whose map-scoped collections stay alive, or
- *        undefined to drop all of them.
- * @param userId The user whose token templates collection stays alive, or
- *        undefined to drop it.
- */
-function cleanupInactiveMapCollections(
-  keep: { mapId: string; userId: string } | undefined,
-  userId?: string
-) {
-  cleanupMapNotesCollectionsExcept(keep);
-  cleanupMapTokenInstancesCollectionsExcept(keep);
-  cleanupMapTokenTemplateReferencesCollectionsExcept(keep);
-  cleanupTokenTemplatesCollectionsExcept(userId);
-}
+import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
 
 export const Route = createFileRoute('/_protected/map/$id')({
   ssr: false,
@@ -86,6 +48,13 @@ export const Route = createFileRoute('/_protected/map/$id')({
       tokenInstancesCollection.preload(),
       tokenTemplateReferencesCollection.preload(),
     ]);
+    if (selectedMap?.kind === 'play' && selectedMap.sessionId) {
+      throw redirect({
+        to: '/session/$sessionId',
+        params: { sessionId: selectedMap.sessionId },
+        search: { map: id },
+      });
+    }
     if (
       selectedMap &&
       !selectedMap.public &&
@@ -126,61 +95,4 @@ function RouteComponent() {
   }
 
   return <ExistingMapEditor id={id} />;
-}
-
-function ExistingMapEditor({ id: mapId }: { id: string }) {
-  const { queryClient, trpc, trpcClient } = Route.useRouteContext();
-  const { data: map } = useSuspenseQuery(
-    trpc.map.getMapById.queryOptions({ id: mapId, includeChunks: false })
-  );
-
-  useEffect(() => {
-    const detailsSubscription = subscribeCollection(
-      trpcClient,
-      mapId,
-      RefetchChannel.mapDetails(mapId),
-      () => {
-        void queryClient.invalidateQueries({
-          queryKey: trpc.map.getMapById.pathKey(),
-        });
-        void queryClient.invalidateQueries({
-          queryKey: trpc.map.sharedWith.queryKey(mapId),
-        });
-      }
-    );
-    const chunksSubscription = subscribeCollection(
-      trpcClient,
-      mapId,
-      RefetchChannel.mapChunks(mapId),
-      () => {
-        void queryClient.invalidateQueries({
-          queryKey: trpc.map.getChunks.pathKey(),
-        });
-      }
-    );
-    const librarySubscription = subscribeCollection(
-      trpcClient,
-      mapId,
-      RefetchChannel.tileLibrary,
-      () => {
-        void queryClient.invalidateQueries({
-          queryKey: trpc.tileDefinition.list.pathKey(),
-        });
-        void queryClient.invalidateQueries({
-          queryKey: trpc.tileDefinition.sharedWith.pathKey(),
-        });
-      }
-    );
-    return () => {
-      detailsSubscription.unsubscribe();
-      chunksSubscription.unsubscribe();
-      librarySubscription.unsubscribe();
-    };
-  }, [mapId, queryClient, trpc, trpcClient]);
-
-  return (
-    <ClientOnly fallback={<Loader />}>
-      <MapEditor key={mapId} map={map} />
-    </ClientOnly>
-  );
 }

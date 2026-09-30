@@ -388,6 +388,7 @@ interface MapCanvasProps {
   selectedCell: ParsedCell | null;
   selectedTokenId: string | null;
   tokens: PlacedToken[];
+  sessionToolbar?: 'open' | 'closed';
 }
 
 export function MapCanvas({
@@ -425,6 +426,7 @@ export function MapCanvas({
   selectedCell,
   selectedTokenId,
   tokens,
+  sessionToolbar,
 }: MapCanvasProps) {
   const { t } = useLingui();
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -1555,7 +1557,14 @@ export function MapCanvas({
       </div>
       {selectedToken ? (
         <div
-          className='absolute top-16 left-1/2 z-30 flex max-w-[calc(100%-7rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-600 bg-slate-950/95 p-1 shadow-lg'
+          className={cn(
+            'absolute left-1/2 z-30 flex max-w-[calc(100%-7rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-600 bg-slate-950/95 p-1 shadow-lg',
+            sessionToolbar === 'open'
+              ? 'top-34'
+              : sessionToolbar === 'closed'
+                ? 'top-20'
+                : 'top-16'
+          )}
           data-token-drag-cancel-zone='true'
           aria-label={t`Selected token`}>
           <MapTokenStackPopover

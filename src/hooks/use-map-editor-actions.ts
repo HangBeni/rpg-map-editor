@@ -6,7 +6,7 @@ import { ulid } from 'ulidx';
 
 import type { MapNotesCollection } from '@/collections/notes';
 import type { MapTokenInstancesCollection } from '@/collections/token-instances';
-import type { NoteVisibility } from '@/db/schemas/enums/validation';
+import type { MapRole, NoteVisibility } from '@/db/schemas/enums/validation';
 import type { NoteVisibilityRules } from '@/db/schemas/note/validation';
 import type {
   PlacedToken,
@@ -17,6 +17,7 @@ import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validat
 import { useEditorHistory } from '@/utils/editor-history';
 import type { ParsedCell } from '@/utils/editor-types';
 import type { CellDropTarget, DragPoint, MapDragData } from '@/utils/map-dnd';
+import { canActOnToken } from '@/utils/token-instance';
 import { createOptimisticTokenInstance } from '@/utils/token-placement';
 
 export type MapEditorTokenDrop = {
@@ -40,6 +41,8 @@ export interface NoteEditPatch {
 }
 
 interface UseMapEditorActionsOptions {
+  accessRole?: MapRole;
+  mapKind?: 'saved' | 'play';
   canCreateNote: boolean;
   canEditToken: boolean;
   canPlaceToken: boolean;
@@ -56,6 +59,8 @@ type PersistableTransaction = {
 };
 
 export function useMapEditorActions({
+  accessRole,
+  mapKind,
   canCreateNote,
   canEditToken,
   canPlaceToken,
@@ -68,9 +73,18 @@ export function useMapEditorActions({
 }: UseMapEditorActionsOptions) {
   const { t } = useLingui();
   const { auth } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const userId = auth?.user.id;
+  const canAct = useCallback(
+    (tokenId: string, action: 'edit' | 'delete' = 'edit') => {
+      const token = tokens.find((candidate) => candidate.id === tokenId);
+      return (
+        !!token && canActOnToken(mapKind, accessRole, token, userId, action)
+      );
+    },
+    [mapKind, accessRole, tokens, userId]
+  );
   const [selectedCell, setSelectedCell] = useState<ParsedCell | null>(null);
   const [selectedTokenId, setSelectedTokenId] = useState<string | null>(null);
   const [editingTokenId, setEditingTokenId] = useState<string | null>(null);
@@ -167,14 +181,14 @@ export function useMapEditorActions({
 
   const editToken = useCallback(
     (tokenId: string) => {
-      if (!canEditToken) return;
+      if (!canEditToken || !canAct(tokenId)) return;
 
       setViewingTokenId(null);
       setSelectedCell(null);
       setSelectedTokenId(tokenId);
       setEditingTokenId(tokenId);
     },
-    [canEditToken]
+    [canEditToken, canAct]
   );
 
   const closeTokenEditor = useCallback(() => setEditingTokenId(null), []);
@@ -190,7 +204,7 @@ export function useMapEditorActions({
 
   const removeToken = useCallback(
     (tokenId: string) => {
-      if (!canWrite || !tokenInstancesCollection) return;
+      if (!canAct(tokenId, 'delete') || !tokenInstancesCollection) return;
       const token = tokens.find((candidate) => candidate.id === tokenId);
 
       try {
@@ -219,7 +233,7 @@ export function useMapEditorActions({
       }
     },
     [
-      canWrite,
+      canAct,
       tokenInstancesCollection,
       tokens,
       watchTransaction,
@@ -232,7 +246,8 @@ export function useMapEditorActions({
 
   const rotateToken = useCallback(
     (tokenId: string, rotation: number) => {
-      if (!canEditToken || !tokenInstancesCollection) return;
+      if (!canEditToken || !canAct(tokenId) || !tokenInstancesCollection)
+        return;
       const token = tokens.find((candidate) => candidate.id === tokenId);
 
       try {
@@ -260,6 +275,7 @@ export function useMapEditorActions({
     },
     [
       canEditToken,
+      canAct,
       tokenInstancesCollection,
       tokens,
       watchTransaction,
@@ -274,7 +290,7 @@ export function useMapEditorActions({
     async (input: TokenEdit) => {
       const before = tokens.find((candidate) => candidate.id === input.id);
       try {
-        if (!canEditToken) {
+        if (!canEditToken || !canAct(input.id)) {
           throw new Error(t`Only map owners, GMs, and players can edit tokens`);
         }
         if (!tokenInstancesCollection) {
@@ -335,6 +351,7 @@ export function useMapEditorActions({
     [
       tokens,
       canEditToken,
+      canAct,
       tokenInstancesCollection,
       tokenTemplatesById,
       userId,
@@ -403,7 +420,7 @@ export function useMapEditorActions({
         return;
       }
 
-      if (!canEditToken) return;
+      if (!canEditToken || !canAct(dragData.tokenId)) return;
 
       if (dragData.x === cell.x && dragData.y === cell.y) return;
 
@@ -448,6 +465,7 @@ export function useMapEditorActions({
       tokenInstancesCollection,
       placeToken,
       canEditToken,
+      canAct,
       tokens,
       userId,
       watchTransaction,

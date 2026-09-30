@@ -23,6 +23,7 @@ import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
 import { withMapBounds } from '@/db/map-bounds';
 import {
   asset,
+  gameSession,
   map,
   mapChunk,
   mapChunkColumnsWithoutMapId,
@@ -208,8 +209,11 @@ export const mapRouter = router({
       const chunks = await db
         .select(mapChunkColumnsWithoutMapId)
         .from(mapChunk)
+        .innerJoin(map, eq(map.id, mapChunk.mapId))
+        .leftJoin(gameSession, eq(gameSession.id, map.sessionId))
         .where(
           and(
+            or(eq(map.kind, 'saved'), eq(gameSession.showTiles, true)),
             eq(mapChunk.mapId, input.mapId),
             gte(mapChunk.chunkX, input.minX),
             lte(mapChunk.chunkX, input.maxX),
@@ -432,7 +436,14 @@ export const mapRouter = router({
         ? await db
             .select(mapChunkColumnsWithoutMapId)
             .from(mapChunk)
-            .where(eq(mapChunk.mapId, input))
+            .innerJoin(map, eq(map.id, mapChunk.mapId))
+            .leftJoin(gameSession, eq(gameSession.id, map.sessionId))
+            .where(
+              and(
+                eq(mapChunk.mapId, input),
+                or(eq(map.kind, 'saved'), eq(gameSession.showTiles, true))
+              )
+            )
         : [];
       const backgroundUrl = await getBackgroundUrl(
         selectedMap.mapData.backgroundAssetId

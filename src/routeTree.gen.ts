@@ -16,6 +16,7 @@ import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dash
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as ProtectedAssetIdRouteImport } from './routes/_protected/asset.$id'
 import { Route as ProtectedMapIdRouteImport } from './routes/_protected/map.$id'
+import { Route as ProtectedSessionSessionIdRouteImport } from './routes/_protected/session.$sessionId'
 import { Route as ProtectedTokenIdRouteImport } from './routes/_protected/token.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
@@ -53,6 +54,12 @@ const ProtectedMapIdRoute = ProtectedMapIdRouteImport.update({
   path: '/map/$id',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ProtectedSessionSessionIdRoute =
+  ProtectedSessionSessionIdRouteImport.update({
+    id: '/session/$sessionId',
+    path: '/session/$sessionId',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
 const ProtectedTokenIdRoute = ProtectedTokenIdRouteImport.update({
   id: '/token/$id',
   path: '/token/$id',
@@ -75,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof ProtectedDashboardRoute
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
+  '/session/$sessionId': typeof ProtectedSessionSessionIdRoute
   '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -85,6 +93,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof ProtectedDashboardRoute
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
+  '/session/$sessionId': typeof ProtectedSessionSessionIdRoute
   '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -98,6 +107,7 @@ export interface FileRoutesById {
   '/_public/': typeof PublicIndexRoute
   '/_protected/asset/$id': typeof ProtectedAssetIdRoute
   '/_protected/map/$id': typeof ProtectedMapIdRoute
+  '/_protected/session/$sessionId': typeof ProtectedSessionSessionIdRoute
   '/_protected/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/asset/$id'
     | '/map/$id'
+    | '/session/$sessionId'
     | '/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/asset/$id'
     | '/map/$id'
+    | '/session/$sessionId'
     | '/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
@@ -132,6 +144,7 @@ export interface FileRouteTypes {
     | '/_public/'
     | '/_protected/asset/$id'
     | '/_protected/map/$id'
+    | '/_protected/session/$sessionId'
     | '/_protected/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
@@ -196,6 +209,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedMapIdRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/session/$sessionId': {
+      id: '/_protected/session/$sessionId'
+      path: '/session/$sessionId'
+      fullPath: '/session/$sessionId'
+      preLoaderRoute: typeof ProtectedSessionSessionIdRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/token/$id': {
       id: '/_protected/token/$id'
       path: '/token/$id'
@@ -224,6 +244,7 @@ interface ProtectedRouteChildren {
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
   ProtectedAssetIdRoute: typeof ProtectedAssetIdRoute
   ProtectedMapIdRoute: typeof ProtectedMapIdRoute
+  ProtectedSessionSessionIdRoute: typeof ProtectedSessionSessionIdRoute
   ProtectedTokenIdRoute: typeof ProtectedTokenIdRoute
 }
 
@@ -231,6 +252,7 @@ const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedDashboardRoute: ProtectedDashboardRoute,
   ProtectedAssetIdRoute: ProtectedAssetIdRoute,
   ProtectedMapIdRoute: ProtectedMapIdRoute,
+  ProtectedSessionSessionIdRoute: ProtectedSessionSessionIdRoute,
   ProtectedTokenIdRoute: ProtectedTokenIdRoute,
 }
 

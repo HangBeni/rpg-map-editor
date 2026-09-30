@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Link } from '@tanstack/react-router';
-import { LayersPlus, MapPlus } from 'lucide-react';
+import { Ghost, MapPlus } from 'lucide-react';
 
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -42,7 +42,7 @@ export default function ActionGroup({ className }: { className?: string }) {
               params={{
                 id: '_new',
               }}>
-              <LayersPlus />
+              <Ghost />
             </Link>
           </TooltipTrigger>
           <TooltipContent>
