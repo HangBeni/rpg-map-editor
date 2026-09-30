@@ -117,8 +117,17 @@ msgstr "Csoport hozzáadása"
 msgid "Add Item"
 msgstr "Elem hozzáadása"
 
+msgid "Add map"
+msgstr "Térkép hozzáadása"
+
+msgid "Add map to session"
+msgstr "Térkép csatolása"
+
 msgid "Add Tag"
 msgstr "Címke hozzáadása"
+
+msgid "Adding…"
+msgstr "Hozzáadás…"
 
 msgid "All your changes will be lost if you proceed."
 msgstr "Az összes módosításod elvész, ha folytatod."
@@ -186,11 +195,29 @@ msgstr "Kiválasztás törlése"
 msgid "Close {title}"
 msgstr "Bezárás {title}"
 
+msgid "Compared with a 1 × 1 token"
+msgstr "Összehasonlítás egy 1 × 1 méretű tokennel"
+
 msgid "Complex tile manager"
 msgstr "Összetett csempék szerkesztője"
 
+msgid "Could not add map"
+msgstr "Nem sikerült hozzáadni a térképet"
+
+msgid "Could not change role"
+msgstr "Nem sikerült megváltoztatni a szerepet"
+
+msgid "Could not load users"
+msgstr "Nem sikerült betölteni a felhasználókat"
+
 msgid "Could not share map"
 msgstr "Nem sikerült megosztani a térképet"
+
+msgid "Could not start session"
+msgstr "Nem sikerült elindítani a munkamenetet"
+
+msgid "Could not update tile access"
+msgstr "Nem sikerült módosítani a csempe hozzáférését"
 
 msgid "Create"
 msgstr "Létrehozás"
@@ -228,6 +255,9 @@ msgstr "Másolat létrehozása"
 msgid "Created"
 msgstr "Létrehozva"
 
+msgid "Creates a private copy. The saved map stays unchanged."
+msgstr "Létrehoz egy privát másolatot. A mentett térkép változatlan marad."
+
 msgid "Crop and rotate image"
 msgstr "Kép vágása és forgatása"
 
@@ -245,6 +275,9 @@ msgstr "Díszítés"
 
 msgid "Decrease quantity"
 msgstr "Mennyiség csökkentése"
+
+msgid "Decrease token size"
+msgstr "Token méretének csökkentése"
 
 msgid "Delete"
 msgstr "Törlés"
@@ -330,6 +363,10 @@ msgstr "Hiba történt a művelet során"
 msgid "ex.: {example}"
 msgstr "pl.: {example}"
 
+#. placeholder {0}: expiresAt.toLocaleString(i18n.locale)
+msgid "Expires {0}"
+msgstr "Lejár {0}"
+
 msgid "Extras"
 msgstr "Kiegészítések"
 
@@ -369,9 +406,6 @@ msgstr "Szűrés címkék szerint"
 
 msgid "Fit map"
 msgstr "Térkép illesztése"
-
-msgid "Fix the raw metadata before opening structured fields"
-msgstr "Javítsd a nyers metaadatokat a strukturált mezők megnyitása előtt"
 
 msgid "Footprint: {width} × {height} cells"
 msgstr "Elfoglalt terület: {width} × {height} mező"
@@ -418,6 +452,9 @@ msgstr "Magasság"
 msgid "Hidden"
 msgstr "Rejtett"
 
+msgid "Hide session controls"
+msgstr "Vezérlők elrejtése"
+
 msgid "Hostile creatures"
 msgstr "Ellenséges lények"
 
@@ -445,6 +482,9 @@ msgstr "A képnak 8 MB-nál kisebbnek kell lennie"
 msgid "Increase quantity"
 msgstr "Mennyiség növelése"
 
+msgid "Increase token size"
+msgstr "Token méretének növelése"
+
 msgid "Invalid email or password"
 msgstr "Érvénytelen e-mail-cím vagy jelszó"
 
@@ -453,6 +493,15 @@ msgstr "Érvénytelen jelszó"
 
 msgid "Inventory"
 msgstr "Felszerelés"
+
+msgid "Invite"
+msgstr "Meghívás"
+
+msgid "Invite to session"
+msgstr "Meghívás"
+
+msgid "Invite users to every map in this session."
+msgstr "Felhasználók meghívása minden térképre ebben a munkamenetben."
 
 msgid "Item name"
 msgstr "Tárgy neve"
@@ -508,6 +557,12 @@ msgstr "Betöltés..."
 msgid "Looking for something specific?"
 msgstr "Valami konkrétat keres?"
 
+msgid "Make player"
+msgstr "Játékos"
+
+msgid "Make viewer"
+msgstr "Néző"
+
 msgid "Manipulated image"
 msgstr "Módosított kép"
 
@@ -519,6 +574,9 @@ msgstr "Térkép háttér"
 
 msgid "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
 msgstr "Térkévtábla. A nyilakkal válassz mezőt, az Enter aktiválja. Szóközzel vagy két ujjal húzható."
+
+msgid "Map does not belong to this session"
+msgstr "A térkép nem tartozik ehhez a munkamenethez"
 
 msgid "Map ID"
 msgstr "Térképazonosító"
@@ -537,9 +595,6 @@ msgstr "A(z) {input} azonosítójú térkép nem található"
 
 msgid "Maps"
 msgstr "Térképek"
-
-msgid "Metadata"
-msgstr "Metaadatok"
 
 msgid "Mine"
 msgstr "Saját"
@@ -631,6 +686,9 @@ msgstr "Még nincs megjegyzés."
 msgid "No results found."
 msgstr "Nincs találat."
 
+msgid "No saved maps you own or manage."
+msgstr "Nincsenek mentett térképek, amelyeket birtokolsz vagy kezelsz."
+
 msgid "No shared users yet."
 msgstr "Még nincsenek megosztott felhasználók."
 
@@ -670,9 +728,6 @@ msgstr "Csak a térkép tulajdonosai és a GM-ek hozhatnak létre GM-only megjeg
 msgid "Only map owners and GMs can paint tiles"
 msgstr "Csak a térkép tulajdonosa és a GM-ek rajzolhatnak lapkákat"
 
-msgid "Only map owners and GMs can remove tokens"
-msgstr "Csak a térkép tulajdonosai és a GM-ek távolíthatják el a tokeneket"
-
 msgid "Only map owners can perform this action"
 msgstr "Ezt a műveletet csak a térkép tulajdonosai hajthatják végre"
 
@@ -709,9 +764,6 @@ msgstr "Rendezhető elemek mennyiséggel és megjegyzésekkel."
 msgid "Owner"
 msgstr "Tulajdonos"
 
-msgid "Owner ID"
-msgstr "Tulajdonos azonosítója"
-
 msgid "Page"
 msgstr "Oldal"
 
@@ -730,6 +782,9 @@ msgstr "Jelszó"
 msgid "People viewing this map"
 msgstr "A térképet jelenleg nézők"
 
+msgid "Pick a saved map to copy into this session."
+msgstr "Válassz egy mentett térképet, amelyet bemásolhatsz ebbe a munkamenetbe."
+
 msgid "Placed token saved"
 msgstr "Lehelyezett token mentve"
 
@@ -741,12 +796,6 @@ msgstr "Játékos"
 
 msgid "Player controlled heroes"
 msgstr "Játékos által irányított hősök"
-
-msgid "Players can only edit public tokens"
-msgstr "A játékosok csak a nyilvános tokeneket szerkeszthetik"
-
-msgid "Players can only move public tokens"
-msgstr "A játékosok csak a nyilvános tokeneket mozgathatják"
 
 msgid "Position"
 msgstr "Pozíció"
@@ -769,9 +818,6 @@ msgstr "Nyilvános"
 msgid "Quantity"
 msgstr "Mennyiség"
 
-msgid "Raw JSON"
-msgstr "Nyers JSON"
-
 msgid "Read-only details for this placed token."
 msgstr "A lehelyezett token csak olvasható adatai."
 
@@ -786,6 +832,10 @@ msgstr "Frissítés"
 
 msgid "Remove"
 msgstr "Eltávolítás"
+
+#. placeholder {0}: getPlacedTokenName(deletingToken)
+msgid "Remove {0} from this play map? This cannot be undone."
+msgstr "Eltávolítod {0} ebből a játéktérképből? Ez nem vonható vissza."
 
 msgid "Remove {name}"
 msgstr "{name} eltávolítása"
@@ -807,6 +857,9 @@ msgstr "Címke eltávolítása"
 
 msgid "Remove token"
 msgstr "Token eltávolítása"
+
+msgid "Remove token?"
+msgstr "Token eltávolítása?"
 
 msgid "Reorder ability"
 msgstr "Képesség átrendezése"
@@ -840,6 +893,9 @@ msgstr "Kép átméretezése"
 
 msgid "Retry"
 msgstr "Újrapróbálás"
+
+msgid "Retry loading maps"
+msgstr "Újrapróbálkozás a térképek betöltésével"
 
 msgid "Reusable actions, traits, or stat rows for this template."
 msgstr "Újrahasznosítható akciók, tulajdonságok vagy stat sorok ehhez a sablonhoz."
@@ -885,6 +941,9 @@ msgstr "Mentés…"
 
 msgid "Search maps"
 msgstr "Térképek keresése"
+
+msgid "Search saved maps"
+msgstr "Mentett térképek keresése"
 
 msgid "Search templates..."
 msgstr "Sablonok keresése..."
@@ -934,11 +993,23 @@ msgstr "Válassz láthatóságot"
 msgid "Selected token"
 msgstr "Kiválasztott token"
 
+msgid "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
+msgstr "A kiválasztott felhasználók láthatják és használhatják ezt a csempét. Csak te szerkesztheted, törölheted vagy oszthatod meg. A hozzáférés módosításához mentsd a változtatásokat."
+
 msgid "Send backward"
 msgstr "Hátrébb küldés"
 
 msgid "Send note"
 msgstr "Megjegyzés küldése"
+
+msgid "Session members"
+msgstr "Munkamenet tagjai"
+
+msgid "Session name is required"
+msgstr "A munkamenet neve kötelező"
+
+msgid "Session name must be at most 60 characters"
+msgstr "A munkamenet neve legfeljebb 60 karakter lehet"
 
 msgid "Set a map-specific name and choose who can see this token."
 msgstr "Adj meg egy térképspecifikus nevet, és válaszd ki, kik láthatják ezt a tokent."
@@ -956,18 +1027,6 @@ msgstr "Megosztás"
 msgid "Share {0}"
 msgstr "{0} megosztása"
 
-msgid "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
-msgstr "A kiválasztott felhasználók láthatják és használhatják ezt a csempét. Csak te szerkesztheted, törölheted vagy oszthatod meg. A hozzáférés módosításához mentsd a változtatásokat."
-
-msgid "Shared with you"
-msgstr "Veled megosztva"
-
-msgid "Could not update tile access"
-msgstr "Nem sikerült módosítani a csempe hozzáférését"
-
-msgid "Could not load users"
-msgstr "Nem sikerült betölteni a felhasználókat"
-
 msgid "Share map"
 msgstr "Térkép megosztása"
 
@@ -980,8 +1039,20 @@ msgstr "Megosztva vele"
 msgid "Shared with {count} users"
 msgstr "Megosztva {count} felhasználóval"
 
+msgid "Shared with you"
+msgstr "Veled megosztva"
+
+msgid "Sharing…"
+msgstr "Megosztás…"
+
+msgid "Show session controls"
+msgstr "Munkamenet vezérlők megjelenítése"
+
 msgid "Show tiles"
 msgstr "Lapkák megjelenítése"
+
+msgid "Shown to players"
+msgstr "Játékosoknak megjelenítve"
 
 msgid "Sign In"
 msgstr "Bejelentkezés"
@@ -998,8 +1069,14 @@ msgstr "Méret"
 msgid "Something went wrong"
 msgstr "Valami hiba történt"
 
+msgid "Source map"
+msgstr "Forrástérkép"
+
 msgid "Speed"
 msgstr "Sebesség"
+
+msgid "Start session"
+msgstr "Munkamenet indítása"
 
 msgid "Start with a 16×16 grid. Your map grows as you add content."
 msgstr "Kezdd egy 16×16-os ráccsal. A térképed nő, ahogy hozzáadsz tartalmat."
@@ -1015,6 +1092,9 @@ msgstr "Építmények"
 
 msgid "Successfully signed in! Redirecting..."
 msgstr "Sikeresen bejelentkezve! Átirányítás..."
+
+msgid "Switch map"
+msgstr "Térkép váltása"
 
 msgid "System"
 msgstr "Rendszer"
@@ -1085,6 +1165,9 @@ msgstr "Tokenazonosító"
 msgid "Token not found"
 msgstr "Token nem található"
 
+msgid "Token size (cells)"
+msgstr "Token mérete (cellák)"
+
 msgid "Token template id is undefined"
 msgstr "Token sablon azonosító nincs meghatározva"
 
@@ -1127,14 +1210,14 @@ msgstr "Nincs mentve"
 msgid "Updated"
 msgstr "Frissítve"
 
+msgid "Upload image"
+msgstr "Kép feltöltése"
+
 msgid "Upload images"
 msgstr "Képek feltöltése"
 
 msgid "Upload images to start building your tile."
 msgstr "Tölts fel képeket a csempe összeállításához."
-
-msgid "Upload placeholder"
-msgstr "Helyettesítő feltöltése"
 
 msgid "Upload texture"
 msgstr "Textúra feltöltése"
@@ -1144,9 +1227,6 @@ msgstr "Feltöltés"
 
 msgid "Uploading…"
 msgstr "Feltöltés…"
-
-msgid "Upload image"
-msgstr "Kép feltöltése"
 
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Legfeljebb 4096 × 4096 képpontos, álló JPEG-, PNG- vagy WebP-képet használj"
@@ -1221,6 +1301,15 @@ msgstr "te"
 msgid "You"
 msgstr "Te"
 
+msgid "You cannot edit this token"
+msgstr "Nem szerkesztheted ezt a tokent"
+
+msgid "You cannot move this token"
+msgstr "Nem mozgathatod ezt a tokent"
+
+msgid "You cannot remove this token"
+msgstr "Nem távolíthatod el ezt a tokent"
+
 msgid "You do not have access to this map"
 msgstr "Nincs hozzáférésed ehhez a térképhez"
 
@@ -1238,15 +1327,3 @@ msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
-
-msgid "Token size (cells)"
-msgstr "Token mérete (cellák)"
-
-msgid "Decrease token size"
-msgstr "Token méretének csökkentése"
-
-msgid "Increase token size"
-msgstr "Token méretének növelése"
-
-msgid "Compared with a 1 × 1 token"
-msgstr "Összehasonlítás egy 1 × 1 méretű tokennel"
