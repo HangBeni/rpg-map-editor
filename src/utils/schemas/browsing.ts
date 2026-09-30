@@ -86,6 +86,7 @@ export const tokenBrowsingSearchSchema = z.object({
 });
 
 export const mapListInputSchema = z.object({
+  manageableOnly: z.boolean().optional(),
   cursor: z.number().int().nonnegative().nullish(),
   limit: z.number().int().positive().max(100).catch(5).default(5),
   search: z.string().trim().catch('').default(''),

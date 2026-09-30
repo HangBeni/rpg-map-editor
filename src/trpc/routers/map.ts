@@ -139,6 +139,9 @@ export const mapRouter = router({
       );
       const where = and(
         eq(map.kind, 'saved'),
+        input.manageableOnly
+          ? or(eq(map.ownerId, auth.user.id), eq(mapMember.role, 'gm'))
+          : undefined,
         accessibleMaps,
         trimmedSearch
           ? or(ilike(map.name, searchPattern), ilike(map.id, searchPattern))
