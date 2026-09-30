@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
+import { addDays, isAfter } from 'date-fns';
 import { ArrowLeft } from 'lucide-react';
 
 import { usePresence } from '@/hooks/use-presence-hook';
@@ -10,12 +11,14 @@ export function EditorTopbar({
   mapName,
   newMap,
   mapId,
+  expiresAt,
 }: {
   mapName: string | undefined;
   newMap: boolean;
   mapId: string | undefined;
+  expiresAt?: Date;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const { presence } = usePresence({ mapId });
   return (
     <header
@@ -31,6 +34,13 @@ export function EditorTopbar({
         {newMap ? t`New Map` : mapName}
       </span>
       <MapPresenceIndicator presentUserIds={presence} />
+      {expiresAt && isAfter(addDays(new Date(), 2), expiresAt) ? (
+        <time
+          dateTime={expiresAt.toISOString()}
+          className='truncate text-xs text-slate-400'>
+          {t`Expires ${expiresAt.toLocaleString(i18n.locale)}`}
+        </time>
+      ) : null}
     </header>
   );
 }

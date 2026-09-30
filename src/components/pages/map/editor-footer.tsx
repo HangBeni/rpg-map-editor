@@ -19,6 +19,10 @@ import type { EditorTool } from '@/utils/editor-types';
 import { SharePopover } from './share-popover';
 
 export function EditorFooter({
+  playMode = false,
+  showMapShare = true,
+  showTileToggle = true,
+  tileToggleDisabled = false,
   canEditTiles,
   canRedo,
   canUndo,
@@ -38,6 +42,10 @@ export function EditorFooter({
   tool,
   zoom,
 }: {
+  playMode?: boolean;
+  showMapShare?: boolean;
+  showTileToggle?: boolean;
+  tileToggleDisabled?: boolean;
   canEditTiles?: boolean;
   canRedo?: boolean;
   canUndo?: boolean;
@@ -78,26 +86,30 @@ export function EditorFooter({
           onClick={() => onToolChange?.('pan')}>
           <Hand />
         </IconButton>
-        <IconButton
-          active={tool === 'brush'}
-          disabled={!canEditTiles}
-          label={t`Paint tiles`}
-          onClick={() => onToolChange?.('brush')}>
-          <Paintbrush />
-        </IconButton>
-        <IconButton
-          active={tool === 'erase'}
-          disabled={!canEditTiles}
-          label={t`Erase tiles`}
-          onClick={() => onToolChange?.('erase')}>
-          <Eraser />
-        </IconButton>
-        <IconButton disabled={!canUndo} label={t`Undo`} onClick={onUndo}>
-          <Undo2 />
-        </IconButton>
-        <IconButton disabled={!canRedo} label={t`Redo`} onClick={onRedo}>
-          <Undo2 className='scale-x-[-1]' />
-        </IconButton>
+        {!playMode ? (
+          <>
+            <IconButton
+              active={tool === 'brush'}
+              disabled={!canEditTiles}
+              label={t`Paint tiles`}
+              onClick={() => onToolChange?.('brush')}>
+              <Paintbrush />
+            </IconButton>
+            <IconButton
+              active={tool === 'erase'}
+              disabled={!canEditTiles}
+              label={t`Erase tiles`}
+              onClick={() => onToolChange?.('erase')}>
+              <Eraser />
+            </IconButton>
+            <IconButton disabled={!canUndo} label={t`Undo`} onClick={onUndo}>
+              <Undo2 />
+            </IconButton>
+            <IconButton disabled={!canRedo} label={t`Redo`} onClick={onRedo}>
+              <Undo2 className='scale-x-[-1]' />
+            </IconButton>
+          </>
+        ) : null}
       </div>
       <div
         className='pointer-events-auto flex items-center rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'
@@ -128,16 +140,21 @@ export function EditorFooter({
           onClick={onToggleGrid}>
           <Grid3X3 />
         </IconButton>
-        <IconButton
-          active={showTiles}
-          label={t`Show tiles`}
-          onClick={onToggleShowTiles}>
-          <Eye />
-        </IconButton>
+        {showTileToggle ? (
+          <IconButton
+            disabled={tileToggleDisabled}
+            active={showTiles}
+            label={t`Show tiles`}
+            onClick={onToggleShowTiles}>
+            <Eye />
+          </IconButton>
+        ) : null}
       </div>
-      <div className='pointer-events-auto rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'>
-        <SharePopover mapId={mapId} />
-      </div>
+      {showMapShare ? (
+        <div className='pointer-events-auto rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'>
+          <SharePopover mapId={mapId} />
+        </div>
+      ) : null}
     </footer>
   );
 }

@@ -151,7 +151,7 @@ export function NoteComposer({
 }) {
   const { t } = useLingui();
   const { trpc } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
 
   const [noteText, setNoteText] = useState(editingNote?.content.text ?? '');

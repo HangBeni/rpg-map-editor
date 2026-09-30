@@ -17,6 +17,7 @@ import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
 import {
   asset,
+  map,
   tokenInstance,
   tokenTemplate,
   tokenTemplateWithAssetCols,
@@ -206,6 +207,7 @@ export const tokenTemplateRouter = router({
       const templates = await db
         .selectDistinct(tokenTemplateWithAssetCols)
         .from(tokenInstance)
+        .innerJoin(map, eq(map.id, tokenInstance.mapId))
         .innerJoin(
           tokenTemplate,
           eq(tokenInstance.templateId, tokenTemplate.id)
@@ -214,6 +216,12 @@ export const tokenTemplateRouter = router({
         .where(
           and(
             eq(tokenInstance.mapId, input.mapId),
+            accessRole === 'player'
+              ? or(
+                  eq(map.kind, 'saved'),
+                  eq(tokenInstance.ownerId, auth.user.id)
+                )
+              : undefined,
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)

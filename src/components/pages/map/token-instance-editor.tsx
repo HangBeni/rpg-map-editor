@@ -64,15 +64,14 @@ export function TokenInstanceEditor({
   const isMobile = useIsMobile();
   const [closeRequested, setCloseRequested] = useState(false);
   const [activeSection, setActiveSection] = useState<SheetSection>('inventory');
-  const { trpc } = useRouteContext({ from: '/_protected/map/$id' });
+  const { trpc } = useRouteContext({ from: '/_protected' });
   const tokenName = getPlacedTokenName(token);
   const userIds = useMemo(
-    () =>
-      [
-        ...new Set(
-          [token.ownerId, token.modifiedBy].filter((id): id is string => !!id)
-        ),
-      ],
+    () => [
+      ...new Set(
+        [token.ownerId, token.modifiedBy].filter((id): id is string => !!id)
+      ),
+    ],
     [token.ownerId, token.modifiedBy]
   );
   const { data: users } = useQuery(
@@ -80,7 +79,7 @@ export function TokenInstanceEditor({
   );
   const userNameById = useMemo(() => {
     const map = new Map((users ?? []).map((u) => [u.id, u.name]));
-    return (id: string | null) => (id ? map.get(id) ?? id : null);
+    return (id: string | null) => (id ? (map.get(id) ?? id) : null);
   }, [users]);
   const tokenMetadata = useMemo(
     () => normalizeTokenTemplateMetadata(token.metadata),

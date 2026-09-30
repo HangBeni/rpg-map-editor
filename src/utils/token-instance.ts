@@ -19,6 +19,20 @@ export function getReadableTokenVisibilities(
   return readableTokenVisibilities[role];
 }
 
+export function canActOnToken(
+  kind: 'saved' | 'play' | undefined,
+  role: MapRole | undefined,
+  token: Pick<TokenInstance, 'ownerId' | 'visibility'>,
+  userId: string | undefined,
+  action: 'edit' | 'delete' = 'edit'
+) {
+  if (role === 'owner' || role === 'gm') return true;
+  if (role !== 'player') return false;
+  if (kind === 'play')
+    return token.ownerId === userId && token.visibility !== 'hidden';
+  return action !== 'delete' && token.visibility === 'public';
+}
+
 export function materializePlacedToken(
   token: TokenInstance,
   template: TokenTemplateWithAsset | undefined

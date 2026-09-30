@@ -85,7 +85,7 @@ export function EditorSidebarContent({
 }) {
   const { t } = useLingui();
   const { trpc } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const { data: members } = useQuery({
     ...trpc.map.sharedWith.queryOptions(map?.id ?? ''),

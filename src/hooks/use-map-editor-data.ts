@@ -30,11 +30,13 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
   tokens: PlacedToken[];
 } {
   const { auth, trpcClient } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const mapId = newMap ? undefined : map?.id;
   const accessRole = map?.accessRole;
   const userId = auth?.user.id;
+  const needsTokenLibrary =
+    map?.kind !== 'play' || accessRole === 'owner' || accessRole === 'gm';
 
   const tokenInstancesCollection = useMemo(() => {
     if (!mapId || !userId) return null;
@@ -58,40 +60,47 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
 
   const tokenTemplatesCollection = useMemo(
     () =>
-      getTokenTemplatesCollection({
-        trpcClient,
-        userId: userId ?? '',
-      }),
-    [trpcClient, userId]
+      needsTokenLibrary
+        ? getTokenTemplatesCollection({
+            trpcClient,
+            userId: userId ?? '',
+          })
+        : null,
+    [trpcClient, userId, needsTokenLibrary]
   );
 
   const liveTokenInstances = useLiveQuery(
     (query) => {
       if (!tokenInstancesCollection || !accessRole || !mapId) return null;
 
+      const ownTokensOnly = map?.kind === 'play' && accessRole === 'player';
       return query
         .from({ token: tokenInstancesCollection })
         .where(({ token }) =>
           and(
             eq(token.mapId, mapId),
+            ownTokensOnly ? eq(token.ownerId, userId) : eq(token.mapId, mapId),
             inArray(token.visibility, [
               ...getReadableTokenVisibilities(accessRole),
             ])
           )
         );
     },
-    [accessRole, mapId, tokenInstancesCollection]
+    [accessRole, mapId, map?.kind, userId, tokenInstancesCollection]
   );
   const tokenTemplateReferences = useLiveQuery(
     () => tokenTemplateReferencesCollection,
     [tokenTemplateReferencesCollection]
   );
-  const tokenTemplates = useLiveQuery(tokenTemplatesCollection);
+  const tokenTemplates = useLiveQuery(
+    () => tokenTemplatesCollection,
+    [tokenTemplatesCollection]
+  );
 
   const tokenTemplatesById = useMemo(() => {
     const templates = new Map<string, TokenTemplateWithAsset>();
 
-    for (const template of tokenTemplates.data) {
+    for (const template of tokenTemplates.data ?? []) {
       templates.set(template.id, template);
     }
     for (const template of tokenTemplateReferences.data ?? []) {
@@ -128,7 +137,7 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
       tokenTemplateReferences.isLoading ||
       tokenTemplates.isLoading,
     tokenInstancesCollection,
-    tokenTemplates: tokenTemplates.data,
+    tokenTemplates: tokenTemplates.data ?? [],
     tokenTemplatesById,
     tokens,
   };

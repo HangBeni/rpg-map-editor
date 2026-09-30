@@ -1,3 +1,4 @@
+import { getTableColumns } from 'drizzle-orm';
 import {
   index,
   integer,
@@ -42,3 +43,5 @@ export const tokenInstance = pgTable(
     index('token_instance_map_pos_idx').on(table.mapId, table.posX, table.posY),
   ]
 );
+
+export const tokenInstanceCols = getTableColumns(tokenInstance);

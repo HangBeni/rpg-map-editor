@@ -13,7 +13,7 @@ import { cn } from '@/utils';
 export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const { t } = useLingui();
   const { queryClient, trpc } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const { mutateAsync: setBackground } = useMutation(
     trpc.map.setBackground.mutationOptions()

@@ -10,7 +10,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useHotkeys } from '@tanstack/react-hotkeys';
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { ulid } from 'ulidx';
 
@@ -37,6 +37,7 @@ import {
   type GridBounds,
 } from '@/utils/map-grid';
 import { getTileCells } from '@/utils/tile-data';
+import { canActOnToken } from '@/utils/token-instance';
 
 import { DraggablesSidebar } from './draggables-library';
 import { EditorFooter } from './editor-footer';
@@ -51,29 +52,49 @@ import { MapDragPreview } from './map-drag-preview';
 import { NewMapShell } from './new-map-shell';
 import { TokenCharacterSheet } from './token-character-sheet';
 import { TokenInstanceEditor } from './token-instance-editor';
+import { TokenRemoveConfirmationDialog } from './token-remove-confirmation-dialog';
 import { UserSideBar } from './user-side-bar';
 
 interface MapEditorProps {
   map?: MapWithChunks | undefined;
   newMap?: boolean;
+  playMode?: boolean;
+  sessionControls?: ReactNode;
+  sessionToolbar?: 'open' | 'closed';
+  sessionShowTiles?: boolean;
+  sessionExpiresAt?: Date;
+  changingTileVisibility?: boolean;
+  onSessionTileVisibilityChange?: (show: boolean) => void;
 }
 
 const ZOOM_STEP = 0.1;
 
-export default function MapEditor({ map, newMap = false }: MapEditorProps) {
+export default function MapEditor({
+  map,
+  newMap = false,
+  playMode = false,
+  sessionControls,
+  sessionToolbar,
+  sessionShowTiles = false,
+  sessionExpiresAt,
+  changingTileVisibility = false,
+  onSessionTileVisibilityChange,
+}: MapEditorProps) {
   const { t } = useLingui();
   const { auth, queryClient, trpc } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
 
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
   const canPlaceToken = canWrite || map?.accessRole === 'player';
-  const canCreateNote = canWrite || map?.accessRole === 'player';
+  const canCreateNote = !playMode && (canWrite || map?.accessRole === 'player');
   const canEditToken = canWrite || map?.accessRole === 'player';
 
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
-  const [showTiles, setShowTiles] = useState(false);
+  const [savedMapShowTiles, setShowTiles] = useState(false);
+  const showTiles = playMode ? sessionShowTiles : savedMapShowTiles;
+  const loadTiles = !playMode || showTiles;
   const [zoom, setZoom] = useState(1);
   const [viewRequest, setViewRequest] = useState<MapViewRequest | null>({
     nonce: 0,
@@ -100,9 +121,9 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
       ...trpc.map.getChunks.queryOptions(chunkInput, {
         trpc: { abortOnUnmount: true },
       }),
-      enabled: !!map && !!viewportRange && !newMap,
+      enabled: !!map && !!viewportRange && !newMap && loadTiles,
       placeholderData: keepPreviousData,
-      staleTime: Infinity,
+      staleTime: playMode ? 0 : Infinity,
       gcTime: 5 * 60 * 1000,
       refetchOnWindowFocus: 'always',
       refetchOnReconnect: 'always',
@@ -110,9 +131,10 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   );
   const [tool, setTool] = useState<EditorTool>('select');
   const [activeTileId, setActiveTileId] = useState<string | null>(null);
-  const tileDefinitionsQuery = useQuery(
-    trpc.tileDefinition.list.queryOptions()
-  );
+  const tileDefinitionsQuery = useQuery({
+    ...trpc.tileDefinition.list.queryOptions(),
+    enabled: !playMode,
+  });
   const tileDefinitions = tileDefinitionsQuery.data ?? [];
   const activeTile =
     tileDefinitions.find((tile) => tile.id === activeTileId) ?? null;
@@ -196,6 +218,8 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     viewingTokenId,
     viewToken,
   } = useMapEditorActions({
+    accessRole: map?.accessRole,
+    mapKind: map?.kind,
     canCreateNote,
     canEditToken,
     canPlaceToken,
@@ -211,10 +235,10 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   const cells = useMemo(
     () =>
       getTileCells(
-        map ? { ...map, chunks: data?.chunks ?? [] } : undefined,
+        map && loadTiles ? { ...map, chunks: data?.chunks ?? [] } : undefined,
         uncategorized
       ),
-    [map, data, uncategorized]
+    [map, data, uncategorized, loadTiles]
   );
 
   const tileAppearance = useMemo<TileAppearance | null>(() => {
@@ -433,7 +457,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
 
   const sidebarProps = {
     canCreateNote,
-    canManageNotes: canWrite,
+    canManageNotes: !playMode && canWrite,
     map,
     notes,
     onCreateNote: createNote,
@@ -488,6 +512,18 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     () => tokens.find((token) => token.id === viewingTokenId),
     [tokens, viewingTokenId]
   );
+  const [deleteTokenId, setDeleteTokenId] = useState<string | null>(null);
+  const deletingToken = tokens.find((token) => token.id === deleteTokenId);
+  const requestRemoveToken = (tokenId: string) => {
+    const token = tokens.find((candidate) => candidate.id === tokenId);
+    if (
+      !token ||
+      !canActOnToken(map?.kind, map?.accessRole, token, auth?.user.id, 'delete')
+    )
+      return;
+    if (playMode) setDeleteTokenId(tokenId);
+    else removeToken(tokenId);
+  };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const drop = dragHover.getDrop(event);
@@ -511,6 +547,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     {
       hotkey: 'Mod+Z',
       callback: (event) => {
+        if (playMode) return;
         event.preventDefault();
         undo();
       },
@@ -518,6 +555,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     {
       hotkey: 'Mod+Y',
       callback: (event) => {
+        if (playMode) return;
         event.preventDefault();
         redo();
       },
@@ -525,6 +563,7 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
     {
       hotkey: 'Mod+Shift+Z',
       callback: (event) => {
+        if (playMode) return;
         event.preventDefault();
         redo();
       },
@@ -572,9 +611,17 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
   );
 
   return (
-    <div className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-[#07090b] text-zinc-100 scheme-dark'>
-      <EditorTopbar mapName={map?.name} newMap={newMap} mapId={map?.id} />
+    <div
+      data-play-mode={playMode || undefined}
+      className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-[#07090b] text-zinc-100 scheme-dark'>
+      <EditorTopbar
+        mapName={map?.name}
+        newMap={newMap}
+        mapId={map?.id}
+        expiresAt={sessionExpiresAt}
+      />
 
+      {map?.accessRole !== 'player' ? sessionControls : null}
       <DndContext
         autoScroll={false}
         id='map-editor-dnd'
@@ -612,14 +659,24 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 map={map}
                 tileTool={tool}
                 activeTile={tileAppearance}
-                canPaintTiles={!!canWrite && isSuccess && !isFetching}
+                canPaintTiles={
+                  !playMode &&
+                  !!canWrite &&
+                  loadTiles &&
+                  isSuccess &&
+                  !isFetching
+                }
                 onTileStroke={handleTileStroke}
                 viewRequest={viewRequest}
                 onViewportChange={onViewportChange}
                 onZoomChange={setZoom}
                 onNavigationStart={handleNavigationStart}
-                canEditGmTokens={canWrite}
-                canRemove={canWrite}
+                canEditGmTokens={
+                  canWrite || (playMode && map.accessRole === 'player')
+                }
+                canRemove={
+                  canWrite || (playMode && map.accessRole === 'player')
+                }
                 canWrite={canEditToken}
                 cells={cells}
                 disableTokenDrag={disableTokenDrag}
@@ -634,18 +691,21 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                 zoom={zoom}
                 onEditToken={editToken}
                 onPlaceToken={canPlaceToken ? handlePlaceToken : undefined}
-                onRemoveToken={removeToken}
+                onRemoveToken={requestRemoveToken}
                 onRotateToken={rotateToken}
                 onSelectCell={selectCell}
                 onSelectToken={selectToken}
-                onSetBounds={canWrite ? handleSetBounds : undefined}
+                onSetBounds={
+                  !playMode && canWrite ? handleSetBounds : undefined
+                }
                 onViewToken={viewToken}
                 selectedCell={selectedCell}
                 selectedTokenId={selectedTokenId}
+                sessionToolbar={sessionToolbar}
                 tokens={tokens}
               />
             )}
-            {map && viewportRange && (isPending || isError) ? (
+            {loadTiles && map && viewportRange && (isPending || isError) ? (
               <div
                 role={isError ? 'alert' : 'status'}
                 className='absolute bottom-40 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
@@ -671,14 +731,16 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
                   }>{t`Cancel`}</Button>
               </div>
             ) : null}
-            {tool === 'brush' && !activeTile && canWrite ? (
+            {!playMode && tool === 'brush' && !activeTile && canWrite ? (
               <div className='absolute top-16 left-1/2 z-40 -translate-x-1/2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
                 {t`Select a tile from the library to paint`}
               </div>
             ) : null}
           </main>
 
-          <DraggablesSidebar {...tileLibraryProps} />
+          {map?.accessRole !== 'player' ? (
+            <DraggablesSidebar {...tileLibraryProps} playMode={playMode} />
+          ) : null}
         </div>
         <DragOverlay
           modifiers={[
@@ -704,7 +766,11 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
       </DndContext>
 
       <EditorFooter
-        canEditTiles={!!canWrite}
+        playMode={playMode}
+        showMapShare={!playMode}
+        canEditTiles={!!canWrite && loadTiles}
+        showTileToggle={!playMode || canWrite}
+        tileToggleDisabled={changingTileVisibility}
         canRedo={canRedo}
         canUndo={canUndo}
         mapId={map?.id}
@@ -714,7 +780,11 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
         onOrigin={() => setViewRequest({ nonce: Date.now(), kind: 'origin' })}
         onToolChange={setTool}
         onToggleGrid={() => setShowGrid((value) => !value)}
-        onToggleShowTiles={() => setShowTiles((value) => !value)}
+        onToggleShowTiles={() =>
+          playMode
+            ? onSessionTileVisibilityChange?.(!showTiles)
+            : setShowTiles((value) => !value)
+        }
         onUndo={undo}
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
@@ -741,6 +811,11 @@ export default function MapEditor({ map, newMap = false }: MapEditorProps) {
           setEdit={canEditToken ? editToken : undefined}
         />
       ) : null}
+      <TokenRemoveConfirmationDialog
+        deletingToken={deletingToken}
+        setDeleteTokenId={setDeleteTokenId}
+        removeToken={removeToken}
+      />
     </div>
   );
 }

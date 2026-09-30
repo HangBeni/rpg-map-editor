@@ -18,10 +18,16 @@ import { cn } from '@/utils';
 const SHARE_ROLES = ['viewer', 'player', 'gm'] as const;
 type ShareRole = (typeof SHARE_ROLES)[number];
 
-export function SharePopover({ mapId }: { mapId: string }) {
+export function SharePopover({
+  mapId,
+  sessionId,
+}: {
+  mapId: string;
+  sessionId?: string;
+}) {
   const { t } = useLingui();
   const { queryClient, trpc } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState<ShareRole>('viewer');
@@ -47,22 +53,47 @@ export function SharePopover({ mapId }: { mapId: string }) {
     trpc.map.share.mutationOptions()
   );
 
+  const { mutateAsync: invite, isPending: inviting } = useMutation(
+    trpc.gameSession.invite.mutationOptions()
+  );
+  const { mutateAsync: changeMemberRole, isPending: changingRole } =
+    useMutation(trpc.gameSession.setRole.mutationOptions());
+  const { data: session } = useQuery({
+    ...trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' }),
+    enabled: open && !!sessionId,
+  });
+  const busy = sharing || inviting || changingRole;
+  const roles = sessionId
+    ? SHARE_ROLES.filter((role) => role !== 'gm')
+    : SHARE_ROLES;
   const roleLabels = {
     gm: t`GM`,
     player: t`Player`,
     viewer: t`Viewer`,
   };
 
-  const userOptions = (users ?? []).map((user) => ({
-    label: user.name,
-    value: user.id,
-  }));
+  const userOptions = (users ?? [])
+    .filter((user) => !session?.members.some((member) => member.id === user.id))
+    .map((user) => ({
+      label: user.name,
+      value: user.id,
+    }));
 
   const handleConfirm = async () => {
     if (selectedUserIds.length === 0) return;
 
     try {
-      const result = await share({ mapId, role, userIds: selectedUserIds });
+      const result = sessionId
+        ? await invite({
+            sessionId,
+            role: role === 'gm' ? 'viewer' : role,
+            userIds: selectedUserIds,
+          })
+        : await share({ mapId, role, userIds: selectedUserIds });
+      if (sessionId)
+        await queryClient.invalidateQueries(
+          trpc.gameSession.get.queryOptions({ sessionId })
+        );
       await queryClient.invalidateQueries(
         trpc.map.sharedWith.queryOptions(mapId)
       );
@@ -79,9 +110,13 @@ export function SharePopover({ mapId }: { mapId: string }) {
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button type='button' aria-label={t`Share map`} variant='ghost'>
+        <Button
+          type='button'
+          aria-label={sessionId ? t`Invite to session` : t`Share map`}
+          size={sessionId ? 'icon' : 'default'}
+          variant='ghost'>
           <Share2 className='size-4' />
-          <span className='hidden sm:inline'>{t`Share`}</span>
+          <span className='hidden sm:inline'>{sessionId ? `` : t`Share`}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -89,9 +124,13 @@ export function SharePopover({ mapId }: { mapId: string }) {
         className='w-72 border-zinc-800 bg-[#111418] p-3 text-zinc-200'>
         <div className='space-y-3'>
           <div>
-            <div className='text-sm font-semibold'>{t`Share map`}</div>
+            <div className='text-sm font-semibold'>
+              {sessionId ? t`Session members` : t`Share map`}
+            </div>
             <p className='text-xs text-zinc-400'>
-              {t`Select users to share this map with.`}
+              {sessionId
+                ? t`Invite users to every map in this session.`
+                : t`Select users to share this map with.`}
             </p>
           </div>
           <MultiSelect
@@ -106,7 +145,7 @@ export function SharePopover({ mapId }: { mapId: string }) {
           <div className='flex items-center gap-2'>
             <span className='text-xs font-medium text-zinc-400'>{t`Role`}</span>
             <div className='flex flex-1 rounded-md border border-zinc-700 p-0.5'>
-              {SHARE_ROLES.map((shareRole) => (
+              {roles.map((shareRole: (typeof roles)[number]) => (
                 <button
                   aria-pressed={role === shareRole}
                   className={cn(
@@ -123,6 +162,51 @@ export function SharePopover({ mapId }: { mapId: string }) {
               ))}
             </div>
           </div>
+          {sessionId && session && (
+            <ul className='max-h-48 space-y-2 overflow-y-auto border-t border-zinc-700 pt-2'>
+              {session.members.map((member) => (
+                <li
+                  key={member.id}
+                  className='flex items-center justify-between gap-2 text-xs'>
+                  <span className='truncate'>{member.name}</span>
+                  {member.role === 'owner' || member.role === 'gm' ? (
+                    <span>{member.role === 'owner' ? t`Owner` : t`GM`}</span>
+                  ) : (
+                    <Button
+                      type='button'
+                      size='sm'
+                      variant='outline'
+                      disabled={busy}
+                      onClick={async () => {
+                        try {
+                          await changeMemberRole({
+                            sessionId,
+                            userId: member.id,
+                            role:
+                              member.role === 'player' ? 'viewer' : 'player',
+                          });
+                          await queryClient.invalidateQueries(
+                            trpc.gameSession.get.queryOptions({ sessionId })
+                          );
+                          await queryClient.invalidateQueries(
+                            trpc.map.sharedWith.queryOptions(mapId)
+                          );
+                        } catch (error) {
+                          toast.error(t`Could not change role`, {
+                            description:
+                              error instanceof Error
+                                ? error.message
+                                : undefined,
+                          });
+                        }
+                      }}>
+                      {member.role === 'player' ? t`Player` : t`Viewer`}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
           <div className='flex justify-end gap-2'>
             <Button
               className='text-zinc-300 hover:bg-zinc-800'
@@ -133,10 +217,10 @@ export function SharePopover({ mapId }: { mapId: string }) {
             </Button>
             <Button
               className='bg-emerald-600 text-emerald-950 hover:bg-emerald-500'
-              disabled={sharing || selectedUserIds.length === 0}
+              disabled={busy || selectedUserIds.length === 0}
               onClick={handleConfirm}
               size='sm'>
-              {t`Share`}
+              {sessionId ? t`Invite` : t`Share`}
             </Button>
           </div>
         </div>

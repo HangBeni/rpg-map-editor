@@ -27,6 +27,7 @@ export const mapSchema = z.object({
 });
 
 export const mapWithChunksSchema = mapSchema.extend({
+  kind: z.enum(['saved', 'play']),
   accessRole: mapRoleSchema,
   backgroundUrl: z.url().trim().optional(),
   chunks: z.array(mapChunkSchema.omit({ mapId: true })),

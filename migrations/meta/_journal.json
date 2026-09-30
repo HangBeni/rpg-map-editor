@@ -183,6 +183,13 @@
       "when": 1790756662534,
       "tag": "0025_game_session_data_access",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1790768214406,
+      "tag": "0026_session_tile_visibility",
+      "breakpoints": true
     }
   ]
 }

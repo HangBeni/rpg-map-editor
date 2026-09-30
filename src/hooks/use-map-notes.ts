@@ -21,7 +21,7 @@ export function useMapNotes({ mapId, accessRole }: UseMapNotesOptions): {
   notesCollection: MapNotesCollection | null;
 } {
   const { auth, trpcClient } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const userId = auth?.user.id;
 

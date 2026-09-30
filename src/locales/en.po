@@ -151,8 +151,17 @@ msgstr "Add Group"
 msgid "Add Item"
 msgstr "Add Item"
 
+msgid "Add map"
+msgstr "Add map"
+
+msgid "Add map to session"
+msgstr "Add map to session"
+
 msgid "Add Tag"
 msgstr "Add Tag"
+
+msgid "Adding…"
+msgstr "Adding…"
 
 msgid "All your changes will be lost if you proceed."
 msgstr "All your changes will be lost if you proceed."
@@ -220,11 +229,29 @@ msgstr "Clear selection"
 msgid "Close {title}"
 msgstr "Close {title}"
 
+msgid "Compared with a 1 × 1 token"
+msgstr "Compared with a 1 × 1 token"
+
 msgid "Complex tile manager"
 msgstr "Complex tile manager"
 
+msgid "Could not add map"
+msgstr "Could not add map"
+
+msgid "Could not change role"
+msgstr "Could not change role"
+
+msgid "Could not load users"
+msgstr "Could not load users"
+
 msgid "Could not share map"
 msgstr "Could not share map"
+
+msgid "Could not start session"
+msgstr "Could not start session"
+
+msgid "Could not update tile access"
+msgstr "Could not update tile access"
 
 msgid "Create"
 msgstr "Create"
@@ -262,6 +289,9 @@ msgstr "Create Variant"
 msgid "Created"
 msgstr "Created"
 
+msgid "Creates a private copy. The saved map stays unchanged."
+msgstr "Creates a private copy. The saved map stays unchanged."
+
 msgid "Crop and rotate image"
 msgstr "Crop and rotate image"
 
@@ -279,6 +309,9 @@ msgstr "Decor"
 
 msgid "Decrease quantity"
 msgstr "Decrease quantity"
+
+msgid "Decrease token size"
+msgstr "Decrease token size"
 
 msgid "Delete"
 msgstr "Delete"
@@ -364,6 +397,10 @@ msgstr "Error during action"
 msgid "ex.: {example}"
 msgstr "ex.: {example}"
 
+#. placeholder {0}: expiresAt.toLocaleString(i18n.locale)
+msgid "Expires {0}"
+msgstr "Expires {0}"
+
 msgid "Extras"
 msgstr "Extras"
 
@@ -403,9 +440,6 @@ msgstr "Filter by tags"
 
 msgid "Fit map"
 msgstr "Fit map"
-
-msgid "Fix the raw metadata before opening structured fields"
-msgstr "Fix the raw metadata before opening structured fields"
 
 msgid "Footprint: {width} × {height} cells"
 msgstr "Footprint: {width} × {height} cells"
@@ -452,6 +486,9 @@ msgstr "Height"
 msgid "Hidden"
 msgstr "Hidden"
 
+msgid "Hide session controls"
+msgstr "Hide session controls"
+
 msgid "Hostile creatures"
 msgstr "Hostile creatures"
 
@@ -479,6 +516,9 @@ msgstr "Image must be smaller than 8 MB"
 msgid "Increase quantity"
 msgstr "Increase quantity"
 
+msgid "Increase token size"
+msgstr "Increase token size"
+
 msgid "Invalid email or password"
 msgstr "Invalid email or password"
 
@@ -487,6 +527,15 @@ msgstr "Invalid password"
 
 msgid "Inventory"
 msgstr "Inventory"
+
+msgid "Invite"
+msgstr "Invite"
+
+msgid "Invite to session"
+msgstr "Invite to session"
+
+msgid "Invite users to every map in this session."
+msgstr "Invite users to every map in this session."
 
 msgid "Item name"
 msgstr "Item name"
@@ -542,6 +591,12 @@ msgstr "Loading..."
 msgid "Looking for something specific?"
 msgstr "Looking for something specific?"
 
+msgid "Make player"
+msgstr "Make player"
+
+msgid "Make viewer"
+msgstr "Make viewer"
+
 msgid "Manipulated image"
 msgstr "Manipulated image"
 
@@ -553,6 +608,9 @@ msgstr "Map background"
 
 msgid "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
 msgstr "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
+
+msgid "Map does not belong to this session"
+msgstr "Map does not belong to this session"
 
 msgid "Map ID"
 msgstr "Map ID"
@@ -571,9 +629,6 @@ msgstr "Map with id {input} not found"
 
 msgid "Maps"
 msgstr "Maps"
-
-msgid "Metadata"
-msgstr "Metadata"
 
 msgid "Mine"
 msgstr "Mine"
@@ -665,6 +720,9 @@ msgstr "No notes yet."
 msgid "No results found."
 msgstr "No results found."
 
+msgid "No saved maps you own or manage."
+msgstr "No saved maps you own or manage."
+
 msgid "No shared users yet."
 msgstr "No shared users yet."
 
@@ -704,9 +762,6 @@ msgstr "Only map owners and GMs can create GM-only notes"
 msgid "Only map owners and GMs can paint tiles"
 msgstr "Only map owners and GMs can paint tiles"
 
-msgid "Only map owners and GMs can remove tokens"
-msgstr "Only map owners and GMs can remove tokens"
-
 msgid "Only map owners can perform this action"
 msgstr "Only map owners can perform this action"
 
@@ -743,9 +798,6 @@ msgstr "Orderable items with quantity and notes."
 msgid "Owner"
 msgstr "Owner"
 
-msgid "Owner ID"
-msgstr "Owner ID"
-
 msgid "Page"
 msgstr "Page"
 
@@ -764,6 +816,9 @@ msgstr "Password"
 msgid "People viewing this map"
 msgstr "People viewing this map"
 
+msgid "Pick a saved map to copy into this session."
+msgstr "Pick a saved map to copy into this session."
+
 msgid "Placed token saved"
 msgstr "Placed token saved"
 
@@ -775,12 +830,6 @@ msgstr "Player"
 
 msgid "Player controlled heroes"
 msgstr "Player controlled heroes"
-
-msgid "Players can only edit public tokens"
-msgstr "Players can only edit public tokens"
-
-msgid "Players can only move public tokens"
-msgstr "Players can only move public tokens"
 
 msgid "Position"
 msgstr "Position"
@@ -803,9 +852,6 @@ msgstr "Public"
 msgid "Quantity"
 msgstr "Quantity"
 
-msgid "Raw JSON"
-msgstr "Raw JSON"
-
 msgid "Read-only details for this placed token."
 msgstr "Read-only details for this placed token."
 
@@ -820,6 +866,10 @@ msgstr "Refreshing"
 
 msgid "Remove"
 msgstr "Remove"
+
+#. placeholder {0}: getPlacedTokenName(deletingToken)
+msgid "Remove {0} from this play map? This cannot be undone."
+msgstr "Remove {0} from this play map? This cannot be undone."
 
 msgid "Remove {name}"
 msgstr "Remove {name}"
@@ -841,6 +891,9 @@ msgstr "Remove tag"
 
 msgid "Remove token"
 msgstr "Remove token"
+
+msgid "Remove token?"
+msgstr "Remove token?"
 
 msgid "Reorder ability"
 msgstr "Reorder ability"
@@ -874,6 +927,9 @@ msgstr "Resize image"
 
 msgid "Retry"
 msgstr "Retry"
+
+msgid "Retry loading maps"
+msgstr "Retry loading maps"
 
 msgid "Reusable actions, traits, or stat rows for this template."
 msgstr "Reusable actions, traits, or stat rows for this template."
@@ -919,6 +975,9 @@ msgstr "Saving…"
 
 msgid "Search maps"
 msgstr "Search maps"
+
+msgid "Search saved maps"
+msgstr "Search saved maps"
 
 msgid "Search templates..."
 msgstr "Search templates..."
@@ -968,11 +1027,23 @@ msgstr "Select visibility"
 msgid "Selected token"
 msgstr "Selected token"
 
+msgid "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
+msgstr "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
+
 msgid "Send backward"
 msgstr "Send backward"
 
 msgid "Send note"
 msgstr "Send note"
+
+msgid "Session members"
+msgstr "Session members"
+
+msgid "Session name is required"
+msgstr "Session name is required"
+
+msgid "Session name must be at most 60 characters"
+msgstr "Session name must be at most 60 characters"
 
 msgid "Set a map-specific name and choose who can see this token."
 msgstr "Set a map-specific name and choose who can see this token."
@@ -990,18 +1061,6 @@ msgstr "Share"
 msgid "Share {0}"
 msgstr "Share {0}"
 
-msgid "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
-msgstr "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
-
-msgid "Shared with you"
-msgstr "Shared with you"
-
-msgid "Could not update tile access"
-msgstr "Could not update tile access"
-
-msgid "Could not load users"
-msgstr "Could not load users"
-
 msgid "Share map"
 msgstr "Share map"
 
@@ -1014,8 +1073,20 @@ msgstr "Shared with"
 msgid "Shared with {count} users"
 msgstr "Shared with {count} users"
 
+msgid "Shared with you"
+msgstr "Shared with you"
+
+msgid "Sharing…"
+msgstr "Sharing…"
+
+msgid "Show session controls"
+msgstr "Show session controls"
+
 msgid "Show tiles"
 msgstr "Show tiles"
+
+msgid "Shown to players"
+msgstr "Shown to players"
 
 msgid "Sign In"
 msgstr "Sign In"
@@ -1032,8 +1103,14 @@ msgstr "Size"
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
+msgid "Source map"
+msgstr "Source map"
+
 msgid "Speed"
 msgstr "Speed"
+
+msgid "Start session"
+msgstr "Start session"
 
 msgid "Start with a 16×16 grid. Your map grows as you add content."
 msgstr "Start with a 16×16 grid. Your map grows as you add content."
@@ -1049,6 +1126,9 @@ msgstr "Structures"
 
 msgid "Successfully signed in! Redirecting..."
 msgstr "Successfully signed in! Redirecting..."
+
+msgid "Switch map"
+msgstr "Switch map"
 
 msgid "System"
 msgstr "System"
@@ -1119,6 +1199,9 @@ msgstr "Token ID"
 msgid "Token not found"
 msgstr "Token not found"
 
+msgid "Token size (cells)"
+msgstr "Token size (cells)"
+
 msgid "Token template id is undefined"
 msgstr "Token template id is undefined"
 
@@ -1161,14 +1244,14 @@ msgstr "Unsaved"
 msgid "Updated"
 msgstr "Updated"
 
+msgid "Upload image"
+msgstr "Upload image"
+
 msgid "Upload images"
 msgstr "Upload images"
 
 msgid "Upload images to start building your tile."
 msgstr "Upload images to start building your tile."
-
-msgid "Upload placeholder"
-msgstr "Upload placeholder"
 
 msgid "Upload texture"
 msgstr "Upload texture"
@@ -1178,9 +1261,6 @@ msgstr "Uploading"
 
 msgid "Uploading…"
 msgstr "Uploading…"
-
-msgid "Upload image"
-msgstr "Upload image"
 
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
@@ -1255,6 +1335,15 @@ msgstr "you"
 msgid "You"
 msgstr "You"
 
+msgid "You cannot edit this token"
+msgstr "You cannot edit this token"
+
+msgid "You cannot move this token"
+msgstr "You cannot move this token"
+
+msgid "You cannot remove this token"
+msgstr "You cannot remove this token"
+
 msgid "You do not have access to this map"
 msgstr "You do not have access to this map"
 
@@ -1272,15 +1361,3 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
-
-msgid "Token size (cells)"
-msgstr "Token size (cells)"
-
-msgid "Decrease token size"
-msgstr "Decrease token size"
-
-msgid "Increase token size"
-msgstr "Increase token size"
-
-msgid "Compared with a 1 × 1 token"
-msgstr "Compared with a 1 × 1 token"

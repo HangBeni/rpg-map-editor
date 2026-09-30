@@ -1,6 +1,7 @@
 import { router } from '@/trpc/init';
 
 import { assetRouter } from './asset';
+import { gameSessionRouter } from './game-session';
 import { mapRouter } from './map';
 import { noteRouter } from './note';
 import { presenceRouter } from './presence';
@@ -12,6 +13,7 @@ import { userRouter } from './user';
 
 export const appRouter = router({
   asset: assetRouter,
+  gameSession: gameSessionRouter,
   map: mapRouter,
   note: noteRouter,
   presence: presenceRouter,

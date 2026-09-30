@@ -98,7 +98,7 @@ export function TileLibraryContent({
   tiles: TileDefinition[];
 }) {
   const { t } = useLingui();
-  const { auth } = useRouteContext({ from: '/_protected/map/$id' });
+  const { auth } = useRouteContext({ from: '/_protected' });
   const [sharingTile, setSharingTile] = useState<TileDefinition | null>(null);
   const [form, setForm] = useState<TileForm | null>(null);
   const [complexOpen, setComplexOpen] = useState(false);

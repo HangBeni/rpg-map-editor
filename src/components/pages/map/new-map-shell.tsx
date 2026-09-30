@@ -12,7 +12,7 @@ import { useAppForm } from '@/utils/form';
 export function NewMapShell() {
   const navigate = useNavigate();
   const { trpc, queryClient } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const { mutateAsync: insert } = useMutation(
     trpc.map.insert.mutationOptions({
