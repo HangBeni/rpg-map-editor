@@ -627,8 +627,8 @@ export const mapRouter = router({
     .mutation(async ({ input, ctx }) => {
       const { chunkSize, width, height } = {
         chunkSize: DEFAULT_CHUNK_SIZE,
-        width: 16,
-        height: 16,
+        width: 32,
+        height: 32,
       };
       const [created] = await db
         .insert(map)

@@ -504,6 +504,20 @@ export function MapCanvas({
       rendered.chunkSize
     );
     const previous = renderRangeRef.current;
+    // Consume the existing one-chunk margin before shifting the loaded window.
+    // Crossing a visible chunk boundary should remain a transform-only pan.
+    const covered =
+      previous &&
+      nextRange.minX + 1 >= previous.minX &&
+      nextRange.minY + 1 >= previous.minY &&
+      nextRange.maxX - 1 <= previous.maxX &&
+      nextRange.maxY - 1 <= previous.maxY;
+    // Release a much larger window after zooming back in.
+    const oversized =
+      previous &&
+      (previous.maxX - previous.minX > 2 * (nextRange.maxX - nextRange.minX) ||
+        previous.maxY - previous.minY > 2 * (nextRange.maxY - nextRange.minY));
+    if (covered && !oversized) return;
     if (
       !previous ||
       previous.minX !== nextRange.minX ||
