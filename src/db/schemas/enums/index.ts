@@ -1,5 +1,7 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 
+export const mapKindEnum = pgEnum('map_kind', ['saved', 'play']);
+
 export const mapRoleEnum = pgEnum('map_role', [
   'owner',
   'gm',

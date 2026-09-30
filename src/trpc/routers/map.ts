@@ -19,11 +19,7 @@ import {
 import { isDeepStrictEqual } from 'node:util';
 
 import { db } from '@/db';
-import {
-  getMapAccessRole,
-  hasMapWriteAccess,
-  resolveMapAccessRole,
-} from '@/db/access';
+import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
 import { withMapBounds } from '@/db/map-bounds';
 import {
   asset,
@@ -33,6 +29,7 @@ import {
   mapColumns,
   mapMember,
   mapView,
+  sessionMember,
   tileDefinition,
   tileShare,
   user,
@@ -50,6 +47,7 @@ import {
   tileStrokeSchema,
   type TileStrokeChange,
 } from '@/db/schemas/tile-definition/validation';
+import { withMapSessionActivity } from '@/db/session-cleanup';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
@@ -140,6 +138,7 @@ export const mapRouter = router({
         isNotNull(mapMember.userId)
       );
       const where = and(
+        eq(map.kind, 'saved'),
         accessibleMaps,
         trimmedSearch
           ? or(ilike(map.name, searchPattern), ilike(map.id, searchPattern))
@@ -406,12 +405,8 @@ export const mapRouter = router({
         return;
       }
       const [selectedMap] = await db
-        .select({ mapData: mapColumns, memberRole: mapMember.role })
+        .select({ mapData: mapColumns })
         .from(map)
-        .leftJoin(
-          mapMember,
-          and(eq(mapMember.mapId, map.id), eq(mapMember.userId, auth.user.id))
-        )
         .where(eq(map.id, input))
         .limit(1);
 
@@ -422,10 +417,7 @@ export const mapRouter = router({
         });
       }
 
-      const accessRole = resolveMapAccessRole(
-        { ...selectedMap.mapData, memberRole: selectedMap.memberRole },
-        auth.user.id
-      );
+      const accessRole = await getMapAccessRole(input, auth.user.id);
       if (!accessRole) {
         throw new TRPCError({
           code: 'FORBIDDEN',
@@ -462,7 +454,11 @@ export const mapRouter = router({
       }
 
       const [selectedMap] = await db
-        .select({ ownerId: map.ownerId })
+        .select({
+          ownerId: map.ownerId,
+          kind: map.kind,
+          sessionId: map.sessionId,
+        })
         .from(map)
         .where(eq(map.id, input))
         .limit(1);
@@ -471,6 +467,15 @@ export const mapRouter = router({
           code: 'NOT_FOUND',
           message: i18n.t(msg`Map with id ${input} not found`),
         });
+      }
+
+      if (selectedMap.kind === 'play') {
+        return db
+          .select({ id: user.id, name: user.name, role: sessionMember.role })
+          .from(sessionMember)
+          .innerJoin(user, eq(sessionMember.userId, user.id))
+          .where(eq(sessionMember.sessionId, selectedMap.sessionId!))
+          .orderBy(asc(user.name));
       }
 
       const [owner] = await db
@@ -581,23 +586,25 @@ export const mapRouter = router({
       if (!current) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Map not found' });
       }
-      await db
-        .update(map)
-        .set({
-          minX: input.minX,
-          minY: input.minY,
-          width: input.width,
-          height: input.height,
-          ...(current.backgroundAssetId
-            ? {
-                backgroundX: input.minX,
-                backgroundY: input.minY,
-                backgroundWidth: input.width,
-                backgroundHeight: input.height,
-              }
-            : {}),
-        })
-        .where(eq(map.id, input.mapId));
+      await withMapSessionActivity(input.mapId, (tx) =>
+        tx
+          .update(map)
+          .set({
+            minX: input.minX,
+            minY: input.minY,
+            width: input.width,
+            height: input.height,
+            ...(current.backgroundAssetId
+              ? {
+                  backgroundX: input.minX,
+                  backgroundY: input.minY,
+                  backgroundWidth: input.width,
+                  backgroundHeight: input.height,
+                }
+              : {}),
+          })
+          .where(eq(map.id, input.mapId))
+      );
       publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
       return input.mapId;
     }),
@@ -646,7 +653,12 @@ export const mapRouter = router({
       }
 
       const [selectedMap] = await db
-        .select({ id: map.id, ownerId: map.ownerId, public: map.public })
+        .select({
+          id: map.id,
+          ownerId: map.ownerId,
+          public: map.public,
+          kind: map.kind,
+        })
         .from(map)
         .where(eq(map.id, input.mapId))
         .limit(1);
@@ -654,6 +666,14 @@ export const mapRouter = router({
         throw new TRPCError({
           code: 'NOT_FOUND',
           message: ctx.i18n.t(msg`Map not found`),
+        });
+      }
+
+      if (selectedMap.kind === 'play') {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message:
+            'Play maps use session membership and cannot be shared individually',
         });
       }
 

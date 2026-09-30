@@ -176,6 +176,13 @@
       "when": 1790676332916,
       "tag": "0024_tile_sharing",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1790756662534,
+      "tag": "0025_game_session_data_access",
+      "breakpoints": true
     }
   ]
 }
