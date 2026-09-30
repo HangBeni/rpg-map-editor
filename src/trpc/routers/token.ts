@@ -5,7 +5,12 @@ import { and, eq, inArray, or, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
 import { withMapBounds } from '@/db/map-bounds';
-import { map, tokenInstance, tokenTemplate } from '@/db/schema';
+import {
+  map,
+  tokenInstance,
+  tokenInstanceCols,
+  tokenTemplate,
+} from '@/db/schema';
 import {
   tokenInstanceDeleteSchema,
   tokenInstanceListSchema,
@@ -18,7 +23,10 @@ import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/meta
 import { withMapSessionActivity } from '@/db/session-cleanup';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
-import { getReadableTokenVisibilities } from '@/utils/token-instance';
+import {
+  canActOnToken,
+  getReadableTokenVisibilities,
+} from '@/utils/token-instance';
 
 import { protectedProcedure, router } from '../init';
 
@@ -41,6 +49,7 @@ async function getEditableMap(
   const [selectedMap] = await db
     .select({
       id: map.id,
+      kind: map.kind,
       width: map.width,
       height: map.height,
     })
@@ -75,11 +84,15 @@ export const tokenRouter = router({
       if (!accessRole) return [];
 
       return db
-        .select()
+        .select(tokenInstanceCols)
         .from(tokenInstance)
+        .innerJoin(map, eq(map.id, tokenInstance.mapId))
         .where(
           and(
             eq(tokenInstance.mapId, input.mapId),
+            accessRole === 'player'
+              ? or(eq(map.kind, 'saved'), eq(tokenInstance.ownerId, userId))
+              : undefined,
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
@@ -97,12 +110,19 @@ export const tokenRouter = router({
       if (!accessRole) return null;
 
       const [token] = await db
-        .select()
+        .select(tokenInstanceCols)
         .from(tokenInstance)
+        .innerJoin(map, eq(map.id, tokenInstance.mapId))
         .where(
           and(
             eq(tokenInstance.mapId, input.mapId),
             eq(tokenInstance.id, input.id),
+            accessRole === 'player'
+              ? or(
+                  eq(map.kind, 'saved'),
+                  eq(tokenInstance.ownerId, auth.user.id)
+                )
+              : undefined,
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
@@ -185,6 +205,7 @@ export const tokenRouter = router({
           id: tokenInstance.id,
           mapId: tokenInstance.mapId,
           visibility: tokenInstance.visibility,
+          ownerId: tokenInstance.ownerId,
         })
         .from(tokenInstance)
         .where(eq(tokenInstance.id, input.id))
@@ -204,12 +225,16 @@ export const tokenRouter = router({
         true
       );
       if (
-        selectedMap.role === 'player' &&
-        existingToken.visibility !== 'public'
+        !canActOnToken(
+          selectedMap.kind,
+          selectedMap.role,
+          existingToken,
+          auth.user.id
+        )
       ) {
         throw new TRPCError({
           code: 'FORBIDDEN',
-          message: i18n.t(msg`Players can only move public tokens`),
+          message: i18n.t(msg`You cannot move this token`),
         });
       }
 
@@ -256,6 +281,7 @@ export const tokenRouter = router({
           metadata: tokenInstance.metadata,
           templateId: tokenInstance.templateId,
           visibility: tokenInstance.visibility,
+          ownerId: tokenInstance.ownerId,
         })
         .from(tokenInstance)
         .where(eq(tokenInstance.id, input.id))
@@ -275,12 +301,16 @@ export const tokenRouter = router({
         true
       );
       if (
-        selectedMap.role === 'player' &&
-        existingToken.visibility !== 'public'
+        !canActOnToken(
+          selectedMap.kind,
+          selectedMap.role,
+          existingToken,
+          auth.user.id
+        )
       ) {
         throw new TRPCError({
           code: 'FORBIDDEN',
-          message: i18n.t(msg`Players can only edit public tokens`),
+          message: i18n.t(msg`You cannot edit this token`),
         });
       }
 
@@ -362,6 +392,8 @@ export const tokenRouter = router({
         .select({
           id: tokenInstance.id,
           mapId: tokenInstance.mapId,
+          visibility: tokenInstance.visibility,
+          ownerId: tokenInstance.ownerId,
         })
         .from(tokenInstance)
         .where(eq(tokenInstance.id, input.id))
@@ -374,11 +406,25 @@ export const tokenRouter = router({
         });
       }
 
-      await getEditableMap(
+      const selectedMap = await getEditableMap(
         existingToken.mapId,
         auth.user.id,
-        i18n.t(msg`Only map owners and GMs can remove tokens`)
+        i18n.t(msg`You cannot remove this token`),
+        true
       );
+      if (
+        !canActOnToken(
+          selectedMap.kind,
+          selectedMap.role,
+          existingToken,
+          auth.user.id,
+          'delete'
+        )
+      )
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(msg`You cannot remove this token`),
+        });
 
       const deleted = await withMapBounds(existingToken.mapId, async (tx) => {
         const [deleted] = await tx
