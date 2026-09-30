@@ -1,5 +1,7 @@
 export * from './schemas/auth';
 export * from './schemas/enums';
+export * from './schemas/game-session';
+export * from './schemas/session-member';
 export * from './schemas/map';
 export * from './schemas/map-member';
 export * from './schemas/map-chunk';

@@ -16,6 +16,7 @@ import {
   noteSchema,
   noteUpdateInputSchema,
 } from '@/db/schemas/note/validation';
+import { withMapSessionActivity } from '@/db/session-cleanup';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
@@ -233,22 +234,26 @@ export const noteRouter = router({
         finalVisibility === 'custom' ? extractUserIds(finalRules) : [];
 
       if (hasChanges) {
-        const [updated] = await db
-          .update(note)
-          .set({
-            ...(input.visibility !== undefined && {
-              visibility: input.visibility,
-            }),
-            ...(input.visibilityRules !== undefined && {
-              visibilityRules: input.visibilityRules,
-            }),
-            ...(input.content !== undefined && {
-              content: input.content,
-            }),
-            visibilityUserIds,
-          })
-          .where(eq(note.id, input.id))
-          .returning({ id: note.id });
+        const [updated] = await withMapSessionActivity(
+          existingNote.mapId,
+          (tx) =>
+            tx
+              .update(note)
+              .set({
+                ...(input.visibility !== undefined && {
+                  visibility: input.visibility,
+                }),
+                ...(input.visibilityRules !== undefined && {
+                  visibilityRules: input.visibilityRules,
+                }),
+                ...(input.content !== undefined && {
+                  content: input.content,
+                }),
+                visibilityUserIds,
+              })
+              .where(eq(note.id, input.id))
+              .returning({ id: note.id })
+        );
 
         if (!updated) {
           throw new TRPCError({

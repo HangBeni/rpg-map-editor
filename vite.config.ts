@@ -25,6 +25,7 @@ export default defineConfig(() => {
       nitro({
         preset: 'bun',
         compatibilityDate: 'latest',
+        plugins: ['./src/server/plugins/session-cleanup.ts'],
       }),
       viteReact({ compiler: true }),
       babel({ presets: [linguiTransformerBabelPreset()] }),

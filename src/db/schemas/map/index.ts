@@ -1,22 +1,33 @@
-import { getTableColumns } from 'drizzle-orm';
+/* eslint-disable import/no-cycle -- Foreign-key callbacks defer the intentional map/session cycle. */
+import { getTableColumns, sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   integer,
   pgTable,
   primaryKey,
   text,
   timestamp,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
 import { asset } from '@/db/schemas/asset';
 import { user } from '@/db/schemas/auth';
+import { mapKindEnum } from '@/db/schemas/enums';
+import { gameSession } from '@/db/schemas/game-session';
 
 export const map = pgTable(
   'map',
   {
     id: text().primaryKey().$defaultFn(ulid),
+    kind: mapKindEnum().notNull().default('saved'),
+    sessionId: text().references((): AnyPgColumn => gameSession.id, {
+      onDelete: 'cascade',
+    }),
+    sourceMapId: text().references((): AnyPgColumn => map.id),
+    sessionOrder: integer(),
     ownerId: text()
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -42,7 +53,21 @@ export const map = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index('map_owner_id_idx').on(table.ownerId)]
+  (table) => [
+    index('map_owner_id_idx').on(table.ownerId),
+    index('map_session_id_idx').on(table.sessionId),
+    index('map_source_map_id_idx').on(table.sourceMapId),
+    check(
+      'map_session_kind_check',
+      sql`(
+      ${table.kind} = 'saved' AND ${table.sessionId} IS NULL
+      AND ${table.sourceMapId} IS NULL AND ${table.sessionOrder} IS NULL
+    ) OR (
+      ${table.kind} = 'play' AND ${table.sessionId} IS NOT NULL
+      AND ${table.public} = false
+    )`
+    ),
+  ]
 );
 export const mapColumns = getTableColumns(map);
 

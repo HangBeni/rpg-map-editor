@@ -15,6 +15,7 @@ import {
   tokenPlaceSchema,
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
+import { withMapSessionActivity } from '@/db/session-cleanup';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
 import { getReadableTokenVisibilities } from '@/utils/token-instance';
@@ -340,11 +341,10 @@ export const tokenRouter = router({
         }
         return updated;
       };
-      // Non-spatial edits are a single version-checked UPDATE. Movement and size
-      // needs the map lock and the content-wide bounds calculation.
+      // Non-spatial edits skip bounds calculation but still refresh session activity.
       const updated = positionChanged
         ? await withMapBounds(existingToken.mapId, writeToken)
-        : await writeToken(db);
+        : await withMapSessionActivity(existingToken.mapId, writeToken);
       if (positionChanged) {
         publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
         publishCollectionChange(RefetchChannel.mapList);
