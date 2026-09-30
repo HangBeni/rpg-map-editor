@@ -25,13 +25,14 @@ export function resolveMapAccessRole(
 
 export async function resolveSessionAccess(
   userId: string,
-  selectedMap: Pick<typeof map.$inferSelect, 'kind' | 'sessionId'>
+  selectedMap: Pick<typeof map.$inferSelect, 'kind' | 'sessionId'>,
+  connection: Pick<typeof db, 'select'> = db
 ) {
   if (selectedMap.kind !== 'play') return null;
   if (!selectedMap.sessionId)
     return { allowed: false, reason: 'not_member' } as const;
 
-  const [access] = await db
+  const [access] = await connection
     .select({
       session: gameSession,
       role: sessionMember.role,
