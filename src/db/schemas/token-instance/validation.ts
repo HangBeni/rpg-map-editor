@@ -99,7 +99,7 @@ export const tokenPatchSchema = tokenEditSchema
         ([key, value]) =>
           key !== 'id' && key !== 'expectedVersion' && value !== undefined
       ),
-    { message: 'At least one token field must be changed' }
+    { error: () => t`At least one token field must be changed` }
   );
 
 export const placedTokenSchema = tokenInstanceSchema.extend({
@@ -132,7 +132,7 @@ export const editorFormSchema = z.object({
     } catch {
       context.addIssue({
         code: 'custom',
-        message: t`Enter a valid JSON object`,
+        error: () => t`Enter a valid JSON object`,
       });
     }
   }),
