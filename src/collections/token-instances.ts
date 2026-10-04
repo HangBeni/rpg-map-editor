@@ -20,26 +20,16 @@ interface MapTokenInstancesCollectionOptions {
 
 const collections = new Map<string, MapTokenInstancesCollection>();
 
-/**
- * Cache key for a per-user, per-map collection instance.
- *
- * @returns A stable string key shared by the getter and cleanup functions.
- */
+/** Stable cache key for a per-user, per-map collection instance. */
 function getCollectionKey(userId: string, mapId: string) {
   return JSON.stringify([userId, mapId]);
 }
 
 /**
- * Create the TanStack DB collection of token instances placed on a map.
- *
- * The collection mirrors `token.listForMap` (visibility-filtered server-side)
- * and refreshes on the `map:{id}:tokens` channel. Local mutations are
- * optimistic: each transaction row is pushed to the matching tRPC mutation
- * with `expectedVersion` for optimistic concurrency, and other clients pick
- * the change up through the channel broadcast.
- *
- * @returns A TanStack DB collection of token instance rows, ordered by
- *        creation time and id.
+ * TanStack DB collection of token instances on a map. Mirrors `token.listForMap`
+ * (visibility-filtered server-side) and refreshes on `map:{id}:tokens`. Mutations
+ * are optimistic: each row is pushed to the tRPC mutation with `expectedVersion`
+ * for optimistic concurrency; other clients pick it up via the channel.
  */
 function createMapTokenInstancesCollection({
   mapId,
@@ -100,13 +90,8 @@ function createMapTokenInstancesCollection({
 }
 
 /**
- * Get (or create) the shared token instances collection for a user and map.
- *
- * Memoized per user+map so the route loader, editor hooks, and cleanup all
- * operate on the same live collection and its single subscription.
- *
- * @param options The map id, tRPC client, and user id that scope the collection.
- * @returns The shared collection instance for that user and map.
+ * Get (or create) the shared token instances collection for a user+map.
+ * Memoized so the route loader, editor hooks, and cleanup share one live collection.
  */
 export function getMapTokenInstancesCollection(
   options: MapTokenInstancesCollectionOptions
@@ -120,22 +105,17 @@ export function getMapTokenInstancesCollection(
 }
 
 /**
- * Destroy all token instances collections except the one for `keep`.
- *
- * Called when the editor route is entered or left so abandoned maps stop
- * holding their SSE listeners and in-memory rows.
- *
- * @param keep The user+map whose collection should stay alive, or undefined
- *        to destroy all of them.
+ * Destroy all token instances collections except `keep`. Called on editor route
+ * enter/leave so abandoned maps release their SSE listeners and rows.
  */
-export function cleanupMapTokenInstancesCollectionsExcept(
+export async function cleanupMapTokenInstancesCollectionsExcept(
   keep: { mapId: string; userId: string } | undefined
 ) {
   const keepKey = keep ? getCollectionKey(keep.userId, keep.mapId) : null;
   for (const [key, collection] of collections) {
     if (key === keepKey) continue;
     collections.delete(key);
-    void collection.cleanup();
+    await collection.cleanup();
   }
 }
 

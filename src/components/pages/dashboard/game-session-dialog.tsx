@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate, useRouteContext } from '@tanstack/react-router';
 import { Swords } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactElement, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,11 @@ import { useAppForm } from '@/utils/form';
 
 import { SessionMapPicker } from './session-map-picker';
 
-export default function GameSessionDialog() {
+export default function GameSessionDialog({
+  trigger,
+}: {
+  trigger?: ReactElement;
+}) {
   const { trpc, queryClient } = useRouteContext({ from: '/_protected' });
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -57,14 +61,16 @@ export default function GameSessionDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          aria-label='Play'
-          className='rounded-full'
-          type='button'
-          variant='ghost'
-          size='icon'>
-          <Swords className='size-4' />
-        </Button>
+        {trigger ?? (
+          <Button
+            aria-label='Play'
+            className='rounded-full'
+            type='button'
+            variant='ghost'
+            size='icon'>
+            <Swords className='size-4' />
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

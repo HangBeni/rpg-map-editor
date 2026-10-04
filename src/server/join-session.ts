@@ -6,6 +6,8 @@ import { auth } from '@/auth';
 import { sessionInputSchema } from '@/db/schemas/game-session/validation';
 import { joinSession } from '@/db/session-access';
 
+import { ACTIVE_SESSION_COOKIE } from './active-session';
+
 export const joinGameSession = createServerFn({ method: 'POST' })
   .validator(sessionInputSchema)
   .handler(async ({ data }) => {
@@ -18,7 +20,7 @@ export const joinGameSession = createServerFn({ method: 'POST' })
     const session = await joinSession(data.sessionId, authSession.user.id);
     setResponseHeader(
       'Set-Cookie',
-      serialize('rpg_active_session', session.sessionId, {
+      serialize(ACTIVE_SESSION_COOKIE, session.sessionId, {
         httpOnly: true,
         sameSite: 'lax',
         secure: new URL(request.url).protocol === 'https:',

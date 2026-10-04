@@ -1,14 +1,14 @@
 /**
- * Channel names for tRPC subscription change notifications.
- *
- * A channel groups clients that should reload after a server-side change.
- * The notification contains no row data; each list query checks access.
+ * Channel names for tRPC subscription change notifications. A channel groups
+ * clients that reload after a server-side change; the notification carries no
+ * row data, so each list query re-checks access.
  */
 export const RefetchChannel = {
   mapSharedWith: 'mapSharedWith',
   mapList: 'mapList',
   tokenTemplateList: 'tokenTemplateList',
   tileLibrary: 'tileLibrary',
+  sessionDiscovery: 'session:discovery',
   mapDetails: (mapId: string) => `map:${mapId}:details`,
   mapChunks: (mapId: string) => `map:${mapId}:chunks`,
   mapTokens: (mapId: string) => `map:${mapId}:tokens`,
@@ -16,13 +16,8 @@ export const RefetchChannel = {
 } as const;
 
 /**
- * Extract the map id from a per-map refetch channel name.
- *
- * Used by the `sync.listen` subscription to decide whether an event is
- * relevant to the subscribing client's map.
- *
- * @param channel A per-map channel name, e.g. `map:{id}:details`.
- * @returns The map id, or null if the channel is not a per-map channel.
+ * Extract the map id from a per-map refetch channel name, or null if the
+ * channel is not per-map. Used by `sync.listen` to filter relevant events.
  */
 export function getRefetchMapId(channel: string): string | null {
   const match = /^map:([^:]+):(details|chunks|tokens|notes)$/.exec(channel);

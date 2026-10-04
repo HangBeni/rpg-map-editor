@@ -47,6 +47,7 @@ export const syncRouter = router({
             channel === RefetchChannel.mapList ||
             channel === RefetchChannel.tokenTemplateList ||
             channel === RefetchChannel.tileLibrary ||
+            (!input.mapId && channel === RefetchChannel.sessionDiscovery) ||
             (channel === RefetchChannel.mapSharedWith &&
               ctx.auth.user.role === 'admin') ||
             isPresenceChange ||

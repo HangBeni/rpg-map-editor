@@ -1,9 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
-import { Link } from '@tanstack/react-router';
+import { useMutation } from '@tanstack/react-query';
+import { Link, useNavigate, useRouteContext } from '@tanstack/react-router';
 import { addDays, isAfter } from 'date-fns';
 import { ArrowLeft } from 'lucide-react';
+import { toast } from 'sonner';
 
+import { buttonVariants } from '@/components/ui/button';
 import { usePresence } from '@/hooks/use-presence-hook';
+import { clearActiveSession } from '@/server/active-session';
+import { cn } from '@/utils';
 
 import { MapPresenceIndicator } from './map-presence-indicator';
 
@@ -12,22 +17,44 @@ export function EditorTopbar({
   newMap,
   mapId,
   expiresAt,
+  sessionId,
 }: {
   mapName: string | undefined;
   newMap: boolean;
   mapId: string | undefined;
   expiresAt?: Date;
+  sessionId?: string;
 }) {
   const { t, i18n } = useLingui();
   const { presence } = usePresence({ mapId });
+  const navigate = useNavigate();
+  const { queryClient } = useRouteContext({ from: '/_protected' });
+  const leave = useMutation({
+    mutationFn: (id: string) => clearActiveSession({ data: { sessionId: id } }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['active-session'] });
+      await navigate({ to: '/dashboard' });
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
   return (
     <header
       data-token-drag-cancel-zone='true'
-      className='absolute top-3 left-1/2 z-40 flex h-11 max-w-[calc(100%-9rem)] -translate-x-1/2 items-center gap-2 rounded-xl border border-slate-600/70 bg-slate-950/95 pr-3 text-slate-100 shadow-lg'>
+      className='absolute top-3 left-1/2 z-40 flex h-11 max-w-[calc(100%-9rem)] -translate-x-1/2 items-center gap-2 rounded-xl border border-slate-600/70 bg-slate-950/95 px-3 text-slate-100 shadow-lg'>
       <Link
         to='/dashboard'
+        onClick={(e) => {
+          if (sessionId) {
+            e.preventDefault();
+            leave.mutate(sessionId);
+          }
+        }}
         aria-label={t`Go back`}
-        className='flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-sky-400'>
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'icon' }),
+          'rounded-full'
+        )}>
         <ArrowLeft className='size-5' />
       </Link>
       <span className='truncate text-sm font-medium'>

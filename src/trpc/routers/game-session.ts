@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import {
   and,
@@ -11,6 +12,7 @@ import {
 import { ulid } from 'ulidx';
 
 import { db } from '@/db';
+import { resolveSessionAccess } from '@/db/access';
 import { gameSession, map, sessionMember, user } from '@/db/schema';
 import {
   addSessionMapInputSchema,
@@ -28,6 +30,7 @@ import {
 } from '@/db/session-access';
 import { duplicateAsPlayMap } from '@/db/session-duplicate';
 import { publishCollectionChange } from '@/server/collection-sync';
+import { listPresence } from '@/server/presence';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
@@ -54,6 +57,7 @@ async function retrySerializationFailure<T>(operation: () => Promise<T>) {
 }
 
 async function notifySessionMaps(sessionId: string) {
+  publishCollectionChange(RefetchChannel.sessionDiscovery);
   const maps = await db
     .select({ id: map.id })
     .from(map)
@@ -81,7 +85,7 @@ export const gameSessionRouter = router({
   start: protectedProcedure
     .input(startSessionInputSchema)
     .mutation(async ({ ctx, input }) => {
-      return db.transaction(
+      const result = await db.transaction(
         async (tx) => {
           const sessionId = ulid();
           await tx.insert(gameSession).values({
@@ -109,6 +113,8 @@ export const gameSessionRouter = router({
         },
         { isolationLevel: 'repeatable read' }
       );
+      publishCollectionChange(RefetchChannel.sessionDiscovery);
+      return result;
     }),
   addMap: protectedProcedure
     .input(addSessionMapInputSchema)
@@ -157,7 +163,7 @@ export const gameSessionRouter = router({
         if (!target)
           throw new TRPCError({
             code: 'BAD_REQUEST',
-            message: 'Map does not belong to this session',
+            message: ctx.i18n.t(msg`Map does not belong to this session`),
           });
         await tx
           .update(gameSession)
@@ -169,8 +175,13 @@ export const gameSessionRouter = router({
       return result;
     }),
   list: protectedProcedure.query(async ({ ctx }) => {
-    return db
-      .select({ ...gameSessionColumns, role: sessionMember.role })
+    const sessions = await db
+      .select({
+        ...gameSessionColumns,
+        role: sessionMember.role,
+        currentMapName: map.name,
+        expiresInMs: sql<number>`greatest(0, extract(epoch from (${gameSession.expiresAt} - statement_timestamp())) * 1000)::double precision`,
+      })
       .from(gameSession)
       .innerJoin(
         sessionMember,
@@ -179,9 +190,41 @@ export const gameSessionRouter = router({
           eq(sessionMember.userId, ctx.auth.user.id)
         )
       )
+      .leftJoin(map, eq(map.id, gameSession.currentMapId))
       .where(sql`${gameSession.expiresAt} > statement_timestamp()`)
       .orderBy(desc(gameSession.lastActivityAt), asc(gameSession.id));
+    if (!sessions.length) return [];
+    const maps = await db
+      .select({ id: map.id, sessionId: map.sessionId })
+      .from(map)
+      .where(
+        inArray(
+          map.sessionId,
+          sessions.map((session) => session.id)
+        )
+      );
+    return sessions.map((session) => ({
+      ...session,
+      presenceCount: new Set(
+        maps
+          .filter((playMap) => playMap.sessionId === session.id)
+          .flatMap((playMap) => listPresence(playMap.id))
+      ).size,
+    }));
   }),
+  status: protectedProcedure
+    .input(sessionInputSchema)
+    .query(async ({ ctx, input }) => {
+      const access = await resolveSessionAccess(ctx.auth.user.id, {
+        kind: 'play',
+        sessionId: input.sessionId,
+      });
+      if (access?.allowed) return { status: 'active' } as const;
+      if (access?.reason === 'expired')
+        return { status: 'expired', expiresAt: access.expiresAt } as const;
+      // Missing sessions and non-members have the same response.
+      return { status: 'unavailable' } as const;
+    }),
   get: protectedProcedure
     .input(sessionInputSchema)
     .query(async ({ ctx, input }) => {
@@ -210,15 +253,9 @@ export const gameSessionRouter = router({
             .innerJoin(user, eq(user.id, sessionMember.userId))
             .where(eq(sessionMember.sessionId, input.sessionId))
             .orderBy(asc(user.name), asc(user.id));
-          const [lifetime] = await tx
-            .select({
-              expiresInMs: sql<number>`greatest(0, extract(epoch from (${gameSession.expiresAt} - statement_timestamp())) * 1000)::double precision`,
-            })
-            .from(gameSession)
-            .where(eq(gameSession.id, input.sessionId));
           return {
             ...access.session,
-            expiresInMs: lifetime!.expiresInMs,
+            expiresInMs: access.expiresInMs,
             role: access.role,
             maps,
             members,
@@ -245,7 +282,7 @@ export const gameSessionRouter = router({
         if (users.length !== userIds.length)
           throw new TRPCError({
             code: 'BAD_REQUEST',
-            message: 'One or more users no longer exist',
+            message: ctx.i18n.t(msg`One or more users no longer exist`),
           });
         return tx
           .insert(sessionMember)
@@ -281,7 +318,9 @@ export const gameSessionRouter = router({
         if (!member)
           throw new TRPCError({
             code: 'BAD_REQUEST',
-            message: 'Only player and viewer members can change roles',
+            message: ctx.i18n.t(
+              msg`Only player and viewer members can change roles`
+            ),
           });
       });
       await notifySessionMaps(input.sessionId);

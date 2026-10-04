@@ -1,8 +1,12 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, lte, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { gameSession, map } from '@/db/schema';
+import { publishCollectionChange } from '@/server/collection-sync';
+import { RefetchChannel } from '@/utils/refetch-channels';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -11,7 +15,7 @@ export async function withMapSessionActivity<T>(
   mapId: string,
   write: (tx: Transaction) => Promise<T>
 ) {
-  return db.transaction(async (tx) => {
+  const { result, isPlay } = await db.transaction(async (tx) => {
     const [selectedMap] = await tx
       .select({ kind: map.kind, sessionId: map.sessionId })
       .from(map)
@@ -22,16 +26,19 @@ export async function withMapSessionActivity<T>(
         !selectedMap.sessionId ||
         !(await touchSession(tx, selectedMap.sessionId))
       ) {
-        throw new TRPCError({ code: 'FORBIDDEN', message: 'Session expired' });
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(msg`Session expired`),
+        });
       }
     }
-    return write(tx);
+    return { result: await write(tx), isPlay: selectedMap.kind === 'play' };
   });
+  if (isPlay) publishCollectionChange(RefetchChannel.sessionDiscovery);
+  return result;
 }
 
-/** Call within the meaningful activity transaction, before locking any maps.
- * Reads and presence must never call this helper. A missing result denies the write.
- */
+/** Call within the activity transaction, before locking any maps; reads and presence must never call it. A missing result denies the write. */
 export async function touchSession(tx: Transaction, sessionId: string) {
   const [locked] = await tx
     .select({ id: gameSession.id })
@@ -60,8 +67,10 @@ export async function touchSession(tx: Transaction, sessionId: string) {
 export async function cleanupExpiredSessions() {
   // DELETE locks each row and rechecks expiry after a concurrent touch commits.
   // Foreign keys cascade only to session membership and play-map content.
-  return db
+  const removed = await db
     .delete(gameSession)
     .where(lte(gameSession.expiresAt, sql`statement_timestamp()`))
     .returning({ id: gameSession.id });
+  if (removed.length) publishCollectionChange(RefetchChannel.sessionDiscovery);
+  return removed;
 }

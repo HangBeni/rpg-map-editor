@@ -11,16 +11,11 @@ import { subscribeCollection } from './utils/subscribe';
 const collections = new Map<string, TokenTemplatesCollection>();
 
 /**
- * Create the TanStack DB collection of token templates available to the
- * editor (the user's own plus shared ones).
- *
- * The collection mirrors `tokenTemplate.listForEditor` and refreshes on the
- * global `tokenTemplateList` channel. It has no local mutation handlers:
- * template edits go through the template management UI, not the map editor.
- * Scoped per user because the visible template set depends on ownership.
- *
- * @returns A TanStack DB collection of token template rows, ordered by type,
- *        name, and id.
+ * TanStack DB collection of token templates available to the editor (the
+ * user's own plus shared ones). Mirrors `tokenTemplate.listForEditor` and
+ * refreshes on the global `tokenTemplateList` channel. No local mutation
+ * handlers: template edits go through the template management UI. Scoped per
+ * user because the visible set depends on ownership.
  */
 export function createTokenTemplatesCollection({
   trpcClient,
@@ -56,12 +51,7 @@ export type TokenTemplatesCollection = ReturnType<
 
 /**
  * Get (or create) the shared token templates collection for a user.
- *
- * Memoized per user so the route loader and editor hooks operate on the
- * same live collection and its single subscription.
- *
- * @param options The tRPC client and user id that scope the collection.
- * @returns The shared collection instance for that user.
+ * Memoized so the route loader and editor hooks share one live collection.
  */
 export function getTokenTemplatesCollection(options: {
   trpcClient: TRPCClient<AppRouter>;
@@ -75,18 +65,13 @@ export function getTokenTemplatesCollection(options: {
 }
 
 /**
- * Destroy all token templates collections except the one for `userId`.
- *
- * Called when the editor route is entered or left so abandoned users stop
- * holding their SSE listeners and in-memory rows.
- *
- * @param userId The user whose collection should stay alive, or undefined
- *        to destroy all of them.
+ * Destroy all token templates collections except `userId`. Called on editor
+ * route enter/leave so abandoned users release their SSE listeners and rows.
  */
-export function cleanupTokenTemplatesCollectionsExcept(userId?: string) {
+export async function cleanupTokenTemplatesCollectionsExcept(userId?: string) {
   for (const [key, collection] of collections) {
     if (key === userId) continue;
     collections.delete(key);
-    void collection.cleanup();
+    await collection.cleanup();
   }
 }
