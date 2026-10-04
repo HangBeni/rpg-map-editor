@@ -32,17 +32,9 @@ export function SessionMapPicker({
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
 
-  const {
-    data,
-    isPending,
-    isError,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    refetch,
-  } = useInfiniteQuery(
+  const { data, isPending, isError, refetch } = useInfiniteQuery(
     trpc.map.list.infiniteQueryOptions(
-      { search: debouncedSearch, sorting: [], limit: 20, manageableOnly: true },
+      { search: debouncedSearch, sorting: [], limit: 40, manageableOnly: true },
       mapListInfiniteQueryConfig
     )
   );
@@ -103,20 +95,6 @@ export function SessionMapPicker({
           )}
         </CommandList>
       </Command>
-      {hasNextPage ? (
-        <Button
-          type='button'
-          variant='outline'
-          disabled={isFetchingNextPage || disabled}
-          onClick={async () => {
-            await fetchNextPage();
-          }}>
-          {t`Load more`}
-        </Button>
-      ) : null}
-      <p className='text-xs text-muted-foreground'>
-        {t`Creates a private copy. The saved map stays unchanged.`}
-      </p>
     </div>
   );
 }
