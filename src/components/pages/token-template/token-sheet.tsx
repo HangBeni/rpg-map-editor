@@ -39,6 +39,7 @@ import {
   getTokenTemplateFormValues,
   tokenTemplateFormSchema,
 } from '@/db/schemas/token-template/validation';
+import { useObjectUrl } from '@/hooks/use-object-url';
 import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
@@ -67,8 +68,9 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   const [activeSection, setActiveSection] = useState<SheetSection>('inventory');
   const [uploadedIcon, setUploadedIcon] = useState<{
     id: string;
-    url: string;
+    file: File;
   } | null>(null);
+  const uploadedIconUrl = useObjectUrl(uploadedIcon?.file);
   const [uploading, setUploading] = useState(false);
   const defaultValues = useMemo(
     () => getTokenTemplateFormValues(tokenTemplate),
@@ -132,12 +134,6 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       requireReset: true,
     }
   );
-  useEffect(() => {
-    return () => {
-      if (uploadedIcon) URL.revokeObjectURL(uploadedIcon.url);
-    };
-  }, [uploadedIcon]);
-
   const handleIconUpload = async (file: File) => {
     if (uploading || form.state.isSubmitting) return;
     setUploading(true);
@@ -145,7 +141,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       const data = new FormData();
       data.set('file', file);
       const uploaded = await uploadAsset({ data });
-      setUploadedIcon({ id: uploaded.id, url: URL.createObjectURL(file) });
+      setUploadedIcon({ id: uploaded.id, file });
       form.setFieldValue('iconAssetId', uploaded.id);
     } catch (error) {
       toast.error(t`Error during action`, {
@@ -182,7 +178,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                 <BasicInfoSection
                   assetPreview={
                     uploadedIcon && iconAssetId === uploadedIcon.id
-                      ? uploadedIcon.url
+                      ? (uploadedIconUrl ?? null)
                       : iconAssetId === tokenTemplate?.iconAsset?.id
                         ? (tokenTemplate?.iconAsset?.url ?? null)
                         : null
@@ -544,10 +540,10 @@ function IconPresetField({
       <input
         accept='image/jpeg,image/png,image/webp'
         className='hidden'
-        onChange={(event) => {
+        onChange={async (event) => {
           const file = event.target.files?.[0];
           event.target.value = '';
-          if (file) void onUpload(file);
+          if (file) await onUpload(file);
         }}
         ref={fileInputRef}
         type='file'
