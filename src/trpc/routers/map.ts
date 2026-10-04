@@ -122,9 +122,8 @@ export const mapRouter = router({
       const cursor = input.cursor ?? 0;
       const trimmedSearch = input.search.trim();
       const searchPattern = `%${trimmedSearch}%`;
-      // A map is visible if it is public, owned by the user, or shared with
-      // them (a map_member row). The member join is 1:1 (map_member has a
-      // (map_id, user_id) PK), so it never inflates the row count.
+      // A map is visible if public, owned, or shared (a map_member row). The
+      // member join is 1:1 ((map_id, user_id) PK), so it never inflates the count.
       const memberJoin = and(
         eq(mapMember.mapId, map.id),
         eq(mapMember.userId, auth.user.id)
@@ -138,12 +137,25 @@ export const mapRouter = router({
         eq(map.ownerId, auth.user.id),
         isNotNull(mapMember.userId)
       );
+      const visibilityFilter =
+        input.visibility === 'all'
+          ? undefined
+          : input.visibility === 'public'
+            ? eq(map.public, true)
+            : input.visibility === 'owned'
+              ? eq(map.ownerId, auth.user.id)
+              : and(
+                  ne(map.ownerId, auth.user.id),
+                  eq(map.public, false),
+                  isNotNull(mapMember.userId)
+                );
       const where = and(
         eq(map.kind, 'saved'),
         input.manageableOnly
           ? or(eq(map.ownerId, auth.user.id), eq(mapMember.role, 'gm'))
           : undefined,
         accessibleMaps,
+        visibilityFilter,
         trimmedSearch
           ? or(ilike(map.name, searchPattern), ilike(map.id, searchPattern))
           : undefined
@@ -228,7 +240,7 @@ export const mapRouter = router({
     }),
   paintTiles: protectedProcedure
     .input(tileStrokeSchema)
-    .mutation(async ({ ctx: { auth }, input }) => {
+    .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const role = await getMapAccessRole(input.mapId, auth.user.id);
       if (!role) throw new TRPCError({ code: 'NOT_FOUND' });
       if (role !== 'owner' && role !== 'gm')
@@ -335,7 +347,9 @@ export const mapRouter = router({
               if (!isDeepStrictEqual(before, change.expected))
                 throw new TRPCError({
                   code: 'CONFLICT',
-                  message: 'A tile changed while this stroke was being edited.',
+                  message: i18n.t(
+                    msg`A tile changed while this stroke was being edited.`
+                  ),
                 });
               if (isDeepStrictEqual(before, change.next)) continue;
 
@@ -598,7 +612,10 @@ export const mapRouter = router({
         .where(eq(map.id, input.mapId))
         .limit(1);
       if (!current) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Map not found' });
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: ctx.i18n.t(msg`Map not found`),
+        });
       }
       await withMapSessionActivity(input.mapId, (tx) =>
         tx
@@ -686,8 +703,9 @@ export const mapRouter = router({
       if (selectedMap.kind === 'play') {
         throw new TRPCError({
           code: 'FORBIDDEN',
-          message:
-            'Play maps use session membership and cannot be shared individually',
+          message: ctx.i18n.t(
+            msg`Play maps use session membership and cannot be shared individually`
+          ),
         });
       }
 
