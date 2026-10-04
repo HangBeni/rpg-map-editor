@@ -61,9 +61,13 @@ function RouteComponent() {
     },
     validators: {
       onSubmit: z.object({
-        credential: z.string().trim().min(1, {
-          message: 'The email or username is required in order to sign in',
-        }),
+        credential: z
+          .string()
+          .trim()
+          .min(1, {
+            error: () =>
+              t`The email or username is required in order to sign in`,
+          }),
         password: z.string().trim().min(8),
       }),
     },

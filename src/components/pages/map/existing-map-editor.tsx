@@ -34,14 +34,17 @@ export function ExistingMapEditor({
   const { mutate: setTileVisibility, isPending: changingTileVisibility } =
     useMutation(
       trpc.gameSession.setTileVisibility.mutationOptions({
-        onSuccess: () => {
-          if (sessionId)
-            void queryClient.invalidateQueries(
-              trpc.gameSession.get.queryOptions({ sessionId })
-            );
-          void queryClient.invalidateQueries({
-            queryKey: trpc.map.getChunks.pathKey(),
-          });
+        onSuccess: async () => {
+          await Promise.all([
+            sessionId
+              ? queryClient.invalidateQueries(
+                  trpc.gameSession.get.queryOptions({ sessionId })
+                )
+              : undefined,
+            queryClient.invalidateQueries({
+              queryKey: trpc.map.getChunks.pathKey(),
+            }),
+          ]);
         },
         onError: (error) => toast.error(error.message),
       })
@@ -96,6 +99,7 @@ export function ExistingMapEditor({
         key={mapId}
         map={map}
         playMode={!!sessionId}
+        sessionId={sessionId}
         sessionShowTiles={sessionShowTiles}
         sessionExpiresAt={sessionExpiresAt}
         changingTileVisibility={changingTileVisibility}

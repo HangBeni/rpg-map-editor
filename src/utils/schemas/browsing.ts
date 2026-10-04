@@ -85,13 +85,37 @@ export const tokenBrowsingSearchSchema = z.object({
     .default(TOKEN_FETCH_SIZE),
 });
 
+export const itemVisibilityValues = [
+  'all',
+  'public',
+  'owned',
+  'shared',
+] as const;
+export const itemVisibilitySchema = z
+  .enum(itemVisibilityValues)
+  .catch('all')
+  .default('all');
+
 export const mapListInputSchema = z.object({
   manageableOnly: z.boolean().optional(),
   cursor: z.number().int().nonnegative().nullish(),
   limit: z.number().int().positive().max(100).catch(5).default(5),
   search: z.string().trim().catch('').default(''),
   sorting: mapTableSortingSchema,
+  visibility: itemVisibilitySchema,
 });
+
+export const tokenTemplateTypeFilterValues = [
+  'all',
+  'character',
+  'npc',
+  'monster',
+  'neutral',
+] as const;
+export const tokenTemplateTypeFilterSchema = z
+  .enum(tokenTemplateTypeFilterValues)
+  .catch('all')
+  .default('all');
 
 export const tokenTemplateListInputSchema = z.object({
   cursor: z.number().int().nonnegative().nullish(),
@@ -99,6 +123,8 @@ export const tokenTemplateListInputSchema = z.object({
   search: z.string().trim().catch('').default(''),
   sorting: tokenTableSortingSchema,
   tags: tokenTemplateTagFilterSchema,
+  type: tokenTemplateTypeFilterSchema,
+  visibility: itemVisibilitySchema,
 });
 
 export type DashboardItemType = z.infer<typeof dashboardItemTypeSchema>;
@@ -106,6 +132,10 @@ export type MapBrowsingSearch = z.infer<typeof mapBrowsingSearchSchema>;
 export type TokenBrowsingSearch = z.infer<typeof tokenBrowsingSearchSchema>;
 export type MapTableSortColumn = z.infer<typeof mapTableSortColumnSchema>;
 export type TokenTableSortColumn = z.infer<typeof tokenTableSortColumnSchema>;
+export type ItemVisibility = z.infer<typeof itemVisibilitySchema>;
+export type TokenTemplateTypeFilter = z.infer<
+  typeof tokenTemplateTypeFilterSchema
+>;
 
 export const mapBrowsingSearchDefaults = {
   mapSearch: '',

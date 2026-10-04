@@ -69,20 +69,20 @@ export const Route = createFileRoute('/_protected/map/$id')({
     }
     return { newMap: false, id };
   },
-  onEnter: ({ context: { auth }, params: { id } }) => {
-    cleanupInactiveMapCollections(
+  onEnter: async ({ context: { auth }, params: { id } }) => {
+    await cleanupInactiveMapCollections(
       auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined,
       auth?.user.id
     );
   },
-  onStay: ({ context: { auth }, params: { id } }) => {
-    cleanupInactiveMapCollections(
+  onStay: async ({ context: { auth }, params: { id } }) => {
+    await cleanupInactiveMapCollections(
       auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined,
       auth?.user.id
     );
   },
-  onLeave: () => {
-    cleanupInactiveMapCollections(undefined);
+  onLeave: async () => {
+    await cleanupInactiveMapCollections(undefined);
   },
   component: RouteComponent,
 });

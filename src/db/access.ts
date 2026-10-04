@@ -36,7 +36,7 @@ export async function resolveSessionAccess(
     .select({
       session: gameSession,
       role: sessionMember.role,
-      expired: sql<boolean>`${gameSession.expiresAt} <= statement_timestamp()`,
+      expiresInMs: sql<number>`greatest(0, extract(epoch from (${gameSession.expiresAt} - statement_timestamp())) * 1000)::double precision`,
     })
     .from(gameSession)
     .innerJoin(
@@ -50,8 +50,13 @@ export async function resolveSessionAccess(
     .limit(1);
 
   if (!access) return { allowed: false, reason: 'not_member' } as const;
-  if (access.expired) return { allowed: false, reason: 'expired' } as const;
-  return { allowed: true, role: access.role, session: access.session } as const;
+  if (access.expiresInMs <= 0)
+    return {
+      allowed: false,
+      reason: 'expired',
+      expiresAt: access.session.expiresAt,
+    } as const;
+  return { allowed: true, ...access } as const;
 }
 
 export const getMapAccessRole = async (

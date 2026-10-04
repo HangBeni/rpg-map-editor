@@ -62,9 +62,9 @@ export function SessionToolbar({
     });
 
   // GM navigation only moves the GM's own view; it never touches the shared map.
-  const handleNavigate = (nextMapId: string) => {
+  const handleNavigate = async (nextMapId: string) => {
     if (nextMapId === mapId) return;
-    void goToMap(nextMapId);
+    await goToMap(nextMapId);
   };
 
   // Sharing is the only action that moves players/viewers: it sets the shared map.
@@ -167,7 +167,7 @@ export function SessionToolbar({
               <Button
                 type='button'
                 disabled={adding || !sourceMapId}
-                onClick={() => void handleAdd()}>
+                onClick={handleAdd}>
                 {adding ? t`Adding…` : t`Add map`}
               </Button>
             </DialogContent>
@@ -183,7 +183,7 @@ export function SessionToolbar({
               variant='outline'
               disabled={switching}
               className='border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800'
-              onClick={() => void handleShare()}>
+              onClick={handleShare}>
               <Eye />
               {switching ? t`Sharing…` : t`Share`}
             </Button>

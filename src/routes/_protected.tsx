@@ -1,11 +1,6 @@
-import { useLingui } from '@lingui/react/macro';
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
-import { LanguageSwitcher } from '@/components/language-switcher';
-import SignOutButton from '@/components/sign-out-button';
-import { ThemeSwitcher } from '@/components/theme-switcher';
-import { Button } from '@/components/ui/button';
-import { mapBrowsingSearchDefaults } from '@/utils/schemas/browsing';
+import { Navbar } from '@/components/navbar';
 
 export const Route = createFileRoute('/_protected')({
   component: RouteComponent,
@@ -15,22 +10,12 @@ export const Route = createFileRoute('/_protected')({
 });
 
 function RouteComponent() {
-  const { t } = useLingui();
   return (
-    <div className='flex flex-col gap-2 p-2'>
-      <div className='flex gap-2'>
-        <LanguageSwitcher />
-        <ThemeSwitcher />
-      </div>
-      <div className='flex flex-wrap gap-2'>
-        <Route.Link to='/dashboard' search={mapBrowsingSearchDefaults}>
-          <Button variant='outline' type='button'>
-            {t`Dashboard`}
-          </Button>
-        </Route.Link>
-        <SignOutButton />
-      </div>
-      <Outlet />
+    <div className='flex min-h-screen flex-col'>
+      <Navbar />
+      <main className='flex-1'>
+        <Outlet />
+      </main>
     </div>
   );
 }

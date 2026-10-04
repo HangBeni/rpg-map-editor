@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { ulid } from 'ulidx';
@@ -32,11 +34,14 @@ export async function duplicateAsPlayMap(
     )
     .where(eq(map.id, sourceMapId));
   if (!source)
-    throw new TRPCError({ code: 'NOT_FOUND', message: 'Source map not found' });
+    throw new TRPCError({
+      code: 'NOT_FOUND',
+      message: i18n.t(msg`Source map not found`),
+    });
   if (source.map.kind !== 'saved')
     throw new TRPCError({
       code: 'BAD_REQUEST',
-      message: 'Only saved maps can be copied into a session',
+      message: i18n.t(msg`Only saved maps can be copied into a session`),
     });
   const role = resolveMapAccessRole(
     { ...source.map, memberRole: source.memberRole },

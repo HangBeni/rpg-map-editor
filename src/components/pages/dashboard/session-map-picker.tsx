@@ -73,7 +73,9 @@ export function SessionMapPicker({
               <Button
                 type='button'
                 variant='outline'
-                onClick={() => void refetch()}>
+                onClick={async () => {
+                  await refetch();
+                }}>
                 {t`Retry loading maps`}
               </Button>
             </div>
@@ -106,7 +108,9 @@ export function SessionMapPicker({
           type='button'
           variant='outline'
           disabled={isFetchingNextPage || disabled}
-          onClick={() => void fetchNextPage()}>
+          onClick={async () => {
+            await fetchNextPage();
+          }}>
           {t`Load more`}
         </Button>
       ) : null}

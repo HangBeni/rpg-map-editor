@@ -32,11 +32,9 @@ const inputSchema = z.object({
 });
 
 /**
- * Crop and/or rotate a stored image asset.
- *
- * The original object is left untouched in S3. The result is written under
- * the `<asset_id>_manipulation/` folder and recorded as a new asset row so
- * it shows up as its own item in the asset list.
+ * Crop and/or rotate a stored image asset. The original is left untouched in
+ * S3; the result is written under `<asset_id>_manipulation/` and recorded as
+ * a new asset row so it shows up as its own item in the asset list.
  */
 export const manipulateAsset = createServerFn({ method: 'POST' })
   .validator((data) => inputSchema.parse(data))

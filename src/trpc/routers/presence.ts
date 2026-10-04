@@ -36,7 +36,7 @@ export const presenceRouter = router({
     .input(presenceMapInputSchema)
     .subscription(async function* ({ ctx, input, signal }) {
       await requireMap(input.mapId, ctx.auth.user.id);
-      const events = presenceChanges(input.mapId, signal);
+      const events = presenceChanges(signal);
       yield listPresence(input.mapId);
       try {
         for await (const { channel } of events) {

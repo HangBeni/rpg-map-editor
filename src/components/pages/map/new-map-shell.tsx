@@ -16,11 +16,11 @@ export function NewMapShell() {
   });
   const { mutateAsync: insert } = useMutation(
     trpc.map.insert.mutationOptions({
-      onSuccess: (data) => {
-        queryClient.invalidateQueries({
+      onSuccess: async (data) => {
+        await queryClient.invalidateQueries({
           queryKey: trpc.map.getMapById.queryKey(),
         });
-        void navigate({
+        await navigate({
           to: '/map/$id',
           params: {
             id: data,
@@ -77,9 +77,7 @@ export function NewMapShell() {
             <form.AppField name='public'>
               {({ CheckboxField, state }) => (
                 <CheckboxField
-                  label={
-                    state.value ? t`Public` : t`Private ( Share with anybody)`
-                  }
+                  label={state.value ? t`Public` : t`Private ( Share later )`}
                 />
               )}
             </form.AppField>

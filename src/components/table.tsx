@@ -141,7 +141,7 @@ export function DataGridTable<TData>(props: DataGridTableProps<TData>) {
 
       <div
         className={cn(
-          'relative h-105 max-w-full overflow-y-scroll',
+          'relative h-svh max-w-full overflow-y-scroll',
           props.scrollClassName
         )}
         onScroll={(event) => fetchMoreOnBottomReached(event.currentTarget)}

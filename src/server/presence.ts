@@ -1,3 +1,5 @@
+import { RefetchChannel } from '@/utils/refetch-channels';
+
 import { collectionChanges, publishCollectionChange } from './collection-sync';
 
 const TIMEOUT_MS = 30_000;
@@ -7,6 +9,12 @@ const sessions = new Map<
 >();
 
 const channel = (mapId: string) => `presence:${mapId}`;
+
+function notifyPresence(mapId: string) {
+  publishCollectionChange(channel(mapId));
+  // Discovery contains no presence identities; the authorized list returns counts.
+  publishCollectionChange(RefetchChannel.sessionDiscovery);
+}
 
 export function listPresence(mapId: string) {
   return [
@@ -26,7 +34,7 @@ export function pingPresence(mapId: string, sessionId: string, userId: string) {
   }
   const isNew = !mapSessions.has(sessionId);
   mapSessions.set(sessionId, { userId, seen: Date.now() });
-  if (isNew) publishCollectionChange(channel(mapId));
+  if (isNew) notifyPresence(mapId);
 }
 
 export function leavePresence(
@@ -38,23 +46,30 @@ export function leavePresence(
   if (mapSessions?.get(sessionId)?.userId !== userId) return;
   mapSessions.delete(sessionId);
   if (mapSessions.size === 0) sessions.delete(mapId);
-  publishCollectionChange(channel(mapId));
+  notifyPresence(mapId);
 }
 
-export function presenceChanges(mapId: string, signal?: AbortSignal) {
+export function presenceChanges(signal?: AbortSignal) {
   return collectionChanges(signal);
 }
 
-setInterval(() => {
-  const now = Date.now();
-  for (const [mapId, mapSessions] of sessions) {
-    let changed = false;
-    for (const [sessionId, session] of mapSessions) {
-      if (now - session.seen <= TIMEOUT_MS) continue;
-      mapSessions.delete(sessionId);
-      changed = true;
+export function startPresenceCleanup() {
+  const interval = setInterval(() => {
+    const now = Date.now();
+    for (const [mapId, mapSessions] of sessions) {
+      let changed = false;
+      for (const [sessionId, session] of mapSessions) {
+        if (now - session.seen <= TIMEOUT_MS) continue;
+        mapSessions.delete(sessionId);
+        changed = true;
+      }
+      if (mapSessions.size === 0) sessions.delete(mapId);
+      if (changed) notifyPresence(mapId);
     }
-    if (mapSessions.size === 0) sessions.delete(mapId);
-    if (changed) publishCollectionChange(channel(mapId));
-  }
-}, 10_000).unref?.();
+  }, 10_000);
+  interval.unref?.();
+  return () => {
+    clearInterval(interval);
+    sessions.clear();
+  };
+}

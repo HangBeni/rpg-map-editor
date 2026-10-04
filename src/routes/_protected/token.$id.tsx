@@ -308,8 +308,8 @@ function TokenEditorShell({
                           <TemplateRailLoadMoreItem
                             disabled={isFetchingNextPage}
                             loading={isFetchingNextPage}
-                            onLoadMore={() => {
-                              void fetchNextPage();
+                            onLoadMore={async () => {
+                              await fetchNextPage();
                             }}
                           />
                         ) : null}
@@ -321,8 +321,8 @@ function TokenEditorShell({
                 <VirtualRailList
                   hasNextPage={hasNextPage}
                   isFetchingNextPage={isFetchingNextPage}
-                  onLoadMore={() => {
-                    void fetchNextPage();
+                  onLoadMore={async () => {
+                    await fetchNextPage();
                   }}
                   railItems={railItems}
                   renderItem={renderRailItem}

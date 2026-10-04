@@ -9,6 +9,7 @@ import {
   exists,
   ilike,
   inArray,
+  ne,
   or,
   sql,
 } from 'drizzle-orm';
@@ -111,8 +112,25 @@ export const tokenTemplateRouter = router({
         eq(tokenTemplate.createdBy, auth.user.id),
         eq(tokenTemplate.public, true)
       );
+      const visibilityFilter =
+        input.visibility === 'all'
+          ? undefined
+          : input.visibility === 'public'
+            ? eq(tokenTemplate.public, true)
+            : input.visibility === 'owned'
+              ? eq(tokenTemplate.createdBy, auth.user.id)
+              : and(
+                  eq(tokenTemplate.public, true),
+                  ne(tokenTemplate.createdBy, auth.user.id)
+                );
+      const typeFilter =
+        input.type === 'all'
+          ? undefined
+          : sql`${tokenTemplateTypeCategory} = ${input.type}`;
       const where = and(
         userTemplate,
+        visibilityFilter,
+        typeFilter,
         trimmedSearch
           ? or(
               ilike(tokenTemplate.name, searchPattern),
@@ -163,6 +181,22 @@ export const tokenTemplateRouter = router({
         },
       };
     }),
+  listTags: protectedProcedure.query(async ({ ctx: { auth } }) => {
+    const userTemplate = or(
+      eq(tokenTemplate.createdBy, auth.user.id),
+      eq(tokenTemplate.public, true)
+    );
+    const tagValue = sql<string>`btrim(template_tag.value)`;
+    const rows = await db
+      .selectDistinct({ tag: tagValue })
+      .from(tokenTemplate)
+      .crossJoinLateral(
+        sql`jsonb_array_elements_text(${tokenTemplateTagsJson}) as template_tag(value)`
+      )
+      .where(and(userTemplate, sql`${tagValue} <> ''`))
+      .orderBy(asc(tagValue));
+    return rows.map(({ tag }) => tag);
+  }),
   getById: protectedProcedure
     .input(tokenTemplateGetByIdSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {

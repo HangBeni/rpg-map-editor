@@ -1,6 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  redirect,
+  useRouter,
+  type ErrorComponentProps,
+} from '@tanstack/react-router';
 import { Suspense, useEffect, useRef, useState } from 'react';
 
 import { cleanupInactiveMapCollections } from '@/collections/map-editor';
@@ -11,7 +16,7 @@ import { getTokenTemplatesCollection } from '@/collections/token-templates';
 import { subscribeCollection } from '@/collections/utils/subscribe';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
 import { SessionToolbar } from '@/components/pages/map/session-toolbar';
-import { Button } from '@/components/ui/button';
+import { SessionUnavailable } from '@/components/pages/map/session-unavailable';
 import { Loader } from '@/components/ui/loader';
 import { sessionSearchSchema } from '@/db/schemas/game-session/validation';
 import { joinGameSession } from '@/server/join-session';
@@ -64,7 +69,22 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
   },
   onLeave: () => cleanupInactiveMapCollections(undefined),
   component: SessionPage,
+  errorComponent: SessionRouteError,
 });
+
+function SessionRouteError({ error }: ErrorComponentProps) {
+  const { sessionId } = Route.useParams();
+  const router = useRouter();
+  return (
+    <SessionUnavailable
+      sessionId={sessionId}
+      errorMessage={error instanceof Error ? error.message : undefined}
+      onRetry={async () => {
+        await router.invalidate();
+      }}
+    />
+  );
+}
 
 function SessionPage() {
   const { sessionId } = Route.useParams();
@@ -88,10 +108,11 @@ function SessionContent({ sessionId }: { sessionId: string }) {
   } = useMutation({
     mutationFn: (input: { sessionId: string }) =>
       joinGameSession({ data: input }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries(
+    onSuccess: async () => {
+      await queryClient.invalidateQueries(
         trpc.gameSession.get.queryOptions({ sessionId })
       );
+      await queryClient.invalidateQueries({ queryKey: ['active-session'] });
     },
   });
   const joinStarted = useRef(false);
@@ -148,14 +169,15 @@ function SessionContent({ sessionId }: { sessionId: string }) {
 
   if (sessionQuery.isError || joinError)
     return (
-      <div role='alert' className='grid gap-2 p-4'>
-        <p>{sessionQuery.error?.message ?? joinError?.message}</p>
-        <Button
-          onClick={() => {
-            void sessionQuery.refetch();
-            join({ sessionId });
-          }}>{t`Retry`}</Button>
-      </div>
+      <SessionUnavailable
+        sessionId={sessionId}
+        errorMessage={sessionQuery.error?.message ?? joinError?.message}
+        onRetry={async () => {
+          const refresh = sessionQuery.refetch();
+          join({ sessionId });
+          await refresh;
+        }}
+      />
     );
   if (!joined || !session) return <Loader />;
   if (!mapId || !session.maps.some((map) => map.id === mapId))

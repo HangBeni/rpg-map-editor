@@ -59,6 +59,7 @@ interface MapEditorProps {
   map?: MapWithChunks | undefined;
   newMap?: boolean;
   playMode?: boolean;
+  sessionId?: string;
   sessionControls?: ReactNode;
   sessionToolbar?: 'open' | 'closed';
   sessionShowTiles?: boolean;
@@ -73,6 +74,7 @@ export default function MapEditor({
   map,
   newMap = false,
   playMode = false,
+  sessionId,
   sessionControls,
   sessionToolbar,
   sessionShowTiles = false,
@@ -278,8 +280,8 @@ export default function MapEditor({
     },
     [t]
   );
-  const invalidateTileLibrary = useCallback(() => {
-    void queryClient.invalidateQueries({
+  const invalidateTileLibrary = useCallback(async () => {
+    await queryClient.invalidateQueries({
       queryKey: trpc.tileDefinition.list.pathKey(),
     });
   }, [queryClient, trpc.tileDefinition.list]);
@@ -291,7 +293,7 @@ export default function MapEditor({
           trpc.tileDefinition.list.queryKey(),
           (current) => [...(current ?? []), created]
         );
-        invalidateTileLibrary();
+        await invalidateTileLibrary();
         return created;
       } catch (error) {
         showTileError(error);
@@ -317,7 +319,7 @@ export default function MapEditor({
               item.id === updated.id ? updated : item
             )
         );
-        invalidateTileLibrary();
+        await invalidateTileLibrary();
         return updated;
       } catch (error) {
         showTileError(error);
@@ -341,7 +343,7 @@ export default function MapEditor({
           (current) => (current ?? []).filter((item) => item.id !== id)
         );
         setActiveTileId((current) => (current === id ? null : current));
-        invalidateTileLibrary();
+        await invalidateTileLibrary();
       } catch (error) {
         showTileError(error);
         throw error;
@@ -472,7 +474,7 @@ export default function MapEditor({
     canPlaceToken,
     activeTileId: activeTile?.id ?? null,
     onCreateTile: handleCreateTile,
-    onComplexTileCreated: (tile: TileDefinition) => {
+    onComplexTileCreated: async (tile: TileDefinition) => {
       queryClient.setQueryData<TileDefinition[]>(
         trpc.tileDefinition.list.queryKey(),
         (current) => [
@@ -480,10 +482,12 @@ export default function MapEditor({
           tile,
         ]
       );
-      invalidateTileLibrary();
-      void queryClient.invalidateQueries({
-        queryKey: trpc.asset.list.queryKey(),
-      });
+      await Promise.all([
+        invalidateTileLibrary(),
+        queryClient.invalidateQueries({
+          queryKey: trpc.asset.list.queryKey(),
+        }),
+      ]);
     },
     onDeleteTile: handleDeleteTile,
     onOpenChange: setTokenLibraryOpen,
@@ -497,7 +501,9 @@ export default function MapEditor({
     onUpdateTile: handleUpdateTile,
     isError: tileDefinitionsQuery.isError,
     isLoading: tileDefinitionsQuery.isPending,
-    onRetry: () => void tileDefinitionsQuery.refetch(),
+    onRetry: async () => {
+      await tileDefinitionsQuery.refetch();
+    },
     open: tokenLibraryOpen,
     search,
     setSearch,
@@ -619,6 +625,7 @@ export default function MapEditor({
         newMap={newMap}
         mapId={map?.id}
         expiresAt={sessionExpiresAt}
+        sessionId={sessionId}
       />
 
       {map?.accessRole !== 'player' ? sessionControls : null}
@@ -716,7 +723,9 @@ export default function MapEditor({
                   <Button
                     variant='outline'
                     className='min-h-11'
-                    onClick={() => void refetch()}>{t`Retry`}</Button>
+                    onClick={async () => {
+                      await refetch();
+                    }}>{t`Retry`}</Button>
                 ) : null}
               </div>
             ) : null}

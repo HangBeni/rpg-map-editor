@@ -27,6 +27,7 @@ import type {
   TileDefinition,
   TileDefinitionInsert,
 } from '@/db/schemas/tile-definition/validation';
+import { useObjectUrl } from '@/hooks/use-object-url';
 import { cn } from '@/utils';
 import { getTileTextColor } from '@/utils/tile-data';
 
@@ -60,6 +61,7 @@ type TileForm = {
   category: string;
   color: string;
   previewUrl: string | null;
+  previewFile?: File;
 };
 
 export function TileLibraryContent({
@@ -82,7 +84,7 @@ export function TileLibraryContent({
   activeTileId: string | null;
   className?: string;
   onCreateTile: (tile: TileDefinitionInsert) => Promise<TileDefinition>;
-  onComplexTileCreated: (tile: TileDefinition) => void;
+  onComplexTileCreated: (tile: TileDefinition) => void | Promise<void>;
   onDeleteTile: (id: string) => Promise<unknown>;
   onRetry: () => void;
   onSelectTile: (tile: TileDefinition | null) => void;
@@ -101,6 +103,10 @@ export function TileLibraryContent({
   const { auth } = useRouteContext({ from: '/_protected' });
   const [sharingTile, setSharingTile] = useState<TileDefinition | null>(null);
   const [form, setForm] = useState<TileForm | null>(null);
+  const uploadedPreviewUrl = useObjectUrl(form?.previewFile);
+  const formPreviewUrl = form?.previewFile
+    ? uploadedPreviewUrl
+    : form?.previewUrl;
   const [complexOpen, setComplexOpen] = useState(false);
   const [editingComplexTile, setEditingComplexTile] =
     useState<TileDefinition | null>(null);
@@ -202,7 +208,8 @@ export function TileLibraryContent({
           ? {
               ...current,
               assetId: uploaded.id,
-              previewUrl: URL.createObjectURL(file),
+              previewUrl: null,
+              previewFile: file,
             }
           : current
       );
@@ -309,10 +316,10 @@ export function TileLibraryContent({
                 <Upload />
                 {uploading ? t`Uploading…` : t`Upload texture`}
               </Button>
-              {form.previewUrl ? (
+              {formPreviewUrl ? (
                 <img
                   alt=''
-                  src={form.previewUrl}
+                  src={formPreviewUrl}
                   className='h-8 w-8 rounded-md border border-zinc-700 object-cover'
                 />
               ) : null}
@@ -324,7 +331,12 @@ export function TileLibraryContent({
                   onClick={() =>
                     setForm((current) =>
                       current
-                        ? { ...current, assetId: null, previewUrl: null }
+                        ? {
+                            ...current,
+                            assetId: null,
+                            previewUrl: null,
+                            previewFile: undefined,
+                          }
                         : current
                     )
                   }>
@@ -406,7 +418,9 @@ export function TileLibraryContent({
                                   {t`Cancel`}
                                 </Button>
                                 <Button
-                                  onClick={() => void remove(tile.id)}
+                                  onClick={async () => {
+                                    await remove(tile.id);
+                                  }}
                                   size='sm'
                                   type='button'
                                   variant='destructive'>
@@ -512,8 +526,8 @@ export function TileLibraryContent({
             setComplexOpen(false);
             setEditingComplexTile(null);
           }}
-          onSaved={(tile) => {
-            onComplexTileCreated(tile);
+          onSaved={async (tile) => {
+            await onComplexTileCreated(tile);
             onSelectTile(tile);
           }}
         />

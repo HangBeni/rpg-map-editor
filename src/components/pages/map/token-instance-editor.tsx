@@ -311,7 +311,7 @@ export function TokenInstanceEditor({
 
           <details className='rounded-lg border bg-card/40 text-xs'>
             <summary className='cursor-pointer px-4 py-3 font-medium text-foreground'>
-              {t`Record details`}
+              {t`Token details`}
             </summary>
             <dl className='grid gap-2 border-t px-4 py-3 font-mono text-[11px] text-muted-foreground'>
               <RecordDetail label={t`Token ID`} value={token.id} />

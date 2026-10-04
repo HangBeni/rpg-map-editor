@@ -46,7 +46,7 @@ export function ComplexTileManager({
 }: {
   tile?: TileDefinition;
   onClose: () => void;
-  onSaved: (tile: TileDefinition) => void;
+  onSaved: (tile: TileDefinition) => void | Promise<void>;
 }) {
   const { t } = useLingui();
   const [layers, setLayers] = useState<Layer[]>([]);
@@ -295,7 +295,7 @@ export function ComplexTileManager({
       );
       for (const layer of layers) data.append('files', layer.file);
       const saved = await createComplexTile({ data });
-      onSaved(saved);
+      await onSaved(saved);
       onClose();
     } catch (error) {
       toast.error(t`Failed to save the complex tile`, {
@@ -591,7 +591,7 @@ export function ComplexTileManager({
                 disabled={
                   busy || !layers.length || !name.trim() || !category.trim()
                 }
-                onClick={() => void save()}>
+                onClick={save}>
                 {saving ? t`Saving…` : t`Save complex tile`}
               </Button>
               <Button

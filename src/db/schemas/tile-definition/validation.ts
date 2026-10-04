@@ -47,7 +47,7 @@ export const tileDefinitionInsertSchema = z
     color: tileColorSchema,
   })
   .refine((value) => value.character || value.assetId, {
-    message: 'Provide a character or a texture',
+    error: () => t`Provide a character or a texture`,
   });
 
 export const tileDefinitionUpdateSchema = tileDefinitionInsertSchema.safeExtend(
