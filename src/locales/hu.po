@@ -112,7 +112,7 @@ msgid "10 × 10 workspace"
 msgstr "10 × 10-es munkaterület"
 
 msgid "A tile changed while this stroke was being edited."
-msgstr "A csempe megváltozott, miközben ezt a vonalat szerkesztetted."
+msgstr "A csempe megváltozott, miközben ezt szerkesztetted."
 
 msgid "Abilities"
 msgstr "Képességek"
@@ -199,7 +199,7 @@ msgid "Bring forward"
 msgstr "Előrébb hozás"
 
 msgid "Browse your maps and tokens, then jump into a session."
-msgstr "Böngéssz a térképeid és tokeneid között, majd ugralj be egy munkamenetbe."
+msgstr "Böngéssz a térképeid és tokeneid között, majd ugorj be egy játékba."
 
 msgid "Cancel"
 msgstr "Mégse"
@@ -261,14 +261,14 @@ msgstr "Nem sikerült módosítani a csempe hozzáférését"
 msgid "Create"
 msgstr "Létrehozás"
 
-msgid "Create a map or change filters to see results here."
-msgstr "Hozzon létre egy térképet vagy módosítsa a szűrőket, hogy itt lássa az eredményeket."
+msgid "Create a map or change filters"
+msgstr "Hozz létre egy térképet vagy módosítsd a szűrőket."
 
 msgid "Create a tile to start painting this map."
 msgstr "Hozz létre egy lapkát, hogy rajzolhass erre a térképre."
 
-msgid "Create a token template or change filters to see results here."
-msgstr "Hozzon létre egy token sablont vagy módosítsa a szűrőket, hogy itt lássa az eredményeket."
+msgid "Create a token template or change filters"
+msgstr "Hozz létre egy token sablont vagy módosítsd a szűrőket"
 
 msgid "Create and manage templates"
 msgstr "Sablonok létrehozása és kezelése"
@@ -305,9 +305,6 @@ msgstr "Egyéni csoportok"
 
 msgid "Dark"
 msgstr "Sötét"
-
-msgid "Dashboard"
-msgstr "Irányítópult"
 
 msgid "Decor"
 msgstr "Díszítés"
@@ -885,8 +882,8 @@ msgstr "Az előnézet nem érhető el"
 msgid "Private"
 msgstr "Privát"
 
-msgid "Private ( Share with anybody)"
-msgstr "Privát ( Oszd meg bárkivel )"
+msgid "Private ( Share later )"
+msgstr "Privát ( oszd meg később )"
 
 msgid "Private template notes"
 msgstr "Privát sablon megjegyzések"
@@ -908,9 +905,6 @@ msgstr "A lehelyezett token csak olvasható adatai."
 
 msgid "Recent"
 msgstr "Legfrissebb"
-
-msgid "Record details"
-msgstr "Rekord adatai"
 
 msgid "Redo"
 msgstr "Újra"
@@ -986,7 +980,7 @@ msgid "Retry"
 msgstr "Újrapróbálás"
 
 msgid "Retry loading maps"
-msgstr "Újrapróbálkozás a térképek betöltésével"
+msgstr "Újrapróbálkozás betöltéssel"
 
 msgid "Reusable actions, traits, or stat rows for this template."
 msgstr "Újrahasznosítható akciók, tulajdonságok vagy stat sorok ehhez a sablonhoz."
@@ -1118,7 +1112,7 @@ msgid "Set a map-specific name and choose who can see this token."
 msgstr "Adj meg egy térképspecifikus nevet, és válaszd ki, kik láthatják ezt a tokent."
 
 msgid "Set new session"
-msgstr "Állítsa be az új munkamenetet"
+msgstr "Új játék indítása"
 
 msgid "Set up a new map"
 msgstr "Új térkép beállítása"
@@ -1164,7 +1158,7 @@ msgid "Sign In"
 msgstr "Bejelentkezés"
 
 msgid "Sign in to your account"
-msgstr "Jelentkezzen be a fiókjába"
+msgstr "Jelentkezz be a fiókodba"
 
 msgid "Sign out"
 msgstr "Kijelentkezés"
@@ -1264,7 +1258,7 @@ msgid "Tile name"
 msgstr "Lapka neve"
 
 msgid "Tile stroke is too long; try a shorter drag"
-msgstr "A lapka húzás túl hosszú; próbálj rövidebbet"
+msgstr "A lapkahúzás túl hosszú; próbálj rövidebbet"
 
 msgid "Tiles could not be loaded. This area may contain content."
 msgstr "Nem sikerült betölteni a lapkákat. Ez a terület tartalmazhat tartalmat."
@@ -1278,6 +1272,9 @@ msgstr "A tokengyűjtemény nem érhető el"
 msgid "Token Creator"
 msgstr "Token készítő"
 
+msgid "Token details"
+msgstr "Token adatai"
+
 msgid "Token ID"
 msgstr "Tokenazonosító"
 
@@ -1285,7 +1282,7 @@ msgid "Token not found"
 msgstr "Token nem található"
 
 msgid "Token size (cells)"
-msgstr "Token mérete (cellák)"
+msgstr "Token mérete (cellákban)"
 
 msgid "Token template id is undefined"
 msgstr "Token sablon azonosító nincs meghatározva"
@@ -1303,7 +1300,7 @@ msgid "Tokens"
 msgstr "Tokenek"
 
 msgid "Try Again"
-msgstr "Próbálja újra"
+msgstr "Próbáld újra"
 
 msgid "Type"
 msgstr "Típus"
@@ -1397,13 +1394,6 @@ msgstr "Látható lapkák"
 
 msgid "Water"
 msgstr "Víz"
-
-#. placeholder {0}: auth.user.name
-msgid "Welcome Public {0}!"
-msgstr "Üdvözöljük a nyilvános felületen, {0}!"
-
-msgid "Welcome Public!"
-msgstr "Üdvözöljük a nyilvános felületen!"
 
 msgid "Welcome to TTRPG map editor"
 msgstr "Üdvözöljük a TTRPG térkép szerkesztőben"

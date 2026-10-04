@@ -295,14 +295,14 @@ msgstr "Could not update tile access"
 msgid "Create"
 msgstr "Create"
 
-msgid "Create a map or change filters to see results here."
-msgstr "Create a map or change filters to see results here."
+msgid "Create a map or change filters"
+msgstr "Create a map or change filters"
 
 msgid "Create a tile to start painting this map."
 msgstr "Create a tile to start painting this map."
 
-msgid "Create a token template or change filters to see results here."
-msgstr "Create a token template or change filters to see results here."
+msgid "Create a token template or change filters"
+msgstr "Create a token template or change filters"
 
 msgid "Create and manage templates"
 msgstr "Create and manage templates"
@@ -339,9 +339,6 @@ msgstr "Custom Groups"
 
 msgid "Dark"
 msgstr "Dark"
-
-msgid "Dashboard"
-msgstr "Dashboard"
 
 msgid "Decor"
 msgstr "Decor"
@@ -919,8 +916,8 @@ msgstr "Preview unavailable"
 msgid "Private"
 msgstr "Private"
 
-msgid "Private ( Share with anybody)"
-msgstr "Private ( Share with anybody)"
+msgid "Private ( Share later )"
+msgstr "Private ( Share later )"
 
 msgid "Private template notes"
 msgstr "Private template notes"
@@ -942,9 +939,6 @@ msgstr "Read-only details for this placed token."
 
 msgid "Recent"
 msgstr "Recent"
-
-msgid "Record details"
-msgstr "Record details"
 
 msgid "Redo"
 msgstr "Redo"
@@ -1312,6 +1306,9 @@ msgstr "Token collection is not available"
 msgid "Token Creator"
 msgstr "Token Creator"
 
+msgid "Token details"
+msgstr "Token details"
+
 msgid "Token ID"
 msgstr "Token ID"
 
@@ -1431,13 +1428,6 @@ msgstr "Visible tiles"
 
 msgid "Water"
 msgstr "Water"
-
-#. placeholder {0}: auth.user.name
-msgid "Welcome Public {0}!"
-msgstr "Welcome Public {0}!"
-
-msgid "Welcome Public!"
-msgstr "Welcome Public!"
 
 msgid "Welcome to TTRPG map editor"
 msgstr "Welcome to TTRPG map editor"

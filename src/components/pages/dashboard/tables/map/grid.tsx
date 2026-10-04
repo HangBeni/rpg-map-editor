@@ -63,7 +63,7 @@ export default function MapGrid() {
   return (
     <SectionGrid
       count={count}
-      emptyDescription={t`Create a map or change filters to see results here.`}
+      emptyDescription={t`Create a map or change filters`}
       emptyTitle={t`No maps found`}
       endMessage={t`No more loadable maps`}
       icon={Grid2X2}

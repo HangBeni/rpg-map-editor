@@ -91,7 +91,7 @@ export default function TokenGrid() {
   return (
     <SectionGrid
       count={count}
-      emptyDescription={t`Create a token template or change filters to see results here.`}
+      emptyDescription={t`Create a token template or change filters`}
       emptyTitle={t`No tokens found`}
       endMessage={t`No more loadable tokens`}
       extraFilters={

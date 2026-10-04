@@ -77,9 +77,7 @@ export function NewMapShell() {
             <form.AppField name='public'>
               {({ CheckboxField, state }) => (
                 <CheckboxField
-                  label={
-                    state.value ? t`Public` : t`Private ( Share with anybody)`
-                  }
+                  label={state.value ? t`Public` : t`Private ( Share later )`}
                 />
               )}
             </form.AppField>
