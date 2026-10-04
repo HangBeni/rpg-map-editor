@@ -16,11 +16,11 @@ export function NewMapShell() {
   });
   const { mutateAsync: insert } = useMutation(
     trpc.map.insert.mutationOptions({
-      onSuccess: (data) => {
-        queryClient.invalidateQueries({
+      onSuccess: async (data) => {
+        await queryClient.invalidateQueries({
           queryKey: trpc.map.getMapById.queryKey(),
         });
-        void navigate({
+        await navigate({
           to: '/map/$id',
           params: {
             id: data,

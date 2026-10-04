@@ -128,7 +128,7 @@ export function AssetManipulator({
         <Button
           type='button'
           disabled={!hasChanges || isPending}
-          onClick={() => void save()}
+          onClick={async () => await save()}
           size='sm'
           loading={isPending}>
           <Save className='size-4' />

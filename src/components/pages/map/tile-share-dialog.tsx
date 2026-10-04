@@ -100,9 +100,8 @@ export function TileShareDialog({
               <Button
                 type='button'
                 variant='outline'
-                onClick={() => {
-                  void shared.refetch();
-                  void users.refetch();
+                onClick={async () => {
+                  await Promise.all([shared.refetch(), users.refetch()]);
                 }}>
                 {t`Retry`}
               </Button>

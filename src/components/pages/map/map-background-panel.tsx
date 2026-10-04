@@ -178,7 +178,9 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                         : 'border-border hover:border-muted-foreground'
                     )}
                     disabled={uploading}
-                    onClick={() => void handleSelect(texture.id)}
+                    onClick={async () => {
+                      await handleSelect(texture.id);
+                    }}
                     type='button'>
                     {texture.previewUrl && (
                       <img
@@ -213,7 +215,9 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                         deletingId === texture.id ||
                         texture.id === map.backgroundAssetId
                       }
-                      onClick={() => void handleDelete(texture.id)}
+                      onClick={async () => {
+                        await handleDelete(texture.id);
+                      }}
                       variant='destructive'
                       className={cn(
                         buttonVariants({
@@ -237,10 +241,10 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
       <input
         accept='image/jpeg,image/png,image/webp'
         className='hidden'
-        onChange={(event) => {
+        onChange={async (event) => {
           const file = event.target.files?.[0];
           if (file) {
-            void uploadFile(file);
+            await uploadFile(file);
           }
         }}
         ref={fileInputRef}
