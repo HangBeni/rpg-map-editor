@@ -27,11 +27,9 @@ const IMAGE_TYPES: Record<string, string> = {
 };
 
 /**
- * Upload an image to object storage and record it as an `asset` row.
- *
- * The file travels as multipart FormData (never through the tRPC JSON
- * handler) and is streamed to RustFS with the MinIO client. The returned
- * asset id is what callers link to a map (e.g. `map.setBackground`).
+ * Upload an image to object storage and record it as an `asset` row. The file
+ * travels as multipart FormData (never through tRPC JSON) and is streamed to
+ * RustFS; the returned asset id is what callers link to a map.
  */
 export const uploadAsset = createServerFn({ method: 'POST' })
   .validator((data: unknown) => {
