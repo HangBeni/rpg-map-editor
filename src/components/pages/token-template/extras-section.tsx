@@ -13,10 +13,7 @@ import { tokenTemplateFormSchema } from '@/db/schemas/token-template/validation'
 import { cn } from '@/utils';
 import { withForm } from '@/utils/form';
 import { getFieldErrorMessage } from '@/utils/form-errors';
-import {
-  tokenTypeEditorAccentClasses,
-  tokenTypeEditorSurfaceClasses,
-} from '@/utils/token-sheet-styles';
+import { tokenTypeEditorAccentClasses } from '@/utils/token-sheet-styles';
 
 import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
 
@@ -51,24 +48,17 @@ export const ExtrasSection = withForm({
           };
 
           return (
-            <div>
+            <section className='folio-panel folio-notes group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
               <SectionHeader
                 actionLabel={t`Add Tag`}
-                description={t`
-                    Extra notes and searchable labels for template browsing.
-                  `}
+                description={t`Personality, history, and session notes.`}
                 icon={MoreHorizontal}
                 onAdd={addTag}
                 tokenType={tokenType}
-                title={t`Extras`}
+                title={t`Notes & traits`}
               />
               <div className='grid gap-4 pt-4'>
-                <div
-                  className={cn(
-                    'grid gap-3 rounded-lg border bg-linear-to-br from-card via-card to-muted/40 p-3 shadow-sm sm:p-4',
-                    tokenTypeEditorSurfaceClasses
-                  )}
-                  data-token-type={tokenType}>
+                <div className={cn('grid gap-3')} data-token-type={tokenType}>
                   <div className='flex items-center gap-3'>
                     <div
                       className={cn(
@@ -83,8 +73,8 @@ export const ExtrasSection = withForm({
                   <form.AppField name='metadata.extras.notes'>
                     {({ TextareaField }) => (
                       <TextareaField
-                        className='min-h-36 bg-background/80'
-                        placeholder={t`Private template notes`}
+                        className='folio-writing [field-sizing:fixed] min-h-72 resize-y leading-[1.8]'
+                        placeholder={t`Personality, ideals, bonds, backstory…`}
                         required={false}
                       />
                     )}
@@ -116,7 +106,7 @@ export const ExtrasSection = withForm({
                   )}
                 </div>
               </div>
-            </div>
+            </section>
           );
         }}
       </form.AppField>
@@ -157,11 +147,11 @@ function TagField({
             <div className='grid gap-2'>
               {isEditing ? (
                 <Input
-                  aria-invalid={Boolean(error)}
+                  aria-invalid={!!error}
                   autoFocus
                   className={cn(
-                    'h-8 bg-background/80 px-2 font-medium shadow-none',
-                    error && 'border-destructive focus-visible:ring-destructive'
+                    'dnd-input h-8 px-2 font-medium',
+                    error && 'focus-visible:ring-destructive'
                   )}
                   onBlur={onStopEditing}
                   onChange={(event) =>
@@ -170,6 +160,7 @@ function TagField({
                   onKeyDown={(event) => {
                     if (event.nativeEvent.isComposing) return;
                     if (event.key === 'Enter' || event.key === 'Escape') {
+                      event.preventDefault();
                       event.currentTarget.blur();
                     }
                   }}
@@ -177,15 +168,7 @@ function TagField({
                   value={tagField.state.value}
                 />
               ) : (
-                <button
-                  onDoubleClick={onEdit}
-                  onKeyDown={(event) => {
-                    event.preventDefault();
-                    if (event.key === 'Enter') {
-                      onEdit();
-                    }
-                  }}
-                  type='button'>
+                <button onClick={onEdit} type='button'>
                   <Badge
                     className={cn(
                       'h-8 max-w-full min-w-0 justify-start px-2 text-left text-sm font-medium transition hover:bg-accent hover:text-accent-foreground',

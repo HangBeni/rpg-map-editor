@@ -12,7 +12,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import type {
   TokenTemplateAbility,
   TokenTemplateForm,
@@ -22,10 +21,6 @@ import { tokenTemplateFormSchema } from '@/db/schemas/token-template/validation'
 import { cn } from '@/utils';
 import { withForm } from '@/utils/form';
 import { getFieldErrorMessage } from '@/utils/form-errors';
-import {
-  tokenTypeEditorRailClasses,
-  tokenTypeEditorSurfaceClasses,
-} from '@/utils/token-sheet-styles';
 import { createAbility } from '@/utils/token-template';
 
 import {
@@ -75,10 +70,10 @@ export const AbilitiesSection = withForm({
             );
 
           return (
-            <div>
+            <section className='folio-panel group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
               <SectionHeader
                 actionLabel={t`Add Ability`}
-                description={t`Reusable actions, traits, or stat rows for this template.`}
+                description={t`Attacks, spells, and features.`}
                 icon={Sparkles}
                 onAdd={() =>
                   abilitiesField.pushValue(createAbility(items.length))
@@ -99,10 +94,10 @@ export const AbilitiesSection = withForm({
                   <SortableContext
                     items={items.map((item) => item.id)}
                     strategy={verticalListSortingStrategy}>
-                    <ScrollArea>
-                      <div className='max-h-96 pr-3'>
+                    <>
+                      <div className='min-w-0'>
                         <Accordion type='multiple'>
-                          <div className='grid gap-3 pt-4'>
+                          <div className='grid gap-3'>
                             {items.map((item, index) => (
                               <AbilityItem
                                 form={form}
@@ -119,11 +114,11 @@ export const AbilitiesSection = withForm({
                           </div>
                         </Accordion>
                       </div>
-                    </ScrollArea>
+                    </>
                   </SortableContext>
                 </DndContext>
               )}
-            </div>
+            </section>
           );
         }}
       </form.AppField>
@@ -156,21 +151,10 @@ function AbilityItem({
     <SortableItem className='min-w-0' dataTokenType={tokenType} id={item.id}>
       {({ handleProps, isDragging }) => (
         <div
-          className={cn(
-            'relative overflow-hidden rounded-lg border bg-linear-to-br from-card via-card to-muted/40 p-3 shadow-sm transition sm:p-4 md:hover:-translate-y-0.5 md:hover:shadow-md',
-            tokenTypeEditorSurfaceClasses,
-            isDragging && 'shadow-lg'
-          )}
+          className={cn('folio-entry', isDragging && 'shadow-lg')}
           data-token-type={tokenType}>
-          <div
-            className={cn(
-              'absolute inset-y-0 left-0 w-1',
-              tokenTypeEditorRailClasses
-            )}
-            data-token-type={tokenType}
-          />
-          <div className='grid min-w-0 gap-3 pl-1 lg:grid-cols-[auto_minmax(0,1fr)_9rem_auto] lg:items-start'>
-            <div className='flex min-w-0 items-center justify-between gap-2 lg:block'>
+          <div className='folio-ability-row grid grid-cols-[minmax(0,1fr)_5.5rem] items-start gap-3'>
+            <div className='folio-row-tools col-span-full flex items-center justify-between gap-2'>
               <ResponsiveReorderControls
                 canMoveDown={index < totalItems - 1}
                 canMoveUp={index > 0}
@@ -179,17 +163,13 @@ function AbilityItem({
                 onMoveDown={onMoveDown}
                 onMoveUp={onMoveUp}
               />
-              <IconButton
-                className='lg:hidden'
-                label={t`Remove ability`}
-                onClick={onRemove}
-              />
+              <IconButton label={t`Remove ability`} onClick={onRemove} />
             </div>
 
             <form.AppField name={`metadata.abilities[${index}].name`}>
               {({ TextField }) => (
                 <TextField
-                  className='h-10 bg-background/80 font-medium'
+                  className='dnd-input h-10 font-medium'
                   label={t`Name`}
                   placeholder={t`Ability name`}
                 />
@@ -198,20 +178,16 @@ function AbilityItem({
             <form.AppField name={`metadata.abilities[${index}].bonus`}>
               {({ TextField }) => (
                 <TextField
-                  className='h-10 bg-background/80 font-semibold'
+                  className='dnd-input h-10 font-semibold'
                   label={t`Bonus`}
                   placeholder={t`Bonus`}
                   required={false}
                 />
               )}
             </form.AppField>
-            <IconButton
-              className='hidden lg:flex'
-              label={t`Remove ability`}
-              onClick={onRemove}
-            />
+
             <AccordionItem
-              className='min-w-0 border-0 lg:col-span-2 lg:col-start-2'
+              className='col-span-full min-w-0 border-0'
               value={item.id}>
               <form.AppField name={`metadata.abilities[${index}].description`}>
                 {(descriptionField) => {
