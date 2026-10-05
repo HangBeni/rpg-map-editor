@@ -51,6 +51,8 @@ export function NumberField({
           }
           const nextValue = Number(normalized);
           if (!Number.isFinite(nextValue)) return;
+          if (props.max && nextValue > +props.max) return;
+          if (props.min && nextValue < +props.min) return;
           if (Math.abs(nextValue) > Number.MAX_SAFE_INTEGER) return;
           field.handleChange(nextValue);
         }}
