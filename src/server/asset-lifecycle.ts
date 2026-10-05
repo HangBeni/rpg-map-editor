@@ -6,6 +6,7 @@ import {
   map,
   mapChunk,
   tileDefinition,
+  tokenInstance,
   tokenTemplate,
 } from '@/db/schema';
 import { getS3Key, removeObject } from '@/storage/minio';
@@ -13,35 +14,42 @@ import { getS3Key, removeObject } from '@/storage/minio';
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export async function isAssetReferenced(tx: Transaction, assetId: string) {
-  const [backgrounds, templates, tiles, paintedCells] = await Promise.all([
-    tx
-      .select({ id: map.id })
-      .from(map)
-      .where(eq(map.backgroundAssetId, assetId))
-      .limit(1),
-    tx
-      .select({ id: tokenTemplate.id })
-      .from(tokenTemplate)
-      .where(eq(tokenTemplate.iconAssetId, assetId))
-      .limit(1),
-    tx
-      .select({ id: tileDefinition.id })
-      .from(tileDefinition)
-      .where(eq(tileDefinition.assetId, assetId))
-      .limit(1),
-    tx
-      .select({ mapId: mapChunk.mapId })
-      .from(mapChunk)
-      .where(sql`EXISTS (
+  const [backgrounds, templates, tokens, tiles, paintedCells] =
+    await Promise.all([
+      tx
+        .select({ id: map.id })
+        .from(map)
+        .where(eq(map.backgroundAssetId, assetId))
+        .limit(1),
+      tx
+        .select({ id: tokenTemplate.id })
+        .from(tokenTemplate)
+        .where(eq(tokenTemplate.iconAssetId, assetId))
+        .limit(1),
+      tx
+        .select({ id: tokenInstance.id })
+        .from(tokenInstance)
+        .where(sql`${tokenInstance.metadata}->>'iconAssetId' = ${assetId}`)
+        .limit(1),
+      tx
+        .select({ id: tileDefinition.id })
+        .from(tileDefinition)
+        .where(eq(tileDefinition.assetId, assetId))
+        .limit(1),
+      tx
+        .select({ mapId: mapChunk.mapId })
+        .from(mapChunk)
+        .where(sql`EXISTS (
         SELECT 1 FROM jsonb_each(${mapChunk.tiles}) AS cell(key, value)
         WHERE cell.value->>'kind' = 'texture'
           AND cell.value->>'assetId' = ${assetId}
       )`)
-      .limit(1),
-  ]);
+        .limit(1),
+    ]);
   return !!(
     backgrounds.length ||
     templates.length ||
+    tokens.length ||
     tiles.length ||
     paintedCells.length
   );

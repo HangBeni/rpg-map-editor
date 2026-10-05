@@ -15,29 +15,10 @@ msgstr ""
 
 msgid ""
 "\n"
-"                      Add abilities, inventory, custom groups, or notes in the\n"
-"                      token editor.\n"
-"                    "
-msgstr "Képességeket, felszerelést, egyéni csoportokat vagy megjegyzéseket adhatsz a token szerkesztőben."
-
-msgid ""
-"\n"
-"                    Extra notes and searchable labels for template browsing.\n"
-"                  "
-msgstr "További megjegyzések és kereshető címkék a sablonböngészéshez."
-
-msgid ""
-"\n"
 "                  Try searching from the homepage or check our navigation menu\n"
 "                  for all available pages.\n"
 "                "
 msgstr "Keress a kezdőlapról, vagy nézd meg a navigációs menüt az összes elérhető oldalért."
-
-msgid ""
-"\n"
-"                Shape template identity, movement, and sheet defaults.\n"
-"              "
-msgstr "Állítsd be a sablon azonosítását, mozgását és lapértelmezéseit."
 
 msgid ""
 "\n"
@@ -78,13 +59,13 @@ msgstr "Húzz a képen, hogy kijelöld a vágási területet. Az eredeti kép me
 msgid "{0} selected"
 msgstr "{0} kijelölve"
 
-#. placeholder {0}: metadata.stepCount ?? 30
-msgid "{0} steps"
-msgstr "{0} lépés"
-
 #. placeholder {0}: tokens.length
 msgid "{0} tokens on this cell"
 msgstr "{0} token ezen a cellán"
+
+#. placeholder {0}: form.state.values.name
+msgid "{0} Variant"
+msgstr "{0} másolata"
 
 msgid "{days}d {hours}h"
 msgstr "{days}n {hours}ó"
@@ -97,9 +78,6 @@ msgstr "{minutes}p"
 
 msgid "{name} character sheet"
 msgstr "{name} karakterlapja"
-
-msgid "{name} Variant"
-msgstr "{name} másolat"
 
 msgid "{present} present"
 msgstr "{present} jelenlévő"
@@ -132,6 +110,9 @@ msgstr "Képesség hozzáadása"
 msgid "Add Group"
 msgstr "Csoport hozzáadása"
 
+msgid "Add groups for ability scores, skills, and combat stats."
+msgstr "Rendezd csoportokba a tulajdonságokat, készségeket és harci értékeket."
+
 msgid "Add Item"
 msgstr "Elem hozzáadása"
 
@@ -150,6 +131,9 @@ msgstr "Hozzáadás…"
 msgid "All"
 msgstr "Mind"
 
+msgid "All changes saved"
+msgstr "Minden módosítás mentve"
+
 msgid "All types"
 msgstr "Minden típus"
 
@@ -162,6 +146,9 @@ msgstr "Hiba történt az adatok betöltése közben."
 msgid "An unexpected error occurred"
 msgstr "Váratlan hiba történt"
 
+msgid "Appearance, role, and background…"
+msgstr "Megjelenés, szerep és háttértörténet…"
+
 msgid "Are you sure you want to proceed?"
 msgstr "Biztosan folytatod?"
 
@@ -171,11 +158,17 @@ msgstr "Rendezd el a képeket egy 10 × 10-es rácson. Húzással mozgathatod, a
 msgid "Asset not found"
 msgstr "Az eszköz nem található"
 
-msgid "At a glance"
-msgstr "Áttekintés"
-
 msgid "At least one token field must be changed"
 msgstr "Legalább egy token mezőt módosítani kell"
+
+msgid "Attacks, spells, and features."
+msgstr "Támadások, varázslatok és képességek."
+
+msgid "Attribute"
+msgstr "Tulajdonság"
+
+msgid "Attributes"
+msgstr "Tulajdonságok"
 
 msgid "Back to dashboard"
 msgstr "Vissza az irányítópultra"
@@ -189,14 +182,14 @@ msgstr "A háttér eltávolítva"
 msgid "Background updated"
 msgstr "A háttér frissítve"
 
-msgid "Basic Info"
-msgstr "Alapvető információk"
-
 msgid "Bonus"
 msgstr "Bónusz"
 
 msgid "Bring forward"
 msgstr "Előrébb hozás"
+
+msgid "Browse sheets"
+msgstr "Karakterlapok böngészése"
 
 msgid "Browse your maps and tokens, then jump into a session."
 msgstr "Böngéssz a térképeid és tokeneid között, majd ugorj be egy játékba."
@@ -207,11 +200,23 @@ msgstr "Mégse"
 msgid "Category"
 msgstr "Kategória"
 
+msgid "Changes apply to this map token. The template stays unchanged."
+msgstr "A módosítások erre a térképen lévő tokenre vonatkoznak. A sablon nem változik."
+
 msgid "Character"
 msgstr "Karakter"
 
+msgid "Character sheet"
+msgstr "Karakterlap"
+
 msgid "Characters, monsters, and props"
 msgstr "Karakterek, szörnyek és kellékek"
+
+msgid "Check the highlighted fields"
+msgstr "Ellenőrizd a megjelölt mezőket"
+
+msgid "Check this section"
+msgstr "Ellenőrizd ezt a részt"
 
 msgid "Choose a cell to place the token"
 msgstr "Válassz egy mezőt a token elhelyezéséhez"
@@ -224,6 +229,12 @@ msgstr "Darab méret"
 
 msgid "Clear selection"
 msgstr "Kiválasztás törlése"
+
+msgid "Clone sheet"
+msgstr "Lap másolása"
+
+msgid "Close"
+msgstr "Bezárás"
 
 msgid "Close {title}"
 msgstr "Bezárás {title}"
@@ -249,6 +260,9 @@ msgstr "Nem sikerült betölteni a felhasználókat"
 msgid "Could not open session"
 msgstr "Nem sikerült megnyitni a munkamenetet"
 
+msgid "Could not save token"
+msgstr "A token mentése sikertelen"
+
 msgid "Could not share map"
 msgstr "Nem sikerült megosztani a térképet"
 
@@ -270,9 +284,6 @@ msgstr "Hozz létre egy lapkát, hogy rajzolhass erre a térképre."
 msgid "Create a token template or change filters"
 msgstr "Hozz létre egy token sablont vagy módosítsd a szűrőket"
 
-msgid "Create and manage templates"
-msgstr "Sablonok létrehozása és kezelése"
-
 msgid "Create complex tile"
 msgstr "Összetett csempe létrehozása"
 
@@ -285,23 +296,11 @@ msgstr "Új térkép létrehozása"
 msgid "Create new token template"
 msgstr "Új token sablon létrehozása"
 
-msgid "Create orderable key-value metadata groups."
-msgstr "Rendezhető kulcs-érték csoportok létrehozása."
-
-msgid "Create Variant"
-msgstr "Másolat létrehozása"
-
 msgid "Created"
 msgstr "Létrehozva"
 
-msgid "Creates a private copy. The saved map stays unchanged."
-msgstr "Létrehoz egy privát másolatot. A mentett térkép változatlan marad."
-
 msgid "Crop and rotate image"
 msgstr "Kép vágása és forgatása"
-
-msgid "Custom Groups"
-msgstr "Egyéni csoportok"
 
 msgid "Dark"
 msgstr "Sötét"
@@ -326,6 +325,9 @@ msgstr "{0} törlése"
 msgid "Delete {0}?"
 msgstr "Törlöd: {0}?"
 
+msgid "Delete {name}"
+msgstr "{name} törlése"
+
 msgid "Delete all"
 msgstr "Összes törlése"
 
@@ -344,6 +346,9 @@ msgstr "Húzd {name}"
 msgid "Duplicate"
 msgstr "Másolás"
 
+msgid "e.g. Strength"
+msgstr "pl. Erő"
+
 msgid "Edit"
 msgstr "Szerkesztés"
 
@@ -359,6 +364,9 @@ msgstr "Kép szerkesztése"
 
 msgid "Edit placed token"
 msgstr "Lehelyezett token szerkesztése"
+
+msgid "Edit sheet"
+msgstr "Lap szerkesztése"
 
 msgid "Edit the note text..."
 msgstr "Szerkeszd a megjegyzés szövegét..."
@@ -390,6 +398,9 @@ msgstr "Angol"
 msgid "Enter a valid JSON object"
 msgstr "Adj meg egy érvényes JSON-objektumot"
 
+msgid "Equipment, treasure, and supplies."
+msgstr "Felszerelés, kincsek és készletek."
+
 msgid "Erase tiles"
 msgstr "Lapkák törlése"
 
@@ -399,15 +410,15 @@ msgstr "Hiba történt a művelet során"
 msgid "ex.: {example}"
 msgstr "pl.: {example}"
 
+msgid "Expand value to textarea"
+msgstr "Érték kibővítése szövegdobozba"
+
 #. placeholder {0}: expiresAt.toLocaleString(i18n.locale)
 msgid "Expires {0}"
 msgstr "Lejár {0}"
 
 msgid "Expires in {countdown}"
 msgstr "Lejár {countdown}"
-
-msgid "Extras"
-msgstr "Kiegészítések"
 
 msgid "Facing"
 msgstr "Irány"
@@ -449,6 +460,9 @@ msgstr "Térkép illesztése"
 msgid "Footprint: {width} × {height} cells"
 msgstr "Elfoglalt terület: {width} × {height} mező"
 
+msgid "Full sheet"
+msgstr "Teljes lap"
+
 msgid "GM"
 msgstr "GM"
 
@@ -485,11 +499,11 @@ msgstr "Csoport neve"
 msgid "Group Name"
 msgstr "Csoport neve"
 
+msgid "Group your stats, skills, and traits."
+msgstr "Rendezd csoportokba az értékeket, készségeket és jellemzőket."
+
 msgid "Height"
 msgstr "Magasság"
-
-msgid "Hidden"
-msgstr "Rejtett"
 
 msgid "Hide session controls"
 msgstr "Vezérlők elrejtése"
@@ -499,9 +513,6 @@ msgstr "Ellenséges lények"
 
 msgid "Hungarian"
 msgstr "Magyar"
-
-msgid "Icon"
-msgstr "Ikon"
 
 msgid "ID"
 msgstr "ID"
@@ -547,9 +558,6 @@ msgstr "Tárgy neve"
 
 msgid "Join"
 msgstr "Csatlakozás"
-
-msgid "Key"
-msgstr "Kulcs"
 
 msgid "Key is required"
 msgstr "Szükséges megadni a kulcsot"
@@ -647,6 +655,9 @@ msgstr "Mozgatás lefelé"
 msgid "Move up"
 msgstr "Mozgatás felfelé"
 
+msgid "Move value inline with attribute"
+msgstr "Érték mozgatása az attribútummal egy sorban"
+
 msgid "Movement"
 msgstr "Mozgás"
 
@@ -689,11 +700,11 @@ msgstr "Új munkamenet"
 msgid "New Template"
 msgstr "Új sablon"
 
-msgid "New Template Variant"
-msgstr "Új sablon másolat"
-
 msgid "New token"
 msgstr "Új token"
+
+msgid "No abilities yet. Add attacks, spells, or features."
+msgstr "Még nincsenek képességek. Adj hozzá támadást, varázslatot vagy más képességet."
 
 msgid "No abilities yet. Add one to get started."
 msgstr "Még nincsenek képességek. Adj hozzá egyet a kezdéshez."
@@ -701,17 +712,20 @@ msgstr "Még nincsenek képességek. Adj hozzá egyet a kezdéshez."
 msgid "No active sessions"
 msgstr "Nincs aktív munkamenet"
 
+msgid "No attributes yet."
+msgstr "Még nincsenek tulajdonságok."
+
 msgid "No background available"
 msgstr "Nincs elérhető háttér"
 
 msgid "No background texture yet"
 msgstr "Még nincs háttértextúra"
 
-msgid "No character details yet"
-msgstr "Még nincsenek karakteradatok"
-
 msgid "No custom groups yet. Add one to get started."
 msgstr "Még nincsenek egyéni csoportok. Adj hozzá egyet a kezdéshez."
+
+msgid "No equipment recorded."
+msgstr "Még nincs felszerelés."
 
 msgid "No inventory items yet. Add one to get started."
 msgstr "Még nincsenek felszerelési tárgyak. Adj hozzá egyet a kezdéshez."
@@ -758,6 +772,9 @@ msgstr "A megjegyzés nem található"
 msgid "Notes"
 msgstr "Megjegyzések"
 
+msgid "Notes & traits"
+msgstr "Jegyzetek és jellemzők"
+
 msgid "NPC"
 msgstr "NPC"
 
@@ -772,6 +789,9 @@ msgstr "Egy vagy több felhasználó már nem létezik"
 
 msgid "Only JPEG, PNG, and WebP images are supported"
 msgstr "Csak JPEG, PNG és WebP képek támogatottak"
+
+msgid "Only map owners and GMs can change token visibility"
+msgstr "Csak a térkép tulajdonosa és a GM-ek módosíthatják a token láthatóságát"
 
 msgid "Only map owners and GMs can create GM-only notes"
 msgstr "Csak a térkép tulajdonosai és a GM-ek hozhatnak létre GM-only megjegyzéseket"
@@ -821,12 +841,6 @@ msgstr "Térkép megnyitása"
 msgid "Open token"
 msgstr "Token megnyitása"
 
-msgid "Or select an icon preset"
-msgstr "Vagy válassz egy ikon előbeállítást"
-
-msgid "Orderable items with quantity and notes."
-msgstr "Rendezhető elemek mennyiséggel és megjegyzésekkel."
-
 msgid "Owned"
 msgstr "Saját"
 
@@ -850,6 +864,12 @@ msgstr "Jelszó"
 
 msgid "People viewing this map"
 msgstr "A térképet jelenleg nézők"
+
+msgid "Personality, history, and session notes."
+msgstr "Személyiség, háttértörténet és játékjegyzetek."
+
+msgid "Personality, ideals, bonds, backstory…"
+msgstr "Személyiség, eszmék, kötelékek, háttértörténet…"
 
 msgid "Pick a saved map to copy into this session."
 msgstr "Válassz egy mentett térképet, amelyet bemásolhatsz ebbe a munkamenetbe."
@@ -884,9 +904,6 @@ msgstr "Privát"
 
 msgid "Private ( Share later )"
 msgstr "Privát ( oszd meg később )"
-
-msgid "Private template notes"
-msgstr "Privát sablon megjegyzések"
 
 msgid "Proceed"
 msgstr "Folytatás"
@@ -961,12 +978,6 @@ msgstr "Textúra cseréje"
 msgid "Reset"
 msgstr "Visszaállítás"
 
-msgid "Reset form"
-msgstr "Űrlap visszaállítása"
-
-msgid "Reset to saved"
-msgstr "Visszaállítás a mentett állapotra"
-
 msgid "Reset zoom"
 msgstr "Nézet visszaállítása"
 
@@ -981,9 +992,6 @@ msgstr "Újrapróbálás"
 
 msgid "Retry loading maps"
 msgstr "Újrapróbálkozás betöltéssel"
-
-msgid "Reusable actions, traits, or stat rows for this template."
-msgstr "Újrahasznosítható akciók, tulajdonságok vagy stat sorok ehhez a sablonhoz."
 
 msgid "Roads"
 msgstr "Utak"
@@ -1014,6 +1022,9 @@ msgstr "Összetett csempe mentése"
 
 msgid "Save note"
 msgstr "Megjegyzés mentése"
+
+msgid "Save sheet"
+msgstr "Lap mentése"
 
 msgid "Save tile"
 msgstr "Lapka mentése"
@@ -1050,6 +1061,9 @@ msgstr "Felhasználók keresése..."
 
 msgid "Search..."
 msgstr "Keresés..."
+
+msgid "Secret"
+msgstr "Titkos"
 
 msgid "Select"
 msgstr "Kiválasztás"
@@ -1108,9 +1122,6 @@ msgstr "A munkamenet nem érhető el"
 msgid "Session unavailable"
 msgstr "A munkamenet nem érhető el"
 
-msgid "Set a map-specific name and choose who can see this token."
-msgstr "Adj meg egy térképspecifikus nevet, és válaszd ki, kik láthatják ezt a tokent."
-
 msgid "Set new session"
 msgstr "Új játék indítása"
 
@@ -1145,6 +1156,12 @@ msgstr "Veled megosztva"
 msgid "Sharing…"
 msgstr "Megosztás…"
 
+msgid "Sheet sections"
+msgstr "A karakterlap részei"
+
+msgid "Sheets"
+msgstr "Lapok"
+
 msgid "Show session controls"
 msgstr "Munkamenet vezérlők megjelenítése"
 
@@ -1163,6 +1180,9 @@ msgstr "Jelentkezz be a fiókodba"
 msgid "Sign out"
 msgstr "Kijelentkezés"
 
+msgid "Size in cells"
+msgstr "Méret mezőkben"
+
 msgid "Something went wrong"
 msgstr "Valami hiba történt"
 
@@ -1175,17 +1195,11 @@ msgstr "Forrástérkép"
 msgid "Source map not found"
 msgstr "A forrástérkép nem található"
 
-msgid "Speed"
-msgstr "Sebesség"
-
 msgid "Start session"
 msgstr "Munkamenet indítása"
 
 msgid "Start with a 16×16 grid. Your map grows as you add content."
 msgstr "Kezdd egy 16×16-os ráccsal. A térképed nő, ahogy hozzáadsz tartalmat."
-
-msgid "Step count"
-msgstr "Lépésszám"
 
 msgid "Stored textures"
 msgstr "Tárolt textúrák"
@@ -1208,11 +1222,9 @@ msgstr "Címke"
 msgid "Tags"
 msgstr "Címkék"
 
-msgid "Template description..."
-msgstr "Sablon leírás..."
-
-msgid "Template: "
-msgstr "Sablon: "
+#. placeholder {0}: token.template.name
+msgid "Template: {0}"
+msgstr "Sablon: {0}"
 
 msgid "Terrain"
 msgstr "Terep"
@@ -1269,9 +1281,6 @@ msgstr "Rács be/ki"
 msgid "Token collection is not available"
 msgstr "A tokengyűjtemény nem érhető el"
 
-msgid "Token Creator"
-msgstr "Token készítő"
-
 msgid "Token details"
 msgstr "Token adatai"
 
@@ -1284,17 +1293,11 @@ msgstr "Token nem található"
 msgid "Token size (cells)"
 msgstr "Token mérete (cellákban)"
 
-msgid "Token template id is undefined"
-msgstr "Token sablon azonosító nincs meghatározva"
-
 msgid "Token template not found"
 msgstr "Token sablon nem található"
 
 msgid "Token template saved"
 msgstr "Token sablon mentve"
-
-msgid "Token type"
-msgstr "Token típusa"
 
 msgid "Tokens"
 msgstr "Tokenek"
@@ -1320,8 +1323,11 @@ msgstr "Névtelen képesség"
 msgid "Unnamed item"
 msgstr "Névtelen tárgy"
 
-msgid "Unsaved"
-msgstr "Nincs mentve"
+msgid "Unsaved changes"
+msgstr "Nem mentett módosítások"
+
+msgid "Unsaved sheet"
+msgstr "Nem mentett lap"
 
 msgid "Updated"
 msgstr "Frissítve"
@@ -1368,9 +1374,6 @@ msgstr "Érték"
 msgid "Value is required"
 msgstr "Érték megadása kötelező"
 
-msgid "Variant draft ready"
-msgstr "Másolat vázlat készen"
-
 msgid "Version"
 msgstr "Verzió"
 
@@ -1385,6 +1388,9 @@ msgstr "Megtekintő"
 
 msgid "Visibility"
 msgstr "Láthatóság"
+
+msgid "Visibility ( on the map )"
+msgstr "Láthatóság ( a térképen )"
 
 msgid "Visible in public token template browsing."
 msgstr "Látható a nyilvános token sablon böngészésben."
@@ -1403,9 +1409,6 @@ msgstr "Szélesség"
 
 msgid "Write a note for this cell..."
 msgstr "Írj egy megjegyzést ehhez a mezőhöz..."
-
-msgid "X feet"
-msgstr "X láb"
 
 msgid "you"
 msgstr "te"
@@ -1433,6 +1436,9 @@ msgstr "A képek módosításához be kell jelentkezned"
 
 msgid "You must be signed in to upload assets"
 msgstr "A feltöltéshez be kell jelentkezned"
+
+msgid "Your template library"
+msgstr "Saját sablonjaid"
 
 msgid "Your world maps"
 msgstr "A világod térképei"

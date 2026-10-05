@@ -82,7 +82,7 @@ export function SessionList() {
   );
 
   return (
-    <Card>
+    <Card className='sticky top-16'>
       <CardHeader>
         <div className='flex items-center gap-2'>
           <span className='relative flex size-2.5' aria-hidden='true'>

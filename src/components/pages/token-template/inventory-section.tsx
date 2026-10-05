@@ -4,18 +4,15 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { useLingui } from '@lingui/react/macro';
-import { Minus, Package, Plus } from 'lucide-react';
+import { Package } from 'lucide-react';
 
+import { QuantityStepper } from '@/components/fields/quantity-stepper-field';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import type {
   TokenTemplateForm,
   TokenTemplateInventoryItem,
@@ -25,10 +22,7 @@ import { tokenTemplateFormSchema } from '@/db/schemas/token-template/validation'
 import { cn } from '@/utils';
 import { withForm } from '@/utils/form';
 import { getFieldErrorMessage } from '@/utils/form-errors';
-import {
-  tokenTypeEditorRailClasses,
-  tokenTypeEditorSurfaceClasses,
-} from '@/utils/token-sheet-styles';
+import { tokenTypeAccentClasses } from '@/utils/token-sheet-styles';
 import { createInventoryItem } from '@/utils/token-template';
 
 import {
@@ -75,10 +69,10 @@ export const InventorySection = withForm({
             );
 
           return (
-            <div>
+            <section className='@container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
               <SectionHeader
                 actionLabel={t`Add Item`}
-                description={t`Orderable items with quantity and notes.`}
+                description={t`Equipment, treasure, and supplies.`}
                 icon={Package}
                 onAdd={() =>
                   inventoryField.pushValue(createInventoryItem(items.length))
@@ -100,28 +94,26 @@ export const InventorySection = withForm({
                     items={items.map((item) => item.id)}
                     strategy={verticalListSortingStrategy}>
                     <Accordion type='multiple'>
-                      <ScrollArea>
-                        <div className='grid max-h-[50dvh] gap-3 pt-4'>
-                          {items.map((item, index) => (
-                            <InventoryItem
-                              form={form}
-                              index={index}
-                              item={item}
-                              key={item.id}
-                              onMoveDown={() => moveItem(index, index + 1)}
-                              onMoveUp={() => moveItem(index, index - 1)}
-                              onRemove={() => removeItem(index)}
-                              totalItems={items.length}
-                              tokenType={tokenType}
-                            />
-                          ))}
-                        </div>
-                      </ScrollArea>
+                      <div className='grid gap-3'>
+                        {items.map((item, index) => (
+                          <InventoryItem
+                            form={form}
+                            index={index}
+                            item={item}
+                            key={item.id}
+                            onMoveDown={() => moveItem(index, index + 1)}
+                            onMoveUp={() => moveItem(index, index - 1)}
+                            onRemove={() => removeItem(index)}
+                            totalItems={items.length}
+                            tokenType={tokenType}
+                          />
+                        ))}
+                      </div>
                     </Accordion>
                   </SortableContext>
                 </DndContext>
               )}
-            </div>
+            </section>
           );
         }}
       </form.AppField>
@@ -155,144 +147,87 @@ function InventoryItem({
       {({ handleProps, isDragging }) => (
         <div
           className={cn(
-            'relative overflow-hidden rounded-lg border bg-linear-to-br from-card via-card to-muted/40 p-3 shadow-sm transition sm:p-4 md:hover:-translate-y-0.5 md:hover:shadow-md',
-            tokenTypeEditorSurfaceClasses,
+            'relative min-w-0 border-t border-border py-3',
+            tokenTypeAccentClasses,
             isDragging && 'shadow-lg'
           )}
           data-token-type={tokenType}>
-          <div
-            className={cn(
-              'absolute inset-y-0 left-0 w-1',
-              tokenTypeEditorRailClasses
-            )}
-            data-token-type={tokenType}
-          />
-          <div className='grid min-w-0 gap-3 pl-1 lg:grid-cols-[auto_minmax(0,1fr)_10rem_auto] lg:items-start'>
-            <div className='flex min-w-0 items-center justify-between gap-2 lg:block'>
-              <ResponsiveReorderControls
-                canMoveDown={index < totalItems - 1}
-                canMoveUp={index > 0}
-                handleProps={handleProps}
-                label={t`Reorder item`}
-                onMoveDown={onMoveDown}
-                onMoveUp={onMoveUp}
-              />
-              <IconButton
-                className='lg:hidden'
-                label={t`Remove item`}
-                onClick={onRemove}
-              />
-            </div>
-            <form.AppField name={`metadata.inventory[${index}].name` as const}>
-              {({ TextField }) => (
-                <TextField
-                  className='h-10 bg-background/80 font-medium'
-                  label={t`Name`}
-                  placeholder={t`Item name`}
-                />
-              )}
-            </form.AppField>
-            <AccordionItem
-              className='min-w-0 border-0 lg:col-span-2 lg:col-start-2 lg:row-start-2'
-              value={item.id}>
-              <form.AppField
-                name={`metadata.inventory[${index}].notes` as const}>
-                {(notesField) => {
-                  const { TextareaField } = notesField;
-                  const error = getFieldErrorMessage(notesField);
-                  return (
-                    <>
-                      <AccordionTrigger
-                        className={cn(
-                          'pt-1',
-                          error && 'text-destructive hover:text-destructive'
-                        )}>
-                        {t`Notes`}
-                      </AccordionTrigger>
-                      <AccordionContent className='grid gap-2 pt-2 pb-0'>
-                        <TextareaField
-                          className='min-h-24 bg-background/80'
-                          placeholder={t`Notes`}
-                          required={false}
-                        />
-                      </AccordionContent>
-                    </>
-                  );
-                }}
-              </form.AppField>
-            </AccordionItem>
-            <div className='grid min-w-0 gap-2 lg:col-start-3 lg:row-start-1'>
-              <Label className='text-xs text-muted-foreground'>
-                {t`Quantity`}
-              </Label>
-              <form.AppField
-                name={`metadata.inventory[${index}].quantity` as const}>
-                {(quantityField) => {
-                  const error = getFieldErrorMessage(quantityField);
-                  const updateQuantity = (quantity: number) => {
-                    if (!Number.isFinite(quantity)) return;
-                    quantityField.handleChange(Math.max(0, quantity));
-                  };
-
-                  return (
-                    <>
-                      <div
-                        className={cn(
-                          'grid grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] overflow-hidden rounded-md border bg-background/80 shadow-xs',
-                          error && 'border-destructive'
-                        )}>
-                        <Button
-                          aria-label={t`Decrease quantity`}
-                          className='h-10 rounded-none border-0 border-r bg-transparent text-muted-foreground shadow-none hover:bg-muted/70 hover:text-foreground'
-                          onClick={() =>
-                            updateQuantity(quantityField.state.value - 1)
-                          }
-                          size='icon'
-                          type='button'
-                          variant='ghost'>
-                          <Minus className='size-4' />
-                        </Button>
-                        <Input
-                          aria-invalid={Boolean(error)}
-                          className={cn(
-                            'h-10 rounded-none border-0 bg-transparent text-center font-semibold tabular-nums shadow-none focus-visible:ring-0',
-                            error &&
-                              'text-destructive focus-visible:ring-destructive'
-                          )}
-                          onChange={(event) =>
-                            updateQuantity(Number(event.target.value))
-                          }
-                          type='number'
-                          value={quantityField.state.value}
-                        />
-                        <Button
-                          aria-label={t`Increase quantity`}
-                          className='h-10 rounded-none border-0 border-l bg-transparent text-muted-foreground shadow-none hover:bg-muted/70 hover:text-foreground'
-                          onClick={() =>
-                            updateQuantity(quantityField.state.value + 1)
-                          }
-                          size='icon'
-                          type='button'
-                          variant='ghost'>
-                          <Plus className='size-4' />
-                        </Button>
-                      </div>
-                      {error && (
-                        <p className='text-sm font-medium text-destructive'>
-                          {error}
-                        </p>
-                      )}
-                    </>
-                  );
-                }}
-              </form.AppField>
-            </div>
-            <IconButton
-              className='hidden lg:col-start-4 lg:row-start-1 lg:flex'
-              label={t`Remove item`}
-              onClick={onRemove}
+          <div className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 gap-x-3 @lg:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto]'>
+            <ResponsiveReorderControls
+              canMoveDown={index < totalItems - 1}
+              canMoveUp={index > 0}
+              handleProps={handleProps}
+              label={t`Reorder item`}
+              onMoveDown={onMoveDown}
+              onMoveUp={onMoveUp}
             />
+
+            <div className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 @lg:col-span-2'>
+              <div className='relative min-w-0'>
+                <form.AppField
+                  name={`metadata.inventory[${index}].name` as const}>
+                  {({ TextField }) => (
+                    <TextField
+                      className='dnd-input'
+                      errorClassName='absolute left-0 top-full mt-1'
+                      label={t`Name`}
+                      placeholder={t`Item name`}
+                    />
+                  )}
+                </form.AppField>
+              </div>
+              <div className='flex min-w-0 flex-col items-end justify-end'>
+                <form.AppField
+                  name={`metadata.inventory[${index}].quantity` as const}>
+                  {(quantityField) => {
+                    const error = getFieldErrorMessage(quantityField);
+                    return (
+                      <div className='relative flex flex-col items-end'>
+                        <QuantityStepper
+                          invalid={!!error}
+                          onChange={quantityField.handleChange}
+                          value={quantityField.state.value ?? 0}
+                        />
+                        {error && (
+                          <p className='absolute top-full right-0 mt-1 text-xs font-medium text-destructive'>
+                            {error}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  }}
+                </form.AppField>
+              </div>
+            </div>
+
+            <IconButton label={t`Remove item`} onClick={onRemove} />
           </div>
+          <AccordionItem className='min-w-0 border-0' value={item.id}>
+            <form.AppField name={`metadata.inventory[${index}].notes` as const}>
+              {(notesField) => {
+                const { TextareaField } = notesField;
+                const error = getFieldErrorMessage(notesField);
+                return (
+                  <>
+                    <AccordionTrigger
+                      className={cn(
+                        'items-center py-1.5 text-sm font-normal hover:text-foreground hover:no-underline',
+                        error && 'text-destructive hover:text-destructive'
+                      )}>
+                      {t`Notes`}
+                    </AccordionTrigger>
+                    <AccordionContent className='grid gap-2 pt-1 pb-2'>
+                      <TextareaField
+                        className='min-h-24 bg-background/80'
+                        placeholder={t`Notes`}
+                        required={false}
+                      />
+                    </AccordionContent>
+                  </>
+                );
+              }}
+            </form.AppField>
+          </AccordionItem>
         </div>
       )}
     </SortableItem>

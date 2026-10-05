@@ -6,6 +6,7 @@ import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
 import { withMapBounds } from '@/db/map-bounds';
 import {
+  asset,
   map,
   tokenInstance,
   tokenInstanceCols,
@@ -18,10 +19,12 @@ import {
   tokenMoveSchema,
   tokenPatchSchema,
   tokenPlaceSchema,
+  type TokenInstance,
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import { withMapSessionActivity } from '@/db/session-cleanup';
 import { publishCollectionChange } from '@/server/collection-sync';
+import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   canActOnToken,
@@ -74,6 +77,40 @@ function tokenConflict(message: string) {
   });
 }
 
+async function resolveTokenIcons(tokens: TokenInstance[]) {
+  const assetIds = [
+    ...new Set(
+      tokens
+        .map((token) => token.metadata.iconAssetId)
+        .filter((id): id is string => typeof id === 'string' && !!id)
+    ),
+  ];
+  if (!assetIds.length)
+    return tokens.map((token) => ({ ...token, iconAsset: null }));
+  const assets = await db
+    .select()
+    .from(asset)
+    .where(and(inArray(asset.id, assetIds), eq(asset.type, 'image')));
+  const icons = new Map(
+    await Promise.all(
+      assets.map(async (icon) => {
+        const key = getS3Key(icon.url);
+        return [
+          icon.id,
+          { ...icon, url: key ? await getPresignedUrl(key) : icon.url },
+        ] as const;
+      })
+    )
+  );
+  return tokens.map((token) => ({
+    ...token,
+    iconAsset:
+      typeof token.metadata.iconAssetId === 'string'
+        ? (icons.get(token.metadata.iconAssetId) ?? null)
+        : null,
+  }));
+}
+
 export const tokenRouter = router({
   listForMap: protectedProcedure
     .input(tokenInstanceListSchema)
@@ -83,22 +120,20 @@ export const tokenRouter = router({
       const accessRole = await getMapAccessRole(input.mapId, userId);
       if (!accessRole) return [];
 
-      return db
+      const tokens = await db
         .select(tokenInstanceCols)
         .from(tokenInstance)
         .innerJoin(map, eq(map.id, tokenInstance.mapId))
         .where(
           and(
             eq(tokenInstance.mapId, input.mapId),
-            accessRole === 'player'
-              ? or(eq(map.kind, 'saved'), eq(tokenInstance.ownerId, userId))
-              : undefined,
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
             )
           )
         );
+      return resolveTokenIcons(tokens);
     }),
   getForMap: protectedProcedure
     .input(
@@ -117,12 +152,6 @@ export const tokenRouter = router({
           and(
             eq(tokenInstance.mapId, input.mapId),
             eq(tokenInstance.id, input.id),
-            accessRole === 'player'
-              ? or(
-                  eq(map.kind, 'saved'),
-                  eq(tokenInstance.ownerId, auth.user.id)
-                )
-              : undefined,
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
@@ -130,7 +159,9 @@ export const tokenRouter = router({
           )
         )
         .limit(1);
-      return token ?? null;
+      if (!token) return null;
+      const [resolved] = await resolveTokenIcons([token]);
+      return resolved ?? null;
     }),
   create: protectedProcedure
     .input(tokenPlaceSchema)
@@ -146,6 +177,7 @@ export const tokenRouter = router({
         .select({
           id: tokenTemplate.id,
           metadata: tokenTemplate.metadata,
+          description: tokenTemplate.description,
         })
         .from(tokenTemplate)
         .where(
@@ -166,6 +198,10 @@ export const tokenRouter = router({
         });
       }
 
+      const metadata = normalizeTokenTemplateMetadata(template.metadata);
+      metadata.description = template.description;
+      // New instances inherit the template portrait until an instance override is saved.
+      delete metadata.iconAssetId;
       const created = await withMapBounds(input.mapId, async (tx) => {
         const [created] = await tx
           .insert(tokenInstance)
@@ -175,7 +211,7 @@ export const tokenRouter = router({
             templateId: input.templateId,
             posX: input.posX,
             posY: input.posY,
-            metadata: normalizeTokenTemplateMetadata(template.metadata),
+            metadata,
             ownerId: auth.user.id,
             modifiedBy: auth.user.id,
           })
@@ -333,6 +369,40 @@ export const tokenRouter = router({
           throw new TRPCError({
             code: 'NOT_FOUND',
             message: i18n.t(msg`Token template not found`),
+          });
+        }
+      }
+
+      const iconAssetId = input.metadata?.iconAssetId;
+      if (
+        input.visibility !== undefined &&
+        input.visibility !== existingToken.visibility &&
+        selectedMap.role !== 'owner' &&
+        selectedMap.role !== 'gm'
+      ) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(
+            msg`Only map owners and GMs can change token visibility`
+          ),
+        });
+      }
+      if (iconAssetId && iconAssetId !== existingToken.metadata.iconAssetId) {
+        const [icon] = await db
+          .select({ id: asset.id })
+          .from(asset)
+          .where(
+            and(
+              eq(asset.id, iconAssetId),
+              eq(asset.createdBy, auth.user.id),
+              eq(asset.type, 'image')
+            )
+          )
+          .limit(1);
+        if (!icon) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: i18n.t(msg`Asset not found`),
           });
         }
       }

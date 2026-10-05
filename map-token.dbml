@@ -16,7 +16,6 @@ Enum note_visibility {
 Enum token_visibility {
   public
   hidden
-  gm_only
 }
 
 Enum asset_type {

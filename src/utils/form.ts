@@ -6,6 +6,7 @@ import { DateField } from '@/components/fields/date-field';
 import { MultiSelectField } from '@/components/fields/multi-select-field';
 import { NumberField } from '@/components/fields/number-field';
 import { PasswordField } from '@/components/fields/password-field';
+import { QuantityStepperField } from '@/components/fields/quantity-stepper-field';
 import { SelectField } from '@/components/fields/select-field';
 import { TextField } from '@/components/fields/text-field';
 import { TextareaField } from '@/components/fields/textarea-field';
@@ -21,6 +22,7 @@ export const { useAppForm, withForm } = createFormHook({
     DateField,
     MultiSelectField,
     NumberField,
+    QuantityStepperField,
     SelectField,
     TextareaField,
   },

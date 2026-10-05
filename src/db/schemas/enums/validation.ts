@@ -2,7 +2,7 @@ import z from 'zod';
 
 export const mapRoleSchema = z.enum(['owner', 'gm', 'player', 'viewer']);
 export const noteVisibilitySchema = z.enum(['gm_only', 'players', 'custom']);
-export const tokenVisibilitySchema = z.enum(['public', 'hidden', 'gm_only']);
+export const tokenVisibilitySchema = z.enum(['public', 'hidden']);
 export const assetTypeSchema = z.enum(['image', 'audio', 'video', 'link']);
 export const fogStateSchema = z.enum(['visible', 'hidden', 'explored']);
 

@@ -1,0 +1,11 @@
+:root {
+  --color-folio-paper: var(--card);
+  --color-folio-ink: var(--foreground);
+  --color-folio-muted: var(--muted-foreground);
+  --color-folio-rule: color-mix(in oklch, var(--foreground) 38%, var(--card));
+  --color-folio-soft: color-mix(in oklch, var(--foreground) 5%, var(--card));
+  --font-folio-display: Georgia, Cambria, 'Times New Roman', serif;
+  --font-folio-body: var(--font-sans);
+  --text-folio-heading: 1.125rem;
+  --radius-folio-panel: 0.75rem 0.25rem 0.75rem 0.25rem;
+}

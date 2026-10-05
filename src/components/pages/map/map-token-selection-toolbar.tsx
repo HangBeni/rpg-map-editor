@@ -1,0 +1,135 @@
+import { useLingui } from '@lingui/react/macro';
+import { BookOpen, Pencil, RotateCcw, RotateCw, Trash2, X } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import type { PlacedToken } from '@/db/schemas/token-instance/validation';
+import { cn } from '@/utils';
+import { getPlacedTokenName } from '@/utils/token-instance';
+
+import { MapTokenStackPopover } from './map-token-stack-popover';
+
+export function MapTokenSelectionToolbar({
+  canEditSelected,
+  canEditToken,
+  canRemove,
+  canWrite,
+  onEditToken,
+  onRemoveToken,
+  onRotateToken,
+  onSelectCell,
+  onSelectToken,
+  onViewToken,
+  selectedToken,
+  selectedTokenId,
+  sessionToolbar,
+  stackTokens,
+}: {
+  canEditSelected: boolean;
+  canEditToken: (token: PlacedToken) => boolean;
+  canRemove: boolean;
+  canWrite: boolean;
+  onEditToken: (tokenId: string) => void;
+  onRemoveToken: (tokenId: string) => void;
+  onRotateToken: (tokenId: string, rotation: number) => void;
+  onSelectCell: (cell: null) => void;
+  onSelectToken: (tokenId: string) => void;
+  onViewToken: (tokenId: string) => void;
+  selectedToken: PlacedToken;
+  selectedTokenId: string | null;
+  sessionToolbar?: 'open' | 'closed';
+  stackTokens: PlacedToken[];
+}) {
+  const { t } = useLingui();
+
+  return (
+    <div
+      className={cn(
+        'absolute left-1/2 z-30 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-0.5 rounded-lg border border-slate-600 bg-slate-950/95 p-1 shadow-lg md:max-w-[calc(100%-5rem)] md:gap-1',
+        sessionToolbar === 'open'
+          ? 'top-33'
+          : sessionToolbar === 'closed'
+            ? 'top-20'
+            : 'top-16'
+      )}
+      data-token-drag-cancel-zone='true'
+      aria-label={t`Selected token`}>
+      <MapTokenStackPopover
+        canEditToken={canEditToken}
+        canRemove={canRemove}
+        canWrite={canWrite}
+        onRemoveToken={onRemoveToken}
+        onSelectToken={onSelectToken}
+        onViewToken={onViewToken}
+        selectedTokenId={selectedTokenId}
+        tokens={stackTokens}
+      />
+      <span className='max-w-24 truncate px-1.5 text-sm md:max-w-36 md:px-2'>
+        {getPlacedTokenName(selectedToken)}
+      </span>
+      <Button
+        size='icon'
+        variant='ghost'
+        className='size-9'
+        aria-label={t`View character sheet`}
+        onClick={() => onViewToken(selectedToken.id)}>
+        <BookOpen />
+      </Button>
+      {canEditSelected ? (
+        <>
+          <Button
+            size='icon'
+            variant='ghost'
+            className='size-9'
+            aria-label={t`Edit token`}
+            onClick={() => onEditToken(selectedToken.id)}>
+            <Pencil />
+          </Button>
+          <Button
+            size='icon'
+            variant='ghost'
+            className='size-9'
+            aria-label={t`Rotate left`}
+            onClick={() =>
+              onRotateToken(
+                selectedToken.id,
+                (selectedToken.rotation + 315) % 360
+              )
+            }>
+            <RotateCcw />
+          </Button>
+          <Button
+            size='icon'
+            variant='ghost'
+            className='size-9'
+            aria-label={t`Rotate right`}
+            onClick={() =>
+              onRotateToken(
+                selectedToken.id,
+                (selectedToken.rotation + 45) % 360
+              )
+            }>
+            <RotateCw />
+          </Button>
+        </>
+      ) : null}
+      {canRemove && canEditSelected ? (
+        <Button
+          size='icon'
+          variant='ghost'
+          className='size-9 text-rose-300'
+          aria-label={t`Remove token`}
+          onClick={() => onRemoveToken(selectedToken.id)}>
+          <Trash2 />
+        </Button>
+      ) : null}
+      <Button
+        size='icon'
+        variant='ghost'
+        className='size-9'
+        aria-label={t`Clear selection`}
+        onClick={() => onSelectCell(null)}>
+        <X />
+      </Button>
+    </div>
+  );
+}

@@ -73,20 +73,18 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
     (query) => {
       if (!tokenInstancesCollection || !accessRole || !mapId) return null;
 
-      const ownTokensOnly = map?.kind === 'play' && accessRole === 'player';
       return query
         .from({ token: tokenInstancesCollection })
         .where(({ token }) =>
           and(
             eq(token.mapId, mapId),
-            ownTokensOnly ? eq(token.ownerId, userId) : eq(token.mapId, mapId),
             inArray(token.visibility, [
               ...getReadableTokenVisibilities(accessRole),
             ])
           )
         );
     },
-    [accessRole, mapId, map?.kind, userId, tokenInstancesCollection]
+    [accessRole, mapId, tokenInstancesCollection]
   );
   const tokenTemplateReferences = useLiveQuery(
     () => tokenTemplateReferencesCollection,

@@ -18,7 +18,6 @@ export const noteVisibilityEnum = pgEnum('note_visibility', [
 export const tokenVisibilityEnum = pgEnum('token_visibility', [
   'public',
   'hidden',
-  'gm_only',
 ]);
 
 export const assetTypeEnum = pgEnum('asset_type', [

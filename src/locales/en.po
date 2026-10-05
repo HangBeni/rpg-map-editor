@@ -15,26 +15,6 @@ msgstr ""
 
 msgid ""
 "\n"
-"                      Add abilities, inventory, custom groups, or notes in the\n"
-"                      token editor.\n"
-"                    "
-msgstr ""
-"\n"
-"                      Add abilities, inventory, custom groups, or notes in the\n"
-"                      token editor.\n"
-"                    "
-
-msgid ""
-"\n"
-"                    Extra notes and searchable labels for template browsing.\n"
-"                  "
-msgstr ""
-"\n"
-"                    Extra notes and searchable labels for template browsing.\n"
-"                  "
-
-msgid ""
-"\n"
 "                  Try searching from the homepage or check our navigation menu\n"
 "                  for all available pages.\n"
 "                "
@@ -43,15 +23,6 @@ msgstr ""
 "                  Try searching from the homepage or check our navigation menu\n"
 "                  for all available pages.\n"
 "                "
-
-msgid ""
-"\n"
-"                Shape template identity, movement, and sheet defaults.\n"
-"              "
-msgstr ""
-"\n"
-"                Shape template identity, movement, and sheet defaults.\n"
-"              "
 
 msgid ""
 "\n"
@@ -112,13 +83,13 @@ msgstr ""
 msgid "{0} selected"
 msgstr "{0} selected"
 
-#. placeholder {0}: metadata.stepCount ?? 30
-msgid "{0} steps"
-msgstr "{0} steps"
-
 #. placeholder {0}: tokens.length
 msgid "{0} tokens on this cell"
 msgstr "{0} tokens on this cell"
+
+#. placeholder {0}: form.state.values.name
+msgid "{0} Variant"
+msgstr "{0} Variant"
 
 msgid "{days}d {hours}h"
 msgstr "{days}d {hours}h"
@@ -131,9 +102,6 @@ msgstr "{minutes}m"
 
 msgid "{name} character sheet"
 msgstr "{name} character sheet"
-
-msgid "{name} Variant"
-msgstr "{name} Variant"
 
 msgid "{present} present"
 msgstr "{present} present"
@@ -166,6 +134,9 @@ msgstr "Add Ability"
 msgid "Add Group"
 msgstr "Add Group"
 
+msgid "Add groups for ability scores, skills, and combat stats."
+msgstr "Add groups for ability scores, skills, and combat stats."
+
 msgid "Add Item"
 msgstr "Add Item"
 
@@ -184,6 +155,9 @@ msgstr "Adding…"
 msgid "All"
 msgstr "All"
 
+msgid "All changes saved"
+msgstr "All changes saved"
+
 msgid "All types"
 msgstr "All types"
 
@@ -196,6 +170,9 @@ msgstr "An error occurred while loading the data."
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
 
+msgid "Appearance, role, and background…"
+msgstr "Appearance, role, and background…"
+
 msgid "Are you sure you want to proceed?"
 msgstr "Are you sure you want to proceed?"
 
@@ -205,11 +182,17 @@ msgstr "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle o
 msgid "Asset not found"
 msgstr "Asset not found"
 
-msgid "At a glance"
-msgstr "At a glance"
-
 msgid "At least one token field must be changed"
 msgstr "At least one token field must be changed"
+
+msgid "Attacks, spells, and features."
+msgstr "Attacks, spells, and features."
+
+msgid "Attribute"
+msgstr "Attribute"
+
+msgid "Attributes"
+msgstr "Attributes"
 
 msgid "Back to dashboard"
 msgstr "Back to dashboard"
@@ -223,14 +206,14 @@ msgstr "Background removed"
 msgid "Background updated"
 msgstr "Background updated"
 
-msgid "Basic Info"
-msgstr "Basic Info"
-
 msgid "Bonus"
 msgstr "Bonus"
 
 msgid "Bring forward"
 msgstr "Bring forward"
+
+msgid "Browse sheets"
+msgstr "Browse sheets"
 
 msgid "Browse your maps and tokens, then jump into a session."
 msgstr "Browse your maps and tokens, then jump into a session."
@@ -241,11 +224,23 @@ msgstr "Cancel"
 msgid "Category"
 msgstr "Category"
 
+msgid "Changes apply to this map token. The template stays unchanged."
+msgstr "Changes apply to this map token. The template stays unchanged."
+
 msgid "Character"
 msgstr "Character"
 
+msgid "Character sheet"
+msgstr "Character sheet"
+
 msgid "Characters, monsters, and props"
 msgstr "Characters, monsters, and props"
+
+msgid "Check the highlighted fields"
+msgstr "Check the highlighted fields"
+
+msgid "Check this section"
+msgstr "Check this section"
 
 msgid "Choose a cell to place the token"
 msgstr "Choose a cell to place the token"
@@ -258,6 +253,12 @@ msgstr "Chunk size"
 
 msgid "Clear selection"
 msgstr "Clear selection"
+
+msgid "Clone sheet"
+msgstr "Clone sheet"
+
+msgid "Close"
+msgstr "Close"
 
 msgid "Close {title}"
 msgstr "Close {title}"
@@ -283,6 +284,9 @@ msgstr "Could not load users"
 msgid "Could not open session"
 msgstr "Could not open session"
 
+msgid "Could not save token"
+msgstr "Could not save token"
+
 msgid "Could not share map"
 msgstr "Could not share map"
 
@@ -304,9 +308,6 @@ msgstr "Create a tile to start painting this map."
 msgid "Create a token template or change filters"
 msgstr "Create a token template or change filters"
 
-msgid "Create and manage templates"
-msgstr "Create and manage templates"
-
 msgid "Create complex tile"
 msgstr "Create complex tile"
 
@@ -319,23 +320,11 @@ msgstr "Create new map"
 msgid "Create new token template"
 msgstr "Create new token template"
 
-msgid "Create orderable key-value metadata groups."
-msgstr "Create orderable key-value metadata groups."
-
-msgid "Create Variant"
-msgstr "Create Variant"
-
 msgid "Created"
 msgstr "Created"
 
-msgid "Creates a private copy. The saved map stays unchanged."
-msgstr "Creates a private copy. The saved map stays unchanged."
-
 msgid "Crop and rotate image"
 msgstr "Crop and rotate image"
-
-msgid "Custom Groups"
-msgstr "Custom Groups"
 
 msgid "Dark"
 msgstr "Dark"
@@ -360,6 +349,9 @@ msgstr "Delete {0}"
 msgid "Delete {0}?"
 msgstr "Delete {0}?"
 
+msgid "Delete {name}"
+msgstr "Delete {name}"
+
 msgid "Delete all"
 msgstr "Delete all"
 
@@ -378,6 +370,9 @@ msgstr "Drag {name}"
 msgid "Duplicate"
 msgstr "Duplicate"
 
+msgid "e.g. Strength"
+msgstr "e.g. Strength"
+
 msgid "Edit"
 msgstr "Edit"
 
@@ -393,6 +388,9 @@ msgstr "Edit image"
 
 msgid "Edit placed token"
 msgstr "Edit placed token"
+
+msgid "Edit sheet"
+msgstr "Edit sheet"
 
 msgid "Edit the note text..."
 msgstr "Edit the note text..."
@@ -424,6 +422,9 @@ msgstr "English"
 msgid "Enter a valid JSON object"
 msgstr "Enter a valid JSON object"
 
+msgid "Equipment, treasure, and supplies."
+msgstr "Equipment, treasure, and supplies."
+
 msgid "Erase tiles"
 msgstr "Erase tiles"
 
@@ -433,15 +434,15 @@ msgstr "Error during action"
 msgid "ex.: {example}"
 msgstr "ex.: {example}"
 
+msgid "Expand value to textarea"
+msgstr "Expand value to textarea"
+
 #. placeholder {0}: expiresAt.toLocaleString(i18n.locale)
 msgid "Expires {0}"
 msgstr "Expires {0}"
 
 msgid "Expires in {countdown}"
 msgstr "Expires in {countdown}"
-
-msgid "Extras"
-msgstr "Extras"
 
 msgid "Facing"
 msgstr "Facing"
@@ -483,6 +484,9 @@ msgstr "Fit map"
 msgid "Footprint: {width} × {height} cells"
 msgstr "Footprint: {width} × {height} cells"
 
+msgid "Full sheet"
+msgstr "Full sheet"
+
 msgid "GM"
 msgstr "GM"
 
@@ -519,11 +523,11 @@ msgstr "Group name"
 msgid "Group Name"
 msgstr "Group Name"
 
+msgid "Group your stats, skills, and traits."
+msgstr "Group your stats, skills, and traits."
+
 msgid "Height"
 msgstr "Height"
-
-msgid "Hidden"
-msgstr "Hidden"
 
 msgid "Hide session controls"
 msgstr "Hide session controls"
@@ -533,9 +537,6 @@ msgstr "Hostile creatures"
 
 msgid "Hungarian"
 msgstr "Hungarian"
-
-msgid "Icon"
-msgstr "Icon"
 
 msgid "ID"
 msgstr "ID"
@@ -581,9 +582,6 @@ msgstr "Item name"
 
 msgid "Join"
 msgstr "Join"
-
-msgid "Key"
-msgstr "Key"
 
 msgid "Key is required"
 msgstr "Key is required"
@@ -681,6 +679,9 @@ msgstr "Move down"
 msgid "Move up"
 msgstr "Move up"
 
+msgid "Move value inline with attribute"
+msgstr "Move value inline with attribute"
+
 msgid "Movement"
 msgstr "Movement"
 
@@ -723,11 +724,11 @@ msgstr "New session"
 msgid "New Template"
 msgstr "New Template"
 
-msgid "New Template Variant"
-msgstr "New Template Variant"
-
 msgid "New token"
 msgstr "New token"
+
+msgid "No abilities yet. Add attacks, spells, or features."
+msgstr "No abilities yet. Add attacks, spells, or features."
 
 msgid "No abilities yet. Add one to get started."
 msgstr "No abilities yet. Add one to get started."
@@ -735,17 +736,20 @@ msgstr "No abilities yet. Add one to get started."
 msgid "No active sessions"
 msgstr "No active sessions"
 
+msgid "No attributes yet."
+msgstr "No attributes yet."
+
 msgid "No background available"
 msgstr "No background available"
 
 msgid "No background texture yet"
 msgstr "No background texture yet"
 
-msgid "No character details yet"
-msgstr "No character details yet"
-
 msgid "No custom groups yet. Add one to get started."
 msgstr "No custom groups yet. Add one to get started."
+
+msgid "No equipment recorded."
+msgstr "No equipment recorded."
 
 msgid "No inventory items yet. Add one to get started."
 msgstr "No inventory items yet. Add one to get started."
@@ -792,6 +796,9 @@ msgstr "Note not found"
 msgid "Notes"
 msgstr "Notes"
 
+msgid "Notes & traits"
+msgstr "Notes & traits"
+
 msgid "NPC"
 msgstr "NPC"
 
@@ -806,6 +813,9 @@ msgstr "One or more users no longer exist"
 
 msgid "Only JPEG, PNG, and WebP images are supported"
 msgstr "Only JPEG, PNG, and WebP images are supported"
+
+msgid "Only map owners and GMs can change token visibility"
+msgstr "Only map owners and GMs can change token visibility"
 
 msgid "Only map owners and GMs can create GM-only notes"
 msgstr "Only map owners and GMs can create GM-only notes"
@@ -855,12 +865,6 @@ msgstr "Open map"
 msgid "Open token"
 msgstr "Open token"
 
-msgid "Or select an icon preset"
-msgstr "Or select an icon preset"
-
-msgid "Orderable items with quantity and notes."
-msgstr "Orderable items with quantity and notes."
-
 msgid "Owned"
 msgstr "Owned"
 
@@ -884,6 +888,12 @@ msgstr "Password"
 
 msgid "People viewing this map"
 msgstr "People viewing this map"
+
+msgid "Personality, history, and session notes."
+msgstr "Personality, history, and session notes."
+
+msgid "Personality, ideals, bonds, backstory…"
+msgstr "Personality, ideals, bonds, backstory…"
 
 msgid "Pick a saved map to copy into this session."
 msgstr "Pick a saved map to copy into this session."
@@ -918,9 +928,6 @@ msgstr "Private"
 
 msgid "Private ( Share later )"
 msgstr "Private ( Share later )"
-
-msgid "Private template notes"
-msgstr "Private template notes"
 
 msgid "Proceed"
 msgstr "Proceed"
@@ -995,12 +1002,6 @@ msgstr "Replace texture"
 msgid "Reset"
 msgstr "Reset"
 
-msgid "Reset form"
-msgstr "Reset form"
-
-msgid "Reset to saved"
-msgstr "Reset to saved"
-
 msgid "Reset zoom"
 msgstr "Reset zoom"
 
@@ -1015,9 +1016,6 @@ msgstr "Retry"
 
 msgid "Retry loading maps"
 msgstr "Retry loading maps"
-
-msgid "Reusable actions, traits, or stat rows for this template."
-msgstr "Reusable actions, traits, or stat rows for this template."
 
 msgid "Roads"
 msgstr "Roads"
@@ -1048,6 +1046,9 @@ msgstr "Save complex tile"
 
 msgid "Save note"
 msgstr "Save note"
+
+msgid "Save sheet"
+msgstr "Save sheet"
 
 msgid "Save tile"
 msgstr "Save tile"
@@ -1084,6 +1085,9 @@ msgstr "Search users..."
 
 msgid "Search..."
 msgstr "Search..."
+
+msgid "Secret"
+msgstr "Secret"
 
 msgid "Select"
 msgstr "Select"
@@ -1142,9 +1146,6 @@ msgstr "Session not available"
 msgid "Session unavailable"
 msgstr "Session unavailable"
 
-msgid "Set a map-specific name and choose who can see this token."
-msgstr "Set a map-specific name and choose who can see this token."
-
 msgid "Set new session"
 msgstr "Set new session"
 
@@ -1179,6 +1180,12 @@ msgstr "Shared with you"
 msgid "Sharing…"
 msgstr "Sharing…"
 
+msgid "Sheet sections"
+msgstr "Sheet sections"
+
+msgid "Sheets"
+msgstr "Sheets"
+
 msgid "Show session controls"
 msgstr "Show session controls"
 
@@ -1197,6 +1204,9 @@ msgstr "Sign in to your account"
 msgid "Sign out"
 msgstr "Sign out"
 
+msgid "Size in cells"
+msgstr "Size in cells"
+
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
@@ -1209,17 +1219,11 @@ msgstr "Source map"
 msgid "Source map not found"
 msgstr "Source map not found"
 
-msgid "Speed"
-msgstr "Speed"
-
 msgid "Start session"
 msgstr "Start session"
 
 msgid "Start with a 16×16 grid. Your map grows as you add content."
 msgstr "Start with a 16×16 grid. Your map grows as you add content."
-
-msgid "Step count"
-msgstr "Step count"
 
 msgid "Stored textures"
 msgstr "Stored textures"
@@ -1242,11 +1246,9 @@ msgstr "Tag"
 msgid "Tags"
 msgstr "Tags"
 
-msgid "Template description..."
-msgstr "Template description..."
-
-msgid "Template: "
-msgstr "Template: "
+#. placeholder {0}: token.template.name
+msgid "Template: {0}"
+msgstr "Template: {0}"
 
 msgid "Terrain"
 msgstr "Terrain"
@@ -1303,9 +1305,6 @@ msgstr "Toggle grid"
 msgid "Token collection is not available"
 msgstr "Token collection is not available"
 
-msgid "Token Creator"
-msgstr "Token Creator"
-
 msgid "Token details"
 msgstr "Token details"
 
@@ -1318,17 +1317,11 @@ msgstr "Token not found"
 msgid "Token size (cells)"
 msgstr "Token size (cells)"
 
-msgid "Token template id is undefined"
-msgstr "Token template id is undefined"
-
 msgid "Token template not found"
 msgstr "Token template not found"
 
 msgid "Token template saved"
 msgstr "Token template saved"
-
-msgid "Token type"
-msgstr "Token type"
 
 msgid "Tokens"
 msgstr "Tokens"
@@ -1354,8 +1347,11 @@ msgstr "Unnamed ability"
 msgid "Unnamed item"
 msgstr "Unnamed item"
 
-msgid "Unsaved"
-msgstr "Unsaved"
+msgid "Unsaved changes"
+msgstr "Unsaved changes"
+
+msgid "Unsaved sheet"
+msgstr "Unsaved sheet"
 
 msgid "Updated"
 msgstr "Updated"
@@ -1402,9 +1398,6 @@ msgstr "Value"
 msgid "Value is required"
 msgstr "Value is required"
 
-msgid "Variant draft ready"
-msgstr "Variant draft ready"
-
 msgid "Version"
 msgstr "Version"
 
@@ -1419,6 +1412,9 @@ msgstr "Viewer"
 
 msgid "Visibility"
 msgstr "Visibility"
+
+msgid "Visibility ( on the map )"
+msgstr "Visibility ( on the map )"
 
 msgid "Visible in public token template browsing."
 msgstr "Visible in public token template browsing."
@@ -1437,9 +1433,6 @@ msgstr "Width"
 
 msgid "Write a note for this cell..."
 msgstr "Write a note for this cell..."
-
-msgid "X feet"
-msgstr "X feet"
 
 msgid "you"
 msgstr "you"
@@ -1467,6 +1460,9 @@ msgstr "You must be signed in to manipulate assets"
 
 msgid "You must be signed in to upload assets"
 msgstr "You must be signed in to upload assets"
+
+msgid "Your template library"
+msgstr "Your template library"
 
 msgid "Your world maps"
 msgstr "Your world maps"

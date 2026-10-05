@@ -4,22 +4,22 @@ import {
   useMutation,
   useSuspenseQuery,
 } from '@tanstack/react-query';
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { useVirtualizer } from '@tanstack/react-virtual';
-import { Loader2, Plus, Swords, Trash2, TriangleAlert } from 'lucide-react';
-import {
-  type CSSProperties,
-  type ReactNode,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { createFileRoute, notFound } from '@tanstack/react-router';
+import { Swords, TriangleAlert } from 'lucide-react';
+import { type CSSProperties, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import BlockerDialog from '@/components/blocker-dialog';
 import TagFilter from '@/components/pages/token-template/tag-filter';
+import {
+  NewTemplateLink,
+  TemplateRailItem,
+  TemplateRailLoadMoreItem,
+  TemplateRailLoadingItem,
+  type TemplateRailListItem,
+  VirtualRailList,
+} from '@/components/pages/token-template/template-rail';
 import TokenSheet from '@/components/pages/token-template/token-sheet';
-import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Sidebar,
@@ -31,19 +31,12 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarProvider,
-  useSidebar,
 } from '@/components/ui/sidebar';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
-import type {
-  TokenTemplateType,
-  TokenTemplateWithAsset,
-} from '@/db/schemas/token-template/validation';
+import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { cn } from '@/utils';
 import type { TokenTableSortColumn } from '@/utils/schemas/browsing';
-import { tokenTypeBadgeClasses } from '@/utils/token-sheet-styles';
-import { iconPresets } from '@/utils/token-template';
 import { tokenTemplateListInfiniteQueryConfig } from '@/utils/trpc';
 
 const tokenTemplateRailQueryInput = {
@@ -55,15 +48,6 @@ const tokenTemplateRailQueryInput = {
     },
   ],
 };
-const TOKEN_TEMPLATE_RAIL_ROW_HEIGHT = 96;
-type TemplateRailListItem =
-  | {
-      type: 'new';
-    }
-  | {
-      type: 'template';
-      template: TokenTemplateWithAsset;
-    };
 export const Route = createFileRoute('/_protected/token/$id')({
   loader: async ({ context: { queryClient, trpc }, params: { id } }) => {
     if (id === '_new') {
@@ -117,6 +101,9 @@ function TokenEditorShell({
   const { trpc, queryClient } = Route.useRouteContext();
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [pendingDeletionId, setPendingDeletionId] = useState<string | null>(
+    null
+  );
   const isMobile = useIsMobile();
   const debouncedSearch = useDebounce(search, 300);
   const queryInput = useMemo(
@@ -140,7 +127,7 @@ function TokenEditorShell({
       tokenTemplateListInfiniteQueryConfig
     )
   );
-  const navigateAfterDelete = async () => {
+  const navigateAfterDelete = async (deletedId: string) => {
     await Promise.all([
       queryClient.invalidateQueries({
         queryKey: trpc.tokenTemplate.list.queryKey(),
@@ -159,17 +146,23 @@ function TokenEditorShell({
         params: {
           id: nextTemplate.id,
         },
+        ignoreBlocker: deletedId === activeId,
       });
       return;
     }
     await navigate({
       to: '/dashboard',
+      ignoreBlocker: deletedId === activeId,
     });
   };
   const { mutate: deleteTemplate } = useMutation(
     trpc.tokenTemplate.delete.mutationOptions({
-      onSuccess: async () => {
-        await navigateAfterDelete();
+      onSuccess: async (deleted) => {
+        if (!deleted) {
+          toast.error('Failed to delete template');
+          return;
+        }
+        await navigateAfterDelete(deleted.id);
         toast.success('Template deleted');
       },
       onError: (error) => {
@@ -218,11 +211,11 @@ function TokenEditorShell({
       return (
         <TemplateRailItem
           active
-          description='Unsaved template'
+          description={t`Unsaved sheet`}
           iconAssetUrl={undefined}
           key='_new'
-          name='New Template'
-          stepCount={6}
+          name={t`New Template`}
+          stepCount={null}
           style={style}
           to='_new'
           type='character'
@@ -234,7 +227,7 @@ function TokenEditorShell({
     return (
       <TemplateRailItem
         active={activeId === template.id}
-        description={template.description ?? 'No description'}
+        description={template.description ?? ''}
         iconAssetUrl={template.iconAsset?.url ?? metadata.iconPreset}
         key={template.id}
         name={template.name}
@@ -242,13 +235,21 @@ function TokenEditorShell({
         style={style}
         to={template.id}
         type={metadata.type}
-        onDelete={deleteTemplate}
+        onDelete={({ id }) => {
+          if (id === activeId) {
+            setPendingDeletionId(id);
+          } else {
+            deleteTemplate({ id });
+          }
+        }}
       />
     );
   };
   return (
-    <SidebarProvider defaultOpen={false}>
-      <Sidebar collapsible='offcanvas'>
+    <SidebarProvider defaultOpen className='min-h-[calc(100svh-3.5rem)]'>
+      <Sidebar
+        collapsible='offcanvas'
+        className='top-14 h-[calc(100svh-3.5rem)]'>
         <SidebarHeader className='border-b border-border py-4'>
           <SidebarMenu className='gap-3'>
             <SidebarMenuItem className='text-base font-semibold'>
@@ -258,9 +259,9 @@ function TokenEditorShell({
                     <Swords className='size-4' />
                   </div>
                   <div className='min-w-0'>
-                    <p className='truncate'>{t`Token Creator`}</p>
+                    <p className='truncate'>{t`Sheets`}</p>
                     <p className='truncate text-[11px] font-normal'>
-                      {t`Create and manage templates`}
+                      {t`Your template library`}
                     </p>
                   </div>
                 </div>
@@ -271,7 +272,8 @@ function TokenEditorShell({
               <Input
                 onChange={(e) => setSearch(e.currentTarget.value)}
                 placeholder={t`Search templates...`}
-                value={search}
+                value={search ?? ''}
+                aria-label={t`Search templates...`}
               />
             </SidebarMenuItem>
             <TagFilter
@@ -333,245 +335,21 @@ function TokenEditorShell({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset className='bg-background'>
+      <SidebarInset className='min-w-0 bg-muted'>
         <TokenSheet
           key={activeId}
           tokenTemplate={isNew ? undefined : tokenTemplate}
         />
       </SidebarInset>
-    </SidebarProvider>
-  );
-}
-function getVirtualRailItemStyle({
-  size,
-  start,
-}: {
-  size: number;
-  start: number;
-}): CSSProperties {
-  return {
-    height: size,
-    transform: `translateY(${start}px)`,
-  };
-}
-
-function VirtualRailList({
-  hasNextPage,
-  isFetchingNextPage,
-  onLoadMore,
-  railItems,
-  renderItem,
-  showInitialLoadingRows,
-}: {
-  hasNextPage: boolean;
-  isFetchingNextPage: boolean;
-  onLoadMore: () => void;
-  railItems: TemplateRailListItem[];
-  renderItem: (
-    railItem: TemplateRailListItem,
-    style?: CSSProperties
-  ) => ReactNode;
-  showInitialLoadingRows: boolean;
-}) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  // oxlint-disable-next-line react/incompatible-library
-  const virtualizer = useVirtualizer({
-    count: showInitialLoadingRows
-      ? 3
-      : railItems.length + (hasNextPage ? 1 : 0),
-    estimateSize: () => TOKEN_TEMPLATE_RAIL_ROW_HEIGHT,
-    getScrollElement: () => scrollRef.current,
-    overscan: 5,
-  });
-  return (
-    <div className='h-full overflow-y-auto pr-1' ref={scrollRef}>
-      <SidebarMenu
-        className='relative block'
-        style={{
-          height: virtualizer.getTotalSize(),
-        }}>
-        {virtualizer.getVirtualItems().map((virtualItem) => {
-          const style = getVirtualRailItemStyle(virtualItem);
-          if (showInitialLoadingRows) {
-            return (
-              <TemplateRailLoadingItem key={virtualItem.key} style={style} />
-            );
-          }
-          const railItem = railItems[virtualItem.index];
-          if (!railItem) {
-            return (
-              <TemplateRailLoadMoreItem
-                disabled={isFetchingNextPage}
-                key={virtualItem.key}
-                loading={isFetchingNextPage}
-                onLoadMore={onLoadMore}
-                style={style}
-              />
-            );
-          }
-          return renderItem(railItem, style);
-        })}
-      </SidebarMenu>
-    </div>
-  );
-}
-function TemplateRailLoadMoreItem({
-  disabled,
-  loading,
-  onLoadMore,
-  style,
-}: {
-  disabled: boolean;
-  loading: boolean;
-  onLoadMore: () => void;
-  style?: CSSProperties;
-}) {
-  const { t } = useLingui();
-  return (
-    <SidebarMenuItem
-      className={cn(
-        'flex w-full items-center pb-2',
-        style && 'absolute top-0 left-0'
-      )}
-      style={style}>
-      <Button
-        className='h-12 w-full'
-        disabled={disabled}
-        onClick={onLoadMore}
-        type='button'
-        variant='outline'
-        loading={loading}>
-        {t`Load more`}
-      </Button>
-    </SidebarMenuItem>
-  );
-}
-function TemplateRailLoadingItem({ style }: { style?: CSSProperties }) {
-  return (
-    <SidebarMenuItem
-      className={cn('w-full pb-2', style && 'absolute top-0 left-0')}
-      style={style}>
-      <div className='flex h-full items-center gap-3 rounded-lg border p-3'>
-        <div className='flex size-9 shrink-0 items-center justify-center rounded-md border'>
-          <Loader2 className='size-4 animate-spin' />
-        </div>
-        <div className='min-w-0 flex-1 space-y-2'>
-          <div className='h-3 w-2/3 rounded-full bg-muted' />
-          <div className='h-2.5 w-5/6 rounded-full bg-muted' />
-          <div className='h-4 w-16 rounded-full bg-muted' />
-        </div>
-      </div>
-    </SidebarMenuItem>
-  );
-}
-function useCloseTokenSidebar() {
-  const { setOpen, setOpenMobile } = useSidebar();
-  return () => {
-    setOpen(false);
-    setOpenMobile(false);
-  };
-}
-function NewTemplateLink() {
-  const { t } = useLingui();
-  const closeSidebar = useCloseTokenSidebar();
-  return (
-    <Link
-      className={cn(
-        buttonVariants({
-          size: 'sm',
-        }),
-        'bg-primary text-primary-foreground hover:bg-primary/90'
-      )}
-      params={{
-        id: '_new',
-      }}
-      to='/token/$id'
-      onClick={closeSidebar}>
-      <Plus className='size-4' />
-      {t`New`}
-    </Link>
-  );
-}
-function TemplateRailItem({
-  active,
-  description,
-  name,
-  stepCount,
-  to,
-  type,
-  onDelete,
-  iconAssetUrl,
-  style,
-}: {
-  active: boolean;
-  description: string;
-  name: string;
-  stepCount: number | undefined | null;
-  to: string;
-  type: TokenTemplateType;
-  onDelete?: ({ id }: { id: string }) => void;
-  iconAssetUrl?: string;
-  style?: CSSProperties;
-}) {
-  const closeSidebar = useCloseTokenSidebar();
-  const isPresetIcon =
-    iconAssetUrl && iconPresets.find((item) => item.id === iconAssetUrl);
-  return (
-    <SidebarMenuItem
-      className={cn('w-full pb-2', style && 'absolute top-0 left-0')}
-      style={style}>
-      {onDelete && (
-        <Button
-          variant='ghost'
-          type='button'
-          className='absolute top-2 right-2'
-          onClick={() =>
-            onDelete({
-              id: to,
-            })
-          }>
-          <Trash2 className='text-destructive' />
-        </Button>
-      )}
-      <Link
-        className={cn(
-          'flex h-full w-full items-start overflow-hidden rounded-lg border p-3 text-left text-sm ring-sidebar-ring outline-hidden transition-[color,background-color,border-color] focus-visible:ring-2',
-          active && 'border-primary/70 bg-primary/15'
-        )}
-        params={{
-          id: to,
+      <BlockerDialog
+        open={!!pendingDeletionId}
+        onCancel={() => setPendingDeletionId(null)}
+        onProceed={() => {
+          if (!pendingDeletionId) return;
+          deleteTemplate({ id: pendingDeletionId });
+          setPendingDeletionId(null);
         }}
-        to='/token/$id'
-        onClick={closeSidebar}>
-        <div className='flex w-full items-start gap-3'>
-          <div className='flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border'>
-            {isPresetIcon ? (
-              isPresetIcon.value
-            ) : (
-              <img
-                alt=''
-                className='size-full object-cover'
-                src={iconAssetUrl}
-              />
-            )}
-          </div>
-          <div className='min-w-0 flex-1'>
-            <p className='truncate font-medium'>{name}</p>
-            <p className='truncate text-[11px]'>{description}</p>
-            <div className='mt-2 flex items-center gap-2'>
-              <Badge
-                className={cn('text-[10px] uppercase', tokenTypeBadgeClasses)}
-                data-token-type={type}
-                variant='outline'>
-                {type}
-              </Badge>
-              {!!stepCount && (
-                <span className='text-[10px]'>Step: {stepCount}</span>
-              )}
-            </div>
-          </div>
-        </div>
-      </Link>
-    </SidebarMenuItem>
+      />
+    </SidebarProvider>
   );
 }

@@ -120,7 +120,7 @@ function RouteComponent() {
           <div className='min-w-0 space-y-6'>
             <ItemBrowser />
           </div>
-          <aside className='space-y-4'>
+          <aside className='relative h-full space-y-4'>
             <ClientOnly fallback={<Loader />}>
               <SessionList />
             </ClientOnly>

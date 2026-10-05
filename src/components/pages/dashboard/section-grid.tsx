@@ -111,8 +111,6 @@ export function SectionGrid<TData>({
     return () => cancelAnimationFrame(frame);
   }, [fetchMoreOnBottomReached, query.isPending, rows.length]);
 
-
-
   return (
     <section className='overflow-hidden rounded-xl border border-border/70 bg-card/40'>
       <div className='flex flex-col gap-3 border-b border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between'>

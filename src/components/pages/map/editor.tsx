@@ -12,22 +12,19 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { ulid } from 'ulidx';
 
+import { useMapEditorNotesPanel } from '@/components/pages/map/use-map-editor-notes-panel';
+import { useMapEditorTileData } from '@/components/pages/map/use-map-editor-tile-data';
+import { useMapTileLibrary } from '@/components/pages/map/use-map-tile-library';
+import { useMapTilePainting } from '@/components/pages/map/use-map-tile-painting';
 import { Button } from '@/components/ui/button';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
-import type { Note } from '@/db/schemas/note/validation';
-import type {
-  TileAppearance,
-  TileDefinition,
-  TileDefinitionInsert,
-  TileStrokeChange,
-} from '@/db/schemas/tile-definition/validation';
+import type { TileDefinition } from '@/db/schemas/tile-definition/validation';
+import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
 import { useMapNotes } from '@/hooks/use-map-notes';
-import { uploadAsset } from '@/server/upload-asset';
 import type { EditorTool } from '@/utils/editor-types';
 import { getClientPoint, type DragPoint } from '@/utils/map-dnd';
 import {
@@ -36,7 +33,6 @@ import {
   MAX_MAP_ZOOM,
   type GridBounds,
 } from '@/utils/map-grid';
-import { getTileCells } from '@/utils/tile-data';
 import { canActOnToken } from '@/utils/token-instance';
 
 import { DraggablesSidebar } from './draggables-library';
@@ -44,10 +40,10 @@ import { EditorFooter } from './editor-footer';
 import { EditorTopbar } from './editor-topbar';
 import {
   MapCanvas,
-  type MapAreaBounds,
   type MapFocusRequest,
   type MapViewRequest,
 } from './map-canvas';
+import type { MapAreaBounds } from './map-canvas-area';
 import { MapDragPreview } from './map-drag-preview';
 import { NewMapShell } from './new-map-shell';
 import { TokenCharacterSheet } from './token-character-sheet';
@@ -91,6 +87,11 @@ export default function MapEditor({
   const canPlaceToken = canWrite || map?.accessRole === 'player';
   const canCreateNote = !playMode && (canWrite || map?.accessRole === 'player');
   const canEditToken = canWrite || map?.accessRole === 'player';
+  const canEditPlacedToken = useCallback(
+    (token: PlacedToken) =>
+      canActOnToken(map?.kind, map?.accessRole, token, auth?.user.id),
+    [map?.kind, map?.accessRole, auth?.user.id]
+  );
 
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
@@ -140,18 +141,6 @@ export default function MapEditor({
   const tileDefinitions = tileDefinitionsQuery.data ?? [];
   const activeTile =
     tileDefinitions.find((tile) => tile.id === activeTileId) ?? null;
-  const { mutateAsync: createTileDefinition } = useMutation(
-    trpc.tileDefinition.create.mutationOptions()
-  );
-  const { mutateAsync: updateTileDefinition } = useMutation(
-    trpc.tileDefinition.update.mutationOptions()
-  );
-  const { mutateAsync: deleteTileDefinition } = useMutation(
-    trpc.tileDefinition.delete.mutationOptions()
-  );
-  const { mutateAsync: paintTiles } = useMutation(
-    trpc.map.paintTiles.mutationOptions()
-  );
 
   const disableTokenDrag = tool !== 'select';
   const zoomIn = () =>
@@ -233,242 +222,44 @@ export default function MapEditor({
     tokens,
   });
 
-  const uncategorized = t`Uncategorized`;
-  const cells = useMemo(
-    () =>
-      getTileCells(
-        map && loadTiles ? { ...map, chunks: data?.chunks ?? [] } : undefined,
-        uncategorized
-      ),
-    [map, data, uncategorized, loadTiles]
-  );
-
-  const tileAppearance = useMemo<TileAppearance | null>(() => {
-    if (!activeTile) return null;
-    const base = {
-      name: activeTile.name,
-      category: activeTile.category,
-      color: activeTile.color,
-    };
-    if (activeTile.assetId)
-      return {
-        kind: 'texture',
-        assetId: activeTile.assetId,
-        width: activeTile.width,
-        height: activeTile.height,
-        ...base,
-      };
-    if (activeTile.character)
-      return { kind: 'character', character: activeTile.character, ...base };
-    return null;
-  }, [activeTile]);
-  const tileAssetUrls = useMemo(
-    () => ({
-      ...map?.tileAssetUrls,
-      ...data?.tileAssetUrls,
-      ...(activeTile?.assetId && activeTile.previewUrl
-        ? { [activeTile.assetId]: activeTile.previewUrl }
-        : {}),
-    }),
-    [map?.tileAssetUrls, data?.tileAssetUrls, activeTile]
-  );
-  const showTileError = useCallback(
-    (error: unknown) => {
-      toast.error(t`Error during action`, {
-        description: error instanceof Error ? error.message : undefined,
-      });
-    },
-    [t]
-  );
-  const invalidateTileLibrary = useCallback(async () => {
-    await queryClient.invalidateQueries({
-      queryKey: trpc.tileDefinition.list.pathKey(),
-    });
-  }, [queryClient, trpc.tileDefinition.list]);
-  const handleCreateTile = useCallback(
-    async (tile: TileDefinitionInsert) => {
-      try {
-        const created = await createTileDefinition(tile);
-        queryClient.setQueryData<TileDefinition[]>(
-          trpc.tileDefinition.list.queryKey(),
-          (current) => [...(current ?? []), created]
-        );
-        await invalidateTileLibrary();
-        return created;
-      } catch (error) {
-        showTileError(error);
-        throw error;
-      }
-    },
-    [
-      createTileDefinition,
-      invalidateTileLibrary,
-      queryClient,
-      showTileError,
-      trpc.tileDefinition.list,
-    ]
-  );
-  const handleUpdateTile = useCallback(
-    async (tile: TileDefinitionInsert & { id: string }) => {
-      try {
-        const updated = await updateTileDefinition(tile);
-        queryClient.setQueryData<TileDefinition[]>(
-          trpc.tileDefinition.list.queryKey(),
-          (current) =>
-            (current ?? []).map((item) =>
-              item.id === updated.id ? updated : item
-            )
-        );
-        await invalidateTileLibrary();
-        return updated;
-      } catch (error) {
-        showTileError(error);
-        throw error;
-      }
-    },
-    [
-      updateTileDefinition,
-      invalidateTileLibrary,
-      queryClient,
-      showTileError,
-      trpc.tileDefinition.list,
-    ]
-  );
-  const handleDeleteTile = useCallback(
-    async (id: string) => {
-      try {
-        await deleteTileDefinition({ id });
-        queryClient.setQueryData<TileDefinition[]>(
-          trpc.tileDefinition.list.queryKey(),
-          (current) => (current ?? []).filter((item) => item.id !== id)
-        );
-        setActiveTileId((current) => (current === id ? null : current));
-        await invalidateTileLibrary();
-      } catch (error) {
-        showTileError(error);
-        throw error;
-      }
-    },
-    [
-      deleteTileDefinition,
-      invalidateTileLibrary,
-      queryClient,
-      showTileError,
-      trpc.tileDefinition.list,
-    ]
-  );
-  const handleUploadTileAsset = useCallback(async (file: File) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('folder', 'tiles');
-    return uploadAsset({ data: formData });
-  }, []);
-  const handleSelectTile = useCallback(
-    (tile: TileDefinition | null) => {
-      if (tile && !canWrite) {
-        toast.error(t`Only map owners and GMs can paint tiles`);
-        return;
-      }
-      setActiveTileId(tile?.id ?? null);
-      setTool(tile ? 'brush' : 'select');
-      if (tile) setPendingTokenTemplateId(null);
-    },
-    [canWrite, t]
-  );
-
-  const applyTileChanges = useCallback(
-    async (changes: TileStrokeChange[]) => {
-      if (!map) return { changed: [], expandsBounds: false };
-      let result: Awaited<ReturnType<typeof paintTiles>>;
-      try {
-        result = await paintTiles({ mapId: map.id, changes });
-      } catch (error) {
-        showTileError(error);
-        void queryClient.invalidateQueries({
-          queryKey: trpc.map.getChunks.pathKey(),
-        });
-        throw error;
-      }
-
-      await queryClient
-        .invalidateQueries({ queryKey: trpc.map.getChunks.pathKey() })
-        .catch(() => undefined);
-      if (result.expandsBounds)
-        void queryClient.invalidateQueries({
-          queryKey: trpc.map.getMapById.pathKey(),
-        });
-      return result;
-    },
-    [
-      map,
-      paintTiles,
-      queryClient,
-      showTileError,
-      trpc.map.getChunks,
-      trpc.map.getMapById,
-    ]
-  );
-  const handleTileStroke = useCallback(
-    async (changes: TileStrokeChange[]) => {
-      const result = await applyTileChanges(changes);
-      if (!result.changed.length) return;
-      const committed = result.changed;
-      record({
-        id: ulid(),
-        undo: async () => {
-          await applyTileChanges(
-            committed.map(({ x, y, before, after }) => ({
-              x,
-              y,
-              expected: after,
-              next: before,
-            }))
-          );
-        },
-        redo: async () => {
-          await applyTileChanges(
-            committed.map(({ x, y, before, after }) => ({
-              x,
-              y,
-              expected: before,
-              next: after,
-            }))
-          );
-        },
-      });
-    },
-    [applyTileChanges, record]
-  );
-  const focusNote = (note: Note) => {
-    const cell = cells.find(
-      (candidate) => candidate.x === note.posX && candidate.y === note.posY
-    );
-    selectCell(
-      cell ?? {
-        key: `${note.posX}:${note.posY}`,
-        x: note.posX,
-        y: note.posY,
-        layer: '',
-        label: '',
-        category: '',
-        color: '',
-      }
-    );
-    setFocusRequest({ nonce: Date.now(), x: note.posX, y: note.posY });
-  };
-
-  const sidebarProps = {
+  const { cells, tileAppearance, tileAssetUrls } = useMapEditorTileData({
+    activeTile,
+    chunks: data?.chunks,
+    chunkAssetUrls: data?.tileAssetUrls,
+    loadTiles,
+    map,
+  });
+  const {
+    handleCreateTile,
+    handleDeleteTile,
+    handleSelectTile,
+    handleUpdateTile,
+    handleUploadTileAsset,
+    invalidateTileLibrary,
+    showTileError,
+  } = useMapTileLibrary({
+    canWrite,
+    setActiveTileId,
+    setPendingTokenTemplateId,
+    setTool,
+  });
+  const handleTileStroke = useMapTilePainting({
+    map,
+    record,
+    showTileError,
+  });
+  const sidebarProps = useMapEditorNotesPanel({
+    actions: { createNote, deleteNote, selectCell, updateNote },
     canCreateNote,
-    canManageNotes: !playMode && canWrite,
+    canWrite,
+    cells,
     map,
     notes,
-    onCreateNote: createNote,
-    onDeleteNote: deleteNote,
-    onFocusNote: focusNote,
-    onUpdateNote: updateNote,
+    playMode,
     selectedCell,
+    setFocusRequest,
     userId: auth?.user.id,
-  };
+  });
   const tileLibraryProps = {
     background: !newMap && map && canWrite ? { map } : undefined,
     canPlaceToken,
@@ -678,9 +469,7 @@ export default function MapEditor({
                 onViewportChange={onViewportChange}
                 onZoomChange={setZoom}
                 onNavigationStart={handleNavigationStart}
-                canEditGmTokens={
-                  canWrite || (playMode && map.accessRole === 'player')
-                }
+                canEditToken={canEditPlacedToken}
                 canRemove={
                   canWrite || (playMode && map.accessRole === 'player')
                 }
@@ -805,6 +594,7 @@ export default function MapEditor({
 
       {map && editingToken ? (
         <TokenInstanceEditor
+          canManageVisibility={canWrite}
           key={editingToken.id}
           onClose={closeTokenEditor}
           onSave={updateToken}
@@ -817,7 +607,7 @@ export default function MapEditor({
           key={viewingToken.id}
           onClose={closeTokenViewer}
           token={viewingToken}
-          setEdit={canEditToken ? editToken : undefined}
+          setEdit={canEditPlacedToken(viewingToken) ? editToken : undefined}
         />
       ) : null}
       <TokenRemoveConfirmationDialog
