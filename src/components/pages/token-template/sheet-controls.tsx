@@ -20,7 +20,7 @@ export function SectionHeader({
   tokenType: TokenTemplateType;
 }) {
   return (
-    <header className='folio-section-heading flex flex-col items-start gap-2 pb-4 @lg:flex-row @lg:justify-between'>
+    <header className='flex flex-col items-start gap-2 pb-4 @lg:flex-row @lg:justify-between'>
       <div className='min-w-0'>
         <h2 className='[&>svg]: flex min-w-0 items-center gap-2 font-folio-display text-folio-heading leading-[1.4] font-semibold wrap-anywhere not-italic'>
           <Icon aria-hidden='true' className='size-4' />
@@ -49,7 +49,7 @@ export function EmptyState({
   tokenType: TokenTemplateType;
 }) {
   return (
-    <p className='folio-empty min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>
+    <p className='min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>
       {children}
     </p>
   );

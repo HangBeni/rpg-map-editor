@@ -269,7 +269,7 @@ export function TokenInstanceEditor({
   const editor = (
     <form
       className={cn(
-        'character-folio folio-editor group/folio @container flex min-h-0 min-w-0 flex-1 flex-col font-folio-body text-folio-ink [--folio-accent:var(--foreground)]',
+        '@container flex min-h-0 min-w-0 flex-1 flex-col font-folio-body text-folio-ink [--folio-accent:var(--foreground)]',
         tokenTypeAccentClasses
       )}
       data-token-type={tokenType}
@@ -280,9 +280,9 @@ export function TokenInstanceEditor({
         form.handleSubmit();
       }}>
       <form.AppForm>
-        <header className='folio-dialog-header flex flex-wrap items-center gap-4 border-b-[3px] border-double border-folio-rule bg-card p-4 pr-12'>
+        <header className='flex flex-wrap items-center gap-4 border-b-[3px] border-double border-folio-rule bg-card p-4 pr-12'>
           <div
-            className='folio-avatar flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft text-2xl'
+            className='flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft text-2xl'
             aria-hidden='true'>
             {iconAssetUrl ? (
               <img
@@ -309,14 +309,14 @@ export function TokenInstanceEditor({
             </div>
           </div>
         </header>
-        <div className='folio-dialog-body min-h-0 flex-1 overflow-y-auto p-4'>
+        <div className='min-h-0 flex-1 overflow-y-auto p-4'>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(submitting) => (
               <fieldset
                 disabled={submitting || uploading}
                 className='grid min-w-0 gap-4'>
                 <section
-                  className='folio-panel group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'
+                  className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-6 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'
                   aria-label={t`Identity`}>
                   <div className='grid min-w-0 gap-6 @lg:grid-cols-[10rem_minmax(0,1fr)]'>
                     <form.Subscribe
@@ -455,7 +455,7 @@ export function TokenInstanceEditor({
             )}
           </form.Subscribe>
         </div>
-        <footer className='folio-savebar sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
+        <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
           <form.Subscribe
             selector={(state) =>
               [state.isDirty, state.isSubmitting, state.isValid] as const
@@ -499,7 +499,7 @@ export function TokenInstanceEditor({
       {isMobile ? (
         <Sheet open onOpenChange={handleOpenChange}>
           <SheetContent
-            className='character-folio folio-dialog group/folio @container w-full max-w-full min-w-0 gap-0 bg-muted p-0 font-folio-body text-folio-ink [--folio-accent:var(--foreground)] sm:max-w-none'
+            className='@container w-full max-w-full min-w-0 gap-0 bg-muted p-0 font-folio-body text-folio-ink [--folio-accent:var(--foreground)] sm:max-w-none'
             side='right'>
             <SheetHeader className='sr-only'>
               <SheetTitle>{t`Edit ${tokenName}`}</SheetTitle>
@@ -512,7 +512,7 @@ export function TokenInstanceEditor({
         </Sheet>
       ) : (
         <Dialog open onOpenChange={handleOpenChange}>
-          <DialogContent className='character-folio folio-dialog group/folio @container flex h-[min(90svh,58rem)] max-h-[90svh] min-w-0 flex-col gap-0 overflow-hidden bg-muted p-0 font-folio-body text-folio-ink [--folio-accent:var(--foreground)] sm:max-w-6xl'>
+          <DialogContent className='@container flex h-[min(90svh,58rem)] max-h-[90svh] min-w-0 flex-col gap-0 overflow-hidden bg-muted p-0 font-folio-body text-folio-ink [--folio-accent:var(--foreground)] sm:max-w-6xl'>
             <DialogHeader className='sr-only'>
               <DialogTitle>{t`Edit ${tokenName}`}</DialogTitle>
               <DialogDescription>

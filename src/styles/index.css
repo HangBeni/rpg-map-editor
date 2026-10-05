@@ -144,10 +144,8 @@
   --color-folio-muted: var(--color-folio-muted);
   --color-folio-rule: var(--color-folio-rule);
   --color-folio-soft: var(--color-folio-soft);
-  --color-folio-focus: var(--color-folio-focus);
   --font-folio-display: var(--font-folio-display);
   --font-folio-body: var(--font-folio-body);
-  --text-folio-title: var(--text-folio-title);
   --text-folio-heading: var(--text-folio-heading);
   --radius-folio-panel: var(--radius-folio-panel);
 }

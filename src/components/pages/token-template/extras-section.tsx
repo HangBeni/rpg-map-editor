@@ -48,7 +48,7 @@ export const ExtrasSection = withForm({
           };
 
           return (
-            <section className='folio-panel folio-notes group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
+            <section className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
               <SectionHeader
                 actionLabel={t`Add Tag`}
                 description={t`Personality, history, and session notes.`}
@@ -73,7 +73,7 @@ export const ExtrasSection = withForm({
                   <form.AppField name='metadata.extras.notes'>
                     {({ TextareaField }) => (
                       <TextareaField
-                        className='folio-writing field-sizing-fixed min-h-72 resize-y leading-[1.8]'
+                        className='field-sizing-fixed min-h-72 resize-y leading-[1.8]'
                         placeholder={t`Personality, ideals, bonds, backstory…`}
                         required={false}
                       />

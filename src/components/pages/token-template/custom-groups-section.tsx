@@ -70,7 +70,7 @@ export const CustomGroupsSection = withForm({
             );
 
           return (
-            <section className='folio-panel group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
+            <section className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
               <SectionHeader
                 actionLabel={t`Add Group`}
                 description={t`Group your stats, skills, and traits.`}
@@ -152,7 +152,7 @@ function CustomGroup({
       {({ handleProps, isDragging }) => (
         <div
           className={cn(
-            'folio-entry relative min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-3',
+            'relative min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-3',
             tokenTypeAccentClasses,
             isDragging && 'shadow-lg'
           )}

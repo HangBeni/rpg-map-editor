@@ -62,13 +62,13 @@ export function MetadataSectionTabs({
           <Tabs
             value={activeSection}
             onValueChange={(value) => setActiveSection(value as TokenSheetView)}
-            className='folio-tabs mt-4 gap-4'>
+            className='mt-4 gap-4'>
             <TabsList
-              className='folio-tabs-list flex h-auto w-full flex-wrap justify-start gap-1 rounded-none bg-transparent p-0'
+              className='flex h-auto w-full flex-wrap justify-start gap-1 rounded-none bg-transparent p-0'
               aria-label={t`Sheet sections`}>
               <TabsTrigger
                 value='overview'
-                className='folio-tab h-auto min-h-10 max-w-full flex-[0_1_auto] rounded-sm border border-transparent px-3 py-2 shadow-none transition-none data-[state=active]:border-folio-rule data-[state=active]:bg-folio-paper data-[state=active]:text-folio-ink [&>svg]:max-[39.999rem]:hidden'>
+                className='h-auto min-h-10 max-w-full flex-[0_1_auto] rounded-sm border border-transparent px-3 py-2 shadow-none transition-none data-[state=active]:border-folio-rule data-[state=active]:bg-folio-paper data-[state=active]:text-folio-ink [&>svg]:max-[39.999rem]:hidden'>
                 <LayoutDashboard />
                 {t`Full sheet`}
               </TabsTrigger>
@@ -76,11 +76,11 @@ export function MetadataSectionTabs({
                 <TabsTrigger
                   key={value}
                   value={value}
-                  className='folio-tab h-auto min-h-10 max-w-full flex-[0_1_auto] rounded-sm border border-transparent px-3 py-2 shadow-none transition-none data-[state=active]:border-folio-rule data-[state=active]:bg-folio-paper data-[state=active]:text-folio-ink [&>svg]:max-[39.999rem]:hidden'
+                  className='h-auto min-h-10 max-w-full flex-[0_1_auto] rounded-sm border border-transparent px-3 py-2 shadow-none transition-none data-[state=active]:border-folio-rule data-[state=active]:bg-folio-paper data-[state=active]:text-folio-ink [&>svg]:max-[39.999rem]:hidden'
                   aria-invalid={hasSectionError(errors, value) || undefined}>
                   <Icon />
                   <span>{labels[value]}</span>
-                  <span className='folio-tab-count text-[0.6875rem] tabular-nums max-[39.999rem]:hidden'>
+                  <span className='text-[0.6875rem] tabular-nums max-[39.999rem]:hidden'>
                     {counts[value]}
                   </span>
                   {hasSectionError(errors, value) && (
@@ -95,15 +95,15 @@ export function MetadataSectionTabs({
             </TabsList>
             <TabsContent
               value='overview'
-              className='folio-columns grid grid-cols-[minmax(0,1fr)] items-start gap-4 @min-[58rem]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.9fr)]'>
-              <div className='folio-column grid min-w-0 content-start gap-4'>
+              className='grid grid-cols-[minmax(0,1fr)] items-start gap-4 @min-[58rem]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.9fr)]'>
+              <div className='grid min-w-0 content-start gap-4'>
                 {section('customGroups')}
               </div>
-              <div className='folio-column grid min-w-0 content-start gap-4'>
+              <div className='grid min-w-0 content-start gap-4'>
                 {section('abilities')}
                 {section('inventory')}
               </div>
-              <div className='folio-column grid min-w-0 content-start gap-4'>
+              <div className='grid min-w-0 content-start gap-4'>
                 {section('extras')}
               </div>
             </TabsContent>
@@ -111,7 +111,7 @@ export function MetadataSectionTabs({
               <TabsContent
                 key={value}
                 value={value}
-                className='folio-focused mx-auto w-full max-w-4xl'>
+                className='mx-auto w-full max-w-4xl'>
                 {section(value)}
               </TabsContent>
             ))}

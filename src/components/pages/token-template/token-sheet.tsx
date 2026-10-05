@@ -170,7 +170,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   return (
     <>
       <form
-        className='character-folio folio-editor group/folio @container flex min-h-[calc(100svh-3.5rem)] min-w-0 flex-col bg-muted font-folio-body text-folio-ink [--folio-accent:var(--foreground)]'
+        className='@container flex min-h-[calc(100svh-3.5rem)] min-w-0 flex-col bg-muted font-folio-body text-folio-ink [--folio-accent:var(--foreground)]'
         onSubmit={(event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -187,7 +187,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                 disabled={uploading || submitting}
                 className={cn('contents', tokenTypeAccentClasses)}
                 data-token-type={tokenType}>
-                <header className='folio-toolbar flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 text-foreground'>
+                <header className='flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 text-foreground'>
                   <div className='flex min-w-0 items-center gap-2'>
                     <Button asChild variant='ghost'>
                       <Link to='/dashboard'>
@@ -229,7 +229,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                   </form.Subscribe>
                 </header>
                 <main
-                  className='folio-page mx-auto w-full max-w-360 flex-1 p-4 @min-[58rem]:p-6'
+                  className='mx-auto w-full max-w-360 flex-1 p-4 @min-[58rem]:p-6'
                   data-token-type={tokenType}>
                   <form.Subscribe
                     selector={(state) => state.values.iconAssetId}>
@@ -255,7 +255,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                     form={form}
                   />
                 </main>
-                <footer className='folio-savebar sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
+                <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
                   <form.Subscribe
                     selector={(state) =>
                       [
@@ -335,9 +335,9 @@ function BasicInfoSection({
     <form.Subscribe selector={(state) => state.values.metadata.type}>
       {(tokenType) => (
         <section
-          className='folio-identity grid grid-cols-[minmax(0,1fr)] gap-6 rounded-folio-panel border border-t-[3px] border-folio-rule border-t-(--folio-accent) bg-folio-paper p-4 text-folio-ink @lg:grid-cols-[10rem_minmax(0,1fr)] @lg:p-6 @min-[58rem]:grid-cols-[11rem_minmax(0,1fr)]'
+          className='grid grid-cols-[minmax(0,1fr)] gap-6 rounded-folio-panel border border-t-[3px] border-folio-rule border-t-(--folio-accent) bg-folio-paper p-4 text-folio-ink @lg:grid-cols-[10rem_minmax(0,1fr)] @lg:p-6 @min-[58rem]:grid-cols-[11rem_minmax(0,1fr)]'
           aria-label={t`Identity`}>
-          <div className='folio-portrait-column grid w-full max-w-52 min-w-0 gap-3 justify-self-center'>
+          <div className='grid w-full max-w-52 min-w-0 gap-3 justify-self-center'>
             <IconPresetField
               assetPreview={assetPreview}
               fileInputRef={fileInputRef}
@@ -348,9 +348,9 @@ function BasicInfoSection({
             />
             <TokenSizeField form={form} assetPreview={assetPreview} />
           </div>
-          <div className='folio-identity-fields grid min-w-0 content-start gap-4'>
+          <div className='grid min-w-0 content-start gap-4'>
             <h1 className='sr-only'>{t`Character sheet`}</h1>
-            <div className='folio-record-fields grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 @lg:grid-cols-3'>
+            <div className='grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 @lg:grid-cols-3'>
               <form.AppField name='name'>
                 {({ TextField }) => (
                   <TextField
@@ -533,7 +533,7 @@ export function IconPresetField({
       <Button
         data-token-type={tokenType}
         className={cn(
-          'folio-portrait-upload flex aspect-square h-auto w-full flex-col gap-2 overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft p-0 hover:bg-accent hover:text-foreground',
+          'flex aspect-square h-auto w-full flex-col gap-2 overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft p-0 hover:bg-accent hover:text-foreground',
           tokenTypeHoverBorderClasses
         )}
         aria-label={t`Upload image`}

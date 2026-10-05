@@ -70,7 +70,7 @@ export const AbilitiesSection = withForm({
             );
 
           return (
-            <section className='folio-panel group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
+            <section className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
               <SectionHeader
                 actionLabel={t`Add Ability`}
                 description={t`Attacks, spells, and features.`}
@@ -151,10 +151,10 @@ function AbilityItem({
     <SortableItem className='min-w-0' dataTokenType={tokenType} id={item.id}>
       {({ handleProps, isDragging }) => (
         <div
-          className={cn('folio-entry', isDragging && 'shadow-lg')}
+          className={cn(isDragging && 'shadow-lg')}
           data-token-type={tokenType}>
-          <div className='folio-ability-row grid grid-cols-[minmax(0,1fr)_5.5rem] items-start gap-3'>
-            <div className='folio-row-tools col-span-full flex items-center justify-between gap-2'>
+          <div className='grid grid-cols-[minmax(0,1fr)_5.5rem] items-start gap-3'>
+            <div className='col-span-full flex items-center justify-between gap-2'>
               <ResponsiveReorderControls
                 canMoveDown={index < totalItems - 1}
                 canMoveUp={index > 0}

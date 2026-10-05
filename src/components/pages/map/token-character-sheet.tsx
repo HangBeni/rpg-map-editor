@@ -85,7 +85,7 @@ export function TokenCharacterSheet({
               ))}
             </dl>
             {!group.items.length && (
-              <p className='folio-empty min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`No attributes yet.`}</p>
+              <p className='min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`No attributes yet.`}</p>
             )}
           </ReadSection>
         ))
@@ -93,7 +93,7 @@ export function TokenCharacterSheet({
         <ReadSection
           title={t`Attributes`}
           icon={<Compass className='size-4' />}>
-          <p className='folio-empty min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`Add groups for ability scores, skills, and combat stats.`}</p>
+          <p className='min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`Add groups for ability scores, skills, and combat stats.`}</p>
         </ReadSection>
       )}
     </div>
@@ -104,7 +104,7 @@ export function TokenCharacterSheet({
         metadata.abilities.map((ability) => (
           <article
             key={ability.id}
-            className='folio-read-row grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-border py-3'>
+            className='grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-border py-3'>
             <strong className='min-w-0 text-sm font-medium wrap-anywhere'>
               {ability.name || t`Unnamed ability`}
             </strong>
@@ -119,7 +119,7 @@ export function TokenCharacterSheet({
           </article>
         ))
       ) : (
-        <p className='folio-empty min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`No abilities yet. Add attacks, spells, or features.`}</p>
+        <p className='min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`No abilities yet. Add attacks, spells, or features.`}</p>
       )}
     </ReadSection>
   );
@@ -129,7 +129,7 @@ export function TokenCharacterSheet({
         metadata.inventory.map((item) => (
           <article
             key={item.id}
-            className='folio-read-row grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-border py-3'>
+            className='grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-border py-3'>
             <strong className='min-w-0 text-sm font-medium wrap-anywhere'>
               {item.name || t`Unnamed item`}
             </strong>
@@ -144,12 +144,12 @@ export function TokenCharacterSheet({
           </article>
         ))
       ) : (
-        <p className='folio-empty min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`No equipment recorded.`}</p>
+        <p className='min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`No equipment recorded.`}</p>
       )}
     </ReadSection>
   );
   const notes = (
-    <div className='folio-column grid min-w-0 content-start gap-4'>
+    <div className='grid min-w-0 content-start gap-4'>
       <ReadSection
         title={t`Description`}
         icon={<BookOpen className='size-4' />}>
@@ -187,19 +187,19 @@ export function TokenCharacterSheet({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}>
-      <DialogContent className='character-folio folio-dialog group/folio @container flex h-[calc(100svh-1rem)] max-h-[calc(100svh-1rem)] max-w-[calc(100%-1rem)] min-w-0 flex-col gap-0 overflow-hidden bg-muted p-0 font-folio-body text-folio-ink [--folio-accent:var(--foreground)] sm:h-[min(90svh,58rem)] sm:max-w-6xl'>
+      <DialogContent className='@container flex h-[calc(100svh-1rem)] max-h-[calc(100svh-1rem)] max-w-[calc(100%-1rem)] min-w-0 flex-col gap-0 overflow-hidden bg-muted p-0 font-folio-body text-folio-ink [--folio-accent:var(--foreground)] sm:h-[min(90svh,58rem)] sm:max-w-6xl'>
         <DialogHeader className='sr-only'>
           <DialogTitle>{t`${name} character sheet`}</DialogTitle>
           <DialogDescription>{t`Read-only details for this placed token.`}</DialogDescription>
         </DialogHeader>
         <header
           className={cn(
-            'folio-dialog-header flex flex-wrap items-center gap-4 border-b-[3px] border-double border-folio-rule bg-card p-4 pr-12',
+            'flex flex-wrap items-center gap-4 border-b-[3px] border-double border-folio-rule bg-card p-4 pr-12',
             tokenTypeAccentClasses
           )}
           data-token-type={metadata.type}>
           <div
-            className='folio-avatar flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft text-2xl'
+            className='flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft text-2xl'
             aria-hidden='true'>
             {token.template.iconAsset?.url ? (
               <img
@@ -233,8 +233,8 @@ export function TokenCharacterSheet({
             )}
           </div>
         </header>
-        <div className='folio-dialog-body min-h-0 flex-1 overflow-y-auto p-4'>
-          <dl className='folio-facts grid grid-cols-2 gap-2 @lg:grid-cols-4'>
+        <div className='min-h-0 flex-1 overflow-y-auto p-4'>
+          <dl className='grid grid-cols-2 gap-2 @lg:grid-cols-4'>
             <Fact
               label={t`Movement`}
               value={
@@ -251,24 +251,24 @@ export function TokenCharacterSheet({
           <Tabs
             value={view}
             onValueChange={(next) => setView(next as TokenSheetView)}
-            className='folio-tabs mt-4 gap-4'>
+            className='mt-4 gap-4'>
             <TabsList
-              className='folio-tabs-list flex h-auto w-full flex-wrap justify-start gap-1 rounded-none bg-transparent p-0'
+              className='flex h-auto w-full flex-wrap justify-start gap-1 rounded-none bg-transparent p-0'
               aria-label={t`Sheet sections`}>
               {Object.entries(views).map(([value, label]) => (
                 <TabsTrigger
                   key={value}
                   value={value}
-                  className='folio-tab h-auto min-h-10 max-w-full flex-[0_1_auto] rounded-sm border border-transparent px-3 py-2 shadow-none transition-none data-[state=active]:border-folio-rule data-[state=active]:bg-folio-paper data-[state=active]:text-folio-ink [&>svg]:max-[39.999rem]:hidden'>
+                  className='h-auto min-h-10 max-w-full flex-[0_1_auto] rounded-sm border border-transparent px-3 py-2 shadow-none transition-none data-[state=active]:border-folio-rule data-[state=active]:bg-folio-paper data-[state=active]:text-folio-ink [&>svg]:max-[39.999rem]:hidden'>
                   {label}
                 </TabsTrigger>
               ))}
             </TabsList>
             <TabsContent
               value='overview'
-              className='folio-columns grid grid-cols-[minmax(0,1fr)] items-start gap-4 @min-[58rem]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.9fr)]'>
+              className='grid grid-cols-[minmax(0,1fr)] items-start gap-4 @min-[58rem]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.9fr)]'>
               {attributes}
-              <div className='folio-column grid min-w-0 content-start gap-4'>
+              <div className='grid min-w-0 content-start gap-4'>
                 {abilities}
                 {inventory}
               </div>
@@ -276,27 +276,21 @@ export function TokenCharacterSheet({
             </TabsContent>
             <TabsContent
               value='customGroups'
-              className='folio-focused mx-auto w-full max-w-4xl'>
+              className='mx-auto w-full max-w-4xl'>
               {attributes}
             </TabsContent>
-            <TabsContent
-              value='abilities'
-              className='folio-focused mx-auto w-full max-w-4xl'>
+            <TabsContent value='abilities' className='mx-auto w-full max-w-4xl'>
               {abilities}
             </TabsContent>
-            <TabsContent
-              value='inventory'
-              className='folio-focused mx-auto w-full max-w-4xl'>
+            <TabsContent value='inventory' className='mx-auto w-full max-w-4xl'>
               {inventory}
             </TabsContent>
-            <TabsContent
-              value='extras'
-              className='folio-focused mx-auto w-full max-w-4xl'>
+            <TabsContent value='extras' className='mx-auto w-full max-w-4xl'>
               {notes}
             </TabsContent>
           </Tabs>
         </div>
-        <footer className='folio-savebar sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
+        <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
           <Button
             type='button'
             variant='ghost'
@@ -315,7 +309,7 @@ export function TokenCharacterSheet({
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className='folio-fact grid gap-1 rounded-folio-panel border border-folio-rule bg-folio-paper p-3 text-center'>
+    <div className='grid gap-1 rounded-folio-panel border border-folio-rule bg-folio-paper p-3 text-center'>
       <dt className='text-[0.6875rem]'>{label}</dt>
       <dd className='font-folio-display text-xl leading-[1.4] font-semibold wrap-anywhere tabular-nums'>
         {value}
@@ -333,8 +327,8 @@ function ReadSection({
   title: string;
 }) {
   return (
-    <section className='folio-panel group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
-      <header className='folio-section-heading flex flex-col items-start gap-2 pb-4 @lg:flex-row @lg:justify-between'>
+    <section className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
+      <header className='flex flex-col items-start gap-2 pb-4 @lg:flex-row @lg:justify-between'>
         <h2 className='[&>svg]: flex min-w-0 items-center gap-2 font-folio-display text-folio-heading leading-[1.4] font-semibold wrap-anywhere not-italic'>
           {icon}
           {title}
