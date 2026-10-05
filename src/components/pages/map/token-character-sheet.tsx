@@ -4,17 +4,12 @@ import {
   BookOpen,
   Compass,
   Eye,
-  Footprints,
-  MapPin,
-  NotebookText,
   PenBox,
-  RotateCw,
   Sparkles,
-  Swords,
-  Tags,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
+import type { TokenSheetView } from '@/components/pages/token-template/metadata-section-tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,15 +19,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import { cn } from '@/utils';
 import { getPlacedTokenName } from '@/utils/token-instance';
 import {
+  tokenTypeAccentClasses,
   tokenTypeBadgeClasses,
-  tokenTypeEditorAccentClasses,
-  tokenTypeEditorRailClasses,
-  tokenTypeEditorSurfaceClasses,
 } from '@/utils/token-sheet-styles';
 import { iconPresets } from '@/utils/token-template';
 
@@ -41,319 +35,293 @@ interface TokenCharacterSheetProps {
   token: PlacedToken;
   setEdit?: (tokenId: string) => void;
 }
+
 export function TokenCharacterSheet({
   onClose,
   token,
   setEdit,
 }: TokenCharacterSheetProps) {
   const { t } = useLingui();
+  const [view, setView] = useState<TokenSheetView>('overview');
   const name = getPlacedTokenName(token);
   const metadata = normalizeTokenTemplateMetadata(token.metadata);
-  const tokenType = metadata.type;
-  const abilities = metadata.abilities.filter(
-    (ability) =>
-      ability.name.trim() || ability.bonus.trim() || ability.description.trim()
-  );
-  const inventory = metadata.inventory.filter(
-    (item) => item.name.trim() || item.notes.trim()
-  );
-  const customGroups = metadata.customGroups
-    .map((group) => ({
-      ...group,
-      items: group.items.filter((item) => item.key.trim() || item.value.trim()),
-    }))
-    .filter((group) => group.items.length > 0);
-  const notes = metadata.extras.notes.trim();
-  const tags = metadata.extras.tags.filter((tag) => tag.trim());
-  const hasDetails =
-    Boolean(token.template.description?.trim()) ||
-    abilities.length > 0 ||
-    inventory.length > 0 ||
-    customGroups.length > 0 ||
-    Boolean(notes) ||
-    tags.length > 0;
-  const iconAssetUrl = token.template.iconAsset?.url;
-  const presetIcon = iconPresets.find(
-    (preset) => preset.id === metadata.iconPreset
-  );
-  const visibilityLabel = {
-    public: t`Public`,
-    hidden: t`Hidden`,
-    gm_only: t`GM only`,
-  }[token.visibility];
-  const tokenTypeLabel = {
+  const typeLabel = {
     character: t`Character`,
     npc: t`NPC`,
     monster: t`Monster`,
     neutral: t`Neutral`,
-  }[tokenType];
+  }[metadata.type];
+  const visibility = {
+    public: t`Public`,
+    hidden: t`Hidden`,
+    gm_only: t`GM only`,
+  }[token.visibility];
+  const views = {
+    overview: t`Full sheet`,
+    customGroups: t`Attributes`,
+    abilities: t`Abilities`,
+    inventory: t`Inventory`,
+    extras: t`Notes`,
+  };
+  const attributes = (
+    <div className='grid min-w-0 content-start gap-4'>
+      {metadata.customGroups.length ? (
+        metadata.customGroups.map((group) => (
+          <ReadSection
+            key={group.id}
+            title={group.name || t`Attributes`}
+            icon={<Compass className='size-4' />}>
+            <dl className='mt-3 grid grid-cols-2 gap-2'>
+              {group.items.map((item) => (
+                <div
+                  key={item.id}
+                  className='flex min-h-20 flex-col justify-between gap-2 border border-border p-3 text-center'>
+                  <dt className='overflow-wrap-anywhere text-xs'>
+                    {item.key || t`Attribute`}
+                  </dt>
+                  <dd className='overflow-wrap-anywhere font-folio-display text-[1.375rem] leading-[1.3] font-semibold whitespace-pre-wrap tabular-nums'>
+                    {item.value || '—'}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {!group.items.length && (
+              <p className='folio-empty min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`No attributes yet.`}</p>
+            )}
+          </ReadSection>
+        ))
+      ) : (
+        <ReadSection
+          title={t`Attributes`}
+          icon={<Compass className='size-4' />}>
+          <p className='folio-empty min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`Add groups for ability scores, skills, and combat stats.`}</p>
+        </ReadSection>
+      )}
+    </div>
+  );
+  const abilities = (
+    <ReadSection title={t`Abilities`} icon={<Sparkles className='size-4' />}>
+      {metadata.abilities.length ? (
+        metadata.abilities.map((ability) => (
+          <article
+            key={ability.id}
+            className='folio-read-row grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-border py-3'>
+            <strong className='overflow-wrap-anywhere min-w-0 text-sm font-medium'>
+              {ability.name || t`Unnamed ability`}
+            </strong>
+            <span className='overflow-wrap-anywhere max-w-32 text-sm tabular-nums'>
+              {ability.bonus}
+            </span>
+            {ability.description && (
+              <p className='overflow-wrap-anywhere col-span-full text-[0.8125rem] leading-[1.7] whitespace-pre-wrap'>
+                {ability.description}
+              </p>
+            )}
+          </article>
+        ))
+      ) : (
+        <p className='folio-empty min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`No abilities yet. Add attacks, spells, or features.`}</p>
+      )}
+    </ReadSection>
+  );
+  const inventory = (
+    <ReadSection title={t`Inventory`} icon={<Backpack className='size-4' />}>
+      {metadata.inventory.length ? (
+        metadata.inventory.map((item) => (
+          <article
+            key={item.id}
+            className='folio-read-row grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-border py-3'>
+            <strong className='overflow-wrap-anywhere min-w-0 text-sm font-medium'>
+              {item.name || t`Unnamed item`}
+            </strong>
+            <span className='overflow-wrap-anywhere max-w-32 text-sm tabular-nums'>
+              ×{item.quantity}
+            </span>
+            {item.notes && (
+              <p className='overflow-wrap-anywhere col-span-full text-[0.8125rem] leading-[1.7] whitespace-pre-wrap'>
+                {item.notes}
+              </p>
+            )}
+          </article>
+        ))
+      ) : (
+        <p className='folio-empty min-h-24 border-t border-border py-4 text-[0.8125rem] leading-[1.7]'>{t`No equipment recorded.`}</p>
+      )}
+    </ReadSection>
+  );
+  const notes = (
+    <div className='folio-column grid min-w-0 content-start gap-4'>
+      <ReadSection
+        title={t`Description`}
+        icon={<BookOpen className='size-4' />}>
+        <p className='py-3 text-sm leading-7 wrap-anywhere whitespace-pre-wrap'>
+          {token.template.description?.trim() || '—'}
+        </p>
+      </ReadSection>
+      <ReadSection
+        title={t`Notes & traits`}
+        icon={<BookOpen className='size-4' />}>
+        <p className='min-h-40 py-3 text-sm leading-7 wrap-anywhere whitespace-pre-wrap'>
+          {metadata.extras.notes.trim() || '—'}
+        </p>
+        {!!metadata.extras.tags.length && (
+          <div className='flex flex-wrap gap-2 border-t pt-3'>
+            {metadata.extras.tags.map((tag, index) => (
+              <Badge
+                key={`${tag}-${index}`}
+                variant='outline'
+                className='max-w-full wrap-anywhere whitespace-normal'>
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        )}
+      </ReadSection>
+    </div>
+  );
   return (
     <Dialog
       open
       onOpenChange={(open) => {
         if (!open) onClose();
       }}>
-      <DialogContent className='flex h-[calc(100svh-1rem)] max-h-[calc(100svh-1rem)] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden border-border bg-background p-0 text-foreground sm:h-auto sm:max-h-[min(90svh,56rem)] sm:max-w-4xl'>
+      <DialogContent className='character-folio folio-dialog group/folio @container flex h-[calc(100svh-1rem)] max-h-[calc(100svh-1rem)] max-w-[calc(100%-1rem)] min-w-0 flex-col gap-0 overflow-hidden bg-muted p-0 font-folio-body text-folio-ink [--folio-accent:var(--foreground)] sm:h-[min(90svh,58rem)] sm:max-w-6xl'>
         <DialogHeader className='sr-only'>
           <DialogTitle>{t`${name} character sheet`}</DialogTitle>
-          <DialogDescription>
-            {t`Read-only details for this placed token.`}
-          </DialogDescription>
+          <DialogDescription>{t`Read-only details for this placed token.`}</DialogDescription>
         </DialogHeader>
-
         <header
           className={cn(
-            'relative shrink-0 overflow-hidden border-b bg-linear-to-br from-card via-card to-muted/35 px-4 py-4 pr-12 sm:px-6 sm:py-5',
-            tokenTypeEditorSurfaceClasses
+            'folio-dialog-header flex flex-wrap items-center gap-4 border-b-[3px] border-double border-folio-rule bg-card p-4 pr-12',
+            tokenTypeAccentClasses
           )}
-          data-token-type={tokenType}>
-          <span
-            className={cn(
-              'absolute inset-y-0 left-0 w-1.5',
-              tokenTypeEditorRailClasses
+          data-token-type={metadata.type}>
+          <div
+            className='folio-avatar flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft text-2xl'
+            aria-hidden='true'>
+            {token.template.iconAsset?.url ? (
+              <img
+                src={token.template.iconAsset.url}
+                alt=''
+                className='h-full w-full object-cover'
+              />
+            ) : (
+              iconPresets.find((preset) => preset.id === metadata.iconPreset)
+                ?.value
             )}
-            data-token-type={tokenType}
-          />
-          <div className='flex min-w-0 items-start gap-4'>
-            <div
-              className={cn(
-                'flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-background/80 text-2xl shadow-sm sm:size-16',
-                tokenTypeEditorAccentClasses
-              )}
-              data-token-type={tokenType}>
-              {iconAssetUrl ? (
-                <img
-                  alt=''
-                  className='size-full object-cover'
-                  src={iconAssetUrl}
-                />
-              ) : (
-                (presetIcon?.value ?? <Swords className='size-6' />)
-              )}
-            </div>
-            <div className='min-w-0 flex-1'>
-              <div className='flex flex-wrap items-center gap-2'>
-                <h2 className='min-w-0 truncate font-serif text-2xl font-semibold tracking-tight sm:text-3xl'>
-                  {name}
-                </h2>
-                <Badge
-                  className={cn(
-                    'shrink-0 text-[10px] tracking-wider uppercase',
-                    tokenTypeBadgeClasses
-                  )}
-                  data-token-type={tokenType}
-                  variant='outline'>
-                  {tokenTypeLabel}
-                </Badge>
-              </div>
-              {token.nameOverride ? (
-                <p className='mt-1 truncate text-xs text-muted-foreground'>
-                  {t`Template: `}
-                </p>
-              ) : null}
-              <div className='mt-3 flex flex-wrap items-center gap-2'>
-                <Badge className='gap-1.5' variant='secondary'>
-                  <Eye className='size-3' />
-                  {visibilityLabel}
-                </Badge>
-              </div>
-            </div>
           </div>
+          <div className='min-w-0 flex-1'>
+            <h2 className='font-folio-display text-[clamp(1.5rem,3vw,2rem)] leading-[1.2] font-semibold'>
+              {name}
+            </h2>
+            <div className='mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
+              <Badge
+                variant='outline'
+                className={cn(tokenTypeBadgeClasses)}
+                data-token-type={metadata.type}>
+                {typeLabel}
+              </Badge>
+              <span className='inline-flex items-center gap-1'>
+                <Eye className='size-3' />
+                {visibility}
+              </span>
+            </div>
+            {token.nameOverride && (
+              <p className='mt-2 text-xs wrap-anywhere text-muted-foreground'>{t`Template: ${token.template.name}`}</p>
+            )}
+          </div>
+        </header>
+        <div className='folio-dialog-body min-h-0 flex-1 overflow-y-auto p-4'>
+          <dl className='folio-facts grid grid-cols-2 gap-2 @lg:grid-cols-4'>
+            <Fact
+              label={t`Movement`}
+              value={
+                metadata.stepCount == null ? '—' : String(metadata.stepCount)
+              }
+            />
+            <Fact
+              label={t`Size in cells`}
+              value={`${metadata.gridSize} × ${metadata.gridSize}`}
+            />
+            <Fact label={t`Position`} value={`${token.posX}, ${token.posY}`} />
+            <Fact label={t`Facing`} value={`${token.rotation}°`} />
+          </dl>
+          <Tabs
+            value={view}
+            onValueChange={(next) => setView(next as TokenSheetView)}
+            className='folio-tabs mt-4 gap-4'>
+            <TabsList
+              className='folio-tabs-list flex h-auto w-full flex-wrap justify-start gap-1 rounded-none bg-transparent p-0'
+              aria-label={t`Sheet sections`}>
+              {Object.entries(views).map(([value, label]) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  className='folio-tab h-auto min-h-10 max-w-full flex-[0_1_auto] rounded-sm border border-transparent px-3 py-2 shadow-none transition-none data-[state=active]:border-folio-rule data-[state=active]:bg-folio-paper data-[state=active]:text-folio-ink [&>svg]:max-[39.999rem]:hidden'>
+                  {label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            <TabsContent
+              value='overview'
+              className='folio-columns grid grid-cols-[minmax(0,1fr)] items-start gap-4 @min-[58rem]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.9fr)]'>
+              {attributes}
+              <div className='folio-column grid min-w-0 content-start gap-4'>
+                {abilities}
+                {inventory}
+              </div>
+              {notes}
+            </TabsContent>
+            <TabsContent
+              value='customGroups'
+              className='folio-focused mx-auto w-full max-w-4xl'>
+              {attributes}
+            </TabsContent>
+            <TabsContent
+              value='abilities'
+              className='folio-focused mx-auto w-full max-w-4xl'>
+              {abilities}
+            </TabsContent>
+            <TabsContent
+              value='inventory'
+              className='folio-focused mx-auto w-full max-w-4xl'>
+              {inventory}
+            </TabsContent>
+            <TabsContent
+              value='extras'
+              className='folio-focused mx-auto w-full max-w-4xl'>
+              {notes}
+            </TabsContent>
+          </Tabs>
+        </div>
+        <footer className='folio-savebar sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
+          <Button
+            type='button'
+            variant='ghost'
+            onClick={onClose}>{t`Close`}</Button>
           {setEdit && (
             <Button type='button' onClick={() => setEdit(token.id)}>
               <PenBox />
-              {t`Edit`}
+              {t`Edit sheet`}
             </Button>
           )}
-        </header>
-
-        <div className='min-h-0 flex-1 overflow-y-auto'>
-          <div className='grid gap-4 p-4 sm:p-6'>
-            <section
-              aria-label={t`At a glance`}
-              className='grid grid-cols-3 gap-px overflow-hidden rounded-lg border bg-border'>
-              <Fact
-                icon={<Footprints className='size-4' />}
-                label={t`Movement`}
-                value={t`${metadata.stepCount ?? 30} steps`}
-              />
-              <Fact
-                icon={<MapPin className='size-4' />}
-                label={t`Position`}
-                value={`${token.posX}, ${token.posY}`}
-              />
-              <Fact
-                icon={<RotateCw className='size-4' />}
-                label={t`Facing`}
-                value={`${token.rotation}°`}
-              />
-            </section>
-
-            {token.template.description?.trim() ? (
-              <SheetSection
-                icon={<BookOpen className='size-4' />}
-                title={t`Description`}>
-                <p className='text-sm leading-6 whitespace-pre-wrap'>
-                  {token.template.description}
-                </p>
-              </SheetSection>
-            ) : null}
-
-            {customGroups.map((group) => (
-              <SheetSection
-                icon={<Compass className='size-4' />}
-                key={group.id}
-                title={group.name || t`Details`}>
-                {group.items.length > 0 ? (
-                  <dl className='grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2'>
-                    {group.items.map((item) => (
-                      <div
-                        className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 bg-card px-3 py-2.5'
-                        key={item.id}>
-                        <dt className='truncate text-xs text-muted-foreground'>
-                          {item.key || t`Value`}
-                        </dt>
-                        <dd className='max-w-48 text-right text-sm font-semibold'>
-                          {item.value || '—'}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : null}
-              </SheetSection>
-            ))}
-
-            {abilities.length > 0 ? (
-              <SheetSection
-                icon={<Sparkles className='size-4' />}
-                title={t`Abilities`}>
-                <div className='grid gap-3 md:grid-cols-2'>
-                  {abilities.map((ability) => (
-                    <article
-                      className='rounded-md border bg-card/65 px-3 py-3'
-                      key={ability.id}>
-                      <div className='flex items-start justify-between gap-3'>
-                        <h4 className='text-sm font-semibold'>
-                          {ability.name || t`Unnamed ability`}
-                        </h4>
-                        {ability.bonus ? (
-                          <Badge
-                            className={cn(
-                              'shrink-0 font-mono',
-                              tokenTypeEditorAccentClasses
-                            )}
-                            data-token-type={tokenType}
-                            variant='outline'>
-                            {ability.bonus}
-                          </Badge>
-                        ) : null}
-                      </div>
-                      {ability.description ? (
-                        <p className='mt-2 text-xs leading-5 whitespace-pre-wrap text-muted-foreground'>
-                          {ability.description}
-                        </p>
-                      ) : null}
-                    </article>
-                  ))}
-                </div>
-              </SheetSection>
-            ) : null}
-
-            {inventory.length > 0 ? (
-              <SheetSection
-                icon={<Backpack className='size-4' />}
-                title={t`Inventory`}>
-                <div className='overflow-hidden rounded-md border'>
-                  {inventory.map((item) => (
-                    <article
-                      className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b px-3 py-3 last:border-b-0'
-                      key={item.id}>
-                      <h4 className='text-sm font-medium'>
-                        {item.name || t`Unnamed item`}
-                      </h4>
-                      <Badge className='font-mono' variant='secondary'>
-                        ×{item.quantity}
-                      </Badge>
-                      {item.notes ? (
-                        <p className='col-span-full mt-1 text-xs leading-5 whitespace-pre-wrap text-muted-foreground'>
-                          {item.notes}
-                        </p>
-                      ) : null}
-                    </article>
-                  ))}
-                </div>
-              </SheetSection>
-            ) : null}
-
-            {notes ? (
-              <SheetSection
-                icon={<NotebookText className='size-4' />}
-                title={t`Notes`}>
-                <p className='text-sm leading-6 whitespace-pre-wrap'>{notes}</p>
-              </SheetSection>
-            ) : null}
-
-            {tags.length > 0 ? (
-              <SheetSection icon={<Tags className='size-4' />} title={t`Tags`}>
-                <div className='flex flex-wrap gap-2'>
-                  {tags.map((tag) => (
-                    <Badge key={tag} variant='outline'>
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              </SheetSection>
-            ) : null}
-
-            {!hasDetails ? (
-              <div className='grid min-h-48 place-items-center rounded-lg border border-dashed bg-muted/20 px-6 text-center'>
-                <div>
-                  <BookOpen className='mx-auto size-7 text-muted-foreground' />
-                  <h3 className='mt-3 text-sm font-semibold'>
-                    {t`No character details yet`}
-                  </h3>
-                  <p className='mt-1 max-w-sm text-xs leading-5 text-muted-foreground'>
-                    {t`
-                      Add abilities, inventory, custom groups, or notes in the
-                      token editor.
-                    `}
-                  </p>
-                </div>
-              </div>
-            ) : null}
-          </div>
-        </div>
+        </footer>
       </DialogContent>
     </Dialog>
   );
 }
-function Fact({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-}) {
+
+function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className='min-w-0 bg-card px-2 py-3 text-center sm:px-4'>
-      <div className='mx-auto flex w-fit items-center gap-1.5 text-muted-foreground'>
-        {icon}
-        <span className='hidden text-[10px] font-medium tracking-wider uppercase sm:inline'>
-          {label}
-        </span>
-      </div>
-      <p className='mt-1 truncate text-sm font-semibold' title={value}>
+    <div className='folio-fact grid gap-1 rounded-folio-panel border border-folio-rule bg-folio-paper p-3 text-center'>
+      <dt className='text-[0.6875rem]'>{label}</dt>
+      <dd className='overflow-wrap-anywhere font-folio-display text-xl leading-[1.4] font-semibold tabular-nums'>
         {value}
-      </p>
-      <span className='mt-0.5 block truncate text-[9px] tracking-wider text-muted-foreground uppercase sm:hidden'>
-        {label}
-      </span>
+      </dd>
     </div>
   );
 }
-function SheetSection({
+function ReadSection({
   children,
   icon,
   title,
@@ -363,14 +331,14 @@ function SheetSection({
   title: string;
 }) {
   return (
-    <section className='overflow-hidden rounded-lg border bg-card/35'>
-      <header className='flex items-center gap-2 border-b bg-muted/30 px-3 py-2.5'>
-        <span className='text-muted-foreground'>{icon}</span>
-        <h3 className='text-xs font-semibold tracking-[0.12em] uppercase'>
+    <section className='folio-panel group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
+      <header className='folio-section-heading flex flex-col items-start gap-2 pb-4 @lg:flex-row @lg:justify-between'>
+        <h2 className='overflow-wrap-anywhere [&>svg]: flex min-w-0 items-center gap-2 font-folio-display text-folio-heading leading-[1.4] font-semibold not-italic'>
+          {icon}
           {title}
-        </h3>
+        </h2>
       </header>
-      <div className='p-3 sm:p-4'>{children}</div>
+      {children}
     </section>
   );
 }

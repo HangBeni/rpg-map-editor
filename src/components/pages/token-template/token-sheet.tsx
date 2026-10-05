@@ -1,10 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
+import { useSelector } from '@tanstack/react-form';
 import { useHotkey } from '@tanstack/react-hotkeys';
 import { useMutation } from '@tanstack/react-query';
-import { useNavigate, useRouteContext } from '@tanstack/react-router';
 import {
-  CircleDashed,
+  useBlocker,
+  useNavigate,
+  useRouteContext,
+} from '@tanstack/react-router';
+import {
   CopyPlus,
   Globe2,
   Images,
@@ -12,18 +16,18 @@ import {
   Plus,
   RotateCcw,
   Save,
-  Swords,
-  Upload,
+  LibraryBig,
 } from 'lucide-react';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import BlockerDialog from '@/components/blocker-dialog';
 import {
   MetadataSectionTabs,
+  type TokenSheetView,
   type TokenMetadataFormApi,
 } from '@/components/pages/token-template/metadata-section-tabs';
 import { TypeSelect } from '@/components/pages/token-template/type-select';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -44,12 +48,14 @@ import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
 import {
+  tokenTypeAccentClasses,
   tokenTypeBadgeClasses,
   tokenTypeHoverBorderClasses,
-  tokenTypePanelClasses,
   tokenTypeSelectedClasses,
 } from '@/utils/token-sheet-styles';
-import { iconPresets, type SheetSection } from '@/utils/token-template';
+import { iconPresets } from '@/utils/token-template';
+
+import { PlaceTokenDialog } from './place-token-dialog';
 
 interface TokenSheetProps {
   tokenTemplate?: TokenTemplateWithAsset;
@@ -65,7 +71,8 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     from: '/token/$id',
   });
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [activeSection, setActiveSection] = useState<SheetSection>('inventory');
+  const [activeSection, setActiveSection] =
+    useState<TokenSheetView>('overview');
   const [uploadedIcon, setUploadedIcon] = useState<{
     id: string;
     file: File;
@@ -77,28 +84,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     [tokenTemplate]
   );
   const { mutateAsync: upsertTemplate } = useMutation(
-    trpc.tokenTemplate.upsert.mutationOptions({
-      onSuccess: async (saved) => {
-        await Promise.all([
-          queryClient.invalidateQueries({
-            queryKey: trpc.tokenTemplate.getById.queryKey({
-              id: saved.id,
-            }),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: trpc.tokenTemplate.list.queryKey(),
-          }),
-        ]);
-        await navigate({
-          to: '/token/$id',
-          params: {
-            id: saved.id,
-          },
-          replace: true,
-        });
-        toast.success(t`Token template saved`);
-      },
-    })
+    trpc.tokenTemplate.upsert.mutationOptions()
   );
   const form = useAppForm({
     defaultValues,
@@ -110,23 +96,45 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       onDynamic: tokenTemplateFormSchema,
     },
     onSubmit: async ({ value }) => {
-      if (form.state.isDefaultValue || uploading) return;
+      if ((value.id && form.state.isDefaultValue) || uploading) return;
       try {
-        await upsertTemplate(value);
-        form.reset(value);
+        const saved = await upsertTemplate(value);
+        form.reset({ ...value, id: saved.id });
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: trpc.tokenTemplate.getById.queryKey({ id: saved.id }),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: trpc.tokenTemplate.list.queryKey(),
+          }),
+        ]);
+        await navigate({
+          to: '/token/$id',
+          params: { id: saved.id },
+          replace: true,
+        });
+        toast.success(t`Token template saved`);
       } catch (error) {
-        if (Error.isError(error)) {
-          toast.error(t`Error during action`, {
-            description: error.message,
-          });
-        }
+        toast.error(t`Error during action`, {
+          description: error instanceof Error ? error.message : undefined,
+        });
       }
     },
+  });
+  const isDirty = useSelector(form.store, (state) => !state.isDefaultValue);
+  const { proceed, reset, status } = useBlocker({
+    shouldBlockFn: () => !form.state.isDefaultValue,
+    enableBeforeUnload: isDirty,
+    withResolver: true,
   });
   useHotkey(
     'Mod+S',
     () => {
-      if (form.state.isDefaultValue || form.state.isSubmitting || uploading)
+      if (
+        (form.state.values.id && form.state.isDefaultValue) ||
+        form.state.isSubmitting ||
+        uploading
+      )
         return;
       form.handleSubmit();
     },
@@ -161,154 +169,154 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     }
   }, [form, i18n.locale, submissionAttempts]);
   return (
-    <form
-      className='flex min-h-svh flex-col bg-background text-foreground'
-      onSubmit={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        form.handleSubmit();
-      }}
-      noValidate>
-      <form.AppForm>
-        <fieldset disabled={uploading} className='contents'>
-          <TokenSheetHeader form={form} toggleSidebar={toggleSidebar} />
-          <main className='grid flex-1 gap-3 overflow-auto p-3 sm:p-4 lg:p-6'>
-            <form.Subscribe selector={(state) => state.values.iconAssetId}>
-              {(iconAssetId) => (
-                <BasicInfoSection
-                  assetPreview={
-                    uploadedIcon && iconAssetId === uploadedIcon.id
-                      ? (uploadedIconUrl ?? null)
-                      : iconAssetId === tokenTemplate?.iconAsset?.id
-                        ? (tokenTemplate?.iconAsset?.url ?? null)
-                        : null
-                  }
-                  fileInputRef={fileInputRef}
-                  form={form}
-                  onUpload={handleIconUpload}
-                  uploading={uploading}
-                />
-              )}
-            </form.Subscribe>
-            <MetadataSectionTabs
-              activeSection={activeSection}
-              setActiveSection={setActiveSection}
-              form={form}
-            />
-          </main>
-        </fieldset>
-      </form.AppForm>
-    </form>
+    <>
+      <form
+        className='character-folio folio-editor group/folio @container flex min-h-[calc(100svh-3.5rem)] min-w-0 flex-col bg-muted font-folio-body text-folio-ink [--folio-accent:var(--foreground)]'
+        onSubmit={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          form.handleSubmit();
+        }}
+        noValidate>
+        <form.AppForm>
+          <form.Subscribe
+            selector={(state) =>
+              [state.values.metadata.type, state.isSubmitting] as const
+            }>
+            {([tokenType, submitting]) => (
+              <fieldset
+                disabled={uploading || submitting}
+                className={cn('contents', tokenTypeAccentClasses)}
+                data-token-type={tokenType}>
+                <header className='folio-toolbar flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 text-foreground'>
+                  <div className='flex min-w-0 items-center gap-2'>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      onClick={toggleSidebar}
+                      aria-label={t`Browse sheets`}>
+                      <LibraryBig />
+                      <span className='hidden sm:inline'>{t`Sheets`}</span>
+                    </Button>
+                    <span className='text-sm text-muted-foreground'>{t`Token template`}</span>
+                  </div>
+                  <form.Subscribe
+                    selector={(state) =>
+                      [state.values.id, state.isDefaultValue] as const
+                    }>
+                    {([id, unchanged]) => (
+                      <div className='flex flex-wrap items-center gap-2'>
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          disabled={!id}
+                          onClick={() => {
+                            form.setFieldValue('id', undefined);
+                            form.setFieldValue(
+                              'name',
+                              t`${form.state.values.name} Variant`
+                            );
+                          }}>
+                          <CopyPlus />
+                          {t`Clone sheet`}
+                        </Button>
+                        <PlaceTokenDialog
+                          templateId={id}
+                          disabled={!unchanged || uploading || submitting}
+                        />
+                      </div>
+                    )}
+                  </form.Subscribe>
+                </header>
+                <main
+                  className='folio-page mx-auto w-full max-w-360 flex-1 p-4 @min-[58rem]:p-6'
+                  data-token-type={tokenType}>
+                  <form.Subscribe
+                    selector={(state) => state.values.iconAssetId}>
+                    {(iconAssetId) => (
+                      <BasicInfoSection
+                        assetPreview={
+                          uploadedIcon && iconAssetId === uploadedIcon.id
+                            ? (uploadedIconUrl ?? null)
+                            : iconAssetId === tokenTemplate?.iconAsset?.id
+                              ? (tokenTemplate?.iconAsset?.url ?? null)
+                              : null
+                        }
+                        fileInputRef={fileInputRef}
+                        form={form}
+                        onUpload={handleIconUpload}
+                        uploading={uploading}
+                      />
+                    )}
+                  </form.Subscribe>
+                  <MetadataSectionTabs
+                    activeSection={activeSection}
+                    setActiveSection={setActiveSection}
+                    form={form}
+                  />
+                </main>
+                <footer className='folio-savebar sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
+                  <form.Subscribe
+                    selector={(state) =>
+                      [
+                        state.values.id,
+                        state.isDefaultValue,
+                        state.isSubmitting,
+                        state.isValid,
+                      ] as const
+                    }>
+                    {([id, unchanged, saving, valid]) => (
+                      <>
+                        <p
+                          role='status'
+                          className='min-w-0 text-xs text-muted-foreground'>
+                          {uploading
+                            ? t`Uploading…`
+                            : saving
+                              ? t`Saving…`
+                              : !valid && form.state.submissionAttempts > 0
+                                ? t`Check the highlighted fields`
+                                : !id
+                                  ? t`Unsaved sheet`
+                                  : unchanged
+                                    ? t`All changes saved`
+                                    : t`Unsaved changes`}
+                        </p>
+                        <div className='flex flex-wrap items-center gap-2'>
+                          <Button
+                            type='button'
+                            variant='ghost'
+                            disabled={unchanged || saving}
+                            onClick={() => form.reset()}>
+                            <RotateCcw />
+                            {t`Reset`}
+                          </Button>
+                          <form.SubmitButton
+                            disabled={
+                              (!!id && unchanged) || saving || uploading
+                            }>
+                            <Save />
+                            {t`Save sheet`}
+                          </form.SubmitButton>
+                        </div>
+                      </>
+                    )}
+                  </form.Subscribe>
+                </footer>
+              </fieldset>
+            )}
+          </form.Subscribe>
+        </form.AppForm>
+      </form>
+      <BlockerDialog
+        open={status === 'blocked'}
+        onCancel={() => reset?.()}
+        onProceed={() => proceed?.()}
+      />
+    </>
   );
 }
-function TokenSheetHeader({
-  form,
-  toggleSidebar,
-}: {
-  form: TokenTemplateFormApi;
-  toggleSidebar: () => void;
-}) {
-  const { t } = useLingui();
-  return (
-    <header className='flex flex-col gap-3 border-b bg-background/95 py-3 sm:flex-row sm:items-center sm:justify-between'>
-      <div className='flex items-center gap-2'>
-        <Button type='button' variant='ghost' onClick={toggleSidebar}>
-          <Swords />
-        </Button>
-        <form.Subscribe selector={(state) => state.values.id}>
-          {(id) =>
-            !id && (
-              <Badge
-                aria-label={t`Token template id is undefined`}
-                className='h-7 border-amber-500/40 bg-amber-500/10 px-3 text-amber-800 dark:text-amber-200'
-                variant='outline'>
-                <CircleDashed className='size-4' />
-                <span className='text-sm'>{t`Unsaved`}</span>
-              </Badge>
-            )
-          }
-        </form.Subscribe>
-      </div>
-      <div className='flex flex-wrap items-center justify-around gap-2'>
-        <CreateVariantButton form={form} />
-        <ResetButton form={form} />
-        <SaveButton form={form} />
-      </div>
-    </header>
-  );
-}
-function CreateVariantButton({ form }: { form: TokenTemplateFormApi }) {
-  const { t } = useLingui();
-  return (
-    <form.Subscribe selector={(state) => state.values.id}>
-      {(id) => (
-        <form.Subscribe selector={(state) => state.values.name}>
-          {(name) => (
-            <Button
-              className='w-full sm:w-auto'
-              disabled={!id}
-              onClick={() => {
-                form.setFieldValue('id', undefined);
-                form.setFieldValue(
-                  'name',
-                  name ? t`${name} Variant` : t`New Template Variant`
-                );
-                toast.info(t`Variant draft ready`);
-              }}
-              type='button'
-              variant='outline'>
-              <CopyPlus className='size-4' />
-              {t`Create Variant`}
-            </Button>
-          )}
-        </form.Subscribe>
-      )}
-    </form.Subscribe>
-  );
-}
-function ResetButton({ form }: { form: TokenTemplateFormApi }) {
-  const { t } = useLingui();
 
-  return (
-    <form.Subscribe selector={(state) => state.values.id}>
-      {(id) => (
-        <form.Subscribe selector={(state) => state.isDefaultValue}>
-          {(isDefaultValue) => (
-            <Button
-              className='w-full sm:w-auto'
-              type='button'
-              variant='outline'
-              onClick={() => form.reset()}
-              disabled={isDefaultValue}>
-              <RotateCcw />
-              {id ? t`Reset form` : t`Reset to saved`}
-            </Button>
-          )}
-        </form.Subscribe>
-      )}
-    </form.Subscribe>
-  );
-}
-function SaveButton({ form }: { form: TokenTemplateFormApi }) {
-  const { t } = useLingui();
-
-  return (
-    <form.Subscribe selector={(state) => state.isDefaultValue}>
-      {(isDefaultValue) => (
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-          {(isSubmitting) => (
-            <form.SubmitButton
-              className='w-full sm:w-auto'
-              disabled={isDefaultValue || isSubmitting}>
-              <Save className='size-4' />
-              {t`Save`}
-            </form.SubmitButton>
-          )}
-        </form.Subscribe>
-      )}
-    </form.Subscribe>
-  );
-}
 function BasicInfoSection({
   assetPreview,
   fileInputRef,
@@ -323,83 +331,69 @@ function BasicInfoSection({
   uploading: boolean;
 }) {
   const { t } = useLingui();
-
   return (
     <form.Subscribe selector={(state) => state.values.metadata.type}>
       {(tokenType) => (
         <section
-          data-token-type={tokenType}
-          className={cn(
-            'mx-auto grid w-full max-w-7xl gap-5 rounded-lg border bg-linear-to-br p-4 sm:p-5 lg:p-6',
-            tokenTypePanelClasses
-          )}>
-          <div className='flex flex-col gap-1'>
-            <h1 className='text-xl font-semibold tracking-tight'>
-              {t`Basic Info`}
-            </h1>
-            <p className='text-sm text-muted-foreground'>
-              {t`
-                Shape template identity, movement, and sheet defaults.
-              `}
-            </p>
+          className='folio-identity grid grid-cols-[minmax(0,1fr)] gap-6 rounded-folio-panel border border-t-[3px] border-folio-rule border-t-(--folio-accent) bg-folio-paper p-4 text-folio-ink @lg:grid-cols-[10rem_minmax(0,1fr)] @lg:p-6 @min-[58rem]:grid-cols-[11rem_minmax(0,1fr)]'
+          aria-label={t`Identity`}>
+          <div className='folio-portrait-column grid w-full max-w-52 min-w-0 gap-3 justify-self-center'>
+            <IconPresetField
+              assetPreview={assetPreview}
+              fileInputRef={fileInputRef}
+              form={form}
+              onUpload={onUpload}
+              uploading={uploading}
+              tokenType={tokenType}
+            />
+            <TokenSizeField form={form} assetPreview={assetPreview} />
           </div>
-
-          <div className='grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]'>
-            <div className='grid content-start gap-4'>
-              <IconPresetField
-                assetPreview={assetPreview}
-                fileInputRef={fileInputRef}
-                form={form}
-                onUpload={onUpload}
-                uploading={uploading}
-                tokenType={tokenType}
-              />
-              <TokenSizeField form={form} assetPreview={assetPreview} />
-            </div>
-
-            <div className='grid content-start gap-4'>
+          <div className='folio-identity-fields grid min-w-0 content-start gap-4'>
+            <h1 className='sr-only'>{t`Character sheet`}</h1>
+            <div className='folio-record-fields grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 @lg:grid-cols-3'>
               <form.AppField name='name'>
                 {({ TextField }) => (
-                  <TextField label={t`Name`} placeholder={t`New Template`} />
-                )}
-              </form.AppField>
-              <form.AppField name='description'>
-                {({ TextareaField }) => (
-                  <TextareaField
-                    label={t`Description`}
-                    optional
-                    placeholder={t`Template description...`}
+                  <TextField
+                    aria-label={t`Name`}
+                    label={t`Name`}
+                    placeholder={t`New Template`}
                   />
                 )}
               </form.AppField>
-              <div className='grid gap-4 md:grid-cols-[minmax(0,1fr)_10rem] md:items-start'>
-                <div className='grid gap-2'>
-                  <Label className='gap-1 text-sm leading-none font-medium'>
-                    {t`Type`}
-                  </Label>
-                  <form.AppField name='metadata.type'>
-                    {(typeField) => (
-                      <TypeSelect
-                        onChange={(nextType) =>
-                          typeField.handleChange(nextType)
-                        }
-                        type={typeField.state.value}
-                      />
-                    )}
-                  </form.AppField>
-                </div>
-                <form.AppField name='metadata.stepCount'>
-                  {({ NumberField }) => (
-                    <NumberField
-                      label={t`Speed`}
-                      placeholder={t`X feet`}
-                      optional
+              <div className='grid content-start gap-2'>
+                <Label>{t`Type`}</Label>
+                <form.AppField name='metadata.type'>
+                  {(field) => (
+                    <TypeSelect
+                      type={field.state.value}
+                      onChange={field.handleChange}
                     />
                   )}
                 </form.AppField>
               </div>
-              <PublicField form={form} tokenType={tokenType} />
+              <form.AppField name='metadata.stepCount'>
+                {({ NumberField }) => (
+                  <NumberField
+                    aria-label={t`Movement`}
+                    label={t`Movement`}
+                    placeholder='—'
+                    optional
+                  />
+                )}
+              </form.AppField>
             </div>
+            <form.AppField name='description'>
+              {({ TextareaField }) => (
+                <TextareaField
+                  aria-label={t`Description`}
+                  label={t`Description`}
+                  className='min-h-20'
+                  optional
+                  placeholder={t`Appearance, role, and background…`}
+                />
+              )}
+            </form.AppField>
+            <PublicField form={form} tokenType={tokenType} />
           </div>
         </section>
       )}
@@ -419,10 +413,9 @@ function TokenSizeField({
       {(field) => {
         const size = field.state.value;
         // Both samples share a cell scale, even at the maximum 10x10 size.
-        const cellSize = 192 / (size + 2);
+        const cellSize = 128 / (size + 2);
         return (
           <div className='space-y-3'>
-            <Label>{t`Token size (cells)`}</Label>
             <div className='flex items-center gap-2'>
               <Button
                 type='button'
@@ -551,20 +544,25 @@ function IconPresetField({
       <Button
         data-token-type={tokenType}
         className={cn(
-          'group flex min-h-20 flex-col items-center justify-center gap-2 rounded-md border border-dashed bg-muted/50 text-muted-foreground transition hover:bg-accent',
+          'folio-portrait-upload flex aspect-square h-auto w-full flex-col gap-2 overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft p-0 hover:bg-accent hover:text-foreground',
           tokenTypeHoverBorderClasses
         )}
+        aria-label={t`Upload image`}
         onClick={() => fileInputRef.current?.click()}
         type='button'>
         {assetPreview ? (
-          <img
-            alt=''
-            className='h-20 w-full rounded-md object-cover'
-            src={assetPreview}
-          />
+          <img alt='' className='size-full object-cover' src={assetPreview} />
         ) : (
           <>
-            <Upload className='size-5 transition group-hover:-translate-y-0.5' />
+            <form.Subscribe
+              selector={(state) => state.values.metadata.iconPreset}>
+              {(iconPreset) => (
+                <span className='text-5xl' aria-hidden='true'>
+                  {iconPresets.find((preset) => preset.id === iconPreset)
+                    ?.value ?? iconPresets[0].value}
+                </span>
+              )}
+            </form.Subscribe>
             <span className='text-xs'>
               {uploading ? t`Uploading…` : t`Upload image`}
             </span>
@@ -575,13 +573,13 @@ function IconPresetField({
         {(iconPresetField) => (
           <>
             <DropdownMenu>
-              <DropdownMenuTrigger className='lg:hidden' asChild>
+              <DropdownMenuTrigger asChild>
                 <Button type='button' variant='outline'>
                   <Images />
-                  {t`Or select an icon preset`}
+                  {t`Choose icon`}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className='grid grid-cols-4 gap-3'>
+              <DropdownMenuContent className='grid grid-cols-4 gap-1'>
                 {iconPresets.map((preset) => (
                   <DropdownMenuItem
                     aria-label={t`Select icon preset`}
@@ -601,26 +599,6 @@ function IconPresetField({
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            <div className='hidden grid-cols-4 gap-2 rounded-md border bg-card/60 p-2 lg:grid'>
-              {iconPresets.map((preset) => (
-                <button
-                  aria-label={t`Select icon preset`}
-                  data-token-type={tokenType}
-                  className={cn(
-                    'flex aspect-square items-center justify-center rounded-md border border-transparent bg-muted text-xl transition hover:border-border hover:bg-accent',
-                    preset.id === iconPresetField.state.value &&
-                      tokenTypeSelectedClasses
-                  )}
-                  key={preset.id}
-                  onClick={() => {
-                    iconPresetField.handleChange(preset.id);
-                    clearAssetPreview();
-                  }}
-                  type='button'>
-                  {preset.value}
-                </button>
-              ))}
-            </div>
           </>
         )}
       </form.AppField>
@@ -639,12 +617,12 @@ function PublicField({
   return (
     <form.AppField name='public'>
       {({ CheckboxField, state }) => (
-        <div className='rounded-md border bg-card/70 p-3'>
+        <div className='border-t pt-3'>
           <div className='flex items-start gap-3'>
             <div
               data-token-type={tokenType}
               className={cn(
-                'flex size-8 shrink-0 items-center justify-center rounded-md border',
+                'flex size-8 shrink-0 items-center justify-center rounded-full',
                 state.value
                   ? tokenTypeBadgeClasses
                   : 'bg-muted text-muted-foreground'
