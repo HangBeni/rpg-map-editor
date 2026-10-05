@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate, useRouteContext } from '@tanstack/react-router';
 import type { inferRouterOutputs } from '@trpc/server';
-import { ChevronDown, ChevronUp, Eye, MapPlus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Eye, MapPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { AppRouter } from '@/trpc/routers';
+import { cn } from '@/utils';
 
 import { SharePopover } from './share-popover';
 
@@ -106,28 +107,38 @@ export function SessionToolbar({
         aria-controls='session-toolbar-body'
         aria-expanded={open}
         aria-label={open ? t`Hide session controls` : t`Show session controls`}
-        className='h-6 w-12 rounded-b-md border border-t-0 border-zinc-800 bg-[#111418] text-zinc-300 shadow-lg hover:bg-zinc-800 hover:text-zinc-100'
+        className={cn(
+          'h-6 w-12 border border-border bg-card text-muted-foreground hover:bg-card hover:text-foreground',
+          open ? 'z-10 -mb-px rounded-t-md border-b-0' : 'rounded-md shadow-lg'
+        )}
         onClick={() => onOpenChange(!open)}>
         {open ? (
-          <ChevronUp className='size-4' />
+          <ChevronUp className='size-3.5' />
         ) : (
-          <ChevronDown className='size-4' />
+          <ChevronDown className='size-3.5' />
         )}
       </Button>
       {open ? (
         <div
           id='session-toolbar-body'
-          className='flex items-center gap-2 rounded-xl border border-zinc-800 bg-[#111418] px-3 py-2 text-zinc-200 shadow-lg'>
-          <span className='max-w-40 truncate text-sm font-medium'>
-            {session.name}
-          </span>
+          className='flex max-w-[calc(100vw-1.5rem)] animate-in items-center gap-1.5 rounded-lg border border-border bg-card p-1.5 shadow-lg duration-150 fade-in-0 zoom-in-95'>
+          <div className='hidden min-w-0 items-center gap-2 pr-1 pl-1.5 md:flex'>
+            <Users className='size-4 shrink-0 text-muted-foreground' />
+            <span className='max-w-36 truncate text-sm font-medium'>
+              {session.name}
+            </span>
+          </div>
+          <div
+            aria-hidden
+            className='hidden h-5 w-px shrink-0 bg-border md:block'
+          />
           <Select
             value={mapId}
             onValueChange={(value) => handleNavigate(value)}>
             <SelectTrigger
               aria-label={t`Switch map`}
               size='sm'
-              className='w-fit min-w-32 border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800'>
+              className='w-32 md:w-fit md:min-w-32'>
               <SelectValue placeholder={t`Switch map`} />
             </SelectTrigger>
             <SelectContent>
@@ -147,10 +158,10 @@ export function SessionToolbar({
             <Button
               type='button'
               variant='outline'
-              className='border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800'
+              size='sm'
               onClick={() => setAddOpen(true)}>
               <MapPlus />
-              {t`Add map`}
+              <span className='hidden md:inline'>{t`Add map`}</span>
             </Button>
             <DialogContent>
               <DialogHeader>
@@ -173,19 +184,20 @@ export function SessionToolbar({
             </DialogContent>
           </Dialog>
           {inSync ? (
-            <span className='flex items-center gap-1.5 rounded-md border border-emerald-900/60 bg-emerald-950/40 px-2.5 py-2 text-xs font-medium text-emerald-300'>
-              <Eye className='size-3.5' />
-              {t`Shown to players`}
+            <span className='inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300'>
+              <Eye className='size-3.5 shrink-0' />
+              <span className='hidden md:inline'>{t`Shown to players`}</span>
             </span>
           ) : (
             <Button
               type='button'
-              variant='outline'
+              size='sm'
               disabled={switching}
-              className='border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800'
               onClick={handleShare}>
               <Eye />
-              {switching ? t`Sharing…` : t`Share`}
+              <span className='hidden md:inline'>
+                {switching ? t`Sharing…` : t`Share`}
+              </span>
             </Button>
           )}
           <SharePopover mapId={mapId} sessionId={session.id} />
