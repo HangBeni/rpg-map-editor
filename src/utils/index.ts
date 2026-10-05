@@ -35,7 +35,8 @@ export function timeAgo(date: string | Date | null, locale = 'en'): string {
   const minutes = Math.round(diffMs / 60_000);
   const hours = Math.round(diffMs / 3_600_000);
   const days = Math.round(diffMs / 86_400_000);
-  if (Math.abs(minutes) < 1) return rtf.format(Math.round(diffMs / 1000), 'second');
+  if (Math.abs(minutes) < 1)
+    return rtf.format(Math.round(diffMs / 1000), 'second');
   if (Math.abs(hours) < 1) return rtf.format(minutes, 'minute');
   if (Math.abs(days) < 1) return rtf.format(hours, 'hour');
   if (Math.abs(days) < 45) return rtf.format(days, 'day');
