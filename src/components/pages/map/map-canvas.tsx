@@ -138,7 +138,7 @@ function MapTokenStackPopover({
       <PopoverTrigger asChild>
         <Button
           aria-label={t`${tokens.length} tokens on this cell`}
-          className='size-11 border-slate-600 text-sm'
+          className='size-9 border-slate-600 text-sm'
           onClick={(event) => event.stopPropagation()}
           onKeyDown={(event) => event.stopPropagation()}
           onPointerDown={(event) => event.stopPropagation()}
@@ -1567,12 +1567,12 @@ export function MapCanvas({
             : null}
         </div>
       </div>
-      {selectedToken ? (
+      {selectedToken && (
         <div
           className={cn(
-            'absolute left-1/2 z-30 flex w-max max-w-[calc(100%-5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-600 bg-slate-950/95 p-1 shadow-lg',
+            'absolute left-1/2 z-30 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-0.5 rounded-lg border border-slate-600 bg-slate-950/95 p-1 shadow-lg md:max-w-[calc(100%-5rem)] md:gap-1',
             sessionToolbar === 'open'
-              ? 'top-38 xl:top-36'
+              ? 'top-33'
               : sessionToolbar === 'closed'
                 ? 'top-20'
                 : 'top-16'
@@ -1593,13 +1593,13 @@ export function MapCanvas({
               ) ?? []
             }
           />
-          <span className='max-w-36 truncate px-2 text-sm'>
+          <span className='max-w-24 truncate px-1.5 text-sm md:max-w-36 md:px-2'>
             {getPlacedTokenName(selectedToken)}
           </span>
           <Button
             size='icon'
             variant='ghost'
-            className='size-11'
+            className='size-9'
             aria-label={t`View character sheet`}
             onClick={() => onViewToken(selectedToken.id)}>
             <BookOpen />
@@ -1609,7 +1609,7 @@ export function MapCanvas({
               <Button
                 size='icon'
                 variant='ghost'
-                className='size-11'
+                className='size-9'
                 aria-label={t`Edit token`}
                 onClick={() => onEditToken(selectedToken.id)}>
                 <Pencil />
@@ -1617,7 +1617,7 @@ export function MapCanvas({
               <Button
                 size='icon'
                 variant='ghost'
-                className='size-11'
+                className='size-9'
                 aria-label={t`Rotate left`}
                 onClick={() =>
                   onRotateToken(
@@ -1630,7 +1630,7 @@ export function MapCanvas({
               <Button
                 size='icon'
                 variant='ghost'
-                className='size-11'
+                className='size-9'
                 aria-label={t`Rotate right`}
                 onClick={() =>
                   onRotateToken(
@@ -1646,7 +1646,7 @@ export function MapCanvas({
             <Button
               size='icon'
               variant='ghost'
-              className='size-11 text-rose-300'
+              className='size-9 text-rose-300'
               aria-label={t`Remove token`}
               onClick={() => onRemoveToken(selectedToken.id)}>
               <Trash2 />
@@ -1655,13 +1655,13 @@ export function MapCanvas({
           <Button
             size='icon'
             variant='ghost'
-            className='size-11'
+            className='size-9'
             aria-label={t`Clear selection`}
             onClick={() => onSelectCell(null)}>
             <X />
           </Button>
         </div>
-      ) : null}
+      )}
       <div className='pointer-events-none absolute bottom-24 left-3 rounded bg-slate-950/80 px-2 py-1 text-xs text-slate-400'>
         {hover ? `${hover.x}, ${hover.y} · ` : ''}
         {area.width} × {area.height}
