@@ -35,7 +35,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSidebar } from '@/components/ui/sidebar';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
@@ -400,7 +399,7 @@ function BasicInfoSection({
     </form.Subscribe>
   );
 }
-function TokenSizeField({
+export function TokenSizeField({
   form,
   assetPreview,
 }: {
@@ -416,45 +415,10 @@ function TokenSizeField({
         const cellSize = 128 / (size + 2);
         return (
           <div className='space-y-3'>
-            <div className='flex items-center gap-2'>
-              <Button
-                type='button'
-                variant='outline'
-                size='icon'
-                aria-label={t`Decrease token size`}
-                disabled={size <= 1}
-                onClick={() => field.handleChange(size - 1)}>
-                <Minus />
-              </Button>
-              <Input
-                type='number'
-                min={1}
-                max={10}
-                step={1}
-                aria-label={t`Token size (cells)`}
-                className='text-center'
-                value={size}
-                onBlur={field.handleBlur}
-                onChange={(event) => {
-                  const value = event.target.valueAsNumber;
-                  if (Number.isInteger(value) && value >= 1 && value <= 10)
-                    field.handleChange(value);
-                }}
-              />
-              <Button
-                type='button'
-                variant='outline'
-                size='icon'
-                aria-label={t`Increase token size`}
-                disabled={size >= 10}
-                onClick={() => field.handleChange(size + 1)}>
-                <Plus />
-              </Button>
-            </div>
             <form.Subscribe
               selector={(state) => state.values.metadata.iconPreset}>
               {(iconPreset) => (
-                <div className='rounded-md border bg-background p-3'>
+                <div className='rounded-md border bg-folio-paper p-3'>
                   <div
                     className='flex items-end justify-center'
                     style={{ gap: cellSize }}>
@@ -500,6 +464,31 @@ function TokenSizeField({
                 </div>
               )}
             </form.Subscribe>
+            <div className='flex items-center gap-2'>
+              <Button
+                type='button'
+                variant='outline'
+                size='icon'
+                aria-label={t`Decrease token size`}
+                disabled={size <= 1}
+                onClick={() => field.handleChange(size - 1)}>
+                <Minus />
+              </Button>
+              <output
+                aria-label={t`Token size (cells)`}
+                className='flex-1 text-center text-sm tabular-nums'>
+                {size} × {size}
+              </output>
+              <Button
+                type='button'
+                variant='outline'
+                size='icon'
+                aria-label={t`Increase token size`}
+                disabled={size >= 10}
+                onClick={() => field.handleChange(size + 1)}>
+                <Plus />
+              </Button>
+            </div>
           </div>
         );
       }}
@@ -507,7 +496,7 @@ function TokenSizeField({
   );
 }
 
-function IconPresetField({
+export function IconPresetField({
   assetPreview,
   fileInputRef,
   form,
@@ -528,8 +517,7 @@ function IconPresetField({
     form.setFieldValue('iconAssetId', null);
   };
   return (
-    <div className='grid gap-3'>
-      <Label className='text-xs text-muted-foreground'>{t`Icon`}</Label>
+    <div className='relative grid gap-3'>
       <input
         accept='image/jpeg,image/png,image/webp'
         className='hidden'
@@ -574,9 +562,12 @@ function IconPresetField({
           <>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type='button' variant='outline'>
+                <Button
+                  type='button'
+                  size='icon'
+                  variant='ghost'
+                  className='absolute -top-2 -left-2'>
                   <Images />
-                  {t`Choose icon`}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className='grid grid-cols-4 gap-1'>

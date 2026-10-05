@@ -62,7 +62,7 @@ export function useTokenInstanceDraggable(
 
 export function MapTokenMarker({
   cellSize,
-  canEditGmTokens,
+  canEditToken,
   canWrite,
   disableDrag = false,
   onRotate,
@@ -73,7 +73,7 @@ export function MapTokenMarker({
   token,
 }: {
   cellSize: number;
-  canEditGmTokens: boolean;
+  canEditToken: (token: PlacedToken) => boolean;
   canWrite: boolean;
   disableDrag?: boolean;
   onRotate: (rotation: number) => void;
@@ -83,8 +83,7 @@ export function MapTokenMarker({
   selected: boolean;
   token: PlacedToken;
 }) {
-  const canEdit =
-    canWrite && (token.visibility !== 'gm_only' || canEditGmTokens);
+  const canEdit = canWrite && canEditToken(token);
   const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
     useTokenInstanceDraggable(token, undefined, !canEdit || disableDrag);
   const rotation = useTokenRotation({
@@ -167,7 +166,7 @@ export function MapTokenMarker({
 }
 
 export function MapTokenStackRow({
-  canEditGmTokens,
+  canEditToken,
   canRemove,
   canWrite,
   onRemove,
@@ -176,7 +175,7 @@ export function MapTokenStackRow({
   selected,
   token,
 }: {
-  canEditGmTokens: boolean;
+  canEditToken: (token: PlacedToken) => boolean;
   canRemove: boolean;
   canWrite: boolean;
   onRemove: () => void;
@@ -186,8 +185,7 @@ export function MapTokenStackRow({
   token: PlacedToken;
 }) {
   const { t } = useLingui();
-  const canEdit =
-    canWrite && (token.visibility !== 'gm_only' || canEditGmTokens);
+  const canEdit = canWrite && canEditToken(token);
   const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
     useTokenInstanceDraggable(token, 'stack', !canEdit);
 
@@ -259,7 +257,7 @@ export function MapTokenStackRow({
         type='button'>
         <BookOpen className='size-3.5' />
       </button>
-      {canRemove && (
+      {canRemove && canEdit && (
         <button
           aria-label={t`Remove ${name}`}
           className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-200 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none'

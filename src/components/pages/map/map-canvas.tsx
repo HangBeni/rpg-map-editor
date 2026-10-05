@@ -110,7 +110,7 @@ function getVisibleTokens(
 }
 
 function MapTokenStackPopover({
-  canEditGmTokens,
+  canEditToken,
   canRemove,
   canWrite,
   onRemoveToken,
@@ -119,7 +119,7 @@ function MapTokenStackPopover({
   selectedTokenId,
   tokens,
 }: {
-  canEditGmTokens: boolean;
+  canEditToken: (token: PlacedToken) => boolean;
   canRemove: boolean;
   canWrite: boolean;
   onRemoveToken: (tokenId: string) => void;
@@ -165,7 +165,7 @@ function MapTokenStackPopover({
           <div className='py-1'>
             {tokens.map((token) => (
               <MapTokenStackRow
-                canEditGmTokens={canEditGmTokens}
+                canEditToken={canEditToken}
                 canRemove={canRemove}
                 canWrite={canWrite}
                 key={token.id}
@@ -187,7 +187,7 @@ const EMPTY_TOKENS: PlacedToken[] = [];
 const MAX_STROKE_CELLS = 512;
 
 const MapCanvasCell = memo(function MapCanvasCell({
-  canEditGmTokens,
+  canEditToken,
   canWrite,
   cell,
   column,
@@ -208,7 +208,7 @@ const MapCanvasCell = memo(function MapCanvasCell({
   cellSize,
   tokens,
 }: {
-  canEditGmTokens: boolean;
+  canEditToken: (token: PlacedToken) => boolean;
   canWrite: boolean;
   cell: ParsedCell | undefined;
   column: number;
@@ -316,7 +316,7 @@ const MapCanvasCell = memo(function MapCanvasCell({
       {visibleTokens.map((visibleToken) => (
         <MapTokenMarker
           cellSize={cellSize}
-          canEditGmTokens={canEditGmTokens}
+          canEditToken={canEditToken}
           canWrite={canWrite}
           disableDrag={disableTokenDrag}
           key={visibleToken.id}
@@ -355,7 +355,7 @@ export interface MapViewRequest {
 
 interface MapCanvasProps {
   map: MapWithChunks;
-  canEditGmTokens: boolean;
+  canEditToken: (token: PlacedToken) => boolean;
   canRemove: boolean;
   canWrite: boolean;
   cells: ParsedCell[];
@@ -393,7 +393,7 @@ interface MapCanvasProps {
 
 export function MapCanvas({
   map,
-  canEditGmTokens,
+  canEditToken,
   canRemove,
   canWrite,
   cells,
@@ -820,9 +820,7 @@ export function MapCanvas({
   ]);
   const selectedToken = tokens.find((token) => token.id === selectedTokenId);
   const canEditSelected =
-    canWrite &&
-    selectedToken &&
-    (selectedToken.visibility !== 'gm_only' || canEditGmTokens);
+    canWrite && selectedToken && canEditToken(selectedToken);
   const cellAt = (point: DragPoint) => {
     const rect = viewportRef.current!.getBoundingClientRect();
     return {
@@ -1504,7 +1502,7 @@ export function MapCanvas({
             return (
               <MapCanvasCell
                 key={key}
-                canEditGmTokens={canEditGmTokens}
+                canEditToken={canEditToken}
                 canWrite={canWrite}
                 cell={cell}
                 column={x}
@@ -1572,9 +1570,9 @@ export function MapCanvas({
       {selectedToken ? (
         <div
           className={cn(
-            'absolute left-1/2 z-30 flex max-w-[calc(100%-7rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-600 bg-slate-950/95 p-1 shadow-lg',
+            'absolute left-1/2 z-30 flex w-max max-w-[calc(100%-5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-600 bg-slate-950/95 p-1 shadow-lg',
             sessionToolbar === 'open'
-              ? 'top-34'
+              ? 'top-38 xl:top-36'
               : sessionToolbar === 'closed'
                 ? 'top-20'
                 : 'top-16'
@@ -1582,7 +1580,7 @@ export function MapCanvas({
           data-token-drag-cancel-zone='true'
           aria-label={t`Selected token`}>
           <MapTokenStackPopover
-            canEditGmTokens={canEditGmTokens}
+            canEditToken={canEditToken}
             canRemove={canRemove}
             canWrite={canWrite}
             onRemoveToken={onRemoveToken}
@@ -1644,7 +1642,7 @@ export function MapCanvas({
               </Button>
             </>
           ) : null}
-          {canRemove ? (
+          {canRemove && canEditSelected ? (
             <Button
               size='icon'
               variant='ghost'

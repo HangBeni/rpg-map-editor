@@ -5,7 +5,7 @@ import { useHotkey } from '@tanstack/react-hotkeys';
 import { useQuery } from '@tanstack/react-query';
 import { useBlocker, useRouteContext } from '@tanstack/react-router';
 import { Save, Swords } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import BlockerDialog from '@/components/blocker-dialog';
@@ -14,6 +14,10 @@ import {
   type TokenMetadataFormApi,
   type TokenSheetView,
 } from '@/components/pages/token-template/metadata-section-tabs';
+import {
+  IconPresetField,
+  TokenSizeField,
+} from '@/components/pages/token-template/token-sheet';
 import { TypeSelect } from '@/components/pages/token-template/type-select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -36,10 +40,13 @@ import {
   editorFormSchema,
   type PlacedToken,
   type TokenEdit,
+  type TokenInstanceEditorForm,
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import { type TokenTemplateType } from '@/db/schemas/token-template/validation';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useObjectUrl } from '@/hooks/use-object-url';
+import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
 import { getPlacedTokenName } from '@/utils/token-instance';
@@ -50,11 +57,13 @@ import {
 import { iconPresets } from '@/utils/token-template';
 
 interface TokenInstanceEditorProps {
+  canManageVisibility: boolean;
   onClose: () => void;
   onSave: (input: TokenEdit) => Promise<void>;
   token: PlacedToken;
 }
 export function TokenInstanceEditor({
+  canManageVisibility,
   onClose,
   onSave,
   token,
@@ -62,6 +71,13 @@ export function TokenInstanceEditor({
   const { t, i18n } = useLingui();
   const isMobile = useIsMobile();
   const [closeRequested, setCloseRequested] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadedIcon, setUploadedIcon] = useState<{
+    id: string;
+    file: File;
+  } | null>(null);
+  const uploadedIconUrl = useObjectUrl(uploadedIcon?.file);
+  const [uploading, setUploading] = useState(false);
   const [activeSection, setActiveSection] =
     useState<TokenSheetView>('overview');
   const { trpc } = useRouteContext({ from: '/_protected' });
@@ -85,12 +101,16 @@ export function TokenInstanceEditor({
     () => normalizeTokenTemplateMetadata(token.metadata),
     [token.metadata]
   );
-  const defaultValues = useMemo(() => {
+  const defaultValues = useMemo<TokenInstanceEditorForm>(() => {
     return {
       id: token.id,
       name: tokenName,
-      description: token.template.description,
+      description:
+        tokenMetadata.description === undefined
+          ? token.template.description
+          : tokenMetadata.description,
       public: false,
+      iconAssetId: tokenMetadata.iconAssetId,
       metadata: tokenMetadata,
       templateId: token.templateId,
       nameOverride: token.nameOverride ?? '',
@@ -108,6 +128,13 @@ export function TokenInstanceEditor({
       onDynamic: editorFormSchema,
     },
     onSubmit: async ({ value }) => {
+      if (uploading) return;
+      if (form.state.isDefaultValue) {
+        setCloseRequested(false);
+        onClose();
+        return;
+      }
+
       try {
         await onSave({
           id: token.id,
@@ -117,7 +144,13 @@ export function TokenInstanceEditor({
           posY: token.posY,
           rotation: token.rotation,
           visibility: value.visibility,
-          metadata: value.metadata,
+          metadata: {
+            ...value.metadata,
+            description: value.description,
+            ...(value.iconAssetId !== undefined
+              ? { iconAssetId: value.iconAssetId }
+              : {}),
+          },
         });
         form.reset({
           ...value,
@@ -140,7 +173,8 @@ export function TokenInstanceEditor({
   useHotkey(
     'Mod+S',
     () => {
-      if (form.state.isDefaultValue || form.state.isSubmitting) return;
+      if (form.state.isDefaultValue || form.state.isSubmitting || uploading)
+        return;
       form.handleSubmit();
     },
     {
@@ -148,6 +182,23 @@ export function TokenInstanceEditor({
     }
   );
   const isDirty = useSelector(form.store, (state) => state.isDirty);
+  const handleIconUpload = async (file: File) => {
+    if (uploading || form.state.isSubmitting) return;
+    setUploading(true);
+    try {
+      const data = new FormData();
+      data.set('file', file);
+      const uploaded = await uploadAsset({ data });
+      setUploadedIcon({ id: uploaded.id, file });
+      form.setFieldValue('iconAssetId', uploaded.id);
+    } catch (error) {
+      toast.error(t`Error during action`, {
+        description: error instanceof Error ? error.message : undefined,
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
   const {
     proceed,
     reset,
@@ -163,20 +214,30 @@ export function TokenInstanceEditor({
       value: 'public',
     },
     {
-      label: t`Hidden`,
+      label: t`Secret`,
       value: 'hidden',
     },
-    {
-      label: t`GM only`,
-      value: 'gm_only',
-    },
   ];
-  const iconAssetUrl = token.template.iconAsset?.url;
+  const draftIconAssetId = useSelector(
+    form.store,
+    (state) => state.values.iconAssetId
+  );
+  const draftIconPreset = useSelector(
+    form.store,
+    (state) => state.values.metadata.iconPreset
+  );
+  const savedIconAssetUrl = token.template.iconAsset?.url;
+  const iconAssetUrl =
+    uploadedIcon && draftIconAssetId === uploadedIcon.id
+      ? uploadedIconUrl
+      : draftIconAssetId === tokenMetadata.iconAssetId
+        ? savedIconAssetUrl
+        : null;
   const presetIcon = iconPresets.find(
-    (preset) => preset.id === tokenMetadata.iconPreset
+    (preset) => preset.id === draftIconPreset
   );
   const requestClose = () => {
-    if (form.state.isSubmitting) return;
+    if (form.state.isSubmitting || uploading) return;
     if (form.state.isDirty) {
       setCloseRequested(true);
       return;
@@ -251,63 +312,102 @@ export function TokenInstanceEditor({
         <div className='folio-dialog-body min-h-0 flex-1 overflow-y-auto p-4'>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(submitting) => (
-              <fieldset disabled={submitting} className='grid min-w-0 gap-4'>
+              <fieldset
+                disabled={submitting || uploading}
+                className='grid min-w-0 gap-4'>
                 <section
                   className='folio-panel group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'
                   aria-label={t`Identity`}>
-                  <div className='grid gap-4 sm:grid-cols-2'>
-                    <form.AppField name='nameOverride'>
-                      {({ TextField }) => (
-                        <TextField
-                          aria-label={t`Name override`}
-                          label={t`Name override`}
-                          required={false}
-                          placeholder={token.template.name}
-                        />
-                      )}
-                    </form.AppField>
-                    <form.AppField name='visibility'>
-                      {({ SelectField }) => (
-                        <SelectField
-                          fullWidth
-                          items={visibilityOptions}
-                          label={t`Visibility`}
-                          placeholder={t`Select visibility`}
-                        />
-                      )}
-                    </form.AppField>
-                  </div>
-                  <div className='mt-4 grid gap-4 sm:grid-cols-3'>
-                    <div className='grid content-start gap-2'>
-                      <Label>{t`Type`}</Label>
-                      <form.AppField name='metadata.type'>
-                        {(field) => (
-                          <TypeSelect
-                            type={field.state.value as TokenTemplateType}
-                            onChange={field.handleChange}
-                          />
-                        )}
-                      </form.AppField>
+                  <div className='grid min-w-0 gap-6 @lg:grid-cols-[10rem_minmax(0,1fr)]'>
+                    <form.Subscribe
+                      selector={(state) => state.values.iconAssetId}>
+                      {(iconAssetId) => {
+                        const assetPreview =
+                          uploadedIcon && iconAssetId === uploadedIcon.id
+                            ? (uploadedIconUrl ?? null)
+                            : iconAssetId === tokenMetadata.iconAssetId
+                              ? (savedIconAssetUrl ?? null)
+                              : null;
+                        const appearanceForm =
+                          form as unknown as TokenMetadataFormApi;
+                        return (
+                          <div className='grid w-full max-w-52 min-w-0 content-start gap-3 justify-self-center'>
+                            <IconPresetField
+                              form={appearanceForm}
+                              assetPreview={assetPreview}
+                              fileInputRef={fileInputRef}
+                              onUpload={handleIconUpload}
+                              uploading={uploading}
+                              tokenType={tokenType}
+                            />
+                            <TokenSizeField
+                              form={appearanceForm}
+                              assetPreview={assetPreview}
+                            />
+                          </div>
+                        );
+                      }}
+                    </form.Subscribe>
+                    <div className='min-w-0'>
+                      <div className='grid gap-4 sm:grid-cols-2'>
+                        <form.AppField name='nameOverride'>
+                          {({ TextField }) => (
+                            <TextField
+                              aria-label={t`Name override`}
+                              label={t`Name override`}
+                              required={false}
+                              placeholder={token.template.name}
+                            />
+                          )}
+                        </form.AppField>
+                        <form.AppField name='visibility'>
+                          {({ SelectField }) => (
+                            <SelectField
+                              fullWidth
+                              disabled={!canManageVisibility}
+                              items={visibilityOptions}
+                              label={t`Visibility ( on the map )`}
+                              placeholder={t`Select visibility`}
+                            />
+                          )}
+                        </form.AppField>
+                      </div>
+                      <div className='mt-4 grid gap-4 sm:grid-cols-2'>
+                        <div className='grid content-start gap-2'>
+                          <Label>{t`Type`}</Label>
+                          <form.AppField name='metadata.type'>
+                            {(field) => (
+                              <TypeSelect
+                                type={field.state.value as TokenTemplateType}
+                                onChange={field.handleChange}
+                              />
+                            )}
+                          </form.AppField>
+                        </div>
+                        <form.AppField name='metadata.stepCount'>
+                          {({ NumberField }) => (
+                            <NumberField
+                              aria-label={t`Movement`}
+                              label={t`Movement`}
+                              optional
+                            />
+                          )}
+                        </form.AppField>
+                      </div>
+                      <div className='mt-4'>
+                        <form.AppField name='description'>
+                          {({ TextareaField }) => (
+                            <TextareaField
+                              aria-label={t`Description`}
+                              label={t`Description`}
+                              className='min-h-20'
+                              optional
+                              placeholder={t`Appearance, role, and background…`}
+                            />
+                          )}
+                        </form.AppField>
+                      </div>
                     </div>
-                    <form.AppField name='metadata.stepCount'>
-                      {({ NumberField }) => (
-                        <NumberField
-                          aria-label={t`Movement`}
-                          label={t`Movement`}
-                          optional
-                        />
-                      )}
-                    </form.AppField>
-                    <form.AppField name='metadata.gridSize'>
-                      {({ NumberField }) => (
-                        <NumberField
-                          aria-label={t`Size in cells`}
-                          label={t`Size in cells`}
-                          min={1}
-                          max={10}
-                        />
-                      )}
-                    </form.AppField>
                   </div>
                   <p className='mt-4 border-t pt-3 text-xs text-muted-foreground'>{t`Changes apply to this map token. The template stays unchanged.`}</p>
                 </section>
@@ -365,21 +465,24 @@ export function TokenInstanceEditor({
                 <p
                   role='status'
                   className='text-xs text-muted-foreground max-[39.999rem]:basis-full'>
-                  {submitting
-                    ? t`Saving…`
-                    : !valid && form.state.submissionAttempts > 0
-                      ? t`Check the highlighted fields`
-                      : dirty
-                        ? t`Unsaved changes`
-                        : t`All changes saved`}
+                  {uploading
+                    ? t`Uploading…`
+                    : submitting
+                      ? t`Saving…`
+                      : !valid && form.state.submissionAttempts > 0
+                        ? t`Check the highlighted fields`
+                        : dirty
+                          ? t`Unsaved changes`
+                          : t`All changes saved`}
                 </p>
                 <div className='flex gap-2 max-[39.999rem]:ml-auto'>
                   <Button
                     onClick={requestClose}
-                    disabled={submitting}
+                    disabled={submitting || uploading}
                     type='button'
                     variant='ghost'>{t`Cancel`}</Button>
-                  <form.SubmitButton disabled={!dirty || submitting}>
+                  <form.SubmitButton
+                    disabled={!dirty || submitting || uploading}>
                     <Save className='size-4' />
                     {t`Save changes`}
                   </form.SubmitButton>

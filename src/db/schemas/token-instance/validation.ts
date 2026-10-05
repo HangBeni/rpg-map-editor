@@ -27,6 +27,7 @@ export const tokenInstanceSchema = z.object({
   modifiedBy: z.string().min(1).nullable(),
   version: z.number().int().positive(),
   metadata: z.record(z.string(), z.unknown()),
+  iconAsset: assetSchema.nullable().optional(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -84,7 +85,11 @@ export const tokenEditSchema = z.object({
   posY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
   rotation: z.number().int(),
   visibility: tokenVisibilitySchema,
-  metadata: z.looseObject({ gridSize: tokenGridSizeSchema.optional() }),
+  metadata: z.looseObject({
+    gridSize: tokenGridSizeSchema.optional(),
+    iconAssetId: z.string().min(1).nullish(),
+    description: z.string().nullish(),
+  }),
 });
 
 export const tokenPatchSchema = tokenEditSchema
@@ -122,10 +127,11 @@ export const editorFormSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   public: z.boolean(),
+  iconAssetId: z.string().min(1).nullish(),
   metadata: tokenTemplateMetadataFormSchema,
   templateId: z.string().min(1),
   nameOverride: z.string(),
-  visibility: z.enum(['public', 'hidden', 'gm_only']),
+  visibility: tokenVisibilitySchema,
   metadataJson: z.string().superRefine((value, context) => {
     try {
       parseTokenTemplateMetadata(value);
@@ -149,3 +155,4 @@ export type TokenMove = z.infer<typeof tokenMoveSchema>;
 export type TokenEdit = z.infer<typeof tokenEditSchema>;
 export type TokenPatch = z.infer<typeof tokenPatchSchema>;
 export type PlacedToken = z.infer<typeof placedTokenSchema>;
+export type TokenInstanceEditorForm = z.infer<typeof editorFormSchema>;

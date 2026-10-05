@@ -53,8 +53,7 @@ export function TokenCharacterSheet({
   }[metadata.type];
   const visibility = {
     public: t`Public`,
-    hidden: t`Hidden`,
-    gm_only: t`GM only`,
+    hidden: t`Secret`,
   }[token.visibility];
   const views = {
     overview: t`Full sheet`,
@@ -76,10 +75,10 @@ export function TokenCharacterSheet({
                 <div
                   key={item.id}
                   className='flex min-h-20 flex-col justify-between gap-2 border border-border p-3 text-center'>
-                  <dt className='overflow-wrap-anywhere text-xs'>
+                  <dt className='text-xs wrap-anywhere'>
                     {item.key || t`Attribute`}
                   </dt>
-                  <dd className='overflow-wrap-anywhere font-folio-display text-[1.375rem] leading-[1.3] font-semibold whitespace-pre-wrap tabular-nums'>
+                  <dd className='font-folio-display text-[1.375rem] leading-[1.3] font-semibold wrap-anywhere whitespace-pre-wrap tabular-nums'>
                     {item.value || '—'}
                   </dd>
                 </div>
@@ -106,14 +105,14 @@ export function TokenCharacterSheet({
           <article
             key={ability.id}
             className='folio-read-row grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-border py-3'>
-            <strong className='overflow-wrap-anywhere min-w-0 text-sm font-medium'>
+            <strong className='min-w-0 text-sm font-medium wrap-anywhere'>
               {ability.name || t`Unnamed ability`}
             </strong>
-            <span className='overflow-wrap-anywhere max-w-32 text-sm tabular-nums'>
+            <span className='max-w-32 text-sm wrap-anywhere tabular-nums'>
               {ability.bonus}
             </span>
             {ability.description && (
-              <p className='overflow-wrap-anywhere col-span-full text-[0.8125rem] leading-[1.7] whitespace-pre-wrap'>
+              <p className='col-span-full text-[0.8125rem] leading-[1.7] wrap-anywhere whitespace-pre-wrap'>
                 {ability.description}
               </p>
             )}
@@ -131,14 +130,14 @@ export function TokenCharacterSheet({
           <article
             key={item.id}
             className='folio-read-row grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-border py-3'>
-            <strong className='overflow-wrap-anywhere min-w-0 text-sm font-medium'>
+            <strong className='min-w-0 text-sm font-medium wrap-anywhere'>
               {item.name || t`Unnamed item`}
             </strong>
-            <span className='overflow-wrap-anywhere max-w-32 text-sm tabular-nums'>
+            <span className='max-w-32 text-sm wrap-anywhere tabular-nums'>
               ×{item.quantity}
             </span>
             {item.notes && (
-              <p className='overflow-wrap-anywhere col-span-full text-[0.8125rem] leading-[1.7] whitespace-pre-wrap'>
+              <p className='col-span-full text-[0.8125rem] leading-[1.7] wrap-anywhere whitespace-pre-wrap'>
                 {item.notes}
               </p>
             )}
@@ -155,7 +154,10 @@ export function TokenCharacterSheet({
         title={t`Description`}
         icon={<BookOpen className='size-4' />}>
         <p className='py-3 text-sm leading-7 wrap-anywhere whitespace-pre-wrap'>
-          {token.template.description?.trim() || '—'}
+          {(metadata.description === undefined
+            ? token.template.description
+            : metadata.description
+          )?.trim() || '—'}
         </p>
       </ReadSection>
       <ReadSection
@@ -315,7 +317,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className='folio-fact grid gap-1 rounded-folio-panel border border-folio-rule bg-folio-paper p-3 text-center'>
       <dt className='text-[0.6875rem]'>{label}</dt>
-      <dd className='overflow-wrap-anywhere font-folio-display text-xl leading-[1.4] font-semibold tabular-nums'>
+      <dd className='font-folio-display text-xl leading-[1.4] font-semibold wrap-anywhere tabular-nums'>
         {value}
       </dd>
     </div>
@@ -333,7 +335,7 @@ function ReadSection({
   return (
     <section className='folio-panel group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
       <header className='folio-section-heading flex flex-col items-start gap-2 pb-4 @lg:flex-row @lg:justify-between'>
-        <h2 className='overflow-wrap-anywhere [&>svg]: flex min-w-0 items-center gap-2 font-folio-display text-folio-heading leading-[1.4] font-semibold not-italic'>
+        <h2 className='[&>svg]: flex min-w-0 items-center gap-2 font-folio-display text-folio-heading leading-[1.4] font-semibold wrap-anywhere not-italic'>
           {icon}
           {title}
         </h2>

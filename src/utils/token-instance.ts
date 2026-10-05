@@ -7,9 +7,9 @@ import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/meta
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 
 const readableTokenVisibilities = {
-  owner: ['public', 'gm_only', 'hidden'],
-  gm: ['public', 'gm_only', 'hidden'],
-  player: ['public', 'gm_only'],
+  owner: ['public', 'hidden'],
+  gm: ['public', 'hidden'],
+  player: ['public'],
   viewer: ['public'],
 } as const satisfies Record<MapRole, readonly TokenVisibility[]>;
 
@@ -45,14 +45,19 @@ export function materializePlacedToken(
           name: template.name,
           description: template.description,
           metadata: template.metadata,
-          iconAsset: template.iconAsset,
+          iconAsset:
+            token.metadata.iconAssetId === undefined
+              ? template.iconAsset
+              : token.metadata.iconAssetId === null
+                ? null
+                : (token.iconAsset ?? null),
         }
       : {
           id: token.templateId,
           name: 'Loading token…',
           description: null,
           metadata: normalizeTokenTemplateMetadata({}),
-          iconAsset: null,
+          iconAsset: token.iconAsset ?? null,
         },
   };
 }

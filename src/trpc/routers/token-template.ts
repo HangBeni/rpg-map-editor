@@ -250,12 +250,6 @@ export const tokenTemplateRouter = router({
         .where(
           and(
             eq(tokenInstance.mapId, input.mapId),
-            accessRole === 'player'
-              ? or(
-                  eq(map.kind, 'saved'),
-                  eq(tokenInstance.ownerId, auth.user.id)
-                )
-              : undefined,
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)

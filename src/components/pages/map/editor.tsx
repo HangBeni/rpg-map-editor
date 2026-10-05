@@ -23,6 +23,7 @@ import type {
   TileDefinitionInsert,
   TileStrokeChange,
 } from '@/db/schemas/tile-definition/validation';
+import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
@@ -91,6 +92,11 @@ export default function MapEditor({
   const canPlaceToken = canWrite || map?.accessRole === 'player';
   const canCreateNote = !playMode && (canWrite || map?.accessRole === 'player');
   const canEditToken = canWrite || map?.accessRole === 'player';
+  const canEditPlacedToken = useCallback(
+    (token: PlacedToken) =>
+      canActOnToken(map?.kind, map?.accessRole, token, auth?.user.id),
+    [map?.kind, map?.accessRole, auth?.user.id]
+  );
 
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
@@ -678,9 +684,7 @@ export default function MapEditor({
                 onViewportChange={onViewportChange}
                 onZoomChange={setZoom}
                 onNavigationStart={handleNavigationStart}
-                canEditGmTokens={
-                  canWrite || (playMode && map.accessRole === 'player')
-                }
+                canEditToken={canEditPlacedToken}
                 canRemove={
                   canWrite || (playMode && map.accessRole === 'player')
                 }
@@ -805,6 +809,7 @@ export default function MapEditor({
 
       {map && editingToken ? (
         <TokenInstanceEditor
+          canManageVisibility={canWrite}
           key={editingToken.id}
           onClose={closeTokenEditor}
           onSave={updateToken}
@@ -817,7 +822,7 @@ export default function MapEditor({
           key={viewingToken.id}
           onClose={closeTokenViewer}
           token={viewingToken}
-          setEdit={canEditToken ? editToken : undefined}
+          setEdit={canEditPlacedToken(viewingToken) ? editToken : undefined}
         />
       ) : null}
       <TokenRemoveConfirmationDialog

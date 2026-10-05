@@ -88,6 +88,8 @@ export const tokenTemplateMetadataFormSchema = z.object({
   type: tokenTemplateTypeSchema,
   stepCount: z.number().int().nonnegative().nullish(),
   iconPreset: z.string(),
+  iconAssetId: z.string().min(1).nullish(),
+  description: z.string().nullish(),
   gridSize: tokenGridSizeSchema,
   inventory: z.array(tokenTemplateInventoryItemFormSchema),
   abilities: z.array(tokenTemplateAbilityFormSchema),
