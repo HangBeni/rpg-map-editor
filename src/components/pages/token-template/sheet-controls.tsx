@@ -22,7 +22,7 @@ export function SectionHeader({
   return (
     <header className='folio-section-heading flex flex-col items-start gap-2 pb-4 @lg:flex-row @lg:justify-between'>
       <div className='min-w-0'>
-        <h2 className='overflow-wrap-anywhere [&>svg]: flex min-w-0 items-center gap-2 font-folio-display text-folio-heading leading-[1.4] font-semibold not-italic'>
+        <h2 className='[&>svg]: flex min-w-0 items-center gap-2 font-folio-display text-folio-heading leading-[1.4] font-semibold wrap-anywhere not-italic'>
           <Icon aria-hidden='true' className='size-4' />
           {title}
         </h2>

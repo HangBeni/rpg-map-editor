@@ -87,7 +87,7 @@ export function QuantityStepper({
         type='number'
         value={value}
         className={cn(
-          'min-h-0 w-16 appearance-none rounded-none border-0 border-b border-folio-rule bg-transparent p-0 text-center text-sm tabular-nums',
+          'dnd-input w-16 text-center tabular-nums',
           expanded && 'border-x border-folio-rule'
         )}
       />

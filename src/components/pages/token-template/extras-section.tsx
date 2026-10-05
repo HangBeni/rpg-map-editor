@@ -73,7 +73,7 @@ export const ExtrasSection = withForm({
                   <form.AppField name='metadata.extras.notes'>
                     {({ TextareaField }) => (
                       <TextareaField
-                        className='folio-writing [field-sizing:fixed] min-h-72 resize-y leading-[1.8]'
+                        className='folio-writing field-sizing-fixed min-h-72 resize-y leading-[1.8]'
                         placeholder={t`Personality, ideals, bonds, backstory…`}
                         required={false}
                       />

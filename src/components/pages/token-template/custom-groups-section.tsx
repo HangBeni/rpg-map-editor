@@ -152,7 +152,7 @@ function CustomGroup({
       {({ handleProps, isDragging }) => (
         <div
           className={cn(
-            'folio-entry relative min-w-0 rounded-folio-panel border border-folio-rule bg-folio-soft p-3',
+            'folio-entry relative min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-3',
             tokenTypeAccentClasses,
             isDragging && 'shadow-lg'
           )}
@@ -348,7 +348,7 @@ function CustomGroupRow({
       className={cn(
         'grid gap-2 rounded-sm',
         tokenTypeAccentClasses,
-        isDragging && 'bg-background shadow-md'
+        isDragging && 'bg-folio-paper shadow-md'
       )}
       data-token-type={tokenType}>
       <div className='col-span-full flex items-center justify-between gap-2'>
@@ -395,7 +395,7 @@ function CustomGroupRow({
             name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].value`}>
             {({ TextField }) => (
               <TextField
-                className='dnd-input bg-background/80'
+                className='dnd-input'
                 label={t`Value`}
                 placeholder={t`Value`}
               />
@@ -418,7 +418,7 @@ function CustomGroupRow({
             name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].value`}>
             {({ TextareaField }) => (
               <TextareaField
-                className='bg-background/80'
+                className='bg-transparent!'
                 label={t`Value`}
                 placeholder={t`Value`}
               />
