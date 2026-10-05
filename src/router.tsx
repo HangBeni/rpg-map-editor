@@ -80,7 +80,7 @@ export function getRouter() {
           transformer: superjson,
           url: `${getBaseUrl()}/api/trpc`,
           async headers() {
-            return await getRequestHeaders();
+            return getRequestHeaders();
           },
         }),
       }),
