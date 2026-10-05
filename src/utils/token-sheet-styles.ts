@@ -47,3 +47,10 @@ export const tokenTypeEditorRailClasses = [
   'data-[token-type=monster]:bg-token-monster',
   'data-[token-type=neutral]:bg-token-neutral',
 ].join(' ');
+
+export const tokenTypeAccentClasses = [
+  'data-[token-type=character]:[--folio-accent:var(--token-character)]',
+  'data-[token-type=npc]:[--folio-accent:var(--token-npc)]',
+  'data-[token-type=monster]:[--folio-accent:var(--token-monster)]',
+  'data-[token-type=neutral]:[--folio-accent:var(--token-neutral)]',
+].join(' ');

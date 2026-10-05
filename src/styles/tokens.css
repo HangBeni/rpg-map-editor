@@ -1,0 +1,21 @@
+:root {
+  --color-folio-paper: var(--card);
+  --color-folio-ink: var(--foreground);
+  --color-folio-muted: var(--muted-foreground);
+  --color-folio-rule: color-mix(in oklch, var(--foreground) 38%, var(--card));
+  --color-folio-soft: color-mix(in oklch, var(--foreground) 5%, var(--card));
+  --color-folio-focus: var(--foreground);
+  --font-folio-display: Georgia, Cambria, 'Times New Roman', serif;
+  --font-folio-body: var(--font-sans);
+  --space-folio-xs: 0.25rem;
+  --space-folio-sm: 0.5rem;
+  --space-folio-md: 0.75rem;
+  --space-folio-lg: 1rem;
+  --space-folio-xl: 1.5rem;
+  --space-folio-2xl: 2rem;
+  --text-folio-title: clamp(1.75rem, 3vw, 2.75rem);
+  --text-folio-heading: 1.125rem;
+  --radius-folio-panel: 0.75rem 0.25rem 0.75rem 0.25rem;
+  --ease-folio-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-folio-short: 120ms;
+}
