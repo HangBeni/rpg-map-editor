@@ -4,11 +4,13 @@ import { useSelector } from '@tanstack/react-form';
 import { useHotkey } from '@tanstack/react-hotkeys';
 import { useMutation } from '@tanstack/react-query';
 import {
+  Link,
   useBlocker,
   useNavigate,
   useRouteContext,
 } from '@tanstack/react-router';
 import {
+  ArrowLeft,
   CopyPlus,
   Globe2,
   Images,
@@ -53,8 +55,6 @@ import {
   tokenTypeSelectedClasses,
 } from '@/utils/token-sheet-styles';
 import { iconPresets } from '@/utils/token-template';
-
-import { PlaceTokenDialog } from './place-token-dialog';
 
 interface TokenSheetProps {
   tokenTemplate?: TokenTemplateWithAsset;
@@ -189,6 +189,12 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                 data-token-type={tokenType}>
                 <header className='folio-toolbar flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 text-foreground'>
                   <div className='flex min-w-0 items-center gap-2'>
+                    <Button asChild variant='ghost'>
+                      <Link to='/dashboard'>
+                        <ArrowLeft />
+                        {t`Back to dashboard`}
+                      </Link>
+                    </Button>
                     <Button
                       type='button'
                       variant='ghost'
@@ -197,13 +203,12 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                       <LibraryBig />
                       <span className='hidden sm:inline'>{t`Sheets`}</span>
                     </Button>
-                    <span className='text-sm text-muted-foreground'>{t`Token template`}</span>
                   </div>
                   <form.Subscribe
                     selector={(state) =>
                       [state.values.id, state.isDefaultValue] as const
                     }>
-                    {([id, unchanged]) => (
+                    {([id]) => (
                       <div className='flex flex-wrap items-center gap-2'>
                         <Button
                           type='button'
@@ -219,10 +224,6 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                           <CopyPlus />
                           {t`Clone sheet`}
                         </Button>
-                        <PlaceTokenDialog
-                          templateId={id}
-                          disabled={!unchanged || uploading || submitting}
-                        />
                       </div>
                     )}
                   </form.Subscribe>
