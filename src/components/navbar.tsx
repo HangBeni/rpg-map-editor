@@ -1,8 +1,9 @@
+import { Link } from '@tanstack/react-router';
 import { Swords } from 'lucide-react';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
-import { ThemeSwitcher } from '@/components/theme-switcher';
 import SignOutButton from '@/components/sign-out-button';
+import { ThemeSwitcher } from '@/components/theme-switcher';
 
 export function Navbar() {
   return (
@@ -11,9 +12,9 @@ export function Navbar() {
         <div className='flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground'>
           <Swords className='size-4' />
         </div>
-        <span className='text-base font-semibold tracking-tight'>
+        <Link to='/' className='text-base font-semibold tracking-tight'>
           Realm Forge
-        </span>
+        </Link>
       </div>
       <div className='flex items-center gap-1'>
         <LanguageSwitcher />
