@@ -16,6 +16,7 @@ import {
 } from 'react';
 import { toast } from 'sonner';
 
+import BlockerDialog from '@/components/blocker-dialog';
 import TagFilter from '@/components/pages/token-template/tag-filter';
 import TokenSheet from '@/components/pages/token-template/token-sheet';
 import { Badge } from '@/components/ui/badge';
@@ -117,6 +118,9 @@ function TokenEditorShell({
   const { trpc, queryClient } = Route.useRouteContext();
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [pendingDeletionId, setPendingDeletionId] = useState<string | null>(
+    null
+  );
   const isMobile = useIsMobile();
   const debouncedSearch = useDebounce(search, 300);
   const queryInput = useMemo(
@@ -140,7 +144,7 @@ function TokenEditorShell({
       tokenTemplateListInfiniteQueryConfig
     )
   );
-  const navigateAfterDelete = async () => {
+  const navigateAfterDelete = async (deletedId: string) => {
     await Promise.all([
       queryClient.invalidateQueries({
         queryKey: trpc.tokenTemplate.list.queryKey(),
@@ -159,17 +163,23 @@ function TokenEditorShell({
         params: {
           id: nextTemplate.id,
         },
+        ignoreBlocker: deletedId === activeId,
       });
       return;
     }
     await navigate({
       to: '/dashboard',
+      ignoreBlocker: deletedId === activeId,
     });
   };
   const { mutate: deleteTemplate } = useMutation(
     trpc.tokenTemplate.delete.mutationOptions({
-      onSuccess: async () => {
-        await navigateAfterDelete();
+      onSuccess: async (deleted) => {
+        if (!deleted) {
+          toast.error('Failed to delete template');
+          return;
+        }
+        await navigateAfterDelete(deleted.id);
         toast.success('Template deleted');
       },
       onError: (error) => {
@@ -242,7 +252,13 @@ function TokenEditorShell({
         style={style}
         to={template.id}
         type={metadata.type}
-        onDelete={deleteTemplate}
+        onDelete={({ id }) => {
+          if (id === activeId) {
+            setPendingDeletionId(id);
+          } else {
+            deleteTemplate({ id });
+          }
+        }}
       />
     );
   };
@@ -342,6 +358,15 @@ function TokenEditorShell({
           tokenTemplate={isNew ? undefined : tokenTemplate}
         />
       </SidebarInset>
+      <BlockerDialog
+        open={!!pendingDeletionId}
+        onCancel={() => setPendingDeletionId(null)}
+        onProceed={() => {
+          if (!pendingDeletionId) return;
+          deleteTemplate({ id: pendingDeletionId });
+          setPendingDeletionId(null);
+        }}
+      />
     </SidebarProvider>
   );
 }
