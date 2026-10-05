@@ -245,9 +245,6 @@ msgstr "Check this section"
 msgid "Choose a cell to place the token"
 msgstr "Choose a cell to place the token"
 
-msgid "Choose icon"
-msgstr "Choose icon"
-
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
 
@@ -278,9 +275,6 @@ msgstr "Could not add map"
 msgid "Could not change role"
 msgstr "Could not change role"
 
-msgid "Could not load map. Select it again or choose another map."
-msgstr "Could not load map. Select it again or choose another map."
-
 msgid "Could not load sessions"
 msgstr "Could not load sessions"
 
@@ -289,9 +283,6 @@ msgstr "Could not load users"
 
 msgid "Could not open session"
 msgstr "Could not open session"
-
-msgid "Could not place token"
-msgstr "Could not place token"
 
 msgid "Could not save token"
 msgstr "Could not save token"
@@ -317,9 +308,6 @@ msgstr "Create a tile to start painting this map."
 msgid "Create a token template or change filters"
 msgstr "Create a token template or change filters"
 
-msgid "Create an independent token at the centre of a saved map."
-msgstr "Create an independent token at the centre of a saved map."
-
 msgid "Create complex tile"
 msgstr "Create complex tile"
 
@@ -331,9 +319,6 @@ msgstr "Create new map"
 
 msgid "Create new token template"
 msgstr "Create new token template"
-
-msgid "Create token & open map"
-msgstr "Create token & open map"
 
 msgid "Created"
 msgstr "Created"
@@ -544,9 +529,6 @@ msgstr "Group your stats, skills, and traits."
 msgid "Height"
 msgstr "Height"
 
-msgid "Hidden"
-msgstr "Hidden"
-
 msgid "Hide session controls"
 msgstr "Hide session controls"
 
@@ -555,9 +537,6 @@ msgstr "Hostile creatures"
 
 msgid "Hungarian"
 msgstr "Hungarian"
-
-msgid "Icon"
-msgstr "Icon"
 
 msgid "ID"
 msgstr "ID"
@@ -636,9 +615,6 @@ msgstr "Loading live tokens…"
 
 msgid "Loading map viewers…"
 msgstr "Loading map viewers…"
-
-msgid "Loading maps…"
-msgstr "Loading maps…"
 
 msgid "Loading more"
 msgstr "Loading more"
@@ -838,6 +814,9 @@ msgstr "One or more users no longer exist"
 msgid "Only JPEG, PNG, and WebP images are supported"
 msgstr "Only JPEG, PNG, and WebP images are supported"
 
+msgid "Only map owners and GMs can change token visibility"
+msgstr "Only map owners and GMs can change token visibility"
+
 msgid "Only map owners and GMs can create GM-only notes"
 msgstr "Only map owners and GMs can create GM-only notes"
 
@@ -918,9 +897,6 @@ msgstr "Personality, ideals, bonds, backstory…"
 
 msgid "Pick a saved map to copy into this session."
 msgstr "Pick a saved map to copy into this session."
-
-msgid "Place on map"
-msgstr "Place on map"
 
 msgid "Placed token saved"
 msgstr "Placed token saved"
@@ -1109,6 +1085,9 @@ msgstr "Search users..."
 
 msgid "Search..."
 msgstr "Search..."
+
+msgid "Secret"
+msgstr "Secret"
 
 msgid "Select"
 msgstr "Select"
@@ -1338,9 +1317,6 @@ msgstr "Token not found"
 msgid "Token size (cells)"
 msgstr "Token size (cells)"
 
-msgid "Token template"
-msgstr "Token template"
-
 msgid "Token template not found"
 msgstr "Token template not found"
 
@@ -1437,6 +1413,9 @@ msgstr "Viewer"
 msgid "Visibility"
 msgstr "Visibility"
 
+msgid "Visibility ( on the map )"
+msgstr "Visibility ( on the map )"
+
 msgid "Visible in public token template browsing."
 msgstr "Visible in public token template browsing."
 
@@ -1481,9 +1460,6 @@ msgstr "You must be signed in to manipulate assets"
 
 msgid "You must be signed in to upload assets"
 msgstr "You must be signed in to upload assets"
-
-msgid "You need owner, GM, or player access to place a token here."
-msgstr "You need owner, GM, or player access to place a token here."
 
 msgid "Your template library"
 msgstr "Your template library"

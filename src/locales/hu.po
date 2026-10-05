@@ -221,9 +221,6 @@ msgstr "Ellenőrizd ezt a részt"
 msgid "Choose a cell to place the token"
 msgstr "Válassz egy mezőt a token elhelyezéséhez"
 
-msgid "Choose icon"
-msgstr "Ikon választása"
-
 msgid "Choose your preferred sign-in method"
 msgstr "Válassza ki a kívánt bejelentkezési módot"
 
@@ -254,9 +251,6 @@ msgstr "Nem sikerült hozzáadni a térképet"
 msgid "Could not change role"
 msgstr "Nem sikerült megváltoztatni a szerepet"
 
-msgid "Could not load map. Select it again or choose another map."
-msgstr "A térkép betöltése sikertelen. Válaszd ki újra, vagy válassz másik térképet."
-
 msgid "Could not load sessions"
 msgstr "Nem sikerült betölteni a munkameneteket"
 
@@ -265,9 +259,6 @@ msgstr "Nem sikerült betölteni a felhasználókat"
 
 msgid "Could not open session"
 msgstr "Nem sikerült megnyitni a munkamenetet"
-
-msgid "Could not place token"
-msgstr "A token elhelyezése sikertelen"
 
 msgid "Could not save token"
 msgstr "A token mentése sikertelen"
@@ -293,9 +284,6 @@ msgstr "Hozz létre egy lapkát, hogy rajzolhass erre a térképre."
 msgid "Create a token template or change filters"
 msgstr "Hozz létre egy token sablont vagy módosítsd a szűrőket"
 
-msgid "Create an independent token at the centre of a saved map."
-msgstr "Helyezz el egy önálló tokent egy mentett térkép közepén."
-
 msgid "Create complex tile"
 msgstr "Összetett csempe létrehozása"
 
@@ -307,9 +295,6 @@ msgstr "Új térkép létrehozása"
 
 msgid "Create new token template"
 msgstr "Új token sablon létrehozása"
-
-msgid "Create token & open map"
-msgstr "Elhelyezés és megnyitás"
 
 msgid "Created"
 msgstr "Létrehozva"
@@ -520,9 +505,6 @@ msgstr "Rendezd csoportokba az értékeket, készségeket és jellemzőket."
 msgid "Height"
 msgstr "Magasság"
 
-msgid "Hidden"
-msgstr "Rejtett"
-
 msgid "Hide session controls"
 msgstr "Vezérlők elrejtése"
 
@@ -531,9 +513,6 @@ msgstr "Ellenséges lények"
 
 msgid "Hungarian"
 msgstr "Magyar"
-
-msgid "Icon"
-msgstr "Ikon"
 
 msgid "ID"
 msgstr "ID"
@@ -612,9 +591,6 @@ msgstr "Élő tokenek betöltése…"
 
 msgid "Loading map viewers…"
 msgstr "Térképnézők betöltése…"
-
-msgid "Loading maps…"
-msgstr "Térképek betöltése…"
 
 msgid "Loading more"
 msgstr "Több betöltése"
@@ -814,6 +790,9 @@ msgstr "Egy vagy több felhasználó már nem létezik"
 msgid "Only JPEG, PNG, and WebP images are supported"
 msgstr "Csak JPEG, PNG és WebP képek támogatottak"
 
+msgid "Only map owners and GMs can change token visibility"
+msgstr "Csak a térkép tulajdonosa és a GM-ek módosíthatják a token láthatóságát"
+
 msgid "Only map owners and GMs can create GM-only notes"
 msgstr "Csak a térkép tulajdonosai és a GM-ek hozhatnak létre GM-only megjegyzéseket"
 
@@ -894,9 +873,6 @@ msgstr "Személyiség, eszmék, kötelékek, háttértörténet…"
 
 msgid "Pick a saved map to copy into this session."
 msgstr "Válassz egy mentett térképet, amelyet bemásolhatsz ebbe a munkamenetbe."
-
-msgid "Place on map"
-msgstr "Térképre helyezés"
 
 msgid "Placed token saved"
 msgstr "Lehelyezett token mentve"
@@ -1085,6 +1061,9 @@ msgstr "Felhasználók keresése..."
 
 msgid "Search..."
 msgstr "Keresés..."
+
+msgid "Secret"
+msgstr "Titkos"
 
 msgid "Select"
 msgstr "Kiválasztás"
@@ -1314,9 +1293,6 @@ msgstr "Token nem található"
 msgid "Token size (cells)"
 msgstr "Token mérete (cellákban)"
 
-msgid "Token template"
-msgstr "Tokensablon"
-
 msgid "Token template not found"
 msgstr "Token sablon nem található"
 
@@ -1413,6 +1389,9 @@ msgstr "Megtekintő"
 msgid "Visibility"
 msgstr "Láthatóság"
 
+msgid "Visibility ( on the map )"
+msgstr "Láthatóság ( a térképen )"
+
 msgid "Visible in public token template browsing."
 msgstr "Látható a nyilvános token sablon böngészésben."
 
@@ -1457,9 +1436,6 @@ msgstr "A képek módosításához be kell jelentkezned"
 
 msgid "You must be signed in to upload assets"
 msgstr "A feltöltéshez be kell jelentkezned"
-
-msgid "You need owner, GM, or player access to place a token here."
-msgstr "A token elhelyezéséhez tulajdonosi, mesélői vagy játékosi hozzáférés szükséges."
 
 msgid "Your template library"
 msgstr "Saját sablonjaid"
