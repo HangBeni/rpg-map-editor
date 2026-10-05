@@ -11,6 +11,7 @@ interface TextFieldProps extends ComponentProps<typeof Input> {
   label?: string;
   example?: string;
   optional?: boolean;
+  errorClassName?: string;
 }
 
 export function TextField(props: TextFieldProps) {
@@ -21,6 +22,7 @@ export function TextField(props: TextFieldProps) {
     label,
     example,
     className,
+    errorClassName,
     optional,
     required = !optional,
     ...rest
@@ -42,7 +44,7 @@ export function TextField(props: TextFieldProps) {
       <Input
         className={cn(
           'px-3 text-sm font-normal',
-          error && 'border-destructive focus-visible:ring-destructive',
+          error && 'border-destructive! focus-visible:ring-destructive',
           className
         )}
         required={required}
@@ -61,7 +63,13 @@ export function TextField(props: TextFieldProps) {
         </span>
       )}
       {error && (
-        <span className='text-sm font-medium text-destructive'>{error}</span>
+        <span
+          className={cn(
+            'text-sm font-medium text-destructive',
+            errorClassName
+          )}>
+          {error}
+        </span>
       )}
     </div>
   );
