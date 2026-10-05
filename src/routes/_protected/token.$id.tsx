@@ -55,7 +55,7 @@ const tokenTemplateRailQueryInput = {
     },
   ],
 };
-const TOKEN_TEMPLATE_RAIL_ROW_HEIGHT = 96;
+const TOKEN_TEMPLATE_RAIL_ROW_HEIGHT = 88;
 type TemplateRailListItem =
   | {
       type: 'new';
@@ -218,11 +218,11 @@ function TokenEditorShell({
       return (
         <TemplateRailItem
           active
-          description='Unsaved template'
+          description={t`Unsaved sheet`}
           iconAssetUrl={undefined}
           key='_new'
-          name='New Template'
-          stepCount={6}
+          name={t`New Template`}
+          stepCount={null}
           style={style}
           to='_new'
           type='character'
@@ -234,7 +234,7 @@ function TokenEditorShell({
     return (
       <TemplateRailItem
         active={activeId === template.id}
-        description={template.description ?? 'No description'}
+        description={template.description ?? ''}
         iconAssetUrl={template.iconAsset?.url ?? metadata.iconPreset}
         key={template.id}
         name={template.name}
@@ -247,8 +247,10 @@ function TokenEditorShell({
     );
   };
   return (
-    <SidebarProvider defaultOpen={false}>
-      <Sidebar collapsible='offcanvas'>
+    <SidebarProvider defaultOpen className='min-h-[calc(100svh-3.5rem)]'>
+      <Sidebar
+        collapsible='offcanvas'
+        className='top-14 h-[calc(100svh-3.5rem)]'>
         <SidebarHeader className='border-b border-border py-4'>
           <SidebarMenu className='gap-3'>
             <SidebarMenuItem className='text-base font-semibold'>
@@ -258,9 +260,9 @@ function TokenEditorShell({
                     <Swords className='size-4' />
                   </div>
                   <div className='min-w-0'>
-                    <p className='truncate'>{t`Token Creator`}</p>
+                    <p className='truncate'>{t`Sheets`}</p>
                     <p className='truncate text-[11px] font-normal'>
-                      {t`Create and manage templates`}
+                      {t`Your template library`}
                     </p>
                   </div>
                 </div>
@@ -271,7 +273,8 @@ function TokenEditorShell({
               <Input
                 onChange={(e) => setSearch(e.currentTarget.value)}
                 placeholder={t`Search templates...`}
-                value={search}
+                value={search ?? ''}
+                aria-label={t`Search templates...`}
               />
             </SidebarMenuItem>
             <TagFilter
@@ -333,7 +336,7 @@ function TokenEditorShell({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset className='bg-background'>
+      <SidebarInset className='min-w-0 bg-muted'>
         <TokenSheet
           key={activeId}
           tokenTemplate={isNew ? undefined : tokenTemplate}
@@ -465,9 +468,8 @@ function TemplateRailLoadingItem({ style }: { style?: CSSProperties }) {
   );
 }
 function useCloseTokenSidebar() {
-  const { setOpen, setOpenMobile } = useSidebar();
+  const { setOpenMobile } = useSidebar();
   return () => {
-    setOpen(false);
     setOpenMobile(false);
   };
 }
@@ -513,6 +515,7 @@ function TemplateRailItem({
   iconAssetUrl?: string;
   style?: CSSProperties;
 }) {
+  const { t } = useLingui();
   const closeSidebar = useCloseTokenSidebar();
   const isPresetIcon =
     iconAssetUrl && iconPresets.find((item) => item.id === iconAssetUrl);
@@ -524,7 +527,9 @@ function TemplateRailItem({
         <Button
           variant='ghost'
           type='button'
-          className='absolute top-2 right-2'
+          className='absolute top-2 right-1 size-8'
+          aria-label={t`Delete ${name}`}
+          title={t`Delete ${name}`}
           onClick={() =>
             onDelete({
               id: to,
@@ -535,8 +540,8 @@ function TemplateRailItem({
       )}
       <Link
         className={cn(
-          'flex h-full w-full items-start overflow-hidden rounded-lg border p-3 text-left text-sm ring-sidebar-ring outline-hidden transition-[color,background-color,border-color] focus-visible:ring-2',
-          active && 'border-primary/70 bg-primary/15'
+          'flex h-full w-full items-start overflow-y-scroll rounded-sm border border-transparent p-3 pr-10 text-left text-sm ring-sidebar-ring outline-hidden hover:bg-accent focus-visible:ring-2',
+          active && 'border-l-2 border-border border-l-foreground bg-background'
         )}
         params={{
           id: to,
@@ -547,12 +552,14 @@ function TemplateRailItem({
           <div className='flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border'>
             {isPresetIcon ? (
               isPresetIcon.value
-            ) : (
+            ) : iconAssetUrl ? (
               <img
                 alt=''
                 className='size-full object-cover'
                 src={iconAssetUrl}
               />
+            ) : (
+              <Swords className='size-4' />
             )}
           </div>
           <div className='min-w-0 flex-1'>
@@ -560,13 +567,22 @@ function TemplateRailItem({
             <p className='truncate text-[11px]'>{description}</p>
             <div className='mt-2 flex items-center gap-2'>
               <Badge
-                className={cn('text-[10px] uppercase', tokenTypeBadgeClasses)}
+                className={cn('text-[8px]', tokenTypeBadgeClasses)}
                 data-token-type={type}
                 variant='outline'>
-                {type}
+                {
+                  {
+                    character: t`Character`,
+                    npc: t`NPC`,
+                    monster: t`Monster`,
+                    neutral: t`Neutral`,
+                  }[type]
+                }
               </Badge>
-              {!!stepCount && (
-                <span className='text-[10px]'>Step: {stepCount}</span>
+              {stepCount != null && (
+                <span className='text-[9px]'>
+                  {t`Movement`}: {stepCount}
+                </span>
               )}
             </div>
           </div>
