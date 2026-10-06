@@ -10,44 +10,32 @@ import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
 
 export const Route = createFileRoute('/_protected/map/$id')({
   ssr: false,
-  loader: async ({
+  beforeLoad: async ({
     context: { auth, queryClient, trpc, trpcClient },
     params: { id },
+    preload,
   }) => {
     if (!auth) {
       throw redirect({ to: '/login' });
     }
 
-    const tokenTemplatesCollection = getTokenTemplatesCollection({
-      trpcClient,
-      userId: auth.user.id,
-    });
-
     if (id === '_new') {
-      await tokenTemplatesCollection.preload();
-      return { id, newMap: true };
+      if (!preload) {
+        await getTokenTemplatesCollection({
+          trpcClient,
+          userId: auth.user.id,
+        }).preload();
+      }
+      return;
     }
 
-    const collectionOptions = {
-      mapId: id,
-      trpcClient,
-      userId: auth.user.id,
-    };
-    const notesCollection = getMapNotesCollection(collectionOptions);
-    const tokenInstancesCollection =
-      getMapTokenInstancesCollection(collectionOptions);
-    const tokenTemplateReferencesCollection =
-      getMapTokenTemplateReferencesCollection(collectionOptions);
+    const selectedMap = await queryClient.query(
+      trpc.map.getMapById.queryOptions({ id, includeChunks: false })
+    );
+    // beforeLoad runs separately for navigation, even while a hover is loading.
+    // Only navigation starts live collections or records a map as viewed.
+    if (preload) return;
 
-    const [, selectedMap] = await Promise.all([
-      tokenTemplatesCollection.preload(),
-      queryClient.query(
-        trpc.map.getMapById.queryOptions({ id, includeChunks: false })
-      ),
-      notesCollection.preload(),
-      tokenInstancesCollection.preload(),
-      tokenTemplateReferencesCollection.preload(),
-    ]);
     if (selectedMap?.kind === 'play' && selectedMap.sessionId) {
       throw redirect({
         to: '/session/$sessionId',
@@ -55,6 +43,30 @@ export const Route = createFileRoute('/_protected/map/$id')({
         search: { map: id },
       });
     }
+
+    const tokenTemplatesCollection = getTokenTemplatesCollection({
+      trpcClient,
+      userId: auth.user.id,
+    });
+
+    const collectionOptions = {
+      mapId: id,
+      trpcClient,
+      userId: auth.user.id,
+    };
+
+    const notesCollection = getMapNotesCollection(collectionOptions);
+    const tokenInstancesCollection =
+      getMapTokenInstancesCollection(collectionOptions);
+    const tokenTemplateReferencesCollection =
+      getMapTokenTemplateReferencesCollection(collectionOptions);
+
+    await Promise.all([
+      tokenTemplatesCollection.preload(),
+      notesCollection.preload(),
+      tokenInstancesCollection.preload(),
+      tokenTemplateReferencesCollection.preload(),
+    ]);
     if (
       selectedMap &&
       !selectedMap.public &&
@@ -67,8 +79,8 @@ export const Route = createFileRoute('/_protected/map/$id')({
         });
       }
     }
-    return { newMap: false, id };
   },
+  loader: ({ params: { id } }) => ({ newMap: id === '_new', id }),
   onEnter: async ({ context: { auth }, params: { id } }) => {
     await cleanupInactiveMapCollections(
       auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined,
