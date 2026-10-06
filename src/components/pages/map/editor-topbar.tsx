@@ -12,6 +12,10 @@ import { cn } from '@/utils';
 
 import { MapPresenceIndicator } from './map-presence-indicator';
 
+function isExpiringSoon(expiresAt: Date) {
+  return isAfter(addDays(new Date(), 2), expiresAt);
+}
+
 export function EditorTopbar({
   mapName,
   newMap,
@@ -61,7 +65,7 @@ export function EditorTopbar({
         {newMap ? t`New Map` : mapName}
       </span>
       <MapPresenceIndicator presentUserIds={presence} />
-      {expiresAt && isAfter(addDays(new Date(), 2), expiresAt) ? (
+      {expiresAt && isExpiringSoon(expiresAt) ? (
         <time
           dateTime={expiresAt.toISOString()}
           className='truncate text-xs text-slate-400'>
