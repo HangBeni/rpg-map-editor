@@ -47,13 +47,17 @@ async function getBackgroundUrl(
   backgroundAssetId: string | null | undefined
 ): Promise<string | undefined> {
   if (!backgroundAssetId) return undefined;
-  const [backgroundAsset] = await db
-    .select()
-    .from(asset)
-    .where(eq(asset.id, backgroundAssetId))
-    .limit(1);
-  const key = backgroundAsset ? getS3Key(backgroundAsset.url) : null;
-  return key ? getPresignedUrl(key) : undefined;
+  try {
+    const [backgroundAsset] = await db
+      .select()
+      .from(asset)
+      .where(eq(asset.id, backgroundAssetId))
+      .limit(1);
+    const key = backgroundAsset ? getS3Key(backgroundAsset.url) : null;
+    return key ? await getPresignedUrl(key) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 async function getTileAssetUrls(
