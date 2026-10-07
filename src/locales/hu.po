@@ -55,7 +55,7 @@ msgid ""
 "        "
 msgstr "Húzz a képen, hogy kijelöld a vágási területet. Az eredeti kép megmarad, az eredmény új képként mentődik."
 
-#. placeholder {0}: Object.keys(group.tiles).length
+#. placeholder {0}: group.tiles.length
 msgid "{0} cells"
 msgstr "{0} mező"
 
@@ -694,6 +694,10 @@ msgstr "Térképeszközök"
 
 msgid "Map view"
 msgstr "Térkép nézet"
+
+#. placeholder {0}: input.id
+msgid "Map with id {0} not found"
+msgstr "A(z) {0} azonosítójú térkép nem található"
 
 msgid "Map with id {input} not found"
 msgstr "A(z) {input} azonosítójú térkép nem található"

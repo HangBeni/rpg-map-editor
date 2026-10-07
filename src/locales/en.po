@@ -79,7 +79,7 @@ msgstr ""
 "          the result is saved as a new image.\n"
 "        "
 
-#. placeholder {0}: Object.keys(group.tiles).length
+#. placeholder {0}: group.tiles.length
 msgid "{0} cells"
 msgstr "{0} cells"
 
@@ -718,6 +718,10 @@ msgstr "Map tools"
 
 msgid "Map view"
 msgstr "Map view"
+
+#. placeholder {0}: input.id
+msgid "Map with id {0} not found"
+msgstr "Map with id {0} not found"
 
 msgid "Map with id {input} not found"
 msgstr "Map with id {input} not found"
