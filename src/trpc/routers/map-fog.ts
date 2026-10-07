@@ -18,7 +18,6 @@ import { protectedProcedure, router } from '../init';
 function refreshFog(mapId: string) {
   publishCollectionChange(RefetchChannel.mapDetails(mapId));
   publishCollectionChange(RefetchChannel.mapList);
-  // Visibility changes can add/remove multiple tokens and their template references.
   publishCollectionChange(RefetchChannel.mapTokens(mapId));
 }
 
