@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "./tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -46,6 +45,19 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --color-map-fog: oklch(0.16 0.015 250);
+  --color-map-fog-cloud: oklch(1 0 0);
+  --color-map-fog-draft: oklch(0.8 0.12 220);
+  --color-map-fog-remove: oklch(0.75 0.16 25);
+  --color-folio-paper: var(--card);
+  --color-folio-ink: var(--foreground);
+  --color-folio-muted: var(--muted-foreground);
+  --color-folio-rule: color-mix(in oklch, var(--foreground) 38%, var(--card));
+  --color-folio-soft: color-mix(in oklch, var(--foreground) 5%, var(--card));
+  --font-folio-display: Georgia, Cambria, 'Times New Roman', serif;
+  --font-folio-body: var(--font-sans);
+  --text-folio-heading: 1.125rem;
+  --radius-folio-panel: 0.75rem 0.25rem 0.75rem 0.25rem;
 }
 
 .dark {
