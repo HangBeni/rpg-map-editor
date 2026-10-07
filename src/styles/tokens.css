@@ -1,4 +1,8 @@
 :root {
+  --color-map-fog: oklch(0.16 0.015 250);
+  --color-map-fog-cloud: oklch(1 0 0);
+  --color-map-fog-draft: oklch(0.8 0.12 220);
+  --color-map-fog-remove: oklch(0.75 0.16 25);
   --color-folio-paper: var(--card);
   --color-folio-ink: var(--foreground);
   --color-folio-muted: var(--muted-foreground);

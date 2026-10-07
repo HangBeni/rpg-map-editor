@@ -55,6 +55,10 @@ msgid ""
 "        "
 msgstr "Húzz a képen, hogy kijelöld a vágási területet. Az eredeti kép megmarad, az eredmény új képként mentődik."
 
+#. placeholder {0}: Object.keys(group.tiles).length
+msgid "{0} cells"
+msgstr "{0} mező"
+
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} kijelölve"
@@ -66,6 +70,9 @@ msgstr "{0} token ezen a cellán"
 #. placeholder {0}: form.state.values.name
 msgid "{0} Variant"
 msgstr "{0} másolata"
+
+msgid "{count} cells"
+msgstr "{count} mező"
 
 msgid "{days}d {hours}h"
 msgstr "{days}n {hours}ó"
@@ -106,6 +113,12 @@ msgstr "Aktív játékok"
 
 msgid "Add Ability"
 msgstr "Képesség hozzáadása"
+
+msgid "Add cells"
+msgstr "Mezők hozzáadása"
+
+msgid "Add cells · click or drag"
+msgstr "Mezők hozzáadása · kattintás vagy húzás"
 
 msgid "Add Group"
 msgstr "Csoport hozzáadása"
@@ -221,6 +234,9 @@ msgstr "Ellenőrizd ezt a részt"
 msgid "Choose a cell to place the token"
 msgstr "Válassz egy mezőt a token elhelyezéséhez"
 
+msgid "Choose Add or Remove to paint"
+msgstr "Válaszd a hozzáadást vagy a törlést"
+
 msgid "Choose your preferred sign-in method"
 msgstr "Válassza ki a kívánt bejelentkezési módot"
 
@@ -238,6 +254,9 @@ msgstr "Bezárás"
 
 msgid "Close {title}"
 msgstr "Bezárás {title}"
+
+msgid "Close fog controls"
+msgstr "Ködvezérlők bezárása"
 
 msgid "Compared with a 1 × 1 token"
 msgstr "Összehasonlítás egy 1 × 1 méretű tokennel"
@@ -268,6 +287,9 @@ msgstr "Nem sikerült megosztani a térképet"
 
 msgid "Could not start session"
 msgstr "Nem sikerült elindítani a munkamenetet"
+
+msgid "Could not update fog"
+msgstr "Nem sikerült módosítani a ködöt"
 
 msgid "Could not update tile access"
 msgstr "Nem sikerült módosítani a csempe hozzáférését"
@@ -317,6 +339,7 @@ msgstr "Token méretének csökkentése"
 msgid "Delete"
 msgstr "Törlés"
 
+#. placeholder {0}: group.name
 #. placeholder {0}: tile.name
 msgid "Delete {0}"
 msgstr "{0} törlése"
@@ -340,6 +363,9 @@ msgstr "Leírás"
 msgid "Details"
 msgstr "Részletek"
 
+msgid "Double-click a region to select its group."
+msgstr "Dupla kattintással kiválaszthatod a terület csoportját."
+
 msgid "Drag {name}"
 msgstr "Húzd {name}"
 
@@ -352,6 +378,7 @@ msgstr "pl. Erő"
 msgid "Edit"
 msgstr "Szerkesztés"
 
+#. placeholder {0}: group.name
 #. placeholder {0}: tile.name
 msgid "Edit {0}"
 msgstr "{0} szerkesztése"
@@ -457,6 +484,21 @@ msgstr "Szűrés címkék szerint"
 msgid "Fit map"
 msgstr "Térkép illesztése"
 
+msgid "Fog cells"
+msgstr "Köddel fedett mezők"
+
+msgid "Fog group"
+msgstr "Ködcsoport"
+
+msgid "Fog group deleted"
+msgstr "Ködcsoport törölve"
+
+msgid "Fog group saved"
+msgstr "Ködcsoport mentve"
+
+msgid "Fog of war"
+msgstr "Háború köde"
+
 msgid "Footprint: {width} × {height} cells"
 msgstr "Elfoglalt terület: {width} × {height} mező"
 
@@ -493,17 +535,33 @@ msgstr "Ugrás az origóhoz"
 msgid "Go to previous page"
 msgstr "Ugrás az előző oldalra"
 
+msgid "Group hidden"
+msgstr "Csoport elrejtve"
+
 msgid "Group name"
 msgstr "Csoport neve"
 
 msgid "Group Name"
 msgstr "Csoport neve"
 
+msgid "Group revealed"
+msgstr "Csoport felfedve"
+
 msgid "Group your stats, skills, and traits."
 msgstr "Rendezd csoportokba az értékeket, készségeket és jellemzőket."
 
 msgid "Height"
 msgstr "Magasság"
+
+msgid "Hidden"
+msgstr "Rejtett"
+
+msgid "Hide"
+msgstr "Elrejtés"
+
+#. placeholder {0}: group.name
+msgid "Hide {0}"
+msgstr "{0} elrejtése"
 
 msgid "Hide session controls"
 msgstr "Vezérlők elrejtése"
@@ -576,6 +634,9 @@ msgstr "Könyvtár"
 
 msgid "Light"
 msgstr "Világos"
+
+msgid "Limit: {MAX_FOG_TILES}"
+msgstr "Korlát: {MAX_FOG_TILES}"
 
 msgid "Live presence is unavailable."
 msgstr "Az élő jelenlét nem érhető el."
@@ -685,6 +746,9 @@ msgstr "Semleges"
 msgid "New"
 msgstr "Új"
 
+msgid "New group"
+msgstr "Új csoport"
+
 msgid "New map"
 msgstr "Új térkép"
 
@@ -726,6 +790,9 @@ msgstr "Még nincsenek egyéni csoportok. Adj hozzá egyet a kezdéshez."
 
 msgid "No equipment recorded."
 msgstr "Még nincs felszerelés."
+
+msgid "No fog groups yet. Add one to cover part of this map."
+msgstr "Még nincsenek ködcsoportok. Adj hozzá egyet a térkép egy részének eltakarásához."
 
 msgid "No inventory items yet. Add one to get started."
 msgstr "Még nincsenek felszerelési tárgyak. Adj hozzá egyet a kezdéshez."
@@ -942,6 +1009,12 @@ msgstr "{name} eltávolítása"
 msgid "Remove ability"
 msgstr "Képesség eltávolítása"
 
+msgid "Remove cells"
+msgstr "Mezők törlése"
+
+msgid "Remove cells · click or drag"
+msgstr "Mezők törlése · kattintás vagy húzás"
+
 msgid "Remove group"
 msgstr "Csoport eltávolítása"
 
@@ -993,6 +1066,16 @@ msgstr "Újrapróbálás"
 msgid "Retry loading maps"
 msgstr "Újrapróbálkozás betöltéssel"
 
+msgid "Reveal"
+msgstr "Felfedés"
+
+#. placeholder {0}: group.name
+msgid "Reveal {0}"
+msgstr "{0} felfedése"
+
+msgid "Revealed"
+msgstr "Felfedve"
+
 msgid "Roads"
 msgstr "Utak"
 
@@ -1020,8 +1103,14 @@ msgstr "Módosítások mentése"
 msgid "Save complex tile"
 msgstr "Összetett csempe mentése"
 
+msgid "Save group"
+msgstr "Csoport mentése"
+
 msgid "Save note"
 msgstr "Megjegyzés mentése"
+
+msgid "Save or cancel your edit before selecting another group."
+msgstr "Másik csoport kiválasztása előtt mentsd vagy vesd el a módosításaidat."
 
 msgid "Save sheet"
 msgstr "Lap mentése"
@@ -1241,6 +1330,12 @@ msgstr "Téma"
 msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
 
+msgid "This fog group changed. Cancel your edit and select it again."
+msgstr "Ez a ködcsoport megváltozott. Vesd el a módosításaidat, majd válaszd ki újra."
+
+msgid "This fog group changed. Try again."
+msgstr "Ez a ködcsoport megváltozott. Próbáld újra."
+
 msgid "This image is still in use"
 msgstr "Ez a kép még használatban van"
 
@@ -1334,6 +1429,9 @@ msgstr "Frissítve"
 
 msgid "Updated {updated}"
 msgstr "Frissítve: {updated}"
+
+msgid "Updating fog…"
+msgstr "Köd frissítése…"
 
 msgid "Upload image"
 msgstr "Kép feltöltése"

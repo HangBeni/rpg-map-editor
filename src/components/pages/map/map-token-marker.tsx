@@ -1,6 +1,7 @@
 import { useDraggable } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
 import { BookOpen, GripVertical, Trash2 } from 'lucide-react';
+import { useMemo } from 'react';
 
 import {
   Tooltip,
@@ -14,6 +15,7 @@ import {
   getTokenInstanceDragId,
   type TokenInstanceDragData,
 } from '@/utils/map-dnd';
+import { getTokenFogClipPath } from '@/utils/map-fog';
 import {
   getPlacedTokenName,
   getPlacedTokenType,
@@ -65,6 +67,7 @@ export function MapTokenMarker({
   canEditToken,
   canWrite,
   disableDrag = false,
+  hiddenFog,
   onRotate,
   onRotationCancelChange,
   onSelect,
@@ -76,6 +79,7 @@ export function MapTokenMarker({
   canEditToken: (token: PlacedToken) => boolean;
   canWrite: boolean;
   disableDrag?: boolean;
+  hiddenFog?: ReadonlySet<string>;
   onRotate: (rotation: number) => void;
   onRotationCancelChange: (cancel: (() => void) | null) => void;
   onSelect: () => void;
@@ -94,6 +98,10 @@ export function MapTokenMarker({
   });
   const gridSize = getTokenGridSize(token.metadata);
   const markerSize = cellSize * (gridSize - 0.2);
+  const fogClipPath = useMemo(
+    () => hiddenFog && getTokenFogClipPath(token, hiddenFog, cellSize),
+    [token, hiddenFog, cellSize]
+  );
   const preset = iconPresets.find(
     (preset) => preset.id === token.metadata.iconPreset
   );
@@ -104,6 +112,9 @@ export function MapTokenMarker({
       style={{
         left: (cellSize * gridSize) / 2,
         top: (cellSize * gridSize) / 2,
+        width: markerSize,
+        height: markerSize,
+        clipPath: fogClipPath,
         zIndex: 10 + (10 - gridSize) * 2 + (selected ? 1 : 0),
       }}>
       <Tooltip>

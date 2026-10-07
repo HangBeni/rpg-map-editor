@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import {
+  CloudFog,
   Crosshair,
   Eraser,
   Expand,
@@ -24,6 +25,10 @@ export function EditorFooter({
   showTileToggle = true,
   tileToggleDisabled = false,
   canEditTiles,
+  canManageFog,
+  fogOpen,
+  fogDisabled,
+  onToggleFog,
   canRedo,
   canUndo,
   mapId,
@@ -47,6 +52,10 @@ export function EditorFooter({
   showTileToggle?: boolean;
   tileToggleDisabled?: boolean;
   canEditTiles?: boolean;
+  canManageFog?: boolean;
+  fogOpen?: boolean;
+  fogDisabled?: boolean;
+  onToggleFog?: () => void;
   canRedo?: boolean;
   canUndo?: boolean;
   mapId?: string;
@@ -71,7 +80,7 @@ export function EditorFooter({
       data-token-drag-cancel-zone='true'
       className='pointer-events-none absolute inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex flex-wrap items-end justify-center gap-2 [&_button]:h-7 [&_button]:min-w-11 [&_svg]:size-4'>
       <div
-        className='pointer-events-auto flex items-center rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'
+        className='pointer-events-auto flex max-w-full flex-wrap items-center justify-center rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'
         role='toolbar'
         aria-label={t`Map tools`}>
         <IconButton
@@ -86,7 +95,16 @@ export function EditorFooter({
           onClick={() => onToolChange?.('pan')}>
           <Hand />
         </IconButton>
-        {!playMode ? (
+        {canManageFog && (
+          <IconButton
+            label={t`Fog of war`}
+            active={fogOpen}
+            disabled={fogDisabled}
+            onClick={onToggleFog}>
+            <CloudFog />
+          </IconButton>
+        )}
+        {!playMode && (
           <>
             <IconButton
               active={tool === 'brush'}
@@ -109,10 +127,10 @@ export function EditorFooter({
               <Undo2 className='scale-x-[-1]' />
             </IconButton>
           </>
-        ) : null}
+        )}
       </div>
       <div
-        className='pointer-events-auto flex items-center rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'
+        className='pointer-events-auto flex max-w-full flex-wrap items-center justify-center rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'
         role='toolbar'
         aria-label={t`Map view`}>
         <IconButton label={t`Zoom out`} onClick={onZoomOut}>
@@ -140,7 +158,7 @@ export function EditorFooter({
           onClick={onToggleGrid}>
           <Grid3X3 />
         </IconButton>
-        {showTileToggle ? (
+        {showTileToggle && (
           <IconButton
             disabled={tileToggleDisabled}
             active={showTiles}
@@ -148,13 +166,13 @@ export function EditorFooter({
             onClick={onToggleShowTiles}>
             <Eye />
           </IconButton>
-        ) : null}
+        )}
       </div>
-      {showMapShare ? (
+      {showMapShare && (
         <div className='pointer-events-auto rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'>
           <SharePopover mapId={mapId} />
         </div>
-      ) : null}
+      )}
     </footer>
   );
 }

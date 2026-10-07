@@ -16,6 +16,7 @@ import {
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
+import { tokenVisibleThroughFog } from '@/db/fog-access';
 import {
   asset,
   map,
@@ -23,7 +24,7 @@ import {
   tokenTemplate,
   tokenTemplateWithAssetCols,
 } from '@/db/schema';
-import { tokenInstanceListSchema } from '@/db/schemas/token-instance/validation';
+import { tokenInstanceMapListSchema } from '@/db/schemas/token-instance/validation';
 import {
   type TokenTemplate,
   type TokenTemplateWithAsset,
@@ -228,7 +229,7 @@ export const tokenTemplateRouter = router({
     listEditorTemplates(auth.user.id)
   ),
   listReferencedByMap: protectedProcedure
-    .input(tokenInstanceListSchema)
+    .input(tokenInstanceMapListSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
       const accessRole = await getMapAccessRole(input.mapId, auth.user.id);
       if (!accessRole) {
@@ -253,7 +254,8 @@ export const tokenTemplateRouter = router({
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
-            )
+            ),
+            input.forPreview ? undefined : tokenVisibleThroughFog(accessRole)
           )
         );
       return Promise.all(templates.map(resolveIconUrl));

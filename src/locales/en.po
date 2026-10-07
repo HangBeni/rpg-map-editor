@@ -79,6 +79,10 @@ msgstr ""
 "          the result is saved as a new image.\n"
 "        "
 
+#. placeholder {0}: Object.keys(group.tiles).length
+msgid "{0} cells"
+msgstr "{0} cells"
+
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
 msgstr "{0} selected"
@@ -90,6 +94,9 @@ msgstr "{0} tokens on this cell"
 #. placeholder {0}: form.state.values.name
 msgid "{0} Variant"
 msgstr "{0} Variant"
+
+msgid "{count} cells"
+msgstr "{count} cells"
 
 msgid "{days}d {hours}h"
 msgstr "{days}d {hours}h"
@@ -130,6 +137,12 @@ msgstr "Active sessions"
 
 msgid "Add Ability"
 msgstr "Add Ability"
+
+msgid "Add cells"
+msgstr "Add cells"
+
+msgid "Add cells · click or drag"
+msgstr "Add cells · click or drag"
 
 msgid "Add Group"
 msgstr "Add Group"
@@ -245,6 +258,9 @@ msgstr "Check this section"
 msgid "Choose a cell to place the token"
 msgstr "Choose a cell to place the token"
 
+msgid "Choose Add or Remove to paint"
+msgstr "Choose Add or Remove to paint"
+
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
 
@@ -262,6 +278,9 @@ msgstr "Close"
 
 msgid "Close {title}"
 msgstr "Close {title}"
+
+msgid "Close fog controls"
+msgstr "Close fog controls"
 
 msgid "Compared with a 1 × 1 token"
 msgstr "Compared with a 1 × 1 token"
@@ -292,6 +311,9 @@ msgstr "Could not share map"
 
 msgid "Could not start session"
 msgstr "Could not start session"
+
+msgid "Could not update fog"
+msgstr "Could not update fog"
 
 msgid "Could not update tile access"
 msgstr "Could not update tile access"
@@ -341,6 +363,7 @@ msgstr "Decrease token size"
 msgid "Delete"
 msgstr "Delete"
 
+#. placeholder {0}: group.name
 #. placeholder {0}: tile.name
 msgid "Delete {0}"
 msgstr "Delete {0}"
@@ -364,6 +387,9 @@ msgstr "Description"
 msgid "Details"
 msgstr "Details"
 
+msgid "Double-click a region to select its group."
+msgstr "Double-click a region to select its group."
+
 msgid "Drag {name}"
 msgstr "Drag {name}"
 
@@ -376,6 +402,7 @@ msgstr "e.g. Strength"
 msgid "Edit"
 msgstr "Edit"
 
+#. placeholder {0}: group.name
 #. placeholder {0}: tile.name
 msgid "Edit {0}"
 msgstr "Edit {0}"
@@ -481,6 +508,21 @@ msgstr "Filter by tags"
 msgid "Fit map"
 msgstr "Fit map"
 
+msgid "Fog cells"
+msgstr "Fog cells"
+
+msgid "Fog group"
+msgstr "Fog group"
+
+msgid "Fog group deleted"
+msgstr "Fog group deleted"
+
+msgid "Fog group saved"
+msgstr "Fog group saved"
+
+msgid "Fog of war"
+msgstr "Fog of war"
+
 msgid "Footprint: {width} × {height} cells"
 msgstr "Footprint: {width} × {height} cells"
 
@@ -517,17 +559,33 @@ msgstr "Go to origin"
 msgid "Go to previous page"
 msgstr "Go to previous page"
 
+msgid "Group hidden"
+msgstr "Group hidden"
+
 msgid "Group name"
 msgstr "Group name"
 
 msgid "Group Name"
 msgstr "Group Name"
 
+msgid "Group revealed"
+msgstr "Group revealed"
+
 msgid "Group your stats, skills, and traits."
 msgstr "Group your stats, skills, and traits."
 
 msgid "Height"
 msgstr "Height"
+
+msgid "Hidden"
+msgstr "Hidden"
+
+msgid "Hide"
+msgstr "Hide"
+
+#. placeholder {0}: group.name
+msgid "Hide {0}"
+msgstr "Hide {0}"
 
 msgid "Hide session controls"
 msgstr "Hide session controls"
@@ -600,6 +658,9 @@ msgstr "Library"
 
 msgid "Light"
 msgstr "Light"
+
+msgid "Limit: {MAX_FOG_TILES}"
+msgstr "Limit: {MAX_FOG_TILES}"
 
 msgid "Live presence is unavailable."
 msgstr "Live presence is unavailable."
@@ -709,6 +770,9 @@ msgstr "Neutral"
 msgid "New"
 msgstr "New"
 
+msgid "New group"
+msgstr "New group"
+
 msgid "New map"
 msgstr "New map"
 
@@ -750,6 +814,9 @@ msgstr "No custom groups yet. Add one to get started."
 
 msgid "No equipment recorded."
 msgstr "No equipment recorded."
+
+msgid "No fog groups yet. Add one to cover part of this map."
+msgstr "No fog groups yet. Add one to cover part of this map."
 
 msgid "No inventory items yet. Add one to get started."
 msgstr "No inventory items yet. Add one to get started."
@@ -966,6 +1033,12 @@ msgstr "Remove {name}"
 msgid "Remove ability"
 msgstr "Remove ability"
 
+msgid "Remove cells"
+msgstr "Remove cells"
+
+msgid "Remove cells · click or drag"
+msgstr "Remove cells · click or drag"
+
 msgid "Remove group"
 msgstr "Remove group"
 
@@ -1017,6 +1090,16 @@ msgstr "Retry"
 msgid "Retry loading maps"
 msgstr "Retry loading maps"
 
+msgid "Reveal"
+msgstr "Reveal"
+
+#. placeholder {0}: group.name
+msgid "Reveal {0}"
+msgstr "Reveal {0}"
+
+msgid "Revealed"
+msgstr "Revealed"
+
 msgid "Roads"
 msgstr "Roads"
 
@@ -1044,8 +1127,14 @@ msgstr "Save changes"
 msgid "Save complex tile"
 msgstr "Save complex tile"
 
+msgid "Save group"
+msgstr "Save group"
+
 msgid "Save note"
 msgstr "Save note"
+
+msgid "Save or cancel your edit before selecting another group."
+msgstr "Save or cancel your edit before selecting another group."
 
 msgid "Save sheet"
 msgstr "Save sheet"
@@ -1265,6 +1354,12 @@ msgstr "Theme"
 msgid "This asset is not stored in object storage"
 msgstr "This asset is not stored in object storage"
 
+msgid "This fog group changed. Cancel your edit and select it again."
+msgstr "This fog group changed. Cancel your edit and select it again."
+
+msgid "This fog group changed. Try again."
+msgstr "This fog group changed. Try again."
+
 msgid "This image is still in use"
 msgstr "This image is still in use"
 
@@ -1358,6 +1453,9 @@ msgstr "Updated"
 
 msgid "Updated {updated}"
 msgstr "Updated {updated}"
+
+msgid "Updating fog…"
+msgstr "Updating fog…"
 
 msgid "Upload image"
 msgstr "Upload image"

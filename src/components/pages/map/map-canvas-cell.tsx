@@ -5,6 +5,7 @@ import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
+import { isTokenVisibleThroughFog } from '@/utils/map-fog';
 import { getTileTextColor } from '@/utils/tile-data';
 import { getTokenGridSize } from '@/utils/token-instance';
 
@@ -26,12 +27,14 @@ function getVisibleTokens(
 export const EMPTY_TOKENS: PlacedToken[] = [];
 
 export const MapCanvasCell = memo(function MapCanvasCell({
+  blockCellSelection,
   canEditToken,
   canWrite,
   cell,
   column,
   disableTokenDrag,
   dimTiles,
+  hiddenFog,
   highlighted,
   noteCount,
   onPlaceToken,
@@ -47,12 +50,14 @@ export const MapCanvasCell = memo(function MapCanvasCell({
   cellSize,
   tokens,
 }: {
+  blockCellSelection: boolean;
   canEditToken: (token: PlacedToken) => boolean;
   canWrite: boolean;
   cell: ParsedCell | undefined;
   column: number;
   disableTokenDrag: boolean;
   dimTiles: boolean;
+  hiddenFog?: ReadonlySet<string>;
   highlighted: boolean;
   noteCount: number;
   onPlaceToken?: (position: DragPoint) => boolean;
@@ -69,6 +74,7 @@ export const MapCanvasCell = memo(function MapCanvasCell({
   tokens: PlacedToken[];
 }) {
   const selectCell = () => {
+    if (blockCellSelection) return;
     if (onPlaceToken?.({ x: column, y: row })) return;
     onSelectCell(
       cell ?? {
@@ -82,7 +88,10 @@ export const MapCanvasCell = memo(function MapCanvasCell({
       }
     );
   };
-  const visibleTokens = getVisibleTokens(tokens, selectedTokenId);
+  const unfoggedTokens = hiddenFog?.size
+    ? tokens.filter((token) => isTokenVisibleThroughFog(token, hiddenFog))
+    : tokens;
+  const visibleTokens = getVisibleTokens(unfoggedTokens, selectedTokenId);
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (
       event.target !== event.currentTarget ||
@@ -145,19 +154,23 @@ export const MapCanvasCell = memo(function MapCanvasCell({
           }}>
           {cell.character}
         </span>
-      ) : cell?.label && visibleTokens.length === 0 ? (
-        <span
-          className='pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden p-1 text-center text-xs'
-          style={{ color: cell.color, opacity: dimTiles ? 0.3 : 1 }}>
-          {cell.label}
-        </span>
-      ) : null}
+      ) : (
+        cell?.label &&
+        visibleTokens.length === 0 && (
+          <span
+            className='pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden p-1 text-center text-xs'
+            style={{ color: cell.color, opacity: dimTiles ? 0.3 : 1 }}>
+            {cell.label}
+          </span>
+        )
+      )}
       {visibleTokens.map((visibleToken) => (
         <MapTokenMarker
           cellSize={cellSize}
           canEditToken={canEditToken}
           canWrite={canWrite}
           disableDrag={disableTokenDrag}
+          hiddenFog={hiddenFog}
           key={visibleToken.id}
           onRotate={(rotation) => onRotateToken(visibleToken.id, rotation)}
           onRotationCancelChange={onRotationCancelChange}
@@ -178,11 +191,11 @@ export const MapCanvasCell = memo(function MapCanvasCell({
           {noteCount > 1 ? noteCount : null}
         </span>
       ) : null}
-      {tokens.length > 1 ? (
+      {unfoggedTokens.length > 1 && (
         <span className='pointer-events-none absolute right-0 bottom-0 z-10 rounded bg-slate-950 px-0.5 text-[9px] text-amber-200'>
-          {tokens.length}
+          {unfoggedTokens.length}
         </span>
-      ) : null}
+      )}
     </div>
   );
 });

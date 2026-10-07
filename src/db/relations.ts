@@ -4,7 +4,6 @@ import { asset } from '@/db/schemas/asset';
 import { account, session, user } from '@/db/schemas/auth';
 import { map } from '@/db/schemas/map';
 import { mapChunk } from '@/db/schemas/map-chunk';
-import { mapFogChunk } from '@/db/schemas/map-fog-chunk';
 import { mapMember } from '@/db/schemas/map-member';
 import { note } from '@/db/schemas/note';
 import { tileDefinition } from '@/db/schemas/tile-definition';
@@ -44,7 +43,6 @@ export const mapRelations = relations(map, ({ one, many }) => ({
   }),
   members: many(mapMember),
   chunks: many(mapChunk),
-  fogChunks: many(mapFogChunk),
   tokenInstances: many(tokenInstance),
   notes: many(note),
 }));
@@ -63,13 +61,6 @@ export const mapMemberRelations = relations(mapMember, ({ one }) => ({
 export const mapChunkRelations = relations(mapChunk, ({ one }) => ({
   map: one(map, {
     fields: [mapChunk.mapId],
-    references: [map.id],
-  }),
-}));
-
-export const mapFogChunkRelations = relations(mapFogChunk, ({ one }) => ({
-  map: one(map, {
-    fields: [mapFogChunk.mapId],
     references: [map.id],
   }),
 }));

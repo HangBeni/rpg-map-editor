@@ -10,7 +10,7 @@ import {
   map,
   mapMember,
   mapChunk,
-  mapFogChunk,
+  mapFogGroup,
   tokenInstance,
   note,
 } from '@/db/schema';
@@ -75,10 +75,21 @@ async function copyMapContent(
     .select()
     .from(mapChunk)
     .where(eq(mapChunk.mapId, sourceMapId));
-  const fog = await tx
+  const fogGroups = await tx
     .select()
-    .from(mapFogChunk)
-    .where(eq(mapFogChunk.mapId, sourceMapId));
+    .from(mapFogGroup)
+    .where(eq(mapFogGroup.mapId, sourceMapId));
+  for (let offset = 0; offset < fogGroups.length; offset += 500) {
+    await tx.insert(mapFogGroup).values(
+      fogGroups.slice(offset, offset + 500).map((group) => ({
+        ...group,
+        id: ulid(),
+        mapId: playId,
+        revealed: false,
+        version: 1,
+      }))
+    );
+  }
   const tokens = await tx
     .select()
     .from(tokenInstance)
@@ -93,15 +104,6 @@ async function copyMapContent(
       .insert(mapChunk)
       .values(
         chunks
-          .slice(offset, offset + 500)
-          .map((row) => ({ ...row, mapId: playId }))
-      );
-  }
-  for (let offset = 0; offset < fog.length; offset += 500) {
-    await tx
-      .insert(mapFogChunk)
-      .values(
-        fog
           .slice(offset, offset + 500)
           .map((row) => ({ ...row, mapId: playId }))
       );

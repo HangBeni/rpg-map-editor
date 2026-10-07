@@ -26,9 +26,3 @@ export const assetTypeEnum = pgEnum('asset_type', [
   'video',
   'link',
 ]);
-
-export const fogStateEnum = pgEnum('fog_state', [
-  'visible',
-  'hidden',
-  'explored',
-]);

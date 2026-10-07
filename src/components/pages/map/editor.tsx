@@ -27,6 +27,7 @@ import { useMapEditorData } from '@/hooks/use-map-editor-data';
 import { useMapNotes } from '@/hooks/use-map-notes';
 import type { EditorTool } from '@/utils/editor-types';
 import { getClientPoint, type DragPoint } from '@/utils/map-dnd';
+import { isTokenVisibleThroughFog } from '@/utils/map-fog';
 import {
   MAP_CELL_SIZE,
   MIN_MAP_ZOOM,
@@ -38,6 +39,7 @@ import { canActOnToken } from '@/utils/token-instance';
 import { DraggablesSidebar } from './draggables-library';
 import { EditorFooter } from './editor-footer';
 import { EditorTopbar } from './editor-topbar';
+import { FogPanel } from './fog-panel';
 import {
   MapCanvas,
   type MapFocusRequest,
@@ -49,6 +51,7 @@ import { NewMapShell } from './new-map-shell';
 import { TokenCharacterSheet } from './token-character-sheet';
 import { TokenInstanceEditor } from './token-instance-editor';
 import { TokenRemoveConfirmationDialog } from './token-remove-confirmation-dialog';
+import { useMapFog } from './use-map-fog';
 import { UserSideBar } from './user-side-bar';
 
 interface MapEditorProps {
@@ -133,6 +136,7 @@ export default function MapEditor({
     }
   );
   const [tool, setTool] = useState<EditorTool>('select');
+  const fog = useMapFog(map, setTool);
   const [activeTileId, setActiveTileId] = useState<string | null>(null);
   const tileDefinitionsQuery = useQuery({
     ...trpc.tileDefinition.list.queryOptions(),
@@ -172,8 +176,16 @@ export default function MapEditor({
     tokenInstancesCollection,
     tokenTemplates,
     tokenTemplatesById,
-    tokens,
+    tokens: allTokens,
   } = useMapEditorData({ map, newMap });
+
+  const tokens = useMemo(
+    () =>
+      allTokens.filter(
+        (token) => fog.canManage || isTokenVisibleThroughFog(token, fog.hidden)
+      ),
+    [allTokens, fog.hidden, fog.canManage]
+  );
 
   const { notes, notesByPosition, notesCollection } = useMapNotes({
     mapId: newMap ? undefined : map?.id,
@@ -434,15 +446,16 @@ export default function MapEditor({
         sensors={sensors}>
         <div className='absolute inset-0'>
           <UserSideBar {...sidebarProps} />
+          <FogPanel fog={fog} tool={tool} setTool={setTool} />
 
           <main className='absolute inset-0 bg-[#030405]'>
-            {isTokenDataLoading ? (
+            {isTokenDataLoading && (
               <div className='absolute inset-0 z-40 grid place-items-center bg-[#030405]'>
                 <div className='animate-pulse text-sm font-medium text-zinc-300'>
                   {t`Loading live tokens…`}
                 </div>
               </div>
-            ) : null}
+            )}
             {isTokenDataError ? (
               <div
                 className='absolute top-3 right-3 left-3 z-40 rounded-md border border-rose-400/60 bg-rose-950/95 px-3 py-2 text-sm text-rose-100 shadow-lg'
@@ -455,6 +468,16 @@ export default function MapEditor({
             ) : (
               <MapCanvas
                 map={map}
+                fogHidden={fog.renderHidden}
+                fogHighlight={fog.highlightedTiles}
+                onFogHover={fog.canManage ? fog.hoverMap : undefined}
+                getFogGroupAt={fog.canManage ? fog.groupAt : undefined}
+                onInspectFog={fog.canManage ? fog.inspect : undefined}
+                fogDraft={fog.open ? fog.draft?.tiles : undefined}
+                canManageFog={fog.canManage}
+                onFogPaint={
+                  fog.open && fog.draft && !fog.pending ? fog.paint : undefined
+                }
                 tileTool={tool}
                 activeTile={tileAppearance}
                 canPaintTiles={
@@ -492,7 +515,9 @@ export default function MapEditor({
                 onSelectCell={selectCell}
                 onSelectToken={selectToken}
                 onSetBounds={
-                  !playMode && canWrite ? handleSetBounds : undefined
+                  !playMode && canWrite && tool === 'select'
+                    ? handleSetBounds
+                    : undefined
                 }
                 onViewToken={viewToken}
                 selectedCell={selectedCell}
@@ -508,14 +533,14 @@ export default function MapEditor({
                 {isError
                   ? t`Tiles could not be loaded. This area may contain content.`
                   : t`Loading tiles…`}
-                {isError ? (
+                {isError && (
                   <Button
                     variant='outline'
                     className='min-h-11'
                     onClick={async () => {
                       await refetch();
                     }}>{t`Retry`}</Button>
-                ) : null}
+                )}
               </div>
             ) : null}
             {pendingTokenTemplateId ? (
@@ -529,16 +554,16 @@ export default function MapEditor({
                   }>{t`Cancel`}</Button>
               </div>
             ) : null}
-            {!playMode && tool === 'brush' && !activeTile && canWrite ? (
+            {!playMode && tool === 'brush' && !activeTile && canWrite && (
               <div className='absolute top-16 left-1/2 z-40 -translate-x-1/2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
                 {t`Select a tile from the library to paint`}
               </div>
-            ) : null}
+            )}
           </main>
 
-          {map?.accessRole !== 'player' ? (
+          {map?.accessRole !== 'player' && (
             <DraggablesSidebar {...tileLibraryProps} playMode={playMode} />
-          ) : null}
+          )}
         </div>
         <DragOverlay
           modifiers={[
@@ -564,6 +589,10 @@ export default function MapEditor({
       </DndContext>
 
       <EditorFooter
+        canManageFog={fog.canManage}
+        fogOpen={fog.open}
+        fogDisabled={fog.pending}
+        onToggleFog={fog.toggle}
         playMode={playMode}
         showMapShare={!playMode}
         canEditTiles={!!canWrite && loadTiles}
@@ -592,7 +621,7 @@ export default function MapEditor({
         zoom={zoom}
       />
 
-      {map && editingToken ? (
+      {map && editingToken && (
         <TokenInstanceEditor
           canManageVisibility={canWrite}
           key={editingToken.id}
@@ -600,16 +629,16 @@ export default function MapEditor({
           onSave={updateToken}
           token={editingToken}
         />
-      ) : null}
+      )}
 
-      {map && viewingToken ? (
+      {map && viewingToken && (
         <TokenCharacterSheet
           key={viewingToken.id}
           onClose={closeTokenViewer}
           token={viewingToken}
           setEdit={canEditPlacedToken(viewingToken) ? editToken : undefined}
         />
-      ) : null}
+      )}
       <TokenRemoveConfirmationDialog
         deletingToken={deletingToken}
         setDeleteTokenId={setDeleteTokenId}

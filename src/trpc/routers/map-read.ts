@@ -30,6 +30,8 @@ import {
   sessionMember,
   user,
 } from '@/db/schema';
+import { mapFogGroup } from '@/db/schemas/map-fog-group';
+import type { MapFogGroup } from '@/db/schemas/map-fog-group/validation';
 import {
   getMapByIdInputSchema,
   mapChunksInputSchema,
@@ -227,28 +229,24 @@ export const mapReadRouter = router({
     }),
   getMapById: protectedProcedure
     .input(getMapByIdInputSchema)
-    .query(async ({ input: request, ctx: { auth, i18n } }) => {
-      const input =
-        typeof request === 'object' && request ? request.id : request;
-      const includeChunks =
-        typeof request === 'object' && request ? request.includeChunks : true;
-      if (!input) {
+    .query(async ({ input, ctx: { auth, i18n } }) => {
+      if (!input.id) {
         return;
       }
       const [selectedMap] = await db
         .select({ mapData: mapColumns })
         .from(map)
-        .where(eq(map.id, input))
+        .where(eq(map.id, input.id))
         .limit(1);
 
       if (!selectedMap) {
         throw new TRPCError({
           code: 'NOT_FOUND',
-          message: i18n.t(msg`Map with id ${input} not found`),
+          message: i18n.t(msg`Map with id ${input.id} not found`),
         });
       }
 
-      const accessRole = await getMapAccessRole(input, auth.user.id);
+      const accessRole = await getMapAccessRole(input.id, auth.user.id);
       if (!accessRole) {
         throw new TRPCError({
           code: 'FORBIDDEN',
@@ -256,7 +254,7 @@ export const mapReadRouter = router({
         });
       }
 
-      const mapChunks = includeChunks
+      const mapChunks = input.includeChunks
         ? await db
             .select(mapChunkColumnsWithoutMapId)
             .from(mapChunk)
@@ -264,17 +262,30 @@ export const mapReadRouter = router({
             .leftJoin(gameSession, eq(gameSession.id, map.sessionId))
             .where(
               and(
-                eq(mapChunk.mapId, input),
+                eq(mapChunk.mapId, input.id),
                 or(eq(map.kind, 'saved'), eq(gameSession.showTiles, true))
               )
             )
         : [];
-      const backgroundUrl = await getBackgroundUrl(
-        selectedMap.mapData.backgroundAssetId
-      );
+      const [backgroundUrl, fogGroups] = await Promise.all([
+        getBackgroundUrl(selectedMap.mapData.backgroundAssetId),
+        input.forPreview
+          ? Promise.resolve<MapFogGroup[]>([])
+          : db
+              .select()
+              .from(mapFogGroup)
+              .where(eq(mapFogGroup.mapId, input.id))
+              .orderBy(mapFogGroup.id),
+      ]);
       return {
         ...selectedMap.mapData,
         accessRole,
+        fogGroups:
+          accessRole === 'owner' || accessRole === 'gm'
+            ? fogGroups
+            : fogGroups
+                .filter((group) => !group.revealed)
+                .map((group) => ({ ...group, name: 'Fog' })),
         backgroundUrl,
         chunks: mapChunks,
         tileAssetUrls: await getTileAssetUrls(mapChunks),

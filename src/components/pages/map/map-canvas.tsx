@@ -48,6 +48,14 @@ export interface MapViewRequest {
 
 interface MapCanvasProps {
   map: MapWithChunks;
+  fogHidden: ReadonlySet<string>;
+  fogHighlight?: ReadonlySet<string>;
+  onFogHover?: (point: DragPoint | null) => void;
+  getFogGroupAt?: (point: DragPoint) => string | undefined;
+  onInspectFog?: (groupId: string) => void;
+  fogDraft?: ReadonlySet<string>;
+  canManageFog: boolean;
+  onFogPaint?: (points: DragPoint[], erase: boolean) => void;
   canEditToken: (token: PlacedToken) => boolean;
   canRemove: boolean;
   canWrite: boolean;
@@ -86,6 +94,14 @@ interface MapCanvasProps {
 
 export function MapCanvas({
   map,
+  fogHidden,
+  fogHighlight,
+  onFogHover,
+  getFogGroupAt,
+  onInspectFog,
+  fogDraft,
+  canManageFog,
+  onFogPaint,
   canEditToken,
   canRemove,
   canWrite,
@@ -122,6 +138,8 @@ export function MapCanvas({
   sessionToolbar,
 }: MapCanvasProps) {
   const { t } = useLingui();
+  const fogStroke = useRef<{ pointerId: number; last: DragPoint } | null>(null);
+  const fogTool = tileTool === 'fog-add' || tileTool === 'fog-remove';
   const [hover, setHover] = useState<DragPoint | null>(null);
   const [strokePreview, setStrokePreview] = useState(
     new Map<string, TileAppearance | null>()
@@ -150,18 +168,23 @@ export function MapCanvas({
   const gesture = useRef<{ center: DragPoint; distance: number } | null>(null);
   const resetNavigationPreview = useCallback(() => {
     activeRotationCancelRef.current?.();
+    fogStroke.current = null;
     tileStroke.current = null;
     setStrokePreview(new Map());
     areaDrag.current = null;
     setAreaDraft(null);
     setHover(null);
-  }, []);
+    onFogHover?.(null);
+  }, [onFogHover]);
   const resetAfterWindowBlur = useCallback(() => {
+    fogStroke.current = null;
     tileStroke.current = null;
     setStrokePreview(new Map());
     areaDrag.current = null;
     setAreaDraft(null);
-  }, []);
+    setHover(null);
+    onFogHover?.(null);
+  }, [onFogHover]);
   const {
     commitZoom,
     moveCamera,
@@ -426,6 +449,11 @@ export function MapCanvas({
       });
   };
   const selectPosition = (point: DragPoint) => {
+    if (fogTool) {
+      onFogPaint?.([point], tileTool === 'fog-remove');
+      return;
+    }
+    if (!canManageFog && fogHidden.has(`${point.x}:${point.y}`)) return;
     if (onPlaceToken?.(point)) return;
     onSelectCell(
       cellByPosition.get(`${point.x}:${point.y}`) ?? {
@@ -541,6 +569,20 @@ export function MapCanvas({
       setStrokePreview(new Map());
       pointers.current.set(previousStroke.pointerId, previousStroke.lastClient);
     }
+    if (fogTool && event.button === 0 && !spacePan && !panMode && !navigating) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressClick.current = true;
+      if (onFogPaint && !fogStroke.current) {
+        const point = cellAt({ x: event.clientX, y: event.clientY });
+        fogStroke.current = { pointerId: event.pointerId, last: point };
+        setHover(point);
+        onFogHover?.(null);
+        onFogPaint([point], tileTool === 'fog-remove');
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
+      return;
+    }
     if (startTileStroke(event)) return;
     pointers.current.set(event.pointerId, {
       x: event.clientX,
@@ -569,6 +611,30 @@ export function MapCanvas({
     }
   };
   const pointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const fog = fogStroke.current;
+    if (fog?.pointerId === event.pointerId) {
+      const next = cellAt({ x: event.clientX, y: event.clientY });
+      const steps = Math.max(
+        Math.abs(next.x - fog.last.x),
+        Math.abs(next.y - fog.last.y)
+      );
+      if (steps) {
+        const points: DragPoint[] = [];
+        for (let step = 1; step <= steps; step++)
+          points.push({
+            x: Math.round(fog.last.x + ((next.x - fog.last.x) * step) / steps),
+            y: Math.round(fog.last.y + ((next.y - fog.last.y) * step) / steps),
+          });
+        onFogPaint?.(points, tileTool === 'fog-remove');
+        fog.last = next;
+      }
+      setHover((current) =>
+        current?.x === next.x && current.y === next.y ? current : next
+      );
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     const stroke = tileStroke.current;
     if (stroke?.pointerId === event.pointerId) {
       const next = cellAt({ x: event.clientX, y: event.clientY });
@@ -584,6 +650,7 @@ export function MapCanvas({
       // cell, so skip hover updates while dragging. Each hover change
       // re-renders the whole canvas, which makes token drags feel laggy.
       if (hover) setHover(null);
+      onFogHover?.(null);
     } else if (
       !gesture.current &&
       !areaDrag.current &&
@@ -593,6 +660,7 @@ export function MapCanvas({
       setHover((current) =>
         current?.x === next.x && current.y === next.y ? current : next
       );
+      onFogHover?.(fogTool || panMode || spacePan ? null : next);
     }
     if (!pointers.current.has(event.pointerId)) return;
     pointers.current.set(event.pointerId, {
@@ -638,6 +706,8 @@ export function MapCanvas({
     event.stopPropagation();
   };
   const pointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (fogStroke.current?.pointerId === event.pointerId)
+      fogStroke.current = null;
     finishTileStroke(event);
     pointers.current.delete(event.pointerId);
     if (event.currentTarget.hasPointerCapture(event.pointerId))
@@ -667,6 +737,10 @@ export function MapCanvas({
           event.target.closest('input, textarea, select, [contenteditable]'))
       )
         return;
+      if (fogStroke.current) {
+        fogStroke.current = null;
+        return;
+      }
       if (tileStroke.current) {
         tileStroke.current = null;
         setStrokePreview(new Map());
@@ -722,16 +796,44 @@ export function MapCanvas({
         className={cn(
           'absolute inset-0 touch-none overflow-hidden bg-[#080c10] outline-none select-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-inset',
           (panMode || spacePan) && 'cursor-grab',
-          navigating && 'cursor-grabbing'
+          navigating && 'cursor-grabbing',
+          fogTool && !panMode && !spacePan && !navigating && 'cursor-crosshair'
         )}
         data-map-viewport='true'
         onPointerDownCapture={pointerDown}
         onPointerMoveCapture={pointerMove}
         onPointerUpCapture={pointerUp}
         onPointerCancelCapture={pointerCancel}
-        onPointerLeave={() => setHover(null)}
+        onPointerLeave={() => {
+          setHover(null);
+          onFogHover?.(null);
+        }}
+        onDoubleClickCapture={(event) => {
+          if (
+            !canManageFog ||
+            tileTool !== 'select' ||
+            navigating ||
+            spacePan ||
+            suppressClick.current
+          )
+            return;
+          // Ignore portaled token menus, which also bubble through this region.
+          if (
+            !(event.target instanceof Node) ||
+            !event.currentTarget.contains(event.target)
+          )
+            return;
+          const groupId = getFogGroupAt?.(
+            cellAt({ x: event.clientX, y: event.clientY })
+          );
+          if (!groupId) return;
+          event.preventDefault();
+          event.stopPropagation();
+          onSelectCell(null);
+          onInspectFog?.(groupId);
+        }}
         onClickCapture={(event) => {
-          if (suppressClick.current || panMode || spacePan) {
+          if (suppressClick.current || panMode || spacePan || fogTool) {
             event.preventDefault();
             event.stopPropagation();
           }
@@ -804,13 +906,21 @@ export function MapCanvas({
                   viewport.height / 2 -
                   (next.y + 0.5) * MAP_CELL_SIZE * live.zoom,
               });
-          } else if (event.key === 'Enter' && target === event.currentTarget) {
+          } else if (
+            event.key === 'Enter' &&
+            (target === event.currentTarget || fogTool)
+          ) {
+            event.stopPropagation();
             event.preventDefault();
             selectPosition(point);
           }
         }}>
         <MapCanvasScene
           activeTile={activeTile}
+          fogHidden={fogHidden}
+          fogHighlight={fogHighlight}
+          fogDraft={fogDraft}
+          canManageFog={canManageFog}
           area={area}
           background={background}
           canEditToken={canEditToken}
@@ -848,7 +958,7 @@ export function MapCanvas({
           tokensByPosition={tokensByPosition}
         />
       </div>
-      {selectedToken ? (
+      {selectedToken && !fogTool ? (
         <MapTokenSelectionToolbar
           canEditSelected={!!canEditSelected}
           canEditToken={canEditToken}
