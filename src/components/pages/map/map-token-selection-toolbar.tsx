@@ -112,7 +112,7 @@ export function MapTokenSelectionToolbar({
           </Button>
         </>
       ) : null}
-      {canRemove && canEditSelected ? (
+      {canRemove && canEditSelected && (
         <Button
           size='icon'
           variant='ghost'
@@ -121,7 +121,7 @@ export function MapTokenSelectionToolbar({
           onClick={() => onRemoveToken(selectedToken.id)}>
           <Trash2 />
         </Button>
-      ) : null}
+      )}
       <Button
         size='icon'
         variant='ghost'

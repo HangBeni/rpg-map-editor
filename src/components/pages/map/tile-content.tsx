@@ -316,13 +316,13 @@ export function TileLibraryContent({
                 <Upload />
                 {uploading ? t`Uploading…` : t`Upload texture`}
               </Button>
-              {formPreviewUrl ? (
+              {formPreviewUrl && (
                 <img
                   alt=''
                   src={formPreviewUrl}
                   className='h-8 w-8 rounded-md border border-zinc-700 object-cover'
                 />
-              ) : null}
+              )}
               {form.assetId ? (
                 <Button
                   size='sm'
@@ -459,16 +459,16 @@ export function TileLibraryContent({
                                 )}
                                 <span className='min-w-0 truncate text-xs'>
                                   {tile.name}
-                                  {tile.createdBy !== auth?.user.id ? (
+                                  {tile.createdBy !== auth?.user.id && (
                                     <span className='block text-[10px] text-zinc-400'>
                                       {t`Shared with you`}
                                     </span>
-                                  ) : null}
-                                  {tile.width > 1 || tile.height > 1 ? (
+                                  )}
+                                  {(tile.width > 1 || tile.height > 1) && (
                                     <span className='block text-[10px] text-zinc-400'>
                                       {tile.width} × {tile.height}
                                     </span>
-                                  ) : null}
+                                  )}
                                 </span>
                               </button>
                               {tile.createdBy === auth?.user.id ? (
@@ -532,12 +532,12 @@ export function TileLibraryContent({
           }}
         />
       ) : null}
-      {sharingTile ? (
+      {sharingTile && (
         <TileShareDialog
           tile={sharingTile}
           onClose={() => setSharingTile(null)}
         />
-      ) : null}
+      )}
     </div>
   );
 }

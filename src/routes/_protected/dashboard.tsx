@@ -130,9 +130,7 @@ function RouteComponent() {
 
       <footer className='flex items-center justify-between border-t px-3 py-4 text-xs text-muted-foreground sm:px-6'>
         <span>Realm Forge · 2026</span>
-        {auth?.user?.name ? (
-          <span className='truncate'>{auth.user.name}</span>
-        ) : null}
+        {auth?.user?.name && <span className='truncate'>{auth.user.name}</span>}
       </footer>
     </div>
   );

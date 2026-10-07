@@ -147,12 +147,12 @@ export function SessionList() {
                         title={session.expiresAt.toLocaleString(i18n.locale)}>
                         {t`Expires in ${countdown}`}
                       </time>
-                      {present > 0 ? (
+                      {present > 0 && (
                         <span className='ml-2 flex items-center gap-1'>
                           <span className='size-1.5 rounded-full bg-linear-to-br from-green-600 to-green-300' />
                           {t`${present} present`}
                         </span>
-                      ) : null}
+                      )}
                     </p>
                   </div>
                   <Button asChild size='sm' variant='outline'>

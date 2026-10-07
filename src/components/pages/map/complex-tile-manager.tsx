@@ -298,9 +298,9 @@ export function ComplexTileManager({
               ) : (
                 <div className='pointer-events-none absolute inset-0 flex items-center justify-center p-8 text-center text-sm text-zinc-400'>{t`Upload images to start building your tile.`}</div>
               )}
-              {loading ? (
+              {loading && (
                 <div className='absolute inset-0 flex items-center justify-center bg-zinc-950 text-sm text-zinc-400'>{t`Loading...`}</div>
-              ) : null}
+              )}
             </div>
           </div>
           <fieldset disabled={busy} className='min-w-0 space-y-4'>

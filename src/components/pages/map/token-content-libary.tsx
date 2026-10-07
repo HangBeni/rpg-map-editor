@@ -89,11 +89,11 @@ function TokenTemplateCard({
         <span className='block truncate text-xs font-medium'>
           {template.name}
         </span>
-        {template.description ? (
+        {template.description && (
           <span className='mt-1 line-clamp-1 text-xs text-muted-foreground'>
             {template.description}
           </span>
-        ) : null}
+        )}
       </span>
     </button>
   );
