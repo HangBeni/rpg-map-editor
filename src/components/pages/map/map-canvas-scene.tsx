@@ -148,7 +148,7 @@ export function MapCanvasScene({
           }}
         />
       )}
-      {showGrid ? (
+      {showGrid && (
         <div
           className='pointer-events-none absolute'
           style={{
@@ -161,7 +161,7 @@ export function MapCanvasScene({
             height: (renderBounds.maxY - renderBounds.minY) * size,
           }}
         />
-      ) : null}
+      )}
       <div
         className='pointer-events-none absolute border-2 border-slate-400/60'
         style={{

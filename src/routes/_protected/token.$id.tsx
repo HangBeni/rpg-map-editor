@@ -306,7 +306,7 @@ function TokenEditorShell({
                     ) : (
                       <>
                         {railItems.map((railItem) => renderRailItem(railItem))}
-                        {hasNextPage ? (
+                        {hasNextPage && (
                           <TemplateRailLoadMoreItem
                             disabled={isFetchingNextPage}
                             loading={isFetchingNextPage}
@@ -314,7 +314,7 @@ function TokenEditorShell({
                               await fetchNextPage();
                             }}
                           />
-                        ) : null}
+                        )}
                       </>
                     )}
                   </SidebarMenu>

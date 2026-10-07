@@ -259,7 +259,7 @@ export function TileLibraryContent({
             value={search}
           />
         </div>
-        {form ? (
+        {form && (
           <form
             className='space-y-2 rounded-md border border-zinc-700 p-2'
             onSubmit={save}>
@@ -323,7 +323,7 @@ export function TileLibraryContent({
                   className='h-8 w-8 rounded-md border border-zinc-700 object-cover'
                 />
               )}
-              {form.assetId ? (
+              {form.assetId && (
                 <Button
                   size='sm'
                   type='button'
@@ -342,7 +342,7 @@ export function TileLibraryContent({
                   }>
                   {t`Remove`}
                 </Button>
-              ) : null}
+              )}
               <input
                 ref={fileInputRef}
                 type='file'
@@ -366,7 +366,7 @@ export function TileLibraryContent({
               </Button>
             </div>
           </form>
-        ) : null}
+        )}
       </div>
 
       <ScrollArea className={cn('min-h-0 flex-1', scrollAreaClassName)}>
@@ -471,7 +471,7 @@ export function TileLibraryContent({
                                   )}
                                 </span>
                               </button>
-                              {tile.createdBy === auth?.user.id ? (
+                              {tile.createdBy === auth?.user.id && (
                                 <>
                                   <Button
                                     aria-label={t`Share ${tile.name}`}
@@ -502,7 +502,7 @@ export function TileLibraryContent({
                                     </Button>
                                   </div>
                                 </>
-                              ) : null}
+                              )}
                             </span>
                           )}
                         </div>
@@ -519,7 +519,7 @@ export function TileLibraryContent({
       <div className='border-t border-zinc-800 p-3 text-[11px] leading-4 text-zinc-500'>
         {t`Select a tile, then click or drag on the map to paint. Complex tiles are placed with a single click.`}
       </div>
-      {complexOpen ? (
+      {complexOpen && (
         <ComplexTileManager
           tile={editingComplexTile ?? undefined}
           onClose={() => {
@@ -531,7 +531,7 @@ export function TileLibraryContent({
             onSelectTile(tile);
           }}
         />
-      ) : null}
+      )}
       {sharingTile && (
         <TileShareDialog
           tile={sharingTile}

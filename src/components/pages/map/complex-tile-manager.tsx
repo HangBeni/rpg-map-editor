@@ -242,7 +242,7 @@ export function ComplexTileManager({
                       transform: `translate(-50%, -50%) rotate(${layer.rotation}deg)`,
                     }}
                   />
-                  {selectedId === layer.id && !busy ? (
+                  {selectedId === layer.id && !busy && (
                     <button
                       type='button'
                       aria-label={t`Resize image`}
@@ -274,7 +274,7 @@ export function ComplexTileManager({
                         });
                       }}
                     />
-                  ) : null}
+                  )}
                 </div>
               ))}
               <div
@@ -359,7 +359,7 @@ export function ComplexTileManager({
                 ))}
               </div>
             </div>
-            {selected ? (
+            {selected && (
               <div className='space-y-3 border-t pt-3'>
                 <div className='grid gap-1'>
                   <Button
@@ -435,7 +435,7 @@ export function ComplexTileManager({
                   </Button>
                 </div>
               </div>
-            ) : null}
+            )}
             <p className='text-justify text-xs text-muted-foreground'>{t`Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint.`}</p>
             <div className='grid gap-2'>
               <Button

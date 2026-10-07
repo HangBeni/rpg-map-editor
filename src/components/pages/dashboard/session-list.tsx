@@ -122,7 +122,7 @@ export function SessionList() {
             return (
               <Fragment key={session.id}>
                 <div className='flex items-center gap-3 rounded-lg'>
-                  {session.currentMapId ? (
+                  {session.currentMapId && (
                     <div className='size-14 shrink-0'>
                       <MapPreview
                         className='mb-0'
@@ -133,7 +133,7 @@ export function SessionList() {
                         }}
                       />
                     </div>
-                  ) : null}
+                  )}
                   <div className='min-w-0 flex-1'>
                     <p className='truncate text-sm font-medium'>
                       {session.name}

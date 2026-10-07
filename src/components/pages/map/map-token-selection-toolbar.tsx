@@ -74,7 +74,7 @@ export function MapTokenSelectionToolbar({
         onClick={() => onViewToken(selectedToken.id)}>
         <BookOpen />
       </Button>
-      {canEditSelected ? (
+      {canEditSelected && (
         <>
           <Button
             size='icon'
@@ -111,7 +111,7 @@ export function MapTokenSelectionToolbar({
             <RotateCw />
           </Button>
         </>
-      ) : null}
+      )}
       {canRemove && canEditSelected && (
         <Button
           size='icon'

@@ -208,7 +208,7 @@ export function MapFogOverlay({
           shapeRendering='crispEdges'
         />
       </g>
-      {canManage ? (
+      {canManage && (
         <>
           <path
             d={draftPath}
@@ -230,7 +230,7 @@ export function MapFogOverlay({
             strokeWidth={2}
             vectorEffect='non-scaling-stroke'
           />
-          {hover && (painting || !!highlight) ? (
+          {hover && (painting || !!highlight) && (
             <g>
               <rect
                 x={hover.x + 0.025}
@@ -244,7 +244,7 @@ export function MapFogOverlay({
                 vectorEffect='non-scaling-stroke'
                 strokeDasharray={painting && !changesTile ? '3 3' : undefined}
               />
-              {painting ? (
+              {painting && (
                 <path
                   d={hoverIconPath(hover, tool, inDraft)}
                   fill='none'
@@ -253,11 +253,11 @@ export function MapFogOverlay({
                   vectorEffect='non-scaling-stroke'
                   strokeLinecap='round'
                 />
-              ) : null}
+              )}
             </g>
-          ) : null}
+          )}
         </>
-      ) : null}
+      )}
     </svg>
   );
 }

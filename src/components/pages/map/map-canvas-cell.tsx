@@ -180,7 +180,7 @@ export const MapCanvasCell = memo(function MapCanvasCell({
           token={visibleToken}
         />
       ))}
-      {noteCount > 0 ? (
+      {noteCount > 0 && (
         <span
           className={cn(
             'pointer-events-none absolute top-1 right-1 z-30 rounded-full bg-amber-400/90 text-amber-950 shadow-sm',
@@ -190,7 +190,7 @@ export const MapCanvasCell = memo(function MapCanvasCell({
           )}>
           {noteCount > 1 ? noteCount : null}
         </span>
-      ) : null}
+      )}
       {unfoggedTokens.length > 1 && (
         <span className='pointer-events-none absolute right-0 bottom-0 z-10 rounded bg-slate-950 px-0.5 text-[9px] text-amber-200'>
           {unfoggedTokens.length}

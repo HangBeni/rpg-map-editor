@@ -431,7 +431,7 @@ export default function MapEditor({
         sessionId={sessionId}
       />
 
-      {map?.accessRole !== 'player' ? sessionControls : null}
+      {map?.accessRole !== 'player' && sessionControls}
       <DndContext
         autoScroll={false}
         id='map-editor-dnd'
@@ -456,13 +456,13 @@ export default function MapEditor({
                 </div>
               </div>
             )}
-            {isTokenDataError ? (
+            {isTokenDataError && (
               <div
                 className='absolute top-3 right-3 left-3 z-40 rounded-md border border-rose-400/60 bg-rose-950/95 px-3 py-2 text-sm text-rose-100 shadow-lg'
                 role='alert'>
                 {t`Live token synchronization failed. Reload the map to retry.`}
               </div>
-            ) : null}
+            )}
             {newMap || !map ? (
               <NewMapShell />
             ) : (
@@ -526,7 +526,7 @@ export default function MapEditor({
                 tokens={tokens}
               />
             )}
-            {loadTiles && map && viewportRange && (isPending || isError) ? (
+            {loadTiles && map && viewportRange && (isPending || isError) && (
               <div
                 role={isError ? 'alert' : 'status'}
                 className='absolute bottom-40 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
@@ -542,8 +542,8 @@ export default function MapEditor({
                     }}>{t`Retry`}</Button>
                 )}
               </div>
-            ) : null}
-            {pendingTokenTemplateId ? (
+            )}
+            {pendingTokenTemplateId && (
               <div className='absolute top-16 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-sky-500 bg-slate-950 px-3 py-1 text-sm'>
                 {t`Choose a cell to place the token`}
                 <Button
@@ -553,7 +553,7 @@ export default function MapEditor({
                     setPendingTokenTemplateId(null)
                   }>{t`Cancel`}</Button>
               </div>
-            ) : null}
+            )}
             {!playMode && tool === 'brush' && !activeTile && canWrite && (
               <div className='absolute top-16 left-1/2 z-40 -translate-x-1/2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
                 {t`Select a tile from the library to paint`}

@@ -50,7 +50,7 @@ export function FogPanel({
       <div className='flex shrink-0 items-center gap-2 border-b px-3 py-2'>
         <CloudFog className='size-4 text-muted-foreground' />
         <h2 className='min-w-0 flex-1 text-sm font-semibold'>{t`Fog of war`}</h2>
-        {!fog.draft ? (
+        {!fog.draft && (
           <Button
             variant='secondary'
             size='icon'
@@ -61,7 +61,7 @@ export function FogPanel({
             onClick={() => fog.edit()}>
             <Plus />
           </Button>
-        ) : null}
+        )}
         <Button
           variant='ghost'
           size='icon'

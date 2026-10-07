@@ -958,7 +958,7 @@ export function MapCanvas({
           tokensByPosition={tokensByPosition}
         />
       </div>
-      {selectedToken && !fogTool ? (
+      {selectedToken && !fogTool && (
         <MapTokenSelectionToolbar
           canEditSelected={!!canEditSelected}
           canEditToken={canEditToken}
@@ -979,7 +979,7 @@ export function MapCanvas({
             ) ?? []
           }
         />
-      ) : null}
+      )}
       <div className='pointer-events-none absolute bottom-24 left-3 rounded bg-slate-950/80 px-2 py-1 text-xs text-slate-400'>
         {hover ? `${hover.x}, ${hover.y} · ` : ''}
         {area.width} × {area.height}

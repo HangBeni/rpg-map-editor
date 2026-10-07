@@ -118,7 +118,7 @@ export function SessionToolbar({
           <ChevronDown className='size-3.5' />
         )}
       </Button>
-      {open ? (
+      {open && (
         <div
           id='session-toolbar-body'
           className='flex max-w-[calc(100vw-1.5rem)] animate-in items-center gap-1.5 rounded-lg border border-border bg-card p-1.5 shadow-lg duration-150 fade-in-0 zoom-in-95'>
@@ -202,7 +202,7 @@ export function SessionToolbar({
           )}
           <SharePopover mapId={mapId} sessionId={session.id} />
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
