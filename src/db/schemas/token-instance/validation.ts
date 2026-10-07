@@ -38,6 +38,10 @@ export const tokenInstanceListSchema = z.object({
   mapId: z.string().min(1),
 });
 
+export const tokenInstanceMapListSchema = tokenInstanceListSchema.extend({
+  forPreview: z.boolean().optional(),
+});
+
 export const tokenInstanceUpsertSchema = z.object({
   id: z.string().min(1).optional(),
   mapId: z.string().min(1),

@@ -65,13 +65,13 @@ export function EditorTopbar({
         {newMap ? t`New Map` : mapName}
       </span>
       <MapPresenceIndicator presentUserIds={presence} />
-      {expiresAt && isExpiringSoon(expiresAt) ? (
+      {expiresAt && isExpiringSoon(expiresAt) && (
         <time
           dateTime={expiresAt.toISOString()}
           className='truncate text-xs text-slate-400'>
           {t`Expires ${expiresAt.toLocaleString(i18n.locale)}`}
         </time>
-      ) : null}
+      )}
     </header>
   );
 }

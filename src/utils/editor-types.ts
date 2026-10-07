@@ -1,4 +1,10 @@
-export type EditorTool = 'brush' | 'erase' | 'select' | 'pan';
+export type EditorTool =
+  | 'brush'
+  | 'erase'
+  | 'select'
+  | 'pan'
+  | 'fog-add'
+  | 'fog-remove';
 
 export type ParsedCell = {
   key: string;

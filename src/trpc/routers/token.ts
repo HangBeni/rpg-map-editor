@@ -4,6 +4,7 @@ import { and, eq, inArray, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
+import { tokenVisibleThroughFog } from '@/db/fog-access';
 import { withMapBounds } from '@/db/map-bounds';
 import {
   asset,
@@ -15,6 +16,7 @@ import {
 import {
   tokenInstanceDeleteSchema,
   tokenInstanceListSchema,
+  tokenInstanceMapListSchema,
   tokenInstanceSchema,
   tokenMoveSchema,
   tokenPatchSchema,
@@ -113,7 +115,7 @@ async function resolveTokenIcons(tokens: TokenInstance[]) {
 
 export const tokenRouter = router({
   listForMap: protectedProcedure
-    .input(tokenInstanceListSchema)
+    .input(tokenInstanceMapListSchema)
     .output(tokenInstanceSchema.array())
     .query(async ({ ctx: { auth }, input }) => {
       const userId = auth.user.id;
@@ -130,7 +132,8 @@ export const tokenRouter = router({
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
-            )
+            ),
+            input.forPreview ? undefined : tokenVisibleThroughFog(accessRole)
           )
         );
       return resolveTokenIcons(tokens);
@@ -155,7 +158,8 @@ export const tokenRouter = router({
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
-            )
+            ),
+            tokenVisibleThroughFog(accessRole)
           )
         )
         .limit(1);
@@ -286,7 +290,8 @@ export const tokenRouter = router({
           .where(
             and(
               eq(tokenInstance.id, input.id),
-              eq(tokenInstance.version, input.expectedVersion)
+              eq(tokenInstance.version, input.expectedVersion),
+              tokenVisibleThroughFog(selectedMap.role)
             )
           )
           .returning({ id: tokenInstance.id });
@@ -429,7 +434,8 @@ export const tokenRouter = router({
           .where(
             and(
               eq(tokenInstance.id, input.id),
-              eq(tokenInstance.version, input.expectedVersion)
+              eq(tokenInstance.version, input.expectedVersion),
+              tokenVisibleThroughFog(selectedMap.role)
             )
           )
           .returning();
@@ -502,7 +508,8 @@ export const tokenRouter = router({
           .where(
             and(
               eq(tokenInstance.id, input.id),
-              eq(tokenInstance.version, input.expectedVersion)
+              eq(tokenInstance.version, input.expectedVersion),
+              tokenVisibleThroughFog(selectedMap.role)
             )
           )
           .returning();

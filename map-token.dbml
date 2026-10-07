@@ -193,18 +193,6 @@ Table map_chunk {
   }
 }
 
-Table map_fog_chunk {
-  map_id uuid [ref: > map.id]
-  chunk_x int [not null]
-  chunk_y int [not null]
-  state fog_state [not null, default: "hidden"]
-  version int [not null, default: 1]
-
-  Indexes {
-    (map_id, chunk_x, chunk_y) [pk]
-  }
-}
-
 Table map_level_link {
   id uuid [pk]
   source_map_id uuid [ref: > map.id, not null]

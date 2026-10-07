@@ -108,7 +108,7 @@ export function NoteList({
                 className='bg-zinc-700/60 px-1.5 text-[10px] text-zinc-300'>
                 {visibilityLabels[note.visibility]}
               </Badge>
-              {canEdit ? (
+              {canEdit && (
                 <div className='flex gap-1'>
                   <Button
                     className='h-6 px-2 text-[11px] text-zinc-400 hover:text-zinc-200'
@@ -125,7 +125,7 @@ export function NoteList({
                     {t`Delete`}
                   </Button>
                 </div>
-              ) : null}
+              )}
             </div>
           </li>
         );
@@ -244,7 +244,7 @@ export function NoteComposer({
 
   return (
     <div className='space-y-2 border-t border-zinc-800 p-3'>
-      {editingNoteId ? (
+      {editingNoteId && (
         <div className='flex items-center justify-between text-[11px] text-zinc-500'>
           <span>{t`Editing note`}</span>
           <Button
@@ -255,7 +255,7 @@ export function NoteComposer({
             {t`Cancel`}
           </Button>
         </div>
-      ) : null}
+      )}
       <div className='grid gap-1'>
         {selectedCell && (
           <p className='text-foreground-muted text-[11px] italic'>
@@ -318,7 +318,7 @@ export function NoteComposer({
                 </button>
               ))}
             </div>
-            {noteVisibility === 'custom' ? (
+            {noteVisibility === 'custom' && (
               <MultiSelect
                 className='border-zinc-700 bg-zinc-900 text-zinc-200'
                 enableSearch
@@ -329,7 +329,7 @@ export function NoteComposer({
                 placeholder={t`Share with...`}
                 value={noteUserIds}
               />
-            ) : null}
+            )}
           </PopoverContent>
         </Popover>
         <Button

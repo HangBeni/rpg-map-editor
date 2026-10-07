@@ -69,7 +69,7 @@ export function DraggablesSidebar(
               </TabsTrigger>
             ))}
         </TabsList>
-        {!playMode ? (
+        {!playMode && (
           <>
             <TabsContent value='tiles' className='min-h-0 overflow-auto'>
               <TileLibraryContent
@@ -86,7 +86,7 @@ export function DraggablesSidebar(
               )}
             </TabsContent>
           </>
-        ) : null}
+        )}
         <TabsContent value='tokens' className='min-h-0 overflow-auto'>
           <TokenContentLibary
             canPlaceToken={canPlaceToken}

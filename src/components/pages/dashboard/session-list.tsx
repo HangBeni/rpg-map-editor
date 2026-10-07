@@ -122,7 +122,7 @@ export function SessionList() {
             return (
               <Fragment key={session.id}>
                 <div className='flex items-center gap-3 rounded-lg'>
-                  {session.currentMapId ? (
+                  {session.currentMapId && (
                     <div className='size-14 shrink-0'>
                       <MapPreview
                         className='mb-0'
@@ -133,7 +133,7 @@ export function SessionList() {
                         }}
                       />
                     </div>
-                  ) : null}
+                  )}
                   <div className='min-w-0 flex-1'>
                     <p className='truncate text-sm font-medium'>
                       {session.name}
@@ -147,12 +147,12 @@ export function SessionList() {
                         title={session.expiresAt.toLocaleString(i18n.locale)}>
                         {t`Expires in ${countdown}`}
                       </time>
-                      {present > 0 ? (
+                      {present > 0 && (
                         <span className='ml-2 flex items-center gap-1'>
                           <span className='size-1.5 rounded-full bg-linear-to-br from-green-600 to-green-300' />
                           {t`${present} present`}
                         </span>
-                      ) : null}
+                      )}
                     </p>
                   </div>
                   <Button asChild size='sm' variant='outline'>

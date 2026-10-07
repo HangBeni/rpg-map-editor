@@ -11,9 +11,14 @@ import { getTokenGridSize } from '@/utils/token-instance';
 
 import { type AreaHandle, type MapAreaBounds } from './map-canvas-area';
 import { EMPTY_TOKENS, MapCanvasCell } from './map-canvas-cell';
+import { MapFogOverlay } from './map-fog-overlay';
 
 interface MapCanvasSceneProps {
   activeTile: TileAppearance | null;
+  fogHidden: ReadonlySet<string>;
+  fogHighlight?: ReadonlySet<string>;
+  fogDraft?: ReadonlySet<string>;
+  canManageFog: boolean;
   area: MapAreaBounds;
   background: { x: number; y: number; width: number; height: number };
   canEditToken: (token: PlacedToken) => boolean;
@@ -67,6 +72,10 @@ const AREA_HANDLE_DEFS: { id: AreaHandle; cursor: string }[] = [
 
 export function MapCanvasScene({
   activeTile,
+  fogHidden,
+  fogHighlight,
+  fogDraft,
+  canManageFog,
   area,
   background,
   canEditToken,
@@ -125,7 +134,7 @@ export function MapCanvasScene({
           height: area.height * size,
         }}
       />
-      {map.backgroundUrl ? (
+      {map.backgroundUrl && (
         <img
           alt=''
           src={map.backgroundUrl}
@@ -138,8 +147,8 @@ export function MapCanvasScene({
             height: background.height * size,
           }}
         />
-      ) : null}
-      {showGrid ? (
+      )}
+      {showGrid && (
         <div
           className='pointer-events-none absolute'
           style={{
@@ -152,7 +161,7 @@ export function MapCanvasScene({
             height: (renderBounds.maxY - renderBounds.minY) * size,
           }}
         />
-      ) : null}
+      )}
       <div
         className='pointer-events-none absolute border-2 border-slate-400/60'
         style={{
@@ -162,25 +171,28 @@ export function MapCanvasScene({
           height: area.height * size,
         }}
       />
-      {hover && !navigating ? (
-        <div
-          className='pointer-events-none absolute border border-sky-300/60 bg-sky-300/10'
-          style={{
-            left: hover.x * size,
-            top: hover.y * size,
-            width:
-              size *
-              (tileTool === 'brush' && activeTile?.kind === 'texture'
-                ? (activeTile.width ?? 1)
-                : 1),
-            height:
-              size *
-              (tileTool === 'brush' && activeTile?.kind === 'texture'
-                ? (activeTile.height ?? 1)
-                : 1),
-          }}
-        />
-      ) : null}
+      {hover &&
+        !navigating &&
+        tileTool !== 'fog-add' &&
+        tileTool !== 'fog-remove' && (
+          <div
+            className='pointer-events-none absolute border border-sky-300/60 bg-sky-300/10'
+            style={{
+              left: hover.x * size,
+              top: hover.y * size,
+              width:
+                size *
+                (tileTool === 'brush' && activeTile?.kind === 'texture'
+                  ? (activeTile.width ?? 1)
+                  : 1),
+              height:
+                size *
+                (tileTool === 'brush' && activeTile?.kind === 'texture'
+                  ? (activeTile.height ?? 1)
+                  : 1),
+            }}
+          />
+        )}
       {[...occupied].map((key) => {
         const [x, y] = key.split(':').map(Number);
         const footprint = Math.max(
@@ -221,6 +233,11 @@ export function MapCanvasScene({
         return (
           <MapCanvasCell
             key={key}
+            blockCellSelection={
+              tileTool === 'fog-add' ||
+              tileTool === 'fog-remove' ||
+              (!canManageFog && fogHidden.has(key))
+            }
             canEditToken={canEditToken}
             canWrite={canWrite}
             cell={cell}
@@ -228,6 +245,7 @@ export function MapCanvasScene({
             row={y}
             dimTiles={dimTiles}
             disableTokenDrag={disableTokenDrag || spacePan || navigating}
+            hiddenFog={canManageFog ? undefined : fogHidden}
             highlighted={focusRequest?.x === x && focusRequest?.y === y}
             noteCount={notesByPosition.get(key)?.length ?? 0}
             onPlaceToken={onPlaceToken}
@@ -244,6 +262,16 @@ export function MapCanvasScene({
           />
         );
       })}
+      <MapFogOverlay
+        hidden={fogHidden}
+        highlight={fogHighlight}
+        hover={!navigating && !spacePan && tileTool !== 'pan' ? hover : null}
+        tool={tileTool}
+        draft={fogDraft}
+        canManage={canManageFog}
+        bounds={renderBounds}
+        size={size}
+      />
       {onSetBounds && !navigating
         ? AREA_HANDLE_DEFS.map(({ id, cursor }) => {
             const handleSize = 12;

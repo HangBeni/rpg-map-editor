@@ -223,7 +223,6 @@ async function drawPreview(
       context.restore();
     }
     context.restore();
-    context.restore();
   };
 
   paint(new Map());
@@ -286,12 +285,15 @@ export function MapPreview({
     queryFn: async ({ signal }): Promise<PreviewData> => {
       const [mapData, tokens, templates] = await Promise.all([
         trpcClient.map.getMapById.query(
-          { id: map.id, includeChunks: true },
+          { id: map.id, includeChunks: true, forPreview: true },
           { signal }
         ),
-        trpcClient.token.listForMap.query({ mapId: map.id }, { signal }),
+        trpcClient.token.listForMap.query(
+          { mapId: map.id, forPreview: true },
+          { signal }
+        ),
         trpcClient.tokenTemplate.listReferencedByMap.query(
-          { mapId: map.id },
+          { mapId: map.id, forPreview: true },
           { signal }
         ),
       ]);
@@ -323,13 +325,13 @@ export function MapPreview({
         aria-label={t`Preview of ${map.name}`}
         className='size-full'
       />
-      {preview.isPending || preview.isError ? (
+      {(preview.isPending || preview.isError) && (
         <span
           aria-hidden='true'
           className='absolute inset-0 flex items-center justify-center text-xs text-slate-400'>
           {preview.isError ? t`Preview unavailable` : t`Loading preview…`}
         </span>
-      ) : null}
+      )}
     </div>
   );
 }

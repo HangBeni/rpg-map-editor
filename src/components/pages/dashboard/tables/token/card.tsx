@@ -50,14 +50,13 @@ export function TokenCard({ token }: { token: TokenTemplateWithAsset }) {
         <div className='min-w-0 flex-1'>
           <h3 className='truncate text-sm font-semibold'>{token.name}</h3>
           <div className='mt-1 flex flex-wrap items-center gap-1'>
-            {type && typeLabels[type] ? (
+            {type && typeLabels[type] && (
               <Badge variant='outline'>{typeLabels[type]}</Badge>
-            ) : null}
-            {isMine ? (
-              <Badge variant='active'>{t`Mine`}</Badge>
-            ) : token.public ? (
+            )}
+            {isMine && <Badge variant='active'>{t`Mine`}</Badge>}
+            {!isMine && token.public && (
               <Badge variant='secondary'>{t`Public`}</Badge>
-            ) : null}
+            )}
           </div>
         </div>
       </div>
