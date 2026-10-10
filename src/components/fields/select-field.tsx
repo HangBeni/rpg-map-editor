@@ -23,6 +23,7 @@ interface SelectFieldProps {
   disabled?: boolean;
   fullWidth?: boolean;
   optional?: boolean;
+  onValueChange?: (value: string) => void;
 }
 
 export function SelectField(props: SelectFieldProps) {
@@ -42,8 +43,11 @@ export function SelectField(props: SelectFieldProps) {
         </Label>
       )}
       <Select
-        onValueChange={(value) => field.handleChange(value)}
-        defaultValue={field.state.value ?? undefined}
+        onValueChange={(value) => {
+          field.handleChange(value);
+          props.onValueChange?.(value);
+        }}
+        value={field.state.value ?? ''}
         disabled={props.disabled}>
         <div className='relative'>
           <SelectTrigger

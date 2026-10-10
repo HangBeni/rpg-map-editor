@@ -1,5 +1,6 @@
 import { createFormHook } from '@tanstack/react-form';
 
+import { AppForm } from '@/components/app-form';
 import { CheckboxField } from '@/components/fields/checkbox-field';
 import { ComboboxField } from '@/components/fields/combobox-field';
 import { DateField } from '@/components/fields/date-field';
@@ -27,6 +28,7 @@ export const { useAppForm, withForm } = createFormHook({
     TextareaField,
   },
   formComponents: {
+    Form: AppForm,
     SubmitButton,
   },
   fieldContext,

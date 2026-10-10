@@ -150,6 +150,7 @@ export const MultiSelect = React.forwardRef<
         <PopoverTrigger asChild>
           <Button
             ref={ref}
+            type='button'
             {...props}
             onClick={handleTogglePopover}
             variant='outline'

@@ -14,6 +14,7 @@ import {
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
 import type * as React from 'react';
 
+import { FormSaveHotkey } from '@/components/app-form';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -73,6 +74,7 @@ function RootDocument({
         <HeadContent />
       </head>
       <body className='antialiased'>
+        <FormSaveHotkey />
         <ThemeProvider defaultTheme='system'>
           <TooltipProvider>{children}</TooltipProvider>
         </ThemeProvider>
