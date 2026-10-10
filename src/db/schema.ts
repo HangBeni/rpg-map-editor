@@ -12,5 +12,7 @@ export * from './schemas/tile-definition';
 export * from './schemas/tile-share';
 export * from './schemas/token-instance';
 export * from './schemas/note';
+export * from './schemas/gm-helper-note';
 export * from './relations';
 export * from './schemas/map-fog-group';
+export * from './schemas/gm-session-cue';

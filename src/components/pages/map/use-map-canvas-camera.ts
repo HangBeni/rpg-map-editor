@@ -82,6 +82,11 @@ export function useMapCanvasCamera({
     const { camera, zoom: liveZoom } = stateRef.current;
     const rendered = renderedViewRef.current;
     scene.style.transform = `translate3d(${camera.x}px, ${camera.y}px, 0) scale(${liveZoom / rendered.zoom})`;
+    // Keep helper markers at a fixed screen size during live zoom gestures.
+    scene.style.setProperty(
+      '--map-overlay-scale',
+      String(rendered.zoom / liveZoom)
+    );
     viewportElement.dataset.cameraX = String(camera.x);
     viewportElement.dataset.cameraY = String(camera.y);
     viewportElement.dataset.cellSize = String(MAP_CELL_SIZE * liveZoom);

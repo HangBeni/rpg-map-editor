@@ -1,10 +1,11 @@
 import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, eq, lte, sql } from 'drizzle-orm';
+import { and, eq, inArray, lte, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { gameSession, map } from '@/db/schema';
+import { gameSession, gmHelperNote, gmSessionCue, map } from '@/db/schema';
+import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
@@ -65,12 +66,36 @@ export async function touchSession(tx: Transaction, sessionId: string) {
 }
 
 export async function cleanupExpiredSessions() {
-  // DELETE locks each row and rechecks expiry after a concurrent touch commits.
-  // Foreign keys cascade only to session membership and play-map content.
-  const removed = await db
-    .delete(gameSession)
-    .where(lte(gameSession.expiresAt, sql`statement_timestamp()`))
-    .returning({ id: gameSession.id });
+  const { removed, assets } = await db.transaction(async (tx) => {
+    // Lock sessions before maps/content; a concurrent activity touch rechecks expiry.
+    const expired = await tx
+      .select({ id: gameSession.id })
+      .from(gameSession)
+      .where(lte(gameSession.expiresAt, sql`statement_timestamp()`))
+      .orderBy(gameSession.id)
+      .for('update');
+    if (!expired.length) return { removed: [], assets: [] };
+    const ids = expired.map(({ id }) => id);
+    // Capture media before the cascade removes play notes and presentation slots.
+    const helpers = await tx
+      .select({ id: gmHelperNote.assetId })
+      .from(gmHelperNote)
+      .innerJoin(map, eq(map.id, gmHelperNote.mapId))
+      .where(inArray(map.sessionId, ids));
+    const cues = await tx
+      .select({ id: gmSessionCue.assetId })
+      .from(gmSessionCue)
+      .where(inArray(gmSessionCue.sessionId, ids));
+    const removed = await tx
+      .delete(gameSession)
+      .where(inArray(gameSession.id, ids))
+      .returning({ id: gameSession.id });
+    return {
+      removed,
+      assets: [...new Set([...helpers, ...cues].map(({ id }) => id))],
+    };
+  });
   if (removed.length) publishCollectionChange(RefetchChannel.sessionDiscovery);
+  await Promise.all(assets.map(removeUnusedGmHelperAsset));
   return removed;
 }

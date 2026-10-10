@@ -37,9 +37,11 @@ import {
 import { canActOnToken } from '@/utils/token-instance';
 
 import { DraggablesSidebar } from './draggables-library';
-import { EditorFooter } from './editor-footer';
+import { EditorToolbar } from './editor-footer';
 import { EditorTopbar } from './editor-topbar';
 import { FogPanel } from './fog-panel';
+import { GmHelperNoteDialog } from './gm-helper-note-dialog';
+import { GmSessionPresentation } from './gm-session-presentation';
 import {
   MapCanvas,
   type MapFocusRequest,
@@ -52,6 +54,7 @@ import { TokenCharacterSheet } from './token-character-sheet';
 import { TokenInstanceEditor } from './token-instance-editor';
 import { TokenRemoveConfirmationDialog } from './token-remove-confirmation-dialog';
 import { useMapFog } from './use-map-fog';
+import { useMapGmHelpers } from './use-map-gm-helpers';
 import { UserSideBar } from './user-side-bar';
 
 interface MapEditorProps {
@@ -63,6 +66,7 @@ interface MapEditorProps {
   sessionToolbar?: 'open' | 'closed';
   sessionShowTiles?: boolean;
   sessionExpiresAt?: Date;
+  sessionCurrentMapId?: string | null;
   changingTileVisibility?: boolean;
   onSessionTileVisibilityChange?: (show: boolean) => void;
 }
@@ -78,6 +82,7 @@ export default function MapEditor({
   sessionToolbar,
   sessionShowTiles = false,
   sessionExpiresAt,
+  sessionCurrentMapId,
   changingTileVisibility = false,
   onSessionTileVisibilityChange,
 }: MapEditorProps) {
@@ -90,6 +95,8 @@ export default function MapEditor({
   const canPlaceToken = canWrite || map?.accessRole === 'player';
   const canCreateNote = !playMode && (canWrite || map?.accessRole === 'player');
   const canEditToken = canWrite || map?.accessRole === 'player';
+  const gmHelpers = useMapGmHelpers(map, canWrite);
+  const { cancel: cancelGmPlacement } = gmHelpers;
   const canEditPlacedToken = useCallback(
     (token: PlacedToken) =>
       canActOnToken(map?.kind, map?.accessRole, token, auth?.user.id),
@@ -98,6 +105,7 @@ export default function MapEditor({
 
   const [search, setSearch] = useState('');
   const [showGrid, setShowGrid] = useState(true);
+  const [showHelperNotes, setShowHelperNotes] = useState(true);
   const [savedMapShowTiles, setShowTiles] = useState(false);
   const showTiles = playMode ? sessionShowTiles : savedMapShowTiles;
   const loadTiles = !playMode || showTiles;
@@ -136,7 +144,14 @@ export default function MapEditor({
     }
   );
   const [tool, setTool] = useState<EditorTool>('select');
-  const fog = useMapFog(map, setTool);
+  const changeTool = useCallback(
+    (next: Parameters<typeof setTool>[0]) => {
+      cancelGmPlacement();
+      setTool(next);
+    },
+    [cancelGmPlacement]
+  );
+  const fog = useMapFog(map, changeTool);
   const [activeTileId, setActiveTileId] = useState<string | null>(null);
   const tileDefinitionsQuery = useQuery({
     ...trpc.tileDefinition.list.queryOptions(),
@@ -146,7 +161,7 @@ export default function MapEditor({
   const activeTile =
     tileDefinitions.find((tile) => tile.id === activeTileId) ?? null;
 
-  const disableTokenDrag = tool !== 'select';
+  const disableTokenDrag = tool !== 'select' || gmHelpers.placing;
   const zoomIn = () =>
     setZoom((value) => Math.min(MAX_MAP_ZOOM, +(value + ZOOM_STEP).toFixed(2)));
   const zoomOut = () =>
@@ -253,7 +268,7 @@ export default function MapEditor({
     canWrite,
     setActiveTileId,
     setPendingTokenTemplateId,
-    setTool,
+    setTool: changeTool,
   });
   const handleTileStroke = useMapTilePainting({
     map,
@@ -296,6 +311,7 @@ export default function MapEditor({
     onOpenChange: setTokenLibraryOpen,
     onSelectTile: handleSelectTile,
     onSelectTokenTemplate: (templateId: string) => {
+      gmHelpers.cancel();
       setPendingTokenTemplateId(templateId);
       setTool('select');
       setTokenLibraryOpen(false);
@@ -439,6 +455,7 @@ export default function MapEditor({
         onDragEnd={handleDragEnd}
         onDragMove={dragHover.onDragMove}
         onDragStart={(event) => {
+          gmHelpers.cancel();
           canceledDrag.current = false;
           setPendingTokenTemplateId(null);
           dragHover.onDragStart(event);
@@ -446,7 +463,7 @@ export default function MapEditor({
         sensors={sensors}>
         <div className='absolute inset-0'>
           <UserSideBar {...sidebarProps} />
-          <FogPanel fog={fog} tool={tool} setTool={setTool} />
+          <FogPanel fog={fog} tool={tool} setTool={changeTool} />
 
           <main className='absolute inset-0 bg-[#030405]'>
             {isTokenDataLoading && (
@@ -476,13 +493,16 @@ export default function MapEditor({
                 fogDraft={fog.open ? fog.draft?.tiles : undefined}
                 canManageFog={fog.canManage}
                 onFogPaint={
-                  fog.open && fog.draft && !fog.pending ? fog.paint : undefined
+                  fog.open && fog.draft && !fog.pending && !gmHelpers.placing
+                    ? fog.paint
+                    : undefined
                 }
-                tileTool={tool}
+                tileTool={gmHelpers.placing ? 'select' : tool}
                 activeTile={tileAppearance}
                 canPaintTiles={
                   !playMode &&
                   !!canWrite &&
+                  !gmHelpers.placing &&
                   loadTiles &&
                   isSuccess &&
                   !isFetching
@@ -503,7 +523,13 @@ export default function MapEditor({
                 dimTiles={!showTiles}
                 focusRequest={focusRequest}
                 notesByPosition={notesByPosition}
-                panMode={tool === 'pan'}
+                gmHelperNotes={gmHelpers.notes}
+                showGmHelperNotes={showHelperNotes}
+                onOpenGmHelper={gmHelpers.open}
+                onPlaceGmHelper={
+                  canWrite && gmHelpers.placing ? gmHelpers.place : undefined
+                }
+                panMode={!gmHelpers.placing && tool === 'pan'}
                 rightClickPans={tool !== 'pan'}
                 showGrid={showGrid}
                 tileAssetUrls={tileAssetUrls}
@@ -515,7 +541,10 @@ export default function MapEditor({
                 onSelectCell={selectCell}
                 onSelectToken={selectToken}
                 onSetBounds={
-                  !playMode && canWrite && tool === 'select'
+                  !playMode &&
+                  canWrite &&
+                  !gmHelpers.placing &&
+                  tool === 'select'
                     ? handleSetBounds
                     : undefined
                 }
@@ -541,6 +570,32 @@ export default function MapEditor({
                       await refetch();
                     }}>{t`Retry`}</Button>
                 )}
+              </div>
+            )}
+            {canWrite && gmHelpers.error && (
+              <div
+                role='alert'
+                className='absolute bottom-40 left-3 z-40 flex max-w-[calc(100%-1.5rem)] items-center gap-3 rounded-md border border-rose-400/60 bg-rose-950/95 p-3 text-sm text-rose-100'>
+                {t`GM notes could not be loaded.`}
+                <Button
+                  variant='outline'
+                  onClick={() => gmHelpers.retry()}>{t`Retry`}</Button>
+              </div>
+            )}
+            {canWrite && gmHelpers.placing && (
+              <div
+                role='status'
+                className='absolute top-24 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-md border border-folio-rule bg-folio-paper px-3 py-2 text-sm text-folio-ink shadow-lg'>
+                <span>
+                  {gmHelpers.movingName
+                    ? t`Choose a cell to move ${gmHelpers.movingName}`
+                    : t`Choose a cell to place a GM note`}
+                </span>
+                <Button
+                  disabled={gmHelpers.pending}
+                  size='sm'
+                  variant='ghost'
+                  onClick={gmHelpers.cancel}>{t`Cancel`}</Button>
               </div>
             )}
             {pendingTokenTemplateId && (
@@ -588,7 +643,17 @@ export default function MapEditor({
         </DragOverlay>
       </DndContext>
 
-      <EditorFooter
+      <EditorToolbar
+        canManageHelpers={canWrite}
+        showHelperNotes={showHelperNotes}
+        onToggleShowHelperNotes={() => setShowHelperNotes((shown) => !shown)}
+        placingHelper={gmHelpers.placing}
+        onToggleHelper={() => {
+          setPendingTokenTemplateId(null);
+          setTool('select');
+          setShowHelperNotes(true);
+          gmHelpers.toggle();
+        }}
         canManageFog={fog.canManage}
         fogOpen={fog.open}
         fogDisabled={fog.pending}
@@ -605,7 +670,7 @@ export default function MapEditor({
         onResetZoom={resetZoom}
         onFit={() => setViewRequest({ nonce: Date.now(), kind: 'fit' })}
         onOrigin={() => setViewRequest({ nonce: Date.now(), kind: 'origin' })}
-        onToolChange={setTool}
+        onToolChange={changeTool}
         onToggleGrid={() => setShowGrid((value) => !value)}
         onToggleShowTiles={() =>
           playMode
@@ -644,6 +709,33 @@ export default function MapEditor({
         setDeleteTokenId={setDeleteTokenId}
         removeToken={removeToken}
       />
+      {map && gmHelpers.dialog && canWrite && (
+        <GmHelperNoteDialog
+          key={
+            gmHelpers.dialog.note?.id ??
+            `${gmHelpers.dialog.position?.x}:${gmHelpers.dialog.position?.y}`
+          }
+          mapId={map.id}
+          sessionId={sessionId}
+          canPresent={!!sessionId && sessionCurrentMapId === map.id}
+          note={gmHelpers.dialog.note}
+          initialPosition={gmHelpers.dialog.position}
+          onClose={gmHelpers.close}
+          onSaved={gmHelpers.open}
+          onMove={(note) => {
+            setTool('select');
+            setPendingTokenTemplateId(null);
+            gmHelpers.move(note);
+          }}
+        />
+      )}
+      {playMode && sessionId && map && (
+        <GmSessionPresentation
+          mapId={map.id}
+          sessionId={sessionId}
+          canManage={canWrite}
+        />
+      )}
     </div>
   );
 }
