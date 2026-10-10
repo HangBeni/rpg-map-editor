@@ -1,7 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
 import { useSelector } from '@tanstack/react-form';
-import { useHotkey } from '@tanstack/react-hotkeys';
 import { useMutation } from '@tanstack/react-query';
 import {
   Link,
@@ -30,6 +29,7 @@ import { useObjectUrl } from '@/hooks/use-object-url';
 import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
+import { compressImage } from '@/utils/image-upload';
 import { tokenTypeAccentClasses } from '@/utils/token-sheet-styles';
 
 export {
@@ -106,27 +106,12 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     enableBeforeUnload: isDirty,
     withResolver: true,
   });
-  useHotkey(
-    'Mod+S',
-    () => {
-      if (
-        (form.state.values.id && form.state.isDefaultValue) ||
-        form.state.isSubmitting ||
-        uploading
-      )
-        return;
-      form.handleSubmit();
-    },
-    {
-      requireReset: true,
-    }
-  );
   const handleIconUpload = async (file: File) => {
     if (uploading || form.state.isSubmitting) return;
     setUploading(true);
     try {
       const data = new FormData();
-      data.set('file', file);
+      data.set('file', await compressImage(file));
       const uploaded = await uploadAsset({ data });
       setUploadedIcon({ id: uploaded.id, file });
       form.setFieldValue('iconAssetId', uploaded.id);
@@ -149,145 +134,140 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   }, [form, i18n.locale, submissionAttempts]);
   return (
     <>
-      <form
+      <form.Form
+        form={form}
+        submitDisabled={uploading}
         className='@container flex min-h-[calc(100svh-3.5rem)] min-w-0 flex-col bg-muted font-folio-body text-folio-ink [--folio-accent:var(--foreground)]'
-        onSubmit={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          form.handleSubmit();
-        }}
         noValidate>
-        <form.AppForm>
-          <form.Subscribe
-            selector={(state) =>
-              [state.values.metadata.type, state.isSubmitting] as const
-            }>
-            {([tokenType, submitting]) => (
-              <fieldset
-                disabled={uploading || submitting}
-                className={cn('contents', tokenTypeAccentClasses)}
+        <form.Subscribe
+          selector={(state) =>
+            [state.values.metadata.type, state.isSubmitting] as const
+          }>
+          {([tokenType, submitting]) => (
+            <fieldset
+              disabled={uploading || submitting}
+              className={cn('contents', tokenTypeAccentClasses)}
+              data-token-type={tokenType}>
+              <header className='flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 text-foreground'>
+                <div className='flex min-w-0 items-center gap-2'>
+                  <Button asChild variant='ghost'>
+                    <Link to='/dashboard'>
+                      <ArrowLeft />
+                      {t`Back to dashboard`}
+                    </Link>
+                  </Button>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    onClick={toggleSidebar}
+                    aria-label={t`Browse sheets`}>
+                    <LibraryBig />
+                    <span className='hidden sm:inline'>{t`Sheets`}</span>
+                  </Button>
+                </div>
+                <form.Subscribe
+                  selector={(state) =>
+                    [state.values.id, state.isDefaultValue] as const
+                  }>
+                  {([id]) => (
+                    <div className='flex flex-wrap items-center gap-2'>
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        disabled={!id}
+                        onClick={() => {
+                          form.setFieldValue('id', undefined);
+                          form.setFieldValue(
+                            'name',
+                            t`${form.state.values.name} Variant`
+                          );
+                        }}>
+                        <CopyPlus />
+                        {t`Clone sheet`}
+                      </Button>
+                    </div>
+                  )}
+                </form.Subscribe>
+              </header>
+              <main
+                className='mx-auto w-full max-w-360 flex-1 p-4 @min-[58rem]:p-6'
                 data-token-type={tokenType}>
-                <header className='flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 text-foreground'>
-                  <div className='flex min-w-0 items-center gap-2'>
-                    <Button asChild variant='ghost'>
-                      <Link to='/dashboard'>
-                        <ArrowLeft />
-                        {t`Back to dashboard`}
-                      </Link>
-                    </Button>
-                    <Button
-                      type='button'
-                      variant='ghost'
-                      onClick={toggleSidebar}
-                      aria-label={t`Browse sheets`}>
-                      <LibraryBig />
-                      <span className='hidden sm:inline'>{t`Sheets`}</span>
-                    </Button>
-                  </div>
-                  <form.Subscribe
-                    selector={(state) =>
-                      [state.values.id, state.isDefaultValue] as const
-                    }>
-                    {([id]) => (
+                <form.Subscribe
+                  selector={(state) => state.values.iconAssetId}>
+                  {(iconAssetId) => (
+                    <BasicInfoSection
+                      assetPreview={
+                        uploadedIcon && iconAssetId === uploadedIcon.id
+                          ? (uploadedIconUrl ?? null)
+                          : iconAssetId === tokenTemplate?.iconAsset?.id
+                            ? (tokenTemplate?.iconAsset?.url ?? null)
+                            : null
+                      }
+                      fileInputRef={fileInputRef}
+                      form={form}
+                      onUpload={handleIconUpload}
+                      uploading={uploading}
+                    />
+                  )}
+                </form.Subscribe>
+                <MetadataSectionTabs
+                  activeSection={activeSection}
+                  setActiveSection={setActiveSection}
+                  form={form}
+                />
+              </main>
+              <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
+                <form.Subscribe
+                  selector={(state) =>
+                    [
+                      state.values.id,
+                      state.isDefaultValue,
+                      state.isSubmitting,
+                      state.isValid,
+                    ] as const
+                  }>
+                  {([id, unchanged, saving, valid]) => (
+                    <>
+                      <p
+                        role='status'
+                        className='min-w-0 text-xs text-muted-foreground'>
+                        {uploading
+                          ? t`Uploading…`
+                          : saving
+                            ? t`Saving…`
+                            : !valid && form.state.submissionAttempts > 0
+                              ? t`Check the highlighted fields`
+                              : !id
+                                ? t`Unsaved sheet`
+                                : unchanged
+                                  ? t`All changes saved`
+                                  : t`Unsaved changes`}
+                      </p>
                       <div className='flex flex-wrap items-center gap-2'>
                         <Button
                           type='button'
                           variant='ghost'
-                          disabled={!id}
-                          onClick={() => {
-                            form.setFieldValue('id', undefined);
-                            form.setFieldValue(
-                              'name',
-                              t`${form.state.values.name} Variant`
-                            );
-                          }}>
-                          <CopyPlus />
-                          {t`Clone sheet`}
+                          disabled={unchanged || saving}
+                          onClick={() => form.reset()}>
+                          <RotateCcw />
+                          {t`Reset`}
                         </Button>
+                        <form.SubmitButton
+                          disabled={
+                            (!!id && unchanged) || saving || uploading
+                          }>
+                          <Save />
+                          {t`Save sheet`}
+                        </form.SubmitButton>
                       </div>
-                    )}
-                  </form.Subscribe>
-                </header>
-                <main
-                  className='mx-auto w-full max-w-360 flex-1 p-4 @min-[58rem]:p-6'
-                  data-token-type={tokenType}>
-                  <form.Subscribe
-                    selector={(state) => state.values.iconAssetId}>
-                    {(iconAssetId) => (
-                      <BasicInfoSection
-                        assetPreview={
-                          uploadedIcon && iconAssetId === uploadedIcon.id
-                            ? (uploadedIconUrl ?? null)
-                            : iconAssetId === tokenTemplate?.iconAsset?.id
-                              ? (tokenTemplate?.iconAsset?.url ?? null)
-                              : null
-                        }
-                        fileInputRef={fileInputRef}
-                        form={form}
-                        onUpload={handleIconUpload}
-                        uploading={uploading}
-                      />
-                    )}
-                  </form.Subscribe>
-                  <MetadataSectionTabs
-                    activeSection={activeSection}
-                    setActiveSection={setActiveSection}
-                    form={form}
-                  />
-                </main>
-                <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
-                  <form.Subscribe
-                    selector={(state) =>
-                      [
-                        state.values.id,
-                        state.isDefaultValue,
-                        state.isSubmitting,
-                        state.isValid,
-                      ] as const
-                    }>
-                    {([id, unchanged, saving, valid]) => (
-                      <>
-                        <p
-                          role='status'
-                          className='min-w-0 text-xs text-muted-foreground'>
-                          {uploading
-                            ? t`Uploading…`
-                            : saving
-                              ? t`Saving…`
-                              : !valid && form.state.submissionAttempts > 0
-                                ? t`Check the highlighted fields`
-                                : !id
-                                  ? t`Unsaved sheet`
-                                  : unchanged
-                                    ? t`All changes saved`
-                                    : t`Unsaved changes`}
-                        </p>
-                        <div className='flex flex-wrap items-center gap-2'>
-                          <Button
-                            type='button'
-                            variant='ghost'
-                            disabled={unchanged || saving}
-                            onClick={() => form.reset()}>
-                            <RotateCcw />
-                            {t`Reset`}
-                          </Button>
-                          <form.SubmitButton
-                            disabled={
-                              (!!id && unchanged) || saving || uploading
-                            }>
-                            <Save />
-                            {t`Save sheet`}
-                          </form.SubmitButton>
-                        </div>
-                      </>
-                    )}
-                  </form.Subscribe>
-                </footer>
-              </fieldset>
-            )}
-          </form.Subscribe>
-        </form.AppForm>
-      </form>
+                    </>
+                  )}
+                </form.Subscribe>
+              </footer>
+            </fieldset>
+          )}
+        </form.Subscribe>
+      </form.Form>
       <BlockerDialog
         open={status === 'blocked'}
         onCancel={() => reset?.()}

@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useSelector } from '@tanstack/react-form';
 import {
   Check,
   CloudFog,
@@ -14,7 +15,6 @@ import { useEffect, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { MAX_FOG_TILES } from '@/db/schemas/map-fog-group/validation';
 import { cn } from '@/utils';
 import type { EditorTool } from '@/utils/editor-types';
@@ -33,6 +33,8 @@ export function FogPanel({
   setTool: (tool: EditorTool) => void;
 }) {
   const { t } = useLingui();
+  const form = fog.form;
+  const name = useSelector(form.store, (state) => state.values.name);
   const bodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!fog.open || fog.draft) return;
@@ -75,26 +77,28 @@ export function FogPanel({
       </div>
       <div ref={bodyRef} className='min-h-0 overflow-y-auto p-2'>
         {fog.draft ? (
-          <div className='space-y-2'>
-            <label className='block text-xs font-medium'>
-              {t`Group name`}
-              <Input
-                className='mt-1 h-8 pointer-coarse:h-11'
-                value={fog.draft.name}
-                maxLength={100}
-                disabled={fog.pending}
-                onChange={(event) => {
-                  const name = event.target.value;
-                  fog.setDraft((draft) => (draft ? { ...draft, name } : draft));
-                }}
-              />
-            </label>
+          <form.Form
+            form={form}
+            className='space-y-2'
+            submitDisabled={fog.pending || !count}>
+            <form.AppField name='name'>
+              {({ TextField }) => (
+                <TextField
+                  autoFocus
+                  label={t`Group name`}
+                  className='h-8 pointer-coarse:h-11'
+                  maxLength={100}
+                  disabled={fog.pending}
+                />
+              )}
+            </form.AppField>
             <div className='flex items-center gap-1.5'>
               <div
                 className='flex rounded-md border p-0.5'
                 role='toolbar'
                 aria-label={t`Fog cells`}>
                 <Button
+                  type='button'
                   size='icon'
                   variant={tool === 'fog-add' ? 'secondary' : 'ghost'}
                   className={ACTION_CLASS}
@@ -106,6 +110,7 @@ export function FogPanel({
                   <Plus />
                 </Button>
                 <Button
+                  type='button'
                   size='icon'
                   variant={tool === 'fog-remove' ? 'secondary' : 'ghost'}
                   className={ACTION_CLASS}
@@ -120,17 +125,17 @@ export function FogPanel({
               <span
                 className='min-w-0 flex-1 text-xs text-muted-foreground tabular-nums'
                 title={t`Limit: ${MAX_FOG_TILES}`}>{t`${count} cells`}</span>
-              <Button
+              <form.SubmitButton
                 size='icon'
                 className={ACTION_CLASS}
                 aria-label={t`Save group`}
                 title={t`Save group`}
                 loading={fog.pending}
-                disabled={!fog.draft.name.trim() || !count}
-                onClick={fog.save}>
+                disabled={fog.pending || !name.trim() || !count}>
                 <Check />
-              </Button>
+              </form.SubmitButton>
               <Button
+                type='button'
                 size='icon'
                 variant='ghost'
                 className={ACTION_CLASS}
@@ -153,7 +158,7 @@ export function FogPanel({
                   ? t`Add cells · click or drag`
                   : t`Choose Add or Remove to paint`}
             </p>
-          </div>
+          </form.Form>
         ) : (
           <>
             {!fog.groups.length && (

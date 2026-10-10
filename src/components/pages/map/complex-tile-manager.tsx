@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useSelector } from '@tanstack/react-form';
 import {
   ArrowDown,
   ArrowUp,
@@ -8,7 +9,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -19,12 +20,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import type { TileDefinition } from '@/db/schemas/tile-definition/validation';
+import {
+  complexTileFormSchema,
+  type TileDefinition,
+} from '@/db/schemas/tile-definition/validation';
 import { createComplexTile } from '@/server/create-complex-tile';
 import { getComplexTile } from '@/server/get-complex-tile';
 import { cn } from '@/utils';
 import { getComplexTileBounds } from '@/utils/complex-tile';
+import { useAppForm } from '@/utils/form';
+import { compressImage } from '@/utils/image-upload';
 
 import {
   clamp,
@@ -42,16 +47,54 @@ export function ComplexTileManager({
   onSaved: (tile: TileDefinition) => void | Promise<void>;
 }) {
   const { t } = useLingui();
-  const [layers, setLayers] = useState<Layer[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [name, setName] = useState('');
-  const [category, setCategory] = useState('structures');
-  const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(!!tile);
   const [loadError, setLoadError] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const urls = useRef(new Set<string>());
+  const form = useAppForm({
+    defaultValues: { name: '', category: 'structures', layers: [] as Layer[] },
+    validators: { onSubmit: complexTileFormSchema },
+    onSubmit: async ({ value: { name, category, layers } }) => {
+      if (loading || loadError) return;
+      try {
+        const data = new FormData();
+        data.set(
+          'layout',
+          JSON.stringify({
+            id: tile?.id,
+            name,
+            category,
+            layers: layers.map(({ x, y, width, height, rotation }) => ({
+              x,
+              y,
+              width,
+              height,
+              rotation,
+            })),
+          })
+        );
+        for (const layer of layers)
+          data.append('files', await compressImage(layer.file));
+        const saved = await createComplexTile({ data });
+        await onSaved(saved);
+        onClose();
+      } catch (error) {
+        toast.error(t`Failed to save the complex tile`, {
+          description: error instanceof Error ? error.message : undefined,
+        });
+      }
+    },
+  });
+  const { name, category, layers } = useSelector(
+    form.store,
+    (state) => state.values
+  );
+  const saving = useSelector(form.store, (state) => state.isSubmitting);
+  const setLayers = (value: SetStateAction<Layer[]>) =>
+    form.setFieldValue('layers', value);
+
   useEffect(
     () => () => {
       for (const url of urls.current) URL.revokeObjectURL(url);
@@ -82,10 +125,15 @@ export function ComplexTileManager({
             rotation: layer.rotation,
           };
         });
-        setLayers(loaded);
+        form.reset(
+          {
+            name: saved.name,
+            category: saved.category,
+            layers: loaded,
+          },
+          { keepDefaultValues: true }
+        );
         setSelectedId(loaded[0]?.id ?? null);
-        setName(saved.name);
-        setCategory(saved.category);
       })
       .catch((error) => {
         if (canceled) return;
@@ -100,7 +148,7 @@ export function ComplexTileManager({
     return () => {
       canceled = true;
     };
-  }, [tile, t]);
+  }, [tile, t, form]);
   const busy = saving || loading || loadError;
   const bounds = getComplexTileBounds(layers);
   const width = bounds.width;
@@ -125,39 +173,6 @@ export function ComplexTileManager({
     urls,
   });
 
-  const save = async () => {
-    if (busy || !layers.length || !name.trim() || !category.trim()) return;
-    setSaving(true);
-    try {
-      const data = new FormData();
-      data.set(
-        'layout',
-        JSON.stringify({
-          id: tile?.id,
-          name,
-          category,
-          layers: layers.map(({ x, y, width, height, rotation }) => ({
-            x,
-            y,
-            width,
-            height,
-            rotation,
-          })),
-        })
-      );
-      for (const layer of layers) data.append('files', layer.file);
-      const saved = await createComplexTile({ data });
-      await onSaved(saved);
-      onClose();
-    } catch (error) {
-      toast.error(t`Failed to save the complex tile`, {
-        description: error instanceof Error ? error.message : undefined,
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
   return (
     <Dialog
       open
@@ -171,7 +186,10 @@ export function ComplexTileManager({
           <DialogTitle>{t`Complex tile manager`}</DialogTitle>
           <DialogDescription>{t`Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset.`}</DialogDescription>
         </DialogHeader>
-        <div className='grid gap-5 md:grid-cols-[minmax(0,1fr)_16rem]'>
+        <form.Form
+          form={form}
+          className='grid gap-5 md:grid-cols-[minmax(0,1fr)_16rem]'
+          submitDisabled={loading || loadError}>
           <div className='min-w-0'>
             <div className='mb-2 flex items-center justify-between text-sm'>
               <span>{t`10 × 10 workspace`}</span>
@@ -304,22 +322,16 @@ export function ComplexTileManager({
             </div>
           </div>
           <fieldset disabled={busy} className='min-w-0 space-y-4'>
-            <label className='block space-y-1 text-sm'>
-              <span>{t`Tile name`}</span>
-              <Input
-                value={name}
-                maxLength={40}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </label>
-            <label className='block space-y-1 text-sm'>
-              <span>{t`Category`}</span>
-              <Input
-                value={category}
-                maxLength={32}
-                onChange={(event) => setCategory(event.target.value)}
-              />
-            </label>
+            <form.AppField name='name'>
+              {({ TextField }) => (
+                <TextField label={t`Tile name`} maxLength={40} />
+              )}
+            </form.AppField>
+            <form.AppField name='category'>
+              {({ TextField }) => (
+                <TextField label={t`Category`} maxLength={32} />
+              )}
+            </form.AppField>
             <Button
               type='button'
               variant='outline'
@@ -347,7 +359,8 @@ export function ComplexTileManager({
                     onClick={() => setSelectedId(layer.id)}
                     className={cn(
                       'flex w-full items-center gap-2 rounded border p-2 text-left text-xs',
-                      selectedId === layer.id && 'border-sky-400 bg-sky-500/10'
+                      selectedId === layer.id &&
+                        'border-sky-400 bg-sky-500/10'
                     )}>
                     <img
                       src={layer.url}
@@ -438,14 +451,12 @@ export function ComplexTileManager({
             )}
             <p className='text-justify text-xs text-muted-foreground'>{t`Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint.`}</p>
             <div className='grid gap-2'>
-              <Button
-                type='button'
+              <form.SubmitButton
                 disabled={
                   busy || !layers.length || !name.trim() || !category.trim()
-                }
-                onClick={save}>
+                }>
                 {saving ? t`Saving…` : t`Save complex tile`}
-              </Button>
+              </form.SubmitButton>
               <Button
                 type='button'
                 variant='ghost'
@@ -453,7 +464,7 @@ export function ComplexTileManager({
                 onClick={onClose}>{t`Cancel`}</Button>
             </div>
           </fieldset>
-        </div>
+        </form.Form>
       </DialogContent>
     </Dialog>
   );
