@@ -24,15 +24,17 @@ export const assetRouter = router({
       .orderBy(desc(asset.createdAt));
 
     return Promise.all(
-      rows.map(async (row) => {
-        const key = getS3Key(row.url);
-        return {
-          id: row.id,
-          isDerived: key?.includes('_manipulation/') ?? false,
-          mimeType: row.mimeType,
-          previewUrl: key ? await getPresignedUrl(key) : null,
-        };
-      })
+      rows
+        .filter((row) => !getS3Key(row.url)?.startsWith('gm-helpers/'))
+        .map(async (row) => {
+          const key = getS3Key(row.url);
+          return {
+            id: row.id,
+            isDerived: key?.includes('_manipulation/') ?? false,
+            mimeType: row.mimeType,
+            previewUrl: key ? await getPresignedUrl(key) : null,
+          };
+        })
     );
   }),
   remove: protectedProcedure
@@ -53,7 +55,7 @@ export const assetRouter = router({
         if (await isAssetReferenced(tx, input.id)) {
           throw new TRPCError({
             code: 'CONFLICT',
-            message: ctx.i18n.t(msg`This image is still in use`),
+            message: ctx.i18n.t(msg`This media is still in use`),
           });
         }
         await tx.delete(asset).where(eq(asset.id, input.id));

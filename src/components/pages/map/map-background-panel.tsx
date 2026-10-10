@@ -9,6 +9,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
+import { compressImage } from '@/utils/image-upload';
 
 export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const { t } = useLingui();
@@ -40,7 +41,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const { mutateAsync: uploadFile, isPending: uploading } = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', await compressImage(file));
       const uploaded = await uploadAsset({ data: formData });
       await setBackground({ mapId: map.id, assetId: uploaded.id });
     },
