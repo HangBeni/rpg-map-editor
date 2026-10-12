@@ -93,7 +93,7 @@ export default function MapEditor({
 
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
   const canPlaceToken = canWrite || map?.accessRole === 'player';
-  const canCreateNote = !playMode && (canWrite || map?.accessRole === 'player');
+  const canCreateNote = canWrite || map?.accessRole === 'player';
   const canEditToken = canWrite || map?.accessRole === 'player';
   const gmHelpers = useMapGmHelpers(map, canWrite);
   const { cancel: cancelGmPlacement } = gmHelpers;
@@ -282,7 +282,6 @@ export default function MapEditor({
     cells,
     map,
     notes,
-    playMode,
     selectedCell,
     setFocusRequest,
     userId: auth?.user.id,

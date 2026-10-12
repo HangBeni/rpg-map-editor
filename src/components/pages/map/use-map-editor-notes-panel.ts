@@ -13,7 +13,6 @@ export function useMapEditorNotesPanel({
   cells,
   map,
   notes,
-  playMode,
   selectedCell,
   setFocusRequest,
   userId,
@@ -24,7 +23,6 @@ export function useMapEditorNotesPanel({
   cells: ParsedCell[];
   map: MapWithChunks | undefined;
   notes: Note[];
-  playMode: boolean;
   selectedCell: ParsedCell | null;
   setFocusRequest: Dispatch<
     SetStateAction<{ nonce: number; x: number; y: number } | null>
@@ -55,7 +53,7 @@ export function useMapEditorNotesPanel({
 
   return {
     canCreateNote,
-    canManageNotes: !playMode && canWrite,
+    canManageNotes: canWrite,
     map,
     notes,
     onCreateNote: actions.createNote,
