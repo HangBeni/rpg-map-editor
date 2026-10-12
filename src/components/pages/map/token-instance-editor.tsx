@@ -1,7 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
 import { useSelector } from '@tanstack/react-form';
-import { useHotkey } from '@tanstack/react-hotkeys';
 import { useQuery } from '@tanstack/react-query';
 import { useBlocker, useRouteContext } from '@tanstack/react-router';
 import { Save, Swords } from 'lucide-react';
@@ -49,6 +48,7 @@ import { useObjectUrl } from '@/hooks/use-object-url';
 import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
+import { compressImage } from '@/utils/image-upload';
 import { getPlacedTokenName } from '@/utils/token-instance';
 import {
   tokenTypeAccentClasses,
@@ -170,24 +170,13 @@ export function TokenInstanceEditor({
     form.store,
     (state) => state.values.metadata.type as TokenTemplateType
   );
-  useHotkey(
-    'Mod+S',
-    () => {
-      if (form.state.isDefaultValue || form.state.isSubmitting || uploading)
-        return;
-      form.handleSubmit();
-    },
-    {
-      requireReset: true,
-    }
-  );
   const isDirty = useSelector(form.store, (state) => state.isDirty);
   const handleIconUpload = async (file: File) => {
     if (uploading || form.state.isSubmitting) return;
     setUploading(true);
     try {
       const data = new FormData();
-      data.set('file', file);
+      data.set('file', await compressImage(file));
       const uploaded = await uploadAsset({ data });
       setUploadedIcon({ id: uploaded.id, file });
       form.setFieldValue('iconAssetId', uploaded.id);
@@ -267,232 +256,227 @@ export function TokenInstanceEditor({
     neutral: t`Neutral`,
   }[tokenType];
   const editor = (
-    <form
+    <form.Form
+      form={form}
+      submitDisabled={uploading}
       className={cn(
         '@container flex min-h-0 min-w-0 flex-1 flex-col font-folio-body text-folio-ink [--folio-accent:var(--foreground)]',
         tokenTypeAccentClasses
       )}
       data-token-type={tokenType}
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        form.handleSubmit();
-      }}>
-      <form.AppForm>
-        <header className='flex flex-wrap items-center gap-4 border-b-[3px] border-double border-folio-rule bg-card p-4 pr-12'>
-          <div
-            className='flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft text-2xl'
-            aria-hidden='true'>
-            {iconAssetUrl ? (
-              <img
-                alt=''
-                src={iconAssetUrl}
-                className='h-full w-full object-cover'
-              />
-            ) : (
-              (presetIcon?.value ?? <Swords className='size-6' />)
-            )}
+      noValidate>
+      <header className='flex flex-wrap items-center gap-4 border-b-[3px] border-double border-folio-rule bg-card p-4 pr-12'>
+        <div
+          className='flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft text-2xl'
+          aria-hidden='true'>
+          {iconAssetUrl ? (
+            <img
+              alt=''
+              src={iconAssetUrl}
+              className='h-full w-full object-cover'
+            />
+          ) : (
+            (presetIcon?.value ?? <Swords className='size-6' />)
+          )}
+        </div>
+        <div className='min-w-0 flex-1'>
+          <h2 className='font-folio-display text-[clamp(1.5rem,3vw,2rem)] leading-[1.2] font-semibold'>
+            {tokenName}
+          </h2>
+          <div className='mt-2 flex flex-wrap items-center gap-2'>
+            <Badge
+              className={cn(tokenTypeBadgeClasses)}
+              data-token-type={tokenType}
+              variant='outline'>
+              {typeLabel}
+            </Badge>
+            <span className='text-xs text-muted-foreground'>{t`Edit placed token`}</span>
           </div>
-          <div className='min-w-0 flex-1'>
-            <h2 className='font-folio-display text-[clamp(1.5rem,3vw,2rem)] leading-[1.2] font-semibold'>
-              {tokenName}
-            </h2>
-            <div className='mt-2 flex flex-wrap items-center gap-2'>
-              <Badge
-                className={cn(tokenTypeBadgeClasses)}
-                data-token-type={tokenType}
-                variant='outline'>
-                {typeLabel}
-              </Badge>
-              <span className='text-xs text-muted-foreground'>{t`Edit placed token`}</span>
-            </div>
-          </div>
-        </header>
-        <div className='min-h-0 flex-1 overflow-y-auto p-4'>
-          <form.Subscribe selector={(state) => state.isSubmitting}>
-            {(submitting) => (
-              <fieldset
-                disabled={submitting || uploading}
-                className='grid min-w-0 gap-4'>
-                <section
-                  className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-6 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'
-                  aria-label={t`Identity`}>
-                  <div className='grid min-w-0 gap-6 @lg:grid-cols-[10rem_minmax(0,1fr)]'>
-                    <form.Subscribe
-                      selector={(state) => state.values.iconAssetId}>
-                      {(iconAssetId) => {
-                        const assetPreview =
-                          uploadedIcon && iconAssetId === uploadedIcon.id
-                            ? (uploadedIconUrl ?? null)
-                            : iconAssetId === tokenMetadata.iconAssetId
-                              ? (savedIconAssetUrl ?? null)
-                              : null;
-                        const appearanceForm =
-                          form as unknown as TokenMetadataFormApi;
-                        return (
-                          <div className='grid w-full max-w-52 min-w-0 content-start gap-3 justify-self-center'>
-                            <IconPresetField
-                              form={appearanceForm}
-                              assetPreview={assetPreview}
-                              fileInputRef={fileInputRef}
-                              onUpload={handleIconUpload}
-                              uploading={uploading}
-                              tokenType={tokenType}
-                            />
-                            <TokenSizeField
-                              form={appearanceForm}
-                              assetPreview={assetPreview}
-                            />
-                          </div>
-                        );
-                      }}
-                    </form.Subscribe>
-                    <div className='min-w-0'>
-                      <div className='grid gap-4 sm:grid-cols-2'>
-                        <form.AppField name='nameOverride'>
-                          {({ TextField }) => (
-                            <TextField
-                              aria-label={t`Name override`}
-                              label={t`Name override`}
-                              required={false}
-                              placeholder={token.template.name}
-                            />
-                          )}
-                        </form.AppField>
-                        <form.AppField name='visibility'>
-                          {({ SelectField }) => (
-                            <SelectField
-                              fullWidth
-                              disabled={!canManageVisibility}
-                              items={visibilityOptions}
-                              label={t`Visibility ( on the map )`}
-                              placeholder={t`Select visibility`}
-                            />
-                          )}
-                        </form.AppField>
-                      </div>
-                      <div className='mt-4 grid gap-4 sm:grid-cols-2'>
-                        <div className='grid content-start gap-2'>
-                          <Label>{t`Type`}</Label>
-                          <form.AppField name='metadata.type'>
-                            {(field) => (
-                              <TypeSelect
-                                type={field.state.value as TokenTemplateType}
-                                onChange={field.handleChange}
-                              />
-                            )}
-                          </form.AppField>
+        </div>
+      </header>
+      <div className='min-h-0 flex-1 overflow-y-auto p-4'>
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(submitting) => (
+            <fieldset
+              disabled={submitting || uploading}
+              className='grid min-w-0 gap-4'>
+              <section
+                className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-6 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'
+                aria-label={t`Identity`}>
+                <div className='grid min-w-0 gap-6 @lg:grid-cols-[10rem_minmax(0,1fr)]'>
+                  <form.Subscribe
+                    selector={(state) => state.values.iconAssetId}>
+                    {(iconAssetId) => {
+                      const assetPreview =
+                        uploadedIcon && iconAssetId === uploadedIcon.id
+                          ? (uploadedIconUrl ?? null)
+                          : iconAssetId === tokenMetadata.iconAssetId
+                            ? (savedIconAssetUrl ?? null)
+                            : null;
+                      const appearanceForm =
+                        form as unknown as TokenMetadataFormApi;
+                      return (
+                        <div className='grid w-full max-w-52 min-w-0 content-start gap-3 justify-self-center'>
+                          <IconPresetField
+                            form={appearanceForm}
+                            assetPreview={assetPreview}
+                            fileInputRef={fileInputRef}
+                            onUpload={handleIconUpload}
+                            uploading={uploading}
+                            tokenType={tokenType}
+                          />
+                          <TokenSizeField
+                            form={appearanceForm}
+                            assetPreview={assetPreview}
+                          />
                         </div>
-                        <form.AppField name='metadata.stepCount'>
-                          {({ NumberField }) => (
-                            <NumberField
-                              aria-label={t`Movement`}
-                              label={t`Movement`}
-                              optional
+                      );
+                    }}
+                  </form.Subscribe>
+                  <div className='min-w-0'>
+                    <div className='grid gap-4 sm:grid-cols-2'>
+                      <form.AppField name='nameOverride'>
+                        {({ TextField }) => (
+                          <TextField
+                            aria-label={t`Name override`}
+                            label={t`Name override`}
+                            required={false}
+                            placeholder={token.template.name}
+                          />
+                        )}
+                      </form.AppField>
+                      <form.AppField name='visibility'>
+                        {({ SelectField }) => (
+                          <SelectField
+                            fullWidth
+                            disabled={!canManageVisibility}
+                            items={visibilityOptions}
+                            label={t`Visibility ( on the map )`}
+                            placeholder={t`Select visibility`}
+                          />
+                        )}
+                      </form.AppField>
+                    </div>
+                    <div className='mt-4 grid gap-4 sm:grid-cols-2'>
+                      <div className='grid content-start gap-2'>
+                        <Label>{t`Type`}</Label>
+                        <form.AppField name='metadata.type'>
+                          {(field) => (
+                            <TypeSelect
+                              type={field.state.value as TokenTemplateType}
+                              onChange={field.handleChange}
                             />
                           )}
                         </form.AppField>
                       </div>
-                      <div className='mt-4'>
-                        <form.AppField name='description'>
-                          {({ TextareaField }) => (
-                            <TextareaField
-                              aria-label={t`Description`}
-                              label={t`Description`}
-                              className='min-h-20'
-                              optional
-                              placeholder={t`Appearance, role, and background…`}
-                            />
-                          )}
-                        </form.AppField>
-                      </div>
+                      <form.AppField name='metadata.stepCount'>
+                        {({ NumberField }) => (
+                          <NumberField
+                            aria-label={t`Movement`}
+                            label={t`Movement`}
+                            optional
+                          />
+                        )}
+                      </form.AppField>
+                    </div>
+                    <div className='mt-4'>
+                      <form.AppField name='description'>
+                        {({ TextareaField }) => (
+                          <TextareaField
+                            aria-label={t`Description`}
+                            label={t`Description`}
+                            className='min-h-20'
+                            optional
+                            placeholder={t`Appearance, role, and background…`}
+                          />
+                        )}
+                      </form.AppField>
                     </div>
                   </div>
-                  <p className='mt-4 border-t pt-3 text-xs text-muted-foreground'>{t`Changes apply to this map token. The template stays unchanged.`}</p>
-                </section>
-                <MetadataSectionTabs
-                  activeSection={activeSection}
-                  form={form as unknown as TokenMetadataFormApi}
-                  setActiveSection={setActiveSection}
-                />
-                <details className='text-xs text-muted-foreground'>
-                  <summary className='cursor-pointer py-3'>{t`Token details`}</summary>
-                  <dl className='grid gap-2 border-t py-3'>
-                    <RecordDetail
-                      label={t`Position`}
-                      value={`${token.posX}, ${token.posY}`}
-                    />
-                    <RecordDetail
-                      label={t`Facing`}
-                      value={`${token.rotation}°`}
-                    />
-                    <RecordDetail label={t`Token ID`} value={token.id} />
-                    <RecordDetail label={t`Map ID`} value={token.mapId} />
-                    <RecordDetail
-                      label={t`Owner`}
-                      value={userNameById(token.ownerId) ?? '—'}
-                    />
-                    <RecordDetail
-                      label={t`Modified by`}
-                      value={userNameById(token.modifiedBy) ?? '—'}
-                    />
-                    <RecordDetail
-                      label={t`Version`}
-                      value={String(token.version)}
-                    />
-                    <RecordDetail
-                      label={t`Created`}
-                      value={token.createdAt.toLocaleString(i18n.locale)}
-                    />
-                    <RecordDetail
-                      label={t`Updated`}
-                      value={token.updatedAt.toLocaleString(i18n.locale)}
-                    />
-                  </dl>
-                </details>
-              </fieldset>
-            )}
-          </form.Subscribe>
-        </div>
-        <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
-          <form.Subscribe
-            selector={(state) =>
-              [state.isDirty, state.isSubmitting, state.isValid] as const
-            }>
-            {([dirty, submitting, valid]) => (
-              <>
-                <p
-                  role='status'
-                  className='text-xs text-muted-foreground max-[39.999rem]:basis-full'>
-                  {uploading
-                    ? t`Uploading…`
-                    : submitting
-                      ? t`Saving…`
-                      : !valid && form.state.submissionAttempts > 0
-                        ? t`Check the highlighted fields`
-                        : dirty
-                          ? t`Unsaved changes`
-                          : t`All changes saved`}
-                </p>
-                <div className='flex gap-2 max-[39.999rem]:ml-auto'>
-                  <Button
-                    onClick={requestClose}
-                    disabled={submitting || uploading}
-                    type='button'
-                    variant='ghost'>{t`Cancel`}</Button>
-                  <form.SubmitButton
-                    disabled={!dirty || submitting || uploading}>
-                    <Save className='size-4' />
-                    {t`Save changes`}
-                  </form.SubmitButton>
                 </div>
-              </>
-            )}
-          </form.Subscribe>
-        </footer>
-      </form.AppForm>
-    </form>
+                <p className='mt-4 border-t pt-3 text-xs text-muted-foreground'>{t`Changes apply to this map token. The template stays unchanged.`}</p>
+              </section>
+              <MetadataSectionTabs
+                activeSection={activeSection}
+                form={form as unknown as TokenMetadataFormApi}
+                setActiveSection={setActiveSection}
+              />
+              <details className='text-xs text-muted-foreground'>
+                <summary className='cursor-pointer py-3'>{t`Token details`}</summary>
+                <dl className='grid gap-2 border-t py-3'>
+                  <RecordDetail
+                    label={t`Position`}
+                    value={`${token.posX}, ${token.posY}`}
+                  />
+                  <RecordDetail
+                    label={t`Facing`}
+                    value={`${token.rotation}°`}
+                  />
+                  <RecordDetail label={t`Token ID`} value={token.id} />
+                  <RecordDetail label={t`Map ID`} value={token.mapId} />
+                  <RecordDetail
+                    label={t`Owner`}
+                    value={userNameById(token.ownerId) ?? '—'}
+                  />
+                  <RecordDetail
+                    label={t`Modified by`}
+                    value={userNameById(token.modifiedBy) ?? '—'}
+                  />
+                  <RecordDetail
+                    label={t`Version`}
+                    value={String(token.version)}
+                  />
+                  <RecordDetail
+                    label={t`Created`}
+                    value={token.createdAt.toLocaleString(i18n.locale)}
+                  />
+                  <RecordDetail
+                    label={t`Updated`}
+                    value={token.updatedAt.toLocaleString(i18n.locale)}
+                  />
+                </dl>
+              </details>
+            </fieldset>
+          )}
+        </form.Subscribe>
+      </div>
+      <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
+        <form.Subscribe
+          selector={(state) =>
+            [state.isDirty, state.isSubmitting, state.isValid] as const
+          }>
+          {([dirty, submitting, valid]) => (
+            <>
+              <p
+                role='status'
+                className='text-xs text-muted-foreground max-[39.999rem]:basis-full'>
+                {uploading
+                  ? t`Uploading…`
+                  : submitting
+                    ? t`Saving…`
+                    : !valid && form.state.submissionAttempts > 0
+                      ? t`Check the highlighted fields`
+                      : dirty
+                        ? t`Unsaved changes`
+                        : t`All changes saved`}
+              </p>
+              <div className='flex gap-2 max-[39.999rem]:ml-auto'>
+                <Button
+                  onClick={requestClose}
+                  disabled={submitting || uploading}
+                  type='button'
+                  variant='ghost'>{t`Cancel`}</Button>
+                <form.SubmitButton
+                  disabled={!dirty || submitting || uploading}>
+                  <Save className='size-4' />
+                  {t`Save changes`}
+                </form.SubmitButton>
+              </div>
+            </>
+          )}
+        </form.Subscribe>
+      </footer>
+    </form.Form>
   );
   return (
     <>

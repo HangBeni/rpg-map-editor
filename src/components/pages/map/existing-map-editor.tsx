@@ -16,6 +16,7 @@ export function ExistingMapEditor({
   sessionToolbar,
   sessionShowTiles = false,
   sessionExpiresAt,
+  sessionCurrentMapId,
 }: {
   id: string;
   sessionId?: string;
@@ -23,6 +24,7 @@ export function ExistingMapEditor({
   sessionToolbar?: 'open' | 'closed';
   sessionShowTiles?: boolean;
   sessionExpiresAt?: Date;
+  sessionCurrentMapId?: string | null;
 }) {
   const { queryClient, trpc, trpcClient } = useRouteContext({
     from: '/_protected',
@@ -102,6 +104,7 @@ export function ExistingMapEditor({
         sessionId={sessionId}
         sessionShowTiles={sessionShowTiles}
         sessionExpiresAt={sessionExpiresAt}
+        sessionCurrentMapId={sessionCurrentMapId}
         changingTileVisibility={changingTileVisibility}
         onSessionTileVisibilityChange={
           sessionId

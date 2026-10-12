@@ -8,7 +8,9 @@ import {
   Grid3X3,
   Hand,
   MousePointer2,
+  NotebookTabs,
   Paintbrush,
+  ScrollText,
   Undo2,
   ZoomIn,
   ZoomOut,
@@ -19,7 +21,7 @@ import type { EditorTool } from '@/utils/editor-types';
 
 import { SharePopover } from './share-popover';
 
-export function EditorFooter({
+export function EditorToolbar({
   playMode = false,
   showMapShare = true,
   showTileToggle = true,
@@ -29,6 +31,11 @@ export function EditorFooter({
   fogOpen,
   fogDisabled,
   onToggleFog,
+  canManageHelpers,
+  placingHelper,
+  onToggleHelper,
+  showHelperNotes,
+  onToggleShowHelperNotes,
   canRedo,
   canUndo,
   mapId,
@@ -56,6 +63,11 @@ export function EditorFooter({
   fogOpen?: boolean;
   fogDisabled?: boolean;
   onToggleFog?: () => void;
+  canManageHelpers?: boolean;
+  placingHelper?: boolean;
+  onToggleHelper?: () => void;
+  showHelperNotes?: boolean;
+  onToggleShowHelperNotes?: () => void;
   canRedo?: boolean;
   canUndo?: boolean;
   mapId?: string;
@@ -80,7 +92,7 @@ export function EditorFooter({
       data-token-drag-cancel-zone='true'
       className='pointer-events-none absolute inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex flex-wrap items-end justify-center gap-2 [&_button]:h-7 [&_button]:min-w-11 [&_svg]:size-4'>
       <div
-        className='pointer-events-auto flex max-w-full flex-wrap items-center justify-center rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'
+        className='pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'
         role='toolbar'
         aria-label={t`Map tools`}>
         <IconButton
@@ -102,6 +114,14 @@ export function EditorFooter({
             disabled={fogDisabled}
             onClick={onToggleFog}>
             <CloudFog />
+          </IconButton>
+        )}
+        {canManageHelpers && (
+          <IconButton
+            active={placingHelper}
+            label={t`Place GM note`}
+            onClick={onToggleHelper}>
+            <ScrollText />
           </IconButton>
         )}
         {!playMode && (
@@ -130,7 +150,7 @@ export function EditorFooter({
         )}
       </div>
       <div
-        className='pointer-events-auto flex max-w-full flex-wrap items-center justify-center rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'
+        className='pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'
         role='toolbar'
         aria-label={t`Map view`}>
         <IconButton label={t`Zoom out`} onClick={onZoomOut}>
@@ -165,6 +185,14 @@ export function EditorFooter({
             label={t`Show tiles`}
             onClick={onToggleShowTiles}>
             <Eye />
+          </IconButton>
+        )}
+        {canManageHelpers && (
+          <IconButton
+            active={showHelperNotes}
+            label={showHelperNotes ? t`Hide GM notes` : t`Show GM notes`}
+            onClick={onToggleShowHelperNotes}>
+            <NotebookTabs />
           </IconButton>
         )}
       </div>

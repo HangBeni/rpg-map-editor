@@ -11,6 +11,7 @@ import type {
 } from '@/db/schemas/tile-definition/validation';
 import { uploadAsset } from '@/server/upload-asset';
 import type { EditorTool } from '@/utils/editor-types';
+import { compressImage } from '@/utils/image-upload';
 
 export function useMapTileLibrary({
   canWrite,
@@ -123,7 +124,7 @@ export function useMapTileLibrary({
   );
   const handleUploadTileAsset = useCallback(async (file: File) => {
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', await compressImage(file));
     formData.append('folder', 'tiles');
     return uploadAsset({ data: formData });
   }, []);

@@ -13,6 +13,7 @@ import {
   mapFogGroup,
   tokenInstance,
   note,
+  gmHelperNote,
 } from '@/db/schema';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -95,9 +96,14 @@ async function copyMapContent(
     .from(tokenInstance)
     .where(eq(tokenInstance.mapId, sourceMapId));
   const notes = await tx.select().from(note).where(eq(note.mapId, sourceMapId));
+  const helperNotes = await tx
+    .select()
+    .from(gmHelperNote)
+    .where(eq(gmHelperNote.mapId, sourceMapId));
   const idMap = new Map<string, string>();
   // No cross-token/note foreign keys exist. Asset/template and user IDs stay shared.
-  for (const row of [...tokens, ...notes]) idMap.set(row.id, ulid());
+  for (const row of [...tokens, ...notes, ...helperNotes])
+    idMap.set(row.id, ulid());
   // Bound each insert below PostgreSQL's parameter limit for large saved maps.
   for (let offset = 0; offset < chunks.length; offset += 500) {
     await tx
@@ -127,6 +133,18 @@ async function copyMapContent(
         mapId: playId,
         createdAt: undefined,
         updatedAt: undefined,
+      }))
+    );
+  }
+  for (let offset = 0; offset < helperNotes.length; offset += 500) {
+    await tx.insert(gmHelperNote).values(
+      helperNotes.slice(offset, offset + 500).map((row) => ({
+        ...row,
+        id: idMap.get(row.id)!,
+        mapId: playId,
+        createdAt: undefined,
+        updatedAt: undefined,
+        revision: 1,
       }))
     );
   }

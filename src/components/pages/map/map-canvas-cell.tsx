@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 
+import type { GmHelperNote } from '@/db/schemas/gm-helper-note/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
@@ -9,6 +10,7 @@ import { isTokenVisibleThroughFog } from '@/utils/map-fog';
 import { getTileTextColor } from '@/utils/tile-data';
 import { getTokenGridSize } from '@/utils/token-instance';
 
+import { GmHelperNoteMarker } from './gm-helper-note-marker';
 import { MapTokenMarker } from './map-token-marker';
 
 function getVisibleTokens(
@@ -25,6 +27,7 @@ function getVisibleTokens(
 }
 
 export const EMPTY_TOKENS: PlacedToken[] = [];
+export const EMPTY_GM_HELPERS: GmHelperNote[] = [];
 
 export const MapCanvasCell = memo(function MapCanvasCell({
   blockCellSelection,
@@ -37,6 +40,9 @@ export const MapCanvasCell = memo(function MapCanvasCell({
   hiddenFog,
   highlighted,
   noteCount,
+  gmHelperNotes,
+  onOpenGmHelper,
+  onPlaceGmHelper,
   onPlaceToken,
   onRotateToken,
   onRotationCancelChange,
@@ -60,6 +66,9 @@ export const MapCanvasCell = memo(function MapCanvasCell({
   hiddenFog?: ReadonlySet<string>;
   highlighted: boolean;
   noteCount: number;
+  gmHelperNotes: GmHelperNote[];
+  onOpenGmHelper: (note: GmHelperNote) => void;
+  onPlaceGmHelper?: (position: DragPoint) => void;
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
   onRotationCancelChange: (cancel: (() => void) | null) => void;
@@ -74,6 +83,10 @@ export const MapCanvasCell = memo(function MapCanvasCell({
   tokens: PlacedToken[];
 }) {
   const selectCell = () => {
+    if (onPlaceGmHelper) {
+      onPlaceGmHelper({ x: column, y: row });
+      return;
+    }
     if (blockCellSelection) return;
     if (onPlaceToken?.({ x: column, y: row })) return;
     onSelectCell(
@@ -190,6 +203,16 @@ export const MapCanvasCell = memo(function MapCanvasCell({
           )}>
           {noteCount > 1 ? noteCount : null}
         </span>
+      )}
+      {gmHelperNotes.length > 0 && (
+        <GmHelperNoteMarker
+          cellSize={cellSize}
+          notes={gmHelperNotes}
+          onOpen={(note) => {
+            if (onPlaceGmHelper) onPlaceGmHelper({ x: column, y: row });
+            else onOpenGmHelper(note);
+          }}
+        />
       )}
       {unfoggedTokens.length > 1 && (
         <span className='pointer-events-none absolute right-0 bottom-0 z-10 rounded bg-slate-950 px-0.5 text-[9px] text-amber-200'>

@@ -19,12 +19,17 @@ export function TextareaField({
 }: TextareaProps) {
   const field = useFieldContext<string | null>();
   const error = getFieldErrorMessage(field);
-  const { className, ...rest } = props;
+  const {
+    className,
+    id = `${field.form.formId}-${field.name}`,
+    ...rest
+  } = props;
 
   return (
     <div className='flex flex-col gap-2'>
       {label && (
         <Label
+          htmlFor={id}
           className={cn(
             'gap-1 text-sm leading-none font-medium',
             error && 'text-destructive'
@@ -34,6 +39,10 @@ export function TextareaField({
         </Label>
       )}
       <Textarea
+        id={id}
+        name={field.name}
+        onBlur={field.handleBlur}
+        aria-invalid={!!error}
         className={cn(
           'resize-none',
           error && 'border-destructive focus-visible:ring-destructive',

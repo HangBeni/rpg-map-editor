@@ -190,6 +190,7 @@ function SessionContent({ sessionId }: { sessionId: string }) {
         sessionId={sessionId}
         sessionShowTiles={session.showTiles}
         sessionExpiresAt={session.expiresAt}
+        sessionCurrentMapId={session.currentMapId}
         sessionToolbar={sessionToolbarOpen ? 'open' : 'closed'}
         sessionControls={
           isGm && (

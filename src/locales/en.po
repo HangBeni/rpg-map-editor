@@ -70,18 +70,22 @@ msgstr ""
 
 msgid ""
 "\n"
-"          Drag on the image to select a crop area. The original image is kept;\n"
-"          the result is saved as a new image.\n"
-"        "
+"        Drag on the image to select a crop area. The original image is kept;\n"
+"        the result is saved as a new image.\n"
+"      "
 msgstr ""
 "\n"
-"          Drag on the image to select a crop area. The original image is kept;\n"
-"          the result is saved as a new image.\n"
-"        "
+"        Drag on the image to select a crop area. The original image is kept;\n"
+"        the result is saved as a new image.\n"
+"      "
 
 #. placeholder {0}: group.tiles.length
 msgid "{0} cells"
 msgstr "{0} cells"
+
+#. placeholder {0}: notes.length
+msgid "{0} GM notes"
+msgstr "{0} GM notes"
 
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
@@ -207,6 +211,30 @@ msgstr "Attribute"
 msgid "Attributes"
 msgstr "Attributes"
 
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Audio could not be loaded."
+msgstr "Audio could not be loaded."
+
+msgid "Audio file"
+msgstr "Audio file"
+
+msgid "Audio file contents do not match the file type"
+msgstr "Audio file contents do not match the file type"
+
+msgid "Audio finished"
+msgstr "Audio finished"
+
+msgid "Audio must be smaller than 16 MB"
+msgstr "Audio must be smaller than 16 MB"
+
+msgid "Audio paused"
+msgstr "Audio paused"
+
+msgid "Audio preview for GM"
+msgstr "Audio preview for GM"
+
 msgid "Back to dashboard"
 msgstr "Back to dashboard"
 
@@ -255,11 +283,30 @@ msgstr "Check the highlighted fields"
 msgid "Check this section"
 msgstr "Check this section"
 
+msgid "Choose a cell inside the map boundary."
+msgstr "Choose a cell inside the map boundary."
+
+#. placeholder {0}: gmHelpers.movingName
+msgid "Choose a cell to move {0}"
+msgstr "Choose a cell to move {0}"
+
+msgid "Choose a cell to place a GM note"
+msgstr "Choose a cell to place a GM note"
+
 msgid "Choose a cell to place the token"
 msgstr "Choose a cell to place the token"
 
+msgid "Choose a map cell for this note."
+msgstr "Choose a map cell for this note."
+
+msgid "Choose a non-empty file"
+msgstr "Choose a non-empty file"
+
 msgid "Choose Add or Remove to paint"
 msgstr "Choose Add or Remove to paint"
+
+msgid "Choose an image or audio file first."
+msgstr "Choose an image or audio file first."
 
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
@@ -288,11 +335,17 @@ msgstr "Compared with a 1 × 1 token"
 msgid "Complex tile manager"
 msgstr "Complex tile manager"
 
+msgid "Content type"
+msgstr "Content type"
+
 msgid "Could not add map"
 msgstr "Could not add map"
 
 msgid "Could not change role"
 msgstr "Could not change role"
+
+msgid "Could not delete GM note"
+msgstr "Could not delete GM note"
 
 msgid "Could not load sessions"
 msgstr "Could not load sessions"
@@ -300,8 +353,17 @@ msgstr "Could not load sessions"
 msgid "Could not load users"
 msgstr "Could not load users"
 
+msgid "Could not move GM note"
+msgstr "Could not move GM note"
+
 msgid "Could not open session"
 msgstr "Could not open session"
+
+msgid "Could not present this note"
+msgstr "Could not present this note"
+
+msgid "Could not save GM note"
+msgstr "Could not save GM note"
 
 msgid "Could not save token"
 msgstr "Could not save token"
@@ -348,6 +410,9 @@ msgstr "Created"
 msgid "Crop and rotate image"
 msgstr "Crop and rotate image"
 
+msgid "Ctrl/Cmd+Enter to save"
+msgstr "Ctrl/Cmd+Enter to save"
+
 msgid "Dark"
 msgstr "Dark"
 
@@ -381,11 +446,20 @@ msgstr "Delete all"
 msgid "Delete image"
 msgstr "Delete image"
 
+msgid "Delete note"
+msgstr "Delete note"
+
+msgid "Delete this note?"
+msgstr "Delete this note?"
+
 msgid "Description"
 msgstr "Description"
 
 msgid "Details"
 msgstr "Details"
+
+msgid "Dismiss presentation for me"
+msgstr "Dismiss presentation for me"
 
 msgid "Double-click a region to select its group."
 msgstr "Double-click a region to select its group."
@@ -409,6 +483,9 @@ msgstr "Edit {0}"
 
 msgid "Edit {tokenName}"
 msgstr "Edit {tokenName}"
+
+msgid "Edit GM note"
+msgstr "Edit GM note"
 
 msgid "Edit image"
 msgstr "Edit image"
@@ -442,6 +519,9 @@ msgstr "Email not verified"
 
 msgid "Email or Username"
 msgstr "Email or Username"
+
+msgid "Enable session audio"
+msgstr "Enable session audio"
 
 msgid "English"
 msgstr "English"
@@ -493,8 +573,8 @@ msgstr "Failed to save the complex tile"
 msgid "Failed to save the manipulated image"
 msgstr "Failed to save the manipulated image"
 
-msgid "Failed to save the uploaded image"
-msgstr "Failed to save the uploaded image"
+msgid "Failed to save the uploaded media"
+msgstr "Failed to save the uploaded media"
 
 msgid "Failed to upload texture"
 msgstr "Failed to upload texture"
@@ -507,6 +587,9 @@ msgstr "Filter by tags"
 
 msgid "Fit map"
 msgstr "Fit map"
+
+msgid "Focus note on map"
+msgstr "Focus note on map"
 
 msgid "Fog cells"
 msgstr "Fog cells"
@@ -532,8 +615,35 @@ msgstr "Full sheet"
 msgid "GM"
 msgstr "GM"
 
+msgid "GM description (optional)"
+msgstr "GM description (optional)"
+
+msgid "GM note · private"
+msgstr "GM note · private"
+
+msgid "GM note deleted"
+msgstr "GM note deleted"
+
+msgid "GM note moved"
+msgstr "GM note moved"
+
+msgid "GM note placed"
+msgstr "GM note placed"
+
+msgid "GM note saved"
+msgstr "GM note saved"
+
+msgid "GM notes"
+msgstr "GM notes"
+
+msgid "GM notes could not be loaded."
+msgstr "GM notes could not be loaded."
+
 msgid "GM only"
 msgstr "GM only"
+
+msgid "GM presentation"
+msgstr "GM presentation"
 
 msgid "Go back"
 msgstr "Go back"
@@ -586,6 +696,9 @@ msgstr "Hide"
 #. placeholder {0}: group.name
 msgid "Hide {0}"
 msgstr "Hide {0}"
+
+msgid "Hide GM notes"
+msgstr "Hide GM notes"
 
 msgid "Hide session controls"
 msgstr "Hide session controls"
@@ -641,6 +754,9 @@ msgstr "Item name"
 msgid "Join"
 msgstr "Join"
 
+msgid "JPEG, PNG or WebP · up to 8 MB"
+msgstr "JPEG, PNG or WebP · up to 8 MB"
+
 msgid "Key is required"
 msgstr "Key is required"
 
@@ -652,6 +768,9 @@ msgstr "Layer dimensions must fit within a 10x10 grid"
 
 msgid "Layers (top first)"
 msgstr "Layers (top first)"
+
+msgid "Leave the file empty to keep the current media."
+msgstr "Leave the file empty to keep the current media."
 
 msgid "Library"
 msgstr "Library"
@@ -676,6 +795,9 @@ msgstr "Loading live tokens…"
 
 msgid "Loading map viewers…"
 msgstr "Loading map viewers…"
+
+msgid "Loading media…"
+msgstr "Loading media…"
 
 msgid "Loading more"
 msgstr "Loading more"
@@ -729,6 +851,9 @@ msgstr "Map with id {input} not found"
 msgid "Maps"
 msgstr "Maps"
 
+msgid "Media could not be loaded."
+msgstr "Media could not be loaded."
+
 msgid "Mine"
 msgstr "Mine"
 
@@ -737,6 +862,9 @@ msgstr "Modified by"
 
 msgid "Monster"
 msgstr "Monster"
+
+msgid "Move"
+msgstr "Move"
 
 msgid "Move down"
 msgstr "Move down"
@@ -749,6 +877,12 @@ msgstr "Move value inline with attribute"
 
 msgid "Movement"
 msgstr "Movement"
+
+msgid "MP3 or WAV · up to 16 MB"
+msgstr "MP3 or WAV · up to 16 MB"
+
+msgid "Mute session audio"
+msgstr "Mute session audio"
 
 msgid "Name"
 msgstr "Name"
@@ -894,6 +1028,9 @@ msgstr "Only map owners and GMs can create GM-only notes"
 msgid "Only map owners and GMs can paint tiles"
 msgstr "Only map owners and GMs can paint tiles"
 
+msgid "Only map owners and GMs can upload helper media"
+msgstr "Only map owners and GMs can upload helper media"
+
 msgid "Only map owners can perform this action"
 msgstr "Only map owners can perform this action"
 
@@ -930,6 +1067,10 @@ msgstr "Only the note author, map owners, and GMs can modify notes"
 msgid "Open {title}"
 msgstr "Open {title}"
 
+#. placeholder {0}: single.name
+msgid "Open GM note: {0}"
+msgstr "Open GM note: {0}"
+
 msgid "Open map"
 msgstr "Open map"
 
@@ -957,6 +1098,9 @@ msgstr "Pan"
 msgid "Password"
 msgstr "Password"
 
+msgid "Pause"
+msgstr "Pause"
+
 msgid "People viewing this map"
 msgstr "People viewing this map"
 
@@ -969,11 +1113,29 @@ msgstr "Personality, ideals, bonds, backstory…"
 msgid "Pick a saved map to copy into this session."
 msgstr "Pick a saved map to copy into this session."
 
+msgid "Picture"
+msgstr "Picture"
+
+msgid "Picture could not be loaded."
+msgstr "Picture could not be loaded."
+
+msgid "Picture file"
+msgstr "Picture file"
+
+msgid "Picture shared with players"
+msgstr "Picture shared with players"
+
+msgid "Place GM note"
+msgstr "Place GM note"
+
 msgid "Placed token saved"
 msgstr "Placed token saved"
 
 msgid "Play"
 msgstr "Play"
+
+msgid "Play for players"
+msgstr "Play for players"
 
 msgid "Play maps use session membership and cannot be shared individually"
 msgstr "Play maps use session membership and cannot be shared individually"
@@ -981,11 +1143,35 @@ msgstr "Play maps use session membership and cannot be shared individually"
 msgid "Player"
 msgstr "Player"
 
+msgid "Player audio paused"
+msgstr "Player audio paused"
+
+msgid "Player audio playing"
+msgstr "Player audio playing"
+
+msgid "Player audio queued"
+msgstr "Player audio queued"
+
 msgid "Player controlled heroes"
 msgstr "Player controlled heroes"
 
+msgid "Player presentation controls"
+msgstr "Player presentation controls"
+
+msgid "Player-safe alt text"
+msgstr "Player-safe alt text"
+
+msgid "Players will see this excerpt:"
+msgstr "Players will see this excerpt:"
+
 msgid "Position"
 msgstr "Position"
+
+msgid "Presentation updated for players"
+msgstr "Presentation updated for players"
+
+msgid "Preview"
+msgstr "Preview"
 
 #. placeholder {0}: map.name
 msgid "Preview of {0}"
@@ -999,6 +1185,9 @@ msgstr "Private"
 
 msgid "Private ( Share later )"
 msgstr "Private ( Share later )"
+
+msgid "Private to GMs. Reveal content using the player presentation actions."
+msgstr "Private to GMs. Reveal content using the player presentation actions."
 
 msgid "Proceed"
 msgstr "Proceed"
@@ -1209,6 +1398,9 @@ msgstr "Select users to share this map with."
 msgid "Select visibility"
 msgstr "Select visibility"
 
+msgid "Selected text:"
+msgstr "Selected text:"
+
 msgid "Selected token"
 msgstr "Selected token"
 
@@ -1220,6 +1412,12 @@ msgstr "Send backward"
 
 msgid "Send note"
 msgstr "Send note"
+
+msgid "Session audio"
+msgstr "Session audio"
+
+msgid "Session audio volume"
+msgstr "Session audio volume"
 
 msgid "Session expired"
 msgstr "Session expired"
@@ -1235,6 +1433,9 @@ msgstr "Session name must be at most 60 characters"
 
 msgid "Session not available"
 msgstr "Session not available"
+
+msgid "Session presentation is unavailable."
+msgstr "Session presentation is unavailable."
 
 msgid "Session unavailable"
 msgstr "Session unavailable"
@@ -1254,6 +1455,9 @@ msgstr "Share {0}"
 
 msgid "Share map"
 msgstr "Share map"
+
+msgid "Share this map with the session before presenting its notes."
+msgstr "Share this map with the session before presenting its notes."
 
 msgid "Share with..."
 msgstr "Share with..."
@@ -1278,6 +1482,15 @@ msgstr "Sheet sections"
 
 msgid "Sheets"
 msgstr "Sheets"
+
+msgid "Show GM notes"
+msgstr "Show GM notes"
+
+msgid "Show picture to players"
+msgstr "Show picture to players"
+
+msgid "Show selection to players"
+msgstr "Show selection to players"
 
 msgid "Show session controls"
 msgstr "Show session controls"
@@ -1312,11 +1525,17 @@ msgstr "Source map"
 msgid "Source map not found"
 msgstr "Source map not found"
 
+msgid "Start audio"
+msgstr "Start audio"
+
 msgid "Start session"
 msgstr "Start session"
 
 msgid "Start with a 16×16 grid. Your map grows as you add content."
 msgstr "Start with a 16×16 grid. Your map grows as you add content."
+
+msgid "Stop"
+msgstr "Stop"
 
 msgid "Stored textures"
 msgstr "Stored textures"
@@ -1346,6 +1565,12 @@ msgstr "Template: {0}"
 msgid "Terrain"
 msgstr "Terrain"
 
+msgid "Text"
+msgstr "Text"
+
+msgid "Text shared with players"
+msgstr "Text shared with players"
+
 msgid "Texture deleted"
 msgstr "Texture deleted"
 
@@ -1358,14 +1583,17 @@ msgstr "Theme"
 msgid "This asset is not stored in object storage"
 msgstr "This asset is not stored in object storage"
 
+msgid "This file type is not supported"
+msgstr "This file type is not supported"
+
 msgid "This fog group changed. Cancel your edit and select it again."
 msgstr "This fog group changed. Cancel your edit and select it again."
 
 msgid "This fog group changed. Try again."
 msgstr "This fog group changed. Try again."
 
-msgid "This image is still in use"
-msgstr "This image is still in use"
+msgid "This media is still in use"
+msgstr "This media is still in use"
 
 #. placeholder {0}: status.expiresAt.toLocaleString(i18n.locale)
 msgid "This session expired on {0}. Its play maps are no longer accessible."
@@ -1425,6 +1653,9 @@ msgstr "Token template saved"
 msgid "Tokens"
 msgstr "Tokens"
 
+msgid "Too long context to show players"
+msgstr "Too long context to show players"
+
 msgid "Try Again"
 msgstr "Try Again"
 
@@ -1439,6 +1670,9 @@ msgstr "Undo"
 
 msgid "Unknown user"
 msgstr "Unknown user"
+
+msgid "Unmute session audio"
+msgstr "Unmute session audio"
 
 msgid "Unnamed ability"
 msgstr "Unnamed ability"
@@ -1478,6 +1712,9 @@ msgstr "Uploading"
 
 msgid "Uploading…"
 msgstr "Uploading…"
+
+msgid "Uploads when saved"
+msgstr "Uploads when saved"
 
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"

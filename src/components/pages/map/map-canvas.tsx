@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { toast } from 'sonner';
 
+import type { GmHelperNote } from '@/db/schemas/gm-helper-note/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { Note } from '@/db/schemas/note/validation';
 import type {
@@ -70,6 +71,10 @@ interface MapCanvasProps {
   focusRequest?: MapFocusRequest | null;
   viewRequest?: MapViewRequest | null;
   notesByPosition: ReadonlyMap<string, Note[]>;
+  gmHelperNotes: GmHelperNote[];
+  showGmHelperNotes: boolean;
+  onOpenGmHelper: (note: GmHelperNote) => void;
+  onPlaceGmHelper?: (position: DragPoint) => void;
   panMode: boolean;
   rightClickPans: boolean;
   showGrid: boolean;
@@ -116,6 +121,10 @@ export function MapCanvas({
   focusRequest,
   viewRequest,
   notesByPosition,
+  gmHelperNotes,
+  showGmHelperNotes,
+  onOpenGmHelper,
+  onPlaceGmHelper,
   panMode,
   rightClickPans,
   showGrid,
@@ -252,11 +261,23 @@ export function MapCanvas({
     [cells]
   );
   const tokensByPosition = useMemo(() => getTokensByPosition(tokens), [tokens]);
+  const gmHelperNotesByPosition = useMemo(() => {
+    const groups = new Map<string, GmHelperNote[]>();
+    if (!showGmHelperNotes) return groups;
+    for (const note of gmHelperNotes) {
+      const key = `${note.posX}:${note.posY}`;
+      const group = groups.get(key);
+      if (group) group.push(note);
+      else groups.set(key, [note]);
+    }
+    return groups;
+  }, [gmHelperNotes, showGmHelperNotes]);
   const occupied = useMemo(() => {
     const positions = new Set([
       ...cellByPosition.keys(),
       ...tokensByPosition.keys(),
       ...notesByPosition.keys(),
+      ...gmHelperNotesByPosition.keys(),
       ...strokePreview.keys(),
     ]);
     if (selectedCell) positions.add(`${selectedCell.x}:${selectedCell.y}`);
@@ -265,6 +286,7 @@ export function MapCanvas({
     cellByPosition,
     tokensByPosition,
     notesByPosition,
+    gmHelperNotesByPosition,
     selectedCell,
     strokePreview,
   ]);
@@ -449,6 +471,10 @@ export function MapCanvas({
       });
   };
   const selectPosition = (point: DragPoint) => {
+    if (onPlaceGmHelper) {
+      onPlaceGmHelper(point);
+      return;
+    }
     if (fogTool) {
       onFogPaint?.([point], tileTool === 'fog-remove');
       return;
@@ -558,6 +584,13 @@ export function MapCanvas({
     if (
       !(event.target instanceof Node) ||
       !event.currentTarget.contains(event.target)
+    )
+      return;
+    if (
+      event.button === 0 &&
+      !spacePan &&
+      event.target instanceof Element &&
+      event.target.closest('[data-gm-helper]')
     )
       return;
     if (
@@ -833,6 +866,28 @@ export function MapCanvas({
           onInspectFog?.(groupId);
         }}
         onClickCapture={(event) => {
+          if (
+            onPlaceGmHelper &&
+            event.detail > 0 &&
+            !suppressClick.current &&
+            !spacePan
+          ) {
+            if (
+              !(event.target instanceof Node) ||
+              !event.currentTarget.contains(event.target)
+            )
+              return;
+            event.preventDefault();
+            event.stopPropagation();
+            onPlaceGmHelper(cellAt({ x: event.clientX, y: event.clientY }));
+            return;
+          }
+          if (
+            !spacePan &&
+            event.target instanceof Element &&
+            event.target.closest('[data-gm-helper]')
+          )
+            return;
           if (suppressClick.current || panMode || spacePan || fogTool) {
             event.preventDefault();
             event.stopPropagation();
@@ -934,6 +989,9 @@ export function MapCanvas({
           map={map}
           navigating={navigating}
           notesByPosition={notesByPosition}
+          gmHelperNotesByPosition={gmHelperNotesByPosition}
+          onOpenGmHelper={onOpenGmHelper}
+          onPlaceGmHelper={onPlaceGmHelper}
           occupied={occupied}
           onAreaPointerCancel={onAreaPointerCancel}
           onAreaPointerMove={onAreaPointerMove}

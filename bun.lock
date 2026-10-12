@@ -13,6 +13,7 @@
         "@tailwindcss/vite": "4.3.3",
         "@tanstack/db": "0.11.3",
         "@tanstack/devtools-vite": "0.8.5",
+        "@tanstack/markdown": "1.0.0",
         "@tanstack/react-db": "0.5.3",
         "@tanstack/react-form": "1.33.5",
         "@tanstack/react-form-devtools": "0.2.34",
@@ -787,6 +788,8 @@
     "@tanstack/hotkeys": ["@tanstack/hotkeys@0.11.0", "", { "dependencies": { "@tanstack/store": "^0.11.2" } }, "sha512-uFKTuknj3sNp5ERoxsI0ISMMOVw3KmSkgy2iIcp19QR/zheYm7bkwzNndMv5NDAqhXpavOn6h4A6HPVJFCBXPg=="],
 
     "@tanstack/hotkeys-devtools": ["@tanstack/hotkeys-devtools@1.2.0", "", { "dependencies": { "@tanstack/devtools-ui": "^0.7.1", "@tanstack/devtools-utils": "^0.7.0", "clsx": "^2.1.1", "goober": "^2.1.19", "match-sorter": "^8.3.0", "solid-js": "^1.9.15" }, "peerDependencies": { "@tanstack/hotkeys": "0.11.0" } }, "sha512-i1Fl0V1U6t9R86GQPUBG6AO7JFV0QepYcNZhBj2AIoQoUzv5/bJWBf1PtWSmPSuQJMBiGFkilQGst1hO3dDrGg=="],
+
+    "@tanstack/markdown": ["@tanstack/markdown@1.0.0", "", { "peerDependencies": { "octane": ">=0.1.12", "react": ">=18" }, "optionalPeers": ["octane", "react"] }, "sha512-zE07RepFMbSQlHdnE82twgiVOKy50rP6a/X9UPOOBt8Z8x9lzaPvGpn2zioCnjXMvNt/IQkW5sSalXQ25C/FKw=="],
 
     "@tanstack/match-sorter-utils": ["@tanstack/match-sorter-utils@9.2.6", "", { "dependencies": { "remove-accents": "0.5.0" } }, "sha512-DIpUSOhPfQ7u/qfUi/Wgm0wBO56MyBYXGvnlI0NcauDRPqdBUlAZZjW2Dxm92m+k1UWVhKw8YJ4f47+75Aujyw=="],
 

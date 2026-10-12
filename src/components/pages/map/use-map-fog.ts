@@ -5,17 +5,18 @@ import { useCallback, useMemo, useState } from 'react';
 
 import {
   MAX_FOG_TILES,
+  mapFogGroupSchema,
   type MapFogGroup,
 } from '@/db/schemas/map-fog-group/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { EditorTool } from '@/utils/editor-types';
+import { useAppForm } from '@/utils/form';
 import type { DragPoint } from '@/utils/map-dnd';
 import { getHiddenFogTiles } from '@/utils/map-fog';
 
 export type FogDraft = {
   id?: string;
   expectedVersion?: number;
-  name: string;
   tiles: Set<string>;
 };
 const EMPTY_GROUPS: MapFogGroup[] = [];
@@ -124,10 +125,13 @@ export function useMapFog(
         ? {
             id: group.id,
             expectedVersion: group.version,
-            name: group.name,
             tiles: new Set(group.tiles),
           }
-        : { name: t`Fog group`, tiles: new Set<string>() }
+        : { tiles: new Set<string>() }
+    );
+    form.reset(
+      { name: group?.name ?? t`Fog group` },
+      { keepDefaultValues: true }
     );
     setError('');
     setStatus('');
@@ -165,6 +169,26 @@ export function useMapFog(
       return false;
     }
   };
+  const form = useAppForm({
+    defaultValues: { name: '' },
+    validators: { onSubmit: mapFogGroupSchema.pick({ name: true }) },
+    onSubmit: async ({ value: { name } }) => {
+      if (!map || !draft || pending || !draft.tiles.size) return;
+      if (
+        await run(
+          () =>
+            save.mutateAsync({
+              ...draft,
+              name,
+              mapId: map.id,
+              tiles: [...draft.tiles],
+            }),
+          t`Fog group saved`
+        )
+      )
+        cancel();
+    },
+  });
   return {
     open,
     draft,
@@ -187,21 +211,7 @@ export function useMapFog(
     cancel,
     edit,
     paint,
-    save: async () => {
-      if (!map || !draft || pending) return;
-      if (
-        await run(
-          () =>
-            save.mutateAsync({
-              ...draft,
-              mapId: map.id,
-              tiles: [...draft.tiles],
-            }),
-          t`Fog group saved`
-        )
-      )
-        cancel();
-    },
+    form,
     reveal: async (group: MapFogGroup) => {
       if (pending) return;
       await run(

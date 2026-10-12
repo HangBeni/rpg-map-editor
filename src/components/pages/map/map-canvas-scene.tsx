@@ -1,5 +1,6 @@
 import type { RefObject, PointerEvent } from 'react';
 
+import type { GmHelperNote } from '@/db/schemas/gm-helper-note/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { Note } from '@/db/schemas/note/validation';
 import type { TileAppearance } from '@/db/schemas/tile-definition/validation';
@@ -10,7 +11,11 @@ import type { GridBounds } from '@/utils/map-grid';
 import { getTokenGridSize } from '@/utils/token-instance';
 
 import { type AreaHandle, type MapAreaBounds } from './map-canvas-area';
-import { EMPTY_TOKENS, MapCanvasCell } from './map-canvas-cell';
+import {
+  EMPTY_GM_HELPERS,
+  EMPTY_TOKENS,
+  MapCanvasCell,
+} from './map-canvas-cell';
 import { MapFogOverlay } from './map-fog-overlay';
 
 interface MapCanvasSceneProps {
@@ -32,6 +37,9 @@ interface MapCanvasSceneProps {
   map: MapWithChunks;
   navigating: boolean;
   notesByPosition: ReadonlyMap<string, Note[]>;
+  gmHelperNotesByPosition: ReadonlyMap<string, GmHelperNote[]>;
+  onOpenGmHelper: (note: GmHelperNote) => void;
+  onPlaceGmHelper?: (position: DragPoint) => void;
   occupied: ReadonlySet<string>;
   onAreaPointerCancel: (event: PointerEvent<HTMLElement>) => void;
   onAreaPointerMove: (event: PointerEvent<HTMLElement>) => void;
@@ -89,6 +97,9 @@ export function MapCanvasScene({
   map,
   navigating,
   notesByPosition,
+  gmHelperNotesByPosition,
+  onOpenGmHelper,
+  onPlaceGmHelper,
   occupied,
   onAreaPointerCancel,
   onAreaPointerMove,
@@ -176,7 +187,7 @@ export function MapCanvasScene({
         tileTool !== 'fog-add' &&
         tileTool !== 'fog-remove' && (
           <div
-            className='pointer-events-none absolute border border-sky-300/60 bg-sky-300/10'
+            className='pointer-events-none absolute z-20 border-2 border-sky-300 bg-sky-300/15 shadow-[inset_0_0_0_1px_#082f49]'
             style={{
               left: hover.x * size,
               top: hover.y * size,
@@ -248,6 +259,9 @@ export function MapCanvasScene({
             hiddenFog={canManageFog ? undefined : fogHidden}
             highlighted={focusRequest?.x === x && focusRequest?.y === y}
             noteCount={notesByPosition.get(key)?.length ?? 0}
+            gmHelperNotes={gmHelperNotesByPosition.get(key) ?? EMPTY_GM_HELPERS}
+            onOpenGmHelper={onOpenGmHelper}
+            onPlaceGmHelper={onPlaceGmHelper}
             onPlaceToken={onPlaceToken}
             onRotateToken={onRotateToken}
             onRotationCancelChange={handleRotationCancelChange}

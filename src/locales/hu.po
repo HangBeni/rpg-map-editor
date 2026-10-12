@@ -50,14 +50,18 @@ msgstr "Váratlan hiba történt. Ne aggódj, a csapatunk értesítve lett, és 
 
 msgid ""
 "\n"
-"          Drag on the image to select a crop area. The original image is kept;\n"
-"          the result is saved as a new image.\n"
-"        "
-msgstr "Húzz a képen, hogy kijelöld a vágási területet. Az eredeti kép megmarad, az eredmény új képként mentődik."
+"        Drag on the image to select a crop area. The original image is kept;\n"
+"        the result is saved as a new image.\n"
+"      "
+msgstr "Húzd a képet a vágási terület kiválasztásához. Az eredeti kép megmarad; az eredmény új képként lesz mentve."
 
 #. placeholder {0}: group.tiles.length
 msgid "{0} cells"
 msgstr "{0} mező"
+
+#. placeholder {0}: notes.length
+msgid "{0} GM notes"
+msgstr "{0} GM jegyzet"
 
 #. placeholder {0}: selectedValues.length
 msgid "{0} selected"
@@ -183,6 +187,30 @@ msgstr "Tulajdonság"
 msgid "Attributes"
 msgstr "Tulajdonságok"
 
+msgid "Audio"
+msgstr "Hang"
+
+msgid "Audio could not be loaded."
+msgstr "A hangot nem sikerült betölteni."
+
+msgid "Audio file"
+msgstr "Hangfájl"
+
+msgid "Audio file contents do not match the file type"
+msgstr "A hangfájl tartalma nem felel meg a fájltípusnak"
+
+msgid "Audio finished"
+msgstr "A hang lejátszása befejeződött"
+
+msgid "Audio must be smaller than 16 MB"
+msgstr "A hangfájl mérete legfeljebb 16 MB lehet"
+
+msgid "Audio paused"
+msgstr "A hang szüneteltetve"
+
+msgid "Audio preview for GM"
+msgstr "Hang előnézete a GM számára"
+
 msgid "Back to dashboard"
 msgstr "Vissza az irányítópultra"
 
@@ -231,11 +259,30 @@ msgstr "Ellenőrizd a megjelölt mezőket"
 msgid "Check this section"
 msgstr "Ellenőrizd ezt a részt"
 
+msgid "Choose a cell inside the map boundary."
+msgstr "Válassz egy cellát a térkép határain belül."
+
+#. placeholder {0}: gmHelpers.movingName
+msgid "Choose a cell to move {0}"
+msgstr "Válaszd ki a(z) {0} új celláját"
+
+msgid "Choose a cell to place a GM note"
+msgstr "Válassz egy cellát a GM jegyzet elhelyezéséhez"
+
 msgid "Choose a cell to place the token"
 msgstr "Válassz egy mezőt a token elhelyezéséhez"
 
+msgid "Choose a map cell for this note."
+msgstr "Válassz egy térképcellát ehhez a segédjegyzethez."
+
+msgid "Choose a non-empty file"
+msgstr "Válassz egy nem üres fájlt"
+
 msgid "Choose Add or Remove to paint"
 msgstr "Válaszd a hozzáadást vagy a törlést"
+
+msgid "Choose an image or audio file first."
+msgstr "Először válassz egy kép- vagy hangfájlt."
 
 msgid "Choose your preferred sign-in method"
 msgstr "Válassza ki a kívánt bejelentkezési módot"
@@ -264,11 +311,17 @@ msgstr "Összehasonlítás egy 1 × 1 méretű tokennel"
 msgid "Complex tile manager"
 msgstr "Összetett csempék szerkesztője"
 
+msgid "Content type"
+msgstr "Tartalom típusa"
+
 msgid "Could not add map"
 msgstr "Nem sikerült hozzáadni a térképet"
 
 msgid "Could not change role"
 msgstr "Nem sikerült megváltoztatni a szerepet"
+
+msgid "Could not delete GM note"
+msgstr "A GM egyzetet nem sikerült törölni"
 
 msgid "Could not load sessions"
 msgstr "Nem sikerült betölteni a munkameneteket"
@@ -276,8 +329,17 @@ msgstr "Nem sikerült betölteni a munkameneteket"
 msgid "Could not load users"
 msgstr "Nem sikerült betölteni a felhasználókat"
 
+msgid "Could not move GM note"
+msgstr "A GM egyzetet nem sikerült áthelyezni"
+
 msgid "Could not open session"
 msgstr "Nem sikerült megnyitni a munkamenetet"
+
+msgid "Could not present this note"
+msgstr "A jegyzet tartalmát nem sikerült bemutatni"
+
+msgid "Could not save GM note"
+msgstr "A GM egyzetet nem sikerült menteni"
 
 msgid "Could not save token"
 msgstr "A token mentése sikertelen"
@@ -324,6 +386,9 @@ msgstr "Létrehozva"
 msgid "Crop and rotate image"
 msgstr "Kép vágása és forgatása"
 
+msgid "Ctrl/Cmd+Enter to save"
+msgstr "Mentés: Ctrl/Cmd+Enter"
+
 msgid "Dark"
 msgstr "Sötét"
 
@@ -357,11 +422,20 @@ msgstr "Összes törlése"
 msgid "Delete image"
 msgstr "Kép törlése"
 
+msgid "Delete note"
+msgstr "Jegyzet törlése"
+
+msgid "Delete this note?"
+msgstr "Törlöd ezt a jegyzetet?"
+
 msgid "Description"
 msgstr "Leírás"
 
 msgid "Details"
 msgstr "Részletek"
+
+msgid "Dismiss presentation for me"
+msgstr "Bemutató elrejtése csak nálam"
 
 msgid "Double-click a region to select its group."
 msgstr "Dupla kattintással kiválaszthatod a terület csoportját."
@@ -385,6 +459,9 @@ msgstr "{0} szerkesztése"
 
 msgid "Edit {tokenName}"
 msgstr "{tokenName} szerkesztése"
+
+msgid "Edit GM note"
+msgstr "GM jegyzet szerkesztése"
 
 msgid "Edit image"
 msgstr "Kép szerkesztése"
@@ -418,6 +495,9 @@ msgstr "Az e-mail-cím nincs megerősítve"
 
 msgid "Email or Username"
 msgstr "E-mail-cím vagy felhasználónév"
+
+msgid "Enable session audio"
+msgstr "Munkamenet hangjának engedélyezése"
 
 msgid "English"
 msgstr "Angol"
@@ -469,8 +549,8 @@ msgstr "Az összetett csempe mentése sikertelen"
 msgid "Failed to save the manipulated image"
 msgstr "Nem sikerült menteni a módosított képet"
 
-msgid "Failed to save the uploaded image"
-msgstr "Nem sikerült menteni a feltöltött képet"
+msgid "Failed to save the uploaded media"
+msgstr "A feltöltött médiafájlt nem sikerült menteni"
 
 msgid "Failed to upload texture"
 msgstr "Nem sikerült feltölteni a textúrát"
@@ -483,6 +563,9 @@ msgstr "Szűrés címkék szerint"
 
 msgid "Fit map"
 msgstr "Térkép illesztése"
+
+msgid "Focus note on map"
+msgstr "Jegyzet megkeresése a térképen"
 
 msgid "Fog cells"
 msgstr "Köddel fedett mezők"
@@ -508,8 +591,35 @@ msgstr "Teljes lap"
 msgid "GM"
 msgstr "GM"
 
+msgid "GM description (optional)"
+msgstr "GM-leírás (opcionális)"
+
+msgid "GM note · private"
+msgstr "GM jegyzet · privát"
+
+msgid "GM note deleted"
+msgstr "GM jegyzet törölve"
+
+msgid "GM note moved"
+msgstr "GM jegyzet áthelyezve"
+
+msgid "GM note placed"
+msgstr "GM jegyzet elhelyezve"
+
+msgid "GM note saved"
+msgstr "GM jegyzet mentve"
+
+msgid "GM notes"
+msgstr "GM jegyzetek"
+
+msgid "GM notes could not be loaded."
+msgstr "A GM egyzeteket nem sikerült betölteni."
+
 msgid "GM only"
 msgstr "Csak GM"
+
+msgid "GM presentation"
+msgstr "GM-bemutató"
 
 msgid "Go back"
 msgstr "Vissza"
@@ -562,6 +672,9 @@ msgstr "Elrejtés"
 #. placeholder {0}: group.name
 msgid "Hide {0}"
 msgstr "{0} elrejtése"
+
+msgid "Hide GM notes"
+msgstr "GM segédjegyzetek elrejtése"
 
 msgid "Hide session controls"
 msgstr "Vezérlők elrejtése"
@@ -617,6 +730,9 @@ msgstr "Tárgy neve"
 msgid "Join"
 msgstr "Csatlakozás"
 
+msgid "JPEG, PNG or WebP · up to 8 MB"
+msgstr "JPEG, PNG vagy WebP · legfeljebb 8 MB"
+
 msgid "Key is required"
 msgstr "Szükséges megadni a kulcsot"
 
@@ -628,6 +744,9 @@ msgstr "A réteg méreteinek illeszkedniük kell egy 10x10-es rácsba"
 
 msgid "Layers (top first)"
 msgstr "Rétegek (legfelső elöl)"
+
+msgid "Leave the file empty to keep the current media."
+msgstr "A jelenlegi média megtartásához ne válassz új fájlt."
 
 msgid "Library"
 msgstr "Könyvtár"
@@ -652,6 +771,9 @@ msgstr "Élő tokenek betöltése…"
 
 msgid "Loading map viewers…"
 msgstr "Térképnézők betöltése…"
+
+msgid "Loading media…"
+msgstr "Média betöltése…"
 
 msgid "Loading more"
 msgstr "Több betöltése"
@@ -705,6 +827,9 @@ msgstr "A(z) {input} azonosítójú térkép nem található"
 msgid "Maps"
 msgstr "Térképek"
 
+msgid "Media could not be loaded."
+msgstr "A médiát nem sikerült betölteni."
+
 msgid "Mine"
 msgstr "Saját"
 
@@ -713,6 +838,9 @@ msgstr "Módosította"
 
 msgid "Monster"
 msgstr "Szörny"
+
+msgid "Move"
+msgstr "Áthelyezés"
 
 msgid "Move down"
 msgstr "Mozgatás lefelé"
@@ -725,6 +853,12 @@ msgstr "Érték mozgatása az attribútummal egy sorban"
 
 msgid "Movement"
 msgstr "Mozgás"
+
+msgid "MP3 or WAV · up to 16 MB"
+msgstr "MP3 vagy WAV · legfeljebb 16 MB"
+
+msgid "Mute session audio"
+msgstr "Munkamenet hangjának némítása"
 
 msgid "Name"
 msgstr "Név"
@@ -870,6 +1004,9 @@ msgstr "Csak a térkép tulajdonosai és a GM-ek hozhatnak létre GM-only megjeg
 msgid "Only map owners and GMs can paint tiles"
 msgstr "Csak a térkép tulajdonosa és a GM-ek rajzolhatnak lapkákat"
 
+msgid "Only map owners and GMs can upload helper media"
+msgstr "Csak a térkép tulajdonosai és a GM-ek tölthetnek fel segédjegyzethez médiafájlt"
+
 msgid "Only map owners can perform this action"
 msgstr "Ezt a műveletet csak a térkép tulajdonosai hajthatják végre"
 
@@ -906,6 +1043,10 @@ msgstr "Csak a megjegyzés szerzője, a térkép tulajdonosai és a GM-ek módos
 msgid "Open {title}"
 msgstr "Megnyitás {title}"
 
+#. placeholder {0}: single.name
+msgid "Open GM note: {0}"
+msgstr "GM jegyzet megnyitása: {0}"
+
 msgid "Open map"
 msgstr "Térkép megnyitása"
 
@@ -933,6 +1074,9 @@ msgstr "Mozgatás"
 msgid "Password"
 msgstr "Jelszó"
 
+msgid "Pause"
+msgstr "Szünet"
+
 msgid "People viewing this map"
 msgstr "A térképet jelenleg nézők"
 
@@ -945,11 +1089,29 @@ msgstr "Személyiség, eszmék, kötelékek, háttértörténet…"
 msgid "Pick a saved map to copy into this session."
 msgstr "Válassz egy mentett térképet, amelyet bemásolhatsz ebbe a munkamenetbe."
 
+msgid "Picture"
+msgstr "Kép"
+
+msgid "Picture could not be loaded."
+msgstr "A képet nem sikerült betölteni."
+
+msgid "Picture file"
+msgstr "Képfájl"
+
+msgid "Picture shared with players"
+msgstr "Kép megosztva a játékosokkal"
+
+msgid "Place GM note"
+msgstr "GM jegyzet elhelyezése"
+
 msgid "Placed token saved"
 msgstr "Lehelyezett token mentve"
 
 msgid "Play"
 msgstr "Játék"
+
+msgid "Play for players"
+msgstr "Lejátszás a játékosoknál"
 
 msgid "Play maps use session membership and cannot be shared individually"
 msgstr "A játéktérképek a munkamenet-tagságot használják, és nem oszthatók meg egyénileg"
@@ -957,11 +1119,35 @@ msgstr "A játéktérképek a munkamenet-tagságot használják, és nem oszthat
 msgid "Player"
 msgstr "Játékos"
 
+msgid "Player audio paused"
+msgstr "Játékosok hangja szüneteltetve"
+
+msgid "Player audio playing"
+msgstr "Hang lejátszása a játékosoknál"
+
+msgid "Player audio queued"
+msgstr "Hang elküldve a játékosoknak"
+
 msgid "Player controlled heroes"
 msgstr "Játékos által irányított hősök"
 
+msgid "Player presentation controls"
+msgstr "Játékosoknak szóló bemutató vezérlői"
+
+msgid "Player-safe alt text"
+msgstr "Játékosoknak megjeleníthető képleírás"
+
+msgid "Players will see this excerpt:"
+msgstr "A játékosok ezt a részletet fogják látni:"
+
 msgid "Position"
 msgstr "Pozíció"
+
+msgid "Presentation updated for players"
+msgstr "A játékosok bemutatója frissítve"
+
+msgid "Preview"
+msgstr "Előnézet"
 
 #. placeholder {0}: map.name
 msgid "Preview of {0}"
@@ -975,6 +1161,9 @@ msgstr "Privát"
 
 msgid "Private ( Share later )"
 msgstr "Privát ( oszd meg később )"
+
+msgid "Private to GMs. Reveal content using the player presentation actions."
+msgstr "Csak a GM-ek számára látható. A tartalmat a bemutató műveleteivel jelenítheted meg a játékosoknak."
 
 msgid "Proceed"
 msgstr "Folytatás"
@@ -1185,6 +1374,9 @@ msgstr "Válaszd ki, kivel osztod meg ezt a térképet."
 msgid "Select visibility"
 msgstr "Válassz láthatóságot"
 
+msgid "Selected text:"
+msgstr "Kijelölt szöveg:"
+
 msgid "Selected token"
 msgstr "Kiválasztott token"
 
@@ -1196,6 +1388,12 @@ msgstr "Hátrébb küldés"
 
 msgid "Send note"
 msgstr "Megjegyzés küldése"
+
+msgid "Session audio"
+msgstr "Munkamenet hangja"
+
+msgid "Session audio volume"
+msgstr "Munkamenet hangereje"
 
 msgid "Session expired"
 msgstr "A munkamenet lejárt"
@@ -1211,6 +1409,9 @@ msgstr "A munkamenet neve legfeljebb 60 karakter lehet"
 
 msgid "Session not available"
 msgstr "A munkamenet nem érhető el"
+
+msgid "Session presentation is unavailable."
+msgstr "A munkamenet bemutatója nem érhető el."
 
 msgid "Session unavailable"
 msgstr "A munkamenet nem érhető el"
@@ -1230,6 +1431,9 @@ msgstr "{0} megosztása"
 
 msgid "Share map"
 msgstr "Térkép megosztása"
+
+msgid "Share this map with the session before presenting its notes."
+msgstr "A jegyzetek bemutatása előtt oszd meg ezt a térképet a munkamenettel."
 
 msgid "Share with..."
 msgstr "Megosztás ezzel..."
@@ -1254,6 +1458,15 @@ msgstr "A karakterlap részei"
 
 msgid "Sheets"
 msgstr "Lapok"
+
+msgid "Show GM notes"
+msgstr "GM segédjegyzetek megjelenítése"
+
+msgid "Show picture to players"
+msgstr "Kép megjelenítése a játékosoknak"
+
+msgid "Show selection to players"
+msgstr "Kijelölés megjelenítése a játékosoknak"
 
 msgid "Show session controls"
 msgstr "Munkamenet vezérlők megjelenítése"
@@ -1288,11 +1501,17 @@ msgstr "Forrástérkép"
 msgid "Source map not found"
 msgstr "A forrástérkép nem található"
 
+msgid "Start audio"
+msgstr "Hang indítása"
+
 msgid "Start session"
 msgstr "Munkamenet indítása"
 
 msgid "Start with a 16×16 grid. Your map grows as you add content."
 msgstr "Kezdd egy 16×16-os ráccsal. A térképed nő, ahogy hozzáadsz tartalmat."
+
+msgid "Stop"
+msgstr "Leállítás"
 
 msgid "Stored textures"
 msgstr "Tárolt textúrák"
@@ -1322,6 +1541,12 @@ msgstr "Sablon: {0}"
 msgid "Terrain"
 msgstr "Terep"
 
+msgid "Text"
+msgstr "Szöveg"
+
+msgid "Text shared with players"
+msgstr "Szöveg megosztva a játékosokkal"
+
 msgid "Texture deleted"
 msgstr "Textúra törölve"
 
@@ -1334,14 +1559,17 @@ msgstr "Téma"
 msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
 
+msgid "This file type is not supported"
+msgstr "Ez a fájltípus nem támogatott"
+
 msgid "This fog group changed. Cancel your edit and select it again."
 msgstr "Ez a ködcsoport megváltozott. Vesd el a módosításaidat, majd válaszd ki újra."
 
 msgid "This fog group changed. Try again."
 msgstr "Ez a ködcsoport megváltozott. Próbáld újra."
 
-msgid "This image is still in use"
-msgstr "Ez a kép még használatban van"
+msgid "This media is still in use"
+msgstr "Ez a média még használatban van"
 
 #. placeholder {0}: status.expiresAt.toLocaleString(i18n.locale)
 msgid "This session expired on {0}. Its play maps are no longer accessible."
@@ -1401,6 +1629,9 @@ msgstr "Token sablon mentve"
 msgid "Tokens"
 msgstr "Tokenek"
 
+msgid "Too long context to show players"
+msgstr "Túl hosszú szöveg a játékosoknak való megjelenítéshez"
+
 msgid "Try Again"
 msgstr "Próbáld újra"
 
@@ -1415,6 +1646,9 @@ msgstr "Visszavonás"
 
 msgid "Unknown user"
 msgstr "Ismeretlen felhasználó"
+
+msgid "Unmute session audio"
+msgstr "Munkamenet hangjának visszakapcsolása"
 
 msgid "Unnamed ability"
 msgstr "Névtelen képesség"
@@ -1454,6 +1688,9 @@ msgstr "Feltöltés"
 
 msgid "Uploading…"
 msgstr "Feltöltés…"
+
+msgid "Uploads when saved"
+msgstr "Feltöltés mentéskor"
 
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Legfeljebb 4096 × 4096 képpontos, álló JPEG-, PNG- vagy WebP-képet használj"

@@ -76,34 +76,25 @@ export default function GameSessionDialog({
         <DialogHeader>
           <DialogTitle>{t`Set new session`}</DialogTitle>
         </DialogHeader>
-        <form.AppForm>
-          <form
-            className='grid gap-4'
-            onSubmit={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              form.handleSubmit();
-            }}
-            noValidate>
-            <form.AppField name='name'>
-              {({ TextField }) => <TextField />}
-            </form.AppField>
-            <form.AppField name='sourceMapId'>
-              {({ state, setValue }) =>
-                open && (
-                  <SessionMapPicker
-                    value={state.value}
-                    onChange={setValue}
-                    disabled={isPending}
-                  />
-                )
-              }
-            </form.AppField>
-            <form.SubmitButton disabled={isPending || form.state.isSubmitting}>
-              {t`Start session`}
-            </form.SubmitButton>
-          </form>
-        </form.AppForm>
+        <form.Form form={form} className='grid gap-4' noValidate>
+          <form.AppField name='name'>
+            {({ TextField }) => <TextField />}
+          </form.AppField>
+          <form.AppField name='sourceMapId'>
+            {({ state, setValue }) =>
+              open && (
+                <SessionMapPicker
+                  value={state.value}
+                  onChange={setValue}
+                  disabled={isPending}
+                />
+              )
+            }
+          </form.AppField>
+          <form.SubmitButton disabled={isPending || form.state.isSubmitting}>
+            {t`Start session`}
+          </form.SubmitButton>
+        </form.Form>
       </DialogContent>
     </Dialog>
   );

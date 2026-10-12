@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
+import { useSelector } from '@tanstack/react-form';
 import { useRouteContext } from '@tanstack/react-router';
 import {
   Layers,
@@ -23,12 +24,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import type {
-  TileDefinition,
-  TileDefinitionInsert,
+import {
+  tileDefinitionFormSchema,
+  type TileDefinition,
+  type TileDefinitionInsert,
 } from '@/db/schemas/tile-definition/validation';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { cn } from '@/utils';
+import { useAppForm } from '@/utils/form';
 import { getTileTextColor } from '@/utils/tile-data';
 
 import { ComplexTileManager } from './complex-tile-manager';
@@ -102,17 +105,12 @@ export function TileLibraryContent({
   const { t } = useLingui();
   const { auth } = useRouteContext({ from: '/_protected' });
   const [sharingTile, setSharingTile] = useState<TileDefinition | null>(null);
-  const [form, setForm] = useState<TileForm | null>(null);
-  const uploadedPreviewUrl = useObjectUrl(form?.previewFile);
-  const formPreviewUrl = form?.previewFile
-    ? uploadedPreviewUrl
-    : form?.previewUrl;
+  const [formOpen, setFormOpen] = useState(false);
   const [complexOpen, setComplexOpen] = useState(false);
   const [editingComplexTile, setEditingComplexTile] =
     useState<TileDefinition | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const normalizedSearch = search.trim().toLowerCase();
@@ -131,62 +129,86 @@ export function TileLibraryContent({
   );
 
   const create = () => {
+    if (saving || uploading) return;
     setEditingId(null);
-    setForm({
-      name: '',
-      character: '',
-      assetId: null,
-      category: '',
-      color: '#4f8f5d',
-      previewUrl: null,
-    });
+    setFormOpen(true);
+    form.reset(
+      {
+        name: '',
+        character: '',
+        assetId: null,
+        category: '',
+        color: '#4f8f5d',
+        previewUrl: null,
+      },
+      { keepDefaultValues: true }
+    );
   };
   const edit = (tile: TileDefinition) => {
+    if (saving || uploading) return;
     if (tile.isComplex) {
       setEditingComplexTile(tile);
       setComplexOpen(true);
       return;
     }
     setEditingId(tile.id);
-    setForm({
-      name: tile.name,
-      character: tile.character ?? '',
-      assetId: tile.assetId,
-      category: tile.category,
-      color: tile.color,
-      previewUrl: tile.previewUrl,
-    });
+    setFormOpen(true);
+    form.reset(
+      {
+        name: tile.name,
+        character: tile.character ?? '',
+        assetId: tile.assetId,
+        category: tile.category,
+        color: tile.color,
+        previewUrl: tile.previewUrl,
+      },
+      { keepDefaultValues: true }
+    );
   };
+  const form = useAppForm({
+    defaultValues: {
+      name: '',
+      character: '',
+      assetId: null,
+      category: '',
+      color: '#4f8f5d',
+      previewUrl: null,
+      previewFile: undefined,
+    } as TileForm,
+    validators: { onSubmit: tileDefinitionFormSchema },
+    onSubmit: async ({ value }) => {
+      if (uploading) return;
+      try {
+        const payload: TileDefinitionInsert = {
+          name: value.name.trim(),
+          character: value.character || undefined,
+          assetId: value.assetId ?? undefined,
+          category: value.category.trim(),
+          color: value.color,
+        };
+        const saved = editingId
+          ? await onUpdateTile({ ...payload, id: editingId })
+          : await onCreateTile(payload);
+        if (!editingId) onSelectTile(saved);
+        setFormOpen(false);
+        setEditingId(null);
+      } catch {
+        // The editor reports the mutation error and leaves the form open.
+      }
+    },
+  });
+  const values = useSelector(form.store, (state) => state.values);
+  const saving = useSelector(form.store, (state) => state.isSubmitting);
+  const uploadedPreviewUrl = useObjectUrl(values.previewFile);
+  const formPreviewUrl = values.previewFile
+    ? uploadedPreviewUrl
+    : values.previewUrl;
   const canSave =
-    !!form &&
-    !!form.name.trim() &&
-    (!!form.character || !!form.assetId) &&
-    !saving;
-
-  const save = async (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!form || !canSave) return;
-    setSaving(true);
-    try {
-      const payload: TileDefinitionInsert = {
-        name: form.name.trim(),
-        character: form.character || undefined,
-        assetId: form.assetId ?? undefined,
-        category: form.category,
-        color: form.color,
-      };
-      const saved = editingId
-        ? await onUpdateTile({ ...payload, id: editingId })
-        : await onCreateTile(payload);
-      if (!editingId) onSelectTile(saved);
-      setForm(null);
-      setEditingId(null);
-    } catch {
-      // The editor reports the mutation error and leaves the form open.
-    } finally {
-      setSaving(false);
-    }
-  };
+    !!values.name.trim() &&
+    !!values.category.trim() &&
+    (!!values.character || !!values.assetId) &&
+    !saving &&
+    !uploading;
   const remove = async (id: string) => {
     try {
       await onDeleteTile(id);
@@ -203,16 +225,11 @@ export function TileLibraryContent({
     setUploading(true);
     try {
       const uploaded = await onUploadTileAsset(file);
-      setForm((current) =>
-        current
-          ? {
-              ...current,
-              assetId: uploaded.id,
-              previewUrl: null,
-              previewFile: file,
-            }
-          : current
-      );
+      if (formOpen) {
+        form.setFieldValue('assetId', uploaded.id);
+        form.setFieldValue('previewUrl', null);
+        form.setFieldValue('previewFile', file);
+      }
     } catch (error) {
       toast.error(t`Failed to upload texture`, {
         description: error instanceof Error ? error.message : undefined,
@@ -232,7 +249,11 @@ export function TileLibraryContent({
           </div>
           <div className='flex items-center gap-2'>
             <Badge variant='secondary'>{tiles.length}</Badge>
-            <Button size='sm' onClick={create} type='button'>
+            <Button
+              size='sm'
+              onClick={create}
+              type='button'
+              disabled={saving || uploading}>
               <Plus />
               {t`Create`}
             </Button>
@@ -243,6 +264,7 @@ export function TileLibraryContent({
           size='sm'
           type='button'
           variant='outline'
+          disabled={saving || uploading}
           onClick={() => {
             setEditingComplexTile(null);
             setComplexOpen(true);
@@ -259,113 +281,112 @@ export function TileLibraryContent({
             value={search}
           />
         </div>
-        {form && (
-          <form
+        {formOpen && (
+          <form.Form
+            form={form}
             className='space-y-2 rounded-md border border-zinc-700 p-2'
-            onSubmit={save}>
-            <Input
-              autoFocus
-              maxLength={40}
-              onChange={(event) =>
-                setForm({ ...form, name: event.target.value })
-              }
-              placeholder={t`Tile name`}
-              required
-              value={form.name}
-            />
-            <div className='flex gap-2'>
-              <Input
-                aria-label={t`Tile character`}
-                className='w-16 text-center text-lg'
-                maxLength={2}
-                onChange={(event) =>
-                  setForm({
-                    ...form,
-                    character: Array.from(event.target.value).at(-1) ?? '',
-                  })
-                }
-                placeholder='~'
-                value={form.character}
-              />
-              <Input
-                maxLength={32}
-                onChange={(event) =>
-                  setForm({ ...form, category: event.target.value })
-                }
-                placeholder={t`Category`}
-                required
-                value={form.category}
-              />
-              <Input
-                aria-label={t`Tile color`}
-                className='w-16 p-1'
-                onChange={(event) =>
-                  setForm({ ...form, color: event.target.value })
-                }
-                type='color'
-                value={form.color}
-              />
-            </div>
-            <div className='flex items-center gap-2'>
-              <Button
-                disabled={uploading || !onUploadTileAsset}
-                size='sm'
-                type='button'
-                variant='outline'
-                onClick={() => fileInputRef.current?.click()}>
-                <Upload />
-                {uploading ? t`Uploading…` : t`Upload texture`}
-              </Button>
-              {formPreviewUrl && (
-                <img
-                  alt=''
-                  src={formPreviewUrl}
-                  className='h-8 w-8 rounded-md border border-zinc-700 object-cover'
-                />
-              )}
-              {form.assetId && (
+            submitDisabled={uploading}>
+            <fieldset disabled={saving || uploading} className='space-y-2'>
+              <form.AppField name='name'>
+                {({ TextField }) => (
+                  <TextField
+                    autoFocus
+                    maxLength={40}
+                    placeholder={t`Tile name`}
+                    aria-label={t`Tile name`}
+                  />
+                )}
+              </form.AppField>
+              <div className='flex gap-2'>
+                <form.AppField name='character'>
+                  {(field) => (
+                    <field.TextField
+                      aria-label={t`Tile character`}
+                      className='w-16 text-center text-lg'
+                      maxLength={2}
+                      required={false}
+                      placeholder='~'
+                      onChange={(event) =>
+                        field.handleChange(
+                          Array.from(event.target.value).at(-1) ?? ''
+                        )
+                      }
+                    />
+                  )}
+                </form.AppField>
+                <form.AppField name='category'>
+                  {({ TextField }) => (
+                    <TextField
+                      maxLength={32}
+                      placeholder={t`Category`}
+                      aria-label={t`Category`}
+                    />
+                  )}
+                </form.AppField>
+                <form.AppField name='color'>
+                  {({ TextField }) => (
+                    <TextField
+                      aria-label={t`Tile color`}
+                      className='w-16 p-1'
+                      type='color'
+                    />
+                  )}
+                </form.AppField>
+              </div>
+              <div className='flex items-center gap-2'>
                 <Button
+                  disabled={uploading || !onUploadTileAsset}
                   size='sm'
                   type='button'
-                  variant='ghost'
-                  onClick={() =>
-                    setForm((current) =>
-                      current
-                        ? {
-                            ...current,
-                            assetId: null,
-                            previewUrl: null,
-                            previewFile: undefined,
-                          }
-                        : current
-                    )
-                  }>
-                  {t`Remove`}
+                  variant='outline'
+                  onClick={() => fileInputRef.current?.click()}>
+                  <Upload />
+                  {uploading ? t`Uploading…` : t`Upload texture`}
                 </Button>
-              )}
-              <input
-                ref={fileInputRef}
-                type='file'
-                accept='image/jpeg,image/png,image/webp'
-                className='hidden'
-                onChange={handleFileChange}
-              />
-            </div>
-            <div className='flex justify-end gap-2'>
-              <Button
-                onClick={() => {
-                  setForm(null);
-                  setEditingId(null);
-                }}
-                type='button'
-                variant='ghost'>
-                {t`Cancel`}
-              </Button>
-              <Button disabled={!canSave} type='submit'>
-                {saving ? t`Saving…` : t`Save tile`}
-              </Button>
-            </div>
-          </form>
+                {formPreviewUrl && (
+                  <img
+                    alt=''
+                    src={formPreviewUrl}
+                    className='h-8 w-8 rounded-md border border-zinc-700 object-cover'
+                  />
+                )}
+                {values.assetId && (
+                  <Button
+                    size='sm'
+                    type='button'
+                    variant='ghost'
+                    onClick={() => {
+                      form.setFieldValue('assetId', null);
+                      form.setFieldValue('previewUrl', null);
+                      form.setFieldValue('previewFile', undefined);
+                    }}>
+                    {t`Remove`}
+                  </Button>
+                )}
+                <input
+                  ref={fileInputRef}
+                  type='file'
+                  accept='image/jpeg,image/png,image/webp'
+                  className='hidden'
+                  onChange={handleFileChange}
+                />
+              </div>
+              <div className='flex justify-end gap-2'>
+                <Button
+                  onClick={() => {
+                    setFormOpen(false);
+                    setEditingId(null);
+                  }}
+                  type='button'
+                  variant='ghost'>
+                  {t`Cancel`}
+                </Button>
+                <form.SubmitButton disabled={!canSave}>
+                  {saving ? t`Saving…` : t`Save tile`}
+                </form.SubmitButton>
+              </div>
+            </fieldset>
+          </form.Form>
         )}
       </div>
 

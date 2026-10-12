@@ -13,7 +13,13 @@ import { ulid } from 'ulidx';
 
 import { db } from '@/db';
 import { resolveSessionAccess } from '@/db/access';
-import { gameSession, map, sessionMember, user } from '@/db/schema';
+import {
+  gameSession,
+  gmSessionCue,
+  map,
+  sessionMember,
+  user,
+} from '@/db/schema';
 import {
   addSessionMapInputSchema,
   inviteSessionInputSchema,
@@ -29,6 +35,7 @@ import {
   requireSessionAccess,
 } from '@/db/session-access';
 import { duplicateAsPlayMap } from '@/db/session-duplicate';
+import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { listPresence } from '@/server/presence';
 import { RefetchChannel } from '@/utils/refetch-channels';
@@ -66,6 +73,7 @@ async function notifySessionMaps(sessionId: string) {
     publishCollectionChange(RefetchChannel.mapDetails(id));
     publishCollectionChange(RefetchChannel.mapTokens(id));
     publishCollectionChange(RefetchChannel.mapNotes(id));
+    publishCollectionChange(RefetchChannel.mapGmPresentation(id));
   }
 }
 
@@ -149,7 +157,12 @@ export const gameSessionRouter = router({
     .mutation(async ({ ctx, input }) => {
       const result = await db.transaction(async (tx) => {
         // Only the GM/owner can move the shared map; this is what moves players.
-        await lockSession(tx, input.sessionId, ctx.auth.user.id, true);
+        const { session } = await lockSession(
+          tx,
+          input.sessionId,
+          ctx.auth.user.id,
+          true
+        );
         const [target] = await tx
           .select({ id: map.id })
           .from(map)
@@ -165,14 +178,39 @@ export const gameSessionRouter = router({
             code: 'BAD_REQUEST',
             message: ctx.i18n.t(msg`Map does not belong to this session`),
           });
+        const previousAssets =
+          session.currentMapId !== target.id
+            ? await tx
+                .select({ id: gmSessionCue.assetId })
+                .from(gmSessionCue)
+                .where(eq(gmSessionCue.sessionId, input.sessionId))
+            : [];
+        if (session.currentMapId !== target.id) {
+          await tx
+            .update(gmSessionCue)
+            .set({
+              kind: 'cleared',
+              status: 'cleared',
+              helperNoteId: null,
+              textBody: null,
+              assetId: null,
+              altText: null,
+              positionMs: 0,
+              startedAt: null,
+              updatedAt: sql`statement_timestamp()`,
+              revision: sql`${gmSessionCue.revision} + 1`,
+            })
+            .where(eq(gmSessionCue.sessionId, input.sessionId));
+        }
         await tx
           .update(gameSession)
           .set({ currentMapId: target.id })
           .where(eq(gameSession.id, input.sessionId));
-        return { mapId: target.id };
+        return { mapId: target.id, assets: previousAssets.map(({ id }) => id) };
       });
       await notifySessionMaps(input.sessionId);
-      return result;
+      await Promise.all(result.assets.map(removeUnusedGmHelperAsset));
+      return { mapId: result.mapId };
     }),
   list: protectedProcedure.query(async ({ ctx }) => {
     const sessions = await db

@@ -129,9 +129,9 @@ export const createComplexTile = createServerFn({ method: 'POST' })
       },
     })
       .composite(overlays)
-      .png()
+      .webp({ quality: 90 })
       .toBuffer();
-    const key = `tiles/${assetId}.png`;
+    const key = `tiles/${assetId}.webp`;
     const uploadedKeys: string[] = [];
     let created: {
       width: number;
@@ -164,7 +164,7 @@ export const createComplexTile = createServerFn({ method: 'POST' })
     try {
       // Resolve the preview before committing so URL failures cannot report a saved tile as failed.
       previewUrl = await getPresignedUrl(key);
-      await putObject(key, output, 'image/png');
+      await putObject(key, output, 'image/webp');
       uploadedKeys.push(key);
       for (const source of sources) {
         await putObject(source.key, source.body, source.mimeType);
@@ -202,7 +202,7 @@ export const createComplexTile = createServerFn({ method: 'POST' })
           id: assetId,
           type: 'image',
           url: formatS3Url(key),
-          mimeType: 'image/png',
+          mimeType: 'image/webp',
           createdBy: session.user.id,
         });
         const [tile] = data.id

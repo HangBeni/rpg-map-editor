@@ -61,31 +61,23 @@ export function NewMapShell() {
           </p>
         </div>
 
-        <form
-          className='mt-6 grid gap-4'
-          onSubmit={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            form.handleSubmit();
-          }}>
-          <form.AppForm>
-            <form.AppField name='name'>
-              {({ TextField }) => (
-                <TextField placeholder={t`Name`} label={t`Name`} />
-              )}
-            </form.AppField>
-            <form.AppField name='public'>
-              {({ CheckboxField, state }) => (
-                <CheckboxField
-                  label={state.value ? t`Public` : t`Private ( Share later )`}
-                />
-              )}
-            </form.AppField>
-            <form.SubmitButton className='mt-2 bg-emerald-600 text-emerald-950'>
-              {t`Create map`}
-            </form.SubmitButton>
-          </form.AppForm>
-        </form>
+        <form.Form form={form} className='mt-6 grid gap-4'>
+          <form.AppField name='name'>
+            {({ TextField }) => (
+              <TextField placeholder={t`Name`} label={t`Name`} />
+            )}
+          </form.AppField>
+          <form.AppField name='public'>
+            {({ CheckboxField, state }) => (
+              <CheckboxField
+                label={state.value ? t`Public` : t`Private ( Share later )`}
+              />
+            )}
+          </form.AppField>
+          <form.SubmitButton className='mt-2 bg-emerald-600 text-emerald-950'>
+            {t`Create map`}
+          </form.SubmitButton>
+        </form.Form>
       </div>
     </div>
   );
