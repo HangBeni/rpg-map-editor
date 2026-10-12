@@ -31,6 +31,7 @@
     "@tailwindcss/vite": "4.3.3",
     "@tanstack/db": "0.11.3",
     "@tanstack/devtools-vite": "0.8.5",
+    "@tanstack/markdown": "1.0.0",
     "@tanstack/react-db": "0.5.3",
     "@tanstack/react-form": "1.33.5",
     "@tanstack/react-form-devtools": "0.2.34",
