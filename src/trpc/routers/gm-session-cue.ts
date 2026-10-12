@@ -14,6 +14,7 @@ import { lockSession, requireSessionAccess } from '@/db/session-access';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
+import { getNoteReadingText } from '@/utils/note-markdown';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
@@ -214,7 +215,10 @@ export const gmSessionCueRouter = router({
     .mutation(({ ctx, input }) =>
       changeCue(input.sessionId, ctx.auth.user.id, async (tx, mapId) => {
         const note = await currentNote(tx, mapId, input, 'text');
-        const body = note.textBody ?? '';
+        const body =
+          input.selectionBasis === 'reading-v1'
+            ? getNoteReadingText(note.textBody ?? '')
+            : (note.textBody ?? '');
         const textBody = body.slice(input.selectionStart, input.selectionEnd);
         if (
           input.selectionStart >= input.selectionEnd ||

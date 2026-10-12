@@ -35,9 +35,8 @@ export const gmHelperNoteSchema = z.object({
 const contentFields = {
   textBody: z
     .string()
-    .trim()
-    .min(1)
     .max(50000, { error: () => t`Too long context to show players` })
+    .refine((value) => !!value.trim(), { error: () => t`Value is required` })
     .nullable()
     .optional(),
   assetId: z.string().min(1).nullable().optional(),

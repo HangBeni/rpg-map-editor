@@ -2,20 +2,19 @@ import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
-import { formatDistanceToNowStrict } from 'date-fns';
 import { Eye, Send } from 'lucide-react';
 import { useState } from 'react';
 
 import { MultiSelect } from '@/components/multi-select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { NoteMarkdown } from '@/components/ui/note-markdown';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
 import type { NoteVisibility } from '@/db/schemas/enums/validation';
-import { isValidLocale } from '@/db/schemas/locale/validation';
 import type { Note } from '@/db/schemas/note/validation';
 import { useDebounce } from '@/hooks/use-debounce';
 import type {
@@ -25,8 +24,6 @@ import type {
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
 import { useAppForm } from '@/utils/form';
-import { dateFnsLocales } from '@/utils/lingui/i18n';
-import { defaultLocale } from '@/utils/lingui/locales';
 
 import { EmptyPanelText } from './empty-panel-text';
 
@@ -49,16 +46,13 @@ export function NoteList({
   onStartEditNote: (note: Note) => void;
   userId?: string;
 }) {
-  const { i18n, t } = useLingui();
+  const { t } = useLingui();
 
   const visibilityLabels: Record<NoteVisibility, string> = {
     custom: t`Private`,
     gm_only: t`GM only`,
     players: t`Public`,
   };
-
-  const calendarLocale =
-    dateFnsLocales[isValidLocale(i18n.locale) ? i18n.locale : defaultLocale];
 
   const memberNames = new Map(
     (members ?? []).map((member) => [member.id, member.name])
@@ -77,30 +71,27 @@ export function NoteList({
           note.ownerId === userId
             ? t`You`
             : (memberNames.get(note.ownerId) ?? t`Unknown user`);
-        const created = formatDistanceToNowStrict(note.createdAt, {
-          addSuffix: true,
-          locale: calendarLocale,
-        });
 
         return (
           <li
             className='group rounded-lg border border-zinc-800/70 bg-zinc-900/30 p-3 transition-colors hover:border-zinc-700'
             key={note.id}>
+            <NoteMarkdown
+              source={note.content.text}
+              noteId={note.id}
+              className='max-h-16 overflow-y-auto text-sm text-zinc-200'
+            />
             <button
-              className='block w-full min-w-0 text-left'
+              className='mt-2 block w-full min-w-0 text-left hover:text-zinc-200 focus-visible:outline-ring'
+              aria-label={t`Focus note on map`}
               onClick={() => onFocusNote(note)}
               type='button'>
-              <p className='max-w-[20ch] truncate text-sm text-zinc-200'>
-                {note.content.text}
-              </p>
-              <div className='mt-2 flex items-center gap-1.5 text-[11px] text-zinc-500'>
+              <div className='flex items-center gap-1.5 text-[11px] text-zinc-500'>
                 <span className='truncate'>{authorName}</span>
                 <span aria-hidden>·</span>
                 <span className='shrink-0 font-mono'>
                   ({note.posX}, {note.posY})
                 </span>
-                <span aria-hidden>·</span>
-                <span className='shrink-0'>{created}</span>
               </div>
             </button>
             <div className='mt-2.5 flex items-center justify-between gap-2'>
@@ -168,8 +159,13 @@ export function NoteComposer({
     },
     onSubmit: ({ value }) => {
       const { visibility, userIds } = value;
-      const text = value.text.trim();
-      if (!text || (!editingNoteId && !selectedCell)) return;
+      const text = value.text;
+      if (
+        !text.trim() ||
+        text.length > 1000 ||
+        (!editingNoteId && !selectedCell)
+      )
+        return;
 
       if (editingNoteId) {
         onSaveNote(editingNoteId, {
@@ -241,7 +237,9 @@ export function NoteComposer({
 
   const canSetVisibility = editingNoteId !== null || selectedCell !== null;
   const canSend =
-    noteText.trim() !== '' && (editingNoteId !== null || selectedCell !== null);
+    noteText.trim() !== '' &&
+    noteText.length <= 1000 &&
+    (editingNoteId !== null || selectedCell !== null);
 
   const visibilitySummary =
     noteVisibility === 'custom'
@@ -274,9 +272,10 @@ export function NoteComposer({
         )}
 
         <form.AppField name='text'>
-          {({ TextareaField }) => (
-            <TextareaField
-              className='resize-none border-zinc-700 bg-zinc-800/80 text-sm text-zinc-300'
+          {({ MarkdownField }) => (
+            <MarkdownField
+              label={t`Text`}
+              className='border-zinc-700 bg-zinc-800/80 text-sm text-zinc-300'
               disabled={!canSetVisibility}
               maxLength={1000}
               placeholder={
@@ -286,16 +285,6 @@ export function NoteComposer({
                     ? t`Write a note for this cell...`
                     : t`Select a cell first...`
               }
-              onKeyDown={(event) => {
-                if (
-                  event.key === 'Enter' &&
-                  !event.shiftKey &&
-                  !event.nativeEvent.isComposing
-                ) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                }
-              }}
             />
           )}
         </form.AppField>

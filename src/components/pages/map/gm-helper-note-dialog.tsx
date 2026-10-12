@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NoteMarkdown } from '@/components/ui/note-markdown';
 import { Separator } from '@/components/ui/separator';
 import {
   Tooltip,
@@ -33,6 +34,7 @@ import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
 import { getFieldErrorMessage } from '@/utils/form-errors';
 import { compressImage } from '@/utils/image-upload';
+import { getNoteReadingText } from '@/utils/note-markdown';
 
 export function GmHelperNoteDialog({
   mapId,
@@ -59,11 +61,18 @@ export function GmHelperNoteDialog({
   });
   const [editing, setEditing] = useState(!note);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [selection, setSelection] = useState<{
+  const [capturedSelection, setSelection] = useState<{
     start: number;
     end: number;
     text: string;
+    noteId: string;
+    revision: number;
   } | null>(null);
+  const selection =
+    capturedSelection?.noteId === note?.id &&
+    capturedSelection?.revision === note?.revision
+      ? capturedSelection
+      : null;
   const [pending, setPending] = useState(false);
   const busy = useRef(false);
   const mounted = useRef(true);
@@ -107,6 +116,7 @@ export function GmHelperNoteDialog({
     if (editing || note?.kind !== 'text') return;
     const content = textElement;
     if (!content) return;
+    const readingText = getNoteReadingText(note.textBody ?? '');
     let selecting = false;
     const capture = () => {
       // Updating the preview changes the centered dialog's height. Wait until
@@ -130,12 +140,16 @@ export function GmHelperNoteDialog({
       const start = prefix.toString().length;
       const text = excerpt.toString();
       setSelection(
-        excerpt.collapsed
+        excerpt.collapsed ||
+          content.textContent !== readingText ||
+          readingText.slice(start, start + text.length) !== text
           ? null
           : {
               start,
               end: start + text.length,
               text,
+              noteId: note.id,
+              revision: note.revision,
             }
       );
     };
@@ -157,7 +171,14 @@ export function GmHelperNoteDialog({
       document.removeEventListener('pointercancel', finishSelection, true);
       document.removeEventListener('selectionchange', capture);
     };
-  }, [editing, note?.kind, textElement]);
+  }, [
+    editing,
+    note?.id,
+    note?.kind,
+    note?.revision,
+    note?.textBody,
+    textElement,
+  ]);
 
   const runAction = async (
     action: () => Promise<void>,
@@ -223,7 +244,7 @@ export function GmHelperNoteDialog({
           const content = {
             name: name.trim(),
             description: description?.trim() || null,
-            textBody: kind === 'text' ? textBody?.trim() : null,
+            textBody: kind === 'text' ? textBody : null,
             assetId: kind === 'text' ? null : assetId,
             altText: kind === 'image' ? altText?.trim() || null : null,
           };
@@ -302,6 +323,7 @@ export function GmHelperNoteDialog({
             ...input,
             selectionStart: selection.start,
             selectionEnd: selection.end,
+            selectionBasis: 'reading-v1',
           });
         else if (note.kind === 'image')
           await trpcClient.gmSessionCue.showImage.mutate(input);
@@ -468,8 +490,12 @@ export function GmHelperNoteDialog({
               )}
               {kind === 'text' ? (
                 <form.AppField name='textBody'>
-                  {({ TextareaField }) => (
-                    <TextareaField label={t`Text`} className='min-h-48' />
+                  {({ MarkdownField }) => (
+                    <MarkdownField
+                      label={t`Text`}
+                      maxLength={50000}
+                      className='min-h-48'
+                    />
                   )}
                 </form.AppField>
               ) : (
@@ -580,12 +606,13 @@ export function GmHelperNoteDialog({
                 )}>
                 {note.kind === 'text' ? (
                   <>
-                    <div
+                    <NoteMarkdown
                       ref={setTextElement}
                       tabIndex={0}
-                      className='max-h-[45dvh] overflow-y-auto py-2 font-folio-display text-xl leading-9 whitespace-pre-wrap select-text'>
-                      {note.textBody}
-                    </div>
+                      source={note.textBody ?? ''}
+                      noteId={note.id}
+                      className='max-h-[45dvh] overflow-y-auto py-2 font-folio-display text-xl leading-9 select-text'
+                    />
                     {(!!sessionId || !!selection?.text.trim()) && (
                       <div className='grid gap-2 border-t border-folio-rule pt-4'>
                         <p className='text-xs text-folio-muted'>

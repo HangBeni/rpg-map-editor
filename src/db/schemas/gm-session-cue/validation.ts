@@ -6,6 +6,10 @@ export const gmCueShowTextSchema = z.object({
   sessionId,
   helperNoteId: z.string().min(1),
   expectedRevision: z.number().int().positive(),
+  selectionBasis: z
+    .enum(['source', 'reading-v1'])
+    .default('source')
+    .nonoptional(),
   selectionStart: z.number().int().nonnegative(),
   selectionEnd: z.number().int().positive(),
 });
