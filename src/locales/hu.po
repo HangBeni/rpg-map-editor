@@ -50,10 +50,10 @@ msgstr "Váratlan hiba történt. Ne aggódj, a csapatunk értesítve lett, és 
 
 msgid ""
 "\n"
-"          Drag on the image to select a crop area. The original image is kept;\n"
-"          the result is saved as a new image.\n"
-"        "
-msgstr "Húzz a képen, hogy kijelöld a vágási területet. Az eredeti kép megmarad, az eredmény új képként mentődik."
+"        Drag on the image to select a crop area. The original image is kept;\n"
+"        the result is saved as a new image.\n"
+"      "
+msgstr "Húzd a képet a vágási terület kiválasztásához. Az eredeti kép megmarad; az eredmény új képként lesz mentve."
 
 #. placeholder {0}: group.tiles.length
 msgid "{0} cells"
@@ -207,9 +207,6 @@ msgstr "A hangfájl mérete legfeljebb 16 MB lehet"
 
 msgid "Audio paused"
 msgstr "A hang szüneteltetve"
-
-msgid "Audio playback was blocked"
-msgstr "A hang lejátszását a böngésző letiltotta"
 
 msgid "Audio preview for GM"
 msgstr "Hang előnézete a GM számára"
@@ -389,6 +386,9 @@ msgstr "Létrehozva"
 msgid "Crop and rotate image"
 msgstr "Kép vágása és forgatása"
 
+msgid "Ctrl/Cmd+Enter to save"
+msgstr "Mentés: Ctrl/Cmd+Enter"
+
 msgid "Dark"
 msgstr "Sötét"
 
@@ -425,8 +425,8 @@ msgstr "Kép törlése"
 msgid "Delete note"
 msgstr "Jegyzet törlése"
 
-msgid "Delete this note and end its presentation?"
-msgstr "Törlöd ezt a jegyzetet és befejezed a bemutatását?"
+msgid "Delete this note?"
+msgstr "Törlöd ezt a jegyzetet?"
 
 msgid "Description"
 msgstr "Leírás"
@@ -563,6 +563,9 @@ msgstr "Szűrés címkék szerint"
 
 msgid "Fit map"
 msgstr "Térkép illesztése"
+
+msgid "Focus note on map"
+msgstr "Jegyzet megkeresése a térképen"
 
 msgid "Fog cells"
 msgstr "Köddel fedett mezők"
@@ -1107,9 +1110,6 @@ msgstr "Lehelyezett token mentve"
 msgid "Play"
 msgstr "Játék"
 
-msgid "Play for me"
-msgstr "Lejátszás csak nálam"
-
 msgid "Play for players"
 msgstr "Lejátszás a játékosoknál"
 
@@ -1146,6 +1146,9 @@ msgstr "Pozíció"
 msgid "Presentation updated for players"
 msgstr "A játékosok bemutatója frissítve"
 
+msgid "Preview"
+msgstr "Előnézet"
+
 #. placeholder {0}: map.name
 msgid "Preview of {0}"
 msgstr "{0} előnézete"
@@ -1176,9 +1179,6 @@ msgstr "Mennyiség"
 
 msgid "Read-only details for this placed token."
 msgstr "A lehelyezett token csak olvasható adatai."
-
-msgid "Reading view"
-msgstr "Felolvasási nézet"
 
 msgid "Recent"
 msgstr "Legfrissebb"
@@ -1259,9 +1259,6 @@ msgstr "Újrapróbálás"
 msgid "Retry loading maps"
 msgstr "Újrapróbálkozás betöltéssel"
 
-msgid "Return to note"
-msgstr "Vissza a jegyzethez"
-
 msgid "Reveal"
 msgstr "Felfedés"
 
@@ -1320,9 +1317,6 @@ msgstr "Mentéskor a rétegek egyetlen képpé egyesülnek. Válaszd ki a csempe
 msgid "Saving…"
 msgstr "Mentés…"
 
-msgid "Scroll"
-msgstr "Tekercs"
-
 msgid "Search by name or ID"
 msgstr "Keresés név vagy ID alapján"
 
@@ -1373,12 +1367,6 @@ msgstr "Válassz értéket"
 
 msgid "Select icon preset"
 msgstr "Ikon kiválasztása"
-
-msgid "Select no more than 4,000 characters."
-msgstr "Legfeljebb 4000 karaktert jelölj ki."
-
-msgid "Select up to 4,000 characters to reveal to players."
-msgstr "Jelölj ki legfeljebb 4000 karaktert a játékosoknak."
 
 msgid "Select users to share this map with."
 msgstr "Válaszd ki, kivel osztod meg ezt a térképet."
@@ -1525,9 +1513,6 @@ msgstr "Kezdd egy 16×16-os ráccsal. A térképed nő, ahogy hozzáadsz tartalm
 msgid "Stop"
 msgstr "Leállítás"
 
-msgid "Stop for me"
-msgstr "Leállítás csak nálam"
-
 msgid "Stored textures"
 msgstr "Tárolt textúrák"
 
@@ -1643,6 +1628,9 @@ msgstr "Token sablon mentve"
 
 msgid "Tokens"
 msgstr "Tokenek"
+
+msgid "Too long context to show players"
+msgstr "Túl hosszú szöveg a játékosoknak való megjelenítéshez"
 
 msgid "Try Again"
 msgstr "Próbáld újra"
@@ -1802,15 +1790,3 @@ msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
-
-msgid "Ctrl/Cmd+Enter to save"
-msgstr "Mentés: Ctrl/Cmd+Enter"
-
-msgid "Focus note on map"
-msgstr "Jegyzet megkeresése a térképen"
-
-msgid "Too long context to show players"
-msgstr "Túl hosszú szöveg a játékosoknak való megjelenítéshez"
-
-msgid "Preview"
-msgstr "Előnézet"

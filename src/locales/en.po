@@ -70,14 +70,14 @@ msgstr ""
 
 msgid ""
 "\n"
-"          Drag on the image to select a crop area. The original image is kept;\n"
-"          the result is saved as a new image.\n"
-"        "
+"        Drag on the image to select a crop area. The original image is kept;\n"
+"        the result is saved as a new image.\n"
+"      "
 msgstr ""
 "\n"
-"          Drag on the image to select a crop area. The original image is kept;\n"
-"          the result is saved as a new image.\n"
-"        "
+"        Drag on the image to select a crop area. The original image is kept;\n"
+"        the result is saved as a new image.\n"
+"      "
 
 #. placeholder {0}: group.tiles.length
 msgid "{0} cells"
@@ -231,9 +231,6 @@ msgstr "Audio must be smaller than 16 MB"
 
 msgid "Audio paused"
 msgstr "Audio paused"
-
-msgid "Audio playback was blocked"
-msgstr "Audio playback was blocked"
 
 msgid "Audio preview for GM"
 msgstr "Audio preview for GM"
@@ -413,6 +410,9 @@ msgstr "Created"
 msgid "Crop and rotate image"
 msgstr "Crop and rotate image"
 
+msgid "Ctrl/Cmd+Enter to save"
+msgstr "Ctrl/Cmd+Enter to save"
+
 msgid "Dark"
 msgstr "Dark"
 
@@ -449,8 +449,8 @@ msgstr "Delete image"
 msgid "Delete note"
 msgstr "Delete note"
 
-msgid "Delete this note and end its presentation?"
-msgstr "Delete this note and end its presentation?"
+msgid "Delete this note?"
+msgstr "Delete this note?"
 
 msgid "Description"
 msgstr "Description"
@@ -587,6 +587,9 @@ msgstr "Filter by tags"
 
 msgid "Fit map"
 msgstr "Fit map"
+
+msgid "Focus note on map"
+msgstr "Focus note on map"
 
 msgid "Fog cells"
 msgstr "Fog cells"
@@ -1131,9 +1134,6 @@ msgstr "Placed token saved"
 msgid "Play"
 msgstr "Play"
 
-msgid "Play for me"
-msgstr "Play for me"
-
 msgid "Play for players"
 msgstr "Play for players"
 
@@ -1170,6 +1170,9 @@ msgstr "Position"
 msgid "Presentation updated for players"
 msgstr "Presentation updated for players"
 
+msgid "Preview"
+msgstr "Preview"
+
 #. placeholder {0}: map.name
 msgid "Preview of {0}"
 msgstr "Preview of {0}"
@@ -1200,9 +1203,6 @@ msgstr "Quantity"
 
 msgid "Read-only details for this placed token."
 msgstr "Read-only details for this placed token."
-
-msgid "Reading view"
-msgstr "Reading view"
 
 msgid "Recent"
 msgstr "Recent"
@@ -1283,9 +1283,6 @@ msgstr "Retry"
 msgid "Retry loading maps"
 msgstr "Retry loading maps"
 
-msgid "Return to note"
-msgstr "Return to note"
-
 msgid "Reveal"
 msgstr "Reveal"
 
@@ -1344,9 +1341,6 @@ msgstr "Saving merges the layers into one image. Select it in the tile library, 
 msgid "Saving…"
 msgstr "Saving…"
 
-msgid "Scroll"
-msgstr "Scroll"
-
 msgid "Search by name or ID"
 msgstr "Search by name or ID"
 
@@ -1397,12 +1391,6 @@ msgstr "Select a value"
 
 msgid "Select icon preset"
 msgstr "Select icon preset"
-
-msgid "Select no more than 4,000 characters."
-msgstr "Select no more than 4,000 characters."
-
-msgid "Select up to 4,000 characters to reveal to players."
-msgstr "Select up to 4,000 characters to reveal to players."
 
 msgid "Select users to share this map with."
 msgstr "Select users to share this map with."
@@ -1549,9 +1537,6 @@ msgstr "Start with a 16×16 grid. Your map grows as you add content."
 msgid "Stop"
 msgstr "Stop"
 
-msgid "Stop for me"
-msgstr "Stop for me"
-
 msgid "Stored textures"
 msgstr "Stored textures"
 
@@ -1667,6 +1652,9 @@ msgstr "Token template saved"
 
 msgid "Tokens"
 msgstr "Tokens"
+
+msgid "Too long context to show players"
+msgstr "Too long context to show players"
 
 msgid "Try Again"
 msgstr "Try Again"
@@ -1826,15 +1814,3 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
-
-msgid "Ctrl/Cmd+Enter to save"
-msgstr "Ctrl/Cmd+Enter to save"
-
-msgid "Focus note on map"
-msgstr "Focus note on map"
-
-msgid "Too long context to show players"
-msgstr "Too long context to show players"
-
-msgid "Preview"
-msgstr "Preview"
