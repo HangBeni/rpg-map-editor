@@ -1802,3 +1802,15 @@ msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
+
+msgid "Ctrl/Cmd+Enter to save"
+msgstr "Mentés: Ctrl/Cmd+Enter"
+
+msgid "Focus note on map"
+msgstr "Jegyzet megkeresése a térképen"
+
+msgid "Too long context to show players"
+msgstr "Túl hosszú szöveg a játékosoknak való megjelenítéshez"
+
+msgid "Preview"
+msgstr "Előnézet"

@@ -1826,3 +1826,15 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
+
+msgid "Ctrl/Cmd+Enter to save"
+msgstr "Ctrl/Cmd+Enter to save"
+
+msgid "Focus note on map"
+msgstr "Focus note on map"
+
+msgid "Too long context to show players"
+msgstr "Too long context to show players"
+
+msgid "Preview"
+msgstr "Preview"
