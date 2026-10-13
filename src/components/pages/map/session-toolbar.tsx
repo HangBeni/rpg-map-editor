@@ -78,7 +78,7 @@ export function SessionToolbar({
       );
     } catch (error) {
       toast.error(t`Could not share map`, {
-        description: error instanceof Error ? error.message : undefined,
+        description: Error.isError(error) ? error.message : undefined,
       });
     }
   };
@@ -97,7 +97,7 @@ export function SessionToolbar({
         await goToMap(added.mapId);
       } catch (error) {
         toast.error(t`Could not add map`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       }
     },

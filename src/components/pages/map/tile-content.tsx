@@ -232,7 +232,7 @@ export function TileLibraryContent({
       }
     } catch (error) {
       toast.error(t`Failed to upload texture`, {
-        description: error instanceof Error ? error.message : undefined,
+        description: Error.isError(error) ? error.message : undefined,
       });
     } finally {
       setUploading(false);

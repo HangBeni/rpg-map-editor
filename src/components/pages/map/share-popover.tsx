@@ -107,7 +107,7 @@ export function SharePopover({
         handleOpenChange(false);
       } catch (error) {
         toast.error(t`Could not share map`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       }
     },
@@ -214,10 +214,9 @@ export function SharePopover({
                           );
                         } catch (error) {
                           toast.error(t`Could not change role`, {
-                            description:
-                              error instanceof Error
-                                ? error.message
-                                : undefined,
+                            description: Error.isError(error)
+                              ? error.message
+                              : undefined,
                           });
                         }
                       }}>

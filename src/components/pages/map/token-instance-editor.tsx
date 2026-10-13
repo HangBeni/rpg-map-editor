@@ -161,7 +161,7 @@ export function TokenInstanceEditor({
         onClose();
       } catch (error) {
         toast.error(t`Could not save token`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       }
     },
@@ -182,7 +182,7 @@ export function TokenInstanceEditor({
       form.setFieldValue('iconAssetId', uploaded.id);
     } catch (error) {
       toast.error(t`Error during action`, {
-        description: error instanceof Error ? error.message : undefined,
+        description: Error.isError(error) ? error.message : undefined,
       });
     } finally {
       setUploading(false);

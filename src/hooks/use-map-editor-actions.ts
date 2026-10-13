@@ -102,7 +102,7 @@ export function useMapEditorActions({
 
   const showActionError = useCallback(
     (error: unknown) => {
-      if (error instanceof Error) {
+      if (Error.isError(error)) {
         toast.error(t`Error during action`, { description: error.message });
       }
     },

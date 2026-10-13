@@ -192,7 +192,7 @@ export function GmHelperNoteDialog({
     } catch (error) {
       if (mounted.current)
         toast.error(errorMessage, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
     } finally {
       busy.current = false;

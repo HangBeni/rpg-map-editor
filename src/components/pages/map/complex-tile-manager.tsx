@@ -82,7 +82,7 @@ export function ComplexTileManager({
         onClose();
       } catch (error) {
         toast.error(t`Failed to save the complex tile`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       }
     },
@@ -139,7 +139,7 @@ export function ComplexTileManager({
         if (canceled) return;
         setLoadError(true);
         toast.error(t`Failed to load the complex tile`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       })
       .finally(() => {

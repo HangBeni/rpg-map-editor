@@ -12,7 +12,7 @@ export default function ErrorComponent({ error }: ErrorComponentProps) {
     strict: false,
     select: (state) => state.id === rootRouteId,
   });
-  const message = error instanceof Error ? error.message : undefined;
+  const message = Error.isError(error) ? error.message : undefined;
   console.error(error);
   return (
     <div className='flex min-h-screen items-center justify-center bg-background px-4'>

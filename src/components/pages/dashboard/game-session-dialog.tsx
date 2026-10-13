@@ -52,7 +52,7 @@ export default function GameSessionDialog({
         });
       } catch (error) {
         toast.error(t`Could not start session`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       }
     },

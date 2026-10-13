@@ -78,7 +78,7 @@ function SessionRouteError({ error }: ErrorComponentProps) {
   return (
     <SessionUnavailable
       sessionId={sessionId}
-      errorMessage={error instanceof Error ? error.message : undefined}
+      errorMessage={Error.isError(error) ? error.message : undefined}
       onRetry={async () => {
         await router.invalidate();
       }}

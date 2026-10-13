@@ -95,7 +95,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
         toast.success(t`Token template saved`);
       } catch (error) {
         toast.error(t`Error during action`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       }
     },
@@ -117,7 +117,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       form.setFieldValue('iconAssetId', uploaded.id);
     } catch (error) {
       toast.error(t`Error during action`, {
-        description: error instanceof Error ? error.message : undefined,
+        description: Error.isError(error) ? error.message : undefined,
       });
     } finally {
       setUploading(false);

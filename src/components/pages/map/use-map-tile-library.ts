@@ -39,7 +39,7 @@ export function useMapTileLibrary({
   const showTileError = useCallback(
     (error: unknown) => {
       toast.error(t`Error during action`, {
-        description: error instanceof Error ? error.message : undefined,
+        description: Error.isError(error) ? error.message : undefined,
       });
     },
     [t]
