@@ -82,7 +82,7 @@ export function ComplexTileManager({
         onClose();
       } catch (error) {
         toast.error(t`Failed to save the complex tile`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       }
     },
@@ -139,7 +139,7 @@ export function ComplexTileManager({
         if (canceled) return;
         setLoadError(true);
         toast.error(t`Failed to load the complex tile`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       })
       .finally(() => {
@@ -359,8 +359,7 @@ export function ComplexTileManager({
                     onClick={() => setSelectedId(layer.id)}
                     className={cn(
                       'flex w-full items-center gap-2 rounded border p-2 text-left text-xs',
-                      selectedId === layer.id &&
-                        'border-sky-400 bg-sky-500/10'
+                      selectedId === layer.id && 'border-sky-400 bg-sky-500/10'
                     )}>
                     <img
                       src={layer.url}

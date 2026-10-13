@@ -27,6 +27,7 @@ interface MapCanvasSceneProps {
   area: MapAreaBounds;
   background: { x: number; y: number; width: number; height: number };
   canEditToken: (token: PlacedToken) => boolean;
+  moveOnly?: boolean;
   canWrite: boolean;
   cellByPosition: ReadonlyMap<string, ParsedCell>;
   disableTokenDrag: boolean;
@@ -87,6 +88,7 @@ export function MapCanvasScene({
   area,
   background,
   canEditToken,
+  moveOnly = false,
   canWrite,
   cellByPosition,
   disableTokenDrag,
@@ -250,6 +252,7 @@ export function MapCanvasScene({
               (!canManageFog && fogHidden.has(key))
             }
             canEditToken={canEditToken}
+            moveOnly={moveOnly}
             canWrite={canWrite}
             cell={cell}
             column={x}

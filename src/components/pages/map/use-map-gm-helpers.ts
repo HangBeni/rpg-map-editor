@@ -84,7 +84,7 @@ export function useMapGmHelpers(
         toast.success(t`GM note moved`);
       } catch (error) {
         toast.error(t`Could not move GM note`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       } finally {
         setPlacement(null);

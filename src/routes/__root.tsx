@@ -9,6 +9,7 @@ import {
   createRootRouteWithContext,
   HeadContent,
   Outlet,
+  useLocation,
   Scripts,
 } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
@@ -68,6 +69,7 @@ function RootDocument({
   children: React.ReactNode;
   locale: string;
 }) {
+  const screen = useLocation().pathname.startsWith('/session-screen/');
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
@@ -78,26 +80,28 @@ function RootDocument({
         <ThemeProvider defaultTheme='system'>
           <TooltipProvider>{children}</TooltipProvider>
         </ThemeProvider>
-        <TanStackDevtools
-          plugins={[
-            {
-              name: 'TanStack Query',
-              render: <ReactQueryDevtoolsPanel />,
-            },
-            {
-              name: 'TanStack Router',
-              render: <TanStackRouterDevtoolsPanel />,
-            },
-            {
-              name: 'TanStack Form',
-              render: <FormDevtoolsPanel />,
-            },
-            {
-              name: 'TanStack Hotkeys',
-              render: <HotkeysDevtoolsPanel devtoolsOpen theme='dark' />,
-            },
-          ]}
-        />
+        {!screen && (
+          <TanStackDevtools
+            plugins={[
+              {
+                name: 'TanStack Query',
+                render: <ReactQueryDevtoolsPanel />,
+              },
+              {
+                name: 'TanStack Router',
+                render: <TanStackRouterDevtoolsPanel />,
+              },
+              {
+                name: 'TanStack Form',
+                render: <FormDevtoolsPanel />,
+              },
+              {
+                name: 'TanStack Hotkeys',
+                render: <HotkeysDevtoolsPanel devtoolsOpen theme='dark' />,
+              },
+            ]}
+          />
+        )}
         <Scripts />
         <Toaster />
       </body>

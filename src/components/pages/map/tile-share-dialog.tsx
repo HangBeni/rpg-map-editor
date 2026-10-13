@@ -71,7 +71,7 @@ export function TileShareDialog({
         await access.mutateAsync({ tileId: tile.id, userIds: selectedIds });
       } catch (error) {
         toast.error(t`Could not update tile access`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       }
     },

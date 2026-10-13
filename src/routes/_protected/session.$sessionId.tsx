@@ -9,10 +9,6 @@ import {
 import { Suspense, useEffect, useRef, useState } from 'react';
 
 import { cleanupInactiveMapCollections } from '@/collections/map-editor';
-import { getMapNotesCollection } from '@/collections/notes';
-import { getMapTokenInstancesCollection } from '@/collections/token-instances';
-import { getMapTokenTemplateReferencesCollection } from '@/collections/token-template-references';
-import { getTokenTemplatesCollection } from '@/collections/token-templates';
 import { subscribeCollection } from '@/collections/utils/subscribe';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
 import { SessionToolbar } from '@/components/pages/map/session-toolbar';
@@ -27,10 +23,10 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
   validateSearch: sessionSearchSchema,
   loaderDeps: ({ search }) => ({ map: search.map }),
   staleTime: 0,
-  loader: async ({
-    context: { auth, trpcClient, trpc, queryClient },
+  beforeLoad: async ({
+    context: { auth, trpc, queryClient },
     params: { sessionId },
-    deps,
+    search,
   }) => {
     if (!auth) throw redirect({ to: '/login' });
     // Always recheck membership/expiry; a cached session or query parameter grants no access.
@@ -41,31 +37,20 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
     // Only the GM/owner can navigate freely; players and viewers always follow the shared map.
     const isGm = session.role === 'owner' || session.role === 'gm';
     const mapId = isGm
-      ? (deps.map ?? session.currentMapId)
+      ? (search.map ?? session.currentMapId)
       : session.currentMapId;
     if (!mapId || !session.maps.some((map) => map.id === mapId))
       throw new Error('Map does not belong to this session');
-    const options = { mapId, userId: auth.user.id, trpcClient };
-    await Promise.all([
-      queryClient.query({
-        ...trpc.map.getMapById.queryOptions({
-          id: mapId,
-          includeChunks: false,
-        }),
-        staleTime: 0,
+    await queryClient.query({
+      ...trpc.map.getMapById.queryOptions({
+        id: mapId,
+        includeChunks: false,
       }),
-      ...(isGm
-        ? [
-            getTokenTemplatesCollection({
-              trpcClient,
-              userId: auth.user.id,
-            }).preload(),
-          ]
-        : []),
-      getMapTokenInstancesCollection(options).preload(),
-      getMapNotesCollection(options).preload(),
-      getMapTokenTemplateReferencesCollection(options).preload(),
-    ]);
+      staleTime: 0,
+    });
+    // The editor's live queries initialize collections after navigation commits.
+    // Waiting for them here keeps the previous editor's SSE streams mounted,
+    // which can prevent the incoming collection reads from getting a connection.
   },
   onLeave: () => cleanupInactiveMapCollections(undefined),
   component: SessionPage,
@@ -78,7 +63,7 @@ function SessionRouteError({ error }: ErrorComponentProps) {
   return (
     <SessionUnavailable
       sessionId={sessionId}
-      errorMessage={error instanceof Error ? error.message : undefined}
+      errorMessage={Error.isError(error) ? error.message : undefined}
       onRetry={async () => {
         await router.invalidate();
       }}
@@ -146,7 +131,6 @@ function SessionContent({ sessionId }: { sessionId: string }) {
   const sessionUpdatedAt = sessionQuery.dataUpdatedAt;
   useEffect(() => {
     if (expiresInMs === undefined) return;
-    // Use the database's remaining lifetime so client clock skew cannot fire early.
     // Every successful fetch rearms the check, even if expiresAt did not change.
     const timeout = setTimeout(
       () => {

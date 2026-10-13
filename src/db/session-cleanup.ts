@@ -5,7 +5,6 @@ import { and, eq, inArray, lte, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { gameSession, gmHelperNote, gmSessionCue, map } from '@/db/schema';
-import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
@@ -96,6 +95,12 @@ export async function cleanupExpiredSessions() {
     };
   });
   if (removed.length) publishCollectionChange(RefetchChannel.sessionDiscovery);
-  await Promise.all(assets.map(removeUnusedGmHelperAsset));
+  if (assets.length) {
+    const { removeUnusedGmHelperAsset } =
+      await import('@/server/asset-lifecycle');
+    await Promise.all(
+      assets.map((assetId) => removeUnusedGmHelperAsset(assetId))
+    );
+  }
   return removed;
 }

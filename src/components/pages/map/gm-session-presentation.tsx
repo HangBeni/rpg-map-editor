@@ -13,10 +13,12 @@ export function GmSessionPresentation({
   mapId,
   sessionId,
   canManage,
+  externalSubscription = false,
 }: {
   mapId: string;
   sessionId: string;
   canManage: boolean;
+  externalSubscription?: boolean;
 }) {
   const { t } = useLingui();
   const { queryClient, trpc, trpcClient } = useRouteContext({
@@ -82,6 +84,7 @@ export function GmSessionPresentation({
     !(dismissed?.id === visual.id && dismissed.revision === visual.revision);
 
   useEffect(() => {
+    if (externalSubscription) return;
     const subscription = subscribeCollection(
       trpcClient,
       mapId,
@@ -93,7 +96,7 @@ export function GmSessionPresentation({
       }
     );
     return () => subscription.unsubscribe();
-  }, [mapId, queryClient, sessionId, trpc, trpcClient]);
+  }, [externalSubscription, mapId, queryClient, sessionId, trpc, trpcClient]);
 
   const expiresInMs = query.data?.expiresInMs;
   useEffect(() => {

@@ -3,7 +3,14 @@ import { useSelector } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate, useRouteContext } from '@tanstack/react-router';
 import type { inferRouterOutputs } from '@trpc/server';
-import { ChevronDown, ChevronUp, Eye, MapPlus, Users } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  MapPlus,
+  Presentation,
+  Users,
+} from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -78,7 +85,7 @@ export function SessionToolbar({
       );
     } catch (error) {
       toast.error(t`Could not share map`, {
-        description: error instanceof Error ? error.message : undefined,
+        description: Error.isError(error) ? error.message : undefined,
       });
     }
   };
@@ -97,7 +104,7 @@ export function SessionToolbar({
         await goToMap(added.mapId);
       } catch (error) {
         toast.error(t`Could not add map`, {
-          description: error instanceof Error ? error.message : undefined,
+          description: Error.isError(error) ? error.message : undefined,
         });
       }
     },
@@ -108,7 +115,7 @@ export function SessionToolbar({
   );
 
   return (
-    <div className='absolute top-14 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center'>
+    <div className='absolute top-14.5 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center'>
       <Button
         type='button'
         variant='ghost'
@@ -197,10 +204,23 @@ export function SessionToolbar({
               </form.Form>
             </DialogContent>
           </Dialog>
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            onClick={() =>
+              window.open(
+                `/session-screen/${encodeURIComponent(session.id)}`,
+                '_blank',
+                'popup,noopener,width=1280,height=800'
+              )
+            }>
+            <Presentation />
+            {t`Presentation`}
+          </Button>
           {inSync ? (
-            <span className='inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300'>
-              <Eye className='size-3.5 shrink-0' />
-              <span className='hidden md:inline'>{t`Shown to players`}</span>
+            <span className='rounded-full bg-emerald-500/10 p-2 text-emerald-700 dark:text-emerald-300'>
+              <Eye className='size-3.5' />
             </span>
           ) : (
             <Button

@@ -59,6 +59,7 @@ interface MapCanvasProps {
   onFogPaint?: (points: DragPoint[], erase: boolean) => void;
   canEditToken: (token: PlacedToken) => boolean;
   canRemove: boolean;
+  moveOnly?: boolean;
   canWrite: boolean;
   cells: ParsedCell[];
   tileTool: EditorTool;
@@ -109,6 +110,7 @@ export function MapCanvas({
   onFogPaint,
   canEditToken,
   canRemove,
+  moveOnly = false,
   canWrite,
   cells,
   tileTool,
@@ -979,6 +981,7 @@ export function MapCanvas({
           area={area}
           background={background}
           canEditToken={canEditToken}
+          moveOnly={moveOnly}
           canWrite={canWrite}
           cellByPosition={cellByPosition}
           disableTokenDrag={disableTokenDrag}
@@ -1021,6 +1024,7 @@ export function MapCanvas({
           canEditSelected={!!canEditSelected}
           canEditToken={canEditToken}
           canRemove={canRemove}
+          moveOnly={moveOnly}
           canWrite={canWrite}
           onEditToken={onEditToken}
           onRemoveToken={onRemoveToken}
@@ -1038,10 +1042,11 @@ export function MapCanvas({
           }
         />
       )}
-      <div className='pointer-events-none absolute bottom-24 left-3 rounded bg-slate-950/80 px-2 py-1 text-xs text-slate-400'>
-        {hover ? `${hover.x}, ${hover.y} · ` : ''}
-        {area.width} × {area.height}
-      </div>
+      {hover && (
+        <div className='pointer-events-none absolute bottom-24 left-3 rounded bg-slate-950/80 px-2 py-1 text-xs text-slate-400'>
+          {`${hover.x}, ${hover.y}`}
+        </div>
+      )}
     </>
   );
 }

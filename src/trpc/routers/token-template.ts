@@ -79,7 +79,7 @@ function getTokenTemplateTagFilter(tags: string[]) {
   `;
 }
 
-async function resolveIconUrl(
+export async function resolveIconUrl(
   template: TokenTemplateWithAsset
 ): Promise<TokenTemplateWithAsset> {
   const key = template.iconAsset && getS3Key(template.iconAsset.url);

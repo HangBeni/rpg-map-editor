@@ -32,6 +32,7 @@ export const EMPTY_GM_HELPERS: GmHelperNote[] = [];
 export const MapCanvasCell = memo(function MapCanvasCell({
   blockCellSelection,
   canEditToken,
+  moveOnly = false,
   canWrite,
   cell,
   column,
@@ -58,6 +59,7 @@ export const MapCanvasCell = memo(function MapCanvasCell({
 }: {
   blockCellSelection: boolean;
   canEditToken: (token: PlacedToken) => boolean;
+  moveOnly?: boolean;
   canWrite: boolean;
   cell: ParsedCell | undefined;
   column: number;
@@ -181,6 +183,7 @@ export const MapCanvasCell = memo(function MapCanvasCell({
         <MapTokenMarker
           cellSize={cellSize}
           canEditToken={canEditToken}
+          moveOnly={moveOnly}
           canWrite={canWrite}
           disableDrag={disableTokenDrag}
           hiddenFog={hiddenFog}
