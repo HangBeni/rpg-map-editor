@@ -161,20 +161,6 @@ export function MapCanvasScene({
           }}
         />
       )}
-      {showGrid && (
-        <div
-          className='pointer-events-none absolute'
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #64748b30 1px, transparent 1px), linear-gradient(to bottom, #64748b30 1px, transparent 1px)',
-            backgroundSize: `${size}px ${size}px`,
-            left: renderBounds.minX * size,
-            top: renderBounds.minY * size,
-            width: (renderBounds.maxX - renderBounds.minX) * size,
-            height: (renderBounds.maxY - renderBounds.minY) * size,
-          }}
-        />
-      )}
       <div
         className='pointer-events-none absolute border-2 border-slate-400/60'
         style={{
@@ -279,6 +265,20 @@ export function MapCanvasScene({
           />
         );
       })}
+      {showGrid && (
+        <div
+          className='pointer-events-none absolute z-10'
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #64748b30 1px, transparent 1px), linear-gradient(to bottom, #64748b30 1px, transparent 1px)',
+            backgroundSize: `${size}px ${size}px`,
+            left: renderBounds.minX * size,
+            top: renderBounds.minY * size,
+            width: (renderBounds.maxX - renderBounds.minX) * size,
+            height: (renderBounds.maxY - renderBounds.minY) * size,
+          }}
+        />
+      )}
       <MapFogOverlay
         hidden={fogHidden}
         highlight={fogHighlight}
