@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dashboard'
 import { Route as ProtectedAssetIdRouteImport } from './routes/_protected/asset.$id'
 import { Route as ProtectedMapIdRouteImport } from './routes/_protected/map.$id'
+import { Route as ProtectedSessionScreenSessionIdRouteImport } from './routes/_protected/session-screen.$sessionId'
 import { Route as ProtectedSessionSessionIdRouteImport } from './routes/_protected/session.$sessionId'
 import { Route as ProtectedTokenIdRouteImport } from './routes/_protected/token.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -49,6 +50,12 @@ const ProtectedMapIdRoute = ProtectedMapIdRouteImport.update({
   path: '/map/$id',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ProtectedSessionScreenSessionIdRoute =
+  ProtectedSessionScreenSessionIdRouteImport.update({
+    id: '/session-screen/$sessionId',
+    path: '/session-screen/$sessionId',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
 const ProtectedSessionSessionIdRoute =
   ProtectedSessionSessionIdRouteImport.update({
     id: '/session/$sessionId',
@@ -77,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof ProtectedDashboardRoute
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
+  '/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
   '/session/$sessionId': typeof ProtectedSessionSessionIdRoute
   '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -88,6 +96,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof ProtectedDashboardRoute
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
+  '/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
   '/session/$sessionId': typeof ProtectedSessionSessionIdRoute
   '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -101,6 +110,7 @@ export interface FileRoutesById {
   '/_protected/dashboard': typeof ProtectedDashboardRoute
   '/_protected/asset/$id': typeof ProtectedAssetIdRoute
   '/_protected/map/$id': typeof ProtectedMapIdRoute
+  '/_protected/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
   '/_protected/session/$sessionId': typeof ProtectedSessionSessionIdRoute
   '/_protected/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/asset/$id'
     | '/map/$id'
+    | '/session-screen/$sessionId'
     | '/session/$sessionId'
     | '/token/$id'
     | '/api/auth/$'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/asset/$id'
     | '/map/$id'
+    | '/session-screen/$sessionId'
     | '/session/$sessionId'
     | '/token/$id'
     | '/api/auth/$'
@@ -137,6 +149,7 @@ export interface FileRouteTypes {
     | '/_protected/dashboard'
     | '/_protected/asset/$id'
     | '/_protected/map/$id'
+    | '/_protected/session-screen/$sessionId'
     | '/_protected/session/$sessionId'
     | '/_protected/token/$id'
     | '/api/auth/$'
@@ -195,6 +208,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedMapIdRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/session-screen/$sessionId': {
+      id: '/_protected/session-screen/$sessionId'
+      path: '/session-screen/$sessionId'
+      fullPath: '/session-screen/$sessionId'
+      preLoaderRoute: typeof ProtectedSessionScreenSessionIdRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/session/$sessionId': {
       id: '/_protected/session/$sessionId'
       path: '/session/$sessionId'
@@ -230,6 +250,7 @@ interface ProtectedRouteChildren {
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
   ProtectedAssetIdRoute: typeof ProtectedAssetIdRoute
   ProtectedMapIdRoute: typeof ProtectedMapIdRoute
+  ProtectedSessionScreenSessionIdRoute: typeof ProtectedSessionScreenSessionIdRoute
   ProtectedSessionSessionIdRoute: typeof ProtectedSessionSessionIdRoute
   ProtectedTokenIdRoute: typeof ProtectedTokenIdRoute
 }
@@ -238,6 +259,7 @@ const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedDashboardRoute: ProtectedDashboardRoute,
   ProtectedAssetIdRoute: ProtectedAssetIdRoute,
   ProtectedMapIdRoute: ProtectedMapIdRoute,
+  ProtectedSessionScreenSessionIdRoute: ProtectedSessionScreenSessionIdRoute,
   ProtectedSessionSessionIdRoute: ProtectedSessionSessionIdRoute,
   ProtectedTokenIdRoute: ProtectedTokenIdRoute,
 }

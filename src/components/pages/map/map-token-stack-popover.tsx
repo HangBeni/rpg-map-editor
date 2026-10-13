@@ -14,6 +14,7 @@ import { MapTokenStackRow } from './map-token-marker';
 export function MapTokenStackPopover({
   canEditToken,
   canRemove,
+  moveOnly = false,
   canWrite,
   onRemoveToken,
   onSelectToken,
@@ -23,6 +24,7 @@ export function MapTokenStackPopover({
 }: {
   canEditToken: (token: PlacedToken) => boolean;
   canRemove: boolean;
+  moveOnly?: boolean;
   canWrite: boolean;
   onRemoveToken: (tokenId: string) => void;
   onSelectToken: (tokenId: string) => void;
@@ -69,6 +71,7 @@ export function MapTokenStackPopover({
               <MapTokenStackRow
                 canEditToken={canEditToken}
                 canRemove={canRemove}
+                moveOnly={moveOnly}
                 canWrite={canWrite}
                 key={token.id}
                 onRemove={() => onRemoveToken(token.id)}

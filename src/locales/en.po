@@ -335,6 +335,9 @@ msgstr "Compared with a 1 × 1 token"
 msgid "Complex tile manager"
 msgstr "Complex tile manager"
 
+msgid "Connecting to table screen…"
+msgstr "Connecting to table screen…"
+
 msgid "Content type"
 msgstr "Content type"
 
@@ -612,6 +615,12 @@ msgstr "Footprint: {width} × {height} cells"
 msgid "Full sheet"
 msgstr "Full sheet"
 
+msgid "Fullscreen"
+msgstr "Fullscreen"
+
+msgid "Fullscreen unavailable"
+msgstr "Fullscreen unavailable"
+
 msgid "GM"
 msgstr "GM"
 
@@ -668,6 +677,9 @@ msgstr "Go to origin"
 
 msgid "Go to previous page"
 msgstr "Go to previous page"
+
+msgid "Grid"
+msgstr "Grid"
 
 msgid "Group hidden"
 msgstr "Group hidden"
@@ -1167,6 +1179,9 @@ msgstr "Players will see this excerpt:"
 msgid "Position"
 msgstr "Position"
 
+msgid "Presentation"
+msgstr "Presentation"
+
 msgid "Presentation updated for players"
 msgstr "Presentation updated for players"
 
@@ -1465,6 +1480,9 @@ msgstr "Share with..."
 msgid "Shared"
 msgstr "Shared"
 
+msgid "Shared notes"
+msgstr "Shared notes"
+
 msgid "Shared with"
 msgstr "Shared with"
 
@@ -1497,9 +1515,6 @@ msgstr "Show session controls"
 
 msgid "Show tiles"
 msgstr "Show tiles"
-
-msgid "Shown to players"
-msgstr "Shown to players"
 
 msgid "Sign In"
 msgstr "Sign In"

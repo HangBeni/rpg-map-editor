@@ -12,6 +12,7 @@ export function MapTokenSelectionToolbar({
   canEditSelected,
   canEditToken,
   canRemove,
+  moveOnly = false,
   canWrite,
   onEditToken,
   onRemoveToken,
@@ -27,6 +28,7 @@ export function MapTokenSelectionToolbar({
   canEditSelected: boolean;
   canEditToken: (token: PlacedToken) => boolean;
   canRemove: boolean;
+  moveOnly?: boolean;
   canWrite: boolean;
   onEditToken: (tokenId: string) => void;
   onRemoveToken: (tokenId: string) => void;
@@ -56,6 +58,7 @@ export function MapTokenSelectionToolbar({
       <MapTokenStackPopover
         canEditToken={canEditToken}
         canRemove={canRemove}
+        moveOnly={moveOnly}
         canWrite={canWrite}
         onRemoveToken={onRemoveToken}
         onSelectToken={onSelectToken}
@@ -66,15 +69,17 @@ export function MapTokenSelectionToolbar({
       <span className='max-w-24 truncate px-1.5 text-sm md:max-w-36 md:px-2'>
         {getPlacedTokenName(selectedToken)}
       </span>
-      <Button
-        size='icon'
-        variant='ghost'
-        className='size-9'
-        aria-label={t`View character sheet`}
-        onClick={() => onViewToken(selectedToken.id)}>
-        <BookOpen />
-      </Button>
-      {canEditSelected && (
+      {!moveOnly && (
+        <Button
+          size='icon'
+          variant='ghost'
+          className='size-9'
+          aria-label={t`View character sheet`}
+          onClick={() => onViewToken(selectedToken.id)}>
+          <BookOpen />
+        </Button>
+      )}
+      {!moveOnly && canEditSelected && (
         <>
           <Button
             size='icon'

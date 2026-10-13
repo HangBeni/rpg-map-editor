@@ -79,7 +79,7 @@ function tokenConflict(message: string) {
   });
 }
 
-async function resolveTokenIcons(tokens: TokenInstance[]) {
+export async function resolveTokenIcons(tokens: TokenInstance[]) {
   const assetIds = [
     ...new Set(
       tokens

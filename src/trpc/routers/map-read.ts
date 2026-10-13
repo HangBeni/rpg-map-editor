@@ -45,7 +45,7 @@ import {
 
 import { protectedProcedure, router } from '../init';
 
-async function getBackgroundUrl(
+export async function getBackgroundUrl(
   backgroundAssetId: string | null | undefined
 ): Promise<string | undefined> {
   if (!backgroundAssetId) return undefined;
@@ -62,7 +62,7 @@ async function getBackgroundUrl(
   }
 }
 
-async function getTileAssetUrls(
+export async function getTileAssetUrls(
   chunks: { tiles: Record<string, unknown> }[]
 ): Promise<Record<string, string>> {
   const assetIds = new Set<string>();

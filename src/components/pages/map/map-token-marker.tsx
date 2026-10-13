@@ -65,6 +65,7 @@ export function useTokenInstanceDraggable(
 export function MapTokenMarker({
   cellSize,
   canEditToken,
+  moveOnly = false,
   canWrite,
   disableDrag = false,
   hiddenFog,
@@ -77,6 +78,7 @@ export function MapTokenMarker({
 }: {
   cellSize: number;
   canEditToken: (token: PlacedToken) => boolean;
+  moveOnly?: boolean;
   canWrite: boolean;
   disableDrag?: boolean;
   hiddenFog?: ReadonlySet<string>;
@@ -91,7 +93,7 @@ export function MapTokenMarker({
   const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
     useTokenInstanceDraggable(token, undefined, !canEdit || disableDrag);
   const rotation = useTokenRotation({
-    enabled: canEdit && !disableDrag,
+    enabled: !moveOnly && canEdit && !disableDrag,
     onCancelChange: onRotationCancelChange,
     onRotate,
     rotation: token.rotation,
@@ -136,7 +138,7 @@ export function MapTokenMarker({
               rotation.isRotating && 'cursor-crosshair'
             )}
             data-token-type={tokenType}
-            data-token-rotatable={canEdit && !disableDrag}
+            data-token-rotatable={!moveOnly && canEdit && !disableDrag}
             onContextMenu={rotation.onContextMenu}
             onClick={(event) => {
               event.stopPropagation();
@@ -144,7 +146,7 @@ export function MapTokenMarker({
             }}
             onDoubleClick={(event) => {
               event.stopPropagation();
-              onView();
+              if (!moveOnly) onView();
             }}
             onPointerCancelCapture={rotation.onPointerCancelCapture}
             onPointerDownCapture={rotation.onPointerDownCapture}
@@ -179,6 +181,7 @@ export function MapTokenMarker({
 export function MapTokenStackRow({
   canEditToken,
   canRemove,
+  moveOnly = false,
   canWrite,
   onRemove,
   onSelect,
@@ -188,6 +191,7 @@ export function MapTokenStackRow({
 }: {
   canEditToken: (token: PlacedToken) => boolean;
   canRemove: boolean;
+  moveOnly?: boolean;
   canWrite: boolean;
   onRemove: () => void;
   onSelect: () => void;
@@ -239,7 +243,7 @@ export function MapTokenStackRow({
             }}
             onDoubleClick={(event) => {
               event.stopPropagation();
-              onView();
+              if (!moveOnly) onView();
             }}
             type='button'>
             <span className='block truncate text-[11px] leading-4 font-medium text-zinc-100'>
@@ -257,17 +261,19 @@ export function MapTokenStackRow({
         </TooltipTrigger>
         <TooltipContent>{name}</TooltipContent>
       </Tooltip>
-      <button
-        aria-label={t`View ${name} character sheet`}
-        className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-amber-500/15 hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
-        onClick={(event) => {
-          event.stopPropagation();
-          onView();
-        }}
-        title={t`View character sheet`}
-        type='button'>
-        <BookOpen className='size-3.5' />
-      </button>
+      {!moveOnly && (
+        <button
+          aria-label={t`View ${name} character sheet`}
+          className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-amber-500/15 hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
+          onClick={(event) => {
+            event.stopPropagation();
+            if (!moveOnly) onView();
+          }}
+          title={t`View character sheet`}
+          type='button'>
+          <BookOpen className='size-3.5' />
+        </button>
+      )}
       {canRemove && canEdit && (
         <button
           aria-label={t`Remove ${name}`}

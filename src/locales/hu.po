@@ -311,6 +311,9 @@ msgstr "Összehasonlítás egy 1 × 1 méretű tokennel"
 msgid "Complex tile manager"
 msgstr "Összetett csempék szerkesztője"
 
+msgid "Connecting to table screen…"
+msgstr "Csatlakozás az asztali képernyőhöz…"
+
 msgid "Content type"
 msgstr "Tartalom típusa"
 
@@ -588,6 +591,12 @@ msgstr "Elfoglalt terület: {width} × {height} mező"
 msgid "Full sheet"
 msgstr "Teljes lap"
 
+msgid "Fullscreen"
+msgstr "Teljes képernyő"
+
+msgid "Fullscreen unavailable"
+msgstr "A teljes képernyő nem érhető el"
+
 msgid "GM"
 msgstr "GM"
 
@@ -644,6 +653,9 @@ msgstr "Ugrás az origóhoz"
 
 msgid "Go to previous page"
 msgstr "Ugrás az előző oldalra"
+
+msgid "Grid"
+msgstr "Rács"
 
 msgid "Group hidden"
 msgstr "Csoport elrejtve"
@@ -1143,6 +1155,9 @@ msgstr "A játékosok ezt a részletet fogják látni:"
 msgid "Position"
 msgstr "Pozíció"
 
+msgid "Presentation"
+msgstr "Prezentáció"
+
 msgid "Presentation updated for players"
 msgstr "A játékosok bemutatója frissítve"
 
@@ -1441,6 +1456,9 @@ msgstr "Megosztás ezzel..."
 msgid "Shared"
 msgstr "Megosztott"
 
+msgid "Shared notes"
+msgstr "Megosztott jegyzetek"
+
 msgid "Shared with"
 msgstr "Megosztva vele"
 
@@ -1473,9 +1491,6 @@ msgstr "Munkamenet vezérlők megjelenítése"
 
 msgid "Show tiles"
 msgstr "Lapkák megjelenítése"
-
-msgid "Shown to players"
-msgstr "Játékosoknak megjelenítve"
 
 msgid "Sign In"
 msgstr "Bejelentkezés"
