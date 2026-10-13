@@ -1,6 +1,7 @@
 import { useDraggable } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
 import { BookOpen, GripVertical, Trash2 } from 'lucide-react';
+import { useMemo } from 'react';
 
 import {
   Tooltip,
@@ -14,6 +15,7 @@ import {
   getTokenInstanceDragId,
   type TokenInstanceDragData,
 } from '@/utils/map-dnd';
+import { getTokenFogClipPath } from '@/utils/map-fog';
 import {
   getPlacedTokenName,
   getPlacedTokenType,
@@ -62,9 +64,11 @@ export function useTokenInstanceDraggable(
 
 export function MapTokenMarker({
   cellSize,
-  canEditGmTokens,
+  canEditToken,
+  moveOnly = false,
   canWrite,
   disableDrag = false,
+  hiddenFog,
   onRotate,
   onRotationCancelChange,
   onSelect,
@@ -73,9 +77,11 @@ export function MapTokenMarker({
   token,
 }: {
   cellSize: number;
-  canEditGmTokens: boolean;
+  canEditToken: (token: PlacedToken) => boolean;
+  moveOnly?: boolean;
   canWrite: boolean;
   disableDrag?: boolean;
+  hiddenFog?: ReadonlySet<string>;
   onRotate: (rotation: number) => void;
   onRotationCancelChange: (cancel: (() => void) | null) => void;
   onSelect: () => void;
@@ -83,18 +89,21 @@ export function MapTokenMarker({
   selected: boolean;
   token: PlacedToken;
 }) {
-  const canEdit =
-    canWrite && (token.visibility !== 'gm_only' || canEditGmTokens);
+  const canEdit = canWrite && canEditToken(token);
   const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
     useTokenInstanceDraggable(token, undefined, !canEdit || disableDrag);
   const rotation = useTokenRotation({
-    enabled: canEdit && !disableDrag,
+    enabled: !moveOnly && canEdit && !disableDrag,
     onCancelChange: onRotationCancelChange,
     onRotate,
     rotation: token.rotation,
   });
   const gridSize = getTokenGridSize(token.metadata);
   const markerSize = cellSize * (gridSize - 0.2);
+  const fogClipPath = useMemo(
+    () => hiddenFog && getTokenFogClipPath(token, hiddenFog, cellSize),
+    [token, hiddenFog, cellSize]
+  );
   const preset = iconPresets.find(
     (preset) => preset.id === token.metadata.iconPreset
   );
@@ -105,6 +114,9 @@ export function MapTokenMarker({
       style={{
         left: (cellSize * gridSize) / 2,
         top: (cellSize * gridSize) / 2,
+        width: markerSize,
+        height: markerSize,
+        clipPath: fogClipPath,
         zIndex: 10 + (10 - gridSize) * 2 + (selected ? 1 : 0),
       }}>
       <Tooltip>
@@ -126,7 +138,7 @@ export function MapTokenMarker({
               rotation.isRotating && 'cursor-crosshair'
             )}
             data-token-type={tokenType}
-            data-token-rotatable={canEdit && !disableDrag}
+            data-token-rotatable={!moveOnly && canEdit && !disableDrag}
             onContextMenu={rotation.onContextMenu}
             onClick={(event) => {
               event.stopPropagation();
@@ -134,7 +146,7 @@ export function MapTokenMarker({
             }}
             onDoubleClick={(event) => {
               event.stopPropagation();
-              onView();
+              if (!moveOnly) onView();
             }}
             onPointerCancelCapture={rotation.onPointerCancelCapture}
             onPointerDownCapture={rotation.onPointerDownCapture}
@@ -167,8 +179,9 @@ export function MapTokenMarker({
 }
 
 export function MapTokenStackRow({
-  canEditGmTokens,
+  canEditToken,
   canRemove,
+  moveOnly = false,
   canWrite,
   onRemove,
   onSelect,
@@ -176,8 +189,9 @@ export function MapTokenStackRow({
   selected,
   token,
 }: {
-  canEditGmTokens: boolean;
+  canEditToken: (token: PlacedToken) => boolean;
   canRemove: boolean;
+  moveOnly?: boolean;
   canWrite: boolean;
   onRemove: () => void;
   onSelect: () => void;
@@ -186,8 +200,7 @@ export function MapTokenStackRow({
   token: PlacedToken;
 }) {
   const { t } = useLingui();
-  const canEdit =
-    canWrite && (token.visibility !== 'gm_only' || canEditGmTokens);
+  const canEdit = canWrite && canEditToken(token);
   const { attributes, isDragging, listeners, name, setNodeRef, tokenType } =
     useTokenInstanceDraggable(token, 'stack', !canEdit);
 
@@ -230,7 +243,7 @@ export function MapTokenStackRow({
             }}
             onDoubleClick={(event) => {
               event.stopPropagation();
-              onView();
+              if (!moveOnly) onView();
             }}
             type='button'>
             <span className='block truncate text-[11px] leading-4 font-medium text-zinc-100'>
@@ -248,18 +261,20 @@ export function MapTokenStackRow({
         </TooltipTrigger>
         <TooltipContent>{name}</TooltipContent>
       </Tooltip>
-      <button
-        aria-label={t`View ${name} character sheet`}
-        className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-amber-500/15 hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
-        onClick={(event) => {
-          event.stopPropagation();
-          onView();
-        }}
-        title={t`View character sheet`}
-        type='button'>
-        <BookOpen className='size-3.5' />
-      </button>
-      {canRemove && (
+      {!moveOnly && (
+        <button
+          aria-label={t`View ${name} character sheet`}
+          className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-amber-500/15 hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
+          onClick={(event) => {
+            event.stopPropagation();
+            if (!moveOnly) onView();
+          }}
+          title={t`View character sheet`}
+          type='button'>
+          <BookOpen className='size-3.5' />
+        </button>
+      )}
+      {canRemove && canEdit && (
         <button
           aria-label={t`Remove ${name}`}
           className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-200 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none'

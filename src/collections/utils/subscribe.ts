@@ -17,24 +17,12 @@ const streams = new WeakMap<TRPCClient<AppRouter>, Map<string, Stream>>();
 
 /**
  * Subscribe a collection refresh callback to a refetch channel over a shared
- * SSE connection.
- *
- * One `sync.listen` subscription is opened per map (or globally) per tRPC
- * client, and every channel listener is multiplexed over it. This keeps the
- * map editor at a single SSE connection no matter how many collections
- * (tokens, notes, template references, ...) listen on it. Events with a null
- * channel (the initial "ready" event after connect/reconnect) are delivered
- * to every listener so all collections resync after a reconnect.
- *
- * @param client The TRPC client to use for subscribing.
- * @param mapId The ID of the map to subscribe to. If undefined, subscribes to
- *        global events, which means that the `channel` parameter must be used
- *        to filter events.
- * @param channel The channel to listen for events on.
- * @param refresh The callback to invoke when an event is received.
- * @returns An object with an `unsubscribe` method to stop listening for
- *        events. The shared subscription is torn down once its last
- *        listener leaves.
+ * SSE connection. One `sync.listen` subscription is opened per map (or
+ * globally) per tRPC client and every listener is multiplexed over it, so the
+ * editor stays at a single SSE connection no matter how many collections
+ * listen. Null-channel events (the "ready" event after connect/reconnect) go
+ * to every listener so all collections resync. Pass `mapId` undefined to
+ * subscribe globally and filter by `channel`.
  */
 export function subscribeCollection(
   client: TRPCClient<AppRouter>,

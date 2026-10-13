@@ -9,11 +9,13 @@ import {
   createRootRouteWithContext,
   HeadContent,
   Outlet,
+  useLocation,
   Scripts,
 } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
 import type * as React from 'react';
 
+import { FormSaveHotkey } from '@/components/app-form';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -67,35 +69,39 @@ function RootDocument({
   children: React.ReactNode;
   locale: string;
 }) {
+  const screen = useLocation().pathname.startsWith('/session-screen/');
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body className='antialiased'>
+        <FormSaveHotkey />
         <ThemeProvider defaultTheme='system'>
           <TooltipProvider>{children}</TooltipProvider>
         </ThemeProvider>
-        <TanStackDevtools
-          plugins={[
-            {
-              name: 'TanStack Query',
-              render: <ReactQueryDevtoolsPanel />,
-            },
-            {
-              name: 'TanStack Router',
-              render: <TanStackRouterDevtoolsPanel />,
-            },
-            {
-              name: 'TanStack Form',
-              render: <FormDevtoolsPanel />,
-            },
-            {
-              name: 'TanStack Hotkeys',
-              render: <HotkeysDevtoolsPanel devtoolsOpen theme='dark' />,
-            },
-          ]}
-        />
+        {!screen && (
+          <TanStackDevtools
+            plugins={[
+              {
+                name: 'TanStack Query',
+                render: <ReactQueryDevtoolsPanel />,
+              },
+              {
+                name: 'TanStack Router',
+                render: <TanStackRouterDevtoolsPanel />,
+              },
+              {
+                name: 'TanStack Form',
+                render: <FormDevtoolsPanel />,
+              },
+              {
+                name: 'TanStack Hotkeys',
+                render: <HotkeysDevtoolsPanel devtoolsOpen theme='dark' />,
+              },
+            ]}
+          />
+        )}
         <Scripts />
         <Toaster />
       </body>

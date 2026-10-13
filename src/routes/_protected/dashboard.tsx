@@ -1,20 +1,25 @@
-import { useLingui } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import {
+  ClientOnly,
   createFileRoute,
+  Link,
   redirect,
   stripSearchParams,
-  useSearch,
+  useRouteContext,
 } from '@tanstack/react-router';
-import { Map as MapIcon, Swords } from 'lucide-react';
+import { Map as MapIcon, Play, Swords } from 'lucide-react';
 
-import { MultiSelect } from '@/components/multi-select';
-import ActionGroup from '@/components/pages/dashboard/action-group';
+import GameSessionDialog from '@/components/pages/dashboard/game-session-dialog';
 import ItemBrowser from '@/components/pages/dashboard/item-browser';
-import { useDashboardBrowserSearch } from '@/hooks/use-dashboard-browser-search';
+import { SessionList } from '@/components/pages/dashboard/session-list';
+import { Button } from '@/components/ui/button';
+import { Loader } from '@/components/ui/loader';
 import { getUserQueryOptions } from '@/utils/auth-utils';
 import {
-  type DashboardItemType,
-  dashboardItemTypes,
+  MAP_FETCH_SIZE,
+  type ItemVisibility,
+  type MapTableSortColumn,
+  type TokenTableSortColumn,
   mapBrowsingSearchDefaults,
   mapBrowsingSearchSchema,
   tokenBrowsingSearchDefaults,
@@ -24,6 +29,19 @@ import {
   mapListInfiniteQueryConfig,
   tokenTemplateListInfiniteQueryConfig,
 } from '@/utils/trpc';
+
+const dashboardMapPrefetch = {
+  search: '',
+  sorting: [{ id: 'updatedAt' as MapTableSortColumn, desc: true }],
+  visibility: 'all' as ItemVisibility,
+  limit: MAP_FETCH_SIZE,
+};
+
+const dashboardTokenPrefetch = {
+  search: '',
+  sorting: [{ id: 'updatedAt' as TokenTableSortColumn, desc: true }],
+  visibility: 'all' as ItemVisibility,
+};
 
 export const Route = createFileRoute('/_protected/dashboard')({
   validateSearch: mapBrowsingSearchSchema.and(tokenBrowsingSearchSchema),
@@ -43,13 +61,13 @@ export const Route = createFileRoute('/_protected/dashboard')({
     await Promise.all([
       queryClient.infiniteQuery(
         trpc.map.list.infiniteQueryOptions(
-          mapBrowsingSearchDefaults,
+          dashboardMapPrefetch,
           mapListInfiniteQueryConfig
         )
       ),
       queryClient.infiniteQuery(
         trpc.tokenTemplate.list.infiniteQueryOptions(
-          tokenBrowsingSearchDefaults,
+          dashboardTokenPrefetch,
           tokenTemplateListInfiniteQueryConfig
         )
       ),
@@ -60,48 +78,60 @@ export const Route = createFileRoute('/_protected/dashboard')({
 });
 
 function RouteComponent() {
-  const { t } = useLingui();
-  const { setTypes } = useDashboardBrowserSearch();
-  const { types } = useSearch({ from: '/_protected/dashboard' });
-  const typeOptions = [
-    {
-      label: t`Maps`,
-      value: 'maps',
-      icon: MapIcon,
-    },
-    {
-      label: t`Tokens`,
-      value: 'tokens',
-      icon: Swords,
-    },
-  ];
+  const { auth } = useRouteContext({ from: '/_protected/dashboard' });
 
   return (
-    <div className='p-3'>
-      <div className='flex w-full flex-col gap-6'>
-        <div className='flex flex-col justify-between gap-3 border-b pb-4 sm:flex-row sm:items-center lg:justify-between'>
-          <MultiSelect
-            className='w-full sm:w-max'
-            onValueChange={(value) =>
-              setTypes(
-                value.filter((item): item is DashboardItemType =>
-                  dashboardItemTypes.includes(item as DashboardItemType)
-                )
-              )
-            }
-            options={typeOptions}
-            placeholder={t`Type`}
-            value={types}
-          />
-          <ActionGroup />
-        </div>
+    <div className='flex min-h-full flex-col'>
+      <div className='flex flex-1 flex-col gap-6 p-3 sm:p-6'>
+        <header className='flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between'>
+          <div className='space-y-1'>
+            <h1 className='text-2xl font-bold tracking-tight sm:text-3xl'>
+              {t`Your world, ready to explore.`}
+            </h1>
+            <p className='text-sm text-muted-foreground sm:text-base'>
+              {t`Browse your maps and tokens, then jump into a session.`}
+            </p>
+          </div>
+          <div className='flex shrink-0 items-center gap-2'>
+            <Button asChild variant='outline'>
+              <Link to='/map/$id' params={{ id: '_new' }}>
+                <MapIcon className='size-4' />
+                {t`New map`}
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to='/token/$id' params={{ id: '_new' }}>
+                <Swords className='size-4' />
+                {t`New token`}
+              </Link>
+            </Button>
+            <GameSessionDialog
+              trigger={
+                <Button type='button' variant='outline'>
+                  <Play className='size-4' />
+                  {t`New session`}
+                </Button>
+              }
+            />
+          </div>
+        </header>
 
-        <div className='grid gap-4'>
-          <ItemBrowser />
-          {/*Aside latest activity island*/}
-          <aside />
+        <div className='grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]'>
+          <div className='min-w-0 space-y-6'>
+            <ItemBrowser />
+          </div>
+          <aside className='relative h-full space-y-4'>
+            <ClientOnly fallback={<Loader />}>
+              <SessionList />
+            </ClientOnly>
+          </aside>
         </div>
       </div>
+
+      <footer className='flex items-center justify-between border-t px-3 py-4 text-xs text-muted-foreground sm:px-6'>
+        <span>Realm Forge · 2026</span>
+        {auth?.user?.name && <span className='truncate'>{auth.user.name}</span>}
+      </footer>
     </div>
   );
 }

@@ -17,6 +17,7 @@ export function DraggablesSidebar(
     React.ComponentProps<typeof TileLibraryContent>,
     'className' | 'scrollAreaClassName'
   > & {
+    playMode?: boolean;
     background?: {
       map: MapWithChunks;
     };
@@ -37,6 +38,7 @@ export function DraggablesSidebar(
   ];
 
   const {
+    playMode = false,
     background,
     canPlaceToken,
     onOpenChange,
@@ -57,28 +59,34 @@ export function DraggablesSidebar(
       <Tabs
         className='min-h-0 flex-1'
         onValueChange={(tab) => setActiveTab(tab as DraggablesSidebarTabs)}
-        value={activeTab}>
+        value={playMode ? 'tokens' : activeTab}>
         <TabsList className='w-full overflow-hidden rounded-none *:min-w-max'>
-          {baseTabs.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.label}
-            </TabsTrigger>
-          ))}
+          {baseTabs
+            .filter((tab) => !playMode || tab.value === 'tokens')
+            .map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value}>
+                {tab.label}
+              </TabsTrigger>
+            ))}
         </TabsList>
-        <TabsContent value='tiles' className='min-h-0 overflow-auto'>
-          <TileLibraryContent
-            className='h-full'
-            scrollAreaClassName='h-full'
-            {...tileLibraryProps}
-          />
-        </TabsContent>
-        <TabsContent value='background' className='min-h-0 overflow-hidden'>
-          {background ? (
-            <MapBackgroundPanel map={background.map} />
-          ) : (
-            t`No background available`
-          )}
-        </TabsContent>
+        {!playMode && (
+          <>
+            <TabsContent value='tiles' className='min-h-0 overflow-auto'>
+              <TileLibraryContent
+                className='h-full'
+                scrollAreaClassName='h-full'
+                {...tileLibraryProps}
+              />
+            </TabsContent>
+            <TabsContent value='background' className='min-h-0 overflow-hidden'>
+              {background ? (
+                <MapBackgroundPanel map={background.map} />
+              ) : (
+                t`No background available`
+              )}
+            </TabsContent>
+          </>
+        )}
         <TabsContent value='tokens' className='min-h-0 overflow-auto'>
           <TokenContentLibary
             canPlaceToken={canPlaceToken}

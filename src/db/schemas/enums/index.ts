@@ -1,5 +1,7 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 
+export const mapKindEnum = pgEnum('map_kind', ['saved', 'play']);
+
 export const mapRoleEnum = pgEnum('map_role', [
   'owner',
   'gm',
@@ -16,7 +18,6 @@ export const noteVisibilityEnum = pgEnum('note_visibility', [
 export const tokenVisibilityEnum = pgEnum('token_visibility', [
   'public',
   'hidden',
-  'gm_only',
 ]);
 
 export const assetTypeEnum = pgEnum('asset_type', [
@@ -24,10 +25,4 @@ export const assetTypeEnum = pgEnum('asset_type', [
   'audio',
   'video',
   'link',
-]);
-
-export const fogStateEnum = pgEnum('fog_state', [
-  'visible',
-  'hidden',
-  'explored',
 ]);

@@ -5,11 +5,26 @@ import { serverEnv } from '@/utils/server-env';
 
 let clientPromise: Promise<Client> | undefined;
 
-/**
- * Lazily create the MinIO client and make sure the bucket exists.
- * The client is created on first use so the app boots even when
- * RustFS is not running yet.
- */
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string) {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`${label} timed out after ${ms}ms`)),
+      ms
+    );
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
+/** Lazily create the MinIO client and ensure the bucket exists (created on first use so the app boots before RustFS is up). */
 function getClient() {
   clientPromise ??= (async () => {
     try {
@@ -20,14 +35,21 @@ function getClient() {
         accessKey: serverEnv.S3_ACCESS_KEY_ID,
         secretKey: serverEnv.S3_SECRET_ACCESS_KEY,
       });
-      const exists = await client.bucketExists(serverEnv.S3_BUCKET);
+      const exists = await withTimeout(
+        client.bucketExists(serverEnv.S3_BUCKET),
+        5000,
+        'S3 bucket check'
+      );
       if (!exists) {
-        await client.makeBucket(serverEnv.S3_BUCKET);
+        await withTimeout(
+          client.makeBucket(serverEnv.S3_BUCKET),
+          5000,
+          'S3 make bucket'
+        );
       }
       return client;
     } catch (error) {
-      // Don't cache a failed client: a transient outage must not poison
-      // storage for the process lifetime.
+      // Don't cache a failed client: a transient outage must not poison storage for the process lifetime.
       clientPromise = undefined;
       throw error;
     }
@@ -112,11 +134,7 @@ export async function getPresignedUrl(key: string, expirySeconds = 3600) {
   return client.presignedGetObject(serverEnv.S3_BUCKET, key, expirySeconds);
 }
 
-/**
- * Bucket policy that makes objects under the `public/` prefix readable
- * without authentication. Everything else (including bucket listing) stays
- * private and is only accessible via presigned URLs.
- */
+/** Bucket policy granting public read on the `public/` prefix; everything else stays private and presigned-only. */
 export function buildBucketPolicy(bucketName: string) {
   return JSON.stringify({
     Version: '2012-10-17',

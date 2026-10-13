@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useSelector } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate, useRouteContext } from '@tanstack/react-router';
 import { ArrowLeft, Crop, RotateCcw, RotateCw, Save } from 'lucide-react';
@@ -7,6 +8,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { manipulateAsset } from '@/server/manipulate-asset';
+import { useAppForm } from '@/utils/form';
 
 type Rotation = 0 | 90 | 180 | 270;
 /** Crop rectangle normalized to 0..1 in the displayed (rotated) frame. */
@@ -24,16 +26,70 @@ export function AssetManipulator({
   const { queryClient, trpc } = useRouteContext({
     from: '/_protected/asset/$id',
   });
-  const [rotation, setRotation] = useState<Rotation>(0);
   const [natural, setNatural] = useState<{
     height: number;
     width: number;
   } | null>(null);
-  const [crop, setCrop] = useState<CropRect | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
 
+  const { mutateAsync: save, isPending } = useMutation({
+    mutationFn: async ({
+      rotation,
+      crop,
+    }: {
+      rotation: Rotation;
+      crop: CropRect | null;
+    }) => {
+      const cropPixels =
+        crop && rotW > 0 && rotH > 0
+          ? {
+              height: Math.max(1, Math.round(crop.h * rotH)),
+              left: Math.round(crop.x * rotW),
+              top: Math.round(crop.y * rotH),
+              width: Math.max(1, Math.round(crop.w * rotW)),
+            }
+          : undefined;
+      return manipulateAsset({
+        data: {
+          assetId,
+          rotation: String(rotation),
+          crop: cropPixels,
+        },
+      });
+    },
+    onSuccess: async () => {
+      toast.success(t`Manipulated image saved`);
+      await queryClient.invalidateQueries({
+        queryKey: trpc.asset.list.queryKey(),
+      });
+      goBack();
+    },
+    onError: (error) => {
+      if (Error.isError(error)) {
+        toast.error(t`Error during action`, { description: error.message });
+      }
+    },
+  });
+
+  const form = useAppForm({
+    defaultValues: { rotation: 0 as Rotation, crop: null as CropRect | null },
+    onSubmit: async ({ value }) => {
+      if (isPending || (value.rotation === 0 && !value.crop)) return;
+      try {
+        await save(value);
+      } catch {
+        // The mutation reports the error and preserves the edit.
+      }
+    },
+  });
+  const { rotation, crop } = useSelector(form.store, (state) => state.values);
+  const setCrop = (
+    value: CropRect | null | ((previous: CropRect | null) => CropRect | null)
+  ) => form.setFieldValue('crop', value);
+  const setRotation = (value: (previous: Rotation) => Rotation) =>
+    form.setFieldValue('rotation', value);
   // Cached images can complete before React attaches onLoad.
   useEffect(() => {
     const image = imageRef.current;
@@ -75,41 +131,11 @@ export function AssetManipulator({
     };
   };
 
-  const { mutateAsync: save, isPending } = useMutation({
-    mutationFn: async () => {
-      const cropPixels =
-        crop && rotW > 0 && rotH > 0
-          ? {
-              height: Math.max(1, Math.round(crop.h * rotH)),
-              left: Math.round(crop.x * rotW),
-              top: Math.round(crop.y * rotH),
-              width: Math.max(1, Math.round(crop.w * rotW)),
-            }
-          : undefined;
-      return manipulateAsset({
-        data: {
-          assetId,
-          rotation: String(rotation),
-          crop: cropPixels,
-        },
-      });
-    },
-    onSuccess: async () => {
-      toast.success(t`Manipulated image saved`);
-      await queryClient.invalidateQueries({
-        queryKey: trpc.asset.list.queryKey(),
-      });
-      goBack();
-    },
-    onError: (error) => {
-      if (Error.isError(error)) {
-        toast.error(t`Error during action`, { description: error.message });
-      }
-    },
-  });
-
   return (
-    <div className='mx-auto flex min-h-svh w-full max-w-2xl flex-col gap-4 p-4'>
+    <form.Form
+      form={form}
+      className='mx-auto flex min-h-svh w-full max-w-2xl flex-col gap-4 p-4'
+      submitDisabled={isPending}>
       <div className='flex items-center justify-between gap-2'>
         <div className='flex items-center gap-2'>
           <Button
@@ -125,15 +151,13 @@ export function AssetManipulator({
             <h1 className='text-sm font-medium'>{t`Edit image`}</h1>
           </div>
         </div>
-        <Button
-          type='button'
+        <form.SubmitButton
           disabled={!hasChanges || isPending}
-          onClick={() => void save()}
           size='sm'
           loading={isPending}>
           <Save className='size-4' />
           {t`Save`}
-        </Button>
+        </form.SubmitButton>
       </div>
 
       <div
@@ -160,6 +184,7 @@ export function AssetManipulator({
         <div
           className='absolute inset-0 cursor-crosshair touch-none'
           onPointerDown={(event) => {
+            if (isPending || form.state.isSubmitting) return;
             event.currentTarget.setPointerCapture(event.pointerId);
             const point = pointFromEvent(event);
             dragStartRef.current = point;
@@ -232,8 +257,7 @@ export function AssetManipulator({
           type='button'
           disabled={!hasChanges || isPending}
           onClick={() => {
-            setCrop(null);
-            setRotation(0);
+            form.reset();
           }}
           size='sm'
           variant='outline'>
@@ -242,10 +266,10 @@ export function AssetManipulator({
       </div>
       <p className='text-center text-xs text-muted-foreground'>
         {t`
-          Drag on the image to select a crop area. The original image is kept;
-          the result is saved as a new image.
-        `}
+        Drag on the image to select a crop area. The original image is kept;
+        the result is saved as a new image.
+      `}
       </p>
-    </div>
+    </form.Form>
   );
 }

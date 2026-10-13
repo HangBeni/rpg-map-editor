@@ -50,6 +50,8 @@ export const tokenTemplateMetadataSchema = z
     type: tokenTemplateTypeSchema.default('character'),
     stepCount: z.number().int().nonnegative().nullish(),
     iconPreset: z.string().default('swords'),
+    iconAssetId: z.string().min(1).nullish(),
+    description: z.string().nullish(),
     gridSize: tokenGridSizeSchema.default(1),
     inventory: z.array(tokenTemplateInventoryItemSchema).default([]),
     abilities: z.array(tokenTemplateAbilitySchema).default([]),

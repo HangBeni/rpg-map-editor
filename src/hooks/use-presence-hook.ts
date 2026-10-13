@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { subscribeCollection } from '@/collections/utils/subscribe';
 
 export function usePresence({ mapId }: { mapId?: string }) {
-  const { trpcClient } = useRouteContext({ from: '/_protected/map/$id' });
+  const { trpcClient } = useRouteContext({ from: '/_protected' });
   const [current, setCurrent] = useState<{ mapId: string; users: string[] }>();
   const presence = current && current.mapId === mapId ? current.users : [];
 

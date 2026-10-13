@@ -6,6 +6,7 @@ import { ulid } from 'ulidx';
 
 import { auth } from '@/auth';
 import { db } from '@/db';
+import { getMapAccessRole } from '@/db/access';
 import { asset } from '@/db/schema';
 import { formatS3Url, putObject, removeObject } from '@/storage/minio';
 import { getI18n } from '@/utils/lingui/i18n.server';
@@ -17,7 +18,7 @@ const MAX_DIMENSION = 4096;
  * Bucket folders uploads may land in. Backgrounds stay in `assets/`,
  * tile textures go to their own `tiles/` folder.
  */
-const UPLOAD_FOLDERS = ['assets', 'tiles'] as const;
+const UPLOAD_FOLDERS = ['assets', 'tiles', 'gmHelpers'] as const;
 type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
 
 const IMAGE_TYPES: Record<string, string> = {
@@ -25,13 +26,20 @@ const IMAGE_TYPES: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
 };
+const HELPER_AUDIO_TYPES: Record<string, string> = {
+  'audio/mpeg': 'mp3',
+  'audio/mp3': 'mp3',
+  'audio/wav': 'wav',
+  'audio/x-wav': 'wav',
+  'audio/wave': 'wav',
+  'audio/vnd.wave': 'wav',
+};
+const MAX_AUDIO_SIZE = 16 * 1024 * 1024;
 
 /**
- * Upload an image to object storage and record it as an `asset` row.
- *
- * The file travels as multipart FormData (never through the tRPC JSON
- * handler) and is streamed to RustFS with the MinIO client. The returned
- * asset id is what callers link to a map (e.g. `map.setBackground`).
+ * Upload an image or GM-helper audio file and record it as an `asset` row. The file
+ * travels as multipart FormData (never through tRPC JSON) and is streamed to
+ * RustFS; the returned asset id is what callers link to a map.
  */
 export const uploadAsset = createServerFn({ method: 'POST' })
   .validator((data: unknown) => {
@@ -48,7 +56,12 @@ export const uploadAsset = createServerFn({ method: 'POST' })
       (UPLOAD_FOLDERS as readonly string[]).includes(rawFolder)
         ? (rawFolder as UploadFolder)
         : 'assets';
-    return { file, folder };
+    const rawMapId = data.get('mapId');
+    return {
+      file,
+      folder,
+      mapId: typeof rawMapId === 'string' ? rawMapId : undefined,
+    };
   })
   .handler(async ({ data }) => {
     const request = getRequest();
@@ -61,52 +74,95 @@ export const uploadAsset = createServerFn({ method: 'POST' })
       throw new Error(i18n.t(msg`You must be signed in to upload assets`));
     }
 
-    const { file, folder } = data;
-    const ext = IMAGE_TYPES[file.type];
-    if (!ext) {
-      throw new Error(
-        i18n.t(msg`Only JPEG, PNG, and WebP images are supported`)
-      );
+    const { file, folder, mapId } = data;
+    if (!file.size) throw new Error(i18n.t(msg`Choose a non-empty file`));
+    if (folder === 'gmHelpers') {
+      if (!mapId) throw new Error('GM helper uploads need a map');
+      const role = await getMapAccessRole(mapId, session.user.id);
+      if (role !== 'owner' && role !== 'gm')
+        throw new Error(
+          i18n.t(msg`Only map owners and GMs can upload helper media`)
+        );
     }
-    if (file.size > MAX_FILE_SIZE) {
+    const audioExt =
+      folder === 'gmHelpers'
+        ? (HELPER_AUDIO_TYPES[file.type] ??
+          (!file.type
+            ? /\.(mp3|wav)$/i.exec(file.name)?.[1]?.toLowerCase()
+            : undefined))
+        : undefined;
+    const ext = audioExt ?? IMAGE_TYPES[file.type];
+    if (!ext) {
+      throw new Error(i18n.t(msg`This file type is not supported`));
+    }
+    if (audioExt && file.size > MAX_AUDIO_SIZE) {
+      throw new Error(i18n.t(msg`Audio must be smaller than 16 MB`));
+    }
+    if (!audioExt && file.size > MAX_FILE_SIZE) {
       throw new Error(i18n.t(msg`Image must be smaller than 8 MB`));
     }
 
     const body = Buffer.from(await file.arrayBuffer());
-    let width: number | undefined;
-    let height: number | undefined;
-    try {
-      const metadata = await sharp(body).metadata();
-      width = metadata.width;
-      height = metadata.height;
-    } catch {
-      throw new Error(i18n.t(msg`File is not a valid image`));
+    if (audioExt) {
+      const isMp3 =
+        (body[0] === 0x49 && body[1] === 0x44 && body[2] === 0x33) ||
+        (body.length >= 2 && body[0] === 0xff && (body[1]! & 0xe0) === 0xe0);
+      const isWav =
+        body.toString('ascii', 0, 4) === 'RIFF' &&
+        body.toString('ascii', 8, 12) === 'WAVE';
+      if ((audioExt === 'mp3' && !isMp3) || (audioExt === 'wav' && !isWav))
+        throw new Error(
+          i18n.t(msg`Audio file contents do not match the file type`)
+        );
     }
-    if (!width || !height || width > MAX_DIMENSION || height > MAX_DIMENSION) {
-      throw new Error(
-        i18n.t(msg`Image must be at most 4096 pixels wide and tall`)
-      );
+    if (!audioExt) {
+      let width: number | undefined;
+      let height: number | undefined;
+      try {
+        const metadata = await sharp(body).metadata();
+        width = metadata.width;
+        height = metadata.height;
+      } catch {
+        throw new Error(i18n.t(msg`File is not a valid image`));
+      }
+      if (
+        !width ||
+        !height ||
+        width > MAX_DIMENSION ||
+        height > MAX_DIMENSION
+      ) {
+        throw new Error(
+          i18n.t(msg`Image must be at most 4096 pixels wide and tall`)
+        );
+      }
     }
 
     const id = ulid();
-    const key = `${folder}/${id}.${ext}`;
-    await putObject(key, body, file.type);
+    const mimeType =
+      audioExt === 'mp3'
+        ? 'audio/mpeg'
+        : audioExt === 'wav'
+          ? 'audio/wav'
+          : file.type;
+    const key = `${folder === 'gmHelpers' ? 'gm-helpers' : folder}/${id}.${ext}`;
+    await putObject(key, body, mimeType);
 
-    const [created] = await db
-      .insert(asset)
-      .values({
-        id,
-        type: 'image',
-        url: formatS3Url(key),
-        mimeType: file.type,
-        createdBy: session.user.id,
-      })
-      .returning({ id: asset.id });
-
-    if (!created) {
+    try {
+      const [created] = await db
+        .insert(asset)
+        .values({
+          id,
+          type: audioExt ? 'audio' : 'image',
+          url: formatS3Url(key),
+          mimeType,
+          createdBy: session.user.id,
+        })
+        .returning({ id: asset.id });
+      if (!created)
+        throw new Error(i18n.t(msg`Failed to save the uploaded media`));
+      return { id: created.id, mimeType, ext };
+    } catch (error) {
       await removeObject(key).catch(() => undefined);
-      throw new Error(i18n.t(msg`Failed to save the uploaded image`));
+      throw error;
     }
-
-    return { id: created.id, mimeType: file.type, ext };
   });

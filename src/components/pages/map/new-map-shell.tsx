@@ -12,15 +12,15 @@ import { useAppForm } from '@/utils/form';
 export function NewMapShell() {
   const navigate = useNavigate();
   const { trpc, queryClient } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const { mutateAsync: insert } = useMutation(
     trpc.map.insert.mutationOptions({
-      onSuccess: (data) => {
-        queryClient.invalidateQueries({
+      onSuccess: async (data) => {
+        await queryClient.invalidateQueries({
           queryKey: trpc.map.getMapById.queryKey(),
         });
-        void navigate({
+        await navigate({
           to: '/map/$id',
           params: {
             id: data,
@@ -61,33 +61,23 @@ export function NewMapShell() {
           </p>
         </div>
 
-        <form
-          className='mt-6 grid gap-4'
-          onSubmit={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            form.handleSubmit();
-          }}>
-          <form.AppForm>
-            <form.AppField name='name'>
-              {({ TextField }) => (
-                <TextField placeholder={t`Name`} label={t`Name`} />
-              )}
-            </form.AppField>
-            <form.AppField name='public'>
-              {({ CheckboxField, state }) => (
-                <CheckboxField
-                  label={
-                    state.value ? t`Public` : t`Private ( Share with anybody)`
-                  }
-                />
-              )}
-            </form.AppField>
-            <form.SubmitButton className='mt-2 bg-emerald-600 text-emerald-950'>
-              {t`Create map`}
-            </form.SubmitButton>
-          </form.AppForm>
-        </form>
+        <form.Form form={form} className='mt-6 grid gap-4'>
+          <form.AppField name='name'>
+            {({ TextField }) => (
+              <TextField placeholder={t`Name`} label={t`Name`} />
+            )}
+          </form.AppField>
+          <form.AppField name='public'>
+            {({ CheckboxField, state }) => (
+              <CheckboxField
+                label={state.value ? t`Public` : t`Private ( Share later )`}
+              />
+            )}
+          </form.AppField>
+          <form.SubmitButton className='mt-2 bg-emerald-600 text-emerald-950'>
+            {t`Create map`}
+          </form.SubmitButton>
+        </form.Form>
       </div>
     </div>
   );

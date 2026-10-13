@@ -16,7 +16,6 @@ Enum note_visibility {
 Enum token_visibility {
   public
   hidden
-  gm_only
 }
 
 Enum asset_type {
@@ -191,18 +190,6 @@ Table map_chunk {
 
   Indexes {
     (map_id, chunk_x, chunk_y, layer) [pk]
-  }
-}
-
-Table map_fog_chunk {
-  map_id uuid [ref: > map.id]
-  chunk_x int [not null]
-  chunk_y int [not null]
-  state fog_state [not null, default: "hidden"]
-  version int [not null, default: 1]
-
-  Indexes {
-    (map_id, chunk_x, chunk_y) [pk]
   }
 }
 

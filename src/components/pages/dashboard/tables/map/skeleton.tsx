@@ -5,6 +5,7 @@ export function MapGridSkeleton() {
     <div
       className='rounded-lg border border-border/50 bg-card/80 p-4 shadow-xs'
       key={`map-skeleton-${index}`}>
+      <Skeleton className='mb-4 aspect-square w-full rounded-md' />
       <div className='flex items-start justify-between gap-3'>
         <div className='space-y-2'>
           <Skeleton className='h-4 w-32' />

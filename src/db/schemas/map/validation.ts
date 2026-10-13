@@ -4,6 +4,7 @@ import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
 
 import { mapRoleSchema } from '../enums/validation';
 import { mapChunkSchema } from '../map-chunk/validation';
+import { mapFogGroupSchema } from '../map-fog-group/validation';
 
 export const mapSchema = z.object({
   id: z.string().min(1),
@@ -27,6 +28,8 @@ export const mapSchema = z.object({
 });
 
 export const mapWithChunksSchema = mapSchema.extend({
+  fogGroups: z.array(mapFogGroupSchema).default([]),
+  kind: z.enum(['saved', 'play']),
   accessRole: mapRoleSchema,
   backgroundUrl: z.url().trim().optional(),
   chunks: z.array(mapChunkSchema.omit({ mapId: true })),
@@ -57,10 +60,15 @@ export const mapChunksInputSchema = z
   );
 
 export const getMapByIdInputSchema = z.union([
-  mapIdInputSchema.nullish(),
+  mapIdInputSchema.nullish().transform((id) => ({
+    id,
+    includeChunks: true,
+    forPreview: false,
+  })),
   z.object({
     id: mapIdInputSchema,
     includeChunks: z.boolean().default(true),
+    forPreview: z.boolean().default(false),
   }),
 ]);
 

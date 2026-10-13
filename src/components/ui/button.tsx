@@ -58,13 +58,17 @@ function Button({
       className={cn(buttonVariants({ variant, size, className }))}
       disabled={disabled || loading}
       {...props}>
-      <div
-        className={cn(
-          { 'opacity-0': loading },
-          'inline-flex items-center justify-center gap-2'
-        )}>
-        {children}
-      </div>
+      <SlotPrimitive.Slottable child={children}>
+        {(content) => (
+          <div
+            className={cn(
+              { 'opacity-0': loading },
+              'inline-flex items-center justify-center gap-2'
+            )}>
+            {content}
+          </div>
+        )}
+      </SlotPrimitive.Slottable>
       {loading && <Loader2Icon className='absolute animate-spin' />}
     </Comp>
   );

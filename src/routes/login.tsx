@@ -61,9 +61,13 @@ function RouteComponent() {
     },
     validators: {
       onSubmit: z.object({
-        credential: z.string().trim().min(1, {
-          message: 'The email or username is required in order to sign in',
-        }),
+        credential: z
+          .string()
+          .trim()
+          .min(1, {
+            error: () =>
+              t`The email or username is required in order to sign in`,
+          }),
         password: z.string().trim().min(8),
       }),
     },
@@ -94,35 +98,28 @@ function RouteComponent() {
                 {t`Choose your preferred sign-in method`}
               </p>
             </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                form.handleSubmit();
-              }}
-              className='flex flex-col gap-6'>
-              <form.AppForm>
-                <form.AppField name='credential'>
-                  {(field) => (
-                    <field.TextField
-                      placeholder='you@example.com or your-username'
-                      label={t`Email or Username`}
-                    />
-                  )}
-                </form.AppField>
-                <form.AppField name='password'>
-                  {(field) => (
-                    <field.PasswordField
-                      placeholder='********'
-                      label={t`Password`}
-                    />
-                  )}
-                </form.AppField>
+            <form.Form form={form} className='flex flex-col gap-6'>
+              <form.AppField name='credential'>
+                {(field) => (
+                  <field.TextField
+                    placeholder='you@example.com or your-username'
+                    label={t`Email or Username`}
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name='password'>
+                {(field) => (
+                  <field.PasswordField
+                    placeholder='********'
+                    label={t`Password`}
+                  />
+                )}
+              </form.AppField>
 
-                <form.SubmitButton className='mt-4 w-full'>
-                  {t`Sign In`}
-                </form.SubmitButton>
-              </form.AppForm>
-            </form>
+              <form.SubmitButton className='mt-4 w-full'>
+                {t`Sign In`}
+              </form.SubmitButton>
+            </form.Form>
           </div>
         </div>
       </div>

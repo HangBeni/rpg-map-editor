@@ -1,108 +1,90 @@
-import { useLingui } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRouteContext, useSearch } from '@tanstack/react-router';
-import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import { Grid2X2, Search } from 'lucide-react';
+import { Grid2X2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
-import { DataGridTable } from '@/components/table';
-import { Input } from '@/components/ui/input';
+import { SectionGrid } from '@/components/pages/dashboard/section-grid';
 import { useDashboardBrowserSearch } from '@/hooks/use-dashboard-browser-search';
 import { useDebounce } from '@/hooks/use-debounce';
-import { MAP_FETCH_SIZE } from '@/utils/schemas/browsing';
+import {
+  MAP_FETCH_SIZE,
+  type ItemVisibility,
+  type MapTableSortColumn,
+} from '@/utils/schemas/browsing';
 import { mapListInfiniteQueryConfig } from '@/utils/trpc';
 
 import { MapCard } from './card';
-import { useMapColumns } from './columns';
 import { MapGridSkeleton } from './skeleton';
 
+type MapSorting = { id: MapTableSortColumn; desc: boolean }[];
+
+const sortToSorting: Record<string, MapSorting> = {
+  name: [{ id: 'name', desc: false }],
+  oldest: [{ id: 'createdAt', desc: false }],
+  recent: [{ id: 'updatedAt', desc: true }],
+};
+
 export default function MapGrid() {
-  const { t } = useLingui();
   const { trpc } = useRouteContext({ from: '/_protected/dashboard' });
-  const { mapSearch, mapSorting } = useSearch({
-    from: '/_protected/dashboard',
-  });
-  const { setMapSearch, setMapSorting } = useDashboardBrowserSearch();
+  const { mapSearch } = useSearch({ from: '/_protected/dashboard' });
+  const { setMapSearch } = useDashboardBrowserSearch();
   const [localSearch, setLocalSearch] = useState(mapSearch);
+  const [prevMapSearch, setPrevMapSearch] = useState(mapSearch);
+  const [visibility, setVisibility] = useState<ItemVisibility>('all');
+  const [sort, setSort] = useState('recent');
   const debouncedSearchString = useDebounce(localSearch, 300);
+
+  if (mapSearch !== prevMapSearch) {
+    setPrevMapSearch(mapSearch);
+    setLocalSearch(mapSearch);
+  }
 
   useEffect(() => {
     setMapSearch(debouncedSearchString);
   }, [setMapSearch, debouncedSearchString]);
 
-  useEffect(() => {
-    setLocalSearch(mapSearch);
-  }, [mapSearch]);
-
   const queryInput = useMemo(
     () => ({
-      limit: MAP_FETCH_SIZE,
       search: mapSearch,
-      sorting: mapSorting,
+      sorting: sortToSorting[sort] ?? sortToSorting.recent,
+      visibility,
+      limit: MAP_FETCH_SIZE,
     }),
-    [mapSorting, mapSearch]
+    [mapSearch, sort, visibility]
   );
 
-  const {
-    data,
-    error,
-    fetchNextPage,
-    hasNextPage,
-    isFetching,
-    isFetchingNextPage,
-    isLoading,
-  } = useInfiniteQuery(
+  const query = useInfiniteQuery(
     trpc.map.list.infiniteQueryOptions(queryInput, mapListInfiniteQueryConfig)
   );
 
-  const columns = useMapColumns();
-  const maps = useMemo(
-    () => data?.pages.flatMap((page) => page.data) ?? [],
-    [data]
-  );
-  const totalFetched = maps.length;
-  // eslint-disable-next-line react/incompatible-library -- TanStack Table returns non-memoizable functions; React Compiler skips memoizing this component
-  const table = useReactTable({
-    data: maps,
-    columns,
-    state: {
-      sorting: mapSorting,
-    },
-    onSortingChange: setMapSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getRowId: (row) => row.id,
-    manualSorting: true,
-  });
+  const count = query.data?.pages.at(-1)?.meta.totalRowCount ?? 0;
 
   return (
-    <section className='grid min-h-0 gap-3'>
-      <div className='relative w-full sm:max-w-xs'>
-        <Search className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
-        <Input
-          className='pl-9'
-          onChange={(event) => setLocalSearch(event.target.value)}
-          placeholder={t`Search maps`}
-          value={localSearch}
-        />
-      </div>
-      <DataGridTable
-        emptyDescription={t`Create a map or change filters to see results here.`}
-        emptyTitle={t`No maps found`}
-        error={error?.message}
-        fetchNextPage={() => {
-          void fetchNextPage();
-        }}
-        hasNextPage={hasNextPage}
-        icon={<Grid2X2 className='size-4' />}
-        isFetching={isFetching}
-        isFetchingNextPage={isFetchingNextPage}
-        isLoading={isLoading}
-        renderCard={(row) => <MapCard key={row.id} row={row} />}
-        renderSkeleton={() => <MapGridSkeleton />}
-        table={table}
-        title={t`Maps`}
-        totalFetched={totalFetched}
-      />
-    </section>
+    <SectionGrid
+      count={count}
+      emptyDescription={t`Create a map or change filters`}
+      emptyTitle={t`No maps found`}
+      endMessage={t`No more loadable maps`}
+      icon={Grid2X2}
+      onSearchChange={setLocalSearch}
+      onSortChange={setSort}
+      onVisibilityChange={setVisibility}
+      query={query}
+      renderCard={(map) => <MapCard key={map.id} map={map} />}
+      renderSkeleton={() => <MapGridSkeleton />}
+      searchAriaLabel={t`Search maps`}
+      searchPlaceholder={t`Search by name or ID`}
+      searchValue={localSearch}
+      sortOptions={[
+        { value: 'recent', label: t`Recent` },
+        { value: 'name', label: t`Name` },
+        { value: 'oldest', label: t`Oldest` },
+      ]}
+      sortValue={sort}
+      subtitle={t`Your world maps`}
+      title={t`Maps`}
+      visibility={visibility}
+    />
   );
 }

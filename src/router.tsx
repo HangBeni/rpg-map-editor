@@ -4,7 +4,7 @@ import { I18nProvider } from '@lingui/react';
 import type { QueryClient } from '@tanstack/react-query';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
-import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
+import { createIsomorphicFn, createServerOnlyFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import {
   createTRPCClient,
@@ -38,12 +38,14 @@ export const getBaseUrl = () => {
   return `http://localhost:${process.env.PORT ?? 3000}`;
 };
 
-export const getRequestHeaders = createServerFn({ method: 'GET' }).handler(
-  () => {
+export const getRequestHeaders = createIsomorphicFn()
+  .server(() => {
     const { headers } = getRequest();
     return Object.fromEntries(headers);
-  }
-);
+  })
+  // Same-origin browser requests already include cookies; avoid a header RPC.
+  .client(() => ({}));
+
 export type TRPCProxy = TRPCOptionsProxy<AppRouter>;
 export interface RouterAppContext {
   queryClient: QueryClient;
@@ -78,7 +80,7 @@ export function getRouter() {
           transformer: superjson,
           url: `${getBaseUrl()}/api/trpc`,
           async headers() {
-            return await getRequestHeaders();
+            return getRequestHeaders();
           },
         }),
       }),

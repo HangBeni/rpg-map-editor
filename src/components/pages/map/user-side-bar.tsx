@@ -85,7 +85,7 @@ export function EditorSidebarContent({
 }) {
   const { t } = useLingui();
   const { trpc } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const { data: members } = useQuery({
     ...trpc.map.sharedWith.queryOptions(map?.id ?? ''),
@@ -147,7 +147,7 @@ export function EditorSidebarContent({
           </Accordion>
         </div>
       </ScrollArea>
-      {canCreateNote ? (
+      {canCreateNote && (
         <NoteComposer
           canManageNotes={canManageNotes}
           editingNote={editingNote}
@@ -161,7 +161,7 @@ export function EditorSidebarContent({
           onSaveNote={handleSaveNote}
           selectedCell={selectedCell}
         />
-      ) : null}
+      )}
     </div>
   );
 }

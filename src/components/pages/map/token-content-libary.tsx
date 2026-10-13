@@ -18,7 +18,9 @@ import { getTokenGridSize } from '@/utils/token-instance';
 import {
   tokenTypeBadgeClasses,
   tokenTypeHoverBorderClasses,
+  tokenTypeSelectedClasses,
 } from '@/utils/token-sheet-styles';
+import { iconPresets } from '@/utils/token-template';
 
 import { EmptyPanelText } from './empty-panel-text';
 
@@ -44,13 +46,16 @@ function TokenTemplateCard({
       gridSize: getTokenGridSize(template.metadata),
     },
   });
+  const preset = iconPresets.find(
+    (preset) => preset.id === template.metadata.iconPreset
+  );
   return (
     <button
       {...attributes}
       {...listeners}
       data-token-type={category}
       className={cn(
-        'flex h-16 min-w-0 touch-none flex-col items-start justify-center rounded-md border px-2 text-left transition-colors',
+        'flex h-16 min-w-0 touch-none items-center gap-2 rounded-md border px-2 text-left transition-colors',
         canPlaceToken
           ? 'cursor-grab active:cursor-grabbing'
           : 'cursor-not-allowed opacity-60',
@@ -61,14 +66,35 @@ function TokenTemplateCard({
       onClick={() => onSelect?.(template.id)}
       ref={setNodeRef}
       type='button'>
-      <span className='w-full truncate text-xs font-medium'>
-        {template.name}
+      <span
+        aria-hidden='true'
+        data-token-type={category}
+        className={cn(
+          'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-zinc-950/95 text-lg font-bold uppercase',
+          tokenTypeSelectedClasses
+        )}>
+        {template.iconAsset?.url ? (
+          <img
+            src={template.iconAsset.url}
+            alt=''
+            draggable={false}
+            loading='lazy'
+            className='size-full object-contain'
+          />
+        ) : (
+          (preset?.value ?? (template.name.trim().slice(0, 1) || '?'))
+        )}
       </span>
-      {template.description ? (
-        <span className='mt-1 line-clamp-1 text-xs text-muted-foreground'>
-          {template.description}
+      <span className='min-w-0 flex-1'>
+        <span className='block truncate text-xs font-medium'>
+          {template.name}
         </span>
-      ) : null}
+        {template.description && (
+          <span className='mt-1 line-clamp-1 text-xs text-muted-foreground'>
+            {template.description}
+          </span>
+        )}
+      </span>
     </button>
   );
 }

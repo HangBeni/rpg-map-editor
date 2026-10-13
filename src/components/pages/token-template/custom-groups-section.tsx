@@ -4,11 +4,10 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { useLingui } from '@lingui/react/macro';
-import { Boxes, ListPlus } from 'lucide-react';
-import type { ButtonHTMLAttributes } from 'react';
+import { Boxes, ListPlus, Maximize2, Minimize2, Plus } from 'lucide-react';
+import { type ButtonHTMLAttributes, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import type {
   TokenTemplateCustomGroup,
   TokenTemplateCustomGroupItem,
@@ -19,9 +18,8 @@ import { tokenTemplateFormSchema } from '@/db/schemas/token-template/validation'
 import { cn } from '@/utils';
 import { withForm } from '@/utils/form';
 import {
+  tokenTypeAccentClasses,
   tokenTypeEditorAccentClasses,
-  tokenTypeEditorRailClasses,
-  tokenTypeEditorSurfaceClasses,
 } from '@/utils/token-sheet-styles';
 import {
   createCustomGroup,
@@ -72,16 +70,16 @@ export const CustomGroupsSection = withForm({
             );
 
           return (
-            <div>
+            <section className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
               <SectionHeader
                 actionLabel={t`Add Group`}
-                description={t`Create orderable key-value metadata groups.`}
+                description={t`Group your stats, skills, and traits.`}
                 icon={Boxes}
                 onAdd={() =>
                   groupsField.pushValue(createCustomGroup(groups.length))
                 }
                 tokenType={tokenType}
-                title={t`Custom Groups`}
+                title={t`Attributes`}
               />
               {groups.length === 0 ? (
                 <EmptyState icon={Boxes} tokenType={tokenType}>
@@ -96,8 +94,8 @@ export const CustomGroupsSection = withForm({
                   <SortableContext
                     items={groups.map((group) => group.id)}
                     strategy={verticalListSortingStrategy}>
-                    <ScrollArea>
-                      <div className='grid max-h-[50dvh] gap-4 pt-4'>
+                    <>
+                      <div className='grid gap-4'>
                         {groups.map((group, groupIndex) => (
                           <CustomGroup
                             form={form}
@@ -116,11 +114,11 @@ export const CustomGroupsSection = withForm({
                           />
                         ))}
                       </div>
-                    </ScrollArea>
+                    </>
                   </SortableContext>
                 </DndContext>
               )}
-            </div>
+            </section>
           );
         }}
       </form.AppField>
@@ -154,18 +152,11 @@ function CustomGroup({
       {({ handleProps, isDragging }) => (
         <div
           className={cn(
-            'relative overflow-hidden rounded-lg border bg-linear-to-br from-card via-card to-muted/40 p-3 shadow-sm transition sm:p-4 md:hover:-translate-y-0.5 md:hover:shadow-md',
-            tokenTypeEditorSurfaceClasses,
+            'relative min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-3',
+            tokenTypeAccentClasses,
             isDragging && 'shadow-lg'
           )}
           data-token-type={tokenType}>
-          <div
-            className={cn(
-              'absolute inset-y-0 left-0 w-1',
-              tokenTypeEditorRailClasses
-            )}
-            data-token-type={tokenType}
-          />
           <form.AppField
             name={`metadata.customGroups[${groupIndex}].items`}
             mode='array'>
@@ -193,8 +184,8 @@ function CustomGroup({
 
               return (
                 <>
-                  <div className='grid min-w-0 gap-3 pl-1 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-end'>
-                    <div className='flex min-w-0 items-center justify-between gap-2 lg:block'>
+                  <div className='grid min-w-0 gap-3'>
+                    <div className='col-span-full flex items-center justify-between gap-2'>
                       <ResponsiveReorderControls
                         canMoveDown={groupIndex < totalGroups - 1}
                         canMoveUp={groupIndex > 0}
@@ -203,40 +194,29 @@ function CustomGroup({
                         onMoveDown={onMoveDown}
                         onMoveUp={onMoveUp}
                       />
-                      <IconButton
-                        className='lg:hidden'
-                        label={t`Remove group`}
-                        onClick={onRemove}
-                      />
+                      <IconButton label={t`Remove group`} onClick={onRemove} />
                     </div>
                     <form.AppField
                       name={`metadata.customGroups[${groupIndex}].name`}>
                       {({ TextField }) => (
                         <TextField
-                          className='h-10 bg-background/80 font-medium'
+                          className='dnd-input h-10 font-medium'
                           label={t`Group Name`}
                           placeholder={t`Group name`}
                         />
                       )}
                     </form.AppField>
-                    <div className='flex w-full items-center justify-end gap-2 lg:w-auto'>
+                    <div className='flex flex-wrap items-center justify-between gap-2'>
                       <Button
-                        className={cn(
-                          'min-w-0 flex-1 bg-background/80 lg:flex-none',
-                          tokenTypeEditorAccentClasses
-                        )}
+                        className={cn(tokenTypeEditorAccentClasses)}
                         data-token-type={tokenType}
                         onClick={addRow}
                         type='button'
-                        variant='outline'>
-                        <ListPlus className='size-4' />
+                        size='sm'
+                        variant='ghost'>
+                        <Plus className='size-4' />
                         {t`Add Item`}
                       </Button>
-                      <IconButton
-                        className='hidden lg:flex'
-                        label={t`Remove group`}
-                        onClick={onRemove}
-                      />
                     </div>
                   </div>
                   <CustomGroupRows
@@ -284,7 +264,7 @@ function CustomGroupRows({
 
   if (items.length === 0) {
     return (
-      <div className='mt-4 pl-1 lg:pl-13'>
+      <div className='mt-3'>
         <button
           className='flex min-h-16 w-full items-center justify-center gap-2 rounded-md border border-dashed bg-background/55 px-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-accent-foreground'
           onClick={addRow}
@@ -305,7 +285,7 @@ function CustomGroupRows({
       <SortableContext
         items={items.map((item) => item.id)}
         strategy={verticalListSortingStrategy}>
-        <div className='mt-4 grid gap-3 pl-1 lg:pl-13'>
+        <div className='mt-4 grid gap-3'>
           {items.map((item, itemIndex) => (
             <SortableItem
               className='min-w-0'
@@ -358,16 +338,20 @@ function CustomGroupRow({
   tokenType: TokenTemplateType;
 }) {
   const { t } = useLingui();
+  const [inline, setInline] = useState(false);
+  const toggleLabel = inline
+    ? t`Expand value to textarea`
+    : t`Move value inline with attribute`;
 
   return (
     <div
       className={cn(
-        'grid min-w-0 gap-3 rounded-md border bg-background/75 p-3 shadow-xs transition lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-center lg:border-x-0 lg:border-y-0 lg:border-l-2 lg:bg-transparent lg:p-0 lg:pl-3 lg:shadow-none',
-        isDragging && 'bg-background shadow-md',
-        tokenTypeEditorSurfaceClasses
+        'grid gap-2 rounded-sm',
+        tokenTypeAccentClasses,
+        isDragging && 'bg-folio-paper shadow-md'
       )}
       data-token-type={tokenType}>
-      <div className='flex min-w-0 items-center justify-between gap-2 lg:block'>
+      <div className='col-span-full flex items-center justify-between gap-2'>
         <ResponsiveReorderControls
           canMoveDown={itemIndex < totalItems - 1}
           canMoveUp={itemIndex > 0}
@@ -376,43 +360,72 @@ function CustomGroupRow({
           onMoveDown={onMoveDown}
           onMoveUp={onMoveUp}
         />
-        <IconButton
-          className='lg:hidden'
-          label={t`Remove row`}
-          onClick={onRemove}
-        />
+        <div className='flex items-center gap-2'>
+          <Button
+            aria-label={toggleLabel}
+            aria-pressed={inline}
+            title={toggleLabel}
+            type='button'
+            variant='ghost'
+            size='icon'
+            onClick={() => setInline((value) => !value)}
+            className='size-8 shrink-0 text-muted-foreground hover:bg-accent hover:text-accent-foreground'>
+            {inline ? (
+              <Maximize2 className='size-3.5' />
+            ) : (
+              <Minimize2 className='size-3.5' />
+            )}
+          </Button>
+          <IconButton label={t`Remove row`} onClick={onRemove} />
+        </div>
       </div>
-      <div className='pb-4'>
-        <form.AppField
-          name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].key`}>
-          {({ TextField }) => (
-            <TextField
-              className='h-10 bg-background/80'
-              label={t`Key`}
-              placeholder={t`Key`}
-            />
-          )}
-        </form.AppField>
-      </div>
-      <div className='pb-4'>
-        <form.AppField
-          name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].value`}>
-          {({ TextField }) => (
-            <TextField
-              className='h-10 bg-background/80'
-              label={t`Value`}
-              placeholder={t`Value`}
-            />
-          )}
-        </form.AppField>
-      </div>
-      <div className='flex justify-end'>
-        <IconButton
-          className='hidden lg:flex'
-          label={t`Remove row`}
-          onClick={onRemove}
-        />
-      </div>
+      {inline ? (
+        <div className='grid grid-cols-2 gap-2'>
+          <form.AppField
+            name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].key`}>
+            {({ TextField }) => (
+              <TextField
+                className='dnd-input'
+                label={t`Attribute`}
+                placeholder={t`e.g. Strength`}
+              />
+            )}
+          </form.AppField>
+          <form.AppField
+            name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].value`}>
+            {({ TextField }) => (
+              <TextField
+                className='dnd-input'
+                label={t`Value`}
+                placeholder={t`Value`}
+              />
+            )}
+          </form.AppField>
+        </div>
+      ) : (
+        <>
+          <form.AppField
+            name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].key`}>
+            {({ TextField }) => (
+              <TextField
+                className='dnd-input w-1/2'
+                label={t`Attribute`}
+                placeholder={t`e.g. Strength`}
+              />
+            )}
+          </form.AppField>
+          <form.AppField
+            name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].value`}>
+            {({ TextareaField }) => (
+              <TextareaField
+                className='bg-transparent!'
+                label={t`Value`}
+                placeholder={t`Value`}
+              />
+            )}
+          </form.AppField>
+        </>
+      )}
     </div>
   );
 }

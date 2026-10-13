@@ -9,11 +9,12 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
+import { compressImage } from '@/utils/image-upload';
 
 export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const { t } = useLingui();
   const { queryClient, trpc } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const { mutateAsync: setBackground } = useMutation(
     trpc.map.setBackground.mutationOptions()
@@ -40,7 +41,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const { mutateAsync: uploadFile, isPending: uploading } = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', await compressImage(file));
       const uploaded = await uploadAsset({ data: formData });
       await setBackground({ mapId: map.id, assetId: uploaded.id });
     },
@@ -178,7 +179,9 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                         : 'border-border hover:border-muted-foreground'
                     )}
                     disabled={uploading}
-                    onClick={() => void handleSelect(texture.id)}
+                    onClick={async () => {
+                      await handleSelect(texture.id);
+                    }}
                     type='button'>
                     {texture.previewUrl && (
                       <img
@@ -213,7 +216,9 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                         deletingId === texture.id ||
                         texture.id === map.backgroundAssetId
                       }
-                      onClick={() => void handleDelete(texture.id)}
+                      onClick={async () => {
+                        await handleDelete(texture.id);
+                      }}
                       variant='destructive'
                       className={cn(
                         buttonVariants({
@@ -237,10 +242,10 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
       <input
         accept='image/jpeg,image/png,image/webp'
         className='hidden'
-        onChange={(event) => {
+        onChange={async (event) => {
           const file = event.target.files?.[0];
           if (file) {
-            void uploadFile(file);
+            await uploadFile(file);
           }
         }}
         ref={fileInputRef}

@@ -4,20 +4,34 @@ import { and, eq, inArray, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
+import { tokenVisibleThroughFog } from '@/db/fog-access';
 import { withMapBounds } from '@/db/map-bounds';
-import { map, tokenInstance, tokenTemplate } from '@/db/schema';
+import {
+  asset,
+  map,
+  tokenInstance,
+  tokenInstanceCols,
+  tokenTemplate,
+} from '@/db/schema';
 import {
   tokenInstanceDeleteSchema,
   tokenInstanceListSchema,
+  tokenInstanceMapListSchema,
   tokenInstanceSchema,
   tokenMoveSchema,
   tokenPatchSchema,
   tokenPlaceSchema,
+  type TokenInstance,
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
+import { withMapSessionActivity } from '@/db/session-cleanup';
 import { publishCollectionChange } from '@/server/collection-sync';
+import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import { RefetchChannel } from '@/utils/refetch-channels';
-import { getReadableTokenVisibilities } from '@/utils/token-instance';
+import {
+  canActOnToken,
+  getReadableTokenVisibilities,
+} from '@/utils/token-instance';
 
 import { protectedProcedure, router } from '../init';
 
@@ -40,6 +54,7 @@ async function getEditableMap(
   const [selectedMap] = await db
     .select({
       id: map.id,
+      kind: map.kind,
       width: map.width,
       height: map.height,
     })
@@ -64,27 +79,64 @@ function tokenConflict(message: string) {
   });
 }
 
+export async function resolveTokenIcons(tokens: TokenInstance[]) {
+  const assetIds = [
+    ...new Set(
+      tokens
+        .map((token) => token.metadata.iconAssetId)
+        .filter((id): id is string => typeof id === 'string' && !!id)
+    ),
+  ];
+  if (!assetIds.length)
+    return tokens.map((token) => ({ ...token, iconAsset: null }));
+  const assets = await db
+    .select()
+    .from(asset)
+    .where(and(inArray(asset.id, assetIds), eq(asset.type, 'image')));
+  const icons = new Map(
+    await Promise.all(
+      assets.map(async (icon) => {
+        const key = getS3Key(icon.url);
+        return [
+          icon.id,
+          { ...icon, url: key ? await getPresignedUrl(key) : icon.url },
+        ] as const;
+      })
+    )
+  );
+  return tokens.map((token) => ({
+    ...token,
+    iconAsset:
+      typeof token.metadata.iconAssetId === 'string'
+        ? (icons.get(token.metadata.iconAssetId) ?? null)
+        : null,
+  }));
+}
+
 export const tokenRouter = router({
   listForMap: protectedProcedure
-    .input(tokenInstanceListSchema)
+    .input(tokenInstanceMapListSchema)
     .output(tokenInstanceSchema.array())
     .query(async ({ ctx: { auth }, input }) => {
       const userId = auth.user.id;
       const accessRole = await getMapAccessRole(input.mapId, userId);
       if (!accessRole) return [];
 
-      return db
-        .select()
+      const tokens = await db
+        .select(tokenInstanceCols)
         .from(tokenInstance)
+        .innerJoin(map, eq(map.id, tokenInstance.mapId))
         .where(
           and(
             eq(tokenInstance.mapId, input.mapId),
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
-            )
+            ),
+            input.forPreview ? undefined : tokenVisibleThroughFog(accessRole)
           )
         );
+      return resolveTokenIcons(tokens);
     }),
   getForMap: protectedProcedure
     .input(
@@ -96,8 +148,9 @@ export const tokenRouter = router({
       if (!accessRole) return null;
 
       const [token] = await db
-        .select()
+        .select(tokenInstanceCols)
         .from(tokenInstance)
+        .innerJoin(map, eq(map.id, tokenInstance.mapId))
         .where(
           and(
             eq(tokenInstance.mapId, input.mapId),
@@ -105,11 +158,14 @@ export const tokenRouter = router({
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
-            )
+            ),
+            tokenVisibleThroughFog(accessRole)
           )
         )
         .limit(1);
-      return token ?? null;
+      if (!token) return null;
+      const [resolved] = await resolveTokenIcons([token]);
+      return resolved ?? null;
     }),
   create: protectedProcedure
     .input(tokenPlaceSchema)
@@ -125,6 +181,7 @@ export const tokenRouter = router({
         .select({
           id: tokenTemplate.id,
           metadata: tokenTemplate.metadata,
+          description: tokenTemplate.description,
         })
         .from(tokenTemplate)
         .where(
@@ -145,6 +202,10 @@ export const tokenRouter = router({
         });
       }
 
+      const metadata = normalizeTokenTemplateMetadata(template.metadata);
+      metadata.description = template.description;
+      // New instances inherit the template portrait until an instance override is saved.
+      delete metadata.iconAssetId;
       const created = await withMapBounds(input.mapId, async (tx) => {
         const [created] = await tx
           .insert(tokenInstance)
@@ -154,7 +215,7 @@ export const tokenRouter = router({
             templateId: input.templateId,
             posX: input.posX,
             posY: input.posY,
-            metadata: normalizeTokenTemplateMetadata(template.metadata),
+            metadata,
             ownerId: auth.user.id,
             modifiedBy: auth.user.id,
           })
@@ -184,6 +245,7 @@ export const tokenRouter = router({
           id: tokenInstance.id,
           mapId: tokenInstance.mapId,
           visibility: tokenInstance.visibility,
+          ownerId: tokenInstance.ownerId,
         })
         .from(tokenInstance)
         .where(eq(tokenInstance.id, input.id))
@@ -203,12 +265,16 @@ export const tokenRouter = router({
         true
       );
       if (
-        selectedMap.role === 'player' &&
-        existingToken.visibility !== 'public'
+        !canActOnToken(
+          selectedMap.kind,
+          selectedMap.role,
+          existingToken,
+          auth.user.id
+        )
       ) {
         throw new TRPCError({
           code: 'FORBIDDEN',
-          message: i18n.t(msg`Players can only move public tokens`),
+          message: i18n.t(msg`You cannot move this token`),
         });
       }
 
@@ -224,7 +290,8 @@ export const tokenRouter = router({
           .where(
             and(
               eq(tokenInstance.id, input.id),
-              eq(tokenInstance.version, input.expectedVersion)
+              eq(tokenInstance.version, input.expectedVersion),
+              tokenVisibleThroughFog(selectedMap.role)
             )
           )
           .returning({ id: tokenInstance.id });
@@ -255,6 +322,7 @@ export const tokenRouter = router({
           metadata: tokenInstance.metadata,
           templateId: tokenInstance.templateId,
           visibility: tokenInstance.visibility,
+          ownerId: tokenInstance.ownerId,
         })
         .from(tokenInstance)
         .where(eq(tokenInstance.id, input.id))
@@ -274,12 +342,16 @@ export const tokenRouter = router({
         true
       );
       if (
-        selectedMap.role === 'player' &&
-        existingToken.visibility !== 'public'
+        !canActOnToken(
+          selectedMap.kind,
+          selectedMap.role,
+          existingToken,
+          auth.user.id
+        )
       ) {
         throw new TRPCError({
           code: 'FORBIDDEN',
-          message: i18n.t(msg`Players can only edit public tokens`),
+          message: i18n.t(msg`You cannot edit this token`),
         });
       }
 
@@ -306,6 +378,40 @@ export const tokenRouter = router({
         }
       }
 
+      const iconAssetId = input.metadata?.iconAssetId;
+      if (
+        input.visibility !== undefined &&
+        input.visibility !== existingToken.visibility &&
+        selectedMap.role !== 'owner' &&
+        selectedMap.role !== 'gm'
+      ) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(
+            msg`Only map owners and GMs can change token visibility`
+          ),
+        });
+      }
+      if (iconAssetId && iconAssetId !== existingToken.metadata.iconAssetId) {
+        const [icon] = await db
+          .select({ id: asset.id })
+          .from(asset)
+          .where(
+            and(
+              eq(asset.id, iconAssetId),
+              eq(asset.createdBy, auth.user.id),
+              eq(asset.type, 'image')
+            )
+          )
+          .limit(1);
+        if (!icon) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: i18n.t(msg`Asset not found`),
+          });
+        }
+      }
+
       const positionChanged =
         (input.posX !== undefined && input.posX !== existingToken.posX) ||
         (input.posY !== undefined && input.posY !== existingToken.posY) ||
@@ -328,7 +434,8 @@ export const tokenRouter = router({
           .where(
             and(
               eq(tokenInstance.id, input.id),
-              eq(tokenInstance.version, input.expectedVersion)
+              eq(tokenInstance.version, input.expectedVersion),
+              tokenVisibleThroughFog(selectedMap.role)
             )
           )
           .returning();
@@ -340,11 +447,10 @@ export const tokenRouter = router({
         }
         return updated;
       };
-      // Non-spatial edits are a single version-checked UPDATE. Movement and size
-      // needs the map lock and the content-wide bounds calculation.
+      // Non-spatial edits skip bounds calculation but still refresh session activity.
       const updated = positionChanged
         ? await withMapBounds(existingToken.mapId, writeToken)
-        : await writeToken(db);
+        : await withMapSessionActivity(existingToken.mapId, writeToken);
       if (positionChanged) {
         publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
         publishCollectionChange(RefetchChannel.mapList);
@@ -362,6 +468,8 @@ export const tokenRouter = router({
         .select({
           id: tokenInstance.id,
           mapId: tokenInstance.mapId,
+          visibility: tokenInstance.visibility,
+          ownerId: tokenInstance.ownerId,
         })
         .from(tokenInstance)
         .where(eq(tokenInstance.id, input.id))
@@ -374,11 +482,25 @@ export const tokenRouter = router({
         });
       }
 
-      await getEditableMap(
+      const selectedMap = await getEditableMap(
         existingToken.mapId,
         auth.user.id,
-        i18n.t(msg`Only map owners and GMs can remove tokens`)
+        i18n.t(msg`You cannot remove this token`),
+        true
       );
+      if (
+        !canActOnToken(
+          selectedMap.kind,
+          selectedMap.role,
+          existingToken,
+          auth.user.id,
+          'delete'
+        )
+      )
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(msg`You cannot remove this token`),
+        });
 
       const deleted = await withMapBounds(existingToken.mapId, async (tx) => {
         const [deleted] = await tx
@@ -386,7 +508,8 @@ export const tokenRouter = router({
           .where(
             and(
               eq(tokenInstance.id, input.id),
-              eq(tokenInstance.version, input.expectedVersion)
+              eq(tokenInstance.version, input.expectedVersion),
+              tokenVisibleThroughFog(selectedMap.role)
             )
           )
           .returning();

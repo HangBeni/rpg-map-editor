@@ -39,13 +39,18 @@ export const noteGetForMapSchema = noteListSchema.extend({
   id: z.string().min(1),
 });
 
+export const noteTextInputSchema = z
+  .string()
+  .max(1000)
+  .refine((value) => !!value.trim(), 'Value is required');
+
 export const noteInsertSchema = z.object({
   id: z.string().min(1).optional(),
   mapId: z.string().min(1),
   visibility: noteVisibilitySchema.default('gm_only'),
   visibilityRules: noteVisibilityRulesSchema.default({ userIds: [] }),
   content: z.object({
-    text: z.string().trim().min(1).max(1000),
+    text: noteTextInputSchema,
   }),
   posX: z
     .number()
@@ -67,7 +72,7 @@ export const noteUpdateSchema = z.object({
   visibilityRules: noteVisibilityRulesSchema.optional(),
   content: z
     .object({
-      text: z.string().trim().min(1).max(1000),
+      text: noteTextInputSchema,
     })
     .optional(),
 });

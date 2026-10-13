@@ -1,176 +1,123 @@
 import { useLingui } from '@lingui/react/macro';
+import { LayoutDashboard } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 
-import { AbilitiesSection } from '@/components/pages/token-template/abilities-section';
-import { CustomGroupsSection } from '@/components/pages/token-template/custom-groups-section';
-import { ExtrasSection } from '@/components/pages/token-template/extras-section';
-import { InventorySection } from '@/components/pages/token-template/inventory-section';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { cn } from '@/utils';
-import {
-  tokenTypeEditorAccentClasses,
-  tokenTypeEditorSurfaceClasses,
-} from '@/utils/token-sheet-styles';
 import type { FormErrorMap } from '@/utils/token-sheet-types';
 import { hasSectionError } from '@/utils/token-sheet-types';
 import { type SheetSection, sectionOptions } from '@/utils/token-template';
 
+import { AbilitiesSection } from './abilities-section';
+import { CustomGroupsSection } from './custom-groups-section';
+import { ExtrasSection } from './extras-section';
+import { InventorySection } from './inventory-section';
+
 export type TokenMetadataFormApi = Parameters<
   typeof InventorySection
 >[0]['form'];
-
-type MetadataSectionTabsLayout = 'dialog' | 'page' | 'sheet';
+export type TokenSheetView = SheetSection | 'overview';
 
 export function MetadataSectionTabs({
   activeSection,
   form,
-  layout = 'page',
   setActiveSection,
 }: {
-  activeSection: SheetSection;
+  activeSection: TokenSheetView;
   form: TokenMetadataFormApi;
-  layout?: MetadataSectionTabsLayout;
-  setActiveSection: Dispatch<SetStateAction<SheetSection>>;
+  setActiveSection: Dispatch<SetStateAction<TokenSheetView>>;
 }) {
+  const { t } = useLingui();
+  const labels = {
+    inventory: t`Inventory`,
+    abilities: t`Abilities`,
+    customGroups: t`Attributes`,
+    extras: t`Notes`,
+  };
   return (
-    <form.Subscribe selector={(state) => state.values.metadata.type}>
-      {(tokenType) => (
-        <section className='mx-auto w-full max-w-7xl'>
-          <form.Subscribe
-            selector={(state) => state.errors[0] as FormErrorMap | undefined}>
-            {(errors) => (
-              <Tabs
-                className={cn(
-                  'gap-3',
-                  layout === 'page' &&
-                    'lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start'
-                )}
-                onValueChange={(value) =>
-                  setActiveSection(value as SheetSection)
-                }
-                value={activeSection}>
-                <TabsList
-                  className={cn(
-                    'grid h-auto! w-full grid-cols-1 gap-2 rounded-lg border bg-linear-to-br from-card via-card to-muted/40 p-2 shadow-sm',
-                    layout === 'dialog' && 'sm:grid-cols-2',
-                    layout === 'page' &&
-                      'md:grid-cols-2 lg:sticky lg:top-4 lg:flex lg:flex-col lg:items-stretch lg:p-3',
-                    tokenTypeEditorSurfaceClasses
+    <form.Subscribe
+      selector={(state) => [state.values.metadata, state.errors[0]] as const}>
+      {([metadata, error]) => {
+        const errors = error as FormErrorMap | undefined;
+        const counts = {
+          inventory: metadata.inventory.length,
+          abilities: metadata.abilities.length,
+          customGroups: metadata.customGroups.length,
+          extras: metadata.extras.tags.length,
+        };
+        const section = (value: SheetSection) => {
+          switch (value) {
+            case 'inventory':
+              return <InventorySection form={form} tokenType={metadata.type} />;
+            case 'abilities':
+              return <AbilitiesSection form={form} tokenType={metadata.type} />;
+            case 'customGroups':
+              return (
+                <CustomGroupsSection form={form} tokenType={metadata.type} />
+              );
+            case 'extras':
+              return <ExtrasSection form={form} tokenType={metadata.type} />;
+          }
+        };
+        return (
+          <Tabs
+            value={activeSection}
+            onValueChange={(value) => setActiveSection(value as TokenSheetView)}
+            className='mt-4 gap-4'>
+            <TabsList
+              className='flex h-auto w-full flex-wrap justify-start gap-1 rounded-none bg-transparent p-0'
+              aria-label={t`Sheet sections`}>
+              <TabsTrigger
+                value='overview'
+                className='h-auto min-h-10 max-w-full flex-[0_1_auto] rounded-sm border border-transparent px-3 py-2 shadow-none transition-none data-[state=active]:border-folio-rule data-[state=active]:bg-folio-paper data-[state=active]:text-folio-ink [&>svg]:max-[39.999rem]:hidden'>
+                <LayoutDashboard />
+                {t`Full sheet`}
+              </TabsTrigger>
+              {sectionOptions.map(({ value, icon: Icon }) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  className='h-auto min-h-10 max-w-full flex-[0_1_auto] rounded-sm border border-transparent px-3 py-2 shadow-none transition-none data-[state=active]:border-folio-rule data-[state=active]:bg-folio-paper data-[state=active]:text-folio-ink [&>svg]:max-[39.999rem]:hidden'
+                  aria-invalid={hasSectionError(errors, value) || undefined}>
+                  <Icon />
+                  <span>{labels[value]}</span>
+                  <span className='text-[0.6875rem] tabular-nums max-[39.999rem]:hidden'>
+                    {counts[value]}
+                  </span>
+                  {hasSectionError(errors, value) && (
+                    <span
+                      className='text-destructive'
+                      aria-label={t`Check this section`}>
+                      !
+                    </span>
                   )}
-                  data-token-type={tokenType}>
-                  {sectionOptions.map((section) => {
-                    const SectionIcon = section.icon;
-                    const hasErrors = hasSectionError(errors, section.value);
-                    return (
-                      <TabsTrigger
-                        aria-invalid={hasErrors || undefined}
-                        data-token-type={tokenType}
-                        className={cn(
-                          'h-auto w-full min-w-0 justify-start gap-2 rounded-md border border-transparent bg-background/55 px-2 py-2 text-left text-muted-foreground shadow-xs hover:bg-accent hover:text-accent-foreground data-[state=active]:border-border data-[state=active]:bg-background data-[state=active]:text-foreground sm:px-3',
-                          layout === 'page' && 'lg:h-14',
-                          hasErrors &&
-                            'border-destructive/80 text-destructive hover:border-destructive hover:text-destructive data-[state=active]:border-destructive data-[state=active]:text-destructive'
-                        )}
-                        key={section.value}
-                        type='button'
-                        value={section.value}>
-                        <span
-                          className={cn(
-                            'flex size-8 shrink-0 items-center justify-center rounded-md border',
-                            tokenTypeEditorAccentClasses,
-                            hasErrors &&
-                              'border-destructive/60 bg-destructive/10 text-destructive'
-                          )}
-                          data-token-type={tokenType}>
-                          <SectionIcon className='size-4' />
-                        </span>
-                        <span className='min-w-0 flex-1'>
-                          <span className='block truncate text-xs sm:text-sm'>
-                            <SectionLabel section={section.value} />
-                          </span>
-                        </span>
-                        <span className='inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md border bg-muted/70 px-1.5 text-xs font-semibold text-muted-foreground tabular-nums'>
-                          <SectionCount form={form} section={section.value} />
-                        </span>
-                      </TabsTrigger>
-                    );
-                  })}
-                </TabsList>
-
-                <div
-                  className={cn(
-                    'rounded-lg border bg-linear-to-br from-card via-card to-muted/30 p-3 shadow-sm sm:p-4',
-                    layout === 'page' && 'lg:min-h-136 lg:p-5',
-                    tokenTypeEditorSurfaceClasses
-                  )}
-                  data-token-type={tokenType}>
-                  <TabsContent value='inventory'>
-                    <InventorySection form={form} tokenType={tokenType} />
-                  </TabsContent>
-                  <TabsContent value='abilities'>
-                    <AbilitiesSection form={form} tokenType={tokenType} />
-                  </TabsContent>
-                  <TabsContent value='customGroups'>
-                    <CustomGroupsSection form={form} tokenType={tokenType} />
-                  </TabsContent>
-                  <TabsContent value='extras'>
-                    <ExtrasSection form={form} tokenType={tokenType} />
-                  </TabsContent>
-                </div>
-              </Tabs>
-            )}
-          </form.Subscribe>
-        </section>
-      )}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            <TabsContent
+              value='overview'
+              className='grid grid-cols-[minmax(0,1fr)] items-start gap-4 @min-[58rem]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.9fr)]'>
+              <div className='grid min-w-0 content-start gap-4'>
+                {section('customGroups')}
+              </div>
+              <div className='grid min-w-0 content-start gap-4'>
+                {section('abilities')}
+                {section('inventory')}
+              </div>
+              <div className='grid min-w-0 content-start gap-4'>
+                {section('extras')}
+              </div>
+            </TabsContent>
+            {sectionOptions.map(({ value }) => (
+              <TabsContent
+                key={value}
+                value={value}
+                className='mx-auto w-full max-w-4xl'>
+                {section(value)}
+              </TabsContent>
+            ))}
+          </Tabs>
+        );
+      }}
     </form.Subscribe>
   );
-}
-
-function SectionCount({
-  form,
-  section,
-}: {
-  form: TokenMetadataFormApi;
-  section: SheetSection;
-}) {
-  switch (section) {
-    case 'abilities':
-      return (
-        <form.AppField name='metadata.abilities' mode='array'>
-          {(field) => field.state.value.length}
-        </form.AppField>
-      );
-    case 'customGroups':
-      return (
-        <form.AppField name='metadata.customGroups' mode='array'>
-          {(field) => field.state.value.length}
-        </form.AppField>
-      );
-    case 'extras':
-      return (
-        <form.AppField name='metadata.extras.tags' mode='array'>
-          {(field) => field.state.value.length}
-        </form.AppField>
-      );
-    case 'inventory':
-      return (
-        <form.AppField name='metadata.inventory' mode='array'>
-          {(field) => field.state.value.length}
-        </form.AppField>
-      );
-  }
-}
-
-function SectionLabel({ section }: { section: SheetSection }) {
-  const { t } = useLingui();
-  switch (section) {
-    case 'abilities':
-      return t`Abilities`;
-    case 'customGroups':
-      return t`Custom Groups`;
-    case 'extras':
-      return t`Extras`;
-    case 'inventory':
-      return t`Inventory`;
-  }
 }

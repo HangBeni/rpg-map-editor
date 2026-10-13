@@ -271,7 +271,7 @@ export function SidebarPanel({
           </Badge>
         </span>
       </AccordionTrigger>
-      <AccordionContent className='p-3 pb-3'>{children}</AccordionContent>
+      <AccordionContent className='p-1'>{children}</AccordionContent>
     </AccordionItem>
   );
 }

@@ -9,19 +9,22 @@ import {
   exists,
   ilike,
   inArray,
+  ne,
   or,
   sql,
 } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
+import { tokenVisibleThroughFog } from '@/db/fog-access';
 import {
   asset,
+  map,
   tokenInstance,
   tokenTemplate,
   tokenTemplateWithAssetCols,
 } from '@/db/schema';
-import { tokenInstanceListSchema } from '@/db/schemas/token-instance/validation';
+import { tokenInstanceMapListSchema } from '@/db/schemas/token-instance/validation';
 import {
   type TokenTemplate,
   type TokenTemplateWithAsset,
@@ -76,7 +79,7 @@ function getTokenTemplateTagFilter(tags: string[]) {
   `;
 }
 
-async function resolveIconUrl(
+export async function resolveIconUrl(
   template: TokenTemplateWithAsset
 ): Promise<TokenTemplateWithAsset> {
   const key = template.iconAsset && getS3Key(template.iconAsset.url);
@@ -110,8 +113,25 @@ export const tokenTemplateRouter = router({
         eq(tokenTemplate.createdBy, auth.user.id),
         eq(tokenTemplate.public, true)
       );
+      const visibilityFilter =
+        input.visibility === 'all'
+          ? undefined
+          : input.visibility === 'public'
+            ? eq(tokenTemplate.public, true)
+            : input.visibility === 'owned'
+              ? eq(tokenTemplate.createdBy, auth.user.id)
+              : and(
+                  eq(tokenTemplate.public, true),
+                  ne(tokenTemplate.createdBy, auth.user.id)
+                );
+      const typeFilter =
+        input.type === 'all'
+          ? undefined
+          : sql`${tokenTemplateTypeCategory} = ${input.type}`;
       const where = and(
         userTemplate,
+        visibilityFilter,
+        typeFilter,
         trimmedSearch
           ? or(
               ilike(tokenTemplate.name, searchPattern),
@@ -162,6 +182,22 @@ export const tokenTemplateRouter = router({
         },
       };
     }),
+  listTags: protectedProcedure.query(async ({ ctx: { auth } }) => {
+    const userTemplate = or(
+      eq(tokenTemplate.createdBy, auth.user.id),
+      eq(tokenTemplate.public, true)
+    );
+    const tagValue = sql<string>`btrim(template_tag.value)`;
+    const rows = await db
+      .selectDistinct({ tag: tagValue })
+      .from(tokenTemplate)
+      .crossJoinLateral(
+        sql`jsonb_array_elements_text(${tokenTemplateTagsJson}) as template_tag(value)`
+      )
+      .where(and(userTemplate, sql`${tagValue} <> ''`))
+      .orderBy(asc(tagValue));
+    return rows.map(({ tag }) => tag);
+  }),
   getById: protectedProcedure
     .input(tokenTemplateGetByIdSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
@@ -193,7 +229,7 @@ export const tokenTemplateRouter = router({
     listEditorTemplates(auth.user.id)
   ),
   listReferencedByMap: protectedProcedure
-    .input(tokenInstanceListSchema)
+    .input(tokenInstanceMapListSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
       const accessRole = await getMapAccessRole(input.mapId, auth.user.id);
       if (!accessRole) {
@@ -206,6 +242,7 @@ export const tokenTemplateRouter = router({
       const templates = await db
         .selectDistinct(tokenTemplateWithAssetCols)
         .from(tokenInstance)
+        .innerJoin(map, eq(map.id, tokenInstance.mapId))
         .innerJoin(
           tokenTemplate,
           eq(tokenInstance.templateId, tokenTemplate.id)
@@ -217,7 +254,8 @@ export const tokenTemplateRouter = router({
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
-            )
+            ),
+            input.forPreview ? undefined : tokenVisibleThroughFog(accessRole)
           )
         );
       return Promise.all(templates.map(resolveIconUrl));

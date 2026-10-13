@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useSelector } from '@tanstack/react-form';
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -16,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import type { TileDefinition } from '@/db/schemas/tile-definition/validation';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useAppForm } from '@/utils/form';
 
 export function TileShareDialog({
   tile,
@@ -26,12 +28,9 @@ export function TileShareDialog({
 }) {
   const { t } = useLingui();
   const { trpc, queryClient } = useRouteContext({
-    from: '/_protected/map/$id',
+    from: '/_protected',
   });
   const [search, setSearch] = useState('');
-  const [selectedUsers, setSelectedUsers] = useState<
-    { id: string; name: string }[] | null
-  >(null);
   const debouncedSearch = useDebounce(search, 300);
   const shared = useQuery(
     trpc.tileDefinition.sharedWith.queryOptions({ tileId: tile.id })
@@ -55,7 +54,29 @@ export function TileShareDialog({
       },
     })
   );
-  const selection = selectedUsers ?? shared.data ?? [];
+  const form = useAppForm({
+    defaultValues: {
+      users: shared.data ?? ([] as { id: string; name: string }[]),
+    },
+    onSubmit: async ({ value }) => {
+      if (access.isPending || !shared.data || shared.isError) return;
+      const selectedIds = value.users.map((user) => user.id);
+      const sharedIds = new Set(shared.data.map((user) => user.id));
+      if (
+        selectedIds.length === sharedIds.size &&
+        selectedIds.every((id) => sharedIds.has(id))
+      )
+        return;
+      try {
+        await access.mutateAsync({ tileId: tile.id, userIds: selectedIds });
+      } catch (error) {
+        toast.error(t`Could not update tile access`, {
+          description: Error.isError(error) ? error.message : undefined,
+        });
+      }
+    },
+  });
+  const selection = useSelector(form.store, (state) => state.values.users);
   const selectedIds = selection.map((user) => user.id);
   const sharedIds = new Set((shared.data ?? []).map((user) => user.id));
   const hasChanges =
@@ -66,19 +87,6 @@ export function TileShareDialog({
       (user) => [user.id, user]
     )
   );
-
-  const save = async (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (access.isPending || !shared.data || shared.isError || !hasChanges)
-      return;
-    try {
-      await access.mutateAsync({ tileId: tile.id, userIds: selectedIds });
-    } catch (error) {
-      toast.error(t`Could not update tile access`, {
-        description: error instanceof Error ? error.message : undefined,
-      });
-    }
-  };
 
   return (
     <Dialog
@@ -93,16 +101,20 @@ export function TileShareDialog({
             {t`Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access.`}
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={save} className='space-y-4'>
+        <form.Form
+          form={form}
+          className='space-y-4'
+          submitDisabled={
+            access.isPending || !shared.data || shared.isError || !hasChanges
+          }>
           {shared.isError || users.isError ? (
             <div role='alert' className='space-y-2 text-sm'>
               <p>{t`Could not load users`}</p>
               <Button
                 type='button'
                 variant='outline'
-                onClick={() => {
-                  void shared.refetch();
-                  void users.refetch();
+                onClick={async () => {
+                  await Promise.all([shared.refetch(), users.refetch()]);
                 }}>
                 {t`Retry`}
               </Button>
@@ -110,28 +122,32 @@ export function TileShareDialog({
           ) : shared.isPending ? (
             <p className='text-sm text-muted-foreground'>{t`Loading...`}</p>
           ) : (
-            <MultiSelect
-              type='button'
-              aria-label={t`Share with...`}
-              enableSearch
-              modalPopover
-              disabled={access.isPending}
-              onSearchChange={setSearch}
-              onValueChange={(ids) =>
-                setSelectedUsers(
-                  ids.flatMap((id) => {
-                    const user = availableUsers.get(id);
-                    return user ? [user] : [];
-                  })
-                )
-              }
-              options={[...availableUsers.values()].map((user) => ({
-                label: user.name,
-                value: user.id,
-              }))}
-              placeholder={t`Search users...`}
-              value={selectedIds}
-            />
+            <form.AppField name='users'>
+              {(field) => (
+                <MultiSelect
+                  type='button'
+                  aria-label={t`Share with...`}
+                  enableSearch
+                  modalPopover
+                  disabled={access.isPending}
+                  onSearchChange={setSearch}
+                  onValueChange={(ids) =>
+                    field.handleChange(
+                      ids.flatMap((id) => {
+                        const user = availableUsers.get(id);
+                        return user ? [user] : [];
+                      })
+                    )
+                  }
+                  options={[...availableUsers.values()].map((user) => ({
+                    label: user.name,
+                    value: user.id,
+                  }))}
+                  placeholder={t`Search users...`}
+                  value={field.state.value.map((user) => user.id)}
+                />
+              )}
+            </form.AppField>
           )}
           <DialogFooter>
             <Button
@@ -141,8 +157,7 @@ export function TileShareDialog({
               onClick={onClose}>
               {t`Cancel`}
             </Button>
-            <Button
-              type='submit'
+            <form.SubmitButton
               disabled={
                 access.isPending ||
                 shared.isPending ||
@@ -150,9 +165,9 @@ export function TileShareDialog({
                 !hasChanges
               }>
               {access.isPending ? t`Saving…` : t`Save changes`}
-            </Button>
+            </form.SubmitButton>
           </DialogFooter>
-        </form>
+        </form.Form>
       </DialogContent>
     </Dialog>
   );

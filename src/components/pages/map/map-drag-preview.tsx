@@ -33,11 +33,11 @@ export function MapDragPreview({
       )}
       data-token-type={dragData.tokenType}>
       {dragData.name.slice(0, 1)}
-      {canceling ? (
+      {canceling && (
         <span className='absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-rose-500 text-rose-950'>
           <CircleSlash className='size-3' />
         </span>
-      ) : null}
+      )}
     </div>
   );
 }

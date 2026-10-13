@@ -11,6 +11,7 @@ interface TextFieldProps extends ComponentProps<typeof Input> {
   label?: string;
   example?: string;
   optional?: boolean;
+  errorClassName?: string;
 }
 
 export function TextField(props: TextFieldProps) {
@@ -18,9 +19,11 @@ export function TextField(props: TextFieldProps) {
   const field = useFieldContext<string | null>();
   const error = getFieldErrorMessage(field);
   const {
+    id = `${field.form.formId}-${field.name}`,
     label,
     example,
     className,
+    errorClassName,
     optional,
     required = !optional,
     ...rest
@@ -30,6 +33,7 @@ export function TextField(props: TextFieldProps) {
     <div className='flex flex-col gap-2'>
       {label && (
         <Label
+          htmlFor={id}
           className={cn(
             'gap-1 text-sm leading-none font-medium',
             error && 'text-destructive'
@@ -40,9 +44,13 @@ export function TextField(props: TextFieldProps) {
       )}
 
       <Input
+        id={id}
+        name={field.name}
+        onBlur={field.handleBlur}
+        aria-invalid={!!error}
         className={cn(
           'px-3 text-sm font-normal',
-          error && 'border-destructive focus-visible:ring-destructive',
+          error && 'border-destructive! focus-visible:ring-destructive',
           className
         )}
         required={required}
@@ -61,7 +69,13 @@ export function TextField(props: TextFieldProps) {
         </span>
       )}
       {error && (
-        <span className='text-sm font-medium text-destructive'>{error}</span>
+        <span
+          className={cn(
+            'text-sm font-medium text-destructive',
+            errorClassName
+          )}>
+          {error}
+        </span>
       )}
     </div>
   );

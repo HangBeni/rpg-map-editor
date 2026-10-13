@@ -47,7 +47,7 @@ export const tileDefinitionInsertSchema = z
     color: tileColorSchema,
   })
   .refine((value) => value.character || value.assetId, {
-    message: 'Provide a character or a texture',
+    error: () => t`Provide a character or a texture`,
   });
 
 export const tileDefinitionUpdateSchema = tileDefinitionInsertSchema.safeExtend(
@@ -55,6 +55,19 @@ export const tileDefinitionUpdateSchema = tileDefinitionInsertSchema.safeExtend(
     id: z.string().min(1),
   }
 );
+
+export const tileDefinitionFormSchema = z
+  .object({
+    ...tileDefinitionInsertSchema.shape,
+    character: tileCharacterSchema.or(z.literal('')),
+    assetId: z.string().min(1).nullable(),
+    previewUrl: z.string().nullable(),
+    previewFile: z.file().optional(),
+  })
+  .refine((value) => value.character || value.assetId, {
+    path: ['character'],
+    error: () => t`Provide a character or a texture`,
+  });
 
 export const tileDefinitionDeleteSchema = z.object({
   id: z.string().min(1),
@@ -146,3 +159,16 @@ export const complexTileSchema = z.object({
 export type ComplexTileLayer = z.infer<
   typeof complexTileSchema
 >['layers'][number];
+
+export const complexTileFormSchema = complexTileSchema.extend({
+  layers: complexTileSchema.shape.layers.element
+    .safeExtend({
+      rotation: complexTileSchema.shape.layers.element.shape.rotation.unwrap(),
+      id: z.string(),
+      file: z.file(),
+      url: z.string(),
+    })
+    .array()
+    .min(1)
+    .max(30),
+});

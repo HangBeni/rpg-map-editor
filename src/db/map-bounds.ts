@@ -1,8 +1,9 @@
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 
-import { db } from '@/db';
+import type { db } from '@/db';
 import { map } from '@/db/schema';
+import { withMapSessionActivity } from '@/db/session-cleanup';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -12,7 +13,7 @@ export async function withMapBounds<T>(
   write: (tx: Transaction, current: typeof map.$inferSelect) => Promise<T>,
   shouldRecompute: (result: T) => boolean = () => true
 ) {
-  return db.transaction(async (tx) => {
+  return withMapSessionActivity(mapId, async (tx) => {
     const [locked] = await tx
       .select()
       .from(map)

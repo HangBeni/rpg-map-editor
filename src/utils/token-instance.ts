@@ -7,9 +7,9 @@ import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/meta
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 
 const readableTokenVisibilities = {
-  owner: ['public', 'gm_only', 'hidden'],
-  gm: ['public', 'gm_only', 'hidden'],
-  player: ['public', 'gm_only'],
+  owner: ['public', 'hidden'],
+  gm: ['public', 'hidden'],
+  player: ['public'],
   viewer: ['public'],
 } as const satisfies Record<MapRole, readonly TokenVisibility[]>;
 
@@ -17,6 +17,20 @@ export function getReadableTokenVisibilities(
   role: MapRole
 ): readonly TokenVisibility[] {
   return readableTokenVisibilities[role];
+}
+
+export function canActOnToken(
+  kind: 'saved' | 'play' | undefined,
+  role: MapRole | undefined,
+  token: Pick<TokenInstance, 'ownerId' | 'visibility'>,
+  userId: string | undefined,
+  action: 'edit' | 'delete' = 'edit'
+) {
+  if (role === 'owner' || role === 'gm') return true;
+  if (role !== 'player') return false;
+  if (kind === 'play')
+    return token.ownerId === userId && token.visibility !== 'hidden';
+  return action !== 'delete' && token.visibility === 'public';
 }
 
 export function materializePlacedToken(
@@ -31,14 +45,19 @@ export function materializePlacedToken(
           name: template.name,
           description: template.description,
           metadata: template.metadata,
-          iconAsset: template.iconAsset,
+          iconAsset:
+            token.metadata.iconAssetId === undefined
+              ? template.iconAsset
+              : token.metadata.iconAssetId === null
+                ? null
+                : (token.iconAsset ?? null),
         }
       : {
           id: token.templateId,
           name: 'Loading token…',
           description: null,
           metadata: normalizeTokenTemplateMetadata({}),
-          iconAsset: null,
+          iconAsset: token.iconAsset ?? null,
         },
   };
 }

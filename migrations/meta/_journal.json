@@ -176,6 +176,41 @@
       "when": 1790676332916,
       "tag": "0024_tile_sharing",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1790756662534,
+      "tag": "0025_game_session_data_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1790768214406,
+      "tag": "0026_session_tile_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1791198292067,
+      "tag": "0027_shocking_blue_marvel",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1791316453819,
+      "tag": "0028_map_fog_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1791360000000,
+      "tag": "0029_gm_session_helper_notes",
+      "breakpoints": true
     }
   ]
 }

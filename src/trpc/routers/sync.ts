@@ -41,12 +41,20 @@ export const syncRouter = router({
       };
       try {
         for await (const { channel, key } of events) {
+          const isGmHelperChange =
+            !!input.mapId &&
+            channel === RefetchChannel.mapGmHelpers(input.mapId);
+          if (isGmHelperChange) {
+            const role = await getMapAccessRole(input.mapId!, ctx.auth.user.id);
+            if (role !== 'owner' && role !== 'gm') continue;
+          }
           const isPresenceChange =
             !!input.mapId && channel === `presence:${input.mapId}`;
           if (
             channel === RefetchChannel.mapList ||
             channel === RefetchChannel.tokenTemplateList ||
             channel === RefetchChannel.tileLibrary ||
+            (!input.mapId && channel === RefetchChannel.sessionDiscovery) ||
             (channel === RefetchChannel.mapSharedWith &&
               ctx.auth.user.role === 'admin') ||
             isPresenceChange ||

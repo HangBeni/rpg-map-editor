@@ -21,10 +21,7 @@ import {
 } from '@/components/ui/popover';
 import { cn } from '@/utils';
 
-/**
- * Variants for the multi-select component to handle different styles.
- * Uses class-variance-authority (cva) to define different styles based on "variant" prop.
- */
+/** Multi-select badge variants via cva. */
 const multiSelectVariants = cva('m-1 rounded-sm', {
   variants: {
     variant: {
@@ -41,84 +38,45 @@ const multiSelectVariants = cva('m-1 rounded-sm', {
   },
 });
 
-/**
- * Props for MultiSelect component
- */
 interface MultiSelectProps
   extends
     React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof multiSelectVariants> {
-  /**
-   * An array of option objects to be displayed in the multi-select component.
-   * Each option object has a label, value, and an optional icon.
-   */
+  /** Options to display: label, value, optional icon. */
   options: {
-    /** The text to display for the option. */
     label: string;
-    /** The unique value associated with the option. */
     value: string;
-    /** Optional icon component to display alongside the option. */
     icon?: React.ComponentType<{ className?: string }>;
   }[];
 
-  /**
-   * Callback function triggered when the selected values change.
-   * Receives an array of the new selected values.
-   */
+  /** Called with the new selected values. */
   onValueChange: (value: string[]) => void;
 
-  /** The default selected values when the component mounts (uncontrolled mode). */
+  /** Default selected values (uncontrolled mode). */
   defaultValue?: string[];
 
-  /**
-   * The selected values (controlled mode). When provided, the component is
-   * controlled and `onValueChange` must update this value.
-   */
+  /** Selected values (controlled mode); `onValueChange` must update this. */
   value?: string[];
 
-  /**
-   * Placeholder text to be displayed when no values are selected.
-   * Optional, defaults to "Select options".
-   */
+  /** Placeholder when nothing is selected. */
   placeholder?: string;
 
-  /**
-   * Maximum number of items to display. Extra selected items will be summarized.
-   * Optional, defaults to 2.
-   */
+  /** Max items to show before summarizing the rest. */
   maxCount?: number;
 
-  /**
-   * The modality of the popover. When set to true, interaction with outside elements
-   * will be disabled and only popover content will be visible to screen readers.
-   * Optional, defaults to false.
-   */
+  /** Make the popover modal (blocks outside interaction). */
   modalPopover?: boolean;
 
-  /**
-   * If true, renders the multi-select component as a child of another component.
-   * Optional, defaults to false.
-   */
+  /** Render as a child of the trigger. */
   asChild?: boolean;
 
-  /**
-   * Additional class names to apply custom styles to the multi-select component.
-   * Optional, can be used to add custom styles.
-   */
+  /** Extra class names. */
   className?: string;
 
-  /**
-   * Whether to enable the search functionality in the popover. If true, a search input will be displayed allowing users to filter options.
-   * Optional, defaults to false.
-   */
+  /** Show a search input to filter options. */
   enableSearch?: boolean;
 
-  /**
-   * Callback triggered with the current search text for server-side search.
-   * When provided, client-side filtering is disabled and the parent is
-   * expected to fetch and pass filtered `options`.
-   * Optional.
-   */
+  /** Search text for server-side filtering; disables client-side filtering. */
   onSearchChange?: (value: string) => void;
 }
 
@@ -192,6 +150,7 @@ export const MultiSelect = React.forwardRef<
         <PopoverTrigger asChild>
           <Button
             ref={ref}
+            type='button'
             {...props}
             onClick={handleTogglePopover}
             variant='outline'

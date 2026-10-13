@@ -1,9 +1,13 @@
 import { router } from '@/trpc/init';
 
 import { assetRouter } from './asset';
+import { gameSessionRouter } from './game-session';
+import { gmHelperNoteRouter } from './gm-helper-note';
+import { gmSessionCueRouter } from './gm-session-cue';
 import { mapRouter } from './map';
 import { noteRouter } from './note';
 import { presenceRouter } from './presence';
+import { sessionScreenRouter } from './session-screen';
 import { syncRouter } from './sync';
 import { tileDefinitionRouter } from './tile-definition';
 import { tokenRouter } from './token';
@@ -11,7 +15,11 @@ import { tokenTemplateRouter } from './token-template';
 import { userRouter } from './user';
 
 export const appRouter = router({
+  sessionScreen: sessionScreenRouter,
   asset: assetRouter,
+  gameSession: gameSessionRouter,
+  gmHelperNote: gmHelperNoteRouter,
+  gmSessionCue: gmSessionCueRouter,
   map: mapRouter,
   note: noteRouter,
   presence: presenceRouter,
