@@ -466,8 +466,7 @@ export function TokenInstanceEditor({
                   disabled={submitting || uploading}
                   type='button'
                   variant='ghost'>{t`Cancel`}</Button>
-                <form.SubmitButton
-                  disabled={!dirty || submitting || uploading}>
+                <form.SubmitButton disabled={!dirty || submitting || uploading}>
                   <Save className='size-4' />
                   {t`Save changes`}
                 </form.SubmitButton>

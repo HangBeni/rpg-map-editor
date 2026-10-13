@@ -192,8 +192,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
               <main
                 className='mx-auto w-full max-w-360 flex-1 p-4 @min-[58rem]:p-6'
                 data-token-type={tokenType}>
-                <form.Subscribe
-                  selector={(state) => state.values.iconAssetId}>
+                <form.Subscribe selector={(state) => state.values.iconAssetId}>
                   {(iconAssetId) => (
                     <BasicInfoSection
                       assetPreview={
@@ -253,9 +252,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                           {t`Reset`}
                         </Button>
                         <form.SubmitButton
-                          disabled={
-                            (!!id && unchanged) || saving || uploading
-                          }>
+                          disabled={(!!id && unchanged) || saving || uploading}>
                           <Save />
                           {t`Save sheet`}
                         </form.SubmitButton>

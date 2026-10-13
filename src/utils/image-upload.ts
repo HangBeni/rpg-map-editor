@@ -16,7 +16,7 @@ async function isAnimatedImage(file: File): Promise<boolean> {
   if (file.type === 'image/png') {
     const bytes = new DataView(await file.arrayBuffer());
     // APNG declares acTL before the first IDAT chunk.
-    for (let offset = 8; offset + 12 <= bytes.byteLength; ) {
+    for (let offset = 8; offset + 12 <= bytes.byteLength;) {
       const type = bytes.getUint32(offset + 4);
       if (type === 0x6163544c) return true;
       if (type === 0x49444154) return false;

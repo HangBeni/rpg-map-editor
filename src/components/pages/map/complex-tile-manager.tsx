@@ -359,8 +359,7 @@ export function ComplexTileManager({
                     onClick={() => setSelectedId(layer.id)}
                     className={cn(
                       'flex w-full items-center gap-2 rounded border p-2 text-left text-xs',
-                      selectedId === layer.id &&
-                        'border-sky-400 bg-sky-500/10'
+                      selectedId === layer.id && 'border-sky-400 bg-sky-500/10'
                     )}>
                     <img
                       src={layer.url}
