@@ -1,3 +1,4 @@
+import { i18n } from '@lingui/core';
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -57,13 +58,13 @@ export const formatTime = (date: string | Date | null) => {
 };
 
 export const sanitizeMaskedNumber = (value: string) => {
-  return value.replace(/[\s\u00a0]/g, '').replace(',', '.');
+  return value.replace(/\D/g, '');
 };
 
 export const formatMaskedNumber = (value: number | null | undefined) => {
   if (value === null || value === undefined) return '';
   if (!Number.isFinite(value)) return '';
-  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return value.toLocaleString(i18n.locale, { maximumFractionDigits: 0 });
 };
 
 export function isSameDate(date1: Date, date2: Date) {
