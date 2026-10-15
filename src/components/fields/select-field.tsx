@@ -1,7 +1,6 @@
 import { Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -12,6 +11,8 @@ import {
 import { cn } from '@/utils';
 import { useFieldContext } from '@/utils/form-context';
 import { getFieldErrorMessage } from '@/utils/form-errors';
+
+import { FieldLayout } from './field-layout';
 
 interface SelectFieldProps {
   placeholder: string;
@@ -29,19 +30,14 @@ interface SelectFieldProps {
 export function SelectField(props: SelectFieldProps) {
   const field = useFieldContext<string | null>();
   const error = getFieldErrorMessage(field);
+  const id = `${field.form.formId}-${field.name}`;
 
   return (
-    <div className='flex flex-col gap-2'>
-      {props.label && (
-        <Label
-          className={cn(
-            'gap-1 text-sm leading-none font-medium',
-            error && 'text-destructive'
-          )}>
-          {props.label}
-          {!props.optional && <span className='text-destructive'>*</span>}
-        </Label>
-      )}
+    <FieldLayout
+      id={id}
+      label={props.label}
+      required={!props.optional}
+      error={error}>
       <Select
         onValueChange={(value) => {
           field.handleChange(value);
@@ -51,6 +47,10 @@ export function SelectField(props: SelectFieldProps) {
         disabled={props.disabled}>
         <div className='relative'>
           <SelectTrigger
+            id={id}
+            onBlur={field.handleBlur}
+            aria-invalid={!!error}
+            aria-describedby={error ? `${id}-error` : undefined}
             className={cn(
               props.fullWidth && 'w-full',
               error && 'border-destructive focus-visible:ring-destructive'
@@ -80,7 +80,6 @@ export function SelectField(props: SelectFieldProps) {
           ))}
         </SelectContent>
       </Select>
-      {error && <p className='text-sm font-medium text-destructive'>{error}</p>}
-    </div>
+    </FieldLayout>
   );
 }

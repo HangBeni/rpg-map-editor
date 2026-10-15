@@ -1,10 +1,10 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq, sql } from 'drizzle-orm';
 
-import { db } from '@/db';
+import { db, type DbTransaction } from '@/db';
 import { getMapAccessRole } from '@/db/access';
 import { withMapBounds } from '@/db/map-bounds';
-import { asset, gmHelperNote, gmSessionCue, type map } from '@/db/schema';
+import { gmHelperNote, gmSessionCue, type map } from '@/db/schema';
 import {
   gmHelperNoteCreateSchema,
   gmHelperNoteDeleteSchema,
@@ -16,12 +16,13 @@ import {
 import { requireSessionAccess } from '@/db/session-access';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
 import { publishCollectionChange } from '@/server/collection-sync';
-import { getPresignedUrl, getS3Key } from '@/storage/minio';
+import {
+  assertAttachableGmMedia,
+  resolveGmMediaUrls,
+} from '@/server/gm-helper-media';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 async function requireGm(mapId: string, userId: string) {
   const role = await getMapAccessRole(mapId, userId);
@@ -39,7 +40,7 @@ async function findNote(id: string) {
 }
 
 async function assertSessionGm(
-  tx: Transaction,
+  tx: DbTransaction,
   selectedMap: typeof map.$inferSelect,
   userId: string
 ) {
@@ -61,38 +62,6 @@ function assertPosition(
     throw new TRPCError({
       code: 'BAD_REQUEST',
       message: 'Helper notes must be placed inside the current map bounds',
-    });
-}
-
-async function assertAttachableAsset(
-  tx: Transaction,
-  assetId: string,
-  expectedType: 'image' | 'audio',
-  mapId: string,
-  userId: string
-) {
-  const [row] = await tx
-    .select({ type: asset.type, createdBy: asset.createdBy })
-    .from(asset)
-    .where(eq(asset.id, assetId))
-    .for('key share');
-  if (!row || row.type !== expectedType)
-    throw new TRPCError({
-      code: 'BAD_REQUEST',
-      message: 'Invalid helper media',
-    });
-  if (row.createdBy === userId) return;
-  const [reference] = await tx
-    .select({ id: gmHelperNote.id })
-    .from(gmHelperNote)
-    .where(
-      and(eq(gmHelperNote.mapId, mapId), eq(gmHelperNote.assetId, assetId))
-    )
-    .limit(1);
-  if (!reference)
-    throw new TRPCError({
-      code: 'FORBIDDEN',
-      message: 'Media is not available to this GM',
     });
 }
 
@@ -126,10 +95,18 @@ export const gmHelperNoteRouter = router({
         async (tx, selectedMap) => {
           await assertSessionGm(tx, selectedMap, ctx.auth.user.id);
           assertPosition(selectedMap, input.posX, input.posY);
-          if (input.kind !== 'text' && input.assetId)
-            await assertAttachableAsset(
+          if (input.kind === 'image')
+            await assertAttachableGmMedia(
               tx,
-              input.assetId,
+              input.imageAssetIds ?? [],
+              'image',
+              input.mapId,
+              ctx.auth.user.id
+            );
+          else if (input.kind === 'audio' && input.assetId)
+            await assertAttachableGmMedia(
+              tx,
+              [input.assetId],
               input.kind,
               input.mapId,
               ctx.auth.user.id
@@ -140,7 +117,9 @@ export const gmHelperNoteRouter = router({
               ...input,
               createdBy: ctx.auth.user.id,
               textBody: input.kind === 'text' ? input.textBody : null,
-              assetId: input.kind === 'text' ? null : input.assetId,
+              assetId: input.kind === 'audio' ? (input.assetId ?? null) : null,
+              imageAssetIds:
+                input.kind === 'image' ? (input.imageAssetIds ?? []) : [],
               altText: input.kind === 'image' ? (input.altText ?? null) : null,
             })
             .returning();
@@ -181,10 +160,18 @@ export const gmHelperNoteRouter = router({
           // Resizing may leave a scroll off-map. Content edits must still work.
           if (input.data.posX !== undefined || input.data.posY !== undefined)
             assertPosition(selectedMap, next.posX, next.posY);
-          if (next.kind !== 'text' && next.assetId)
-            await assertAttachableAsset(
+          if (next.kind === 'image')
+            await assertAttachableGmMedia(
               tx,
-              next.assetId,
+              next.imageAssetIds ?? [],
+              'image',
+              existing.mapId,
+              ctx.auth.user.id
+            );
+          else if (next.kind === 'audio' && next.assetId)
+            await assertAttachableGmMedia(
+              tx,
+              [next.assetId],
               next.kind,
               existing.mapId,
               ctx.auth.user.id
@@ -193,6 +180,7 @@ export const gmHelperNoteRouter = router({
             .update(gmHelperNote)
             .set({
               ...input.data,
+              imageAssetIds: input.data.imageAssetIds ?? [],
               revision: sql`${gmHelperNote.revision} + 1`,
             })
             .where(
@@ -211,8 +199,17 @@ export const gmHelperNoteRouter = router({
         RefetchChannel.mapGmHelpers(existing.mapId),
         updated.id
       );
-      if (existing.assetId !== updated.assetId)
-        await removeUnusedGmHelperAsset(existing.assetId);
+      // Retire assets that were removed from the note.
+      const before = [
+        ...(existing.assetId ? [existing.assetId] : []),
+        ...existing.imageAssetIds,
+      ];
+      const after = [
+        ...(updated.assetId ? [updated.assetId] : []),
+        ...updated.imageAssetIds,
+      ];
+      const removed = before.filter((id) => !after.includes(id));
+      await Promise.all(removed.map((id) => removeUnusedGmHelperAsset(id)));
       return updated;
     }),
   delete: protectedProcedure
@@ -225,7 +222,10 @@ export const gmHelperNoteRouter = router({
         async (tx, selectedMap) => {
           await assertSessionGm(tx, selectedMap, ctx.auth.user.id);
           const cueAssets = await tx
-            .select({ id: gmSessionCue.assetId })
+            .select({
+              assetId: gmSessionCue.assetId,
+              imageAssetIds: gmSessionCue.imageAssetIds,
+            })
             .from(gmSessionCue)
             .where(eq(gmSessionCue.helperNoteId, input.id));
           await tx
@@ -235,6 +235,8 @@ export const gmHelperNoteRouter = router({
               status: 'cleared',
               textBody: null,
               assetId: null,
+              imageAssetIds: [],
+              imageIndex: 0,
               altText: null,
               helperNoteId: null,
               startedAt: null,
@@ -253,7 +255,12 @@ export const gmHelperNoteRouter = router({
             )
             .returning({ id: gmHelperNote.id });
           if (!deleted) noteConflict();
-          return cueAssets.map(({ id }) => id);
+          const ids = new Set<string>();
+          for (const row of cueAssets) {
+            if (row.assetId) ids.add(row.assetId);
+            for (const id of row.imageAssetIds) ids.add(id);
+          }
+          return [...ids];
         },
         () => false
       );
@@ -262,10 +269,13 @@ export const gmHelperNoteRouter = router({
         input.id
       );
       publishCollectionChange(RefetchChannel.mapGmPresentation(existing.mapId));
+      const allRetired = new Set([
+        ...(existing.assetId ? [existing.assetId] : []),
+        ...existing.imageAssetIds,
+        ...retiredCueAssets,
+      ]);
       await Promise.all(
-        [...new Set([existing.assetId, ...retiredCueAssets])].map(
-          removeUnusedGmHelperAsset
-        )
+        [...allRetired].filter(Boolean).map(removeUnusedGmHelperAsset)
       );
       return input.id;
     }),
@@ -274,13 +284,19 @@ export const gmHelperNoteRouter = router({
     .query(async ({ ctx, input }) => {
       const note = await findNote(input.id);
       await requireGm(note.mapId, ctx.auth.user.id);
-      if (!note.assetId) throw new TRPCError({ code: 'NOT_FOUND' });
-      const [media] = await db
-        .select({ url: asset.url })
-        .from(asset)
-        .where(eq(asset.id, note.assetId));
-      const key = media && getS3Key(media.url);
-      if (!key) throw new TRPCError({ code: 'NOT_FOUND' });
-      return { url: await getPresignedUrl(key) };
+      if (note.kind === 'image') {
+        const urls = await resolveGmMediaUrls(note.imageAssetIds);
+        const images = urls.map((url) => ({
+          url,
+          altText: note.altText ?? null,
+        }));
+        return { images };
+      }
+      if (note.kind === 'audio') {
+        const [url] = await resolveGmMediaUrls([note.assetId]);
+        if (!url) throw new TRPCError({ code: 'NOT_FOUND' });
+        return { url };
+      }
+      return { url: null };
     }),
 });

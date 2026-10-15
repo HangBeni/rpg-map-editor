@@ -1,11 +1,12 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq, sql, type SQL } from 'drizzle-orm';
 
-import { db } from '@/db';
-import { asset, gmHelperNote, gmSessionCue } from '@/db/schema';
+import { db, type DbTransaction } from '@/db';
+import { gmHelperNote, gmSessionCue } from '@/db/schema';
 import {
   gmCueAudioControlSchema,
   gmCueClearVisualSchema,
+  gmCueNavigateImageSchema,
   gmCueShowMediaSchema,
   gmCueShowTextSchema,
   gmSessionIdSchema,
@@ -13,13 +14,12 @@ import {
 import { lockSession, requireSessionAccess } from '@/db/session-access';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
 import { publishCollectionChange } from '@/server/collection-sync';
-import { getPresignedUrl, getS3Key } from '@/storage/minio';
+import { resolveGmMediaUrls } from '@/server/gm-helper-media';
 import { getNoteReadingText } from '@/utils/note-markdown';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type CueValues = Omit<
   typeof gmSessionCue.$inferInsert,
   'id' | 'revision' | 'updatedAt' | 'startedAt'
@@ -33,11 +33,13 @@ const playbackPosition = sql<number>`least(86400000, ${gmSessionCue.positionMs} 
   THEN greatest(0, extract(epoch FROM (statement_timestamp() - ${gmSessionCue.startedAt})) * 1000)
   ELSE 0 END)::integer`;
 
-async function writeCue(tx: Transaction, values: CueValues) {
+async function writeCue(tx: DbTransaction, values: CueValues) {
   const content = {
     helperNoteId: null,
     textBody: null,
     assetId: null,
+    imageAssetIds: [] as string[],
+    imageIndex: 0,
     altText: null,
     status: 'playing' as const,
     positionMs: 0,
@@ -57,10 +59,26 @@ async function writeCue(tx: Transaction, values: CueValues) {
     });
 }
 
+async function collectCueAssetIds(tx: DbTransaction, sessionId: string) {
+  const rows = await tx
+    .select({
+      assetId: gmSessionCue.assetId,
+      imageAssetIds: gmSessionCue.imageAssetIds,
+    })
+    .from(gmSessionCue)
+    .where(eq(gmSessionCue.sessionId, sessionId));
+  const ids = new Set<string>();
+  for (const row of rows) {
+    if (row.assetId) ids.add(row.assetId);
+    for (const id of row.imageAssetIds) ids.add(id);
+  }
+  return ids;
+}
+
 async function changeCue(
   sessionId: string,
   userId: string,
-  change: (tx: Transaction, mapId: string) => Promise<void>
+  change: (tx: DbTransaction, mapId: string) => Promise<void>
 ) {
   const { mapId, retiredAssets } = await db.transaction(async (tx) => {
     const { session } = await lockSession(tx, sessionId, userId, true);
@@ -69,30 +87,21 @@ async function changeCue(
         code: 'BAD_REQUEST',
         message: 'The session has no current map',
       });
-    const previousAssets = await tx
-      .select({ id: gmSessionCue.assetId })
-      .from(gmSessionCue)
-      .where(eq(gmSessionCue.sessionId, sessionId));
+    const previousAssets = await collectCueAssetIds(tx, sessionId);
     await change(tx, session.currentMapId);
-    const currentAssets = await tx
-      .select({ id: gmSessionCue.assetId })
-      .from(gmSessionCue)
-      .where(eq(gmSessionCue.sessionId, sessionId));
-    const retained = new Set(currentAssets.map(({ id }) => id));
+    const currentAssets = await collectCueAssetIds(tx, sessionId);
     return {
       mapId: session.currentMapId,
-      retiredAssets: previousAssets.filter(({ id }) => id && !retained.has(id)),
+      retiredAssets: [...previousAssets].filter((id) => !currentAssets.has(id)),
     };
   });
   publishCollectionChange(RefetchChannel.mapGmPresentation(mapId));
   publishCollectionChange(RefetchChannel.sessionDiscovery);
-  await Promise.all(
-    retiredAssets.map(({ id }) => removeUnusedGmHelperAsset(id))
-  );
+  await Promise.all(retiredAssets.map((id) => removeUnusedGmHelperAsset(id)));
 }
 
 async function currentNote(
-  tx: Transaction,
+  tx: DbTransaction,
   mapId: string,
   input: NoteSelection,
   kind: 'text' | 'image' | 'audio'
@@ -123,28 +132,34 @@ async function presentMedia(
 ) {
   await changeCue(sessionId, userId, async (tx, mapId) => {
     const note = await currentNote(tx, mapId, input, kind);
-    if (!note.assetId) throw new TRPCError({ code: 'NOT_FOUND' });
-    await writeCue(tx, {
-      sessionId,
-      mapId,
-      slot: kind === 'image' ? 'visual' : 'audio',
-      kind,
-      helperNoteId: note.id,
-      assetId: note.assetId,
-      altText: kind === 'image' ? note.altText : null,
-      startedAt: kind === 'audio' ? sql`statement_timestamp()` : null,
-    });
+    if (kind === 'image') {
+      if (!note.imageAssetIds.length)
+        throw new TRPCError({ code: 'NOT_FOUND' });
+      await writeCue(tx, {
+        sessionId,
+        mapId,
+        slot: 'visual',
+        kind,
+        helperNoteId: note.id,
+        imageAssetIds: note.imageAssetIds,
+        imageIndex: 0,
+        altText: note.altText,
+        startedAt: null,
+      });
+    } else {
+      if (!note.assetId) throw new TRPCError({ code: 'NOT_FOUND' });
+      await writeCue(tx, {
+        sessionId,
+        mapId,
+        slot: 'audio',
+        kind,
+        helperNoteId: note.id,
+        assetId: note.assetId,
+        altText: null,
+        startedAt: sql`statement_timestamp()`,
+      });
+    }
   });
-}
-
-async function mediaUrl(assetId: string | null) {
-  if (!assetId) return null;
-  const [row] = await db
-    .select({ url: asset.url })
-    .from(asset)
-    .where(eq(asset.id, assetId));
-  const key = row && getS3Key(row.url);
-  return key ? getPresignedUrl(key) : null;
 }
 
 export const gmSessionCueRouter = router({
@@ -178,9 +193,13 @@ export const gmSessionCueRouter = router({
           cue.kind === 'audio' &&
           cue.status !== 'cleared'
       );
-      const [visualUrl, audioUrl] = await Promise.all([
-        visual?.kind === 'image' ? mediaUrl(visual.assetId) : null,
-        audio ? mediaUrl(audio.cue.assetId) : null,
+      const [visualImages, audioUrl] = await Promise.all([
+        visual?.kind === 'image'
+          ? resolveGmMediaUrls(visual.imageAssetIds)
+          : null,
+        audio
+          ? resolveGmMediaUrls([audio.cue.assetId]).then(([url]) => url)
+          : null,
       ]);
       // Explicit projections: private note IDs, titles, descriptions and positions never leave this query.
       return {
@@ -188,14 +207,20 @@ export const gmSessionCueRouter = router({
         expiresInMs,
         visual:
           visual &&
-          (visual.kind === 'text' || (visual.kind === 'image' && visualUrl))
+          (visual.kind === 'text' ||
+            (visual.kind === 'image' && !!visualImages?.length))
             ? {
                 id: visual.id,
                 revision: visual.revision,
                 kind: visual.kind,
                 textBody: visual.kind === 'text' ? visual.textBody : null,
                 altText: visual.kind === 'image' ? visual.altText : null,
-                url: visualUrl,
+                url:
+                  visual.kind === 'image'
+                    ? (visualImages?.[visual.imageIndex] ?? null)
+                    : null,
+                images: visual.kind === 'image' ? (visualImages ?? []) : null,
+                imageIndex: visual.kind === 'image' ? visual.imageIndex : 0,
               }
             : null,
         audio:
@@ -249,6 +274,45 @@ export const gmSessionCueRouter = router({
     .input(gmCueShowMediaSchema)
     .mutation(({ ctx, input }) =>
       presentMedia(input.sessionId, ctx.auth.user.id, input, 'audio')
+    ),
+  navigateImage: protectedProcedure
+    .input(gmCueNavigateImageSchema)
+    .mutation(({ ctx, input }) =>
+      changeCue(input.sessionId, ctx.auth.user.id, async (tx, mapId) => {
+        const [current] = await tx
+          .select()
+          .from(gmSessionCue)
+          .where(
+            and(
+              eq(gmSessionCue.sessionId, input.sessionId),
+              eq(gmSessionCue.slot, 'visual')
+            )
+          );
+        if (
+          !current ||
+          current.kind !== 'image' ||
+          current.mapId !== mapId ||
+          current.revision !== input.expectedRevision
+        )
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: 'The visual changed; retry with the current presentation.',
+          });
+        const count = current.imageAssetIds.length;
+        if (count < 2) return;
+        const delta = input.direction === 'next' ? 1 : -1;
+        const nextIndex = (current.imageIndex + delta + count) % count;
+        await writeCue(tx, {
+          sessionId: input.sessionId,
+          mapId,
+          slot: 'visual',
+          kind: 'image',
+          helperNoteId: current.helperNoteId,
+          imageAssetIds: current.imageAssetIds,
+          imageIndex: nextIndex,
+          altText: current.altText,
+        });
+      })
     ),
   clearVisual: protectedProcedure
     .input(gmCueClearVisualSchema)

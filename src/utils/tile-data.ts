@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { tileRegionSchema } from '@/db/schemas/tile-definition/validation';
 
@@ -116,4 +118,23 @@ export function getTileCells(
       } satisfies ParsedCell;
     })
   );
+}
+
+export function getTileCategoryLabel(category: string) {
+  switch (category.toLowerCase()) {
+    case 'terrain':
+      return t`Terrain`;
+    case 'structures':
+      return t`Structures`;
+    case 'nature':
+      return t`Nature`;
+    case 'roads':
+      return t`Roads`;
+    case 'water':
+      return t`Water`;
+    case 'decor':
+      return t`Decor`;
+    default:
+      return category;
+  }
 }

@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 
-import { db } from '@/db';
+import { db, type DbTransaction } from '@/db';
 import {
   asset,
   gmHelperNote,
@@ -13,9 +13,7 @@ import {
 } from '@/db/schema';
 import { getS3Key, removeObject } from '@/storage/minio';
 
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
-export async function isAssetReferenced(tx: Transaction, assetId: string) {
+export async function isAssetReferenced(tx: DbTransaction, assetId: string) {
   const [
     backgrounds,
     templates,
@@ -57,12 +55,16 @@ export async function isAssetReferenced(tx: Transaction, assetId: string) {
     tx
       .select({ id: gmHelperNote.id })
       .from(gmHelperNote)
-      .where(eq(gmHelperNote.assetId, assetId))
+      .where(
+        sql`${gmHelperNote.assetId} = ${assetId} OR ${assetId} = ANY(${gmHelperNote.imageAssetIds})`
+      )
       .limit(1),
     tx
       .select({ id: gmSessionCue.id })
       .from(gmSessionCue)
-      .where(eq(gmSessionCue.assetId, assetId))
+      .where(
+        sql`${gmSessionCue.assetId} = ${assetId} OR ${assetId} = ANY(${gmSessionCue.imageAssetIds})`
+      )
       .limit(1),
   ]);
   return !!(

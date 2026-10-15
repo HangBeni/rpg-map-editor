@@ -1,0 +1,334 @@
+import type { RefObject, PointerEvent } from 'react';
+
+import type { GmHelperNote } from '@/db/schemas/gm-helper-note/validation';
+import type { MapWithChunks } from '@/db/schemas/map/validation';
+import type { Note } from '@/db/schemas/note/validation';
+import type { TileAppearance } from '@/db/schemas/tile-definition/validation';
+import type { PlacedToken } from '@/db/schemas/token-instance/validation';
+import type { ParsedCell, EditorTool } from '@/utils/editor-types';
+import type { DragPoint } from '@/utils/map-dnd';
+import type { GridBounds } from '@/utils/map-grid';
+import { getTokenGridSize } from '@/utils/token-instance';
+
+import { MapFogOverlay } from '../fog/map-fog-overlay';
+import { type AreaHandle, type MapAreaBounds } from './map-canvas-area';
+import {
+  EMPTY_GM_HELPERS,
+  EMPTY_TOKENS,
+  MapCanvasCell,
+} from './map-canvas-cell';
+
+interface MapCanvasSceneProps {
+  activeTile: TileAppearance | null;
+  fogHidden: ReadonlySet<string>;
+  fogHighlight?: ReadonlySet<string>;
+  fogDraft?: ReadonlySet<string>;
+  canManageFog: boolean;
+  area: MapAreaBounds;
+  background: { x: number; y: number; width: number; height: number };
+  canEditToken: (token: PlacedToken) => boolean;
+  moveOnly?: boolean;
+  canWrite: boolean;
+  cellByPosition: ReadonlyMap<string, ParsedCell>;
+  disableTokenDrag: boolean;
+  dimTiles: boolean;
+  focusRequest?: { nonce: number; x: number; y: number } | null;
+  handleRotationCancelChange: (cancel: (() => void) | null) => void;
+  hover: DragPoint | null;
+  map: MapWithChunks;
+  navigating: boolean;
+  notesByPosition: ReadonlyMap<string, Note[]>;
+  gmHelperNotesByPosition: ReadonlyMap<string, GmHelperNote[]>;
+  onOpenGmHelper: (note: GmHelperNote) => void;
+  onPlaceGmHelper?: (position: DragPoint) => void;
+  occupied: ReadonlySet<string>;
+  onAreaPointerCancel: (event: PointerEvent<HTMLElement>) => void;
+  onAreaPointerMove: (event: PointerEvent<HTMLElement>) => void;
+  onAreaPointerUp: (event: PointerEvent<HTMLElement>) => void;
+  onPlaceToken?: (position: DragPoint) => boolean;
+  onRotateToken: (tokenId: string, rotation: number) => void;
+  onSelectCell: (cell: ParsedCell | null) => void;
+  onSelectToken: (tokenId: string) => void;
+  onSetBounds?: (bounds: MapAreaBounds) => void;
+  onStartAreaDrag: (
+    event: PointerEvent<HTMLElement>,
+    handle: AreaHandle
+  ) => void;
+  onViewToken: (tokenId: string) => void;
+  renderBounds: GridBounds;
+  sceneRef: RefObject<HTMLDivElement | null>;
+  selectedCell: ParsedCell | null;
+  selectedTokenId: string | null;
+  showGrid: boolean;
+  size: number;
+  spacePan: boolean;
+  strokePreview: ReadonlyMap<string, TileAppearance | null>;
+  tileAssetUrls?: Record<string, string>;
+  tileTool: EditorTool;
+  tokensByPosition: ReadonlyMap<string, PlacedToken[]>;
+}
+
+const AREA_HANDLE_DEFS: { id: AreaHandle; cursor: string }[] = [
+  { id: 'n', cursor: 'ns-resize' },
+  { id: 's', cursor: 'ns-resize' },
+  { id: 'w', cursor: 'ew-resize' },
+  { id: 'e', cursor: 'ew-resize' },
+  { id: 'nw', cursor: 'nwse-resize' },
+  { id: 'se', cursor: 'nwse-resize' },
+  { id: 'ne', cursor: 'nesw-resize' },
+  { id: 'sw', cursor: 'nwse-resize' },
+];
+
+export function MapCanvasScene({
+  activeTile,
+  fogHidden,
+  fogHighlight,
+  fogDraft,
+  canManageFog,
+  area,
+  background,
+  canEditToken,
+  moveOnly = false,
+  canWrite,
+  cellByPosition,
+  disableTokenDrag,
+  dimTiles,
+  focusRequest,
+  handleRotationCancelChange,
+  hover,
+  map,
+  navigating,
+  notesByPosition,
+  gmHelperNotesByPosition,
+  onOpenGmHelper,
+  onPlaceGmHelper,
+  occupied,
+  onAreaPointerCancel,
+  onAreaPointerMove,
+  onAreaPointerUp,
+  onPlaceToken,
+  onRotateToken,
+  onSelectCell,
+  onSelectToken,
+  onSetBounds,
+  onStartAreaDrag,
+  onViewToken,
+  renderBounds,
+  sceneRef,
+  selectedCell,
+  selectedTokenId,
+  showGrid,
+  size,
+  spacePan,
+  strokePreview,
+  tileAssetUrls,
+  tileTool,
+  tokensByPosition,
+}: MapCanvasSceneProps) {
+  return (
+    <div
+      ref={sceneRef}
+      className='pointer-events-none absolute inset-0 origin-top-left will-change-transform'>
+      <div
+        className='pointer-events-none absolute border border-dashed border-slate-600/30 bg-slate-800/10'
+        style={{
+          left: (area.minX - map.chunkSize) * size,
+          top: (area.minY - map.chunkSize) * size,
+          width: (area.width + map.chunkSize * 2) * size,
+          height: (area.height + map.chunkSize * 2) * size,
+        }}
+      />
+      <div
+        className='pointer-events-none absolute bg-[#10181f]'
+        style={{
+          left: area.minX * size,
+          top: area.minY * size,
+          width: area.width * size,
+          height: area.height * size,
+        }}
+      />
+      {map.backgroundUrl && (
+        <img
+          alt=''
+          src={map.backgroundUrl}
+          draggable={false}
+          className='pointer-events-none absolute max-w-none object-fill select-none'
+          style={{
+            left: background.x * size,
+            top: background.y * size,
+            width: background.width * size,
+            height: background.height * size,
+          }}
+        />
+      )}
+      <div
+        className='pointer-events-none absolute border-2 border-slate-400/60'
+        style={{
+          left: area.minX * size,
+          top: area.minY * size,
+          width: area.width * size,
+          height: area.height * size,
+        }}
+      />
+      {hover &&
+        !navigating &&
+        tileTool !== 'fog-add' &&
+        tileTool !== 'fog-remove' && (
+          <div
+            className='pointer-events-none absolute z-20 border-2 border-sky-300 bg-sky-300/15 shadow-[inset_0_0_0_1px_#082f49]'
+            style={{
+              left: hover.x * size,
+              top: hover.y * size,
+              width:
+                size *
+                (tileTool === 'brush' && activeTile?.kind === 'texture'
+                  ? (activeTile.width ?? 1)
+                  : 1),
+              height:
+                size *
+                (tileTool === 'brush' && activeTile?.kind === 'texture'
+                  ? (activeTile.height ?? 1)
+                  : 1),
+            }}
+          />
+        )}
+      {[...occupied].map((key) => {
+        const [x, y] = key.split(':').map(Number);
+        const footprint = Math.max(
+          1,
+          ...(tokensByPosition.get(key) ?? []).map((token) =>
+            getTokenGridSize(token.metadata)
+          )
+        );
+        if (
+          x === undefined ||
+          y === undefined ||
+          x + footprint <= renderBounds.minX ||
+          x >= renderBounds.maxX ||
+          y + footprint <= renderBounds.minY ||
+          y >= renderBounds.maxY
+        )
+          return null;
+        const preview = strokePreview.get(key);
+        const cell = strokePreview.has(key)
+          ? preview
+            ? {
+                key,
+                x,
+                y,
+                layer: 'terrain',
+                label: preview.name,
+                category: preview.category,
+                color: preview.color,
+                assetId:
+                  preview.kind === 'texture' ? preview.assetId : undefined,
+                region: preview.kind === 'texture' ? preview.region : undefined,
+                character:
+                  preview.kind === 'character' ? preview.character : undefined,
+                value: preview,
+              }
+            : undefined
+          : cellByPosition.get(key);
+        return (
+          <MapCanvasCell
+            key={key}
+            blockCellSelection={
+              tileTool === 'fog-add' ||
+              tileTool === 'fog-remove' ||
+              (!canManageFog && fogHidden.has(key))
+            }
+            canEditToken={canEditToken}
+            moveOnly={moveOnly}
+            canWrite={canWrite}
+            cell={cell}
+            column={x}
+            row={y}
+            dimTiles={dimTiles}
+            disableTokenDrag={disableTokenDrag || spacePan || navigating}
+            hiddenFog={canManageFog ? undefined : fogHidden}
+            highlighted={focusRequest?.x === x && focusRequest?.y === y}
+            noteCount={notesByPosition.get(key)?.length ?? 0}
+            gmHelperNotes={gmHelperNotesByPosition.get(key) ?? EMPTY_GM_HELPERS}
+            onOpenGmHelper={onOpenGmHelper}
+            onPlaceGmHelper={onPlaceGmHelper}
+            onPlaceToken={onPlaceToken}
+            onRotateToken={onRotateToken}
+            onRotationCancelChange={handleRotationCancelChange}
+            onSelectCell={onSelectCell}
+            onSelectToken={onSelectToken}
+            onViewToken={onViewToken}
+            selected={selectedCell?.x === x && selectedCell?.y === y}
+            selectedTokenId={selectedTokenId}
+            tileAssetUrls={tileAssetUrls}
+            tokens={tokensByPosition.get(key) ?? EMPTY_TOKENS}
+            cellSize={size}
+          />
+        );
+      })}
+      {showGrid && (
+        <div
+          className='pointer-events-none absolute z-10'
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #64748b30 1px, transparent 1px), linear-gradient(to bottom, #64748b30 1px, transparent 1px)',
+            backgroundSize: `${size}px ${size}px`,
+            left: renderBounds.minX * size,
+            top: renderBounds.minY * size,
+            width: (renderBounds.maxX - renderBounds.minX) * size,
+            height: (renderBounds.maxY - renderBounds.minY) * size,
+          }}
+        />
+      )}
+      <MapFogOverlay
+        hidden={fogHidden}
+        highlight={fogHighlight}
+        hover={!navigating && !spacePan && tileTool !== 'pan' ? hover : null}
+        tool={tileTool}
+        draft={fogDraft}
+        canManage={canManageFog}
+        bounds={renderBounds}
+        size={size}
+      />
+      {onSetBounds && !navigating
+        ? AREA_HANDLE_DEFS.map(({ id, cursor }) => {
+            const handleSize = 12;
+            const left =
+              (id.includes('w')
+                ? area.minX
+                : id.includes('e')
+                  ? area.minX + area.width
+                  : area.minX + area.width / 2) *
+                size -
+              handleSize / 2;
+            const top =
+              (id.includes('n')
+                ? area.minY
+                : id.includes('s')
+                  ? area.minY + area.height
+                  : area.minY + area.height / 2) *
+                size -
+              handleSize / 2;
+            return (
+              <div
+                key={id}
+                data-map-area-handle='true'
+                className='pointer-events-auto absolute z-30 rounded-sm border border-slate-500 bg-slate-300/90'
+                style={{
+                  left,
+                  top,
+                  width: handleSize,
+                  height: handleSize,
+                  cursor,
+                  touchAction: 'none',
+                }}
+                onPointerCancel={onAreaPointerCancel}
+                onPointerDown={(event) => onStartAreaDrag(event, id)}
+                onPointerMove={onAreaPointerMove}
+                onPointerUp={onAreaPointerUp}
+              />
+            );
+          })
+        : null}
+    </div>
+  );
+}

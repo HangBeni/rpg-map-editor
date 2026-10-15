@@ -18,6 +18,7 @@ import {
 } from 'react-day-picker';
 
 import { Button, buttonVariants } from '@/components/ui/button';
+import { TableCell } from '@/components/ui/table';
 import { cn } from '@/utils';
 import { defaultLocale } from '@/utils/lingui/locales';
 
@@ -44,13 +45,17 @@ function CalendarChevron({ className, orientation, ...props }: ChevronProps) {
   return <ChevronDownIcon className={cn('size-4', className)} {...props} />;
 }
 
-function CalendarWeekNumber({ children, ...props }: WeekNumberProps) {
+function CalendarWeekNumber({
+  children,
+  className,
+  ...props
+}: WeekNumberProps) {
   return (
-    <td {...props}>
+    <TableCell className={cn('p-0', className)} {...props}>
       <div className='flex size-(--cell-size) items-center justify-center text-center'>
         {children}
       </div>
-    </td>
+    </TableCell>
   );
 }
 

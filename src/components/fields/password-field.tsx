@@ -3,10 +3,11 @@ import { type ComponentProps, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { cn } from '@/utils';
 import { useFieldContext } from '@/utils/form-context';
 import { getFieldErrorMessage } from '@/utils/form-errors';
+
+import { FieldLayout } from './field-layout';
 
 interface PasswordFieldProps extends ComponentProps<typeof Input> {
   label?: string;
@@ -16,26 +17,23 @@ interface PasswordFieldProps extends ComponentProps<typeof Input> {
 export function PasswordField({
   label,
   optional,
+  id: providedId,
   ...props
 }: PasswordFieldProps) {
   const field = useFieldContext<string | null>();
   const error = getFieldErrorMessage(field);
+  const id = providedId ?? `${field.form.formId}-${field.name}`;
 
   const [showPassword, setShowPassword] = useState(false);
   return (
-    <div className='flex flex-col gap-2'>
-      {label && (
-        <Label
-          className={cn(
-            'gap-1 text-sm leading-none font-medium',
-            error && 'text-destructive'
-          )}>
-          {label}
-          {!optional && <span className='text-destructive'>*</span>}
-        </Label>
-      )}
+    <FieldLayout id={id} label={label} required={!optional} error={error}>
       <div className='relative'>
         <Input
+          id={id}
+          name={field.name}
+          onBlur={field.handleBlur}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
           className={cn(
             'pr-10',
             error && 'border-destructive focus-visible:ring-destructive'
@@ -64,7 +62,6 @@ export function PasswordField({
           )}
         </Button>
       </div>
-      {error && <span className='text-sm text-destructive'>{error}</span>}
-    </div>
+    </FieldLayout>
   );
 }

@@ -1,10 +1,11 @@
 import type { ComponentProps } from 'react';
 
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { cn, formatMaskedNumber, sanitizeMaskedNumber } from '@/utils';
 import { useFieldContext } from '@/utils/form-context';
 import { getFieldErrorMessage } from '@/utils/form-errors';
+
+import { FieldLayout } from './field-layout';
 
 interface NumberFieldProps extends ComponentProps<typeof Input> {
   label?: string;
@@ -19,22 +20,22 @@ export function NumberField({
 }: NumberFieldProps) {
   const field = useFieldContext<number | null>();
   const error = getFieldErrorMessage(field);
-  const { className, type: _, ...rest } = props;
+  const {
+    className,
+    type: _,
+    id = `${field.form.formId}-${field.name}`,
+    ...rest
+  } = props;
 
   const maskedValue = formatMaskedNumber(field.state.value);
   return (
-    <div className='flex flex-col gap-2'>
-      {label && (
-        <Label
-          className={cn(
-            'gap-1 text-sm leading-none font-medium',
-            error && 'text-destructive'
-          )}>
-          {label}
-          {required && <span className='text-destructive'>*</span>}
-        </Label>
-      )}
+    <FieldLayout id={id} label={label} required={required} error={error}>
       <Input
+        id={id}
+        name={field.name}
+        onBlur={field.handleBlur}
+        aria-invalid={!!error}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={cn(
           'px-3 text-sm font-normal',
           error && 'border-destructive focus-visible:ring-destructive',
@@ -59,7 +60,6 @@ export function NumberField({
         type='text'
         {...rest}
       />
-      {error && <p className='text-sm font-medium text-destructive'>{error}</p>}
-    </div>
+    </FieldLayout>
   );
 }

@@ -43,7 +43,8 @@ export const syncRouter = router({
         for await (const { channel, key } of events) {
           const isGmHelperChange =
             !!input.mapId &&
-            channel === RefetchChannel.mapGmHelpers(input.mapId);
+            (channel === RefetchChannel.mapGmHelpers(input.mapId) ||
+              channel === RefetchChannel.mapBuildPlan(input.mapId));
           if (isGmHelperChange) {
             const role = await getMapAccessRole(input.mapId!, ctx.auth.user.id);
             if (role !== 'owner' && role !== 'gm') continue;

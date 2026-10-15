@@ -238,3 +238,110 @@
     animation-iteration-count: infinite !important;
   }
 }
+
+/* Bill of materials print document */
+.bom-print * {
+  box-sizing: border-box;
+}
+.bom-print body {
+  page: bom;
+  color-scheme: light;
+  margin: 0;
+  color: #111827;
+  background: white;
+  font:
+    11px/1.4 system-ui,
+    sans-serif;
+}
+.bom-print h1 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+.bom-print p {
+  margin: 4px 0;
+}
+.bom-print table {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+}
+.bom-print th,
+.bom-print td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #cbd5e1;
+  text-align: left;
+  vertical-align: middle;
+  white-space: normal;
+}
+.bom-print th {
+  height: auto;
+  background: #f1f5f9;
+  font-weight: 600;
+}
+.bom-print thead {
+  display: table-header-group;
+}
+.bom-print tr {
+  break-inside: avoid;
+}
+.bom-print .sheet {
+  max-width: 297mm;
+  margin: auto;
+  padding: 12mm;
+}
+.bom-print .sheet + .sheet {
+  break-before: page;
+}
+.bom-print .piece {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bom-print .piece svg {
+  flex-shrink: 0;
+  width: 64px;
+  height: 48px;
+}
+.bom-print .piece strong {
+  font-size: 14px;
+}
+.bom-print .quantity {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bom-print .note {
+  color: #475569;
+  font-size: 10px;
+}
+.bom-print .placement-guide {
+  margin: 6px 0 0;
+}
+.bom-print .placement-guide > svg {
+  display: block;
+  width: 100%;
+  height: 150mm;
+}
+.bom-print .placement-guide figcaption {
+  font-size: 10px;
+}
+@page bom {
+  size: A4 landscape;
+  margin: 12mm;
+}
+@media print {
+  .bom-print body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .bom-print .sheet {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+@media screen {
+  .bom-print .sheet {
+    border-bottom: 1px solid #cbd5e1;
+  }
+}

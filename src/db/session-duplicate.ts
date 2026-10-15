@@ -4,7 +4,7 @@ import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { ulid } from 'ulidx';
 
-import type { db } from '@/db';
+import type { DbTransaction } from '@/db';
 import { resolveMapAccessRole } from '@/db/access';
 import {
   map,
@@ -14,13 +14,12 @@ import {
   tokenInstance,
   note,
   gmHelperNote,
+  mapBuildPlan,
 } from '@/db/schema';
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** Caller uses a repeatable-read transaction for a coherent snapshot of all content. */
 export async function duplicateAsPlayMap(
-  tx: Transaction,
+  tx: DbTransaction,
   sourceMapId: string,
   sessionId: string,
   sessionOrder: number,
@@ -68,10 +67,21 @@ export async function duplicateAsPlayMap(
 }
 
 async function copyMapContent(
-  tx: Transaction,
+  tx: DbTransaction,
   sourceMapId: string,
   playId: string
 ) {
+  const [buildPlan] = await tx
+    .select()
+    .from(mapBuildPlan)
+    .where(eq(mapBuildPlan.mapId, sourceMapId));
+  if (buildPlan)
+    await tx.insert(mapBuildPlan).values({
+      ...buildPlan,
+      mapId: playId,
+      version: 1,
+      regions: buildPlan.regions.map((region) => ({ ...region, id: ulid() })),
+    });
   const chunks = await tx
     .select()
     .from(mapChunk)

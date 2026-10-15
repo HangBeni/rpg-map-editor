@@ -1,16 +1,14 @@
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 
-import type { db } from '@/db';
+import type { DbTransaction } from '@/db';
 import { map } from '@/db/schema';
 import { withMapSessionActivity } from '@/db/session-cleanup';
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** All spatial writers lock the map first, then mutate content and recompute bounds. */
 export async function withMapBounds<T>(
   mapId: string,
-  write: (tx: Transaction, current: typeof map.$inferSelect) => Promise<T>,
+  write: (tx: DbTransaction, current: typeof map.$inferSelect) => Promise<T>,
   shouldRecompute: (result: T) => boolean = () => true
 ) {
   return withMapSessionActivity(mapId, async (tx) => {

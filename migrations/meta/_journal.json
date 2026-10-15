@@ -211,6 +211,13 @@
       "when": 1791360000000,
       "tag": "0029_gm_session_helper_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1791961478122,
+      "tag": "0030_jittery_microchip",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -13,35 +14,54 @@ import {
 interface BlockerDialogProps {
   open: boolean;
   onCancel: () => void;
-  onProceed: () => void;
+  onProceed: () => void | Promise<void>;
+  title?: ReactNode;
+  description?: ReactNode;
+  confirmLabel?: ReactNode;
+  destructive?: boolean;
+  pending?: boolean;
+  className?: string;
 }
 
 export default function BlockerDialog({
   open,
   onCancel,
   onProceed,
+  title,
+  description,
+  confirmLabel,
+  destructive = false,
+  pending = false,
+  className,
 }: BlockerDialogProps) {
   const { t } = useLingui();
   return (
     <Dialog
       open={open}
       onOpenChange={(o) => {
-        if (!o) onCancel();
+        if (!o && !pending) onCancel();
       }}>
-      <DialogContent>
+      <DialogContent showCloseButton={!pending} className={className}>
         <DialogHeader>
-          <DialogTitle>{t`Are you sure you want to proceed?`}</DialogTitle>
+          <DialogTitle>
+            {title ?? t`Are you sure you want to proceed?`}
+          </DialogTitle>
           <DialogDescription>
-            {t`All your changes will be lost if you proceed.`}
+            {description ?? t`All your changes will be lost if you proceed.`}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button
             type='button'
+            disabled={pending}
             variant='outline'
             onClick={onCancel}>{t`Cancel`}</Button>
-          <Button type='button' onClick={onProceed}>
-            {t`Proceed`}
+          <Button
+            type='button'
+            loading={pending}
+            variant={destructive ? 'destructive' : 'default'}
+            onClick={onProceed}>
+            {confirmLabel ?? t`Proceed`}
           </Button>
         </DialogFooter>
       </DialogContent>

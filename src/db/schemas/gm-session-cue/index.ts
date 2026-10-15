@@ -31,6 +31,11 @@ export const gmSessionCue = pgTable(
     }),
     textBody: text(),
     assetId: text().references(() => asset.id, { onDelete: 'restrict' }),
+    imageAssetIds: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    imageIndex: integer().notNull().default(0),
     altText: text(),
     status: text()
       .$type<'playing' | 'paused' | 'cleared'>()
@@ -55,17 +60,17 @@ export const gmSessionCue = pgTable(
       'gm_session_cue_content_check',
       sql`(
         (${table.slot} = 'visual' AND ${table.kind} IN ('text', 'image', 'cleared') AND
-          ((${table.kind} = 'text' AND ${table.textBody} IS NOT NULL AND ${table.assetId} IS NULL) OR
-           (${table.kind} = 'image' AND ${table.assetId} IS NOT NULL AND ${table.textBody} IS NULL) OR
-           (${table.kind} = 'cleared' AND ${table.textBody} IS NULL AND ${table.assetId} IS NULL)))
+          ((${table.kind} = 'text' AND ${table.textBody} IS NOT NULL AND ${table.assetId} IS NULL AND ${table.imageAssetIds} = ARRAY[]::text[]) OR
+           (${table.kind} = 'image' AND ${table.assetId} IS NULL AND ${table.textBody} IS NULL AND cardinality(${table.imageAssetIds}) > 0) OR
+           (${table.kind} = 'cleared' AND ${table.textBody} IS NULL AND ${table.assetId} IS NULL AND ${table.imageAssetIds} = ARRAY[]::text[])))
         OR (${table.slot} = 'audio' AND ${table.kind} IN ('audio', 'cleared') AND
-          ((${table.kind} = 'audio' AND ${table.assetId} IS NOT NULL AND ${table.textBody} IS NULL) OR
-           (${table.kind} = 'cleared' AND ${table.textBody} IS NULL AND ${table.assetId} IS NULL)))
+          ((${table.kind} = 'audio' AND ${table.assetId} IS NOT NULL AND ${table.textBody} IS NULL AND ${table.imageAssetIds} = ARRAY[]::text[]) OR
+           (${table.kind} = 'cleared' AND ${table.textBody} IS NULL AND ${table.assetId} IS NULL AND ${table.imageAssetIds} = ARRAY[]::text[])))
       )`
     ),
     check(
       'gm_session_cue_status_check',
-      sql`${table.status} IN ('playing', 'paused', 'cleared') AND ${table.positionMs} >= 0 AND ${table.revision} > 0`
+      sql`${table.status} IN ('playing', 'paused', 'cleared') AND ${table.positionMs} >= 0 AND ${table.imageIndex} >= 0 AND ${table.revision} > 0`
     ),
   ]
 );

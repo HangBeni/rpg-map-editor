@@ -2,10 +2,10 @@
 
 ## Development
 
-Copy `.env.example` to `.env`, then start Postgres, Electric, and RustFS:
+Copy `.env.example` to `.env`, then start Postgres and RustFS:
 
 ```bash
-docker compose -f docker-compose.dev.yml up -d postgres electric rustfs
+docker compose -f docker-compose.dev.yml up -d postgres rustfs
 bun db:migrate
 bun db:seed
 ```
@@ -14,12 +14,10 @@ Verify the services before starting the application:
 
 ```bash
 docker compose -f docker-compose.dev.yml ps
-curl -fsS http://localhost:3001/v1/health
 curl -fsS http://localhost:9000/health
 ```
 
-The Electric health response should be `{"status":"active"}` and RustFS should
-respond with `OK`. The application creates the object-storage bucket on first
+RustFS should respond with `OK`. The application creates the object-storage bucket on first
 use, so no manual bucket setup is needed. You can then start the development
 server with:
 
@@ -27,8 +25,8 @@ server with:
 bun dev
 ```
 
-The map editor uses authenticated Electric collections for live placed-token
-and map-presence reads while keeping writes and authorization in tRPC.
+The map editor uses authenticated tRPC subscriptions and TanStack DB collections.
+Writes and authorization remain in tRPC.
 
 ## Building
 
@@ -80,10 +78,6 @@ bun auth:secret
 
 - `BETTER_AUTH_URL`: URL of the better-auth server, which is usually the same as the host url of the application.
 
-- `ELECTRIC_URL`: Server-only URL of the Electric service. Local development uses `http://localhost:3001`.
-
-- `ELECTRIC_SECRET`: Server-only token shared by the application proxy and Electric. Never expose it through a `VITE_` variable.
-
 - `S3_ENDPOINT`: Object storage (RustFS) host. Local development uses `localhost`.
 
 - `S3_PORT`: Object storage port. Local development uses `9000`.
@@ -104,63 +98,23 @@ bun auth:secret
 
 - `DOCKER_IMAGE_TAG`: Tag of the docker image to use.
 
-## Electric operations
+## Live updates
 
-The browser must use the authenticated same-origin endpoint:
+The `sync.listen` tRPC subscription delivers map-scoped change notifications.
+Collections refetch authorized rows through their tRPC queries.
 
-```text
-/api/electric/token-instances/<map-id>
-/api/electric/map-presence/<map-id>
-/api/electric/notes/<map-id>
-```
-
-It must not connect to port 3001 directly. The proxy fixes the table, columns,
-map/user predicate, and Electric secret on the server. It supports long polling
-and POST subset requests; SSE is intentionally disabled in the collection.
-
-Inspect service logs and the automatically managed publication with:
-
-```bash
-docker compose -f docker-compose.dev.yml logs -f electric postgres
-docker compose -f docker-compose.dev.yml exec postgres sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select schemaname, tablename from pg_publication_tables where pubname = '\''electric_publication_default'\'' order by tablename;"'
-```
-
-After the token-instance, map-presence, and note shape requests, the publication
-must include `token_instance`, `map_presence`, and `note`. If Electric uses a
-restricted production database role, operations must create the publication and
-add those tables before serving the shapes:
-
-```sql
-ALTER PUBLICATION electric_publication_default
-  ADD TABLE public.token_instance, public.map_presence, public.note;
-```
-
-Map presence sends a heartbeat every five seconds. A connection that does not
-refresh for 15 seconds is excluded from the indicator and removed by the next
-heartbeat on that map.
-
-Monitor retained WAL and replication activity with:
-
-```bash
-docker compose -f docker-compose.dev.yml exec postgres sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) as retained_wal from pg_replication_slots;"'
-```
-
-Stop the services while preserving local data:
+Stop local services without deleting volumes:
 
 ```bash
 docker compose -f docker-compose.dev.yml down
 ```
-
-To deliberately remove both Postgres and Electric local state, add `-v`. Clear
-both stores together so Electric's shape log does not disagree with the
-publication and replication slot.
 
 ## Map notes
 
 Notes are short, cell-anchored comments on a map. A note stores a text body,
 its cell coordinates, an author, and a visibility level drawn from the existing
 `note_visibility` enum, so no migration or new service is required. Visibility
-is enforced in the Electric shape's `where` clause per role, so a client only
+is enforced by server-side tRPC queries per role, so a client only
 ever receives the rows it is allowed to see:
 
 - **Public** (`players`) — visible to the owner, GMs, and players; not to viewers.

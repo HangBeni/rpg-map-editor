@@ -1,0 +1,242 @@
+import { t } from '@lingui/core/macro';
+import { useSelector } from '@tanstack/react-form';
+import { useMutation } from '@tanstack/react-query';
+import { useNavigate, useRouteContext } from '@tanstack/react-router';
+import type { inferRouterOutputs } from '@trpc/server';
+import {
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  MapPlus,
+  Presentation,
+  Users,
+} from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
+
+import { SessionMapPicker } from '@/components/pages/dashboard/session-map-picker';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import type { AppRouter } from '@/trpc/routers';
+import { cn } from '@/utils';
+import { useAppForm } from '@/utils/form';
+
+import { SharePopover } from '../shared/share-popover';
+
+type SessionData = inferRouterOutputs<AppRouter>['gameSession']['get'];
+
+export function SessionToolbar({
+  session,
+  mapId,
+  open,
+  onOpenChange,
+}: {
+  session: SessionData;
+  mapId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { trpc, queryClient } = useRouteContext({ from: '/_protected' });
+  const navigate = useNavigate();
+  const [addOpen, setAddOpen] = useState(false);
+
+  const { mutateAsync: switchMap, isPending: switching } = useMutation(
+    trpc.gameSession.switchMap.mutationOptions()
+  );
+  const { mutateAsync: addMap, isPending: adding } = useMutation(
+    trpc.gameSession.addMap.mutationOptions()
+  );
+
+  const sharedMapId = session.currentMapId;
+  const inSync = mapId === sharedMapId;
+
+  const goToMap = (nextMapId: string) =>
+    navigate({
+      to: '/session/$sessionId',
+      params: { sessionId: session.id },
+      search: { map: nextMapId },
+    });
+
+  // GM navigation only moves the GM's own view; it never touches the shared map.
+  const handleNavigate = async (nextMapId: string) => {
+    if (nextMapId === mapId) return;
+    await goToMap(nextMapId);
+  };
+
+  // Sharing is the only action that moves players/viewers: it sets the shared map.
+  const handleShare = async () => {
+    try {
+      await switchMap({ sessionId: session.id, mapId });
+      await queryClient.invalidateQueries(
+        trpc.gameSession.get.queryOptions({ sessionId: session.id })
+      );
+    } catch (error) {
+      toast.error(t`Could not share map`, {
+        description: Error.isError(error) ? error.message : undefined,
+      });
+    }
+  };
+
+  const form = useAppForm({
+    defaultValues: { sourceMapId: '' },
+    onSubmit: async ({ value: { sourceMapId } }) => {
+      if (adding || !sourceMapId) return;
+      try {
+        const added = await addMap({ sessionId: session.id, sourceMapId });
+        await queryClient.invalidateQueries(
+          trpc.gameSession.get.queryOptions({ sessionId: session.id })
+        );
+        form.reset();
+        setAddOpen(false);
+        await goToMap(added.mapId);
+      } catch (error) {
+        toast.error(t`Could not add map`, {
+          description: Error.isError(error) ? error.message : undefined,
+        });
+      }
+    },
+  });
+  const sourceMapId = useSelector(
+    form.store,
+    (state) => state.values.sourceMapId
+  );
+
+  return (
+    <div className='absolute top-15 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center'>
+      <Button
+        type='button'
+        variant='ghost'
+        aria-controls='session-toolbar-body'
+        aria-expanded={open}
+        aria-label={open ? t`Hide session controls` : t`Show session controls`}
+        className={cn(
+          'h-6 w-12 border border-border bg-card text-muted-foreground hover:bg-card hover:text-foreground',
+          open ? 'z-10 -mb-px rounded-t-md border-b-0' : 'rounded-md shadow-lg'
+        )}
+        onClick={() => onOpenChange(!open)}>
+        {open ? (
+          <ChevronUp className='size-3.5' />
+        ) : (
+          <ChevronDown className='size-3.5' />
+        )}
+      </Button>
+      {open && (
+        <div
+          id='session-toolbar-body'
+          className='flex max-w-[calc(100vw-1.5rem)] animate-in items-center gap-1.5 rounded-lg border border-border bg-card p-1.5 shadow-lg duration-150 fade-in-0 zoom-in-95'>
+          <div className='hidden min-w-0 items-center gap-2 pr-1 pl-1.5 md:flex'>
+            <Users className='size-4 shrink-0 text-muted-foreground' />
+            <span className='max-w-36 truncate text-sm font-medium'>
+              {session.name}
+            </span>
+          </div>
+          <div
+            aria-hidden
+            className='hidden h-5 w-px shrink-0 bg-border md:block'
+          />
+          <Select
+            value={mapId}
+            onValueChange={(value) => handleNavigate(value)}>
+            <SelectTrigger
+              aria-label={t`Switch map`}
+              size='sm'
+              className='w-32 md:w-fit md:min-w-32'>
+              <SelectValue placeholder={t`Switch map`} />
+            </SelectTrigger>
+            <SelectContent>
+              {session.maps.map((map) => (
+                <SelectItem key={map.id} value={map.id}>
+                  {map.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Dialog
+            open={addOpen}
+            onOpenChange={(next) => {
+              setAddOpen(next);
+              if (!next) form.reset();
+            }}>
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              onClick={() => setAddOpen(true)}>
+              <MapPlus />
+              <span className='hidden md:inline'>{t`Add map`}</span>
+            </Button>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t`Add map to session`}</DialogTitle>
+                <DialogDescription>
+                  {t`Pick a saved map to copy into this session.`}
+                </DialogDescription>
+              </DialogHeader>
+              <form.Form
+                form={form}
+                className='grid gap-4'
+                submitDisabled={adding}>
+                <form.AppField name='sourceMapId'>
+                  {(field) => (
+                    <SessionMapPicker
+                      value={field.state.value}
+                      onChange={field.handleChange}
+                      disabled={adding}
+                    />
+                  )}
+                </form.AppField>
+                <form.SubmitButton disabled={adding || !sourceMapId}>
+                  {adding ? t`Adding…` : t`Add map`}
+                </form.SubmitButton>
+              </form.Form>
+            </DialogContent>
+          </Dialog>
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            onClick={() =>
+              window.open(
+                `/session-screen/${encodeURIComponent(session.id)}`,
+                '_blank',
+                'popup,noopener,width=1280,height=800'
+              )
+            }>
+            <Presentation />
+            {t`Presentation`}
+          </Button>
+          {inSync ? (
+            <span className='rounded-full bg-emerald-500/10 p-2 text-emerald-700 dark:text-emerald-300'>
+              <Eye className='size-3.5' />
+            </span>
+          ) : (
+            <Button
+              type='button'
+              size='sm'
+              disabled={switching}
+              onClick={handleShare}>
+              <Eye />
+              <span className='hidden md:inline'>
+                {switching ? t`Sharing…` : t`Share`}
+              </span>
+            </Button>
+          )}
+          <SharePopover mapId={mapId} sessionId={session.id} />
+        </div>
+      )}
+    </div>
+  );
+}

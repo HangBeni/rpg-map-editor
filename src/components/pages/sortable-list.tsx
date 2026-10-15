@@ -51,15 +51,29 @@ export function createSortableDragEndHandler<T extends { id: string }>(
   };
 }
 
-export function createOrderedDragEndHandler<T extends { id: string }>(
+export function createOrderedListActions<T extends { id: string }>(
   items: T[],
-  moveValue: (from: number, to: number) => void,
+  field: {
+    moveValue: (from: number, to: number) => void;
+    removeValue: (index: number) => void;
+  },
   setOrder: (index: number) => void
 ) {
-  return createSortableDragEndHandler(items, (from, to) => {
-    moveValue(from, to);
+  const move = (from: number, to: number) => {
+    field.moveValue(from, to);
     syncOrderedIndexes(items.length, setOrder);
-  });
+  };
+  return {
+    move,
+    remove: (index: number) =>
+      removeOrderedItem(
+        index,
+        items.length,
+        (index) => field.removeValue(index),
+        setOrder
+      ),
+    onDragEnd: createSortableDragEndHandler(items, move),
+  };
 }
 
 export function removeOrderedItem(

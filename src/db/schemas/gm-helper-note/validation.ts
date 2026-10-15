@@ -10,6 +10,7 @@ const coordinate = z
   .int()
   .min(-MAX_CELL_COORDINATE)
   .max(MAX_CELL_COORDINATE);
+const imageAssetIds = z.array(z.string().min(1)).min(1).max(50);
 
 export const gmHelperNoteKindSchema = z.enum(['text', 'image', 'audio']);
 export const gmHelperNoteSchema = z.object({
@@ -24,6 +25,7 @@ export const gmHelperNoteSchema = z.object({
     .max(50000, { error: () => t`Too long context to show players` })
     .nullable(),
   assetId: z.string().min(1).nullable(),
+  imageAssetIds: z.array(z.string().min(1)).default([]),
   altText: z.string().max(300).nullable(),
   posX: coordinate,
   posY: coordinate,
@@ -40,6 +42,7 @@ const contentFields = {
     .nullable()
     .optional(),
   assetId: z.string().min(1).nullable().optional(),
+  imageAssetIds: imageAssetIds.nullable().optional(),
   altText: z.string().trim().max(300).nullable().optional(),
 };
 
@@ -56,25 +59,25 @@ export const gmHelperNoteCreateSchema = z
   .superRefine((value, context) => {
     if (
       value.kind === 'text' &&
-      (!value.textBody || value.assetId || value.altText != null)
+      (!value.textBody ||
+        value.assetId ||
+        value.imageAssetIds?.length ||
+        value.altText != null)
     )
-      context.addIssue({
-        code: 'custom',
-        message: 'Text notes need text only',
-      });
-    if (value.kind === 'image' && (!value.assetId || value.textBody))
-      context.addIssue({
-        code: 'custom',
-        message: 'Image notes need an image only',
-      });
+      context.addIssue({ code: 'custom', message: 'Text notes need text only' });
+    if (
+      value.kind === 'image' &&
+      (!value.imageAssetIds?.length || value.textBody || value.assetId)
+    )
+      context.addIssue({ code: 'custom', message: 'Image notes need pictures only' });
     if (
       value.kind === 'audio' &&
-      (!value.assetId || value.textBody || value.altText != null)
+      (!value.assetId ||
+        value.textBody ||
+        value.imageAssetIds?.length ||
+        value.altText != null)
     )
-      context.addIssue({
-        code: 'custom',
-        message: 'Audio notes need audio only',
-      });
+      context.addIssue({ code: 'custom', message: 'Audio notes need audio only' });
   });
 
 export const gmHelperNoteUpdateSchema = z.object({
@@ -95,7 +98,6 @@ export const gmHelperNoteDeleteSchema = z.object({
   id: noteId,
   expectedRevision: z.number().int().positive(),
 });
-
 export const gmHelperNoteListSchema = z.object({ mapId });
 export const gmHelperNoteMediaSchema = z.object({ id: noteId });
 
@@ -111,13 +113,15 @@ export const gmHelperNoteFormSchema = gmHelperNoteSchema
     textBody: true,
     altText: true,
     assetId: true,
+    imageAssetIds: true,
   })
   .extend({
     name: gmHelperNoteCreateSchema.shape.name,
     description: gmHelperNoteSchema.shape.description.unwrap(),
     textBody: gmHelperNoteSchema.shape.textBody.unwrap(),
     altText: gmHelperNoteSchema.shape.altText.unwrap(),
-    file: z.file().nullable(),
+    imageAssetIds: gmHelperNoteSchema.shape.imageAssetIds.unwrap(),
+    files: z.array(z.file()).nullable(),
   })
   .superRefine((value, context) => {
     if (value.kind === 'text' && !value.textBody?.trim())
@@ -126,10 +130,20 @@ export const gmHelperNoteFormSchema = gmHelperNoteSchema
         path: ['textBody'],
         message: t`Value is required`,
       });
-    if (value.kind !== 'text' && !value.file && !value.assetId)
+    if (
+      value.kind === 'image' &&
+      !value.files?.length &&
+      !value.imageAssetIds.length
+    )
       context.addIssue({
         code: 'custom',
-        path: ['file'],
-        message: t`Choose an image or audio file first.`,
+        path: ['files'],
+        message: t`Choose at least one picture.`,
+      });
+    if (value.kind === 'audio' && !value.files?.length && !value.assetId)
+      context.addIssue({
+        code: 'custom',
+        path: ['files'],
+        message: t`Choose an audio file first.`,
       });
   });

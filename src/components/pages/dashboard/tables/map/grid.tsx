@@ -2,11 +2,11 @@ import { t } from '@lingui/core/macro';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRouteContext, useSearch } from '@tanstack/react-router';
 import { Grid2X2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { SectionGrid } from '@/components/pages/dashboard/section-grid';
 import { useDashboardBrowserSearch } from '@/hooks/use-dashboard-browser-search';
-import { useDebounce } from '@/hooks/use-debounce';
+import { useDebouncedUrlSearch } from '@/hooks/use-debounced-url-search';
 import {
   MAP_FETCH_SIZE,
   type ItemVisibility,
@@ -29,21 +29,12 @@ export default function MapGrid() {
   const { trpc } = useRouteContext({ from: '/_protected/dashboard' });
   const { mapSearch } = useSearch({ from: '/_protected/dashboard' });
   const { setMapSearch } = useDashboardBrowserSearch();
-  const [localSearch, setLocalSearch] = useState(mapSearch);
-  const [prevMapSearch, setPrevMapSearch] = useState(mapSearch);
+  const [localSearch, setLocalSearch] = useDebouncedUrlSearch(
+    mapSearch,
+    setMapSearch
+  );
   const [visibility, setVisibility] = useState<ItemVisibility>('all');
   const [sort, setSort] = useState('recent');
-  const debouncedSearchString = useDebounce(localSearch, 300);
-
-  if (mapSearch !== prevMapSearch) {
-    setPrevMapSearch(mapSearch);
-    setLocalSearch(mapSearch);
-  }
-
-  useEffect(() => {
-    setMapSearch(debouncedSearchString);
-  }, [setMapSearch, debouncedSearchString]);
-
   const queryInput = useMemo(
     () => ({
       search: mapSearch,

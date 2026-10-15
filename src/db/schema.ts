@@ -16,3 +16,5 @@ export * from './schemas/gm-helper-note';
 export * from './relations';
 export * from './schemas/map-fog-group';
 export * from './schemas/gm-session-cue';
+
+export * from './schemas/map-build-plan';
