@@ -6,8 +6,7 @@ import { ulid } from 'ulidx';
 
 import type { MapNotesCollection } from '@/collections/notes';
 import type { MapTokenInstancesCollection } from '@/collections/token-instances';
-import type { MapRole, NoteVisibility } from '@/db/schemas/enums/validation';
-import type { NoteVisibilityRules } from '@/db/schemas/note/validation';
+import type { MapRole } from '@/db/schemas/enums/validation';
 import type {
   PlacedToken,
   TokenEdit,
@@ -20,25 +19,15 @@ import type { CellDropTarget, DragPoint, MapDragData } from '@/utils/map-dnd';
 import { canActOnToken } from '@/utils/token-instance';
 import { createOptimisticTokenInstance } from '@/utils/token-placement';
 
+import { useMapNoteActions } from './use-map-note-actions';
+
 export type MapEditorTokenDrop = {
   cell: CellDropTarget;
   dragData: MapDragData;
   kind: 'cell';
 } | null;
 
-export interface NoteComposerInput {
-  visibility: NoteVisibility;
-  visibilityRules: NoteVisibilityRules;
-  text: string;
-  posX: number;
-  posY: number;
-}
-
-export interface NoteEditPatch {
-  visibility?: NoteVisibility;
-  visibilityRules?: NoteVisibilityRules;
-  text?: string;
-}
+export type { NoteComposerInput, NoteEditPatch } from './use-map-note-actions';
 
 interface UseMapEditorActionsOptions {
   accessRole?: MapRole;
@@ -475,77 +464,14 @@ export function useMapEditorActions({
     ]
   );
 
-  const createNote = useCallback(
-    (input: NoteComposerInput) => {
-      if (!canCreateNote || !mapId || !notesCollection) return;
-
-      try {
-        const now = new Date();
-        const transaction = notesCollection.insert({
-          id: ulid(),
-          mapId,
-          ownerId: userId ?? '',
-          visibility: input.visibility,
-          visibilityRules: input.visibilityRules,
-          content: { text: input.text },
-          posX: input.posX,
-          posY: input.posY,
-          createdAt: now,
-          updatedAt: now,
-        });
-        watchTransaction(transaction);
-      } catch (error) {
-        showActionError(error);
-      }
-    },
-    [
-      canCreateNote,
-      mapId,
-      notesCollection,
-      userId,
-      watchTransaction,
-      showActionError,
-    ]
-  );
-
-  const updateNote = useCallback(
-    (noteId: string, patch: NoteEditPatch) => {
-      if (!notesCollection) return;
-
-      try {
-        const transaction = notesCollection.update(noteId, (draft) => {
-          if (patch.visibility !== undefined) {
-            draft.visibility = patch.visibility;
-          }
-          if (patch.visibilityRules !== undefined) {
-            draft.visibilityRules = patch.visibilityRules;
-          }
-          if (patch.text !== undefined) {
-            draft.content = { text: patch.text };
-          }
-          draft.updatedAt = new Date();
-        });
-        watchTransaction(transaction);
-      } catch (error) {
-        showActionError(error);
-      }
-    },
-    [notesCollection, watchTransaction, showActionError]
-  );
-
-  const deleteNote = useCallback(
-    (noteId: string) => {
-      if (!notesCollection) return;
-
-      try {
-        const transaction = notesCollection.delete(noteId);
-        watchTransaction(transaction);
-      } catch (error) {
-        showActionError(error);
-      }
-    },
-    [notesCollection, watchTransaction, showActionError]
-  );
+  const { createNote, updateNote, deleteNote } = useMapNoteActions({
+    canCreateNote,
+    mapId,
+    notesCollection,
+    userId,
+    watchTransaction,
+    showActionError,
+  });
 
   return {
     applyTokenDrop,

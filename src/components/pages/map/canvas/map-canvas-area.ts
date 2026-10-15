@@ -1,3 +1,4 @@
+import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
 
 export interface MapAreaBounds {
@@ -31,4 +32,31 @@ export function computeAreaDrag(
     minY = start.minY + (start.height - height);
   }
   return { minX, minY, width, height };
+}
+
+export function getMapAreaPreview(
+  map: MapWithChunks,
+  areaDraft: MapAreaBounds | null
+) {
+  const area = areaDraft ?? {
+    minX: map.minX,
+    minY: map.minY,
+    width: map.width,
+    height: map.height,
+  };
+  const background = areaDraft
+    ? {
+        x: area.minX,
+        y: area.minY,
+        width: area.width,
+        height: area.height,
+      }
+    : {
+        x: map.backgroundX,
+        y: map.backgroundY,
+        width: map.backgroundWidth,
+        height: map.backgroundHeight,
+      };
+
+  return { area, background };
 }

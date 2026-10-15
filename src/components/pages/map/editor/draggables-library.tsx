@@ -1,14 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
-import { MapBackgroundPanel } from '@/components/pages/map/map-background-panel';
+import { MapBackgroundPanel } from '@/components/pages/map/tiles/map-background-panel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 
+import { TileLibraryContent } from '../tiles/tile-content';
+import TokenContentLibary from '../tokens/token-content-libary';
 import { EditorSidePanel } from './editor-sidebar';
-import { TileLibraryContent } from './tile-content';
-import TokenContentLibary from './token-content-libary';
 
 type DraggablesSidebarTabs = 'background' | 'tiles' | 'tokens';
 
@@ -71,12 +71,8 @@ export function DraggablesSidebar(
         </TabsList>
         {!playMode && (
           <>
-            <TabsContent value='tiles' className='min-h-0 overflow-auto'>
-              <TileLibraryContent
-                className='h-full'
-                scrollAreaClassName='h-full'
-                {...tileLibraryProps}
-              />
+            <TabsContent value='tiles' className='min-h-0 overflow-hidden'>
+              <TileLibraryContent className='h-full' {...tileLibraryProps} />
             </TabsContent>
             <TabsContent value='background' className='min-h-0 overflow-hidden'>
               {background ? (

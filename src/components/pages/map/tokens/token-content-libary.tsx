@@ -22,7 +22,7 @@ import {
 } from '@/utils/token-sheet-styles';
 import { iconPresets } from '@/utils/token-template';
 
-import { EmptyPanelText } from './empty-panel-text';
+import { EmptyPanelText } from '../shared/empty-panel-text';
 
 function TokenTemplateCard({
   canPlaceToken,

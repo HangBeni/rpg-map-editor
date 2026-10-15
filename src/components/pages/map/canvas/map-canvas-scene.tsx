@@ -10,13 +10,13 @@ import type { DragPoint } from '@/utils/map-dnd';
 import type { GridBounds } from '@/utils/map-grid';
 import { getTokenGridSize } from '@/utils/token-instance';
 
+import { MapFogOverlay } from '../fog/map-fog-overlay';
 import { type AreaHandle, type MapAreaBounds } from './map-canvas-area';
 import {
   EMPTY_GM_HELPERS,
   EMPTY_TOKENS,
   MapCanvasCell,
 } from './map-canvas-cell';
-import { MapFogOverlay } from './map-fog-overlay';
 
 interface MapCanvasSceneProps {
   activeTile: TileAppearance | null;

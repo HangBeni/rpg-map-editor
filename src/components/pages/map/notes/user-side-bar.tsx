@@ -18,8 +18,8 @@ import type {
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
 
-import { EditorSidePanel, SidebarPanel } from './editor-sidebar';
-import { EmptyPanelText } from './empty-panel-text';
+import { EditorSidePanel, SidebarPanel } from '../editor/editor-sidebar';
+import { EmptyPanelText } from '../shared/empty-panel-text';
 import { NoteComposer, NoteList } from './note-panel';
 
 function SharedWithList({

@@ -25,7 +25,7 @@ import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
 import { useAppForm } from '@/utils/form';
 
-import { EmptyPanelText } from './empty-panel-text';
+import { EmptyPanelText } from '../shared/empty-panel-text';
 
 export function NoteList({
   canCreateNote,

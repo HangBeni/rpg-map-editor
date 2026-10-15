@@ -10,7 +10,7 @@ import { usePresence } from '@/hooks/use-presence-hook';
 import { clearActiveSession } from '@/server/active-session';
 import { cn } from '@/utils';
 
-import { MapPresenceIndicator } from './map-presence-indicator';
+import { MapPresenceIndicator } from '../session/map-presence-indicator';
 
 function isExpiringSoon(expiresAt: Date) {
   return isAfter(addDays(new Date(), 2), expiresAt);

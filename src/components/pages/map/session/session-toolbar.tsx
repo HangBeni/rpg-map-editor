@@ -34,7 +34,7 @@ import type { AppRouter } from '@/trpc/routers';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
 
-import { SharePopover } from './share-popover';
+import { SharePopover } from '../shared/share-popover';
 
 type SessionData = inferRouterOutputs<AppRouter>['gameSession']['get'];
 
@@ -115,7 +115,7 @@ export function SessionToolbar({
   );
 
   return (
-    <div className='absolute top-14.5 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center'>
+    <div className='absolute top-15 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center'>
       <Button
         type='button'
         variant='ghost'

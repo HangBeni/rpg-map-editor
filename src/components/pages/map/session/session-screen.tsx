@@ -16,9 +16,9 @@ import { getHiddenFogTiles, isTokenVisibleThroughFog } from '@/utils/map-fog';
 import type { GridBounds } from '@/utils/map-grid';
 import { materializePlacedToken } from '@/utils/token-instance';
 
+import { MapCanvas } from '../canvas/map-canvas';
+import { useMapEditorTileData } from '../editor/use-map-editor-tile-data';
 import { GmSessionPresentation } from './gm-session-presentation';
-import { MapCanvas } from './map-canvas';
-import { useMapEditorTileData } from './use-map-editor-tile-data';
 
 const disableFeature = () => {};
 export function SessionScreen({ sessionId }: { sessionId: string }) {

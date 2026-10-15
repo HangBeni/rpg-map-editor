@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import {
   CloudFog,
+  Blocks,
   Crosshair,
   Eraser,
   Expand,
@@ -19,10 +20,11 @@ import {
 import { IconButton } from '@/components/ui/icon-button';
 import type { EditorTool } from '@/utils/editor-types';
 
-import { SharePopover } from './share-popover';
+import { SharePopover } from '../shared/share-popover';
 
 export function EditorToolbar({
   playMode = false,
+  onOpenBuildPlan,
   showMapShare = true,
   showTileToggle = true,
   tileToggleDisabled = false,
@@ -55,6 +57,7 @@ export function EditorToolbar({
   zoom,
 }: {
   playMode?: boolean;
+  onOpenBuildPlan?: () => void;
   showMapShare?: boolean;
   showTileToggle?: boolean;
   tileToggleDisabled?: boolean;
@@ -114,6 +117,11 @@ export function EditorToolbar({
             disabled={fogDisabled}
             onClick={onToggleFog}>
             <CloudFog />
+          </IconButton>
+        )}
+        {onOpenBuildPlan && (
+          <IconButton label={t`Bill of materials`} onClick={onOpenBuildPlan}>
+            <Blocks />
           </IconButton>
         )}
         {canManageHelpers && (

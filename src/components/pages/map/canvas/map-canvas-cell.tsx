@@ -10,8 +10,8 @@ import { isTokenVisibleThroughFog } from '@/utils/map-fog';
 import { getTileTextColor } from '@/utils/tile-data';
 import { getTokenGridSize } from '@/utils/token-instance';
 
-import { GmHelperNoteMarker } from './gm-helper-note-marker';
-import { MapTokenMarker } from './map-token-marker';
+import { GmHelperNoteMarker } from '../notes/gm-helper-note-marker';
+import { MapTokenMarker } from '../tokens/map-token-marker';
 
 function getVisibleTokens(
   tokens: PlacedToken[],
