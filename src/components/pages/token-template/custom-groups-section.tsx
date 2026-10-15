@@ -28,10 +28,9 @@ import {
 
 import {
   createSortableDragEndHandler,
+  createOrderedListActions,
   ResponsiveReorderControls,
-  removeOrderedItem,
   SortableItem,
-  syncOrderedIndexes,
   useSortableItemSensors,
 } from '../sortable-list';
 import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
@@ -56,18 +55,11 @@ export const CustomGroupsSection = withForm({
           const groups = groupsField.state.value;
           const setOrder = (index: number) =>
             form.setFieldValue(`metadata.customGroups[${index}].order`, index);
-          const moveGroup = (from: number, to: number) => {
-            groupsField.moveValue(from, to);
-            syncOrderedIndexes(groups.length, setOrder);
-          };
-          const handleDragEnd = createSortableDragEndHandler(groups, moveGroup);
-          const removeGroup = (index: number) =>
-            removeOrderedItem(
-              index,
-              groups.length,
-              (groupIndex) => groupsField.removeValue(groupIndex),
-              setOrder
-            );
+          const {
+            move: moveGroup,
+            remove: removeGroup,
+            onDragEnd: handleDragEnd,
+          } = createOrderedListActions(groups, groupsField, setOrder);
 
           return (
             <section className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
@@ -170,17 +162,8 @@ function CustomGroup({
               const addRow = () => {
                 itemsField.pushValue(createCustomGroupItem(items.length));
               };
-              const removeRow = (itemIndex: number) =>
-                removeOrderedItem(
-                  itemIndex,
-                  items.length,
-                  (index) => itemsField.removeValue(index),
-                  setItemOrder
-                );
-              const moveRow = (from: number, to: number) => {
-                itemsField.moveValue(from, to);
-                syncOrderedIndexes(items.length, setItemOrder);
-              };
+              const { move: moveRow, remove: removeRow } =
+                createOrderedListActions(items, itemsField, setItemOrder);
 
               return (
                 <>
@@ -379,53 +362,36 @@ function CustomGroupRow({
           <IconButton label={t`Remove row`} onClick={onRemove} />
         </div>
       </div>
-      {inline ? (
-        <div className='grid grid-cols-2 gap-2'>
-          <form.AppField
-            name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].key`}>
-            {({ TextField }) => (
-              <TextField
-                className='dnd-input'
-                label={t`Attribute`}
-                placeholder={t`e.g. Strength`}
-              />
-            )}
-          </form.AppField>
-          <form.AppField
-            name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].value`}>
-            {({ TextField }) => (
+      <div className={cn('grid gap-2', inline && 'grid-cols-2')}>
+        <form.AppField
+          name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].key`}>
+          {({ TextField }) => (
+            <TextField
+              className={cn('dnd-input', !inline && 'w-1/2')}
+              label={t`Attribute`}
+              placeholder={t`e.g. Strength`}
+            />
+          )}
+        </form.AppField>
+        <form.AppField
+          name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].value`}>
+          {({ TextField, TextareaField }) =>
+            inline ? (
               <TextField
                 className='dnd-input'
                 label={t`Value`}
                 placeholder={t`Value`}
               />
-            )}
-          </form.AppField>
-        </div>
-      ) : (
-        <>
-          <form.AppField
-            name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].key`}>
-            {({ TextField }) => (
-              <TextField
-                className='dnd-input w-1/2'
-                label={t`Attribute`}
-                placeholder={t`e.g. Strength`}
-              />
-            )}
-          </form.AppField>
-          <form.AppField
-            name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].value`}>
-            {({ TextareaField }) => (
+            ) : (
               <TextareaField
                 className='bg-transparent!'
                 label={t`Value`}
                 placeholder={t`Value`}
               />
-            )}
-          </form.AppField>
-        </>
-      )}
+            )
+          }
+        </form.AppField>
+      </div>
     </div>
   );
 }

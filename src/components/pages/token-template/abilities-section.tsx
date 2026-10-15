@@ -24,11 +24,9 @@ import { getFieldErrorMessage } from '@/utils/form-errors';
 import { createAbility } from '@/utils/token-template';
 
 import {
-  createSortableDragEndHandler,
+  createOrderedListActions,
   ResponsiveReorderControls,
-  removeOrderedItem,
   SortableItem,
-  syncOrderedIndexes,
   useSortableItemSensors,
 } from '../sortable-list';
 import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
@@ -53,21 +51,11 @@ export const AbilitiesSection = withForm({
           const items = abilitiesField.state.value;
           const setOrder = (index: number) =>
             form.setFieldValue(`metadata.abilities[${index}].order`, index);
-          const moveAbility = (from: number, to: number) => {
-            abilitiesField.moveValue(from, to);
-            syncOrderedIndexes(items.length, setOrder);
-          };
-          const handleDragEnd = createSortableDragEndHandler(
-            items,
-            moveAbility
-          );
-          const removeAbility = (index: number) =>
-            removeOrderedItem(
-              index,
-              items.length,
-              (itemIndex) => abilitiesField.removeValue(itemIndex),
-              setOrder
-            );
+          const {
+            move: moveAbility,
+            remove: removeAbility,
+            onDragEnd: handleDragEnd,
+          } = createOrderedListActions(items, abilitiesField, setOrder);
 
           return (
             <section className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-4 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'>
