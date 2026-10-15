@@ -9,6 +9,7 @@ export const RefetchChannel = {
   tokenTemplateList: 'tokenTemplateList',
   tileLibrary: 'tileLibrary',
   sessionDiscovery: 'session:discovery',
+  mapBuildPlan: (mapId: string) => `map:${mapId}:buildPlan`,
   mapDetails: (mapId: string) => `map:${mapId}:details`,
   mapChunks: (mapId: string) => `map:${mapId}:chunks`,
   mapTokens: (mapId: string) => `map:${mapId}:tokens`,
@@ -23,7 +24,7 @@ export const RefetchChannel = {
  */
 export function getRefetchMapId(channel: string): string | null {
   const match =
-    /^map:([^:]+):(details|chunks|tokens|notes|gmHelpers|gmPresentation)$/.exec(
+    /^map:([^:]+):(details|chunks|tokens|notes|gmHelpers|gmPresentation|buildPlan)$/.exec(
       channel
     );
   return match?.[1] ?? null;

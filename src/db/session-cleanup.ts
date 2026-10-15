@@ -3,17 +3,15 @@ import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray, lte, sql } from 'drizzle-orm';
 
-import { db } from '@/db';
+import { db, type DbTransaction } from '@/db';
 import { gameSession, gmHelperNote, gmSessionCue, map } from '@/db/schema';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
 /** Keep activity and its write atomic, with session locks before map locks. */
 export async function withMapSessionActivity<T>(
   mapId: string,
-  write: (tx: Transaction) => Promise<T>
+  write: (tx: DbTransaction) => Promise<T>
 ) {
   const { result, isPlay } = await db.transaction(async (tx) => {
     const [selectedMap] = await tx
@@ -39,7 +37,7 @@ export async function withMapSessionActivity<T>(
 }
 
 /** Call within the activity transaction, before locking any maps; reads and presence must never call it. A missing result denies the write. */
-export async function touchSession(tx: Transaction, sessionId: string) {
+export async function touchSession(tx: DbTransaction, sessionId: string) {
   const [locked] = await tx
     .select({ id: gameSession.id })
     .from(gameSession)

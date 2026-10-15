@@ -34,3 +34,5 @@ export const db = drizzle({
   logger: process.env.NODE_ENV === 'development',
   casing: 'snake_case',
 });
+
+export type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];

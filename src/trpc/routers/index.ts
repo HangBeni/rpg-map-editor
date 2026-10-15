@@ -1,6 +1,7 @@
 import { router } from '@/trpc/init';
 
 import { assetRouter } from './asset';
+import { billOfMaterialsRouter } from './bill-of-materials';
 import { gameSessionRouter } from './game-session';
 import { gmHelperNoteRouter } from './gm-helper-note';
 import { gmSessionCueRouter } from './gm-session-cue';
@@ -15,6 +16,7 @@ import { tokenTemplateRouter } from './token-template';
 import { userRouter } from './user';
 
 export const appRouter = router({
+  billOfMaterials: billOfMaterialsRouter,
   sessionScreen: sessionScreenRouter,
   asset: assetRouter,
   gameSession: gameSessionRouter,

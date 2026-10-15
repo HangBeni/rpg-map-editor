@@ -3,14 +3,12 @@ import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 
-import { db } from '@/db';
+import { db, type DbTransaction } from '@/db';
 import { resolveSessionAccess } from '@/db/access';
 import { gameSession } from '@/db/schema';
 import { touchSession } from '@/db/session-cleanup';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export async function requireSessionAccess(
   connection: Pick<typeof db, 'select'>,
@@ -40,7 +38,7 @@ export async function requireSessionAccess(
 }
 
 export async function lockSession(
-  tx: Transaction,
+  tx: DbTransaction,
   sessionId: string,
   userId: string,
   manage = false
