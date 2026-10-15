@@ -2,10 +2,11 @@ import { useLingui } from '@lingui/react/macro';
 import type { ComponentProps } from 'react';
 
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { cn } from '@/utils';
 import { useFieldContext } from '@/utils/form-context';
 import { getFieldErrorMessage } from '@/utils/form-errors';
+
+import { FieldLayout } from './field-layout';
 
 interface TextFieldProps extends ComponentProps<typeof Input> {
   label?: string;
@@ -30,24 +31,18 @@ export function TextField(props: TextFieldProps) {
   } = props;
 
   return (
-    <div className='flex flex-col gap-2'>
-      {label && (
-        <Label
-          htmlFor={id}
-          className={cn(
-            'gap-1 text-sm leading-none font-medium',
-            error && 'text-destructive'
-          )}>
-          {label}
-          {required && <span className='text-destructive'>*</span>}
-        </Label>
-      )}
-
+    <FieldLayout
+      id={id}
+      label={label}
+      required={required}
+      error={error}
+      errorClassName={errorClassName}>
       <Input
         id={id}
         name={field.name}
         onBlur={field.handleBlur}
         aria-invalid={!!error}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={cn(
           'px-3 text-sm font-normal',
           error && 'border-destructive! focus-visible:ring-destructive',
@@ -68,15 +63,6 @@ export function TextField(props: TextFieldProps) {
           {t`ex.: ${example}`}
         </span>
       )}
-      {error && (
-        <span
-          className={cn(
-            'text-sm font-medium text-destructive',
-            errorClassName
-          )}>
-          {error}
-        </span>
-      )}
-    </div>
+    </FieldLayout>
   );
 }

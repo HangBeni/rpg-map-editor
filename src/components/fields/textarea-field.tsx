@@ -1,10 +1,11 @@
 import type { ComponentProps } from 'react';
 
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/utils';
 import { useFieldContext } from '@/utils/form-context';
 import { getFieldErrorMessage } from '@/utils/form-errors';
+
+import { FieldLayout } from './field-layout';
 
 interface TextareaProps extends ComponentProps<typeof Textarea> {
   label?: string;
@@ -26,23 +27,13 @@ export function TextareaField({
   } = props;
 
   return (
-    <div className='flex flex-col gap-2'>
-      {label && (
-        <Label
-          htmlFor={id}
-          className={cn(
-            'gap-1 text-sm leading-none font-medium',
-            error && 'text-destructive'
-          )}>
-          {label}
-          {required && <span className='text-destructive'>*</span>}
-        </Label>
-      )}
+    <FieldLayout id={id} label={label} required={required} error={error}>
       <Textarea
         id={id}
         name={field.name}
         onBlur={field.handleBlur}
         aria-invalid={!!error}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={cn(
           'resize-none',
           error && 'border-destructive focus-visible:ring-destructive',
@@ -57,7 +48,6 @@ export function TextareaField({
         }}
         {...rest}
       />
-      {error && <p className='text-sm font-medium text-destructive'>{error}</p>}
-    </div>
+    </FieldLayout>
   );
 }
