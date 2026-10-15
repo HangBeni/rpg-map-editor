@@ -26,3 +26,7 @@ export const gmCueAudioControlSchema = z.object({
 export const gmCueClearVisualSchema = gmSessionIdSchema.extend({
   expectedRevision: z.number().int().positive(),
 });
+export const gmCueNavigateImageSchema = gmSessionIdSchema.extend({
+  expectedRevision: z.number().int().positive(),
+  direction: z.enum(['prev', 'next']),
+});

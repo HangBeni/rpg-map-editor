@@ -28,6 +28,10 @@ export const gmHelperNote = pgTable(
     kind: text().$type<'text' | 'image' | 'audio'>().notNull(),
     textBody: text(),
     assetId: text().references(() => asset.id, { onDelete: 'restrict' }),
+    imageAssetIds: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     altText: text(),
     posX: integer().notNull(),
     posY: integer().notNull(),
@@ -48,12 +52,10 @@ export const gmHelperNote = pgTable(
     check(
       'gm_helper_note_content_check',
       sql`(
-        (${table.kind} = 'text' AND ${table.textBody} IS NOT NULL AND ${table.assetId} IS NULL AND ${table.altText} IS NULL)
-        OR (${table.kind} = 'image' AND ${table.textBody} IS NULL AND ${table.assetId} IS NOT NULL)
-        OR (${table.kind} = 'audio' AND ${table.textBody} IS NULL AND ${table.assetId} IS NOT NULL AND ${table.altText} IS NULL)
+        (${table.kind} = 'text' AND ${table.textBody} IS NOT NULL AND ${table.assetId} IS NULL AND ${table.altText} IS NULL AND ${table.imageAssetIds} = ARRAY[]::text[])
+        OR (${table.kind} = 'image' AND ${table.textBody} IS NULL AND ${table.assetId} IS NULL AND cardinality(${table.imageAssetIds}) > 0)
+        OR (${table.kind} = 'audio' AND ${table.textBody} IS NULL AND ${table.assetId} IS NOT NULL AND ${table.altText} IS NULL AND ${table.imageAssetIds} = ARRAY[]::text[])
       )`
     ),
   ]
 );
-
-export * from './validation';

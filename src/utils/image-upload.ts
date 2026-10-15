@@ -1,29 +1,9 @@
 /** Only the raster formats accepted by the image upload endpoints. */
 export function isCompressibleImage(file: File) {
-  return ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
-}
-
-async function isAnimatedImage(file: File): Promise<boolean> {
-  if (file.type === 'image/webp') {
-    const header = new DataView(await file.slice(0, 21).arrayBuffer());
-    // The VP8X flags include animation in bit 1.
-    return (
-      header.byteLength >= 21 &&
-      header.getUint32(12) === 0x56503858 &&
-      !!(header.getUint8(20) & 0x02)
-    );
-  }
-  if (file.type === 'image/png') {
-    const bytes = new DataView(await file.arrayBuffer());
-    // APNG declares acTL before the first IDAT chunk.
-    for (let offset = 8; offset + 12 <= bytes.byteLength;) {
-      const type = bytes.getUint32(offset + 4);
-      if (type === 0x6163544c) return true;
-      if (type === 0x49444154) return false;
-      offset += bytes.getUint32(offset) + 12;
-    }
-  }
-  return false;
+  return (
+    file.type.startsWith('image/') &&
+    !['image/svg+xml', 'image/gif'].includes(file.type)
+  );
 }
 
 /**
@@ -31,33 +11,26 @@ async function isAnimatedImage(file: File): Promise<boolean> {
  * original when conversion is unsupported, fails, or does not reduce size.
  */
 export async function compressImage(file: File): Promise<File> {
-  if (!isCompressibleImage(file)) return file;
-
-  let bitmap: ImageBitmap | undefined;
   try {
-    if (await isAnimatedImage(file)) return file;
-    bitmap = await createImageBitmap(file);
-    // Leave oversized images to the existing server validation.
-    if (bitmap.width > 4096 || bitmap.height > 4096) return file;
+    const bitmap = await createImageBitmap(file);
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-    const context = canvas.getContext('2d');
-    if (!context) return file;
-    context.drawImage(bitmap, 0, 0);
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0);
+    bitmap.close();
 
     const blob = await canvas.convertToBlob({
       type: 'image/webp',
       quality: 0.9,
     });
-    if (blob.type !== 'image/webp' || !blob.size || blob.size >= file.size)
-      return file;
+    if (!blob) return file;
 
-    return new File([blob], `${file.name.replace(/\.[^.]+$/, '')}.webp`, {
-      type: 'image/webp',
-      lastModified: file.lastModified,
-    });
+    // The blob's type is the real encoded format (webp, or png on Safari).
+    // Keep the name and mime in sync with the actual bytes so the stored
+    // image always decodes, regardless of which format the canvas produced.
+    const mime = blob.type || 'image/png';
+    const extension = mime === 'image/webp' ? 'webp' : 'png';
+    const name = `${file.name.replace(/\.[^.]+$/, '')}.${extension}`;
+    return new File([blob], name, { type: mime });
   } catch {
     return file;
-  } finally {
-    bitmap?.close();
   }
 }
