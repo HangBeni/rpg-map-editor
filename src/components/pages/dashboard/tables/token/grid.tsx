@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRouteContext, useSearch } from '@tanstack/react-router';
 import { Swords } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { MultiSelect } from '@/components/multi-select';
 import { SectionGrid } from '@/components/pages/dashboard/section-grid';
@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useDashboardBrowserSearch } from '@/hooks/use-dashboard-browser-search';
-import { useDebounce } from '@/hooks/use-debounce';
+import { useDebouncedUrlSearch } from '@/hooks/use-debounced-url-search';
 import {
   type ItemVisibility,
   type TokenTableSortColumn,
@@ -45,23 +45,14 @@ export default function TokenGrid() {
   const { trpc } = useRouteContext({ from: '/_protected/dashboard' });
   const { tokenSearch } = useSearch({ from: '/_protected/dashboard' });
   const { setTokenSearch } = useDashboardBrowserSearch();
-  const [localSearch, setLocalSearch] = useState(tokenSearch);
-  const [prevTokenSearch, setPrevTokenSearch] = useState(tokenSearch);
+  const [localSearch, setLocalSearch] = useDebouncedUrlSearch(
+    tokenSearch,
+    setTokenSearch
+  );
   const [visibility, setVisibility] = useState<ItemVisibility>('all');
   const [sort, setSort] = useState('recent');
   const [type, setType] = useState<TokenTemplateTypeFilter>('all');
   const [tags, setTags] = useState<string[]>([]);
-  const debouncedSearchString = useDebounce(localSearch, 300);
-
-  if (tokenSearch !== prevTokenSearch) {
-    setPrevTokenSearch(tokenSearch);
-    setLocalSearch(tokenSearch);
-  }
-
-  useEffect(() => {
-    setTokenSearch(debouncedSearchString);
-  }, [setTokenSearch, debouncedSearchString]);
-
   const queryInput = useMemo(
     () => ({
       search: tokenSearch,
