@@ -170,14 +170,14 @@ export function TileLibraryContent({
   return (
     <div
       className={cn('flex min-h-0 flex-1 flex-col overflow-hidden', className)}>
-      <div className='shrink-0 space-y-2 border-b border-zinc-800 p-3'>
+      <div className='shrink-0 space-y-2 border-b border-border p-3'>
         <div className='flex items-center justify-between gap-2'>
-          <div className='flex items-center gap-2 text-sm font-semibold text-zinc-200'>
-            <Layers className='size-4 text-emerald-400' />
+          <div className='flex items-center gap-2 text-sm font-semibold text-foreground'>
+            <Layers className='size-4 text-primary' />
             {t`Tile Library`}
           </div>
           <span
-            className='text-xs text-zinc-400 tabular-nums'
+            className='text-xs text-muted-foreground tabular-nums'
             aria-live='polite'>
             {normalizedSearch
               ? `${matchingCount} / ${tiles.length}`
@@ -185,10 +185,10 @@ export function TileLibraryContent({
           </span>
         </div>
         <div className='relative'>
-          <Search className='pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-zinc-500' />
+          <Search className='pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground' />
           <Input
             aria-label={t`Search tiles...`}
-            className='h-8 border-zinc-700 bg-zinc-900 pr-9 pl-8 text-xs text-zinc-200'
+            className='h-8 border-input bg-background pr-9 pl-8 text-xs text-foreground'
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t`Search tiles...`}
             value={search}
@@ -197,7 +197,7 @@ export function TileLibraryContent({
             <Button
               aria-label={t`Clear search`}
               title={t`Clear search`}
-              className='absolute top-0 right-0 size-8 text-zinc-400'
+              className='absolute top-0 right-0 size-8 text-muted-foreground'
               onClick={() => setSearch('')}
               size='icon'
               type='button'
@@ -211,12 +211,14 @@ export function TileLibraryContent({
       <ScrollArea
         type='always'
         className={cn(
-          'min-h-0 flex-1 bg-zinc-950/40 **:data-[slot=scroll-area-viewport]:overscroll-contain',
+          'min-h-0 flex-1 bg-muted/40 **:data-[slot=scroll-area-viewport]:overscroll-contain',
           scrollAreaClassName
         )}>
         <div className='@container px-2 pr-3 pb-3'>
           {isError ? (
-            <div role='alert' className='space-y-2 p-2 text-sm text-rose-200'>
+            <div
+              role='alert'
+              className='space-y-2 p-2 text-sm text-destructive'>
               <p>{t`Tile library could not be loaded.`}</p>
               <Button onClick={onRetry} type='button' variant='outline'>
                 {t`Retry`}
@@ -248,12 +250,12 @@ export function TileLibraryContent({
               className='grid auto-rows-[12.5cqw] grid-cols-8'
               style={{
                 backgroundImage:
-                  'linear-gradient(to right, transparent calc(100% - 1px), rgb(63 63 70 / 0.7) 0), linear-gradient(to bottom, transparent calc(100% - 1px), rgb(63 63 70 / 0.7) 0)',
+                  'linear-gradient(to right, transparent calc(100% - 1px), var(--border) 0), linear-gradient(to bottom, transparent calc(100% - 1px), var(--border) 0)',
                 backgroundSize: '12.5% calc(100cqw / 8)',
               }}>
               {categories.map(([category, options]) => (
                 <Fragment key={category}>
-                  <h3 className='col-span-full flex items-center px-2 text-xs font-normal text-zinc-400'>
+                  <h3 className='col-span-full flex items-center px-2 text-xs font-normal text-muted-foreground'>
                     {getTileCategoryLabel(category)}
                   </h3>
                   {options.map((tile) => (
@@ -265,8 +267,8 @@ export function TileLibraryContent({
                       title={`${tile.name}\n${getTileCategoryLabel(category)} · ${tile.width} × ${tile.height}${tile.createdBy !== auth?.user.id ? `\n${t`Shared with you`}` : ''}`}
                       onClick={() => select(tile)}
                       className={cn(
-                        'relative min-w-0 overflow-hidden p-0.5 -outline-offset-2 hover:bg-zinc-800/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-white',
-                        selectedTileId === tile.id && 'z-1 bg-emerald-950/40'
+                        'relative min-w-0 overflow-hidden p-0.5 -outline-offset-2 hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-ring',
+                        selectedTileId === tile.id && 'z-1 bg-primary/15'
                       )}
                       style={{
                         gridColumn: `span ${Math.min(tile.width, 3)}`,
@@ -274,7 +276,7 @@ export function TileLibraryContent({
                       }}>
                       <TilePreview tile={tile} />
                       {selectedTileId === tile.id && (
-                        <span className='pointer-events-none absolute top-0 right-0 bg-emerald-400 p-0.5 text-zinc-950'>
+                        <span className='pointer-events-none absolute top-0 right-0 bg-primary p-0.5 text-primary-foreground'>
                           <Check className='size-2.5' strokeWidth={3} />
                         </span>
                       )}
@@ -287,26 +289,26 @@ export function TileLibraryContent({
         </div>
       </ScrollArea>
 
-      <div className='shrink-0 space-y-2 border-t border-zinc-800 bg-zinc-950/70 p-3'>
+      <div className='shrink-0 space-y-2 border-t border-border bg-muted p-3'>
         {selectedTile ? (
           <>
             <div className='flex min-w-0 items-center gap-2'>
               <div
-                className='size-10 shrink-0 border border-emerald-400/60 bg-zinc-900 p-0.5'
+                className='size-10 shrink-0 border border-primary/60 bg-background p-0.5'
                 title={selectedTile.name}
                 role='img'
                 aria-label={selectedTile.name}>
                 <TilePreview tile={selectedTile} />
               </div>
               <div className='min-w-0 flex-1 text-xs'>
-                <p className='truncate text-zinc-300'>
+                <p className='truncate text-foreground'>
                   {getTileCategoryLabel(selectedTile.category)}
                 </p>
-                <p className='text-zinc-400'>
+                <p className='text-muted-foreground'>
                   {selectedTile.width} × {selectedTile.height}
                 </p>
                 {selectedTile.createdBy !== auth?.user.id && (
-                  <p className='truncate text-[10px] text-zinc-400'>{t`Shared with you`}</p>
+                  <p className='truncate text-[10px] text-muted-foreground'>{t`Shared with you`}</p>
                 )}
               </div>
               {selectedTile.createdBy === auth?.user.id && (
@@ -314,7 +316,7 @@ export function TileLibraryContent({
                   <Button
                     aria-label={t`Edit ${selectedTile.name}`}
                     title={t`Edit ${selectedTile.name}`}
-                    className='size-8 text-zinc-300'
+                    className='size-8 text-foreground'
                     disabled={formOpen}
                     onClick={() => edit(selectedTile)}
                     size='icon'
@@ -325,7 +327,7 @@ export function TileLibraryContent({
                   <Button
                     aria-label={t`Share ${selectedTile.name}`}
                     title={t`Share ${selectedTile.name}`}
-                    className='size-8 text-zinc-300'
+                    className='size-8 text-foreground'
                     onClick={() => setSharingTile(selectedTile)}
                     size='icon'
                     type='button'
@@ -335,7 +337,7 @@ export function TileLibraryContent({
                   <Button
                     aria-label={t`Delete ${selectedTile.name}`}
                     title={t`Delete ${selectedTile.name}`}
-                    className='size-8 text-rose-400 hover:text-rose-300'
+                    className='size-8 text-destructive hover:text-destructive'
                     onClick={() => setDeletingId(selectedTile.id)}
                     size='icon'
                     type='button'
@@ -347,7 +349,7 @@ export function TileLibraryContent({
               <Button
                 aria-label={t`Clear selection`}
                 title={t`Clear selection`}
-                className='size-8 text-zinc-400'
+                className='size-8 text-muted-foreground'
                 onClick={() => select(null)}
                 size='icon'
                 type='button'
@@ -355,7 +357,7 @@ export function TileLibraryContent({
                 <X className='size-3.5' />
               </Button>
             </div>
-            <p className='text-[11px] leading-4 text-zinc-400'>
+            <p className='text-[11px] leading-4 text-muted-foreground'>
               {!canPaint
                 ? t`Only map owners and GMs can paint tiles`
                 : !isPainting
@@ -366,7 +368,7 @@ export function TileLibraryContent({
             </p>
           </>
         ) : (
-          <p className='text-[11px] leading-4 text-zinc-400'>
+          <p className='text-[11px] leading-4 text-muted-foreground'>
             {canPaint
               ? t`Select a tile from the library to paint`
               : t`Only map owners and GMs can paint tiles`}
@@ -374,7 +376,7 @@ export function TileLibraryContent({
         )}
         <div className='flex flex-wrap gap-2'>
           <Button
-            className='flex-1 border-zinc-700 bg-zinc-900 text-xs text-zinc-200 hover:bg-zinc-800'
+            className='flex-1 border-input bg-background text-xs text-foreground hover:bg-accent'
             size='sm'
             onClick={create}
             type='button'
@@ -384,7 +386,7 @@ export function TileLibraryContent({
             {t`Create tile`}
           </Button>
           <Button
-            className='flex-1 border-zinc-700 bg-zinc-900 text-xs text-zinc-200 hover:bg-zinc-800'
+            className='flex-1 border-input bg-background text-xs text-foreground hover:bg-accent'
             size='sm'
             type='button'
             variant='outline'

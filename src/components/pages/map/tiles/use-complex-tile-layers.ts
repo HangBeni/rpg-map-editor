@@ -1,11 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import type {
-  ChangeEvent,
-  Dispatch,
-  PointerEvent,
-  RefObject,
-  SetStateAction,
-} from 'react';
+import type { Dispatch, PointerEvent, RefObject, SetStateAction } from 'react';
 import { useRef } from 'react';
 import { toast } from 'sonner';
 
@@ -48,9 +42,7 @@ export function useComplexTileLayers({
       current.map((layer) => (layer.id === id ? { ...layer, ...patch } : layer))
     );
   };
-  const addFiles = (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = '';
+  const addFiles = (files: File[]) => {
     if (!files.length) return;
     if (
       layers.length + files.length > 30 ||

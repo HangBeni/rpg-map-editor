@@ -7,11 +7,11 @@ import {
   RotateCcw,
   RotateCw,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 
+import { FileField } from '@/components/fields/file-field';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -29,7 +29,7 @@ import { getComplexTile } from '@/server/get-complex-tile';
 import { cn } from '@/utils';
 import { getComplexTileBounds } from '@/utils/complex-tile';
 import { useAppForm } from '@/utils/form';
-import { compressImage } from '@/utils/image-upload';
+import { compressImage, imageFileExtensions } from '@/utils/image-upload';
 
 import {
   clamp,
@@ -51,7 +51,6 @@ export function ComplexTileManager({
   const [loading, setLoading] = useState(!!tile);
   const [loadError, setLoadError] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
   const urls = useRef(new Set<string>());
   const form = useAppForm({
     defaultValues: { name: '', category: 'structures', layers: [] as Layer[] },
@@ -195,11 +194,11 @@ export function ComplexTileManager({
               <span>{t`10 × 10 workspace`}</span>
               <span
                 aria-live='polite'
-                className='text-emerald-500'>{t`Footprint: ${width} × ${height} cells`}</span>
+                className='text-success'>{t`Footprint: ${width} × ${height} cells`}</span>
             </div>
             <div
               ref={gridRef}
-              className='relative aspect-square touch-none overflow-hidden border border-zinc-600 bg-zinc-950'
+              className='relative aspect-square touch-none overflow-hidden border border-input bg-background'
               onPointerMove={moveGesture}
               onPointerUp={(event) => endGesture(event)}
               onPointerCancel={(event) => endGesture(event, true)}
@@ -212,7 +211,7 @@ export function ComplexTileManager({
                   aria-label={layer.file.name}
                   aria-pressed={selectedId === layer.id}
                   className={cn(
-                    'absolute cursor-move touch-none focus-visible:outline-2 focus-visible:outline-sky-400',
+                    'absolute cursor-move touch-none focus-visible:outline-2 focus-visible:outline-ring',
                     selectedId === layer.id &&
                       'outline-2 -outline-offset-2 outline-sky-400'
                   )}
@@ -314,10 +313,10 @@ export function ComplexTileManager({
                   }}
                 />
               ) : (
-                <div className='pointer-events-none absolute inset-0 flex items-center justify-center p-8 text-center text-sm text-zinc-400'>{t`Upload images to start building your tile.`}</div>
+                <div className='pointer-events-none absolute inset-0 flex items-center justify-center p-8 text-center text-sm text-muted-foreground'>{t`Upload images to start building your tile.`}</div>
               )}
               {loading && (
-                <div className='absolute inset-0 flex items-center justify-center bg-zinc-950 text-sm text-zinc-400'>{t`Loading...`}</div>
+                <div className='absolute inset-0 flex items-center justify-center bg-background text-sm text-muted-foreground'>{t`Loading...`}</div>
               )}
             </div>
           </div>
@@ -332,20 +331,13 @@ export function ComplexTileManager({
                 <TextField label={t`Category`} maxLength={32} />
               )}
             </form.AppField>
-            <Button
-              type='button'
-              variant='outline'
-              className='w-full'
-              onClick={() => fileInput.current?.click()}>
-              <Upload />
-              {t`Upload images`}
-            </Button>
-            <input
-              ref={fileInput}
-              type='file'
+            <FileField
+              label={t`Images`}
+              allowed={imageFileExtensions}
+              disabled={busy}
               multiple
-              accept='image/jpeg,image/png,image/webp'
-              className='hidden'
+              optional
+              value={[]}
               onChange={addFiles}
             />
             <div className='space-y-2'>

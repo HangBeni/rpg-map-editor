@@ -1,15 +1,16 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useRouteContext } from '@tanstack/react-router';
-import { Crop, Image as ImageIcon, Trash2, Upload } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Crop, Image as ImageIcon, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { FileField } from '@/components/fields/file-field';
 import { Button, buttonVariants } from '@/components/ui/button';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
-import { compressImage } from '@/utils/image-upload';
+import { compressImage, imageFileExtensions } from '@/utils/image-upload';
 
 export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const { t } = useLingui();
@@ -25,7 +26,6 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
 
   const { data: storedTextures } = useQuery(trpc.asset.list.queryOptions());
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const invalidate = async () =>
@@ -52,11 +52,6 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
     onError: (error) => {
       if (Error.isError(error)) {
         toast.error(t`Error during action`, { description: error.message });
-      }
-    },
-    onSettled: () => {
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
       }
     },
   });
@@ -117,17 +112,18 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
               src={map.backgroundUrl}
             />
           </div>
-          <div className='flex gap-2'>
-            <Button
-              type='button'
-              className='flex-1'
+          <div className='flex flex-col gap-2'>
+            <FileField
+              label={t`Replace texture`}
+              allowed={imageFileExtensions}
               disabled={uploading}
-              onClick={() => fileInputRef.current?.click()}
-              size='sm'
-              variant='outline'>
-              <Upload className='size-4' />
-              {uploading ? t`Uploading` : t`Replace texture`}
-            </Button>
+              optional
+              value={[]}
+              onChange={(files) => {
+                const file = files[0];
+                if (file) void uploadFile(file);
+              }}
+            />
             <Button
               type='button'
               disabled={uploading}
@@ -144,14 +140,17 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
           <p className='text-sm text-muted-foreground'>
             {t`No background texture yet`}
           </p>
-          <Button
-            type='button'
+          <FileField
+            label={t`Upload texture`}
+            allowed={imageFileExtensions}
             disabled={uploading}
-            onClick={() => fileInputRef.current?.click()}
-            size='sm'>
-            <Upload className='size-4' />
-            {uploading ? t`Uploading` : t`Upload texture`}
-          </Button>
+            optional
+            value={[]}
+            onChange={(files) => {
+              const file = files[0];
+              if (file) void uploadFile(file);
+            }}
+          />
           <p className='text-xs text-muted-foreground'>
             {t`
               JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the
@@ -206,7 +205,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                       aria-label={t`Crop and rotate image`}
                       className={cn(
                         buttonVariants({ variant: 'default', size: 'icon' }),
-                        'hover:bg-sky-600'
+                        'hover:bg-primary/90'
                       )}>
                       <Crop className='size-3' />
                     </Link>
@@ -225,7 +224,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                           variant: 'destructive',
                           size: 'icon',
                         }),
-                        'bg-red-500! hover:bg-red-700! focus:ring-red-600'
+                        'bg-destructive! text-destructive-foreground hover:bg-destructive/90! focus:ring-destructive'
                       )}
                       type='button'
                       size='icon'>
@@ -238,19 +237,6 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
           </div>
         </div>
       )}
-
-      <input
-        accept='image/jpeg,image/png,image/webp'
-        className='hidden'
-        onChange={async (event) => {
-          const file = event.target.files?.[0];
-          if (file) {
-            await uploadFile(file);
-          }
-        }}
-        ref={fileInputRef}
-        type='file'
-      />
     </div>
   );
 }

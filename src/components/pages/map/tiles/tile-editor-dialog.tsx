@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
-import { Upload } from 'lucide-react';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { FileField } from '@/components/fields/file-field';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -19,6 +19,7 @@ import {
 } from '@/db/schemas/tile-definition/validation';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { useAppForm } from '@/utils/form';
+import { imageFileExtensions } from '@/utils/image-upload';
 
 type TileForm = {
   name: string;
@@ -51,7 +52,6 @@ export function TileEditorDialog({
 }) {
   const { t } = useLingui();
   const [uploading, setUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const form = useAppForm({
     defaultValues: {
       name: tile?.name ?? '',
@@ -95,10 +95,8 @@ export function TileEditorDialog({
     (!!values.character || !!values.assetId) &&
     !saving &&
     !uploading;
-  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file || !onUploadTileAsset) return;
+  const handleFileChange = async (file: File) => {
+    if (!onUploadTileAsset) return;
     setUploading(true);
     try {
       const uploaded = await onUploadTileAsset(file);
@@ -189,20 +187,33 @@ export function TileEditorDialog({
                 ))}
             </datalist>
             <div className='flex flex-wrap items-center gap-2'>
-              <Button
+              {uploading && (
+                <span className='text-sm text-muted-foreground'>
+                  {t`Uploading…`}
+                </span>
+              )}
+              <FileField
+                label={t`Texture`}
+                allowed={imageFileExtensions}
                 disabled={uploading || !onUploadTileAsset}
-                size='sm'
-                type='button'
-                variant='outline'
-                onClick={() => fileInputRef.current?.click()}>
-                <Upload />
-                {uploading ? t`Uploading…` : t`Upload texture`}
-              </Button>
+                optional
+                value={values.previewFile ? [values.previewFile] : []}
+                onChange={(files) => {
+                  const file = files[0];
+                  if (file) {
+                    void handleFileChange(file);
+                    return;
+                  }
+                  form.setFieldValue('assetId', null);
+                  form.setFieldValue('previewUrl', null);
+                  form.setFieldValue('previewFile', undefined);
+                }}
+              />
               {formPreviewUrl && (
                 <img
                   alt=''
                   src={formPreviewUrl}
-                  className='size-12 border border-zinc-700 object-contain'
+                  className='size-12 border border-input object-contain'
                 />
               )}
               {values.assetId && (
@@ -218,13 +229,6 @@ export function TileEditorDialog({
                   {t`Remove`}
                 </Button>
               )}
-              <input
-                ref={fileInputRef}
-                type='file'
-                accept='image/jpeg,image/png,image/webp'
-                className='hidden'
-                onChange={handleFileChange}
-              />
             </div>
             <div className='flex justify-end gap-2'>
               <Button
