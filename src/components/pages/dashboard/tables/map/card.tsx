@@ -16,13 +16,13 @@ export function MapCard({ map }: { map: MapListItem }) {
   return (
     <Link
       aria-label={`${t`Open map`}: ${map.name}`}
-      className='group relative block overflow-hidden rounded-xl border border-border/70 bg-card/60 p-3 transition-colors hover:border-primary/50 hover:bg-card'
+      className='pxl-frame group relative block overflow-hidden p-3 transition-colors hover:bg-accent/40'
       params={{ id: map.id }}
       to='/map/$id'>
       <MapPreview height={255} map={map} width={340} />
       <div className='mt-3 flex items-start justify-between gap-2'>
         <div className='min-w-0'>
-          <h3 className='truncate text-sm font-semibold'>{map.name}</h3>
+          <h3 className='truncate text-base font-semibold'>{map.name}</h3>
           <p className='mt-0.5 flex items-center gap-1 text-xs text-muted-foreground'>
             <Ruler className='size-3' />
             {map.width} × {map.height}

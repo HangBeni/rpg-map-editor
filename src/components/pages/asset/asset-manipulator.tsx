@@ -161,7 +161,7 @@ export function AssetManipulator({
       </div>
 
       <div
-        className='relative mx-auto w-full max-w-xl overflow-hidden rounded-lg border bg-black/40'
+        className='pxl-frame relative mx-auto w-full max-w-xl overflow-hidden bg-workspace'
         style={{ aspectRatio: rotW ? `${rotW} / ${rotH}` : '1 / 1' }}>
         <img
           alt=''

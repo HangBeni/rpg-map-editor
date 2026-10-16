@@ -29,7 +29,7 @@ export function TokenCard({ token }: { token: TokenTemplateWithAsset }) {
     <Link
       aria-label={`${t`Open token`}: ${token.name}`}
       className={cn(
-        'group relative block overflow-hidden rounded-xl border border-border/70 bg-card/60 p-3 transition-colors hover:border-primary/50 hover:bg-card',
+        'pxl-token-template pxl-frame group relative block overflow-hidden p-3 transition-colors hover:bg-accent/40',
         tokenTypePanelClasses
       )}
       data-token-type={type}
@@ -48,7 +48,7 @@ export function TokenCard({ token }: { token: TokenTemplateWithAsset }) {
           )}
         </div>
         <div className='min-w-0 flex-1'>
-          <h3 className='truncate text-sm font-semibold'>{token.name}</h3>
+          <h3 className='truncate text-base font-semibold'>{token.name}</h3>
           <div className='mt-1 flex flex-wrap items-center gap-1'>
             {type && typeLabels[type] && (
               <Badge variant='outline'>{typeLabels[type]}</Badge>

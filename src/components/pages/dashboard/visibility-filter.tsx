@@ -21,13 +21,13 @@ export function VisibilityFilter({
 
   return (
     <div
-      className='flex shrink-0 items-center gap-1 rounded-lg border border-border/60 bg-background/50 p-1'
+      className='flex min-w-0 flex-wrap items-center gap-1 rounded-lg border border-border/60 bg-background/50 p-1'
       role='tablist'>
       {optionValues.map((option) => (
         <button
           aria-selected={value === option}
           className={cn(
-            'rounded-md px-3 py-1 text-sm font-medium transition-colors',
+            'min-h-11 rounded-md px-3 py-1 text-sm font-medium transition-colors sm:min-h-0',
             value === option
               ? 'bg-primary text-primary-foreground'
               : 'text-muted-foreground hover:text-foreground'
