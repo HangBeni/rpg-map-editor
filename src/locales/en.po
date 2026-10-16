@@ -34,17 +34,6 @@ msgstr ""
 
 msgid ""
 "\n"
-"              If this problem persists, please contact our support team with the\n"
-"              error details above.\n"
-"            "
-msgstr ""
-"\n"
-"              If this problem persists, please contact our support team with the\n"
-"              error details above.\n"
-"            "
-
-msgid ""
-"\n"
 "              JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the\n"
 "              active area, which grows square (1:1) when content is placed\n"
 "              outside it. Drag the area handles on the canvas to resize it."
@@ -63,17 +52,6 @@ msgstr ""
 "\n"
 "            The page you're looking for doesn't exist or has been moved. Let's\n"
 "            get you back on track.\n"
-"          "
-
-msgid ""
-"\n"
-"            We encountered an unexpected error. Don't worry, our team has been\n"
-"            notified and we're working on it.\n"
-"          "
-msgstr ""
-"\n"
-"            We encountered an unexpected error. Don't worry, our team has been\n"
-"            notified and we're working on it.\n"
 "          "
 
 msgid ""
@@ -95,10 +73,6 @@ msgstr "{0} cells"
 msgid "{0} GM notes"
 msgstr "{0} GM notes"
 
-#. placeholder {0}: measurement.cells
-msgid "{0} occupied cells"
-msgstr "{0} occupied cells"
-
 #. placeholder {0}: reviewList.length
 msgid "{0} regions awaiting review are not counted."
 msgstr "{0} regions awaiting review are not counted."
@@ -118,6 +92,14 @@ msgstr "{0} tokens on this cell"
 #. placeholder {0}: form.state.values.name
 msgid "{0} Variant"
 msgstr "{0} Variant"
+
+#. placeholder {0}: region.name
+msgid "{0}: drag to draw; Shift to erase."
+msgstr "{0}: drag to draw; Shift to erase."
+
+#. placeholder {0}: region.name
+msgid "{0}: drag to erase."
+msgstr "{0}: drag to erase."
 
 msgid "{attentionCount} regions need attention"
 msgstr "{attentionCount} regions need attention"
@@ -174,9 +156,6 @@ msgstr "Active area updated"
 msgid "Active sessions"
 msgstr "Active sessions"
 
-msgid "Add a region or include a reviewed suggestion to start your parts list."
-msgstr "Add a region or include a reviewed suggestion to start your parts list."
-
 msgid "Add Ability"
 msgstr "Add Ability"
 
@@ -205,8 +184,8 @@ msgstr "Add map"
 msgid "Add map to session"
 msgstr "Add map to session"
 
-msgid "Add millimetres per cell to see real sizes."
-msgstr "Add millimetres per cell to see real sizes."
+msgid "Add or include a region."
+msgstr "Add or include a region."
 
 msgid "Add region"
 msgstr "Add region"
@@ -232,12 +211,6 @@ msgstr "All your changes will be lost if you proceed."
 msgid "Allow pop-ups to print the parts list."
 msgstr "Allow pop-ups to print the parts list."
 
-msgid "An error occurred while loading the data."
-msgstr "An error occurred while loading the data."
-
-msgid "An outline is one custom piece matching the drawn cells."
-msgstr "An outline is one custom piece matching the drawn cells."
-
 msgid "An outline needs occupied cells"
 msgstr "An outline needs occupied cells"
 
@@ -256,9 +229,9 @@ msgstr "Are you sure you want to proceed?"
 msgid "Area"
 msgstr "Area"
 
-#. placeholder {0}: format(bom.boundaryPieces * scale)
-msgid "Area boundary length: {0} mm"
-msgstr "Area boundary length: {0} mm"
+#. placeholder {0}: format((bom.boundaryPieces * scale) / 10)
+msgid "Area boundary length: {0} cm"
+msgstr "Area boundary length: {0} cm"
 
 msgid "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset."
 msgstr "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset."
@@ -323,11 +296,8 @@ msgstr "Bill of materials"
 msgid "Bonus"
 msgstr "Bonus"
 
-msgid "Boundary piece"
-msgstr "Boundary piece"
-
-msgid "boundary pieces"
-msgstr "boundary pieces"
+msgid "boundary edges"
+msgstr "boundary edges"
 
 #. placeholder {0}: line.width
 #. placeholder {1}: line.length
@@ -362,6 +332,9 @@ msgstr "Build regions"
 msgid "Buy"
 msgstr "Buy"
 
+msgid "Can edit"
+msgstr "Can edit"
+
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -370,6 +343,10 @@ msgstr "Category"
 
 msgid "cells"
 msgstr "cells"
+
+#. placeholder {0}: member.name
+msgid "Change role for {0}"
+msgstr "Change role for {0}"
 
 msgid "Changes apply to this map token. The template stays unchanged."
 msgstr "Changes apply to this map token. The template stays unchanged."
@@ -388,9 +365,6 @@ msgstr "Check the highlighted fields"
 
 msgid "Check this section"
 msgstr "Check this section"
-
-msgid "Check this small region"
-msgstr "Check this small region"
 
 msgid "Choose a cell inside the map boundary."
 msgstr "Choose a cell inside the map boundary."
@@ -429,17 +403,11 @@ msgstr "Choose at least one picture."
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
 
-msgid "Chunk size"
-msgstr "Chunk size"
-
 msgid "Clear search"
 msgstr "Clear search"
 
 msgid "Clear selection"
 msgstr "Clear selection"
-
-msgid "Click a region to select it. Click empty space or press Escape to deselect. Arrow keys and Enter also work on the focused map."
-msgstr "Click a region to select it. Click empty space or press Escape to deselect. Arrow keys and Enter also work on the focused map."
 
 msgid "Click on the map to place the full tile."
 msgstr "Click on the map to place the full tile."
@@ -458,6 +426,12 @@ msgstr "Close {title}"
 
 msgid "Close fog controls"
 msgstr "Close fog controls"
+
+msgid "cm high"
+msgstr "cm high"
+
+msgid "Codes identify region outlines."
+msgstr "Codes identify region outlines."
 
 msgid "Compared with a 1 × 1 token"
 msgstr "Compared with a 1 × 1 token"
@@ -504,6 +478,9 @@ msgstr "Could not open session"
 msgid "Could not present this note"
 msgstr "Could not present this note"
 
+msgid "Could not revoke user"
+msgstr "Could not revoke user"
+
 msgid "Could not save"
 msgstr "Could not save"
 
@@ -540,12 +517,6 @@ msgstr "Create complex tile"
 msgid "Create map"
 msgstr "Create map"
 
-msgid "Create new map"
-msgstr "Create new map"
-
-msgid "Create new token template"
-msgstr "Create new token template"
-
 msgid "Create tile"
 msgstr "Create tile"
 
@@ -554,9 +525,6 @@ msgstr "Created"
 
 msgid "Crop and rotate image"
 msgstr "Crop and rotate image"
-
-msgid "CSV exported"
-msgstr "CSV exported"
 
 msgid "Ctrl/Cmd+Enter to save"
 msgstr "Ctrl/Cmd+Enter to save"
@@ -621,37 +589,26 @@ msgstr "Dismiss presentation for me"
 msgid "Double-click a region to select its group."
 msgstr "Double-click a region to select its group."
 
-msgid "Download CSV"
-msgstr "Download CSV"
+msgid "Download"
+msgstr "Download"
 
 msgid "Drag {name}"
 msgstr "Drag {name}"
 
-#. placeholder {0}: region.name
-msgid "Drag to add cells to {0}. Hold Shift to remove cells. Arrow keys and Enter also edit."
-msgstr "Drag to add cells to {0}. Hold Shift to remove cells. Arrow keys and Enter also edit."
-
-#. placeholder {0}: region.name
-msgid "Drag to remove cells from {0}. Arrow keys and Enter also edit."
-msgstr "Drag to remove cells from {0}. Arrow keys and Enter also edit."
-
 msgid "Draw"
 msgstr "Draw"
 
-msgid "Draw the areas you want to build. The parts list updates as you go."
-msgstr "Draw the areas you want to build. The parts list updates as you go."
+msgid "Drop a file here or click to upload"
+msgstr "Drop a file here or click to upload"
 
-msgid "Draw the walkable area. Only its exposed boundary becomes building pieces; shared cell edges are ignored."
-msgstr "Draw the walkable area. Only its exposed boundary becomes building pieces; shared cell edges are ignored."
+msgid "Drop files here or click to upload"
+msgstr "Drop files here or click to upload"
 
 msgid "Duplicate"
 msgstr "Duplicate"
 
 msgid "e.g. Strength"
 msgstr "e.g. Strength"
-
-msgid "Each box, flat panel or outline is one piece. Areas count exposed cell edges."
-msgstr "Each box, flat panel or outline is one piece. Areas count exposed cell edges."
 
 msgid "Edit"
 msgstr "Edit"
@@ -706,6 +663,9 @@ msgstr "Email not verified"
 msgid "Email or Username"
 msgstr "Email or Username"
 
+msgid "Employee"
+msgstr "Employee"
+
 msgid "Enable session audio"
 msgstr "Enable session audio"
 
@@ -714,6 +674,9 @@ msgstr "English"
 
 msgid "Enter a valid JSON object"
 msgstr "Enter a valid JSON object"
+
+msgid "Enter or blur to apply."
+msgstr "Enter or blur to apply."
 
 msgid "Equipment, treasure, and supplies."
 msgstr "Equipment, treasure, and supplies."
@@ -792,6 +755,9 @@ msgstr "Fit map"
 msgid "Flat panel"
 msgstr "Flat panel"
 
+msgid "Focus {name} on map"
+msgstr "Focus {name} on map"
+
 msgid "Focus note on map"
 msgstr "Focus note on map"
 
@@ -813,6 +779,11 @@ msgstr "Fog of war"
 msgid "Footprint: {width} × {height} cells"
 msgstr "Footprint: {width} × {height} cells"
 
+#. placeholder {0}: region.name
+#. placeholder {1}: selectedPart.quantity
+msgid "For {0}: {1} required"
+msgstr "For {0}: {1} required"
+
 msgid "Full sheet"
 msgstr "Full sheet"
 
@@ -821,9 +792,6 @@ msgstr "Fullscreen"
 
 msgid "Fullscreen unavailable"
 msgstr "Fullscreen unavailable"
-
-msgid "Give this region a name"
-msgstr "Give this region a name"
 
 msgid "GM"
 msgstr "GM"
@@ -867,23 +835,15 @@ msgstr "Go Back"
 msgid "Go Home"
 msgstr "Go Home"
 
-msgid "Go to first page"
-msgstr "Go to first page"
-
-msgid "Go to last page"
-msgstr "Go to last page"
-
-msgid "Go to next page"
-msgstr "Go to next page"
-
 msgid "Go to origin"
 msgstr "Go to origin"
 
-msgid "Go to previous page"
-msgstr "Go to previous page"
-
 msgid "Grid"
 msgstr "Grid"
+
+#. placeholder {0}: dimension(step)
+msgid "Grid spacing: {0}"
+msgstr "Grid spacing: {0}"
 
 msgid "Group hidden"
 msgstr "Group hidden"
@@ -903,15 +863,19 @@ msgstr "Group your stats, skills, and traits."
 msgid "Height"
 msgstr "Height"
 
-msgid "Height (mm)"
-msgstr "Height (mm)"
+msgid "Height (cm)"
+msgstr "Height (cm)"
 
 #. placeholder {0}: partLabel(shape)
-msgid "Height in millimetres for {0}"
-msgstr "Height in millimetres for {0}"
+msgid "Height in centimetres for {0}"
+msgstr "Height in centimetres for {0}"
 
 msgid "Height not set"
 msgstr "Height not set"
+
+#. placeholder {0}: format(region.height / 10)
+msgid "Height: {0} cm"
+msgstr "Height: {0} cm"
 
 msgid "Hidden"
 msgstr "Hidden"
@@ -941,8 +905,8 @@ msgstr "House inferred from surrounding wall tiles. Review openings and footprin
 msgid "Hungarian"
 msgstr "Hungarian"
 
-msgid "ID"
-msgstr "ID"
+msgid "Icon image"
+msgstr "Icon image"
 
 msgid "Identity"
 msgstr "Identity"
@@ -955,6 +919,9 @@ msgstr "Image must be at most 4096 pixels wide and tall"
 
 msgid "Image must be smaller than 8 MB"
 msgstr "Image must be smaller than 8 MB"
+
+msgid "Images"
+msgstr "Images"
 
 msgid "Include"
 msgstr "Include"
@@ -1001,9 +968,6 @@ msgstr "Join"
 msgid "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 msgstr "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 
-msgid "Keep editing"
-msgstr "Keep editing"
-
 msgid "Key is required"
 msgstr "Key is required"
 
@@ -1021,9 +985,6 @@ msgstr "Leave the file empty to keep the current media."
 
 msgid "Legend"
 msgstr "Legend"
-
-msgid "Letters inside tiles belong to the map. Region names label build areas."
-msgstr "Letters inside tiles belong to the map. Region names label build areas."
 
 msgid "Library"
 msgstr "Library"
@@ -1054,9 +1015,6 @@ msgstr "Loading map viewers…"
 
 msgid "Loading media…"
 msgstr "Loading media…"
-
-msgid "Loading more"
-msgstr "Loading more"
 
 msgid "Loading preview…"
 msgstr "Loading preview…"
@@ -1100,6 +1058,9 @@ msgstr "Map ID"
 msgid "Map not found"
 msgstr "Map not found"
 
+msgid "Map placement guide"
+msgstr "Map placement guide"
+
 msgid "Map tools"
 msgstr "Map tools"
 
@@ -1124,9 +1085,6 @@ msgstr "Mine"
 
 msgid "mm / cell"
 msgstr "mm / cell"
-
-msgid "mm high"
-msgstr "mm high"
 
 msgid "Modified by"
 msgstr "Modified by"
@@ -1167,11 +1125,11 @@ msgstr "Name is required"
 msgid "Name override"
 msgstr "Name override"
 
+msgid "Name required"
+msgstr "Name required"
+
 msgid "Nature"
 msgstr "Nature"
-
-msgid "Need immediate assistance?"
-msgstr "Need immediate assistance?"
 
 msgid "Neutral"
 msgstr "Neutral"
@@ -1245,17 +1203,20 @@ msgstr "No more loadable tokens"
 msgid "No notes yet."
 msgstr "No notes yet."
 
-msgid "No parts in this scope"
-msgstr "No parts in this scope"
+msgid "No parts"
+msgstr "No parts"
 
-msgid "No regions yet. Add one, then draw it on the map."
-msgstr "No regions yet. Add one, then draw it on the map."
+msgid "No regions. Add a region to begin."
+msgstr "No regions. Add a region to begin."
 
 msgid "No results found."
 msgstr "No results found."
 
 msgid "No saved maps you own or manage."
 msgstr "No saved maps you own or manage."
+
+msgid "No scale. Dimensions in cells."
+msgstr "No scale. Dimensions in cells."
 
 msgid "No shared users yet."
 msgstr "No shared users yet."
@@ -1272,8 +1233,17 @@ msgstr "No tokens found"
 msgid "No tokens found."
 msgstr "No tokens found."
 
+msgid "No tokens on the map yet."
+msgstr "No tokens on the map yet."
+
 msgid "Non-player characters"
 msgstr "Non-player characters"
+
+msgid "Not included"
+msgstr "Not included"
+
+msgid "Not to scale."
+msgstr "Not to scale."
 
 msgid "Note deleted"
 msgstr "Note deleted"
@@ -1332,6 +1302,9 @@ msgstr "Only map owners, GMs, and players can place tokens"
 msgid "Only player and viewer members can change roles"
 msgstr "Only player and viewer members can change roles"
 
+msgid "Only players and viewers can be removed from a session"
+msgstr "Only players and viewers can be removed from a session"
+
 msgid "Only saved maps can be copied into a session"
 msgstr "Only saved maps can be copied into a session"
 
@@ -1363,20 +1336,14 @@ msgstr "Open token"
 msgid "Outline"
 msgstr "Outline"
 
-msgid "Overlapping regions are counted separately."
-msgstr "Overlapping regions are counted separately."
-
-msgid "Overlaps another included region"
-msgstr "Overlaps another included region"
+msgid "Overlapping regions"
+msgstr "Overlapping regions"
 
 msgid "Owned"
 msgstr "Owned"
 
 msgid "Owner"
 msgstr "Owner"
-
-msgid "Page"
-msgstr "Page"
 
 msgid "Page Not Found"
 msgstr "Page Not Found"
@@ -1414,6 +1381,17 @@ msgstr "Pause"
 msgid "People viewing this map"
 msgstr "People viewing this map"
 
+#. placeholder {0}: line.perimeter
+#. placeholder {0}: measurement.perimeter
+msgid "Perimeter: {0} cell edges"
+msgstr "Perimeter: {0} cell edges"
+
+#. placeholder {0}: format((measurement.perimeter * scale) / 10)
+#. placeholder {0}: formatNumber((line.perimeter * scale) / 10, i18n)
+#. placeholder {0}: formatNumber((measurement.perimeter * scale) / 10, i18n)
+msgid "Perimeter: {0} cm"
+msgstr "Perimeter: {0} cm"
+
 msgid "Personality, history, and session notes."
 msgstr "Personality, history, and session notes."
 
@@ -1441,14 +1419,20 @@ msgstr "Picture shared with players"
 msgid "pictures"
 msgstr "pictures"
 
+msgid "Piece code"
+msgstr "Piece code"
+
 msgid "Place GM note"
 msgstr "Place GM note"
 
 msgid "Placed token saved"
 msgstr "Placed token saved"
 
-msgid "Play"
-msgstr "Play"
+msgid "Placement guide: page 2."
+msgstr "Placement guide: page 2."
+
+msgid "Plan changed. Reopen before saving."
+msgstr "Plan changed. Reopen before saving."
 
 msgid "Play for players"
 msgstr "Play for players"
@@ -1483,14 +1467,14 @@ msgstr "Players will see this excerpt:"
 msgid "Position"
 msgstr "Position"
 
+msgid "Preparing print view…"
+msgstr "Preparing print view…"
+
 msgid "Presentation"
 msgstr "Presentation"
 
 msgid "Presentation updated for players"
 msgstr "Presentation updated for players"
-
-msgid "Press Enter or leave this field to apply."
-msgstr "Press Enter or leave this field to apply."
 
 msgid "Preview"
 msgstr "Preview"
@@ -1529,6 +1513,9 @@ msgstr "Qty"
 msgid "Quantity"
 msgstr "Quantity"
 
+msgid "Read only"
+msgstr "Read only"
+
 msgid "Read-only details for this placed token."
 msgstr "Read-only details for this placed token."
 
@@ -1545,16 +1532,12 @@ msgstr "Recommended to buy: {0}"
 msgid "Redo"
 msgstr "Redo"
 
-msgid "Refreshing"
-msgstr "Refreshing"
-
 #. placeholder {0}: plan.regions.length + 1
 msgid "Region {0}"
 msgstr "Region {0}"
 
-#. placeholder {0}: format(bom.footprintCells)
-msgid "Region area: {0} cells"
-msgstr "Region area: {0} cells"
+msgid "Region area: {areaLabel}"
+msgstr "Region area: {areaLabel}"
 
 msgid "Region exceeds map coordinate limits"
 msgstr "Region exceeds map coordinate limits"
@@ -1568,16 +1551,19 @@ msgstr "Regions"
 msgid "Regions (Alt+1)"
 msgstr "Regions (Alt+1)"
 
+msgid "Regions, dimensions and quantities."
+msgstr "Regions, dimensions and quantities."
+
 msgid "Remove"
 msgstr "Remove"
+
+#. placeholder {0}: confirmRegion?.name
+msgid "Remove {0} and its outline?"
+msgstr "Remove {0} and its outline?"
 
 #. placeholder {0}: getPlacedTokenName(deletingToken)
 msgid "Remove {0} from this play map? This cannot be undone."
 msgstr "Remove {0} from this play map? This cannot be undone."
-
-#. placeholder {0}: confirmRegion?.name
-msgid "Remove {0}? Its drawn cells are discarded. You can undo by closing without saving."
-msgstr "Remove {0}? Its drawn cells are discarded. You can undo by closing without saving."
 
 msgid "Remove {name}"
 msgstr "Remove {name}"
@@ -1671,6 +1657,13 @@ msgstr "Review"
 msgid "Review regions"
 msgstr "Review regions"
 
+msgid "Review suggestions before including."
+msgstr "Review suggestions before including."
+
+#. placeholder {0}: member.name
+msgid "Revoke {0}"
+msgstr "Revoke {0}"
+
 msgid "Roads"
 msgstr "Roads"
 
@@ -1682,9 +1675,6 @@ msgstr "Rotate left"
 
 msgid "Rotate right"
 msgstr "Rotate right"
-
-msgid "Rows per page"
-msgstr "Rows per page"
 
 msgid "RPG map editor"
 msgstr "RPG map editor"
@@ -1725,14 +1715,8 @@ msgstr "Saving…"
 msgid "Scale"
 msgstr "Scale"
 
-msgid "Scale not set; dimensions are in cells."
-msgstr "Scale not set; dimensions are in cells."
-
-msgid "Scanning whole map…"
-msgstr "Scanning whole map…"
-
-msgid "Scope"
-msgstr "Scope"
+msgid "Scanning…"
+msgstr "Scanning…"
 
 msgid "Search by name or ID"
 msgstr "Search by name or ID"
@@ -1779,17 +1763,14 @@ msgstr "Select a region (S)"
 msgid "Select a region first"
 msgstr "Select a region first"
 
-msgid "Select a region first, then draw or erase cells on the map."
-msgstr "Select a region first, then draw or erase cells on the map."
+msgid "Select a region to edit."
+msgstr "Select a region to edit."
 
 msgid "Select a tile from the library to paint"
 msgstr "Select a tile from the library to paint"
 
 msgid "Select a value"
 msgstr "Select a value"
-
-msgid "Select an included region on the map, or change the scope to all included regions."
-msgstr "Select an included region on the map, or change the scope to all included regions."
 
 msgid "Select at most 10,000 cells."
 msgstr "Select at most 10,000 cells."
@@ -1803,8 +1784,8 @@ msgstr "Select users to share this map with."
 msgid "Select visibility"
 msgstr "Select visibility"
 
-msgid "Selected region only"
-msgstr "Selected region only"
+msgid "Select: click or arrows + Enter. Deselect: Escape."
+msgstr "Select: click or arrows + Enter. Deselect: Escape."
 
 msgid "Selected text:"
 msgstr "Selected text:"
@@ -1853,6 +1834,9 @@ msgstr "Set height"
 
 msgid "Set new session"
 msgstr "Set new session"
+
+msgid "Set scale for dimensions."
+msgstr "Set scale for dimensions."
 
 msgid "Set up a new map"
 msgstr "Set up a new map"
@@ -1931,8 +1915,8 @@ msgstr "Sign out"
 msgid "Size in cells"
 msgstr "Size in cells"
 
-msgid "Something went wrong"
-msgstr "Something went wrong"
+msgid "Small region"
+msgstr "Small region"
 
 msgid "Something went wrong while loading."
 msgstr "Something went wrong while loading."
@@ -1980,9 +1964,6 @@ msgstr "Suggestion failed"
 msgid "Suggestion regions exceed limits. Outline manually."
 msgstr "Suggestion regions exceed limits. Outline manually."
 
-msgid "Suggestions use map tile categories. Review each one before including it."
-msgstr "Suggestions use map tile categories. Review each one before including it."
-
 msgid "Switch map"
 msgstr "Switch map"
 
@@ -2008,6 +1989,9 @@ msgstr "Text"
 msgid "Text shared with players"
 msgstr "Text shared with players"
 
+msgid "Texture"
+msgstr "Texture"
+
 msgid "Texture deleted"
 msgstr "Texture deleted"
 
@@ -2017,11 +2001,14 @@ msgstr "The email or username is required in order to sign in"
 msgid "Theme"
 msgstr "Theme"
 
-msgid "Thick borders mark the selection. Dashed borders mark excluded regions or regions awaiting review. Excluded regions are faded."
-msgstr "Thick borders mark the selection. Dashed borders mark excluded regions or regions awaiting review. Excluded regions are faded."
+msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
+msgstr "Thick: selected. Dashed: review or excluded. Faded: excluded."
 
 msgid "This asset is not stored in object storage"
 msgstr "This asset is not stored in object storage"
+
+msgid "This file type is not allowed. Please select a valid file."
+msgstr "This file type is not allowed. Please select a valid file."
 
 msgid "This file type is not supported"
 msgstr "This file type is not supported"
@@ -2034,9 +2021,6 @@ msgstr "This fog group changed. Try again."
 
 msgid "This media is still in use"
 msgstr "This media is still in use"
-
-msgid "This plan changed elsewhere. Reopen the dialog to load the latest version before saving."
-msgstr "This plan changed elsewhere. Reopen the dialog to load the latest version before saving."
 
 #. placeholder {0}: status.expiresAt.toLocaleString(i18n.locale)
 msgid "This session expired on {0}. Its play maps are no longer accessible."
@@ -2053,6 +2037,9 @@ msgstr "Tile character"
 
 msgid "Tile color"
 msgstr "Tile color"
+
+msgid "Tile letters: map content. Labels: regions."
+msgstr "Tile letters: map content. Labels: regions."
 
 msgid "Tile Library"
 msgstr "Tile Library"
@@ -2109,9 +2096,6 @@ msgstr "Total parts"
 msgid "Total parts: {0}"
 msgstr "Total parts: {0}"
 
-msgid "Try Again"
-msgstr "Try Again"
-
 msgid "Type"
 msgstr "Type"
 
@@ -2151,20 +2135,14 @@ msgstr "Updated {updated}"
 msgid "Updating fog…"
 msgstr "Updating fog…"
 
-msgid "Upload image"
-msgstr "Upload image"
-
-msgid "Upload images"
-msgstr "Upload images"
+msgid "Upload"
+msgstr "Upload"
 
 msgid "Upload images to start building your tile."
 msgstr "Upload images to start building your tile."
 
 msgid "Upload texture"
 msgstr "Upload texture"
-
-msgid "Uploading"
-msgstr "Uploading"
 
 msgid "Uploading…"
 msgstr "Uploading…"
@@ -2210,9 +2188,6 @@ msgstr "View character sheet"
 
 msgid "Viewer"
 msgstr "Viewer"
-
-msgid "Visibility"
-msgstr "Visibility"
 
 msgid "Visibility ( on the map )"
 msgstr "Visibility ( on the map )"
@@ -2274,179 +2249,11 @@ msgstr "Your world maps"
 msgid "Your world, ready to explore."
 msgstr "Your world, ready to explore."
 
+msgid "Yours"
+msgstr "Yours"
+
 msgid "Zoom in"
 msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
-
-msgid "{0} regions"
-msgstr "{0} regions"
-
-msgid "1 cell = {0} mm"
-msgstr "1 cell = {0} mm"
-
-msgid "Bounds (cells)"
-msgstr "Bounds (cells)"
-
-msgid "Coordinates locate the top-left corner of each region in the map cell grid."
-msgstr "Coordinates locate the top-left corner of each region in the map cell grid."
-
-msgid "For {0}: {1} required"
-msgstr "For {0}: {1} required"
-
-msgid "Grid spacing: {step} cells. X increases right; Y increases down."
-msgstr "Grid spacing: {step} cells. X increases right; Y increases down."
-
-msgid "Height: {0} mm"
-msgstr "Height: {0} mm"
-
-msgid "Map placement guide"
-msgstr "Map placement guide"
-
-msgid "Match each piece code to its outline. For areas, place boundary pieces along the marked edges."
-msgstr "Match each piece code to its outline. For areas, place boundary pieces along the marked edges."
-
-msgid "Not counted in the parts list"
-msgstr "Not counted in the parts list"
-
-msgid "Perimeter: {0} cell edges"
-msgstr "Perimeter: {0} cell edges"
-
-msgid "Perimeter: {0} cm"
-msgstr "Perimeter: {0} cm"
-
-msgid "Perimeter: {0} cm ({1} mm)"
-msgstr "Perimeter: {0} cm ({1} mm)"
-
-msgid "Piece code"
-msgstr "Piece code"
-
-msgid "Piece codes match the placement guide on page 2. Region quantities and coordinates follow the parts list."
-msgstr "Piece codes match the placement guide on page 2. Region quantities and coordinates follow the parts list."
-
-msgid "Placement diagram; not a full-size cutting template."
-msgstr "Placement diagram; not a full-size cutting template."
-
-msgid "Preparing print view…"
-msgstr "Preparing print view…"
-
-msgid "Region placement details"
-msgstr "Region placement details"
-
-msgid "X, Y (cells)"
-msgstr "X, Y (cells)"
-
-msgid "Match each region code to its outline."
-msgstr "Match each region code to its outline."
-
-msgid "Grid spacing: {0}"
-msgstr "Grid spacing: {0}"
-
-msgid "Equivalent regions share a row and a placement code. Quantities count regions."
-msgstr "Equivalent regions share a row and a placement code. Quantities count regions."
-
-msgid "Region codes match the placement guide on page 2."
-msgstr "Region codes match the placement guide on page 2."
-
-msgid "Height (cm)"
-msgstr "Height (cm)"
-
-msgid "Height: {0} cm"
-msgstr "Height: {0} cm"
-
-msgid "Height in centimetres for {0}"
-msgstr "Height in centimetres for {0}"
-
-msgid "cm high"
-msgstr "cm high"
-
-msgid "Area boundary length: {0} cm"
-msgstr "Area boundary length: {0} cm"
-
-msgid "Region area: {areaLabel}"
-msgstr "Region area: {areaLabel}"
-
-msgid "boundary edges"
-msgstr "boundary edges"
-
-msgid "Each included region counts as one piece, including areas."
-msgstr "Each included region counts as one piece, including areas."
-
-msgid "Draw the whole area. Each area region counts as one piece."
-msgstr "Draw the whole area. Each area region counts as one piece."
-
-msgid "Regions, dimensions and quantities."
-msgstr "Regions, dimensions and quantities."
-
-msgid "Review suggestions before including."
-msgstr "Review suggestions before including."
-
-msgid "Scanning…"
-msgstr "Scanning…"
-
-msgid "Not included"
-msgstr "Not included"
-
-msgid "No regions. Add a region to begin."
-msgstr "No regions. Add a region to begin."
-
-msgid "Set scale for dimensions."
-msgstr "Set scale for dimensions."
-
-msgid "No parts"
-msgstr "No parts"
-
-msgid "Add or include a region."
-msgstr "Add or include a region."
-
-msgid "Plan changed. Reopen before saving."
-msgstr "Plan changed. Reopen before saving."
-
-msgid "Remove {0} and its outline?"
-msgstr "Remove {0} and its outline?"
-
-msgid "Select: click or arrows + Enter. Deselect: Escape."
-msgstr "Select: click or arrows + Enter. Deselect: Escape."
-
-msgid "Select a region to edit."
-msgstr "Select a region to edit."
-
-msgid "{0}: drag to draw; Shift to erase."
-msgstr "{0}: drag to draw; Shift to erase."
-
-msgid "{0}: drag to erase."
-msgstr "{0}: drag to erase."
-
-msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
-msgstr "Thick: selected. Dashed: review or excluded. Faded: excluded."
-
-msgid "Tile letters: map content. Labels: regions."
-msgstr "Tile letters: map content. Labels: regions."
-
-msgid "Matching regions grouped. Quantity = regions."
-msgstr "Matching regions grouped. Quantity = regions."
-
-msgid "Codes identify region outlines."
-msgstr "Codes identify region outlines."
-
-msgid "Placement guide: page 2."
-msgstr "Placement guide: page 2."
-
-msgid "Not to scale."
-msgstr "Not to scale."
-
-msgid "No scale. Dimensions in cells."
-msgstr "No scale. Dimensions in cells."
-
-msgid "Enter or blur to apply."
-msgstr "Enter or blur to apply."
-
-msgid "Name required"
-msgstr "Name required"
-
-msgid "Small region"
-msgstr "Small region"
-
-msgid "Overlapping regions"
-msgstr "Overlapping regions"

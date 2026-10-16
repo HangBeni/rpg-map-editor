@@ -30,13 +30,6 @@ msgstr "Keress a kezdőlapról, vagy nézd meg a navigációs menüt az összes 
 
 msgid ""
 "\n"
-"              If this problem persists, please contact our support team with the\n"
-"              error details above.\n"
-"            "
-msgstr "Ha a probléma továbbra is fennáll, vedd fel a kapcsolatot a támogatási csapatunkkal a fenti hibarészletekkel."
-
-msgid ""
-"\n"
 "              JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the\n"
 "              active area, which grows square (1:1) when content is placed\n"
 "              outside it. Drag the area handles on the canvas to resize it."
@@ -48,13 +41,6 @@ msgid ""
 "            get you back on track.\n"
 "          "
 msgstr "Az, amit keresel, nem létezik, vagy áthelyezték. Segítünk, hogy visszatalálj."
-
-msgid ""
-"\n"
-"            We encountered an unexpected error. Don't worry, our team has been\n"
-"            notified and we're working on it.\n"
-"          "
-msgstr "Váratlan hiba történt. Ne aggódj, a csapatunk értesítve lett, és dolgozunk rajta."
 
 msgid ""
 "\n"
@@ -70,10 +56,6 @@ msgstr "{0} mező"
 #. placeholder {0}: notes.length
 msgid "{0} GM notes"
 msgstr "{0} GM jegyzet"
-
-#. placeholder {0}: measurement.cells
-msgid "{0} occupied cells"
-msgstr "{0} foglalt cella"
 
 #. placeholder {0}: reviewList.length
 msgid "{0} regions awaiting review are not counted."
@@ -94,6 +76,14 @@ msgstr "{0} token ezen a cellán"
 #. placeholder {0}: form.state.values.name
 msgid "{0} Variant"
 msgstr "{0} másolata"
+
+#. placeholder {0}: region.name
+msgid "{0}: drag to draw; Shift to erase."
+msgstr "{0}: húzás a rajzoláshoz; Shift a törléshez."
+
+#. placeholder {0}: region.name
+msgid "{0}: drag to erase."
+msgstr "{0}: húzás a törléshez."
 
 msgid "{attentionCount} regions need attention"
 msgstr "{attentionCount} terület figyelmet igényel"
@@ -150,9 +140,6 @@ msgstr "Aktív terület frissítve"
 msgid "Active sessions"
 msgstr "Aktív játékok"
 
-msgid "Add a region or include a reviewed suggestion to start your parts list."
-msgstr "Adj hozzá területet, vagy fogadj el egy ellenőrzött javaslatot az elemjegyzék összeállításához."
-
 msgid "Add Ability"
 msgstr "Képesség hozzáadása"
 
@@ -181,8 +168,8 @@ msgstr "Térkép hozzáadása"
 msgid "Add map to session"
 msgstr "Térkép csatolása"
 
-msgid "Add millimetres per cell to see real sizes."
-msgstr "Add meg az egy cellára jutó millimétert a valós méretek megjelenítéséhez."
+msgid "Add or include a region."
+msgstr "Adj hozzá vagy vonj be egy régiót."
 
 msgid "Add region"
 msgstr "Terület hozzáadása"
@@ -208,12 +195,6 @@ msgstr "Az összes módosításod elvész, ha folytatod."
 msgid "Allow pop-ups to print the parts list."
 msgstr "Az elemjegyzék nyomtatásához engedélyezd a felugró ablakokat."
 
-msgid "An error occurred while loading the data."
-msgstr "Hiba történt az adatok betöltése közben."
-
-msgid "An outline is one custom piece matching the drawn cells."
-msgstr "A körvonal egyetlen, a megrajzolt cellák alakját követő egyedi elem."
-
 msgid "An outline needs occupied cells"
 msgstr "A körvonalnak cellákat kell tartalmaznia"
 
@@ -232,9 +213,9 @@ msgstr "Biztosan folytatod?"
 msgid "Area"
 msgstr "Terület"
 
-#. placeholder {0}: format(bom.boundaryPieces * scale)
-msgid "Area boundary length: {0} mm"
-msgstr "Területszegély hossza: {0} mm"
+#. placeholder {0}: format((bom.boundaryPieces * scale) / 10)
+msgid "Area boundary length: {0} cm"
+msgstr "A terület határának hossza: {0} cm"
 
 msgid "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset."
 msgstr "Rendezd el a képeket egy 10 × 10-es rácson. Húzással mozgathatod, a sarokfogantyúval vagy a méretmezőkkel átméretezheted őket. A körvonalazott terület egyetlen csempeképként lesz mentve."
@@ -299,11 +280,8 @@ msgstr "Építőelemek jegyzéke"
 msgid "Bonus"
 msgstr "Bónusz"
 
-msgid "Boundary piece"
-msgstr "Szegélyelem"
-
-msgid "boundary pieces"
-msgstr "határoló elem"
+msgid "boundary edges"
+msgstr "határél"
 
 #. placeholder {0}: line.width
 #. placeholder {1}: line.length
@@ -338,6 +316,9 @@ msgstr "Építési területek"
 msgid "Buy"
 msgstr "Beszerzendő"
 
+msgid "Can edit"
+msgstr ""
+
 msgid "Cancel"
 msgstr "Mégse"
 
@@ -346,6 +327,10 @@ msgstr "Kategória"
 
 msgid "cells"
 msgstr "cella"
+
+#. placeholder {0}: member.name
+msgid "Change role for {0}"
+msgstr ""
 
 msgid "Changes apply to this map token. The template stays unchanged."
 msgstr "A módosítások erre a térképen lévő tokenre vonatkoznak. A sablon nem változik."
@@ -364,9 +349,6 @@ msgstr "Ellenőrizd a megjelölt mezőket"
 
 msgid "Check this section"
 msgstr "Ellenőrizd ezt a részt"
-
-msgid "Check this small region"
-msgstr "Ellenőrizd ezt a kis területet"
 
 msgid "Choose a cell inside the map boundary."
 msgstr "Válassz egy cellát a térkép határain belül."
@@ -405,17 +387,11 @@ msgstr "Válassz legalább egy képet."
 msgid "Choose your preferred sign-in method"
 msgstr "Válassza ki a kívánt bejelentkezési módot"
 
-msgid "Chunk size"
-msgstr "Darab méret"
-
 msgid "Clear search"
 msgstr "Keresés törlése"
 
 msgid "Clear selection"
 msgstr "Kiválasztás törlése"
-
-msgid "Click a region to select it. Click empty space or press Escape to deselect. Arrow keys and Enter also work on the focused map."
-msgstr "Kattints egy területre a kijelöléshez. Üres helyre kattintva vagy az Escape billentyűvel törölheted a kijelölést. A fókuszban lévő térképen a nyilak és az Enter is használhatók."
 
 msgid "Click on the map to place the full tile."
 msgstr "Kattints a térképre a teljes csempe elhelyezéséhez."
@@ -434,6 +410,12 @@ msgstr "Bezárás {title}"
 
 msgid "Close fog controls"
 msgstr "Ködvezérlők bezárása"
+
+msgid "cm high"
+msgstr "cm magas"
+
+msgid "Codes identify region outlines."
+msgstr "A kódok a régiók körvonalait jelölik."
 
 msgid "Compared with a 1 × 1 token"
 msgstr "Összehasonlítás egy 1 × 1 méretű tokennel"
@@ -480,6 +462,9 @@ msgstr "Nem sikerült megnyitni a munkamenetet"
 msgid "Could not present this note"
 msgstr "A jegyzet tartalmát nem sikerült bemutatni"
 
+msgid "Could not revoke user"
+msgstr ""
+
 msgid "Could not save"
 msgstr "Nem sikerült menteni"
 
@@ -516,12 +501,6 @@ msgstr "Összetett csempe létrehozása"
 msgid "Create map"
 msgstr "Térkép létrehozása"
 
-msgid "Create new map"
-msgstr "Új térkép létrehozása"
-
-msgid "Create new token template"
-msgstr "Új token sablon létrehozása"
-
 msgid "Create tile"
 msgstr "Csempe létrehozása"
 
@@ -530,9 +509,6 @@ msgstr "Létrehozva"
 
 msgid "Crop and rotate image"
 msgstr "Kép vágása és forgatása"
-
-msgid "CSV exported"
-msgstr "CSV exportálva"
 
 msgid "Ctrl/Cmd+Enter to save"
 msgstr "Mentés: Ctrl/Cmd+Enter"
@@ -597,37 +573,26 @@ msgstr "Bemutató elrejtése csak nálam"
 msgid "Double-click a region to select its group."
 msgstr "Dupla kattintással kiválaszthatod a terület csoportját."
 
-msgid "Download CSV"
-msgstr "CSV letöltése"
+msgid "Download"
+msgstr ""
 
 msgid "Drag {name}"
 msgstr "Húzd {name}"
 
-#. placeholder {0}: region.name
-msgid "Drag to add cells to {0}. Hold Shift to remove cells. Arrow keys and Enter also edit."
-msgstr "Húzással adhatsz cellákat ehhez: {0}. A Shift nyomva tartásával törölhetsz. A nyilakkal és az Enterrel is szerkeszthetsz."
-
-#. placeholder {0}: region.name
-msgid "Drag to remove cells from {0}. Arrow keys and Enter also edit."
-msgstr "Húzással törölhetsz cellákat innen: {0}. A nyilakkal és az Enterrel is szerkeszthetsz."
-
 msgid "Draw"
 msgstr "Rajzolás"
 
-msgid "Draw the areas you want to build. The parts list updates as you go."
-msgstr "Rajzold meg a megépítendő területeket. Az elemjegyzék menet közben frissül."
+msgid "Drop a file here or click to upload"
+msgstr ""
 
-msgid "Draw the walkable area. Only its exposed boundary becomes building pieces; shared cell edges are ignored."
-msgstr "Rajzold meg a járható területet. Csak a külső határvonalból lesznek építőelemek; a közös cellaélek nem számítanak bele."
+msgid "Drop files here or click to upload"
+msgstr ""
 
 msgid "Duplicate"
 msgstr "Másolás"
 
 msgid "e.g. Strength"
 msgstr "pl. Erő"
-
-msgid "Each box, flat panel or outline is one piece. Areas count exposed cell edges."
-msgstr "Minden téglatest, síklap vagy körvonal egy elem. A területeknél a szabad cellaélek számítanak."
 
 msgid "Edit"
 msgstr "Szerkesztés"
@@ -682,6 +647,9 @@ msgstr "Az e-mail-cím nincs megerősítve"
 msgid "Email or Username"
 msgstr "E-mail-cím vagy felhasználónév"
 
+msgid "Employee"
+msgstr ""
+
 msgid "Enable session audio"
 msgstr "Munkamenet hangjának engedélyezése"
 
@@ -690,6 +658,9 @@ msgstr "Angol"
 
 msgid "Enter a valid JSON object"
 msgstr "Adj meg egy érvényes JSON-objektumot"
+
+msgid "Enter or blur to apply."
+msgstr "Alkalmazás: Enter vagy kilépés a mezőből."
 
 msgid "Equipment, treasure, and supplies."
 msgstr "Felszerelés, kincsek és készletek."
@@ -768,6 +739,9 @@ msgstr "Térkép illesztése"
 msgid "Flat panel"
 msgstr "Síklap"
 
+msgid "Focus {name} on map"
+msgstr ""
+
 msgid "Focus note on map"
 msgstr "Jegyzet megkeresése a térképen"
 
@@ -789,6 +763,11 @@ msgstr "Háború köde"
 msgid "Footprint: {width} × {height} cells"
 msgstr "Elfoglalt terület: {width} × {height} mező"
 
+#. placeholder {0}: region.name
+#. placeholder {1}: selectedPart.quantity
+msgid "For {0}: {1} required"
+msgstr "{0}: {1} darab szükséges"
+
 msgid "Full sheet"
 msgstr "Teljes lap"
 
@@ -797,9 +776,6 @@ msgstr "Teljes képernyő"
 
 msgid "Fullscreen unavailable"
 msgstr "A teljes képernyő nem érhető el"
-
-msgid "Give this region a name"
-msgstr "Nevezd el ezt a területet"
 
 msgid "GM"
 msgstr "GM"
@@ -843,23 +819,15 @@ msgstr "Vissza"
 msgid "Go Home"
 msgstr "Vissza a kezdőlapra"
 
-msgid "Go to first page"
-msgstr "Ugrás az első oldalra"
-
-msgid "Go to last page"
-msgstr "Ugrás az utolsó oldalra"
-
-msgid "Go to next page"
-msgstr "Ugrás a következő oldalra"
-
 msgid "Go to origin"
 msgstr "Ugrás az origóhoz"
 
-msgid "Go to previous page"
-msgstr "Ugrás az előző oldalra"
-
 msgid "Grid"
 msgstr "Rács"
+
+#. placeholder {0}: dimension(step)
+msgid "Grid spacing: {0}"
+msgstr "Rácsköz: {0}"
 
 msgid "Group hidden"
 msgstr "Csoport elrejtve"
@@ -879,15 +847,19 @@ msgstr "Rendezd csoportokba az értékeket, készségeket és jellemzőket."
 msgid "Height"
 msgstr "Magasság"
 
-msgid "Height (mm)"
-msgstr "Magasság (mm)"
+msgid "Height (cm)"
+msgstr "Magasság (cm)"
 
 #. placeholder {0}: partLabel(shape)
-msgid "Height in millimetres for {0}"
-msgstr "Magasság milliméterben: {0}"
+msgid "Height in centimetres for {0}"
+msgstr "Magasság centiméterben: {0}"
 
 msgid "Height not set"
 msgstr "A magasság nincs megadva"
+
+#. placeholder {0}: format(region.height / 10)
+msgid "Height: {0} cm"
+msgstr "Magasság: {0} cm"
 
 msgid "Hidden"
 msgstr "Rejtett"
@@ -917,8 +889,8 @@ msgstr "A ház a környező falcsempék alapján javasolt. Ellenőrizd a nyílá
 msgid "Hungarian"
 msgstr "Magyar"
 
-msgid "ID"
-msgstr "ID"
+msgid "Icon image"
+msgstr ""
 
 msgid "Identity"
 msgstr "Azonosítás"
@@ -931,6 +903,9 @@ msgstr "A kép legfeljebb 4096 pixel lehet széles és magas"
 
 msgid "Image must be smaller than 8 MB"
 msgstr "A képnak 8 MB-nál kisebbnek kell lennie"
+
+msgid "Images"
+msgstr ""
 
 msgid "Include"
 msgstr "Beszámítás"
@@ -977,9 +952,6 @@ msgstr "Csatlakozás"
 msgid "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 msgstr "JPEG, PNG vagy WebP · darabonként legfeljebb 8 MB · legfeljebb 50 kép"
 
-msgid "Keep editing"
-msgstr "Szerkesztés folytatása"
-
 msgid "Key is required"
 msgstr "Szükséges megadni a kulcsot"
 
@@ -997,9 +969,6 @@ msgstr "A jelenlegi média megtartásához ne válassz új fájlt."
 
 msgid "Legend"
 msgstr "Jelmagyarázat"
-
-msgid "Letters inside tiles belong to the map. Region names label build areas."
-msgstr "A csempéken lévő betűk a térkép részei. A területnevek jelölik az építési területeket."
 
 msgid "Library"
 msgstr "Könyvtár"
@@ -1030,9 +999,6 @@ msgstr "Térképnézők betöltése…"
 
 msgid "Loading media…"
 msgstr "Média betöltése…"
-
-msgid "Loading more"
-msgstr "Több betöltése"
 
 msgid "Loading preview…"
 msgstr "Előnézet betöltése…"
@@ -1076,6 +1042,9 @@ msgstr "Térképazonosító"
 msgid "Map not found"
 msgstr "A térkép nem található"
 
+msgid "Map placement guide"
+msgstr "Térképes elhelyezési útmutató"
+
 msgid "Map tools"
 msgstr "Térképeszközök"
 
@@ -1100,9 +1069,6 @@ msgstr "Saját"
 
 msgid "mm / cell"
 msgstr "mm / cella"
-
-msgid "mm high"
-msgstr "mm magas"
 
 msgid "Modified by"
 msgstr "Módosította"
@@ -1143,11 +1109,11 @@ msgstr "Név kötelező"
 msgid "Name override"
 msgstr "Egyedi név"
 
+msgid "Name required"
+msgstr "Név szükséges"
+
 msgid "Nature"
 msgstr "Természet"
-
-msgid "Need immediate assistance?"
-msgstr "Azonnali segítségre van szüksége?"
 
 msgid "Neutral"
 msgstr "Semleges"
@@ -1221,17 +1187,20 @@ msgstr "Nincs több betölthető token"
 msgid "No notes yet."
 msgstr "Még nincs megjegyzés."
 
-msgid "No parts in this scope"
-msgstr "Nincs elem a kiválasztott körben"
+msgid "No parts"
+msgstr "Nincs alkatrész"
 
-msgid "No regions yet. Add one, then draw it on the map."
-msgstr "Még nincs terület. Adj hozzá egyet, majd rajzold meg a térképen."
+msgid "No regions. Add a region to begin."
+msgstr "Nincs régió. Adj hozzá egyet."
 
 msgid "No results found."
 msgstr "Nincs találat."
 
 msgid "No saved maps you own or manage."
 msgstr "Nincsenek mentett térképek, amelyeket birtokolsz vagy kezelsz."
+
+msgid "No scale. Dimensions in cells."
+msgstr "Nincs lépték. A méretek cellában."
 
 msgid "No shared users yet."
 msgstr "Még nincsenek megosztott felhasználók."
@@ -1248,8 +1217,17 @@ msgstr "Nincs token található"
 msgid "No tokens found."
 msgstr "Nem található ilyen token."
 
+msgid "No tokens on the map yet."
+msgstr ""
+
 msgid "Non-player characters"
 msgstr "Nem játékos karakterek"
+
+msgid "Not included"
+msgstr "Nincs bevonva"
+
+msgid "Not to scale."
+msgstr "Nem méretarányos."
 
 msgid "Note deleted"
 msgstr "Megjegyzés törölve"
@@ -1308,6 +1286,9 @@ msgstr "Csak a térkép tulajdonosai, a GM-ek és a játékosok helyezhetnek el 
 msgid "Only player and viewer members can change roles"
 msgstr "Csak a játékos és megtekintő tagok szerepét lehet módosítani"
 
+msgid "Only players and viewers can be removed from a session"
+msgstr ""
+
 msgid "Only saved maps can be copied into a session"
 msgstr "Csak a mentett térképek másolhatók be egy munkamenetbe"
 
@@ -1339,20 +1320,14 @@ msgstr "Token megnyitása"
 msgid "Outline"
 msgstr "Körvonal"
 
-msgid "Overlapping regions are counted separately."
-msgstr "Az átfedő területek külön számítanak bele."
-
-msgid "Overlaps another included region"
-msgstr "Átfed egy másik beszámított területtel"
+msgid "Overlapping regions"
+msgstr "Átfedő régiók"
 
 msgid "Owned"
 msgstr "Saját"
 
 msgid "Owner"
 msgstr "Tulajdonos"
-
-msgid "Page"
-msgstr "Oldal"
 
 msgid "Page Not Found"
 msgstr "Az oldal nem található"
@@ -1390,6 +1365,17 @@ msgstr "Szünet"
 msgid "People viewing this map"
 msgstr "A térképet jelenleg nézők"
 
+#. placeholder {0}: line.perimeter
+#. placeholder {0}: measurement.perimeter
+msgid "Perimeter: {0} cell edges"
+msgstr "Kerület: {0} cellaél"
+
+#. placeholder {0}: format((measurement.perimeter * scale) / 10)
+#. placeholder {0}: formatNumber((line.perimeter * scale) / 10, i18n)
+#. placeholder {0}: formatNumber((measurement.perimeter * scale) / 10, i18n)
+msgid "Perimeter: {0} cm"
+msgstr "Kerület: {0} cm"
+
 msgid "Personality, history, and session notes."
 msgstr "Személyiség, háttértörténet és játékjegyzetek."
 
@@ -1417,14 +1403,20 @@ msgstr "Kép megosztva a játékosokkal"
 msgid "pictures"
 msgstr "kép"
 
+msgid "Piece code"
+msgstr "Elemkód"
+
 msgid "Place GM note"
 msgstr "GM jegyzet elhelyezése"
 
 msgid "Placed token saved"
 msgstr "Lehelyezett token mentve"
 
-msgid "Play"
-msgstr "Játék"
+msgid "Placement guide: page 2."
+msgstr "Elhelyezési útmutató: 2. oldal."
+
+msgid "Plan changed. Reopen before saving."
+msgstr "A terv módosult. Mentés előtt nyisd meg újra."
 
 msgid "Play for players"
 msgstr "Lejátszás a játékosoknál"
@@ -1459,14 +1451,14 @@ msgstr "A játékosok ezt a részletet fogják látni:"
 msgid "Position"
 msgstr "Pozíció"
 
+msgid "Preparing print view…"
+msgstr "Nyomtatási nézet előkészítése…"
+
 msgid "Presentation"
 msgstr "Prezentáció"
 
 msgid "Presentation updated for players"
 msgstr "A játékosok bemutatója frissítve"
-
-msgid "Press Enter or leave this field to apply."
-msgstr "Az alkalmazáshoz nyomj Entert, vagy lépj ki a mezőből."
 
 msgid "Preview"
 msgstr "Előnézet"
@@ -1505,6 +1497,9 @@ msgstr "Db"
 msgid "Quantity"
 msgstr "Mennyiség"
 
+msgid "Read only"
+msgstr ""
+
 msgid "Read-only details for this placed token."
 msgstr "A lehelyezett token csak olvasható adatai."
 
@@ -1521,16 +1516,12 @@ msgstr "Javasolt beszerzés: {0}"
 msgid "Redo"
 msgstr "Újra"
 
-msgid "Refreshing"
-msgstr "Frissítés"
-
 #. placeholder {0}: plan.regions.length + 1
 msgid "Region {0}"
 msgstr "Terület {0}"
 
-#. placeholder {0}: format(bom.footprintCells)
-msgid "Region area: {0} cells"
-msgstr "Területek összmérete: {0} cella"
+msgid "Region area: {areaLabel}"
+msgstr "Régiók területe: {areaLabel}"
 
 msgid "Region exceeds map coordinate limits"
 msgstr "A terület túllépi a térkép koordinátakorlátait"
@@ -1544,16 +1535,19 @@ msgstr "Területek"
 msgid "Regions (Alt+1)"
 msgstr "Területek (Alt+1)"
 
+msgid "Regions, dimensions and quantities."
+msgstr "Régiók, méretek és mennyiségek."
+
 msgid "Remove"
 msgstr "Eltávolítás"
+
+#. placeholder {0}: confirmRegion?.name
+msgid "Remove {0} and its outline?"
+msgstr "Törlöd ezt és a körvonalát: {0}?"
 
 #. placeholder {0}: getPlacedTokenName(deletingToken)
 msgid "Remove {0} from this play map? This cannot be undone."
 msgstr "Eltávolítod {0} ebből a játéktérképből? Ez nem vonható vissza."
-
-#. placeholder {0}: confirmRegion?.name
-msgid "Remove {0}? Its drawn cells are discarded. You can undo by closing without saving."
-msgstr "Eltávolítod ezt: {0}? A megrajzolt cellái elvesznek. Mentés nélküli bezárással visszavonhatod."
 
 msgid "Remove {name}"
 msgstr "{name} eltávolítása"
@@ -1647,6 +1641,13 @@ msgstr "Ellenőrzés"
 msgid "Review regions"
 msgstr "Területek ellenőrzése"
 
+msgid "Review suggestions before including."
+msgstr "Bevonás előtt ellenőrizd a javaslatokat."
+
+#. placeholder {0}: member.name
+msgid "Revoke {0}"
+msgstr ""
+
 msgid "Roads"
 msgstr "Utak"
 
@@ -1658,9 +1659,6 @@ msgstr "Forgatás balra"
 
 msgid "Rotate right"
 msgstr "Forgatás jobbra"
-
-msgid "Rows per page"
-msgstr "Sorok oldalanként"
 
 msgid "RPG map editor"
 msgstr "TTRPG térkép szerkesztő"
@@ -1701,14 +1699,8 @@ msgstr "Mentés…"
 msgid "Scale"
 msgstr "Méretarány"
 
-msgid "Scale not set; dimensions are in cells."
-msgstr "Nincs megadva méretarány; a méretek cellában értendők."
-
-msgid "Scanning whole map…"
-msgstr "Teljes térkép feldolgozása…"
-
-msgid "Scope"
-msgstr "Kör"
+msgid "Scanning…"
+msgstr "Keresés…"
 
 msgid "Search by name or ID"
 msgstr "Keresés név vagy ID alapján"
@@ -1755,17 +1747,14 @@ msgstr "Terület kijelölése (S)"
 msgid "Select a region first"
 msgstr "Először jelölj ki egy területet"
 
-msgid "Select a region first, then draw or erase cells on the map."
-msgstr "Először jelölj ki egy területet, majd rajzolj vagy törölj cellákat a térképen."
+msgid "Select a region to edit."
+msgstr "Válassz egy szerkesztendő régiót."
 
 msgid "Select a tile from the library to paint"
 msgstr "Válassz lapkát a tárból a rajzoláshoz"
 
 msgid "Select a value"
 msgstr "Válassz értéket"
-
-msgid "Select an included region on the map, or change the scope to all included regions."
-msgstr "Jelölj ki egy beszámított területet a térképen, vagy válaszd az összes beszámított területet."
 
 msgid "Select at most 10,000 cells."
 msgstr "Legfeljebb 10 000 cellát jelölj ki."
@@ -1779,8 +1768,8 @@ msgstr "Válaszd ki, kivel osztod meg ezt a térképet."
 msgid "Select visibility"
 msgstr "Válassz láthatóságot"
 
-msgid "Selected region only"
-msgstr "Csak a kijelölt terület"
+msgid "Select: click or arrows + Enter. Deselect: Escape."
+msgstr "Kijelölés: kattintás vagy nyilak + Enter. Megszüntetés: Escape."
 
 msgid "Selected text:"
 msgstr "Kijelölt szöveg:"
@@ -1829,6 +1818,9 @@ msgstr "Add meg a magasságot"
 
 msgid "Set new session"
 msgstr "Új játék indítása"
+
+msgid "Set scale for dimensions."
+msgstr "A méretekhez állítsd be a léptéket."
 
 msgid "Set up a new map"
 msgstr "Új térkép beállítása"
@@ -1907,8 +1899,8 @@ msgstr "Kijelentkezés"
 msgid "Size in cells"
 msgstr "Méret mezőkben"
 
-msgid "Something went wrong"
-msgstr "Valami hiba történt"
+msgid "Small region"
+msgstr "Kis régió"
 
 msgid "Something went wrong while loading."
 msgstr "Hiba történt a betöltés során."
@@ -1956,9 +1948,6 @@ msgstr "A javaslatkérés sikertelen"
 msgid "Suggestion regions exceed limits. Outline manually."
 msgstr "A javasolt területek túllépik a korlátokat. Jelöld ki őket kézzel."
 
-msgid "Suggestions use map tile categories. Review each one before including it."
-msgstr "A javaslatok a térképcsempék kategóriáin alapulnak. Beszámítás előtt ellenőrizd őket."
-
 msgid "Switch map"
 msgstr "Térkép váltása"
 
@@ -1984,6 +1973,9 @@ msgstr "Szöveg"
 msgid "Text shared with players"
 msgstr "Szöveg megosztva a játékosokkal"
 
+msgid "Texture"
+msgstr ""
+
 msgid "Texture deleted"
 msgstr "Textúra törölve"
 
@@ -1993,11 +1985,14 @@ msgstr "A bejelentkezéshez e-mail cím vagy felhasználónév megadása szüks�
 msgid "Theme"
 msgstr "Téma"
 
-msgid "Thick borders mark the selection. Dashed borders mark excluded regions or regions awaiting review. Excluded regions are faded."
-msgstr "A vastag szegély jelöli a kijelölést. A szaggatott szegély a kizárt vagy ellenőrzésre váró területeket jelöli. A kizárt területek halványak."
+msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
+msgstr "Vastag: kijelölt. Szaggatott: ellenőrzendő vagy kihagyott. Halvány: kihagyott."
 
 msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
+
+msgid "This file type is not allowed. Please select a valid file."
+msgstr ""
 
 msgid "This file type is not supported"
 msgstr "Ez a fájltípus nem támogatott"
@@ -2010,9 +2005,6 @@ msgstr "Ez a ködcsoport megváltozott. Próbáld újra."
 
 msgid "This media is still in use"
 msgstr "Ez a média még használatban van"
-
-msgid "This plan changed elsewhere. Reopen the dialog to load the latest version before saving."
-msgstr "A terv máshol módosult. Mentés előtt nyisd meg újra az ablakot a legfrissebb verzió betöltéséhez."
 
 #. placeholder {0}: status.expiresAt.toLocaleString(i18n.locale)
 msgid "This session expired on {0}. Its play maps are no longer accessible."
@@ -2029,6 +2021,9 @@ msgstr "Lapka karaktere"
 
 msgid "Tile color"
 msgstr "Lapka színe"
+
+msgid "Tile letters: map content. Labels: regions."
+msgstr "Csempebetűk: térképtartalom. Feliratok: régiók."
 
 msgid "Tile Library"
 msgstr "Lapkatár"
@@ -2085,9 +2080,6 @@ msgstr "Összes elem"
 msgid "Total parts: {0}"
 msgstr "Összes elem: {0}"
 
-msgid "Try Again"
-msgstr "Próbáld újra"
-
 msgid "Type"
 msgstr "Típus"
 
@@ -2127,20 +2119,14 @@ msgstr "Frissítve: {updated}"
 msgid "Updating fog…"
 msgstr "Köd frissítése…"
 
-msgid "Upload image"
-msgstr "Kép feltöltése"
-
-msgid "Upload images"
-msgstr "Képek feltöltése"
+msgid "Upload"
+msgstr ""
 
 msgid "Upload images to start building your tile."
 msgstr "Tölts fel képeket a csempe összeállításához."
 
 msgid "Upload texture"
 msgstr "Textúra feltöltése"
-
-msgid "Uploading"
-msgstr "Feltöltés"
 
 msgid "Uploading…"
 msgstr "Feltöltés…"
@@ -2186,9 +2172,6 @@ msgstr "Karakterlap megtekintése"
 
 msgid "Viewer"
 msgstr "Megtekintő"
-
-msgid "Visibility"
-msgstr "Láthatóság"
 
 msgid "Visibility ( on the map )"
 msgstr "Láthatóság ( a térképen )"
@@ -2250,179 +2233,11 @@ msgstr "A világod térképei"
 msgid "Your world, ready to explore."
 msgstr "A világod, felfedezésre várva."
 
+msgid "Yours"
+msgstr ""
+
 msgid "Zoom in"
 msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
-
-msgid "{0} regions"
-msgstr "{0} terület"
-
-msgid "1 cell = {0} mm"
-msgstr "1 cella = {0} mm"
-
-msgid "Bounds (cells)"
-msgstr "Befoglaló méret (cella)"
-
-msgid "Coordinates locate the top-left corner of each region in the map cell grid."
-msgstr "A koordináták az egyes területek bal felső sarkát jelölik a térkép cellarácsán."
-
-msgid "For {0}: {1} required"
-msgstr "{0}: {1} darab szükséges"
-
-msgid "Grid spacing: {step} cells. X increases right; Y increases down."
-msgstr "Rácsköz: {step} cella. Az X jobbra, az Y lefelé növekszik."
-
-msgid "Height: {0} mm"
-msgstr "Magasság: {0} mm"
-
-msgid "Map placement guide"
-msgstr "Térképes elhelyezési útmutató"
-
-msgid "Match each piece code to its outline. For areas, place boundary pieces along the marked edges."
-msgstr "Az elemeket a kódjukkal jelölt körvonalba helyezd. Területeknél a szegélyelemeket a jelölt élek mentén rakd le."
-
-msgid "Not counted in the parts list"
-msgstr "Nem számít bele az elemjegyzékbe"
-
-msgid "Perimeter: {0} cell edges"
-msgstr "Kerület: {0} cellaél"
-
-msgid "Perimeter: {0} cm"
-msgstr "Kerület: {0} cm"
-
-msgid "Perimeter: {0} cm ({1} mm)"
-msgstr "Kerület: {0} cm ({1} mm)"
-
-msgid "Piece code"
-msgstr "Elemkód"
-
-msgid "Piece codes match the placement guide on page 2. Region quantities and coordinates follow the parts list."
-msgstr "Az elemkódok a 2. oldalon lévő elhelyezési útmutató jelöléseihez tartoznak. Az elemjegyzéket a területenkénti mennyiségek és koordináták követik."
-
-msgid "Placement diagram; not a full-size cutting template."
-msgstr "Elhelyezési ábra, nem méretarányos kivágási sablon."
-
-msgid "Preparing print view…"
-msgstr "Nyomtatási nézet előkészítése…"
-
-msgid "Region placement details"
-msgstr "Területenkénti elhelyezési adatok"
-
-msgid "X, Y (cells)"
-msgstr "X, Y (cella)"
-
-msgid "Match each region code to its outline."
-msgstr "Helyezd az egyes régiókat a kódjukhoz tartozó körvonalra."
-
-msgid "Grid spacing: {0}"
-msgstr "Rácsköz: {0}"
-
-msgid "Equivalent regions share a row and a placement code. Quantities count regions."
-msgstr "Az azonos paraméterű régiók közös sorban és azonos elhelyezési kóddal szerepelnek. A mennyiség a régiók darabszáma."
-
-msgid "Region codes match the placement guide on page 2."
-msgstr "A régiókódok a 2. oldalon található elhelyezési útmutató kódjainak felelnek meg."
-
-msgid "Height (cm)"
-msgstr "Magasság (cm)"
-
-msgid "Height: {0} cm"
-msgstr "Magasság: {0} cm"
-
-msgid "Height in centimetres for {0}"
-msgstr "Magasság centiméterben: {0}"
-
-msgid "cm high"
-msgstr "cm magas"
-
-msgid "Area boundary length: {0} cm"
-msgstr "A terület határának hossza: {0} cm"
-
-msgid "Region area: {areaLabel}"
-msgstr "Régiók területe: {areaLabel}"
-
-msgid "boundary edges"
-msgstr "határél"
-
-msgid "Each included region counts as one piece, including areas."
-msgstr "Minden bevont régió egy darabnak számít, a területeket is beleértve."
-
-msgid "Draw the whole area. Each area region counts as one piece."
-msgstr "Rajzold meg a teljes területet. Minden területrégió egy darabnak számít."
-
-msgid "Regions, dimensions and quantities."
-msgstr "Régiók, méretek és mennyiségek."
-
-msgid "Review suggestions before including."
-msgstr "Bevonás előtt ellenőrizd a javaslatokat."
-
-msgid "Scanning…"
-msgstr "Keresés…"
-
-msgid "Not included"
-msgstr "Nincs bevonva"
-
-msgid "No regions. Add a region to begin."
-msgstr "Nincs régió. Adj hozzá egyet."
-
-msgid "Set scale for dimensions."
-msgstr "A méretekhez állítsd be a léptéket."
-
-msgid "No parts"
-msgstr "Nincs alkatrész"
-
-msgid "Add or include a region."
-msgstr "Adj hozzá vagy vonj be egy régiót."
-
-msgid "Plan changed. Reopen before saving."
-msgstr "A terv módosult. Mentés előtt nyisd meg újra."
-
-msgid "Remove {0} and its outline?"
-msgstr "Törlöd ezt és a körvonalát: {0}?"
-
-msgid "Select: click or arrows + Enter. Deselect: Escape."
-msgstr "Kijelölés: kattintás vagy nyilak + Enter. Megszüntetés: Escape."
-
-msgid "Select a region to edit."
-msgstr "Válassz egy szerkesztendő régiót."
-
-msgid "{0}: drag to draw; Shift to erase."
-msgstr "{0}: húzás a rajzoláshoz; Shift a törléshez."
-
-msgid "{0}: drag to erase."
-msgstr "{0}: húzás a törléshez."
-
-msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
-msgstr "Vastag: kijelölt. Szaggatott: ellenőrzendő vagy kihagyott. Halvány: kihagyott."
-
-msgid "Tile letters: map content. Labels: regions."
-msgstr "Csempebetűk: térképtartalom. Feliratok: régiók."
-
-msgid "Matching regions grouped. Quantity = regions."
-msgstr "Azonos régiók csoportosítva. Mennyiség = régiók."
-
-msgid "Codes identify region outlines."
-msgstr "A kódok a régiók körvonalait jelölik."
-
-msgid "Placement guide: page 2."
-msgstr "Elhelyezési útmutató: 2. oldal."
-
-msgid "Not to scale."
-msgstr "Nem méretarányos."
-
-msgid "No scale. Dimensions in cells."
-msgstr "Nincs lépték. A méretek cellában."
-
-msgid "Enter or blur to apply."
-msgstr "Alkalmazás: Enter vagy kilépés a mezőből."
-
-msgid "Name required"
-msgstr "Név szükséges"
-
-msgid "Small region"
-msgstr "Kis régió"
-
-msgid "Overlapping regions"
-msgstr "Átfedő régiók"
