@@ -23,6 +23,7 @@ import {
 import {
   addSessionMapInputSchema,
   inviteSessionInputSchema,
+  revokeSessionInputSchema,
   sessionInputSchema,
   sessionTileVisibilityInputSchema,
   setSessionRoleInputSchema,
@@ -362,6 +363,41 @@ export const gameSessionRouter = router({
           });
       });
       await notifySessionMaps(input.sessionId);
+    }),
+  revoke: protectedProcedure
+    .input(revokeSessionInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      const { session, userId } = await db.transaction(async (tx) => {
+        const access = await lockSession(
+          tx,
+          input.sessionId,
+          ctx.auth.user.id,
+          true
+        );
+        const session = access.session;
+        const [removed] = await tx
+          .delete(sessionMember)
+          .where(
+            and(
+              eq(sessionMember.sessionId, session.id),
+              eq(sessionMember.userId, input.userId),
+              inArray(sessionMember.role, ['player', 'viewer'])
+            )
+          )
+          .returning({ userId: sessionMember.userId });
+        if (!removed)
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: ctx.i18n.t(
+              msg`Only players and viewers can be removed from a session`
+            ),
+          });
+        return { session, userId: removed.userId };
+      });
+      // Kicked clients refetch the session on these channels, the access
+      // check fails, and they are signed out of the session.
+      await notifySessionMaps(session.id);
+      return { userId };
     }),
 });
 
