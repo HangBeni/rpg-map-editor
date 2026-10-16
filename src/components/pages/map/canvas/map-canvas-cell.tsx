@@ -121,7 +121,7 @@ export const MapCanvasCell = memo(function MapCanvasCell({
     <div
       aria-label={`${column}, ${row}`}
       className={cn(
-        'pointer-events-auto absolute transition-colors hover:bg-zinc-800/30',
+        'pointer-events-auto absolute transition-colors hover:bg-accent/30',
         'data-[drop-hover=true]:bg-sky-950/40 data-[drop-hover=true]:outline-1 data-[drop-hover=true]:outline-sky-400',
         selected && 'outline-2 outline-emerald-500',
         highlighted && 'bg-amber-400/15 ring-2 ring-amber-400'
@@ -218,7 +218,7 @@ export const MapCanvasCell = memo(function MapCanvasCell({
         />
       )}
       {unfoggedTokens.length > 1 && (
-        <span className='pointer-events-none absolute right-0 bottom-0 z-10 rounded bg-slate-950 px-0.5 text-[9px] text-amber-200'>
+        <span className='pointer-events-none absolute right-0 bottom-0 z-10 rounded bg-popover px-0.5 text-[9px] text-primary'>
           {unfoggedTokens.length}
         </span>
       )}

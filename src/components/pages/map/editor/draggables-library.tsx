@@ -60,7 +60,7 @@ export function DraggablesSidebar(
         className='min-h-0 flex-1'
         onValueChange={(tab) => setActiveTab(tab as DraggablesSidebarTabs)}
         value={playMode ? 'tokens' : activeTab}>
-        <TabsList className='w-full overflow-hidden rounded-none *:min-w-max'>
+        <TabsList className='w-full flex-wrap rounded-none group-data-[orientation=horizontal]/tabs:h-auto *:min-h-11 *:min-w-max'>
           {baseTabs
             .filter((tab) => !playMode || tab.value === 'tokens')
             .map((tab) => (

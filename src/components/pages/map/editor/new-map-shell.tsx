@@ -47,16 +47,12 @@ export function NewMapShell() {
     },
   });
   return (
-    <div className='relative z-10 flex size-full items-center justify-center p-6'>
-      <div className='w-full max-w-md rounded-lg border border-zinc-800 bg-zinc-950/80 p-6 shadow-[0_0_80px_rgba(34,197,94,0.12)]'>
+    <div className='relative z-10 flex size-full min-h-0 flex-col items-center overflow-y-auto px-4 pt-20 pb-24'>
+      <div className='pxl-scroll my-auto w-full max-w-md shrink-0'>
         <div className='space-y-2'>
-          <p className='text-xs font-semibold tracking-[0.24em] text-emerald-400 uppercase'>
-            {t`New map`}
-          </p>
-          <h1 className='text-2xl font-semibold tracking-tight'>
-            {t`Set up a new map`}
-          </h1>
-          <p className='text-sm leading-6 text-zinc-500'>
+          <p className='text-sm font-semibold text-primary'>{t`New map`}</p>
+          <h1 className='text-4xl tracking-tight'>{t`Set up a new map`}</h1>
+          <p className='text-sm leading-6 text-muted-foreground'>
             {t`Start with a 16×16 grid. Your map grows as you add content.`}
           </p>
         </div>
@@ -74,7 +70,7 @@ export function NewMapShell() {
               />
             )}
           </form.AppField>
-          <form.SubmitButton className='mt-2 bg-emerald-600 text-emerald-950'>
+          <form.SubmitButton className='mt-2 bg-primary text-primary-foreground'>
             {t`Create map`}
           </form.SubmitButton>
         </form.Form>
