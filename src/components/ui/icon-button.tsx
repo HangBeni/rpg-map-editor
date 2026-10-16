@@ -27,11 +27,13 @@ export function IconButton({
         <Button
           aria-label={label}
           className={cn(
-            'size-8 text-zinc-400 hover:text-zinc-100',
-            variant === 'default' && 'bg-transparent hover:bg-zinc-800',
-            variant === 'ghost' && 'bg-transparent hover:bg-zinc-800',
-            active && 'bg-emerald-600 text-emerald-950 hover:bg-emerald-500'
+            'size-8 text-muted-foreground hover:text-accent-foreground',
+            variant === 'default' && 'bg-transparent hover:bg-accent',
+            variant === 'ghost' && 'bg-transparent hover:bg-accent',
+            active &&
+              'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
           )}
+          aria-pressed={active}
           disabled={disabled}
           onClick={onClick}
           size='icon'

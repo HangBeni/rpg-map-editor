@@ -38,8 +38,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       },
       {
         name: 'viewport',
-        content:
-          'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1',
+        content: 'width=device-width, initial-scale=1',
       },
       {
         title: loaderData?.title,
@@ -71,7 +70,7 @@ function RootDocument({
 }) {
   const screen = useLocation().pathname.startsWith('/session-screen/');
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className='pxl' suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

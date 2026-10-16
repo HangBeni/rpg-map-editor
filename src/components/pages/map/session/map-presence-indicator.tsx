@@ -39,7 +39,7 @@ export function MapPresenceIndicator({
           aria-label={statusLabel}
           className={cn(
             'inline-flex items-center justify-center gap-1 px-2 text-xs',
-            isError && 'border-rose-500/60 text-rose-300'
+            isError && 'border-destructive/60 text-destructive'
           )}
           role='status'>
           <div className='size-1.5 rounded-full bg-linear-to-br from-green-600 to-green-300' />
