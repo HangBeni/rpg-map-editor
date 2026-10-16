@@ -12,7 +12,7 @@ export function FieldLayout({
   children,
   ...props
 }: ComponentProps<'div'> & {
-  id: string;
+  id?: string;
   label?: string;
   required?: boolean;
   error?: string;
@@ -35,7 +35,7 @@ export function FieldLayout({
       {children}
       {error && (
         <p
-          id={`${id}-error`}
+          id={id ? `${id}-error` : undefined}
           className={cn(
             'text-sm font-medium text-destructive',
             errorClassName
