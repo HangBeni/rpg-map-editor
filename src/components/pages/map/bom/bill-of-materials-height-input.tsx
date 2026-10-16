@@ -19,8 +19,7 @@ export function HeightInput({
       aria-label={label}
       className={cn(
         'h-8 w-28 text-xs tabular-nums',
-        height === null &&
-          'border-amber-500/70 placeholder:text-amber-700 dark:placeholder:text-amber-400'
+        height === null && 'border-amber-500/70 placeholder:text-warning'
       )}
       type='number'
       min='0.001'

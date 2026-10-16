@@ -57,7 +57,7 @@ export function BuildRegionToolbar({
       <div
         role='group'
         aria-label={t`Map tools`}
-        className='flex items-center gap-0.5 rounded-lg bg-muted p-0.5'>
+        className='flex flex-wrap items-center gap-0.5 rounded-lg bg-muted p-0.5'>
         <ModeButton
           icon={<MousePointer2 className='size-3.5' />}
           label={t`Select`}

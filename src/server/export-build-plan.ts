@@ -30,9 +30,6 @@ const exportBuildPlanSchema = z.object({
   sparePercent: z.number().int().min(0).max(100),
 });
 
-const escapeCsv = (value: string) =>
-  `"${(/^[=+\-@\t\r]/.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
-
 export const exportBuildPlan = createServerFn({ method: 'POST' })
   .validator(exportBuildPlanSchema)
   .handler(async ({ data }) => {
@@ -120,9 +117,6 @@ export const exportBuildPlan = createServerFn({ method: 'POST' })
       headers.join('\t'),
       ...rows.map((row) => row.join('\t')),
     ].join('\n');
-    const csv = [...notes.map((note) => [note]), [], headers, ...rows]
-      .map((row) => row.map(escapeCsv).join(','))
-      .join('\r\n');
     const html =
       '<!doctype html>' +
       renderToStaticMarkup(
@@ -135,5 +129,5 @@ export const exportBuildPlan = createServerFn({ method: 'POST' })
         })
       );
 
-    return { text, csv, html };
+    return { text, html };
   });

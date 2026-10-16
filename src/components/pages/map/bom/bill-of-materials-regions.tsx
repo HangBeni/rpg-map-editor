@@ -63,7 +63,7 @@ export function BuildPlanRegions({
   return (
     <TabsContent value='regions' className='min-h-0 overflow-y-auto p-3'>
       <div className='mb-3 space-y-2'>
-        <div className='flex gap-2'>
+        <div className='flex flex-wrap gap-2'>
           <Button type='button' size='sm' onClick={add}>
             <Plus className='size-3.5' />
             {t`Add region`}
@@ -115,12 +115,12 @@ export function BuildPlanRegions({
                 {regionSize(region)}
               </p>
               {!selectedPart && (
-                <p className='text-xs text-amber-700 dark:text-amber-400'>{t`Not included`}</p>
+                <p className='text-xs text-warning'>{t`Not included`}</p>
               )}
             </div>
           </div>
           <div
-            className='grid grid-cols-2 gap-1.5'
+            className='grid grid-cols-1 gap-1.5 sm:grid-cols-2'
             role='group'
             aria-label={t`Shape`}>
             {shapes.map((shape) => (

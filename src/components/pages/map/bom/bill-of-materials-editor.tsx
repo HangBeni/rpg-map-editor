@@ -250,7 +250,7 @@ export function BuildPlanEditor({
     setSelected(id);
     setView('regions');
   };
-  const exportList = async (kind: 'copy' | 'csv' | 'print') => {
+  const exportList = async (kind: 'copy' | 'print') => {
     setError('');
     // Open during the click, before awaiting the server, to retain user activation.
     const popup =
@@ -266,7 +266,7 @@ export function BuildPlanEditor({
       popup.document.body.textContent = t`Preparing print view…`;
     }
     try {
-      const { text, csv, html } = await exportBuildPlan({
+      const { text, html } = await exportBuildPlan({
         data: {
           mapId,
           name,
@@ -278,16 +278,6 @@ export function BuildPlanEditor({
       if (kind === 'copy') {
         await navigator.clipboard.writeText(text);
         setStatus(t`Parts list copied`);
-      } else if (kind === 'csv') {
-        const url = URL.createObjectURL(
-          new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' })
-        );
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${name.replace(/[^\p{L}\p{N}_-]/gu, '-') || 'map'}-bom.csv`;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setStatus(t`CSV exported`);
       } else if (popup && !popup.closed) {
         popup.document.open();
         popup.document.writeln(html);
@@ -320,7 +310,7 @@ export function BuildPlanEditor({
         setView(event.key === '1' ? 'regions' : 'parts');
         setHovered([]);
       }}
-      className='flex min-h-0 flex-1 flex-col gap-3'>
+      className='flex min-h-168 shrink-0 flex-col gap-3 min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:shrink'>
       <div
         inert={save.isPending}
         className='flex min-h-0 flex-1 flex-col gap-3'>
@@ -357,7 +347,7 @@ export function BuildPlanEditor({
               className='hidden text-xs text-muted-foreground xl:block'>{t`Converts cells into real-world sizes.`}</p>
           </div>
         </div>
-        <div className='grid min-h-0 flex-1 grid-rows-[minmax(130px,0.85fr)_minmax(0,1fr)] gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(360px,440px)] min-[900px]:grid-rows-[minmax(0,1fr)]'>
+        <div className='grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(130px,0.85fr)_minmax(0,1fr)] gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(360px,440px)] min-[900px]:grid-rows-[minmax(0,1fr)]'>
           <BuildRegionPreview
             map={map}
             regions={allRegions}
@@ -431,7 +421,7 @@ export function BuildPlanEditor({
             {attentionCount > 0 && (
               <button
                 type='button'
-                className='flex shrink-0 items-center gap-2 border-t bg-amber-500/5 px-3 py-2 text-left text-xs text-amber-700 dark:text-amber-400'
+                className='flex shrink-0 items-center gap-2 border-t bg-amber-500/5 px-3 py-2 text-left text-xs text-warning'
                 onClick={() => {
                   const first = allRegions.find((item) => !!warnings(item));
                   if (first) selectForEditing(first.id);
@@ -447,7 +437,7 @@ export function BuildPlanEditor({
       {latestVersion > plan.version && (
         <p
           role='alert'
-          className='shrink-0 text-xs text-amber-700 dark:text-amber-400'>{t`Plan changed. Reopen before saving.`}</p>
+          className='shrink-0 text-xs text-warning'>{t`Plan changed. Reopen before saving.`}</p>
       )}
       {error && (
         <p
@@ -489,10 +479,6 @@ export function BuildPlanEditor({
               <DropdownMenuItem onClick={() => exportList('copy')}>
                 <Clipboard />
                 {t`Copy as text`}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => exportList('csv')}>
-                <Download />
-                {t`Download CSV`}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => exportList('print')}>
                 <Printer />
