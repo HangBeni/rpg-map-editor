@@ -2,18 +2,17 @@ import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
 import type * as React from 'react';
 
+import { FileField } from '@/components/fields/file-field';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   gmHelperNoteFormSchema,
   type GmHelperNote,
 } from '@/db/schemas/gm-helper-note/validation';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { withForm } from '@/utils/form';
-import { getFieldErrorMessage } from '@/utils/form-errors';
 import { getGmHelperNoteFormDefaults } from '@/utils/gm-helper-note';
+import { imageFileExtensions } from '@/utils/image-upload';
 
 export const GmHelperNoteForm = withForm({
   defaultValues: getGmHelperNoteFormDefaults(),
@@ -44,7 +43,7 @@ export const GmHelperNoteForm = withForm({
         submitDisabled={pending}>
         <fieldset
           disabled={pending}
-          className='grid gap-4 overflow-y-auto pr-1'>
+          className='grid gap-4 overflow-y-auto pr-1 pl-2'>
           <form.AppField name='name'>
             {({ TextField }) => (
               <TextField label={t`Name`} autoFocus maxLength={120} />
@@ -93,47 +92,24 @@ export const GmHelperNoteForm = withForm({
             <div className='grid gap-3'>
               <div className='grid gap-2'>
                 <form.AppField name='files'>
-                  {(field) => {
-                    const error = getFieldErrorMessage(field);
-                    return (
-                      <>
-                        <Label htmlFor={field.name}>
-                          {kind === 'image' ? t`Picture files` : t`Audio file`}
-                        </Label>
-                        <Input
-                          id={field.name}
-                          name={field.name}
-                          type='file'
-                          multiple={kind === 'image'}
-                          aria-invalid={!!error}
-                          accept={
-                            kind === 'image'
-                              ? 'image/jpeg,image/png,image/webp'
-                              : '.mp3,.wav,audio/mpeg,audio/wav,audio/x-wav'
-                          }
-                          onBlur={field.handleBlur}
-                          onChange={(event) => {
-                            void discardUpload();
-                            const selected = event.target.files;
-                            field.handleChange(
-                              kind === 'image'
-                                ? selected
-                                  ? Array.from(selected)
-                                  : null
-                                : selected?.[0]
-                                  ? [selected[0]]
-                                  : null
-                            );
-                          }}
-                        />
-                        {error && (
-                          <p role='alert' className='text-sm text-destructive'>
-                            {error}
-                          </p>
-                        )}
-                      </>
-                    );
-                  }}
+                  {(field) => (
+                    <FileField
+                      label={
+                        kind === 'image' ? t`Picture files` : t`Audio file`
+                      }
+                      allowed={
+                        kind === 'image'
+                          ? imageFileExtensions
+                          : ['.mp3', '.wav']
+                      }
+                      multiple={kind === 'image'}
+                      value={field.state.value ?? []}
+                      onChange={(files) => {
+                        void discardUpload();
+                        field.handleChange(files.length ? files : null);
+                      }}
+                    />
+                  )}
                 </form.AppField>
                 <p className='text-xs text-folio-muted'>
                   {kind === 'image'

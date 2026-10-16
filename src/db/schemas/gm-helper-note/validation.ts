@@ -64,12 +64,18 @@ export const gmHelperNoteCreateSchema = z
         value.imageAssetIds?.length ||
         value.altText != null)
     )
-      context.addIssue({ code: 'custom', message: 'Text notes need text only' });
+      context.addIssue({
+        code: 'custom',
+        message: 'Text notes need text only',
+      });
     if (
       value.kind === 'image' &&
       (!value.imageAssetIds?.length || value.textBody || value.assetId)
     )
-      context.addIssue({ code: 'custom', message: 'Image notes need pictures only' });
+      context.addIssue({
+        code: 'custom',
+        message: 'Image notes need pictures only',
+      });
     if (
       value.kind === 'audio' &&
       (!value.assetId ||
@@ -77,7 +83,10 @@ export const gmHelperNoteCreateSchema = z
         value.imageAssetIds?.length ||
         value.altText != null)
     )
-      context.addIssue({ code: 'custom', message: 'Audio notes need audio only' });
+      context.addIssue({
+        code: 'custom',
+        message: 'Audio notes need audio only',
+      });
   });
 
 export const gmHelperNoteUpdateSchema = z.object({
