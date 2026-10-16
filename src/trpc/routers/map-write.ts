@@ -15,6 +15,7 @@ import {
   tileDefinition,
   tileShare,
 } from '@/db/schema';
+import { mapMemberDeleteSchema } from '@/db/schemas/map-member/validation';
 import {
   mapInsertSchema,
   mapShareInputSchema,
@@ -438,5 +439,58 @@ export const mapWriteRouter = router({
       publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
 
       return { sharedCount: targetUserIds.length };
+    }),
+  revokeShare: protectedProcedure
+    .input(mapMemberDeleteSchema)
+    .mutation(async ({ ctx, input }) => {
+      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: ctx.i18n.t(
+            msg`You do not have permission to modify this map`
+          ),
+        });
+      }
+
+      const [selectedMap] = await db
+        .select({ id: map.id, kind: map.kind })
+        .from(map)
+        .where(eq(map.id, input.mapId))
+        .limit(1);
+      if (!selectedMap) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: ctx.i18n.t(msg`Map not found`),
+        });
+      }
+
+      if (selectedMap.kind === 'play') {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: ctx.i18n.t(
+            msg`Play maps use session membership and cannot be shared individually`
+          ),
+        });
+      }
+
+      // The owner is never a mapMember row, so no extra guard is needed.
+      const removed = await db
+        .delete(mapMember)
+        .where(
+          and(
+            eq(mapMember.mapId, input.mapId),
+            eq(mapMember.userId, input.userId)
+          )
+        )
+        .returning({ userId: mapMember.userId });
+
+      // Notify all connected clients that the sharing list changed.
+      publishCollectionChange(RefetchChannel.mapSharedWith);
+      publishCollectionChange(RefetchChannel.mapList);
+      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
+      publishCollectionChange(RefetchChannel.mapTokens(input.mapId));
+      publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
+
+      return { revokedCount: removed.length };
     }),
 });
