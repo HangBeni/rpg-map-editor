@@ -70,7 +70,7 @@ function TokenTemplateCard({
         aria-hidden='true'
         data-token-type={category}
         className={cn(
-          'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-zinc-950/95 text-lg font-bold uppercase',
+          'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-popover text-lg font-bold uppercase',
           tokenTypeSelectedClasses
         )}>
         {template.iconAsset?.url ? (
@@ -148,7 +148,7 @@ export default function TokenContentLibary({
       data-token-drag-cancel-zone='true'>
       <div className='border-b p-3'>
         <div className='flex items-center gap-2 text-sm font-semibold'>
-          <FileQuestion className='size-4 text-sky-500' />
+          <FileQuestion className='size-4 text-primary' />
           {t`Tokens`}
         </div>
       </div>

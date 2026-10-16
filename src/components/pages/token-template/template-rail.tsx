@@ -208,9 +208,11 @@ export function TemplateRailItem({
       )}
       <Link
         className={cn(
-          'flex h-full w-full items-start overflow-y-scroll rounded-sm border border-transparent p-3 pr-10 text-left text-sm ring-sidebar-ring outline-hidden hover:bg-accent focus-visible:ring-2',
+          'pxl-token-template flex h-full w-full items-start overflow-y-scroll rounded-sm border border-transparent p-3 pr-10 text-left text-sm ring-sidebar-ring outline-hidden hover:bg-accent focus-visible:ring-2',
           active && 'border-l-2 border-border border-l-foreground bg-background'
         )}
+        data-token-type={type}
+        aria-current={active ? 'page' : undefined}
         params={{ id: to }}
         to='/token/$id'
         onClick={closeSidebar}>

@@ -42,7 +42,7 @@ export function MapTokenStackPopover({
       <PopoverTrigger asChild>
         <Button
           aria-label={t`${tokens.length} tokens on this cell`}
-          className='size-9 border-slate-600 text-sm'
+          className='size-9 border-border text-sm'
           onClick={(event) => event.stopPropagation()}
           onKeyDown={(event) => event.stopPropagation()}
           onPointerDown={(event) => event.stopPropagation()}
@@ -61,7 +61,7 @@ export function MapTokenStackPopover({
         onPointerDown={(event) => event.stopPropagation()}
         side='right'
         sideOffset={8}>
-        <div className='flex h-8 items-center justify-between border-b border-zinc-800/80 px-2 text-[10px] font-semibold text-zinc-400 uppercase'>
+        <div className='flex h-8 items-center justify-between border-b border-border px-2 text-[10px] font-semibold text-muted-foreground uppercase'>
           <span>{t`Tokens`}</span>
           <span>{tokens.length}</span>
         </div>

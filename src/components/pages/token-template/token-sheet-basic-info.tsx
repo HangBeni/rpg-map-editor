@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Globe2, Images, Minus, Plus } from 'lucide-react';
-import type { RefObject } from 'react';
 
+import { FileField } from '@/components/fields/file-field';
 import type { TokenMetadataFormApi } from '@/components/pages/token-template/metadata-section-tabs';
 import { TypeSelect } from '@/components/pages/token-template/type-select';
 import { Button } from '@/components/ui/button';
@@ -13,9 +13,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/utils';
+import { imageFileExtensions } from '@/utils/image-upload';
 import {
   tokenTypeBadgeClasses,
-  tokenTypeHoverBorderClasses,
   tokenTypeSelectedClasses,
 } from '@/utils/token-sheet-styles';
 import { iconPresets } from '@/utils/token-template';
@@ -24,13 +24,11 @@ type TokenTemplateFormApi = TokenMetadataFormApi;
 
 export function BasicInfoSection({
   assetPreview,
-  fileInputRef,
   form,
   onUpload,
   uploading,
 }: {
   assetPreview: string | null;
-  fileInputRef: RefObject<HTMLInputElement | null>;
   form: TokenTemplateFormApi;
   onUpload: (file: File) => Promise<void>;
   uploading: boolean;
@@ -45,7 +43,6 @@ export function BasicInfoSection({
           <div className='grid w-full max-w-52 min-w-0 gap-3 justify-self-center'>
             <IconPresetField
               assetPreview={assetPreview}
-              fileInputRef={fileInputRef}
               form={form}
               onUpload={onUpload}
               uploading={uploading}
@@ -204,14 +201,12 @@ export function TokenSizeField({
 
 export function IconPresetField({
   assetPreview,
-  fileInputRef,
   form,
   onUpload,
   uploading,
   tokenType,
 }: {
   assetPreview: string | null;
-  fileInputRef: RefObject<HTMLInputElement | null>;
   form: TokenTemplateFormApi;
   onUpload: (file: File) => Promise<void>;
   uploading: boolean;
@@ -224,30 +219,13 @@ export function IconPresetField({
   };
   return (
     <div className='relative grid gap-3'>
-      <input
-        accept='image/jpeg,image/png,image/webp'
-        className='hidden'
-        onChange={async (event) => {
-          const file = event.target.files?.[0];
-          event.target.value = '';
-          if (file) await onUpload(file);
-        }}
-        ref={fileInputRef}
-        type='file'
-      />
-      <Button
+      <div
         data-token-type={tokenType}
-        className={cn(
-          'flex aspect-square h-auto w-full flex-col gap-2 overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft p-0 hover:bg-accent hover:text-foreground',
-          tokenTypeHoverBorderClasses
-        )}
-        aria-label={t`Upload image`}
-        onClick={() => fileInputRef.current?.click()}
-        type='button'>
+        className='flex aspect-square h-auto w-full flex-col items-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft p-0'>
         {assetPreview ? (
           <img alt='' className='size-full object-cover' src={assetPreview} />
         ) : (
-          <>
+          <div className='grid place-items-center'>
             <form.Subscribe
               selector={(state) => state.values.metadata.iconPreset}>
               {(iconPreset) => (
@@ -257,12 +235,20 @@ export function IconPresetField({
                 </span>
               )}
             </form.Subscribe>
-            <span className='text-xs'>
-              {uploading ? t`Uploading…` : t`Upload image`}
-            </span>
-          </>
+          </div>
         )}
-      </Button>
+      </div>
+      <FileField
+        label={t`Icon image`}
+        allowed={imageFileExtensions}
+        disabled={uploading}
+        optional
+        value={[]}
+        onChange={(files) => {
+          const file = files[0];
+          if (file) void onUpload(file);
+        }}
+      />
       <form.AppField name='metadata.iconPreset'>
         {(iconPresetField) => (
           <>
@@ -272,7 +258,7 @@ export function IconPresetField({
                   type='button'
                   size='icon'
                   variant='ghost'
-                  className='absolute -top-2 -left-2'>
+                  className='absolute -top-2 -left-4'>
                   <Images />
                 </Button>
               </DropdownMenuTrigger>

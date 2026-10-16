@@ -126,14 +126,14 @@ export function MapTokenMarker({
             {...listeners}
             aria-label={name}
             className={cn(
-              'flex items-center justify-center rounded-full border bg-zinc-950/95 text-sm font-bold uppercase',
+              'flex items-center justify-center rounded-full border bg-popover text-sm font-bold uppercase',
               !disableDrag && 'touch-none',
               canEdit && !disableDrag
                 ? 'cursor-grab active:cursor-grabbing'
                 : 'cursor-pointer',
               tokenTypeSelectedClasses,
               selected &&
-                'ring-2 ring-white/80 ring-offset-2 ring-offset-zinc-950',
+                'ring-2 ring-primary ring-offset-2 ring-offset-background',
               isDragging && 'opacity-40',
               rotation.isRotating && 'cursor-crosshair'
             )}
@@ -207,8 +207,8 @@ export function MapTokenStackRow({
   return (
     <div
       className={cn(
-        'flex min-h-11 min-w-0 items-center gap-2 border-b border-zinc-800/70 px-2 last:border-b-0',
-        selected && 'bg-white/10'
+        'flex min-h-11 min-w-0 items-center gap-2 border-b border-border px-2 last:border-b-0',
+        selected && 'bg-accent'
       )}
       data-token-type={tokenType}
       onPointerDown={(event) => event.stopPropagation()}>
@@ -217,10 +217,10 @@ export function MapTokenStackRow({
         {...listeners}
         aria-label={t`Drag ${name}`}
         className={cn(
-          'flex size-11 shrink-0 touch-none items-center justify-center rounded-full border bg-zinc-950/95',
+          'flex size-11 shrink-0 touch-none items-center justify-center rounded-full border bg-popover',
           canEdit ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
           tokenTypeSelectedClasses,
-          selected && 'ring-1 ring-white/70',
+          selected && 'ring-1 ring-primary',
           isDragging && 'opacity-40'
         )}
         data-token-type={tokenType}
@@ -246,7 +246,7 @@ export function MapTokenStackRow({
               if (!moveOnly) onView();
             }}
             type='button'>
-            <span className='block truncate text-[11px] leading-4 font-medium text-zinc-100'>
+            <span className='block truncate text-[11px] leading-4 font-medium text-foreground'>
               {name}
             </span>
             <span
@@ -264,7 +264,7 @@ export function MapTokenStackRow({
       {!moveOnly && (
         <button
           aria-label={t`View ${name} character sheet`}
-          className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-amber-500/15 hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
+          className='flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
           onClick={(event) => {
             event.stopPropagation();
             if (!moveOnly) onView();
@@ -277,7 +277,7 @@ export function MapTokenStackRow({
       {canRemove && canEdit && (
         <button
           aria-label={t`Remove ${name}`}
-          className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-200 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none'
+          className='flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
           onClick={(event) => {
             event.stopPropagation();
             onRemove();

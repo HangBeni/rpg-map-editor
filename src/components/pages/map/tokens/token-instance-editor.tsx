@@ -4,7 +4,7 @@ import { useSelector } from '@tanstack/react-form';
 import { useQuery } from '@tanstack/react-query';
 import { useBlocker, useRouteContext } from '@tanstack/react-router';
 import { Save, Swords } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import BlockerDialog from '@/components/blocker-dialog';
@@ -71,7 +71,6 @@ export function TokenInstanceEditor({
   const { t, i18n } = useLingui();
   const isMobile = useIsMobile();
   const [closeRequested, setCloseRequested] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadedIcon, setUploadedIcon] = useState<{
     id: string;
     file: File;
@@ -320,7 +319,6 @@ export function TokenInstanceEditor({
                           <IconPresetField
                             form={appearanceForm}
                             assetPreview={assetPreview}
-                            fileInputRef={fileInputRef}
                             onUpload={handleIconUpload}
                             uploading={uploading}
                             tokenType={tokenType}
