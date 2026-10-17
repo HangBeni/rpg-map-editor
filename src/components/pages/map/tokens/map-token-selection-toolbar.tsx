@@ -47,9 +47,7 @@ export function MapTokenSelectionToolbar({
     <div
       className={cn(
         'absolute left-1/2 z-30 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto overscroll-x-contain rounded-lg border border-border bg-popover p-1 shadow-lg md:max-w-[calc(100%-5rem)] md:flex-wrap md:justify-center md:gap-1 md:overflow-visible [&_button]:size-11 md:[&_button]:size-9',
-        sessionToolbar === 'open'
-          ? 'top-35'
-          : sessionToolbar === 'closed' && 'top-22'
+        sessionToolbar === 'open' ? 'top-35' : 'top-22'
       )}
       data-token-drag-cancel-zone='true'
       data-token-selection-toolbar='true'

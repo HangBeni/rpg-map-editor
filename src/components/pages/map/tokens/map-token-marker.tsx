@@ -152,7 +152,7 @@ export function MapTokenMarker({
             style={{
               width: markerSize,
               height: markerSize,
-              fontSize: Math.max(10, cellSize * gridSize * 0.3),
+              fontSize: cellSize * gridSize * 0.3,
               transform: `rotate(${rotation.previewRotation}deg)`,
             }}
             type='button'>

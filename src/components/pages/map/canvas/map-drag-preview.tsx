@@ -24,7 +24,7 @@ export function MapDragPreview({
       style={{
         width: previewSize,
         height: previewSize,
-        fontSize: Math.max(10, previewSize * 0.375),
+        fontSize: previewSize * 0.375,
       }}
       className={cn(
         'relative flex items-center justify-center rounded-full border text-sm font-bold uppercase shadow-xl',
