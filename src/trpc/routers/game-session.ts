@@ -1,14 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import {
-  and,
-  asc,
-  desc,
-  DrizzleQueryError,
-  eq,
-  inArray,
-  sql,
-} from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { ulid } from 'ulidx';
 
 import { db } from '@/db';
@@ -30,6 +22,7 @@ import {
   startSessionInputSchema,
   switchSessionMapInputSchema,
 } from '@/db/schemas/game-session/validation';
+import { retrySerializationFailure } from '@/db/retry';
 import {
   joinSession,
   lockSession,
@@ -42,27 +35,6 @@ import { listPresence } from '@/server/presence';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
-
-async function retrySerializationFailure<T>(operation: () => Promise<T>) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await operation();
-    } catch (error) {
-      const cause = error instanceof DrizzleQueryError ? error.cause : error;
-      if (
-        attempt >= 2 ||
-        !(cause instanceof Error) ||
-        !('code' in cause) ||
-        cause.code !== '40001'
-      )
-        throw error;
-      // Brief jittered backoff avoids repeated collisions with session activity.
-      await new Promise((resolve) =>
-        setTimeout(resolve, 25 * 2 ** attempt + Math.random() * 25)
-      );
-    }
-  }
-}
 
 async function notifySessionMaps(sessionId: string) {
   publishCollectionChange(RefetchChannel.sessionDiscovery);

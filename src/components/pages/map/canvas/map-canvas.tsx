@@ -238,6 +238,7 @@ export function MapCanvas(props: MapCanvasProps) {
           }
         }}>
         <MapCanvasScene
+          movementPreview={props.movementPreview}
           activeTile={activeTile}
           fogHidden={fogHidden}
           fogHighlight={fogHighlight}

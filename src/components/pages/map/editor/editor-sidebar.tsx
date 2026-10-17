@@ -202,7 +202,7 @@ export function EditorSidePanel({
     },
     [onOpenChange, setStoredOpen]
   );
-  const label = open ? t`Close ${title}` : t`Open ${title}`;
+  const label = open ? t`Close` : title;
   const closeIfSheet = React.useCallback(() => {
     if (isSheet) setOpen(false);
   }, [isSheet, setOpen]);

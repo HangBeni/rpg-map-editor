@@ -9,6 +9,7 @@ import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import type { EditorTool, ParsedCell } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
 import { type GridBounds } from '@/utils/map-grid';
+import type { TokenMovementPreview } from '@/utils/token-movement';
 
 import { type MapAreaBounds } from './map-canvas-area';
 
@@ -45,6 +46,7 @@ export interface MapCanvasProps {
   onTileStroke: (changes: TileStrokeChange[]) => Promise<void>;
   disableTokenDrag: boolean;
   dragging: boolean;
+  movementPreview?: TokenMovementPreview | null;
   focusRequest?: MapFocusRequest | null;
   viewRequest?: MapViewRequest | null;
   notesByPosition: ReadonlyMap<string, Note[]>;

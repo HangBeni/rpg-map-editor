@@ -60,15 +60,25 @@ export const mapChunksInputSchema = z
   );
 
 export const getMapByIdInputSchema = z.union([
-  mapIdInputSchema.nullish().transform((id) => ({
-    id,
-    includeChunks: true,
-    forPreview: false,
-  })),
+  mapIdInputSchema
+    .nullish()
+    .transform((id) => ({
+      id,
+      includeChunks: true,
+      forPreview: false,
+      minX: undefined,
+      maxX: undefined,
+      minY: undefined,
+      maxY: undefined,
+    })),
   z.object({
     id: mapIdInputSchema,
     includeChunks: z.boolean().default(true),
     forPreview: z.boolean().default(false),
+    minX: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE).optional(),
+    maxX: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE).optional(),
+    minY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE).optional(),
+    maxY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE).optional(),
   }),
 ]);
 

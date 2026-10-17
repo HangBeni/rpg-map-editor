@@ -24,6 +24,7 @@ import {
   type TokenInstance,
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
+import { retrySerializationFailure } from '@/db/retry';
 import { withMapSessionActivity } from '@/db/session-cleanup';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
@@ -206,31 +207,32 @@ export const tokenRouter = router({
       metadata.description = template.description;
       // New instances inherit the template portrait until an instance override is saved.
       delete metadata.iconAssetId;
-      const created = await withMapBounds(input.mapId, async (tx) => {
-        const [created] = await tx
-          .insert(tokenInstance)
-          .values({
-            id: input.id,
-            mapId: input.mapId,
-            templateId: input.templateId,
-            posX: input.posX,
-            posY: input.posY,
-            metadata,
-            ownerId: auth.user.id,
-            modifiedBy: auth.user.id,
-          })
-          .returning();
+      const created = await retrySerializationFailure(() =>
+        withMapBounds(input.mapId, async (tx) => {
+          const [created] = await tx
+            .insert(tokenInstance)
+            .values({
+              id: input.id,
+              mapId: input.mapId,
+              templateId: input.templateId,
+              posX: input.posX,
+              posY: input.posY,
+              metadata,
+              ownerId: auth.user.id,
+              modifiedBy: auth.user.id,
+            })
+            .returning();
 
-        if (!created) {
-          throw new TRPCError({
-            code: 'INTERNAL_SERVER_ERROR',
-            message: i18n.t(msg`Failed to place token`),
-          });
-        }
-        return created;
-      });
+          if (!created) {
+            throw new TRPCError({
+              code: 'INTERNAL_SERVER_ERROR',
+              message: i18n.t(msg`Failed to place token`),
+            });
+          }
+          return created;
+        })
+      );
       publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-      publishCollectionChange(RefetchChannel.mapList);
       publishCollectionChange(
         RefetchChannel.mapTokens(input.mapId),
         created.id
@@ -278,33 +280,34 @@ export const tokenRouter = router({
         });
       }
 
-      await withMapBounds(existingToken.mapId, async (tx) => {
-        const [updated] = await tx
-          .update(tokenInstance)
-          .set({
-            posX: input.posX,
-            posY: input.posY,
-            modifiedBy: auth.user.id,
-            version: sql`${tokenInstance.version} + 1`,
-          })
-          .where(
-            and(
-              eq(tokenInstance.id, input.id),
-              eq(tokenInstance.version, input.expectedVersion),
-              tokenVisibleThroughFog(selectedMap.role)
+      await retrySerializationFailure(() =>
+        withMapBounds(existingToken.mapId, async (tx) => {
+          const [updated] = await tx
+            .update(tokenInstance)
+            .set({
+              posX: input.posX,
+              posY: input.posY,
+              modifiedBy: auth.user.id,
+              version: sql`${tokenInstance.version} + 1`,
+            })
+            .where(
+              and(
+                eq(tokenInstance.id, input.id),
+                eq(tokenInstance.version, input.expectedVersion),
+                tokenVisibleThroughFog(selectedMap.role)
+              )
             )
-          )
-          .returning({ id: tokenInstance.id });
+            .returning({ id: tokenInstance.id });
 
-        if (!updated) {
-          throw tokenConflict(
-            i18n.t(msg`This token changed elsewhere. Retry your edit.`)
-          );
-        }
-        return updated;
-      });
+          if (!updated) {
+            throw tokenConflict(
+              i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+            );
+          }
+          return updated;
+        })
+      );
       publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
-      publishCollectionChange(RefetchChannel.mapList);
       publishCollectionChange(
         RefetchChannel.mapTokens(existingToken.mapId),
         input.id
@@ -449,11 +452,12 @@ export const tokenRouter = router({
       };
       // Non-spatial edits skip bounds calculation but still refresh session activity.
       const updated = positionChanged
-        ? await withMapBounds(existingToken.mapId, writeToken)
+        ? await retrySerializationFailure(() =>
+            withMapBounds(existingToken.mapId, writeToken)
+          )
         : await withMapSessionActivity(existingToken.mapId, writeToken);
       if (positionChanged) {
         publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
-        publishCollectionChange(RefetchChannel.mapList);
       }
       publishCollectionChange(
         RefetchChannel.mapTokens(existingToken.mapId),
@@ -502,27 +506,28 @@ export const tokenRouter = router({
           message: i18n.t(msg`You cannot remove this token`),
         });
 
-      const deleted = await withMapBounds(existingToken.mapId, async (tx) => {
-        const [deleted] = await tx
-          .delete(tokenInstance)
-          .where(
-            and(
-              eq(tokenInstance.id, input.id),
-              eq(tokenInstance.version, input.expectedVersion),
-              tokenVisibleThroughFog(selectedMap.role)
+      const deleted = await retrySerializationFailure(() =>
+        withMapBounds(existingToken.mapId, async (tx) => {
+          const [deleted] = await tx
+            .delete(tokenInstance)
+            .where(
+              and(
+                eq(tokenInstance.id, input.id),
+                eq(tokenInstance.version, input.expectedVersion),
+                tokenVisibleThroughFog(selectedMap.role)
+              )
             )
-          )
-          .returning();
+            .returning();
 
-        if (!deleted) {
-          throw tokenConflict(
-            i18n.t(msg`This token changed elsewhere. Retry your edit.`)
-          );
-        }
-        return deleted;
-      });
+          if (!deleted) {
+            throw tokenConflict(
+              i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+            );
+          }
+          return deleted;
+        })
+      );
       publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
-      publishCollectionChange(RefetchChannel.mapList);
       publishCollectionChange(
         RefetchChannel.mapTokens(existingToken.mapId),
         deleted.id

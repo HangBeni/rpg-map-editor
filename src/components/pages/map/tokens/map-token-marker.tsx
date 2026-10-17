@@ -1,7 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
 import { BookOpen, GripVertical, Trash2 } from 'lucide-react';
-import { useMemo } from 'react';
 
 import {
   Tooltip,
@@ -9,13 +8,13 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
+import { useTokenMovement } from '@/hooks/use-token-movement';
 import { useTokenRotation } from '@/hooks/use-token-rotation';
 import { cn } from '@/utils';
 import {
   getTokenInstanceDragId,
   type TokenInstanceDragData,
 } from '@/utils/map-dnd';
-import { getTokenFogClipPath } from '@/utils/map-fog';
 import {
   getPlacedTokenName,
   getPlacedTokenType,
@@ -100,23 +99,20 @@ export function MapTokenMarker({
   });
   const gridSize = getTokenGridSize(token.metadata);
   const markerSize = cellSize * (gridSize - 0.2);
-  const fogClipPath = useMemo(
-    () => hiddenFog && getTokenFogClipPath(token, hiddenFog, cellSize),
-    [token, hiddenFog, cellSize]
-  );
+  const movementRef = useTokenMovement(token, cellSize, hiddenFog);
   const preset = iconPresets.find(
     (preset) => preset.id === token.metadata.iconPreset
   );
 
   return (
     <div
-      className='absolute -translate-x-1/2 -translate-y-1/2'
+      ref={movementRef}
+      className='pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2'
       style={{
-        left: (cellSize * gridSize) / 2,
-        top: (cellSize * gridSize) / 2,
+        left: (token.posX + gridSize / 2) * cellSize,
+        top: (token.posY + gridSize / 2) * cellSize,
         width: markerSize,
         height: markerSize,
-        clipPath: fogClipPath,
         zIndex: 10 + (10 - gridSize) * 2 + (selected ? 1 : 0),
       }}>
       <Tooltip>

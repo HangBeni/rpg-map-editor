@@ -109,16 +109,17 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
       <Card
         ref={ref}
         className={cn(
-          'border-2 border-dashed bg-muted hover:cursor-pointer hover:border-muted-foreground/50',
+          '@container border-2 border-dashed bg-muted hover:cursor-pointer hover:border-muted-foreground/50',
           className
         )}>
         <CardContent
           onDragOver={handleDragOver}
           onDrop={handleDrop}
           onClick={handleButtonClick}>
-          <div className='flex flex-col items-center justify-center gap-4 text-muted-foreground sm:flex-row'>
+          {/* Row layout only fits when the dropzone itself is wide enough, so it keys off the card's own width, not the viewport */}
+          <div className='flex flex-col items-center justify-center gap-4 text-muted-foreground @lg:flex-row'>
             {!props.multiple && (
-              <div className='w-full max-w-48 shrink-0'>
+              <div className='w-full max-w-48 min-w-0'>
                 <AspectRatio className='flex items-center justify-center rounded-lg bg-muted-foreground/10'>
                   {props.preview?.show && props.preview.url && (
                     <img
@@ -136,18 +137,18 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
                 </AspectRatio>
               </div>
             )}
-            <div className='w-full space-y-2'>
-              <div className='text-center font-medium sm:text-left'>
+            <div className='w-full min-w-0 space-y-2'>
+              <div className='text-center font-medium @lg:text-left'>
                 {props.multiple
                   ? t`Drop files here or click to upload`
                   : t`Drop a file here or click to upload`}
               </div>
-              <div className='flex flex-col items-start gap-2 sm:flex-row sm:items-center'>
+              <div className='flex flex-col items-start gap-2 @lg:flex-row @lg:items-center'>
                 <Button
                   type='button'
                   variant='outline'
                   size='sm'
-                  className='w-full sm:w-auto'>
+                  className='w-full @lg:w-auto'>
                   <UploadCloud className='size-4' />
                   {t`Upload`}
                 </Button>
@@ -158,7 +159,7 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
                     rel='noreferrer'
                     className={cn(
                       buttonVariants({ variant: 'ghost', size: 'sm' }),
-                      'size-4 w-full sm:w-max'
+                      'size-4 w-full @lg:w-max'
                     )}
                     onClick={(e) => e.stopPropagation()}>
                     <DownloadCloud />
@@ -175,7 +176,7 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
                       e.stopPropagation();
                       props.removeButton?.onClick();
                     }}
-                    className='w-full sm:w-auto'>
+                    className='w-full @lg:w-auto'>
                     {props.removeButton.icon ? (
                       <props.removeButton.icon className='size-4' />
                     ) : (

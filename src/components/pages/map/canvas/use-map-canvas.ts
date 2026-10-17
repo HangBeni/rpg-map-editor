@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useHotkey } from '@tanstack/react-hotkeys';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 
 import type {
@@ -92,7 +92,7 @@ export function useMapCanvas({
     activeRotationCancelRef.current?.();
     fogStroke.current = null;
     tileStroke.current = null;
-    setStrokePreview(new Map());
+    setStrokePreview((current) => (current.size ? new Map() : current));
     areaDrag.current = null;
     setAreaDraft(null);
     setHover(null);
@@ -101,7 +101,7 @@ export function useMapCanvas({
   const resetAfterWindowBlur = useCallback(() => {
     fogStroke.current = null;
     tileStroke.current = null;
-    setStrokePreview(new Map());
+    setStrokePreview((current) => (current.size ? new Map() : current));
     areaDrag.current = null;
     setAreaDraft(null);
     setHover(null);
@@ -134,24 +134,27 @@ export function useMapCanvas({
   });
 
   // Keep the prefetched chunk margin mounted so panning within it is transform-only.
-  const renderBounds = {
-    minX: Math.max(
-      -MAX_CELL_COORDINATE,
-      (renderRange?.minX ?? 0) * map.chunkSize
-    ),
-    minY: Math.max(
-      -MAX_CELL_COORDINATE,
-      (renderRange?.minY ?? 0) * map.chunkSize
-    ),
-    maxX: Math.min(
-      MAX_CELL_COORDINATE + 1,
-      ((renderRange?.maxX ?? -1) + 1) * map.chunkSize
-    ),
-    maxY: Math.min(
-      MAX_CELL_COORDINATE + 1,
-      ((renderRange?.maxY ?? -1) + 1) * map.chunkSize
-    ),
-  };
+  const renderBounds = useMemo(
+    () => ({
+      minX: Math.max(
+        -MAX_CELL_COORDINATE,
+        (renderRange?.minX ?? 0) * map.chunkSize
+      ),
+      minY: Math.max(
+        -MAX_CELL_COORDINATE,
+        (renderRange?.minY ?? 0) * map.chunkSize
+      ),
+      maxX: Math.min(
+        MAX_CELL_COORDINATE + 1,
+        ((renderRange?.maxX ?? -1) + 1) * map.chunkSize
+      ),
+      maxY: Math.min(
+        MAX_CELL_COORDINATE + 1,
+        ((renderRange?.maxY ?? -1) + 1) * map.chunkSize
+      ),
+    }),
+    [renderRange, map.chunkSize]
+  );
   useEffect(() => {
     if (renderRange) onViewportChange(renderRange);
   }, [renderRange, onViewportChange]);
@@ -275,13 +278,20 @@ export function useMapCanvas({
       drag.dragging = true;
     }
     const px = MAP_CELL_SIZE * stateRef.current.zoom;
-    setAreaDraft(
-      computeAreaDrag(
-        drag.start,
-        drag.handle,
-        Math.round(dx / px),
-        Math.round(dy / px)
-      )
+    const next = computeAreaDrag(
+      drag.start,
+      drag.handle,
+      Math.round(dx / px),
+      Math.round(dy / px)
+    );
+    setAreaDraft((current) =>
+      current &&
+      current.minX === next.minX &&
+      current.minY === next.minY &&
+      current.width === next.width &&
+      current.height === next.height
+        ? current
+        : next
     );
   };
   const onAreaPointerUp = (event: PointerEvent<HTMLElement>) => {
@@ -347,7 +357,7 @@ export function useMapCanvas({
     ) {
       const previousStroke = tileStroke.current;
       tileStroke.current = null;
-      setStrokePreview(new Map());
+      setStrokePreview((current) => (current.size ? new Map() : current));
       pointers.current.set(previousStroke.pointerId, previousStroke.lastClient);
     }
     if (fogTool && event.button === 0 && !spacePan && !panMode && !navigating) {
@@ -524,7 +534,7 @@ export function useMapCanvas({
       }
       if (tileStroke.current) {
         tileStroke.current = null;
-        setStrokePreview(new Map());
+        setStrokePreview((current) => (current.size ? new Map() : current));
         return;
       }
       activeRotationCancelRef.current?.();

@@ -295,6 +295,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
         }}>
         <MapCanvas
           key={map.id}
+          movementPreview={drag.movementPreview}
           map={map}
           moveOnly
           fogHidden={getHiddenFogTiles(map.fogGroups)}

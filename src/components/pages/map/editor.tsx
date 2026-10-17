@@ -155,6 +155,7 @@ export default function MapEditor(props: MapEditorProps) {
               <NewMapShell />
             ) : (
               <MapCanvas
+                movementPreview={dragHover.movementPreview}
                 map={map}
                 fogHidden={fog.renderHidden}
                 fogHighlight={fog.highlightedTiles}
@@ -292,6 +293,7 @@ export default function MapEditor(props: MapEditorProps) {
           )}
         </div>
         <DragOverlay
+          dropAnimation={null}
           modifiers={[
             ({ activatorEvent, activeNodeRect, transform }) => {
               const point = activatorEvent && getClientPoint(activatorEvent);
