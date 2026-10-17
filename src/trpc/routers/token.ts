@@ -6,6 +6,7 @@ import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
 import { tokenVisibleThroughFog } from '@/db/fog-access';
 import { withMapBounds } from '@/db/map-bounds';
+import { retrySerializationFailure } from '@/db/retry';
 import {
   asset,
   map,
@@ -24,7 +25,7 @@ import {
   type TokenInstance,
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
-import { retrySerializationFailure } from '@/db/retry';
+import { requireSessionAccess } from '@/db/session-access';
 import { withMapSessionActivity } from '@/db/session-cleanup';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
@@ -56,6 +57,7 @@ async function getEditableMap(
     .select({
       id: map.id,
       kind: map.kind,
+      sessionId: map.sessionId,
       width: map.width,
       height: map.height,
     })
@@ -294,6 +296,12 @@ export const tokenRouter = router({
               and(
                 eq(tokenInstance.id, input.id),
                 eq(tokenInstance.version, input.expectedVersion),
+                selectedMap.kind === 'play' && selectedMap.role === 'player'
+                  ? and(
+                      eq(tokenInstance.ownerId, auth.user.id),
+                      eq(tokenInstance.visibility, 'public')
+                    )
+                  : undefined,
                 tokenVisibleThroughFog(selectedMap.role)
               )
             )
@@ -420,7 +428,38 @@ export const tokenRouter = router({
         (input.posY !== undefined && input.posY !== existingToken.posY) ||
         (input.metadata !== undefined &&
           input.metadata.gridSize !== existingToken.metadata.gridSize);
-      const writeToken = async (tx: Pick<typeof db, 'update'>) => {
+      const writeToken = async (tx: Pick<typeof db, 'select' | 'update'>) => {
+        if (input.ownerId !== undefined) {
+          if (selectedMap.kind !== 'play' || !selectedMap.sessionId) {
+            throw new TRPCError({
+              code: 'FORBIDDEN',
+              message: i18n.t(
+                msg`Token ownership can only be changed in sessions`
+              ),
+            });
+          }
+          await requireSessionAccess(
+            tx,
+            selectedMap.sessionId,
+            auth.user.id,
+            true
+          );
+          if (input.ownerId !== null) {
+            const recipient = await requireSessionAccess(
+              tx,
+              selectedMap.sessionId,
+              input.ownerId
+            );
+            if (recipient.role === 'viewer') {
+              throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: i18n.t(
+                  msg`Only session players and GMs can own tokens`
+                ),
+              });
+            }
+          }
+        }
         const [updated] = await tx
           .update(tokenInstance)
           .set({
@@ -430,6 +469,7 @@ export const tokenRouter = router({
             posY: input.posY,
             rotation: input.rotation,
             visibility: input.visibility,
+            ownerId: input.ownerId,
             metadata: input.metadata,
             modifiedBy: auth.user.id,
             version: sql`${tokenInstance.version} + 1`,
@@ -438,6 +478,12 @@ export const tokenRouter = router({
             and(
               eq(tokenInstance.id, input.id),
               eq(tokenInstance.version, input.expectedVersion),
+              selectedMap.kind === 'play' && selectedMap.role === 'player'
+                ? and(
+                    eq(tokenInstance.ownerId, auth.user.id),
+                    eq(tokenInstance.visibility, 'public')
+                  )
+                : undefined,
               tokenVisibleThroughFog(selectedMap.role)
             )
           )
@@ -514,6 +560,12 @@ export const tokenRouter = router({
               and(
                 eq(tokenInstance.id, input.id),
                 eq(tokenInstance.version, input.expectedVersion),
+                selectedMap.kind === 'play' && selectedMap.role === 'player'
+                  ? and(
+                      eq(tokenInstance.ownerId, auth.user.id),
+                      eq(tokenInstance.visibility, 'public')
+                    )
+                  : undefined,
                 tokenVisibleThroughFog(selectedMap.role)
               )
             )

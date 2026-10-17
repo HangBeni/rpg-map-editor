@@ -372,6 +372,7 @@ export default function MapEditor(props: MapEditorProps) {
       {map && editingToken && (
         <TokenInstanceEditor
           canManageVisibility={canWrite}
+          sessionId={sessionId}
           key={editingToken.id}
           onClose={closeTokenEditor}
           onSave={updateToken}

@@ -2241,3 +2241,21 @@ msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
+
+msgid "Token owner"
+msgstr "Token tulajdonosa"
+
+msgid "Take back control"
+msgstr "Irányítás visszavétele"
+
+msgid "Could not load session members"
+msgstr "Nem sikerült betölteni a játékmenet résztvevőit"
+
+msgid "Missing someone? Invite them as a Player or change Viewer to Player in Session members."
+msgstr "Hiányzik valaki? Hívd meg Játékosként, vagy állítsd át a Néző szerepét Játékosra a Játékmenet résztvevői között."
+
+msgid "Token ownership can only be changed in sessions"
+msgstr "A token tulajdonosa csak játékmenetben módosítható"
+
+msgid "Only session players and GMs can own tokens"
+msgstr "Csak a játékmenet játékosai és KM-jei lehetnek tokentulajdonosok"

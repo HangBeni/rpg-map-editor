@@ -89,6 +89,7 @@ export const tokenEditSchema = z.object({
   posY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
   rotation: z.number().int(),
   visibility: tokenVisibilitySchema,
+  ownerId: tokenInstanceSchema.shape.ownerId.optional(),
   metadata: z.looseObject({
     gridSize: tokenGridSizeSchema.optional(),
     iconAssetId: z.string().min(1).nullish(),
@@ -136,6 +137,7 @@ export const editorFormSchema = z.object({
   templateId: z.string().min(1),
   nameOverride: z.string(),
   visibility: tokenVisibilitySchema,
+  ownerId: tokenInstanceSchema.shape.ownerId,
   metadataJson: z.string().superRefine((value, context) => {
     try {
       parseTokenTemplateMetadata(value);

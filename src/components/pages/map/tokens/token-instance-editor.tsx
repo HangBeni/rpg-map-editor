@@ -8,6 +8,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import BlockerDialog from '@/components/blocker-dialog';
+import { SharePopover } from '@/components/pages/map/shared/share-popover';
 import {
   MetadataSectionTabs,
   type TokenMetadataFormApi,
@@ -58,12 +59,14 @@ import { iconPresets } from '@/utils/token-template';
 
 interface TokenInstanceEditorProps {
   canManageVisibility: boolean;
+  sessionId?: string;
   onClose: () => void;
   onSave: (input: TokenEdit) => Promise<void>;
   token: PlacedToken;
 }
 export function TokenInstanceEditor({
   canManageVisibility,
+  sessionId,
   onClose,
   onSave,
   token,
@@ -80,6 +83,11 @@ export function TokenInstanceEditor({
   const [activeSection, setActiveSection] =
     useState<TokenSheetView>('overview');
   const { trpc } = useRouteContext({ from: '/_protected' });
+  const canManageOwnership = canManageVisibility && !!sessionId;
+  const { data: session, isError: membersError } = useQuery({
+    ...trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' }),
+    enabled: canManageOwnership,
+  });
   const tokenName = getPlacedTokenName(token);
   const userIds = useMemo(
     () => [
@@ -96,6 +104,22 @@ export function TokenInstanceEditor({
     const map = new Map((users ?? []).map((u) => [u.id, u.name]));
     return (id: string | null) => (id ? (map.get(id) ?? id) : null);
   }, [users]);
+  const ownerOptions = (session?.members ?? [])
+    .filter((member) => member.role !== 'viewer')
+    .map((member) => ({
+      value: member.id,
+      label:
+        member.role === 'player' ? member.name : `${member.name} (${t`GM`})`,
+    }));
+  if (
+    token.ownerId &&
+    !ownerOptions.some(({ value }) => value === token.ownerId)
+  ) {
+    ownerOptions.push({
+      value: token.ownerId,
+      label: userNameById(token.ownerId) ?? token.ownerId,
+    });
+  }
   const tokenMetadata = useMemo(
     () => normalizeTokenTemplateMetadata(token.metadata),
     [token.metadata]
@@ -114,6 +138,7 @@ export function TokenInstanceEditor({
       templateId: token.templateId,
       nameOverride: token.nameOverride ?? '',
       visibility: token.visibility,
+      ownerId: token.ownerId,
       metadataJson: JSON.stringify(tokenMetadata, null, 2),
     };
   }, [token, tokenMetadata, tokenName]);
@@ -143,6 +168,9 @@ export function TokenInstanceEditor({
           posY: token.posY,
           rotation: token.rotation,
           visibility: value.visibility,
+          ...(canManageOwnership && value.ownerId !== token.ownerId
+            ? { ownerId: value.ownerId }
+            : {}),
           metadata: {
             ...value.metadata,
             description: value.description,
@@ -355,6 +383,43 @@ export function TokenInstanceEditor({
                         )}
                       </form.AppField>
                     </div>
+                    {canManageOwnership && (
+                      <div className='mt-4 grid gap-2'>
+                        <div className='flex items-center gap-2 text-sm'>
+                          <span>{t`Session members`}</span>
+                          <SharePopover
+                            mapId={token.mapId}
+                            sessionId={sessionId}
+                          />
+                        </div>
+                        <form.AppField name='ownerId'>
+                          {(field) => (
+                            <>
+                              <field.SelectField
+                                fullWidth
+                                disabled={!session}
+                                label={t`Token owner`}
+                                placeholder={t`GM only`}
+                                items={ownerOptions}
+                              />
+                              <Button
+                                type='button'
+                                variant='outline'
+                                className='justify-self-start'
+                                disabled={!field.state.value}
+                                onClick={() => field.handleChange(null)}>
+                                {t`Take back control`}
+                              </Button>
+                            </>
+                          )}
+                        </form.AppField>
+                        <p className='text-xs text-muted-foreground'>
+                          {membersError
+                            ? t`Could not load session members`
+                            : t`Missing someone? Invite them as a Player or change Viewer to Player in Session members.`}
+                        </p>
+                      </div>
+                    )}
                     <div className='mt-4 grid gap-4 sm:grid-cols-2'>
                       <div className='grid content-start gap-2'>
                         <Label>{t`Type`}</Label>

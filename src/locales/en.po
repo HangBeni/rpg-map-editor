@@ -2257,3 +2257,21 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
+
+msgid "Token owner"
+msgstr "Token owner"
+
+msgid "Take back control"
+msgstr "Take back control"
+
+msgid "Could not load session members"
+msgstr "Could not load session members"
+
+msgid "Missing someone? Invite them as a Player or change Viewer to Player in Session members."
+msgstr "Missing someone? Invite them as a Player or change Viewer to Player in Session members."
+
+msgid "Token ownership can only be changed in sessions"
+msgstr "Token ownership can only be changed in sessions"
+
+msgid "Only session players and GMs can own tokens"
+msgstr "Only session players and GMs can own tokens"
