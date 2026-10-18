@@ -1,33 +1,63 @@
 import { useLingui } from '@lingui/react/macro';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
-import { MessageSquareText, Users } from 'lucide-react';
+import {
+  Lock,
+  MessageSquareText,
+  Pencil,
+  Swords,
+  Users,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { Accordion } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { MapRole } from '@/db/schemas/enums/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { Note } from '@/db/schemas/note/validation';
+import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import type {
   NoteComposerInput,
   NoteEditPatch,
 } from '@/hooks/use-map-editor-actions';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
+import { getPlacedTokenName } from '@/utils/token-instance';
 
-import { EditorSidePanel, SidebarPanel } from '../editor/editor-sidebar';
+import {
+  EditorSidePanel,
+  SidebarPanel,
+  useEditorSidePanelClose,
+} from '../editor/editor-sidebar';
 import { EmptyPanelText } from '../shared/empty-panel-text';
 import { NoteComposer, NoteList } from './note-panel';
 
 function SharedWithList({
+  canManage,
+  map,
   members,
+  sessionId,
 }: {
+  canManage: boolean;
+  map?: MapWithChunks;
   members: { id: string; name: string; role: MapRole }[] | undefined;
+  sessionId?: string;
 }) {
   const { t } = useLingui();
+  const { trpc, queryClient } = useRouteContext({ from: '/_protected' });
+  const { mutateAsync: revoke, isPending: revoking } = useMutation(
+    trpc.map.revokeShare.mutationOptions()
+  );
+  const { mutateAsync: share, isPending: sharing } = useMutation(
+    trpc.map.share.mutationOptions()
+  );
+  const { mutateAsync: setRole, isPending: settingRole } = useMutation(
+    trpc.gameSession.setRole.mutationOptions()
+  );
 
   const roleLabels: Record<MapRole, string> = {
     gm: t`GM`,
@@ -40,18 +70,170 @@ function SharedWithList({
     return <EmptyPanelText>{t`No shared users yet.`}</EmptyPanelText>;
   }
 
+  const busy = revoking || sharing || settingRole;
+
   return (
     <ul className='space-y-1'>
-      {members.map((member) => (
-        <li className='flex items-center justify-between gap-2' key={member.id}>
-          <span className='truncate text-sm text-zinc-200'>{member.name}</span>
-          <Badge
-            variant='secondary'
-            className='bg-zinc-700 px-1.5 text-[10px] text-zinc-300'>
-            {roleLabels[member.role]}
-          </Badge>
-        </li>
-      ))}
+      {members.map((member) => {
+        const manageable = canManage && member.role !== 'owner';
+        const canRevoke = manageable && map?.kind === 'saved';
+        return (
+          <li
+            className='flex items-center justify-between gap-2'
+            key={member.id}>
+            <span className='truncate text-sm text-foreground'>
+              {member.name}
+            </span>
+            <div className='flex shrink-0 items-center gap-1'>
+              {manageable ? (
+                <Button
+                  type='button'
+                  size='sm'
+                  variant='outline'
+                  aria-label={t`Change role for ${member.name}`}
+                  className='h-6 px-1.5 text-[10px]'
+                  disabled={busy}
+                  onClick={async () => {
+                    try {
+                      if (map?.kind === 'play' && sessionId) {
+                        await setRole({
+                          sessionId,
+                          userId: member.id,
+                          role: member.role === 'player' ? 'viewer' : 'player',
+                        });
+                        await queryClient.invalidateQueries(
+                          trpc.gameSession.get.queryOptions({ sessionId })
+                        );
+                      } else if (map?.kind === 'saved') {
+                        await share({
+                          mapId: map.id,
+                          role:
+                            member.role === 'viewer'
+                              ? 'player'
+                              : member.role === 'player'
+                                ? 'gm'
+                                : 'viewer',
+                          userIds: [member.id],
+                        });
+                      }
+                      await queryClient.invalidateQueries(
+                        trpc.map.sharedWith.queryOptions(map?.id ?? '')
+                      );
+                    } catch (error) {
+                      toast.error(t`Could not change role`, {
+                        description: Error.isError(error)
+                          ? error.message
+                          : undefined,
+                      });
+                    }
+                  }}>
+                  {roleLabels[member.role]}
+                </Button>
+              ) : (
+                <Badge
+                  variant='secondary'
+                  className='bg-accent px-1.5 text-[10px] text-foreground'>
+                  {roleLabels[member.role]}
+                </Badge>
+              )}
+              {canRevoke && (
+                <Button
+                  type='button'
+                  size='sm'
+                  variant='ghost'
+                  aria-label={t`Revoke ${member.name}`}
+                  disabled={busy}
+                  onClick={async () => {
+                    try {
+                      await revoke({ mapId: map?.id ?? '', userId: member.id });
+                      await queryClient.invalidateQueries(
+                        trpc.map.sharedWith.queryOptions(map?.id ?? '')
+                      );
+                    } catch (error) {
+                      toast.error(t`Could not revoke user`, {
+                        description: Error.isError(error)
+                          ? error.message
+                          : undefined,
+                      });
+                    }
+                  }}>
+                  <X />
+                </Button>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function TokenList({
+  canEditPlacedToken,
+  onFocusToken,
+  tokens,
+  userId,
+}: {
+  canEditPlacedToken: (token: PlacedToken) => boolean;
+  onFocusToken: (token: PlacedToken) => void;
+  tokens: PlacedToken[];
+  userId?: string;
+}) {
+  const { t } = useLingui();
+  const closePanel = useEditorSidePanelClose();
+
+  if (!tokens.length) {
+    return <EmptyPanelText>{t`No tokens on the map yet.`}</EmptyPanelText>;
+  }
+
+  return (
+    <ul className='space-y-1'>
+      {tokens.map((token) => {
+        const editable = canEditPlacedToken(token);
+        const name = getPlacedTokenName(token);
+        const yours = !!userId && token.ownerId === userId;
+        return (
+          <li key={token.id}>
+            <button
+              className='flex w-full min-w-0 items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left hover:bg-accent/60 focus-visible:outline-ring'
+              aria-label={t`Focus ${name} on map`}
+              onClick={() => {
+                onFocusToken(token);
+                closePanel?.();
+              }}
+              type='button'>
+              <span className='min-w-0 truncate text-sm text-foreground'>
+                {name}
+              </span>
+              <span className='flex shrink-0 items-center gap-1'>
+                <span className='text-[10px] text-muted-foreground'>
+                  ({token.posX}, {token.posY})
+                </span>
+                {yours && (
+                  <Badge
+                    variant='secondary'
+                    className='bg-accent px-1.5 text-[10px] text-foreground'>
+                    {t`Yours`}
+                  </Badge>
+                )}
+                {editable ? (
+                  <Pencil
+                    className='size-3 text-muted-foreground'
+                    aria-label={t`Can edit`}
+                    role='img'
+                  />
+                ) : (
+                  <Lock
+                    className='size-3 text-muted-foreground'
+                    aria-label={t`Read only`}
+                    role='img'
+                  />
+                )}
+              </span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -65,9 +247,13 @@ export function EditorSidebarContent({
   onCreateNote,
   onDeleteNote,
   onFocusNote,
+  onFocusToken,
   onUpdateNote,
   scrollAreaClassName,
   selectedCell,
+  sessionId,
+  tokens,
+  canEditPlacedToken,
   userId,
 }: {
   canCreateNote: boolean;
@@ -78,9 +264,13 @@ export function EditorSidebarContent({
   onCreateNote: (input: NoteComposerInput) => void;
   onDeleteNote: (noteId: string) => void;
   onFocusNote: (note: Note) => void;
+  onFocusToken: (token: PlacedToken) => void;
   onUpdateNote: (noteId: string, patch: NoteEditPatch) => void;
   scrollAreaClassName?: string;
   selectedCell: ParsedCell | null;
+  sessionId?: string;
+  tokens: PlacedToken[];
+  canEditPlacedToken: (token: PlacedToken) => boolean;
   userId?: string;
 }) {
   const { t } = useLingui();
@@ -118,14 +308,19 @@ export function EditorSidebarContent({
         <div className='mt-7 space-y-2 p-2 sm:mt-0'>
           <Accordion
             className='space-y-2'
-            defaultValue={['shared-with', 'notes']}
+            defaultValue={['shared-with', 'notes', 'tokens']}
             type='multiple'>
             <SidebarPanel
               count={sharedCount}
               icon={<Users className='size-4' />}
               title={t`Shared with`}
               value='shared-with'>
-              <SharedWithList members={members} />
+              <SharedWithList
+                canManage={canManageNotes}
+                map={map}
+                members={members}
+                sessionId={sessionId}
+              />
             </SidebarPanel>
 
             <SidebarPanel
@@ -141,6 +336,19 @@ export function EditorSidebarContent({
                 onDeleteNote={handleDeleteNote}
                 onFocusNote={onFocusNote}
                 onStartEditNote={startEditNote}
+                userId={userId}
+              />
+            </SidebarPanel>
+
+            <SidebarPanel
+              count={tokens.length}
+              icon={<Swords className='size-4' />}
+              title={t`Tokens`}
+              value='tokens'>
+              <TokenList
+                canEditPlacedToken={canEditPlacedToken}
+                onFocusToken={onFocusToken}
+                tokens={tokens}
                 userId={userId}
               />
             </SidebarPanel>

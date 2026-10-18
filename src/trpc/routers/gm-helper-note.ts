@@ -13,6 +13,7 @@ import {
   gmHelperNoteSchema,
   gmHelperNoteUpdateSchema,
 } from '@/db/schemas/gm-helper-note/validation';
+import { retrySerializationFailure } from '@/db/retry';
 import { requireSessionAccess } from '@/db/session-access';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
 import { publishCollectionChange } from '@/server/collection-sync';
@@ -90,43 +91,45 @@ export const gmHelperNoteRouter = router({
     .output(gmHelperNoteSchema)
     .mutation(async ({ ctx, input }) => {
       await requireGm(input.mapId, ctx.auth.user.id);
-      const created = await withMapBounds(
-        input.mapId,
-        async (tx, selectedMap) => {
-          await assertSessionGm(tx, selectedMap, ctx.auth.user.id);
-          assertPosition(selectedMap, input.posX, input.posY);
-          if (input.kind === 'image')
-            await assertAttachableGmMedia(
-              tx,
-              input.imageAssetIds ?? [],
-              'image',
-              input.mapId,
-              ctx.auth.user.id
-            );
-          else if (input.kind === 'audio' && input.assetId)
-            await assertAttachableGmMedia(
-              tx,
-              [input.assetId],
-              input.kind,
-              input.mapId,
-              ctx.auth.user.id
-            );
-          const [row] = await tx
-            .insert(gmHelperNote)
-            .values({
-              ...input,
-              createdBy: ctx.auth.user.id,
-              textBody: input.kind === 'text' ? input.textBody : null,
-              assetId: input.kind === 'audio' ? (input.assetId ?? null) : null,
-              imageAssetIds:
-                input.kind === 'image' ? (input.imageAssetIds ?? []) : [],
-              altText: input.kind === 'image' ? (input.altText ?? null) : null,
-            })
-            .returning();
-          if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
-          return row;
-        },
-        () => false
+      const created = await retrySerializationFailure(() =>
+        withMapBounds(
+          input.mapId,
+          async (tx, selectedMap) => {
+            await assertSessionGm(tx, selectedMap, ctx.auth.user.id);
+            assertPosition(selectedMap, input.posX, input.posY);
+            if (input.kind === 'image')
+              await assertAttachableGmMedia(
+                tx,
+                input.imageAssetIds ?? [],
+                'image',
+                input.mapId,
+                ctx.auth.user.id
+              );
+            else if (input.kind === 'audio' && input.assetId)
+              await assertAttachableGmMedia(
+                tx,
+                [input.assetId],
+                input.kind,
+                input.mapId,
+                ctx.auth.user.id
+              );
+            const [row] = await tx
+              .insert(gmHelperNote)
+              .values({
+                ...input,
+                createdBy: ctx.auth.user.id,
+                textBody: input.kind === 'text' ? input.textBody : null,
+                assetId: input.kind === 'audio' ? (input.assetId ?? null) : null,
+                imageAssetIds:
+                  input.kind === 'image' ? (input.imageAssetIds ?? []) : [],
+                altText: input.kind === 'image' ? (input.altText ?? null) : null,
+              })
+              .returning();
+            if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+            return row;
+          },
+          () => false
+        )
       );
       publishCollectionChange(
         RefetchChannel.mapGmHelpers(input.mapId),
@@ -153,47 +156,49 @@ export const gmHelperNoteRouter = router({
           cause: content.error,
         });
       const next = content.data;
-      const updated = await withMapBounds(
-        existing.mapId,
-        async (tx, selectedMap) => {
-          await assertSessionGm(tx, selectedMap, ctx.auth.user.id);
-          // Resizing may leave a scroll off-map. Content edits must still work.
-          if (input.data.posX !== undefined || input.data.posY !== undefined)
-            assertPosition(selectedMap, next.posX, next.posY);
-          if (next.kind === 'image')
-            await assertAttachableGmMedia(
-              tx,
-              next.imageAssetIds ?? [],
-              'image',
-              existing.mapId,
-              ctx.auth.user.id
-            );
-          else if (next.kind === 'audio' && next.assetId)
-            await assertAttachableGmMedia(
-              tx,
-              [next.assetId],
-              next.kind,
-              existing.mapId,
-              ctx.auth.user.id
-            );
-          const [row] = await tx
-            .update(gmHelperNote)
-            .set({
-              ...input.data,
-              imageAssetIds: input.data.imageAssetIds ?? [],
-              revision: sql`${gmHelperNote.revision} + 1`,
-            })
-            .where(
-              and(
-                eq(gmHelperNote.id, input.id),
-                eq(gmHelperNote.revision, input.expectedRevision)
+      const updated = await retrySerializationFailure(() =>
+        withMapBounds(
+          existing.mapId,
+          async (tx, selectedMap) => {
+            await assertSessionGm(tx, selectedMap, ctx.auth.user.id);
+            // Resizing may leave a scroll off-map. Content edits must still work.
+            if (input.data.posX !== undefined || input.data.posY !== undefined)
+              assertPosition(selectedMap, next.posX, next.posY);
+            if (next.kind === 'image')
+              await assertAttachableGmMedia(
+                tx,
+                next.imageAssetIds ?? [],
+                'image',
+                existing.mapId,
+                ctx.auth.user.id
+              );
+            else if (next.kind === 'audio' && next.assetId)
+              await assertAttachableGmMedia(
+                tx,
+                [next.assetId],
+                next.kind,
+                existing.mapId,
+                ctx.auth.user.id
+              );
+            const [row] = await tx
+              .update(gmHelperNote)
+              .set({
+                ...input.data,
+                imageAssetIds: input.data.imageAssetIds ?? [],
+                revision: sql`${gmHelperNote.revision} + 1`,
+              })
+              .where(
+                and(
+                  eq(gmHelperNote.id, input.id),
+                  eq(gmHelperNote.revision, input.expectedRevision)
+                )
               )
-            )
-            .returning();
-          if (!row) noteConflict();
-          return row;
-        },
-        () => false
+              .returning();
+            if (!row) noteConflict();
+            return row;
+          },
+          () => false
+        )
       );
       publishCollectionChange(
         RefetchChannel.mapGmHelpers(existing.mapId),
@@ -217,52 +222,54 @@ export const gmHelperNoteRouter = router({
     .mutation(async ({ ctx, input }) => {
       const existing = await findNote(input.id);
       await requireGm(existing.mapId, ctx.auth.user.id);
-      const retiredCueAssets = await withMapBounds(
-        existing.mapId,
-        async (tx, selectedMap) => {
-          await assertSessionGm(tx, selectedMap, ctx.auth.user.id);
-          const cueAssets = await tx
-            .select({
-              assetId: gmSessionCue.assetId,
-              imageAssetIds: gmSessionCue.imageAssetIds,
-            })
-            .from(gmSessionCue)
-            .where(eq(gmSessionCue.helperNoteId, input.id));
-          await tx
-            .update(gmSessionCue)
-            .set({
-              kind: 'cleared',
-              status: 'cleared',
-              textBody: null,
-              assetId: null,
-              imageAssetIds: [],
-              imageIndex: 0,
-              altText: null,
-              helperNoteId: null,
-              startedAt: null,
-              positionMs: 0,
-              revision: sql`${gmSessionCue.revision} + 1`,
-              updatedAt: sql`statement_timestamp()`,
-            })
-            .where(eq(gmSessionCue.helperNoteId, input.id));
-          const [deleted] = await tx
-            .delete(gmHelperNote)
-            .where(
-              and(
-                eq(gmHelperNote.id, input.id),
-                eq(gmHelperNote.revision, input.expectedRevision)
+      const retiredCueAssets = await retrySerializationFailure(() =>
+        withMapBounds(
+          existing.mapId,
+          async (tx, selectedMap) => {
+            await assertSessionGm(tx, selectedMap, ctx.auth.user.id);
+            const cueAssets = await tx
+              .select({
+                assetId: gmSessionCue.assetId,
+                imageAssetIds: gmSessionCue.imageAssetIds,
+              })
+              .from(gmSessionCue)
+              .where(eq(gmSessionCue.helperNoteId, input.id));
+            await tx
+              .update(gmSessionCue)
+              .set({
+                kind: 'cleared',
+                status: 'cleared',
+                textBody: null,
+                assetId: null,
+                imageAssetIds: [],
+                imageIndex: 0,
+                altText: null,
+                helperNoteId: null,
+                startedAt: null,
+                positionMs: 0,
+                revision: sql`${gmSessionCue.revision} + 1`,
+                updatedAt: sql`statement_timestamp()`,
+              })
+              .where(eq(gmSessionCue.helperNoteId, input.id));
+            const [deleted] = await tx
+              .delete(gmHelperNote)
+              .where(
+                and(
+                  eq(gmHelperNote.id, input.id),
+                  eq(gmHelperNote.revision, input.expectedRevision)
+                )
               )
-            )
-            .returning({ id: gmHelperNote.id });
-          if (!deleted) noteConflict();
-          const ids = new Set<string>();
-          for (const row of cueAssets) {
-            if (row.assetId) ids.add(row.assetId);
-            for (const id of row.imageAssetIds) ids.add(id);
-          }
-          return [...ids];
-        },
-        () => false
+              .returning({ id: gmHelperNote.id });
+            if (!deleted) noteConflict();
+            const ids = new Set<string>();
+            for (const row of cueAssets) {
+              if (row.assetId) ids.add(row.assetId);
+              for (const id of row.imageAssetIds) ids.add(id);
+            }
+            return [...ids];
+          },
+          () => false
+        )
       );
       publishCollectionChange(
         RefetchChannel.mapGmHelpers(existing.mapId),

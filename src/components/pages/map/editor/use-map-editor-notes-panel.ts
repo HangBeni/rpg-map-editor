@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { Note } from '@/db/schemas/note/validation';
+import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import type { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import type { ParsedCell } from '@/utils/editor-types';
 
@@ -15,6 +16,8 @@ export function useMapEditorNotesPanel({
   notes,
   selectedCell,
   setFocusRequest,
+  tokens,
+  canEditPlacedToken,
   userId,
   actions,
 }: {
@@ -28,9 +31,11 @@ export function useMapEditorNotesPanel({
     SetStateAction<{ nonce: number; x: number; y: number } | null>
   >;
   userId: string | undefined;
+  tokens: PlacedToken[];
+  canEditPlacedToken: (token: PlacedToken) => boolean;
   actions: Pick<
     EditorActions,
-    'createNote' | 'deleteNote' | 'selectCell' | 'updateNote'
+    'createNote' | 'deleteNote' | 'selectCell' | 'selectToken' | 'updateNote'
   >;
 }) {
   const onFocusNote = (note: Note) => {
@@ -51,6 +56,11 @@ export function useMapEditorNotesPanel({
     setFocusRequest({ nonce: Date.now(), x: note.posX, y: note.posY });
   };
 
+  const onFocusToken = (token: PlacedToken) => {
+    actions.selectToken(token.id);
+    setFocusRequest({ nonce: Date.now(), x: token.posX, y: token.posY });
+  };
+
   return {
     canCreateNote,
     canManageNotes: canWrite,
@@ -59,8 +69,11 @@ export function useMapEditorNotesPanel({
     onCreateNote: actions.createNote,
     onDeleteNote: actions.deleteNote,
     onFocusNote,
+    onFocusToken,
     onUpdateNote: actions.updateNote,
     selectedCell,
+    tokens,
+    canEditPlacedToken,
     userId,
   };
 }

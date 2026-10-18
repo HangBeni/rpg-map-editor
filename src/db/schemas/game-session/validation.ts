@@ -30,6 +30,9 @@ export const setSessionRoleInputSchema = sessionInputSchema.extend({
   userId: z.string().min(1),
   role: sessionMemberRoleSchema,
 });
+export const revokeSessionInputSchema = sessionInputSchema.extend({
+  userId: z.string().min(1),
+});
 export const sessionSearchSchema = z.object({
   map: z.string().min(1).optional(),
 });

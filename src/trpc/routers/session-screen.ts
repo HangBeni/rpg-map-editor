@@ -16,6 +16,7 @@ import {
   tokenTemplateWithAssetCols,
   asset,
 } from '@/db/schema';
+import { retrySerializationFailure } from '@/db/retry';
 import { requireSessionAccess } from '@/db/session-access';
 import {
   collectionChanges,
@@ -140,7 +141,8 @@ export const sessionScreenRouter = router({
   moveToken: protectedProcedure
     .input(screenMoveSchema)
     .mutation(async ({ ctx, input }) => {
-      await withMapBounds(input.expectedMapId, async (tx) => {
+      await retrySerializationFailure(() =>
+        withMapBounds(input.expectedMapId, async (tx) => {
         const access = await requireSessionAccess(
           tx,
           input.sessionId,
@@ -185,34 +187,43 @@ export const sessionScreenRouter = router({
             code: 'CONFLICT',
             message: 'Token changed or is no longer visible. Retry the move.',
           });
-      });
+        })
+      );
       publishCollectionChange(RefetchChannel.mapTokens(input.expectedMapId));
       publishCollectionChange(RefetchChannel.mapDetails(input.expectedMapId));
     }),
   listen: protectedProcedure
     .input(screenSessionSchema)
     .subscription(async function* ({ ctx, input, signal }) {
-      await requireSessionAccess(db, input.sessionId, ctx.auth.user.id, true);
+      const initialAccess = await requireSessionAccess(
+        db,
+        input.sessionId,
+        ctx.auth.user.id,
+        true
+      );
+      let currentMapId = initialAccess.session.currentMapId;
       const events = collectionChanges(signal);
       yield { kind: 'refresh' as const };
       for await (const { channel } of events) {
-        const access = await requireSessionAccess(
-          db,
-          input.sessionId,
-          ctx.auth.user.id,
-          true
-        );
-        const id = access.session.currentMapId;
+        if (channel === RefetchChannel.sessionDiscovery) {
+          const access = await requireSessionAccess(
+            db,
+            input.sessionId,
+            ctx.auth.user.id,
+            true
+          );
+          currentMapId = access.session.currentMapId;
+        }
         if (
           channel === RefetchChannel.sessionDiscovery ||
           channel === RefetchChannel.tokenTemplateList ||
-          (id &&
+          (currentMapId &&
             [
-              RefetchChannel.mapDetails(id),
-              RefetchChannel.mapTokens(id),
-              RefetchChannel.mapNotes(id),
-              RefetchChannel.mapChunks(id),
-              RefetchChannel.mapGmPresentation(id),
+              RefetchChannel.mapDetails(currentMapId),
+              RefetchChannel.mapTokens(currentMapId),
+              RefetchChannel.mapNotes(currentMapId),
+              RefetchChannel.mapChunks(currentMapId),
+              RefetchChannel.mapGmPresentation(currentMapId),
             ].includes(channel))
         )
           yield { kind: 'refresh' as const };

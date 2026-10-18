@@ -112,8 +112,10 @@ export function SectionGrid<TData>({
   }, [fetchMoreOnBottomReached, query.isPending, rows.length]);
 
   return (
-    <section className='overflow-hidden rounded-xl border border-border/70 bg-card/40'>
-      <div className='flex flex-col gap-3 border-b border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between'>
+    <section
+      data-slot='collection'
+      className='overflow-hidden rounded-xl border border-border/70 bg-card/40'>
+      <div className='flex flex-col flex-wrap gap-3 border-b border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex min-w-0 items-center gap-3'>
           <div className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
             <Icon className='size-5' />
@@ -133,7 +135,7 @@ export function SectionGrid<TData>({
         <VisibilityFilter value={visibility} onChange={onVisibilityChange} />
       </div>
 
-      <div className='flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between'>
+      <div className='flex flex-col flex-wrap gap-3 p-4 sm:flex-row sm:items-center sm:justify-between'>
         <div className='relative w-full sm:max-w-80'>
           <Search className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
           <Input
@@ -148,13 +150,13 @@ export function SectionGrid<TData>({
           {extraFilters}
           <div
             aria-label={title}
-            className='flex shrink-0 items-center gap-1 self-start rounded-lg border border-border/60 bg-background/50 p-1 sm:self-auto'
+            className='flex min-w-0 flex-wrap items-center gap-1 self-start rounded-lg border border-border/60 bg-background/50 p-1 sm:self-auto'
             role='tablist'>
             {sortOptions.map((option) => (
               <button
                 aria-selected={sortValue === option.value}
                 className={cn(
-                  'rounded-md px-3 py-1 text-sm font-medium transition-colors',
+                  'min-h-11 rounded-md px-3 py-1 text-sm font-medium transition-colors sm:min-h-0',
                   sortValue === option.value
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground'
@@ -198,7 +200,7 @@ export function SectionGrid<TData>({
           <div
             onScroll={fetchMoreOnBottomReached}
             ref={scrollRef}
-            className='grid max-h-[70vh] grid-cols-1 gap-4 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3'>
+            className='grid max-h-[70vh] grid-cols-1 gap-4 overflow-y-auto p-1 sm:grid-cols-2 xl:grid-cols-3'>
             {rows.map((item) => renderCard(item))}
             {query.hasNextPage ? (
               <div className='flex items-center justify-center py-4'>

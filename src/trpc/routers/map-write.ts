@@ -15,6 +15,7 @@ import {
   tileDefinition,
   tileShare,
 } from '@/db/schema';
+import { mapMemberDeleteSchema } from '@/db/schemas/map-member/validation';
 import {
   mapInsertSchema,
   mapShareInputSchema,
@@ -25,7 +26,7 @@ import {
   tileStrokeSchema,
   type TileStrokeChange,
 } from '@/db/schemas/tile-definition/validation';
-import { withMapSessionActivity } from '@/db/session-cleanup';
+import { retrySerializationFailure } from '@/db/retry';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
 import { RefetchChannel } from '@/utils/refetch-channels';
@@ -41,9 +42,10 @@ export const mapWriteRouter = router({
       if (role !== 'owner' && role !== 'gm')
         throw new TRPCError({ code: 'FORBIDDEN' });
 
-      const result = await withMapBounds(
-        input.mapId,
-        async (tx, currentMap) => {
+      const result = await retrySerializationFailure(() =>
+        withMapBounds(
+          input.mapId,
+          async (tx, currentMap) => {
           const imageAssetIds = [
             ...new Set(
               input.changes.flatMap(({ next }) => {
@@ -199,6 +201,7 @@ export const mapWriteRouter = router({
           return { changed, expandsBounds };
         },
         ({ expandsBounds }) => expandsBounds
+        )
       );
 
       if (result.changed.length) {
@@ -239,7 +242,8 @@ export const mapWriteRouter = router({
           });
         }
       }
-      const updated = await withMapBounds(input.mapId, async (tx, current) => {
+      const updated = await retrySerializationFailure(() =>
+        withMapBounds(input.mapId, async (tx, current) => {
         const [updated] = await tx
           .update(map)
           .set({
@@ -263,7 +267,8 @@ export const mapWriteRouter = router({
           });
         }
         return updated;
-      });
+        })
+      );
       publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
       publishCollectionChange(RefetchChannel.mapList);
       return updated.id;
@@ -281,35 +286,29 @@ export const mapWriteRouter = router({
       }
       // Manual override sets the active area exactly; it is not recomputed
       // from content and is not bound to the 1:1 growth rule.
-      const [current] = await db
-        .select({ id: map.id, backgroundAssetId: map.backgroundAssetId })
-        .from(map)
-        .where(eq(map.id, input.mapId))
-        .limit(1);
-      if (!current) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: ctx.i18n.t(msg`Map not found`),
-        });
-      }
-      await withMapSessionActivity(input.mapId, (tx) =>
-        tx
-          .update(map)
-          .set({
-            minX: input.minX,
-            minY: input.minY,
-            width: input.width,
-            height: input.height,
-            ...(current.backgroundAssetId
-              ? {
-                  backgroundX: input.minX,
-                  backgroundY: input.minY,
-                  backgroundWidth: input.width,
-                  backgroundHeight: input.height,
-                }
-              : {}),
-          })
-          .where(eq(map.id, input.mapId))
+      await retrySerializationFailure(() =>
+        withMapBounds(
+          input.mapId,
+          (tx, current) =>
+            tx
+              .update(map)
+              .set({
+                minX: input.minX,
+                minY: input.minY,
+                width: input.width,
+                height: input.height,
+                ...(current.backgroundAssetId
+                  ? {
+                      backgroundX: input.minX,
+                      backgroundY: input.minY,
+                      backgroundWidth: input.width,
+                      backgroundHeight: input.height,
+                    }
+                  : {}),
+              })
+              .where(eq(map.id, input.mapId)),
+          () => false
+        )
       );
       publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
       return input.mapId;
@@ -438,5 +437,69 @@ export const mapWriteRouter = router({
       publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
 
       return { sharedCount: targetUserIds.length };
+    }),
+  revokeShare: protectedProcedure
+    .input(mapMemberDeleteSchema)
+    .mutation(async ({ ctx, input }) => {
+      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: ctx.i18n.t(
+            msg`You do not have permission to modify this map`
+          ),
+        });
+      }
+
+      const [selectedMap] = await db
+        .select({ id: map.id, kind: map.kind })
+        .from(map)
+        .where(eq(map.id, input.mapId))
+        .limit(1);
+      if (!selectedMap) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: ctx.i18n.t(msg`Map not found`),
+        });
+      }
+
+      if (selectedMap.kind === 'play') {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: ctx.i18n.t(
+            msg`Play maps use session membership and cannot be shared individually`
+          ),
+        });
+      }
+
+      // The owner is never a mapMember row, so no extra guard is needed.
+      const removed = await db
+        .delete(mapMember)
+        .where(
+          and(
+            eq(mapMember.mapId, input.mapId),
+            eq(mapMember.userId, input.userId)
+          )
+        )
+        .returning({ userId: mapMember.userId });
+
+      if (removed.length) {
+        await db
+          .delete(mapView)
+          .where(
+            and(
+              eq(mapView.mapId, input.mapId),
+              eq(mapView.userId, input.userId)
+            )
+          );
+      }
+
+      // Notify all connected clients that the sharing list changed.
+      publishCollectionChange(RefetchChannel.mapSharedWith);
+      publishCollectionChange(RefetchChannel.mapList);
+      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
+      publishCollectionChange(RefetchChannel.mapTokens(input.mapId));
+      publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
+
+      return { revokedCount: removed.length };
     }),
 });

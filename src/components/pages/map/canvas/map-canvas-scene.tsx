@@ -1,4 +1,4 @@
-import type { RefObject, PointerEvent } from 'react';
+import { memo, type RefObject, type PointerEvent } from 'react';
 
 import type { GmHelperNote } from '@/db/schemas/gm-helper-note/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
@@ -7,10 +7,14 @@ import type { TileAppearance } from '@/db/schemas/tile-definition/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import type { ParsedCell, EditorTool } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
+import { isTokenVisibleThroughFog } from '@/utils/map-fog';
 import type { GridBounds } from '@/utils/map-grid';
 import { getTokenGridSize } from '@/utils/token-instance';
+import type { TokenMovementPreview } from '@/utils/token-movement';
 
 import { MapFogOverlay } from '../fog/map-fog-overlay';
+import { MapTokenMarker } from '../tokens/map-token-marker';
+import { MapTokenMovementPath } from '../tokens/map-token-movement-path';
 import { type AreaHandle, type MapAreaBounds } from './map-canvas-area';
 import {
   EMPTY_GM_HELPERS,
@@ -18,8 +22,22 @@ import {
   MapCanvasCell,
 } from './map-canvas-cell';
 
+function getVisibleTokens(
+  tokens: PlacedToken[],
+  selectedTokenId: string | null
+) {
+  const tokensBySize = new Map<number, PlacedToken>();
+  for (const token of tokens) {
+    const size = getTokenGridSize(token.metadata);
+    if (tokensBySize.get(size)?.id !== selectedTokenId)
+      tokensBySize.set(size, token);
+  }
+  return [...tokensBySize.values()];
+}
+
 interface MapCanvasSceneProps {
   activeTile: TileAppearance | null;
+  movementPreview?: TokenMovementPreview | null;
   fogHidden: ReadonlySet<string>;
   fogHighlight?: ReadonlySet<string>;
   fogDraft?: ReadonlySet<string>;
@@ -81,6 +99,7 @@ const AREA_HANDLE_DEFS: { id: AreaHandle; cursor: string }[] = [
 
 export function MapCanvasScene({
   activeTile,
+  movementPreview,
   fogHidden,
   fogHighlight,
   fogDraft,
@@ -192,79 +211,50 @@ export function MapCanvasScene({
             }}
           />
         )}
-      {[...occupied].map((key) => {
-        const [x, y] = key.split(':').map(Number);
-        const footprint = Math.max(
-          1,
-          ...(tokensByPosition.get(key) ?? []).map((token) =>
-            getTokenGridSize(token.metadata)
-          )
-        );
-        if (
-          x === undefined ||
-          y === undefined ||
-          x + footprint <= renderBounds.minX ||
-          x >= renderBounds.maxX ||
-          y + footprint <= renderBounds.minY ||
-          y >= renderBounds.maxY
-        )
-          return null;
-        const preview = strokePreview.get(key);
-        const cell = strokePreview.has(key)
-          ? preview
-            ? {
-                key,
-                x,
-                y,
-                layer: 'terrain',
-                label: preview.name,
-                category: preview.category,
-                color: preview.color,
-                assetId:
-                  preview.kind === 'texture' ? preview.assetId : undefined,
-                region: preview.kind === 'texture' ? preview.region : undefined,
-                character:
-                  preview.kind === 'character' ? preview.character : undefined,
-                value: preview,
-              }
-            : undefined
-          : cellByPosition.get(key);
-        return (
-          <MapCanvasCell
-            key={key}
-            blockCellSelection={
-              tileTool === 'fog-add' ||
-              tileTool === 'fog-remove' ||
-              (!canManageFog && fogHidden.has(key))
-            }
-            canEditToken={canEditToken}
-            moveOnly={moveOnly}
-            canWrite={canWrite}
-            cell={cell}
-            column={x}
-            row={y}
-            dimTiles={dimTiles}
-            disableTokenDrag={disableTokenDrag || spacePan || navigating}
-            hiddenFog={canManageFog ? undefined : fogHidden}
-            highlighted={focusRequest?.x === x && focusRequest?.y === y}
-            noteCount={notesByPosition.get(key)?.length ?? 0}
-            gmHelperNotes={gmHelperNotesByPosition.get(key) ?? EMPTY_GM_HELPERS}
-            onOpenGmHelper={onOpenGmHelper}
-            onPlaceGmHelper={onPlaceGmHelper}
-            onPlaceToken={onPlaceToken}
-            onRotateToken={onRotateToken}
-            onRotationCancelChange={handleRotationCancelChange}
-            onSelectCell={onSelectCell}
-            onSelectToken={onSelectToken}
-            onViewToken={onViewToken}
-            selected={selectedCell?.x === x && selectedCell?.y === y}
-            selectedTokenId={selectedTokenId}
-            tileAssetUrls={tileAssetUrls}
-            tokens={tokensByPosition.get(key) ?? EMPTY_TOKENS}
-            cellSize={size}
-          />
-        );
-      })}
+      <MapCellLayer
+        canManageFog={canManageFog}
+        cellByPosition={cellByPosition}
+        dimTiles={dimTiles}
+        fogHidden={fogHidden}
+        focusRequest={focusRequest}
+        gmHelperNotesByPosition={gmHelperNotesByPosition}
+        notesByPosition={notesByPosition}
+        occupied={occupied}
+        onOpenGmHelper={onOpenGmHelper}
+        onPlaceGmHelper={onPlaceGmHelper}
+        onPlaceToken={onPlaceToken}
+        onSelectCell={onSelectCell}
+        renderBounds={renderBounds}
+        selectedCell={selectedCell}
+        size={size}
+        strokePreview={strokePreview}
+        tileAssetUrls={tileAssetUrls}
+        tileTool={tileTool}
+        tokensByPosition={tokensByPosition}
+      />
+      <MapTokenLayer
+        canManageFog={canManageFog}
+        canEditToken={canEditToken}
+        canWrite={canWrite}
+        fogHidden={fogHidden}
+        handleRotationCancelChange={handleRotationCancelChange}
+        moveOnly={moveOnly}
+        onRotateToken={onRotateToken}
+        onSelectToken={onSelectToken}
+        onViewToken={onViewToken}
+        selectedTokenId={selectedTokenId}
+        size={size}
+        tokensByPosition={tokensByPosition}
+        mapId={map.id}
+        disableDrag={disableTokenDrag || spacePan || navigating}
+      />
+      {movementPreview && (
+        <MapTokenMovementPath
+          preview={movementPreview}
+          cellSize={size}
+          bounds={renderBounds}
+        />
+      )}
       {showGrid && (
         <div
           className='pointer-events-none absolute z-10'
@@ -332,3 +322,179 @@ export function MapCanvasScene({
     </div>
   );
 }
+
+const MapCellLayer = memo(function MapCellLayer({
+  canManageFog,
+  cellByPosition,
+  dimTiles,
+  fogHidden,
+  focusRequest,
+  gmHelperNotesByPosition,
+  notesByPosition,
+  occupied,
+  onOpenGmHelper,
+  onPlaceGmHelper,
+  onPlaceToken,
+  onSelectCell,
+  renderBounds,
+  selectedCell,
+  size,
+  strokePreview,
+  tileAssetUrls,
+  tileTool,
+  tokensByPosition,
+}: Pick<
+  MapCanvasSceneProps,
+  | 'canManageFog'
+  | 'cellByPosition'
+  | 'dimTiles'
+  | 'fogHidden'
+  | 'focusRequest'
+  | 'gmHelperNotesByPosition'
+  | 'notesByPosition'
+  | 'occupied'
+  | 'onOpenGmHelper'
+  | 'onPlaceGmHelper'
+  | 'onPlaceToken'
+  | 'onSelectCell'
+  | 'renderBounds'
+  | 'selectedCell'
+  | 'size'
+  | 'strokePreview'
+  | 'tileAssetUrls'
+  | 'tileTool'
+  | 'tokensByPosition'
+>) {
+  return (
+    <>
+      {[...occupied].map((key) => {
+        const [x, y] = key.split(':').map(Number);
+        const footprint = Math.max(
+          1,
+          ...(tokensByPosition.get(key) ?? []).map((token) =>
+            getTokenGridSize(token.metadata)
+          )
+        );
+        if (
+          x === undefined ||
+          y === undefined ||
+          x + footprint <= renderBounds.minX ||
+          x >= renderBounds.maxX ||
+          y + footprint <= renderBounds.minY ||
+          y >= renderBounds.maxY
+        )
+          return null;
+        const preview = strokePreview.get(key);
+        const cell = strokePreview.has(key)
+          ? preview
+            ? {
+                key,
+                x,
+                y,
+                layer: 'terrain',
+                label: preview.name,
+                category: preview.category,
+                color: preview.color,
+                assetId:
+                  preview.kind === 'texture' ? preview.assetId : undefined,
+                region: preview.kind === 'texture' ? preview.region : undefined,
+                character:
+                  preview.kind === 'character' ? preview.character : undefined,
+                value: preview,
+              }
+            : undefined
+          : cellByPosition.get(key);
+        return (
+          <MapCanvasCell
+            key={key}
+            blockCellSelection={
+              tileTool === 'fog-add' ||
+              tileTool === 'fog-remove' ||
+              (!canManageFog && fogHidden.has(key))
+            }
+            cell={cell}
+            column={x}
+            row={y}
+            dimTiles={dimTiles}
+            hiddenFog={canManageFog ? undefined : fogHidden}
+            highlighted={focusRequest?.x === x && focusRequest?.y === y}
+            noteCount={notesByPosition.get(key)?.length ?? 0}
+            gmHelperNotes={gmHelperNotesByPosition.get(key) ?? EMPTY_GM_HELPERS}
+            onOpenGmHelper={onOpenGmHelper}
+            onPlaceGmHelper={onPlaceGmHelper}
+            onPlaceToken={onPlaceToken}
+            onSelectCell={onSelectCell}
+            selected={selectedCell?.x === x && selectedCell?.y === y}
+            tileAssetUrls={tileAssetUrls}
+            tokens={tokensByPosition.get(key) ?? EMPTY_TOKENS}
+            cellSize={size}
+          />
+        );
+      })}
+    </>
+  );
+});
+
+// Keep authorized markers mounted so offscreen moves can finish.
+
+const MapTokenLayer = memo(function MapTokenLayer({
+  canManageFog,
+  canEditToken,
+  canWrite,
+  fogHidden,
+  handleRotationCancelChange,
+  moveOnly,
+  onRotateToken,
+  onSelectToken,
+  onViewToken,
+  selectedTokenId,
+  size,
+  tokensByPosition,
+  mapId,
+  disableDrag,
+}: Pick<
+  MapCanvasSceneProps,
+  | 'canManageFog'
+  | 'canEditToken'
+  | 'canWrite'
+  | 'fogHidden'
+  | 'handleRotationCancelChange'
+  | 'moveOnly'
+  | 'onRotateToken'
+  | 'onSelectToken'
+  | 'onViewToken'
+  | 'selectedTokenId'
+  | 'size'
+  | 'tokensByPosition'
+> & { mapId: string; disableDrag: boolean }) {
+  return (
+    <>
+      {[...tokensByPosition.values()].flatMap((tokens) =>
+        getVisibleTokens(
+          canManageFog
+            ? tokens
+            : tokens.filter((token) =>
+                isTokenVisibleThroughFog(token, fogHidden)
+              ),
+          selectedTokenId
+        ).map((token) => (
+          <MapTokenMarker
+            key={`${mapId}:${token.id}`}
+            cellSize={size}
+            canEditToken={canEditToken}
+            moveOnly={moveOnly}
+            canWrite={canWrite}
+            disableDrag={disableDrag}
+            hiddenFog={canManageFog ? undefined : fogHidden}
+            onRotate={(rotation) => onRotateToken(token.id, rotation)}
+            onRotationCancelChange={handleRotationCancelChange}
+            onSelect={() => onSelectToken(token.id)}
+            onView={() => onViewToken(token.id)}
+            selected={selectedTokenId === token.id}
+            token={token}
+          />
+        ))
+      )}
+    </>
+  );
+});

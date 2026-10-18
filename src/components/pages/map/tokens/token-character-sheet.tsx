@@ -187,7 +187,9 @@ export function TokenCharacterSheet({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}>
-      <DialogContent className='@container flex h-[calc(100svh-1rem)] max-h-[calc(100svh-1rem)] max-w-[calc(100%-1rem)] min-w-0 flex-col gap-0 overflow-hidden bg-muted p-0 font-folio-body text-folio-ink [--folio-accent:var(--foreground)] sm:h-[min(90svh,58rem)] sm:max-w-6xl'>
+      <DialogContent
+        data-token-type={metadata.type}
+        className='pxl-folio @container flex h-[calc(100svh-1rem)] max-h-[calc(100svh-1rem)] max-w-[calc(100%-1rem)] min-w-0 flex-col gap-0 overflow-hidden bg-muted p-0 font-folio-body text-folio-ink [--folio-accent:var(--foreground)] sm:h-[min(90svh,58rem)] sm:max-w-6xl'>
         <DialogHeader className='sr-only'>
           <DialogTitle>{t`${name} character sheet`}</DialogTitle>
           <DialogDescription>{t`Read-only details for this placed token.`}</DialogDescription>

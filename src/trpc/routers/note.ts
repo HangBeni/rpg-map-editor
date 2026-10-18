@@ -16,6 +16,7 @@ import {
   noteSchema,
   noteUpdateInputSchema,
 } from '@/db/schemas/note/validation';
+import { retrySerializationFailure } from '@/db/retry';
 import { withMapSessionActivity } from '@/db/session-cleanup';
 import { publishCollectionChange } from '@/server/collection-sync';
 import { RefetchChannel } from '@/utils/refetch-channels';
@@ -170,33 +171,35 @@ export const noteRouter = router({
         });
       }
 
-      const created = await withMapBounds(input.mapId, async (tx) => {
-        const [created] = await tx
-          .insert(note)
-          .values({
-            id: input.id,
-            mapId: input.mapId,
-            ownerId: auth.user.id,
-            visibility: input.visibility,
-            visibilityRules: input.visibilityRules,
-            visibilityUserIds:
-              input.visibility === 'custom'
-                ? extractUserIds(input.visibilityRules)
-                : [],
-            content: input.content,
-            posX: input.posX,
-            posY: input.posY,
-          })
-          .returning();
+      const created = await retrySerializationFailure(() =>
+        withMapBounds(input.mapId, async (tx) => {
+          const [created] = await tx
+            .insert(note)
+            .values({
+              id: input.id,
+              mapId: input.mapId,
+              ownerId: auth.user.id,
+              visibility: input.visibility,
+              visibilityRules: input.visibilityRules,
+              visibilityUserIds:
+                input.visibility === 'custom'
+                  ? extractUserIds(input.visibilityRules)
+                  : [],
+              content: input.content,
+              posX: input.posX,
+              posY: input.posY,
+            })
+            .returning();
 
-        if (!created) {
-          throw new TRPCError({
-            code: 'INTERNAL_SERVER_ERROR',
-            message: i18n.t(msg`Failed to create note`),
-          });
-        }
-        return created;
-      });
+          if (!created) {
+            throw new TRPCError({
+              code: 'INTERNAL_SERVER_ERROR',
+              message: i18n.t(msg`Failed to create note`),
+            });
+          }
+          return created;
+        })
+      );
       publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
       publishCollectionChange(RefetchChannel.mapList);
       const item = noteSchema.parse(created);
@@ -284,20 +287,22 @@ export const noteRouter = router({
         i18n
       );
 
-      const deleted = await withMapBounds(existingNote.mapId, async (tx) => {
-        const [deleted] = await tx
-          .delete(note)
-          .where(eq(note.id, input.id))
-          .returning();
+      const deleted = await retrySerializationFailure(() =>
+        withMapBounds(existingNote.mapId, async (tx) => {
+          const [deleted] = await tx
+            .delete(note)
+            .where(eq(note.id, input.id))
+            .returning();
 
-        if (!deleted) {
-          throw new TRPCError({
-            code: 'NOT_FOUND',
-            message: i18n.t(msg`Note not found`),
-          });
-        }
-        return deleted;
-      });
+          if (!deleted) {
+            throw new TRPCError({
+              code: 'NOT_FOUND',
+              message: i18n.t(msg`Note not found`),
+            });
+          }
+          return deleted;
+        })
+      );
       publishCollectionChange(RefetchChannel.mapDetails(existingNote.mapId));
       publishCollectionChange(RefetchChannel.mapList);
       const item = noteSchema.parse(deleted);

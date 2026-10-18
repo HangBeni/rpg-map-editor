@@ -32,6 +32,17 @@ import { cn } from '@/utils';
 
 const PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 type EditorPanelSide = 'left' | 'right';
+const EditorSidePanelCloseContext = React.createContext<(() => void) | null>(
+  null
+);
+
+/**
+ * Closes the surrounding {@link EditorSidePanel} when it is rendered as a
+ * mobile sheet. No-op on desktop or outside a panel.
+ */
+export function useEditorSidePanelClose() {
+  return React.useContext(EditorSidePanelCloseContext);
+}
 function readStoredPanelOpen(storageKey: string) {
   if (typeof document === 'undefined') return null;
   try {
@@ -122,7 +133,7 @@ function EditorPanelToggle({
       <TooltipTrigger asChild>
         <Button
           aria-label={label}
-          className='fixed top-3 z-60 size-11 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-lg shadow-black/30 backdrop-blur transition-[left,right,background-color,color,border-color] hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100'
+          className='fixed top-3 z-60 size-11 border border-input bg-popover text-foreground shadow-lg transition-[left,right,background-color,color,border-color] hover:border-ring hover:bg-accent hover:text-foreground'
           style={side === 'left' ? { left: offset } : { right: offset }}
           onClick={() => onOpenChange(!open)}
           size='icon'
@@ -149,7 +160,7 @@ function EditorSheetCloseButton({
       <TooltipTrigger asChild>
         <Button
           aria-label={label}
-          className='size-11 border border-zinc-700 bg-zinc-950/95 text-zinc-300 shadow-lg shadow-black/30 backdrop-blur transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100'
+          className='size-11 border border-input bg-popover text-foreground shadow-lg transition-colors hover:border-ring hover:bg-accent hover:text-foreground'
           onClick={onClose}
           size='icon'
           type='button'
@@ -191,54 +202,59 @@ export function EditorSidePanel({
     },
     [onOpenChange, setStoredOpen]
   );
-  const label = open ? t`Close ${title}` : t`Open ${title}`;
+  const label = open ? t`Close` : title;
+  const closeIfSheet = React.useCallback(() => {
+    if (isSheet) setOpen(false);
+  }, [isSheet, setOpen]);
   return (
-    <>
-      {(!isSheet || !open) && (
-        <EditorPanelToggle
-          label={label}
-          onOpenChange={setOpen}
-          open={open}
-          side={side}
-        />
-      )}
-
-      {isSheet ? (
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetContent
-            data-token-drag-cancel-zone='true'
-            className='w-[min(22rem,calc(100vw-1.5rem))] gap-0 border-zinc-800 bg-[#111418] p-0 text-zinc-100 [&>button]:hidden'
+    <EditorSidePanelCloseContext.Provider value={closeIfSheet}>
+      <>
+        {(!isSheet || !open) && (
+          <EditorPanelToggle
+            label={label}
+            onOpenChange={setOpen}
+            open={open}
             side={side}
-            showCloseButton={false}>
-            <SheetHeader className='flex h-12 shrink-0 flex-row items-center justify-between border-b border-zinc-800 px-3 py-0'>
-              <SheetTitle className='text-sm font-semibold text-zinc-200'>
-                {title}
-              </SheetTitle>
-              <SheetDescription className='sr-only'>
-                {t`Editor side panel.`}
-              </SheetDescription>
-              <EditorSheetCloseButton
-                label={label}
-                onClose={() => setOpen(false)}
-              />
-            </SheetHeader>
-            {children}
-          </SheetContent>
-        </Sheet>
-      ) : (
-        open && (
-          <aside
-            data-token-drag-cancel-zone='true'
-            className={cn(
-              'absolute top-8 bottom-12 z-40 flex flex-col overflow-hidden rounded-xl border border-slate-600/70 bg-slate-950/95 shadow-xl',
-              side === 'left' ? 'left-2' : 'right-2',
-              widthClassName
-            )}>
-            {children}
-          </aside>
-        )
-      )}
-    </>
+          />
+        )}
+
+        {isSheet ? (
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetContent
+              data-token-drag-cancel-zone='true'
+              className='w-[min(22rem,calc(100vw-1.5rem))] gap-0 border-border bg-popover p-0 text-foreground [&>button]:hidden'
+              side={side}
+              showCloseButton={false}>
+              <SheetHeader className='flex h-12 shrink-0 flex-row items-center justify-between border-b border-border px-3 py-0'>
+                <SheetTitle className='text-sm font-semibold text-foreground'>
+                  {title}
+                </SheetTitle>
+                <SheetDescription className='sr-only'>
+                  {t`Editor side panel.`}
+                </SheetDescription>
+                <EditorSheetCloseButton
+                  label={label}
+                  onClose={() => setOpen(false)}
+                />
+              </SheetHeader>
+              {children}
+            </SheetContent>
+          </Sheet>
+        ) : (
+          open && (
+            <aside
+              data-token-drag-cancel-zone='true'
+              className={cn(
+                'pxl-panel absolute top-8 bottom-12 z-40 flex flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-xl',
+                side === 'left' ? 'left-2' : 'right-2',
+                widthClassName
+              )}>
+              {children}
+            </aside>
+          )
+        )}
+      </>
+    </EditorSidePanelCloseContext.Provider>
   );
 }
 export function SidebarPanel({
@@ -256,9 +272,9 @@ export function SidebarPanel({
 }) {
   return (
     <AccordionItem
-      className='rounded-md border border-zinc-800 bg-zinc-950/30'
+      className='rounded-md border border-border bg-muted/40'
       value={value}>
-      <AccordionTrigger className='h-8 items-center bg-zinc-800/70 px-3 py-0 text-xs font-bold tracking-wide text-zinc-300 uppercase hover:no-underline [&>svg]:text-zinc-500'>
+      <AccordionTrigger className='h-8 items-center bg-muted px-3 py-0 text-xs font-semibold text-foreground hover:no-underline [&>svg]:text-muted-foreground'>
         <span className='flex items-center gap-2'>
           {icon}
           {title}
@@ -266,7 +282,7 @@ export function SidebarPanel({
         <span className='ml-auto flex items-center gap-2'>
           <Badge
             variant='secondary'
-            className='bg-zinc-700 px-1.5 text-[10px] text-zinc-300'>
+            className='bg-accent px-1.5 text-[10px] text-foreground'>
             {count}
           </Badge>
         </span>

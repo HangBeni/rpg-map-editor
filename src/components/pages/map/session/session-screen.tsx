@@ -295,6 +295,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
         }}>
         <MapCanvas
           key={map.id}
+          movementPreview={drag.movementPreview}
           map={map}
           moveOnly
           fogHidden={getHiddenFogTiles(map.fogGroups)}
@@ -339,7 +340,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
       {state.showTiles && range && (chunks.isPending || chunks.isError) && (
         <div
           role={chunks.isError ? 'alert' : 'status'}
-          className='absolute bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
+          className='absolute bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-border bg-popover px-3 py-2 text-sm'>
           {chunks.isError
             ? t`Tiles could not be loaded. This area may contain content.`
             : t`Loading tiles…`}

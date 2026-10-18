@@ -14,12 +14,15 @@ import {
   isMapDragData,
   type MapDragData,
 } from '@/utils/map-dnd';
+import type { TokenMovementPreview } from '@/utils/token-movement';
 
 export function useMapDragHover() {
   const [activeDragData, setActiveDragData] = useState<MapDragData | null>(
     null
   );
   const [cancelingTemplateDrop, setCancelingTemplateDrop] = useState(false);
+  const [movementPreview, setMovementPreview] =
+    useState<TokenMovementPreview | null>(null);
   const cancelZoneRef = useRef<HTMLElement | null>(null);
   const hoverFrameRef = useRef<number | null>(null);
   const hoveredCellRef = useRef<HTMLElement | null>(null);
@@ -79,6 +82,7 @@ export function useMapDragHover() {
     stopTrackingPointer();
     latestPointerPointRef.current = null;
     pendingHoverRef.current = null;
+    setMovementPreview(null);
     setHoveredCell(null);
     setCancelZone(null);
   }, [setCancelZone, setHoveredCell, stopTrackingPointer]);
@@ -87,13 +91,24 @@ export function useMapDragHover() {
     (point: DragPoint, dragData: MapDragData) => {
       const cancelZone = getCancelZoneFromPoint(point.x, point.y);
       if (cancelZone) {
+        setMovementPreview(null);
         setHoveredCell(null);
         setCancelZone(dragData.kind === 'token-template' ? cancelZone : null);
         return;
       }
 
       setCancelZone(null);
-      setHoveredCell(getCellDropFromPoint(point.x, point.y)?.element ?? null);
+      const cell = getCellDropFromPoint(point.x, point.y);
+      setHoveredCell(cell?.element ?? null);
+      setMovementPreview((previous) => {
+        if (dragData.kind !== 'token-instance' || !cell) return null;
+        if (previous?.to.x === cell.x && previous.to.y === cell.y)
+          return previous;
+        return {
+          from: { x: dragData.x, y: dragData.y },
+          to: { x: cell.x, y: cell.y },
+        };
+      });
     },
     [setCancelZone, setHoveredCell]
   );
@@ -153,6 +168,7 @@ export function useMapDragHover() {
   return {
     activeDragData,
     cancelingTemplateDrop,
+    movementPreview,
     finishDrag,
     getDrop,
     onDragMove,

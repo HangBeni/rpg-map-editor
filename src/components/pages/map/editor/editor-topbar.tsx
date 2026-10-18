@@ -5,6 +5,8 @@ import { addDays, isAfter } from 'date-fns';
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { ThemeSwitcher } from '@/components/theme-switcher';
 import { buttonVariants } from '@/components/ui/button';
 import { usePresence } from '@/hooks/use-presence-hook';
 import { clearActiveSession } from '@/server/active-session';
@@ -45,7 +47,7 @@ export function EditorTopbar({
   return (
     <header
       data-token-drag-cancel-zone='true'
-      className='absolute top-3 left-1/2 z-40 flex h-11 max-w-[calc(100%-9rem)] -translate-x-1/2 items-center gap-2 rounded-xl border border-slate-600/70 bg-slate-950/95 px-3 text-slate-100 shadow-lg'>
+      className='pxl-panel absolute top-3 left-1/2 z-40 flex h-11 w-[calc(100%-7rem)] min-w-0 -translate-x-1/2 items-center gap-1 rounded-xl border border-border bg-popover px-1 text-foreground shadow-lg sm:w-auto sm:max-w-[calc(100%-9rem)] sm:gap-2 sm:px-3'>
       <Link
         to='/dashboard'
         onClick={(e) => {
@@ -61,14 +63,16 @@ export function EditorTopbar({
         )}>
         <ArrowLeft className='size-5' />
       </Link>
-      <span className='truncate text-sm font-medium'>
+      <span className='min-w-0 flex-1 truncate text-sm font-medium'>
         {newMap ? t`New Map` : mapName}
       </span>
+      <ThemeSwitcher />
+      <LanguageSwitcher />
       <MapPresenceIndicator presentUserIds={presence} />
       {expiresAt && isExpiringSoon(expiresAt) && (
         <time
           dateTime={expiresAt.toISOString()}
-          className='truncate text-xs text-slate-400'>
+          className='truncate text-xs text-muted-foreground'>
           {t`Expires ${expiresAt.toLocaleString(i18n.locale)}`}
         </time>
       )}

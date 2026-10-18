@@ -1,7 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
 import { BookOpen, GripVertical, Trash2 } from 'lucide-react';
-import { useMemo } from 'react';
 
 import {
   Tooltip,
@@ -9,13 +8,13 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
+import { useTokenMovement } from '@/hooks/use-token-movement';
 import { useTokenRotation } from '@/hooks/use-token-rotation';
 import { cn } from '@/utils';
 import {
   getTokenInstanceDragId,
   type TokenInstanceDragData,
 } from '@/utils/map-dnd';
-import { getTokenFogClipPath } from '@/utils/map-fog';
 import {
   getPlacedTokenName,
   getPlacedTokenType,
@@ -100,23 +99,20 @@ export function MapTokenMarker({
   });
   const gridSize = getTokenGridSize(token.metadata);
   const markerSize = cellSize * (gridSize - 0.2);
-  const fogClipPath = useMemo(
-    () => hiddenFog && getTokenFogClipPath(token, hiddenFog, cellSize),
-    [token, hiddenFog, cellSize]
-  );
+  const movementRef = useTokenMovement(token, cellSize, hiddenFog);
   const preset = iconPresets.find(
     (preset) => preset.id === token.metadata.iconPreset
   );
 
   return (
     <div
-      className='absolute -translate-x-1/2 -translate-y-1/2'
+      ref={movementRef}
+      className='pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2'
       style={{
-        left: (cellSize * gridSize) / 2,
-        top: (cellSize * gridSize) / 2,
+        left: (token.posX + gridSize / 2) * cellSize,
+        top: (token.posY + gridSize / 2) * cellSize,
         width: markerSize,
         height: markerSize,
-        clipPath: fogClipPath,
         zIndex: 10 + (10 - gridSize) * 2 + (selected ? 1 : 0),
       }}>
       <Tooltip>
@@ -126,14 +122,14 @@ export function MapTokenMarker({
             {...listeners}
             aria-label={name}
             className={cn(
-              'flex items-center justify-center rounded-full border bg-zinc-950/95 text-sm font-bold uppercase',
+              'flex items-center justify-center rounded-full border bg-popover text-sm font-bold uppercase',
               !disableDrag && 'touch-none',
               canEdit && !disableDrag
                 ? 'cursor-grab active:cursor-grabbing'
                 : 'cursor-pointer',
               tokenTypeSelectedClasses,
               selected &&
-                'ring-2 ring-white/80 ring-offset-2 ring-offset-zinc-950',
+                'ring-2 ring-primary ring-offset-2 ring-offset-background',
               isDragging && 'opacity-40',
               rotation.isRotating && 'cursor-crosshair'
             )}
@@ -156,7 +152,7 @@ export function MapTokenMarker({
             style={{
               width: markerSize,
               height: markerSize,
-              fontSize: Math.max(10, cellSize * gridSize * 0.3),
+              fontSize: cellSize * gridSize * 0.3,
               transform: `rotate(${rotation.previewRotation}deg)`,
             }}
             type='button'>
@@ -207,8 +203,8 @@ export function MapTokenStackRow({
   return (
     <div
       className={cn(
-        'flex min-h-11 min-w-0 items-center gap-2 border-b border-zinc-800/70 px-2 last:border-b-0',
-        selected && 'bg-white/10'
+        'flex min-h-11 min-w-0 items-center gap-2 border-b border-border px-2 last:border-b-0',
+        selected && 'bg-accent'
       )}
       data-token-type={tokenType}
       onPointerDown={(event) => event.stopPropagation()}>
@@ -217,10 +213,10 @@ export function MapTokenStackRow({
         {...listeners}
         aria-label={t`Drag ${name}`}
         className={cn(
-          'flex size-11 shrink-0 touch-none items-center justify-center rounded-full border bg-zinc-950/95',
+          'flex size-11 shrink-0 touch-none items-center justify-center rounded-full border bg-popover',
           canEdit ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
           tokenTypeSelectedClasses,
-          selected && 'ring-1 ring-white/70',
+          selected && 'ring-1 ring-primary',
           isDragging && 'opacity-40'
         )}
         data-token-type={tokenType}
@@ -246,7 +242,7 @@ export function MapTokenStackRow({
               if (!moveOnly) onView();
             }}
             type='button'>
-            <span className='block truncate text-[11px] leading-4 font-medium text-zinc-100'>
+            <span className='block truncate text-[11px] leading-4 font-medium text-foreground'>
               {name}
             </span>
             <span
@@ -264,7 +260,7 @@ export function MapTokenStackRow({
       {!moveOnly && (
         <button
           aria-label={t`View ${name} character sheet`}
-          className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-amber-500/15 hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:outline-none'
+          className='flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
           onClick={(event) => {
             event.stopPropagation();
             if (!moveOnly) onView();
@@ -277,7 +273,7 @@ export function MapTokenStackRow({
       {canRemove && canEdit && (
         <button
           aria-label={t`Remove ${name}`}
-          className='flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-200 focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:outline-none'
+          className='flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
           onClick={(event) => {
             event.stopPropagation();
             onRemove();

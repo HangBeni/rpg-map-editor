@@ -31,17 +31,31 @@ export function getTokenFogClipPath(
   if (!hidden.size) return undefined;
   const size = getTokenGridSize(token.metadata);
   const visible: string[] = [];
-  // The marker is inset by 0.1 cells inside its grid footprint.
+  let clipped = false;
+  // Intersect world cells with the moving footprint, including fractional positions.
   const inset = cellSize * 0.1;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (!hidden.has(`${token.posX + x}:${token.posY + y}`))
-        visible.push(
-          `M${x * cellSize - inset} ${y * cellSize - inset}h${cellSize}v${cellSize}h${-cellSize}Z`
-        );
+  for (let y = Math.floor(token.posY); y < Math.ceil(token.posY + size); y++) {
+    for (
+      let x = Math.floor(token.posX);
+      x < Math.ceil(token.posX + size);
+      x++
+    ) {
+      if (hidden.has(`${x}:${y}`)) {
+        clipped = true;
+        continue;
+      }
+      const left = Math.max(x, token.posX) - token.posX;
+      const top = Math.max(y, token.posY) - token.posY;
+      const width =
+        Math.min(x + 1, token.posX + size) - Math.max(x, token.posX);
+      const height =
+        Math.min(y + 1, token.posY + size) - Math.max(y, token.posY);
+      visible.push(
+        `M${left * cellSize - inset} ${top * cellSize - inset}h${width * cellSize}v${height * cellSize}h${-width * cellSize}Z`
+      );
     }
   }
-  if (visible.length === size * size) return undefined;
+  if (!clipped) return undefined;
   if (!visible.length) return 'inset(50%)';
   return `path("${visible.join('')}")`;
 }

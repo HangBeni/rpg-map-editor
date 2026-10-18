@@ -1,3 +1,6 @@
+/** File extensions accepted by the image upload endpoints. */
+export const imageFileExtensions = ['.jpg', '.jpeg', '.png', '.webp'];
+
 /** Only the raster formats accepted by the image upload endpoints. */
 export function isCompressibleImage(file: File) {
   return (

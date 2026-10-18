@@ -263,7 +263,13 @@ export const mapReadRouter = router({
             .where(
               and(
                 eq(mapChunk.mapId, input.id),
-                or(eq(map.kind, 'saved'), eq(gameSession.showTiles, true))
+                or(eq(map.kind, 'saved'), eq(gameSession.showTiles, true)),
+                ...(input.minX !== undefined && input.maxX !== undefined
+                  ? [gte(mapChunk.chunkX, input.minX), lte(mapChunk.chunkX, input.maxX)]
+                  : []),
+                ...(input.minY !== undefined && input.maxY !== undefined
+                  ? [gte(mapChunk.chunkY, input.minY), lte(mapChunk.chunkY, input.maxY)]
+                  : [])
               )
             )
         : [];

@@ -38,14 +38,19 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       },
       {
         name: 'viewport',
-        content:
-          'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1',
+        content: 'width=device-width, initial-scale=1',
       },
       {
         title: loaderData?.title,
       },
     ],
     links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Figtree:wght@300..900&display=swap',
+      },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.ico' },
     ],
@@ -71,7 +76,7 @@ function RootDocument({
 }) {
   const screen = useLocation().pathname.startsWith('/session-screen/');
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className='pxl' suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

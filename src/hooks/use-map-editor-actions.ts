@@ -300,6 +300,7 @@ export function useMapEditorActions({
             draft.posY = input.posY;
             draft.rotation = input.rotation;
             draft.visibility = input.visibility;
+            if (input.ownerId !== undefined) draft.ownerId = input.ownerId;
             draft.metadata = input.metadata;
             draft.modifiedBy = userId ?? draft.modifiedBy;
             draft.updatedAt = new Date();
@@ -322,6 +323,9 @@ export function useMapEditorActions({
               posY: input.posY,
               rotation: input.rotation,
               visibility: input.visibility,
+              ...(input.ownerId !== undefined
+                ? { ownerId: input.ownerId }
+                : {}),
               metadata: input.metadata,
             }),
           undo: () =>
@@ -332,6 +336,9 @@ export function useMapEditorActions({
               posY: before.posY,
               rotation: before.rotation,
               visibility: before.visibility,
+              ...(input.ownerId !== undefined
+                ? { ownerId: before.ownerId }
+                : {}),
               metadata: before.metadata,
             }),
         });

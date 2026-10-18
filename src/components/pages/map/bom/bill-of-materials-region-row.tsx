@@ -63,7 +63,7 @@ export function RegionRow({
             <span className='shrink-0'>{shape}</span>
             <span className='truncate'>{size}</span>
             {warning && (
-              <span className='flex min-w-0 items-center gap-1 text-amber-700 dark:text-amber-400'>
+              <span className='flex min-w-0 items-center gap-1 text-warning'>
                 <AlertTriangle className='mt-0.5 size-3 shrink-0' />
                 {warning}
               </span>

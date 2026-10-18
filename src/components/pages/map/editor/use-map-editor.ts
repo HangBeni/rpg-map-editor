@@ -250,7 +250,7 @@ export function useMapEditor({
     showTileError,
   });
   const sidebarProps = useMapEditorNotesPanel({
-    actions: { createNote, deleteNote, selectCell, updateNote },
+    actions: { createNote, deleteNote, selectCell, selectToken, updateNote },
     canCreateNote,
     canWrite,
     cells,
@@ -258,6 +258,8 @@ export function useMapEditor({
     notes,
     selectedCell,
     setFocusRequest,
+    tokens,
+    canEditPlacedToken,
     userId: auth?.user.id,
   });
   const tileLibraryProps = {

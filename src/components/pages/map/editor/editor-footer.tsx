@@ -93,9 +93,9 @@ export function EditorToolbar({
   return (
     <footer
       data-token-drag-cancel-zone='true'
-      className='pointer-events-none absolute inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex flex-wrap items-end justify-center gap-2 [&_button]:h-7 [&_button]:min-w-11 [&_svg]:size-4'>
+      className='pointer-events-none absolute inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-end gap-2 overflow-x-auto overscroll-x-contain p-1 sm:flex-wrap sm:justify-center sm:gap-4 sm:overflow-visible [&_button]:h-11 [&_button]:min-w-11 sm:[&_button]:h-7 [&_svg]:size-4'>
       <div
-        className='pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'
+        className='pxl-panel pointer-events-auto flex shrink-0 items-center justify-center gap-1 rounded-xl border border-border bg-popover p-1 shadow-lg sm:max-w-full sm:flex-wrap'
         role='toolbar'
         aria-label={t`Map tools`}>
         <IconButton
@@ -158,7 +158,7 @@ export function EditorToolbar({
         )}
       </div>
       <div
-        className='pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'
+        className='pxl-panel pointer-events-auto flex shrink-0 items-center justify-center gap-1 rounded-xl border border-border bg-popover p-1 shadow-lg sm:max-w-full sm:flex-wrap'
         role='toolbar'
         aria-label={t`Map view`}>
         <IconButton label={t`Zoom out`} onClick={onZoomOut}>
@@ -166,7 +166,7 @@ export function EditorToolbar({
         </IconButton>
         <button
           type='button'
-          className='rounded px-1 text-xs text-slate-300 tabular-nums hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-sky-400'
+          className='rounded px-1 text-xs text-foreground tabular-nums hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring'
           aria-label={t`Reset zoom`}
           onClick={onResetZoom}>
           {Math.round((zoom ?? 1) * 100)}%
@@ -205,7 +205,7 @@ export function EditorToolbar({
         )}
       </div>
       {showMapShare && (
-        <div className='pointer-events-auto rounded-xl border border-slate-600/70 bg-slate-950/95 p-1 shadow-lg'>
+        <div className='pxl-panel pointer-events-auto shrink-0 rounded-xl border border-border bg-popover p-1 shadow-lg'>
           <SharePopover mapId={mapId} />
         </div>
       )}

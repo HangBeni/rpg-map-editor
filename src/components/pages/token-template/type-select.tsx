@@ -23,7 +23,9 @@ export function TypeSelect({
     <Select
       onValueChange={(value) => onChange(value as TokenTemplateType)}
       value={type}>
-      <SelectTrigger className='w-full justify-between text-left'>
+      <SelectTrigger
+        data-token-type={type}
+        className='w-full justify-between text-left'>
         <span className='flex min-w-0 items-center gap-3'>
           <SelectedIcon className='size-4 shrink-0' />
           <span className='min-w-0'>
@@ -37,7 +39,10 @@ export function TypeSelect({
         {typeOptions.map((option) => {
           const OptionIcon = option.icon;
           return (
-            <SelectItem key={option.value} value={option.value}>
+            <SelectItem
+              key={option.value}
+              value={option.value}
+              data-token-type={option.value}>
               <span className='flex items-center gap-3'>
                 <OptionIcon className='size-4' />
                 <span>

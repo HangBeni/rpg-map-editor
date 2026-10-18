@@ -2,6 +2,9 @@ import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { collectionChanges, publishCollectionChange } from './collection-sync';
 
+// In-process presence state. Assumes a single server instance; multi-instance
+// deployments would need a shared store (e.g. Redis) for presence and the
+// collection change bus.
 const TIMEOUT_MS = 30_000;
 const sessions = new Map<
   string,

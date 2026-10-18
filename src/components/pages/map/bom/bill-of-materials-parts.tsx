@@ -125,7 +125,7 @@ export function BuildPlanParts({
         {reviewList.length > 0 && (
           <button
             type='button'
-            className='flex w-full items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/5 p-2 text-left text-xs text-amber-700 dark:text-amber-400'
+            className='flex w-full items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/5 p-2 text-left text-xs text-warning'
             onClick={() => selectForEditing(reviewList[0]!.id)}>
             <AlertTriangle className='size-3.5 shrink-0' />
             <span>

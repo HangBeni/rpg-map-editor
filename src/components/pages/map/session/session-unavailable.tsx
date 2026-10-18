@@ -56,7 +56,7 @@ export function SessionUnavailable({
             ? t`This session has expired or is no longer available to you.`
             : (errorMessage ?? t`Could not open session`)}
       </p>
-      <div className='flex gap-2'>
+      <div className='flex flex-wrap gap-2'>
         <Button asChild>
           <Link to='/dashboard'>{t`Back to dashboard`}</Link>
         </Button>

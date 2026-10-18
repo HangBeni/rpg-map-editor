@@ -76,24 +76,22 @@ function RouteComponent() {
     },
   });
   return (
-    <div className='flex min-h-screen items-center justify-center bg-linear-to-br from-background via-background to-muted/20 p-4'>
+    <div className='flex min-h-svh items-center justify-center px-6 py-20'>
       <div className='absolute top-4 right-4 flex items-center gap-2'>
         <LanguageSwitcher />
         <ThemeSwitcher />
       </div>
       <div className='w-full max-w-md'>
         <div className='mb-8 text-center'>
-          <h1 className='mb-2 text-3xl font-bold text-balance'>
+          <h1 className='mb-2 font-ornament text-4xl text-balance sm:text-5xl'>
             {t`Welcome to TTRPG map editor`}
           </h1>
         </div>
 
-        <div className='rounded-2xl border border-border bg-card p-8 shadow-lg'>
+        <div className='pxl-scroll'>
           <div className='space-y-6'>
             <div className='space-y-2 text-center'>
-              <h2 className='text-xl font-semibold'>
-                {t`Sign in to your account`}
-              </h2>
+              <h2 className='text-3xl'>{t`Sign in to your account`}</h2>
               <p className='text-sm text-muted-foreground'>
                 {t`Choose your preferred sign-in method`}
               </p>

@@ -230,7 +230,7 @@ export function GmSessionPresentation({
     synchronizeAudio(true);
   };
   const panelClass =
-    'pointer-events-auto absolute right-3 bottom-24 z-40 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-md border border-slate-600 bg-slate-950/95 p-2 text-sm text-slate-100 shadow-lg';
+    'pxl-panel pointer-events-auto absolute right-3 bottom-24 z-40 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-md border border-border bg-popover p-2 text-sm text-foreground shadow-lg';
 
   if (query.isError)
     return (

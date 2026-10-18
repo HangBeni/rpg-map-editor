@@ -94,7 +94,7 @@ export function MapCanvas(props: MapCanvasProps) {
         role='region'
         aria-label={t`Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan.`}
         className={cn(
-          'absolute inset-0 touch-none overflow-hidden bg-[#080c10] outline-none select-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-inset',
+          'absolute inset-0 touch-none overflow-hidden bg-workspace outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
           (panMode || spacePan) && 'cursor-grab',
           navigating && 'cursor-grabbing',
           fogTool && !panMode && !spacePan && !navigating && 'cursor-crosshair'
@@ -238,6 +238,7 @@ export function MapCanvas(props: MapCanvasProps) {
           }
         }}>
         <MapCanvasScene
+          movementPreview={props.movementPreview}
           activeTile={activeTile}
           fogHidden={fogHidden}
           fogHighlight={fogHighlight}
@@ -308,7 +309,7 @@ export function MapCanvas(props: MapCanvasProps) {
         />
       )}
       {hover && (
-        <div className='pointer-events-none absolute bottom-24 left-3 rounded bg-slate-950/80 px-2 py-1 text-xs text-slate-400'>
+        <div className='pointer-events-none absolute bottom-24 left-3 rounded bg-popover px-2 py-1 text-xs text-muted-foreground'>
           {`${hover.x}, ${hover.y}`}
         </div>
       )}

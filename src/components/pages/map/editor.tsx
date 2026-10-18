@@ -114,7 +114,7 @@ export default function MapEditor(props: MapEditorProps) {
   return (
     <div
       data-play-mode={playMode || undefined}
-      className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-[#07090b] text-zinc-100 scheme-dark'>
+      className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-background text-foreground'>
       <EditorTopbar
         mapName={map?.name}
         newMap={newMap}
@@ -133,20 +133,20 @@ export default function MapEditor(props: MapEditorProps) {
         onDragStart={handleDragStart}
         sensors={sensors}>
         <div className='absolute inset-0'>
-          <UserSideBar {...sidebarProps} />
+          <UserSideBar sessionId={sessionId} {...sidebarProps} />
           <FogPanel fog={fog} tool={tool} setTool={changeTool} />
 
-          <main className='absolute inset-0 bg-[#030405]'>
+          <main className='absolute inset-0 bg-workspace'>
             {isTokenDataLoading && (
-              <div className='absolute inset-0 z-40 grid place-items-center bg-[#030405]'>
-                <div className='animate-pulse text-sm font-medium text-zinc-300'>
+              <div className='absolute inset-0 z-40 grid place-items-center bg-workspace'>
+                <div className='animate-pulse text-sm font-medium text-foreground'>
                   {t`Loading live tokens…`}
                 </div>
               </div>
             )}
             {isTokenDataError && (
               <div
-                className='absolute top-3 right-3 left-3 z-40 rounded-md border border-rose-400/60 bg-rose-950/95 px-3 py-2 text-sm text-rose-100 shadow-lg'
+                className='absolute top-3 right-3 left-3 z-40 rounded-md border border-destructive bg-popover px-3 py-2 text-sm text-destructive shadow-lg'
                 role='alert'>
                 {t`Live token synchronization failed. Reload the map to retry.`}
               </div>
@@ -155,6 +155,7 @@ export default function MapEditor(props: MapEditorProps) {
               <NewMapShell />
             ) : (
               <MapCanvas
+                movementPreview={dragHover.movementPreview}
                 map={map}
                 fogHidden={fog.renderHidden}
                 fogHighlight={fog.highlightedTiles}
@@ -229,7 +230,7 @@ export default function MapEditor(props: MapEditorProps) {
             {loadTiles && map && viewportRange && (isPending || isError) && (
               <div
                 role={isError ? 'alert' : 'status'}
-                className='absolute bottom-40 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
+                className='absolute bottom-40 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-border bg-popover px-3 py-2 text-sm'>
                 {isError
                   ? t`Tiles could not be loaded. This area may contain content.`
                   : t`Loading tiles…`}
@@ -246,7 +247,7 @@ export default function MapEditor(props: MapEditorProps) {
             {canWrite && gmHelpers.error && (
               <div
                 role='alert'
-                className='absolute bottom-40 left-3 z-40 flex max-w-[calc(100%-1.5rem)] items-center gap-3 rounded-md border border-rose-400/60 bg-rose-950/95 p-3 text-sm text-rose-100'>
+                className='absolute bottom-40 left-3 z-40 flex max-w-[calc(100%-1.5rem)] items-center gap-3 rounded-md border border-destructive bg-popover p-3 text-sm text-destructive'>
                 {t`GM notes could not be loaded.`}
                 <Button
                   variant='outline'
@@ -270,7 +271,7 @@ export default function MapEditor(props: MapEditorProps) {
               </div>
             )}
             {pendingTokenTemplateId && (
-              <div className='absolute top-16 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-sky-500 bg-slate-950 px-3 py-1 text-sm'>
+              <div className='absolute top-16 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-primary bg-popover px-3 py-1 text-sm'>
                 {t`Choose a cell to place the token`}
                 <Button
                   variant='ghost'
@@ -281,7 +282,7 @@ export default function MapEditor(props: MapEditorProps) {
               </div>
             )}
             {!playMode && tool === 'brush' && !activeTile && canWrite && (
-              <div className='absolute top-16 left-1/2 z-40 -translate-x-1/2 rounded-lg border border-slate-600 bg-slate-950/95 px-3 py-2 text-sm'>
+              <div className='absolute top-16 left-1/2 z-40 -translate-x-1/2 rounded-lg border border-border bg-popover px-3 py-2 text-sm'>
                 {t`Select a tile from the library to paint`}
               </div>
             )}
@@ -292,6 +293,7 @@ export default function MapEditor(props: MapEditorProps) {
           )}
         </div>
         <DragOverlay
+          dropAnimation={null}
           modifiers={[
             ({ activatorEvent, activeNodeRect, transform }) => {
               const point = activatorEvent && getClientPoint(activatorEvent);
@@ -370,6 +372,7 @@ export default function MapEditor(props: MapEditorProps) {
       {map && editingToken && (
         <TokenInstanceEditor
           canManageVisibility={canWrite}
+          sessionId={sessionId}
           key={editingToken.id}
           onClose={closeTokenEditor}
           onSave={updateToken}

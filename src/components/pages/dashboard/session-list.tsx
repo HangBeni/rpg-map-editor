@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useRouteContext } from '@tanstack/react-router';
+import { Users } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 
 import { subscribeCollection } from '@/collections/utils/subscribe';
@@ -9,6 +10,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader } from '@/components/ui/loader';
 import { Separator } from '@/components/ui/separator';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { getActiveSession } from '@/server/active-session';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
@@ -16,6 +25,7 @@ import { MapPreview } from './tables/map/preview';
 
 export function SessionList() {
   const { i18n } = useLingui();
+  const isMobile = useIsMobile();
   const { auth, trpc, trpcClient, queryClient } = useRouteContext({
     from: '/_protected',
   });
@@ -81,13 +91,13 @@ export function SessionList() {
     (session) => session.expiresInMs > elapsed
   );
 
-  return (
-    <Card className='sticky top-16'>
+  const content = (
+    <Card className='min-w-0 lg:sticky lg:top-16'>
       <CardHeader>
         <div className='flex items-center gap-2'>
           <span className='relative flex size-2.5' aria-hidden='true'>
-            <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75' />
-            <span className='relative inline-flex size-2.5 rounded-full bg-emerald-500' />
+            <span className='absolute inline-flex h-full w-full bg-success opacity-30' />
+            <span className='relative inline-flex size-2.5 bg-success' />
           </span>
           <CardTitle className='text-base'>{t`Active sessions`}</CardTitle>
         </div>
@@ -149,7 +159,7 @@ export function SessionList() {
                       </time>
                       {present > 0 && (
                         <span className='ml-2 flex items-center gap-1'>
-                          <span className='size-1.5 rounded-full bg-linear-to-br from-green-600 to-green-300' />
+                          <span className='size-1.5 bg-success' />
                           {t`${present} present`}
                         </span>
                       )}
@@ -173,5 +183,27 @@ export function SessionList() {
         )}
       </CardContent>
     </Card>
+  );
+
+  if (!isMobile) return content;
+
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button className='fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 h-11 max-w-[calc(100%-2rem)]'>
+          <Users className='size-4' />
+          {t`Active sessions`}
+          {!!liveSessions?.length && <span>({liveSessions.length})</span>}
+        </Button>
+      </SheetTrigger>
+      <SheetContent
+        aria-describedby={undefined}
+        className='w-[calc(100%-1rem)] overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md'>
+        <SheetHeader className='px-0 pr-10'>
+          <SheetTitle>{t`Active sessions`}</SheetTitle>
+        </SheetHeader>
+        {content}
+      </SheetContent>
+    </Sheet>
   );
 }

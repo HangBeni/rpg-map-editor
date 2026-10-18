@@ -46,14 +46,11 @@ export function MapTokenSelectionToolbar({
   return (
     <div
       className={cn(
-        'absolute left-1/2 z-30 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-0.5 rounded-lg border border-slate-600 bg-slate-950/95 p-1 shadow-lg md:max-w-[calc(100%-5rem)] md:gap-1',
-        sessionToolbar === 'open'
-          ? 'top-33'
-          : sessionToolbar === 'closed'
-            ? 'top-20'
-            : 'top-16'
+        'absolute left-1/2 z-30 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto overscroll-x-contain rounded-lg border border-border bg-popover p-1 shadow-lg md:max-w-[calc(100%-5rem)] md:flex-wrap md:justify-center md:gap-1 md:overflow-visible [&_button]:size-11 md:[&_button]:size-9',
+        sessionToolbar === 'open' ? 'top-35' : 'top-22'
       )}
       data-token-drag-cancel-zone='true'
+      data-token-selection-toolbar='true'
       aria-label={t`Selected token`}>
       <MapTokenStackPopover
         canEditToken={canEditToken}
@@ -121,7 +118,7 @@ export function MapTokenSelectionToolbar({
         <Button
           size='icon'
           variant='ghost'
-          className='size-9 text-rose-300'
+          className='size-9 text-destructive'
           aria-label={t`Remove token`}
           onClick={() => onRemoveToken(selectedToken.id)}>
           <Trash2 />

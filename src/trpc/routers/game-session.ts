@@ -1,14 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import {
-  and,
-  asc,
-  desc,
-  DrizzleQueryError,
-  eq,
-  inArray,
-  sql,
-} from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { ulid } from 'ulidx';
 
 import { db } from '@/db';
@@ -23,12 +15,14 @@ import {
 import {
   addSessionMapInputSchema,
   inviteSessionInputSchema,
+  revokeSessionInputSchema,
   sessionInputSchema,
   sessionTileVisibilityInputSchema,
   setSessionRoleInputSchema,
   startSessionInputSchema,
   switchSessionMapInputSchema,
 } from '@/db/schemas/game-session/validation';
+import { retrySerializationFailure } from '@/db/retry';
 import {
   joinSession,
   lockSession,
@@ -41,27 +35,6 @@ import { listPresence } from '@/server/presence';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
-
-async function retrySerializationFailure<T>(operation: () => Promise<T>) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await operation();
-    } catch (error) {
-      const cause = error instanceof DrizzleQueryError ? error.cause : error;
-      if (
-        attempt >= 2 ||
-        !(cause instanceof Error) ||
-        !('code' in cause) ||
-        cause.code !== '40001'
-      )
-        throw error;
-      // Brief jittered backoff avoids repeated collisions with session activity.
-      await new Promise((resolve) =>
-        setTimeout(resolve, 25 * 2 ** attempt + Math.random() * 25)
-      );
-    }
-  }
-}
 
 async function notifySessionMaps(sessionId: string) {
   publishCollectionChange(RefetchChannel.sessionDiscovery);
@@ -362,6 +335,41 @@ export const gameSessionRouter = router({
           });
       });
       await notifySessionMaps(input.sessionId);
+    }),
+  revoke: protectedProcedure
+    .input(revokeSessionInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      const { session, userId } = await db.transaction(async (tx) => {
+        const access = await lockSession(
+          tx,
+          input.sessionId,
+          ctx.auth.user.id,
+          true
+        );
+        const session = access.session;
+        const [removed] = await tx
+          .delete(sessionMember)
+          .where(
+            and(
+              eq(sessionMember.sessionId, session.id),
+              eq(sessionMember.userId, input.userId),
+              inArray(sessionMember.role, ['player', 'viewer'])
+            )
+          )
+          .returning({ userId: sessionMember.userId });
+        if (!removed)
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: ctx.i18n.t(
+              msg`Only players and viewers can be removed from a session`
+            ),
+          });
+        return { session, userId: removed.userId };
+      });
+      // Kicked clients refetch the session on these channels, the access
+      // check fails, and they are signed out of the session.
+      await notifySessionMaps(session.id);
+      return { userId };
     }),
 });
 

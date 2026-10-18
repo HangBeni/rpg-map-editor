@@ -289,7 +289,7 @@ function TokenEditorShell({
             <SidebarGroupContent className='min-h-0 flex-1'>
               {error && templates.length === 0 ? (
                 <div className='h-full overflow-y-auto pr-1'>
-                  <div className='text-destructive-foreground flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-center'>
+                  <div className='flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-center text-destructive-foreground'>
                     <TriangleAlert className='size-4 text-destructive' />
                     <p className='text-xs'>{error.message}</p>
                   </div>

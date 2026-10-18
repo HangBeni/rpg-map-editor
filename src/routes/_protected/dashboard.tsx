@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import {
   ClientOnly,
   createFileRoute,
@@ -78,21 +78,22 @@ export const Route = createFileRoute('/_protected/dashboard')({
 });
 
 function RouteComponent() {
+  const { t } = useLingui();
   const { auth } = useRouteContext({ from: '/_protected/dashboard' });
 
   return (
-    <div className='flex min-h-full flex-col'>
-      <div className='flex flex-1 flex-col gap-6 p-3 sm:p-6'>
-        <header className='flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between'>
+    <div className='flex min-h-full min-w-0 flex-col pb-20 lg:pb-0'>
+      <div className='mx-auto flex w-full max-w-440 flex-1 flex-col gap-8 px-5 py-6 sm:p-8'>
+        <header className='pxl-page-heading flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between'>
           <div className='space-y-1'>
-            <h1 className='text-2xl font-bold tracking-tight sm:text-3xl'>
+            <h1 className='text-4xl tracking-tight sm:text-5xl'>
               {t`Your world, ready to explore.`}
             </h1>
             <p className='text-sm text-muted-foreground sm:text-base'>
               {t`Browse your maps and tokens, then jump into a session.`}
             </p>
           </div>
-          <div className='flex shrink-0 items-center gap-2'>
+          <div className='flex shrink-0 flex-wrap items-center gap-3'>
             <Button asChild variant='outline'>
               <Link to='/map/$id' params={{ id: '_new' }}>
                 <MapIcon className='size-4' />
@@ -116,7 +117,7 @@ function RouteComponent() {
           </div>
         </header>
 
-        <div className='grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]'>
+        <div className='grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]'>
           <div className='min-w-0 space-y-6'>
             <ItemBrowser />
           </div>

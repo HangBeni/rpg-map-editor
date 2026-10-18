@@ -113,15 +113,12 @@ function RegionSheet({
       <h1>
         {name} — {i18n.t(msg`Bill of materials`)}
       </h1>
-      <p className='note'>
-        {i18n.t(msg`Matching regions grouped. Quantity = regions.`)}
-      </p>
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead scope='col'>{i18n.t(msg`Regions`)}</TableHead>
-            <TableHead scope='col'>{i18n.t(msg`Dimensions`)}</TableHead>
-            <TableHead scope='col'>{i18n.t(msg`Quantity`)}</TableHead>
+            <TableHead>{i18n.t(msg`Regions`)}</TableHead>
+            <TableHead>{i18n.t(msg`Dimensions`)}</TableHead>
+            <TableHead>{i18n.t(msg`Quantity`)}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

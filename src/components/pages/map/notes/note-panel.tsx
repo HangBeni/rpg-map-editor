@@ -8,6 +8,12 @@ import { useState } from 'react';
 import { MultiSelect } from '@/components/multi-select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+} from '@/components/ui/dialog';
 import { NoteMarkdown } from '@/components/ui/note-markdown';
 import {
   Popover,
@@ -47,6 +53,7 @@ export function NoteList({
   userId?: string;
 }) {
   const { t } = useLingui();
+  const [viewingNote, setViewingNote] = useState<Note | null>(null);
 
   const visibilityLabels: Record<NoteVisibility, string> = {
     custom: t`Private`,
@@ -62,67 +69,99 @@ export function NoteList({
     return <EmptyPanelText>{t`No notes yet.`}</EmptyPanelText>;
   }
 
-  return (
-    <ul className='space-y-2'>
-      {notes.map((note) => {
-        const canEdit =
-          canCreateNote && (note.ownerId === userId || canManageNotes);
-        const authorName =
-          note.ownerId === userId
-            ? t`You`
-            : (memberNames.get(note.ownerId) ?? t`Unknown user`);
+  const viewingDescription = viewingNote
+    ? `(${viewingNote.posX}, ${viewingNote.posY}) · ${visibilityLabels[viewingNote.visibility]}`
+    : '';
 
-        return (
-          <li
-            className='group rounded-lg border border-zinc-800/70 bg-zinc-900/30 p-3 transition-colors hover:border-zinc-700'
-            key={note.id}>
-            <NoteMarkdown
-              source={note.content.text}
-              noteId={note.id}
-              className='max-h-16 overflow-y-auto text-sm text-zinc-200'
-            />
-            <button
-              className='mt-2 block w-full min-w-0 text-left hover:text-zinc-200 focus-visible:outline-ring'
-              aria-label={t`Focus note on map`}
-              onClick={() => onFocusNote(note)}
-              type='button'>
-              <div className='flex items-center gap-1.5 text-[11px] text-zinc-500'>
-                <span className='truncate'>{authorName}</span>
-                <span aria-hidden>·</span>
-                <span className='shrink-0 font-mono'>
-                  ({note.posX}, {note.posY})
-                </span>
-              </div>
-            </button>
-            <div className='mt-2.5 flex items-center justify-between gap-2'>
-              <Badge
-                variant='secondary'
-                className='bg-zinc-700/60 px-1.5 text-[10px] text-zinc-300'>
-                {visibilityLabels[note.visibility]}
-              </Badge>
-              {canEdit && (
-                <div className='flex gap-1'>
-                  <Button
-                    className='h-6 px-2 text-[11px] text-zinc-400 hover:text-zinc-200'
-                    onClick={() => onStartEditNote(note)}
-                    size='sm'
-                    variant='ghost'>
-                    {t`Edit`}
-                  </Button>
-                  <Button
-                    className='h-6 px-2 text-[11px] text-rose-400 hover:text-rose-300'
-                    onClick={() => onDeleteNote(note.id)}
-                    size='sm'
-                    variant='ghost'>
-                    {t`Delete`}
-                  </Button>
+  return (
+    <>
+      <ul className='space-y-2'>
+        {notes.map((note) => {
+          const canEdit =
+            canCreateNote && (note.ownerId === userId || canManageNotes);
+          const authorName =
+            note.ownerId === userId
+              ? t`You`
+              : (memberNames.get(note.ownerId) ?? t`Unknown user`);
+
+          return (
+            <li
+              className='group relative rounded-lg border border-border bg-card p-3 transition-colors hover:border-input'
+              key={note.id}>
+              <NoteMarkdown
+                source={note.content.text}
+                noteId={note.id}
+                className='max-h-20 max-w-10/12 overflow-y-auto text-sm text-foreground'
+              />
+              <button
+                className='mt-2 block w-full min-w-0 text-left hover:text-foreground focus-visible:outline-ring'
+                aria-label={t`Focus note on map`}
+                onClick={() => onFocusNote(note)}
+                type='button'>
+                <div className='flex items-center gap-1.5 text-[11px] text-muted-foreground'>
+                  <span className='truncate'>{authorName}</span>
+                  <span className='shrink-0 font-mono'>
+                    ({note.posX}, {note.posY})
+                  </span>
                 </div>
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+              </button>
+              <div className='mt-2.5 flex items-center justify-between gap-2'>
+                <Badge
+                  variant='secondary'
+                  className='shrink-0 bg-muted px-1.5 text-[10px] whitespace-nowrap text-foreground'>
+                  {visibilityLabels[note.visibility]}
+                </Badge>
+                <div className='flex shrink-0 gap-1'>
+                  {canEdit && (
+                    <>
+                      <Button
+                        className='h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground'
+                        onClick={() => onStartEditNote(note)}
+                        size='sm'
+                        variant='ghost'>
+                        {t`Edit`}
+                      </Button>
+                      <Button
+                        className='h-6 px-2 text-[11px] text-destructive hover:text-destructive'
+                        onClick={() => onDeleteNote(note.id)}
+                        size='sm'
+                        variant='ghost'>
+                        {t`Delete`}
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+              <Button
+                className='absolute top-1 right-1 h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground'
+                onClick={() => setViewingNote(note)}
+                size='sm'
+                variant='ghost'>
+                <Eye />
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+      {viewingNote && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setViewingNote(null);
+          }}>
+          <DialogContent className='max-w-lg'>
+            <DialogHeader>
+              <DialogDescription>{viewingDescription}</DialogDescription>
+            </DialogHeader>
+            <NoteMarkdown
+              source={viewingNote.content.text}
+              noteId={viewingNote.id}
+              className='max-h-[60dvh] overflow-y-auto text-sm text-foreground'
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   );
 }
 
@@ -250,12 +289,12 @@ export function NoteComposer({
           ?.label ?? t`Public`);
 
   return (
-    <form.Form form={form} className='space-y-2 border-t border-zinc-800 p-3'>
+    <form.Form form={form} className='space-y-2 border-t border-border p-3'>
       {editingNoteId && (
-        <div className='flex items-center justify-between text-[11px] text-zinc-500'>
+        <div className='flex items-center justify-between text-[11px] text-muted-foreground'>
           <span>{t`Editing note`}</span>
           <Button
-            className='h-5 px-1.5 text-[11px] text-zinc-400 hover:text-zinc-200'
+            className='h-5 px-1.5 text-[11px] text-muted-foreground hover:text-foreground'
             onClick={onCancelEdit}
             size='sm'
             type='button'
@@ -275,7 +314,7 @@ export function NoteComposer({
           {({ MarkdownField }) => (
             <MarkdownField
               label={t`Text`}
-              className='border-zinc-700 bg-zinc-800/80 text-sm text-zinc-300'
+              className='border-input bg-muted text-sm text-foreground'
               disabled={!canSetVisibility}
               maxLength={1000}
               placeholder={
@@ -295,27 +334,27 @@ export function NoteComposer({
           onOpenChange={handleVisibilityOpenChange}>
           <PopoverTrigger asChild>
             <Button
-              className='h-9 flex-1 justify-start gap-2 border-zinc-700 bg-transparent text-xs text-zinc-300 hover:bg-zinc-800'
+              className='h-9 flex-1 justify-start gap-2 border-input bg-transparent text-xs text-foreground hover:bg-accent'
               disabled={!canSetVisibility}
               type='button'
               variant='outline'>
-              <Eye className='size-3.5 shrink-0 text-zinc-400' />
+              <Eye className='size-3.5 shrink-0 text-muted-foreground' />
               <span className='truncate'>{visibilitySummary}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent
             align='end'
             side='right'
-            className='w-60 space-y-3 border-zinc-800 bg-[#111418] p-3 text-zinc-200'>
-            <div className='flex rounded-md border border-zinc-700 p-0.5'>
+            className='w-60 space-y-3 border-border bg-popover p-3 text-foreground'>
+            <div className='flex rounded-md border border-input p-0.5'>
               {visibleVisibilityOptions.map((option) => (
                 <button
                   aria-pressed={noteVisibility === option.value}
                   className={cn(
                     'flex-1 rounded px-2 py-1 text-xs transition-colors',
                     noteVisibility === option.value
-                      ? 'bg-zinc-700 text-zinc-100'
-                      : 'text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-accent text-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
                   )}
                   key={option.value}
                   onClick={() => handleVisibilityChange(option.value)}
@@ -328,7 +367,7 @@ export function NoteComposer({
               <form.AppField name='userIds'>
                 {(field) => (
                   <MultiSelect
-                    className='border-zinc-700 bg-zinc-900 text-zinc-200'
+                    className='border-input bg-background text-foreground'
                     enableSearch
                     maxCount={3}
                     onSearchChange={setSearchText}
@@ -344,7 +383,7 @@ export function NoteComposer({
         </Popover>
         <form.SubmitButton
           aria-label={editingNoteId ? t`Save note` : t`Send note`}
-          className='size-9 shrink-0 bg-emerald-600 text-emerald-950 hover:bg-emerald-500'
+          className='size-9 shrink-0 bg-primary text-primary-foreground hover:bg-primary/90'
           disabled={!canSend}
           size='icon'>
           <Send className='size-4' />

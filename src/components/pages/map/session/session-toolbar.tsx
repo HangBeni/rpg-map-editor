@@ -136,7 +136,7 @@ export function SessionToolbar({
       {open && (
         <div
           id='session-toolbar-body'
-          className='flex max-w-[calc(100vw-1.5rem)] animate-in items-center gap-1.5 rounded-lg border border-border bg-card p-1.5 shadow-lg duration-150 fade-in-0 zoom-in-95'>
+          className='flex max-w-[calc(100vw-1.5rem)] animate-in items-center gap-1.5 overflow-x-auto overscroll-x-contain rounded-lg border border-border bg-card p-1.5 shadow-lg duration-150 fade-in-0 zoom-in-95 md:overflow-visible [&_button]:min-h-11 md:[&_button]:min-h-0'>
           <div className='hidden min-w-0 items-center gap-2 pr-1 pl-1.5 md:flex'>
             <Users className='size-4 shrink-0 text-muted-foreground' />
             <span className='max-w-36 truncate text-sm font-medium'>
@@ -153,7 +153,7 @@ export function SessionToolbar({
             <SelectTrigger
               aria-label={t`Switch map`}
               size='sm'
-              className='w-32 md:w-fit md:min-w-32'>
+              className='w-32 shrink-0 md:w-fit md:min-w-32'>
               <SelectValue placeholder={t`Switch map`} />
             </SelectTrigger>
             <SelectContent>
@@ -174,6 +174,7 @@ export function SessionToolbar({
               type='button'
               variant='outline'
               size='sm'
+              aria-label={t`Add map`}
               onClick={() => setAddOpen(true)}>
               <MapPlus />
               <span className='hidden md:inline'>{t`Add map`}</span>
@@ -208,6 +209,7 @@ export function SessionToolbar({
             type='button'
             variant='outline'
             size='sm'
+            aria-label={t`Presentation`}
             onClick={() =>
               window.open(
                 `/session-screen/${encodeURIComponent(session.id)}`,
@@ -216,16 +218,17 @@ export function SessionToolbar({
               )
             }>
             <Presentation />
-            {t`Presentation`}
+            <span className='hidden md:inline'>{t`Presentation`}</span>
           </Button>
           {inSync ? (
-            <span className='rounded-full bg-emerald-500/10 p-2 text-emerald-700 dark:text-emerald-300'>
+            <span className='rounded-full bg-success/10 p-2 text-success'>
               <Eye className='size-3.5' />
             </span>
           ) : (
             <Button
               type='button'
               size='sm'
+              aria-label={switching ? t`Sharing…` : t`Share`}
               disabled={switching}
               onClick={handleShare}>
               <Eye />

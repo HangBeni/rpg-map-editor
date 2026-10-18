@@ -9,7 +9,7 @@ import {
   useRouteContext,
 } from '@tanstack/react-router';
 import { ArrowLeft, CopyPlus, RotateCcw, Save, LibraryBig } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import BlockerDialog from '@/components/blocker-dialog';
@@ -45,11 +45,10 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   const { trpc, queryClient } = useRouteContext({
     from: '/_protected/token/$id',
   });
-  const { toggleSidebar } = useSidebar();
+  const { isMobile, open, openMobile, toggleSidebar } = useSidebar();
   const navigate = useNavigate({
     from: '/token/$id',
   });
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeSection, setActiveSection] =
     useState<TokenSheetView>('overview');
   const [uploadedIcon, setUploadedIcon] = useState<{
@@ -137,7 +136,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       <form.Form
         form={form}
         submitDisabled={uploading}
-        className='@container flex min-h-[calc(100svh-3.5rem)] min-w-0 flex-col bg-muted font-folio-body text-folio-ink [--folio-accent:var(--foreground)]'
+        className='pxl-folio @container flex min-h-[calc(100svh-3.5rem)] min-w-0 flex-col bg-muted font-folio-body text-folio-ink [--folio-accent:var(--foreground)]'
         noValidate>
         <form.Subscribe
           selector={(state) =>
@@ -148,21 +147,24 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
               disabled={uploading || submitting}
               className={cn('contents', tokenTypeAccentClasses)}
               data-token-type={tokenType}>
-              <header className='flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 text-foreground'>
+              <header className='flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background py-3 pr-4 text-foreground'>
                 <div className='flex min-w-0 items-center gap-2'>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={toggleSidebar}
+                    aria-label={t`Browse sheets`}
+                    aria-expanded={isMobile ? openMobile : open}
+                    title={t`Browse sheets`}
+                    className='pxl-sheet-toggle size-11 shrink-0'>
+                    <LibraryBig />
+                  </Button>
                   <Button asChild variant='ghost'>
                     <Link to='/dashboard'>
                       <ArrowLeft />
                       {t`Back to dashboard`}
                     </Link>
-                  </Button>
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    onClick={toggleSidebar}
-                    aria-label={t`Browse sheets`}>
-                    <LibraryBig />
-                    <span className='hidden sm:inline'>{t`Sheets`}</span>
                   </Button>
                 </div>
                 <form.Subscribe
@@ -202,7 +204,6 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                             ? (tokenTemplate?.iconAsset?.url ?? null)
                             : null
                       }
-                      fileInputRef={fileInputRef}
                       form={form}
                       onUpload={handleIconUpload}
                       uploading={uploading}

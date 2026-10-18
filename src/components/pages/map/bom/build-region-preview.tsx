@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useHotkeys } from '@tanstack/react-hotkeys';
 import { useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -151,32 +152,45 @@ export function BuildRegionPreview({
     });
   }, [selected, regions, minX, minY, zoom]);
   const region = regions.find((r) => r.id === selected);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (disabled || e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target?.closest('[role="dialog"]') !==
-        viewportRef.current?.closest('[role="dialog"]')
-      )
-        return;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.getAttribute('role') === 'combobox' ||
-          target.isContentEditable)
-      )
-        return;
-      const key = e.key.toLowerCase();
-      if (key === 's') onModeChange('select');
-      else if (key === 'd' && region) onModeChange('draw');
-      else if (key === 'e' && region) onModeChange('remove');
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onModeChange, region, disabled]);
+  const canSwitchMode = (event: KeyboardEvent) => {
+    if (disabled) return false;
+    const target = event.target as HTMLElement | null;
+    if (
+      target?.closest('[role="dialog"]') !==
+      viewportRef.current?.closest('[role="dialog"]')
+    )
+      return false;
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.getAttribute('role') === 'combobox' ||
+        target.isContentEditable)
+    )
+      return false;
+    return true;
+  };
+  useHotkeys([
+    {
+      hotkey: 'S',
+      callback: (event) => {
+        if (canSwitchMode(event)) onModeChange('select');
+      },
+    },
+    {
+      hotkey: 'D',
+      callback: (event) => {
+        if (region && canSwitchMode(event)) onModeChange('draw');
+      },
+    },
+    {
+      hotkey: 'E',
+      callback: (event) => {
+        if (region && canSwitchMode(event)) onModeChange('remove');
+      },
+    },
+  ]);
   const point = (e: PointerEvent<SVGSVGElement>) => {
     const p = e.currentTarget.createSVGPoint();
     p.x = e.clientX;

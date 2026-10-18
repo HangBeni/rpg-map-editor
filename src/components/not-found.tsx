@@ -8,7 +8,7 @@ export default function NotFoundComponent() {
   const { t } = useLingui();
   return (
     <div className='flex min-h-screen items-center justify-center bg-background px-4'>
-      <div className='w-full max-w-2xl text-center'>
+      <div className='pxl-scroll w-full max-w-2xl text-center'>
         <div className='mb-8'>
           <h1 className='text-9xl font-bold tracking-tight text-primary'>
             404

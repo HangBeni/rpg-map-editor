@@ -328,7 +328,7 @@ export function MapPreview({
       {(preview.isPending || preview.isError) && (
         <span
           aria-hidden='true'
-          className='absolute inset-0 flex items-center justify-center text-xs text-slate-400'>
+          className='absolute inset-0 flex items-center justify-center text-xs text-[#ddd5bd]'>
           {preview.isError ? t`Preview unavailable` : t`Loading preview…`}
         </span>
       )}

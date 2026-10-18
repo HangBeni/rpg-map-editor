@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
-import { Share2 } from 'lucide-react';
+import { Share2, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -61,11 +61,18 @@ export function SharePopover({
   );
   const { mutateAsync: changeMemberRole, isPending: changingRole } =
     useMutation(trpc.gameSession.setRole.mutationOptions());
+  const { mutateAsync: revokeMember, isPending: revoking } = useMutation(
+    trpc.gameSession.revoke.mutationOptions()
+  );
   const { data: session } = useQuery({
     ...trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' }),
     enabled: open && !!sessionId,
   });
-  const busy = sharing || inviting || changingRole;
+  const { data: sharedMembers } = useQuery({
+    ...trpc.map.sharedWith.queryOptions(mapId),
+    enabled: open && !sessionId,
+  });
+  const busy = sharing || inviting || changingRole || revoking;
   const roles = sessionId
     ? SHARE_ROLES.filter((role) => role !== 'gm')
     : SHARE_ROLES;
@@ -75,8 +82,13 @@ export function SharePopover({
     viewer: t`Viewer`,
   };
 
+  const excludedIds = new Set(
+    (sessionId ? session?.members : sharedMembers)?.map(
+      (member) => member.id
+    ) ?? []
+  );
   const userOptions = (users ?? [])
-    .filter((user) => !session?.members.some((member) => member.id === user.id))
+    .filter((user) => !excludedIds.has(user.id))
     .map((user) => ({
       label: user.name,
       value: user.id,
@@ -131,13 +143,13 @@ export function SharePopover({
       </PopoverTrigger>
       <PopoverContent
         align='start'
-        className='w-72 border-zinc-800 bg-[#111418] p-3 text-zinc-200'>
+        className='w-72 border-border bg-popover p-3 text-foreground'>
         <form.Form form={form} className='space-y-3' submitDisabled={busy}>
           <div>
             <div className='text-sm font-semibold'>
               {sessionId ? t`Session members` : t`Share map`}
             </div>
-            <p className='text-xs text-zinc-400'>
+            <p className='text-xs text-muted-foreground'>
               {sessionId
                 ? t`Invite users to every map in this session.`
                 : t`Select users to share this map with.`}
@@ -146,7 +158,7 @@ export function SharePopover({
           <form.AppField name='userIds'>
             {(field) => (
               <MultiSelect
-                className='border-zinc-700 bg-zinc-900 text-zinc-200'
+                className='border-input bg-background text-foreground'
                 enableSearch
                 onSearchChange={setSearchText}
                 onValueChange={field.handleChange}
@@ -159,18 +171,18 @@ export function SharePopover({
             )}
           </form.AppField>
           <div className='flex items-center gap-2'>
-            <span className='text-xs font-medium text-zinc-400'>{t`Role`}</span>
+            <span className='text-xs font-medium text-muted-foreground'>{t`Role`}</span>
             <form.AppField name='role'>
               {(field) => (
-                <div className='flex flex-1 rounded-md border border-zinc-700 p-0.5'>
+                <div className='flex flex-1 rounded-md border border-input p-0.5'>
                   {roles.map((shareRole: (typeof roles)[number]) => (
                     <button
                       aria-pressed={role === shareRole}
                       className={cn(
                         'flex-1 rounded px-2 py-1 text-xs transition-colors',
                         role === shareRole
-                          ? 'bg-zinc-700 text-zinc-100'
-                          : 'text-zinc-400 hover:text-zinc-200'
+                          ? 'bg-accent text-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
                       )}
                       key={shareRole}
                       onClick={() => field.handleChange(shareRole)}
@@ -184,7 +196,7 @@ export function SharePopover({
             </form.AppField>
           </div>
           {sessionId && session && (
-            <ul className='max-h-48 space-y-2 overflow-y-auto border-t border-zinc-700 pt-2'>
+            <ul className='max-h-48 space-y-2 overflow-y-auto border-t border-input pt-2'>
               {session.members.map((member) => (
                 <li
                   key={member.id}
@@ -193,35 +205,65 @@ export function SharePopover({
                   {member.role === 'owner' || member.role === 'gm' ? (
                     <span>{member.role === 'owner' ? t`Owner` : t`GM`}</span>
                   ) : (
-                    <Button
-                      type='button'
-                      size='sm'
-                      variant='outline'
-                      disabled={busy}
-                      onClick={async () => {
-                        try {
-                          await changeMemberRole({
-                            sessionId,
-                            userId: member.id,
-                            role:
-                              member.role === 'player' ? 'viewer' : 'player',
-                          });
-                          await queryClient.invalidateQueries(
-                            trpc.gameSession.get.queryOptions({ sessionId })
-                          );
-                          await queryClient.invalidateQueries(
-                            trpc.map.sharedWith.queryOptions(mapId)
-                          );
-                        } catch (error) {
-                          toast.error(t`Could not change role`, {
-                            description: Error.isError(error)
-                              ? error.message
-                              : undefined,
-                          });
-                        }
-                      }}>
-                      {member.role === 'player' ? t`Player` : t`Viewer`}
-                    </Button>
+                    <div className='flex shrink-0 items-center gap-1'>
+                      <Button
+                        type='button'
+                        size='sm'
+                        variant='outline'
+                        disabled={busy}
+                        onClick={async () => {
+                          try {
+                            await changeMemberRole({
+                              sessionId,
+                              userId: member.id,
+                              role:
+                                member.role === 'player' ? 'viewer' : 'player',
+                            });
+                            await queryClient.invalidateQueries(
+                              trpc.gameSession.get.queryOptions({ sessionId })
+                            );
+                            await queryClient.invalidateQueries(
+                              trpc.map.sharedWith.queryOptions(mapId)
+                            );
+                          } catch (error) {
+                            toast.error(t`Could not change role`, {
+                              description: Error.isError(error)
+                                ? error.message
+                                : undefined,
+                            });
+                          }
+                        }}>
+                        {member.role === 'player' ? t`Player` : t`Viewer`}
+                      </Button>
+                      <Button
+                        type='button'
+                        size='sm'
+                        variant='ghost'
+                        aria-label={t`Revoke ${member.name}`}
+                        disabled={busy}
+                        onClick={async () => {
+                          try {
+                            await revokeMember({
+                              sessionId,
+                              userId: member.id,
+                            });
+                            await queryClient.invalidateQueries(
+                              trpc.gameSession.get.queryOptions({ sessionId })
+                            );
+                            await queryClient.invalidateQueries(
+                              trpc.map.sharedWith.queryOptions(mapId)
+                            );
+                          } catch (error) {
+                            toast.error(t`Could not revoke user`, {
+                              description: Error.isError(error)
+                                ? error.message
+                                : undefined,
+                            });
+                          }
+                        }}>
+                        <X />
+                      </Button>
+                    </div>
                   )}
                 </li>
               ))}
@@ -229,7 +271,7 @@ export function SharePopover({
           )}
           <div className='flex justify-end gap-2'>
             <Button
-              className='text-zinc-300 hover:bg-zinc-800'
+              className='text-foreground hover:bg-accent'
               onClick={() => handleOpenChange(false)}
               type='button'
               size='sm'
@@ -237,7 +279,7 @@ export function SharePopover({
               {t`Cancel`}
             </Button>
             <form.SubmitButton
-              className='bg-emerald-600 text-emerald-950 hover:bg-emerald-500'
+              className='bg-primary text-primary-foreground hover:bg-primary/90'
               disabled={busy || selectedUserIds.length === 0}
               size='sm'>
               {sessionId ? t`Invite` : t`Share`}
