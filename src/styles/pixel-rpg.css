@@ -1,9 +1,8 @@
 /* Scroll & Dungeon: stepped frames, parchment in daylight, brass and stone at night. */
 @theme static {
-  --font-sans:
-    'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sans);
-  --font-ornament: 'Jacquard 24', Georgia, serif;
+  --font-ornament: 'Cinzel', Georgia, serif;
   --shadow-sm: 3px 3px 0 var(--pxl-drop);
   --shadow-md: 4px 4px 0 var(--pxl-drop);
   --shadow-lg: 6px 6px 0 var(--pxl-drop);
@@ -452,7 +451,7 @@
 .pxl-scroll {
   position: relative;
   isolation: isolate;
-  padding: 2.5rem 2rem;
+  padding: 3rem 1rem;
   color: var(--card-foreground);
 }
 .pxl-scroll::after {
@@ -627,6 +626,17 @@
   to {
     opacity: 0;
   }
+}
+
+.pxl-editorial-object {
+  border: 2px solid var(--pxl-edge);
+  padding: 0;
+  overflow: hidden;
+  color: var(--primary-foreground);
+  box-shadow: 3px 3px 0 var(--pxl-drop);
+}
+.pxl-editorial-object:last-child {
+  color: var(--background);
 }
 
 @media (max-width: 639px) {

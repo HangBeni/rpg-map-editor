@@ -141,6 +141,12 @@ msgstr "1 cell edge"
 msgid "10 × 10 workspace"
 msgstr "10 × 10 workspace"
 
+msgid "A map editor for tabletop roleplaying games"
+msgstr "A map editor for tabletop roleplaying games"
+
+msgid "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
+msgstr "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
+
 msgid "A tile changed while this stroke was being edited."
 msgstr "A tile changed while this stroke was being edited."
 
@@ -421,9 +427,6 @@ msgstr "Clone sheet"
 msgid "Close"
 msgstr "Close"
 
-msgid "Close {title}"
-msgstr "Close {title}"
-
 msgid "Close fog controls"
 msgstr "Close fog controls"
 
@@ -462,6 +465,9 @@ msgstr "Could not delete GM note"
 
 msgid "Could not export parts list"
 msgstr "Could not export parts list"
+
+msgid "Could not load session members"
+msgstr "Could not load session members"
 
 msgid "Could not load sessions"
 msgstr "Could not load sessions"
@@ -531,6 +537,9 @@ msgstr "Ctrl/Cmd+Enter to save"
 
 msgid "Dark"
 msgstr "Dark"
+
+msgid "Dashboard"
+msgstr "Dashboard"
 
 msgid "Decor"
 msgstr "Decor"
@@ -609,6 +618,9 @@ msgstr "Duplicate"
 
 msgid "e.g. Strength"
 msgstr "e.g. Strength"
+
+msgid "Each map keeps its own size, background and tile data. Start from a blank canvas or open an existing map and keep refining it between sessions. Because the grid cell is the unit of editing, walls, floors and features line up cleanly, and tokens always rest on whole cells."
+msgstr "Each map keeps its own size, background and tile data. Start from a blank canvas or open an existing map and keep refining it between sessions. Because the grid cell is the unit of editing, walls, floors and features line up cleanly, and tokens always rest on whole cells."
 
 msgid "Edit"
 msgstr "Edit"
@@ -689,6 +701,9 @@ msgstr "Erase tiles"
 
 msgid "Error during action"
 msgstr "Error during action"
+
+msgid "Everything lives in your account in the browser. Maps, token templates, notes and media are stored for you, so a campaign can span months and still open exactly where you left it. The interface is available in Hungarian and English, and it switches between a parchment daylight theme and a brass-and-stone night theme."
+msgstr "Everything lives in your account in the browser. Maps, token templates, notes and media are stored for you, so a campaign can span months and still open exactly where you left it. The interface is available in Hungarian and English, and it switches between a parchment daylight theme and a brass-and-stone night theme."
 
 msgid "ex.: {example}"
 msgstr "ex.: {example}"
@@ -792,6 +807,9 @@ msgstr "Fullscreen"
 
 msgid "Fullscreen unavailable"
 msgstr "Fullscreen unavailable"
+
+msgid "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
+msgstr "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
 
 msgid "GM"
 msgstr "GM"
@@ -923,6 +941,9 @@ msgstr "Image must be smaller than 8 MB"
 msgid "Images"
 msgstr "Images"
 
+msgid "Images used by maps, tiles and tokens are stored as assets in your account. An asset manipulator lets you adjust and prepare images before they go into the game, and the storage is shared, so the same image can back a tile, a token and a note without being uploaded three times."
+msgstr "Images used by maps, tiles and tokens are stored as assets in your account. An asset manipulator lets you adjust and prepare images before they go into the game, and the storage is shared, so the same image can back a tile, a token and a note without being uploaded three times."
+
 msgid "Include"
 msgstr "Include"
 
@@ -995,6 +1016,9 @@ msgstr "Light"
 msgid "Limit: {MAX_FOG_TILES}"
 msgstr "Limit: {MAX_FOG_TILES}"
 
+msgid "Live game sessions"
+msgstr "Live game sessions"
+
 msgid "Live presence is unavailable."
 msgstr "Live presence is unavailable."
 
@@ -1027,6 +1051,9 @@ msgstr "Loading..."
 
 msgid "Looking for something specific?"
 msgstr "Looking for something specific?"
+
+msgid "Mage token"
+msgstr "Mage token"
 
 msgid "Manage regions"
 msgstr "Manage regions"
@@ -1061,6 +1088,9 @@ msgstr "Map not found"
 msgid "Map placement guide"
 msgstr "Map placement guide"
 
+msgid "Map preview"
+msgstr "Map preview"
+
 msgid "Map tools"
 msgstr "Map tools"
 
@@ -1077,11 +1107,17 @@ msgstr "Map with id {input} not found"
 msgid "Maps"
 msgstr "Maps"
 
+msgid "Maps are drawn on a square grid, one cell at a time. Paint tiles with a brush, erase them, and pan or zoom the canvas with a camera that keeps the pixel grid crisp at any scale. The editor works directly on the map, so what you see while preparing is exactly what the table sees while playing."
+msgstr "Maps are drawn on a square grid, one cell at a time. Paint tiles with a brush, erase them, and pan or zoom the canvas with a camera that keeps the pixel grid crisp at any scale. The editor works directly on the map, so what you see while preparing is exactly what the table sees while playing."
+
 msgid "Media could not be loaded."
 msgstr "Media could not be loaded."
 
 msgid "Mine"
 msgstr "Mine"
+
+msgid "Missing someone? Invite them as a Player or change Viewer to Player in Session members."
+msgstr "Missing someone? Invite them as a Player or change Viewer to Player in Session members."
 
 msgid "mm / cell"
 msgstr "mm / cell"
@@ -1091,6 +1127,9 @@ msgstr "Modified by"
 
 msgid "Monster"
 msgstr "Monster"
+
+msgid "Monster token"
+msgstr "Monster token"
 
 msgid "Move"
 msgstr "Move"
@@ -1106,6 +1145,9 @@ msgstr "Move value inline with attribute"
 
 msgid "Movement"
 msgstr "Movement"
+
+msgid "Movement paths can be drawn for a token, which is useful for showing ranges, routes and chase sequences during a session."
+msgstr "Movement paths can be drawn for a token, which is useful for showing ranges, routes and chase sequences during a session."
 
 msgid "MP3 or WAV · up to 16 MB"
 msgstr "MP3 or WAV · up to 16 MB"
@@ -1257,6 +1299,9 @@ msgstr "Notes"
 msgid "Notes & traits"
 msgstr "Notes & traits"
 
+msgid "Notes are managed in a side panel where you can browse, edit and delete them, and they stay attached to the map between sessions."
+msgstr "Notes are managed in a side panel where you can browse, edit and delete them, and they stay attached to the map between sessions."
+
 msgid "NPC"
 msgstr "NPC"
 
@@ -1311,6 +1356,9 @@ msgstr "Only saved maps can be copied into a session"
 msgid "Only session owners and GMs can manage sessions"
 msgstr "Only session owners and GMs can manage sessions"
 
+msgid "Only session players and GMs can own tokens"
+msgstr "Only session players and GMs can own tokens"
+
 msgid "Only template owners can delete templates"
 msgstr "Only template owners can delete templates"
 
@@ -1320,8 +1368,8 @@ msgstr "Only template owners can edit templates"
 msgid "Only the note author, map owners, and GMs can modify notes"
 msgstr "Only the note author, map owners, and GMs can modify notes"
 
-msgid "Open {title}"
-msgstr "Open {title}"
+msgid "Open dashboard"
+msgstr "Open dashboard"
 
 #. placeholder {0}: single.name
 msgid "Open GM note: {0}"
@@ -1422,6 +1470,9 @@ msgstr "pictures"
 msgid "Piece code"
 msgstr "Piece code"
 
+msgid "Pixel map editor"
+msgstr "Pixel map editor"
+
 msgid "Place GM note"
 msgstr "Place GM note"
 
@@ -1518,6 +1569,15 @@ msgstr "Read only"
 
 msgid "Read-only details for this placed token."
 msgstr "Read-only details for this placed token."
+
+msgid "Ready to forge your realm?"
+msgstr "Ready to forge your realm?"
+
+msgid "Realm Forge is a web-based map editor and live session tool for tabletop roleplaying games. Draw pixel maps tile by tile, prepare tokens and private notes, then hand the table a shared view that stays in sync while you play."
+msgstr "Realm Forge is a web-based map editor and live session tool for tabletop roleplaying games. Draw pixel maps tile by tile, prepare tokens and private notes, then hand the table a shared view that stays in sync while you play."
+
+msgid "Realm Forge is built around the way a game master actually works: prepare a world, then run it. You draw maps on a pixel grid, decorate them with tiles, tokens and notes, and keep the GM-only details hidden from the players. When the session starts, everyone joins through a single link and watches the same world update in real time. You don't have to install anything: the whole interface runs in the browser, so you can pick up your work from any machine. Preparation and play are two separate worlds: while preparing, you decide what the players see, and while playing, everyone stays in the same shared view. Tiles, tokens and notes are reusable building blocks: whatever you make once, you can drop onto any of your maps. Realm Forge is designed so the game master can focus on the world, the story and the table, not the technical details. Private notes keep the GM's secrets where they belong: the players never see what you are planning for the next scene."
+msgstr "Realm Forge is built around the way a game master actually works: prepare a world, then run it. You draw maps on a pixel grid, decorate them with tiles, tokens and notes, and keep the GM-only details hidden from the players. When the session starts, everyone joins through a single link and watches the same world update in real time. You don't have to install anything: the whole interface runs in the browser, so you can pick up your work from any machine. Preparation and play are two separate worlds: while preparing, you decide what the players see, and while playing, everyone stays in the same shared view. Tiles, tokens and notes are reusable building blocks: whatever you make once, you can drop onto any of your maps. Realm Forge is designed so the game master can focus on the world, the story and the table, not the technical details. Private notes keep the GM's secrets where they belong: the players never see what you are planning for the next scene."
 
 msgid "Recent"
 msgstr "Recent"
@@ -1625,6 +1685,9 @@ msgstr "Replace texture"
 
 msgid "Reset"
 msgstr "Reset"
+
+msgid "Reset positions"
+msgstr "Reset positions"
 
 msgid "Reset zoom"
 msgstr "Reset zoom"
@@ -1829,6 +1892,9 @@ msgstr "Session presentation is unavailable."
 msgid "Session unavailable"
 msgstr "Session unavailable"
 
+msgid "Sessions are joined through a single link. The session screen is a lightweight, full-bleed view designed to be projected or opened on a second device, keeping the preparation interface out of the way while you play."
+msgstr "Sessions are joined through a single link. The session screen is a lightweight, full-bleed view designed to be projected or opened on a second device, keeping the preparation interface out of the way while you play."
+
 msgid "Set height"
 msgstr "Set height"
 
@@ -1903,8 +1969,14 @@ msgstr "Show session controls"
 msgid "Show tiles"
 msgstr "Show tiles"
 
+msgid "Sign in"
+msgstr "Sign in"
+
 msgid "Sign In"
 msgstr "Sign In"
+
+msgid "Sign in to open the dashboard and start editing your first map."
+msgstr "Sign in to open the dashboard and start editing your first map."
 
 msgid "Sign in to your account"
 msgstr "Sign in to your account"
@@ -1976,6 +2048,9 @@ msgstr "Tag"
 msgid "Tags"
 msgstr "Tags"
 
+msgid "Take back control"
+msgstr "Take back control"
+
 #. placeholder {0}: token.template.name
 msgid "Template: {0}"
 msgstr "Template: {0}"
@@ -1995,8 +2070,20 @@ msgstr "Texture"
 msgid "Texture deleted"
 msgstr "Texture deleted"
 
+msgid "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
+msgstr "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
+
 msgid "The email or username is required in order to sign in"
 msgstr "The email or username is required in order to sign in"
+
+msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
+msgstr "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
+
+msgid "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
+msgstr "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
+
+msgid "The tile system is the heart of the editor. A tile library holds the individual squares you paint with: floors, walls, water, doors, furniture. Simple tiles are single images, while complex tiles can stack several layers, so a wall with a window or a floor with a rug is one tile, not three."
+msgstr "The tile system is the heart of the editor. A tile library holds the individual squares you paint with: floors, walls, water, doors, furniture. Simple tiles are single images, while complex tiles can stack several layers, so a wall with a window or a floor with a rug is one tile, not three."
 
 msgid "Theme"
 msgstr "Theme"
@@ -2053,6 +2140,9 @@ msgstr "Tile name"
 msgid "Tile stroke is too long; try a shorter drag"
 msgstr "Tile stroke is too long; try a shorter drag"
 
+msgid "Tiles can be edited in a dedicated dialog, shared between maps, and reused across your account. A map background sits under the grid, so you can set a base texture or image for the whole canvas before any tiles are painted."
+msgstr "Tiles can be edited in a dedicated dialog, shared between maps, and reused across your account. A map background sits under the grid, so you can set a base texture or image for the whole canvas before any tiles are painted."
+
 msgid "Tiles could not be loaded. This area may contain content."
 msgstr "Tiles could not be loaded. This area may contain content."
 
@@ -2074,6 +2164,12 @@ msgstr "Token ID"
 msgid "Token not found"
 msgstr "Token not found"
 
+msgid "Token owner"
+msgstr "Token owner"
+
+msgid "Token ownership can only be changed in sessions"
+msgstr "Token ownership can only be changed in sessions"
+
 msgid "Token size (cells)"
 msgstr "Token size (cells)"
 
@@ -2083,8 +2179,14 @@ msgstr "Token template not found"
 msgid "Token template saved"
 msgstr "Token template saved"
 
+msgid "Token templates are the reusable originals behind placed tokens. Build a library of templates with images, names and tags, then drop instances of them onto any map. Tags let you group and filter the library, so a campaign with dozens of monsters stays organised."
+msgstr "Token templates are the reusable originals behind placed tokens. Build a library of templates with images, names and tags, then drop instances of them onto any map. Tags let you group and filter the library, so a campaign with dozens of monsters stays organised."
+
 msgid "Tokens"
 msgstr "Tokens"
+
+msgid "Tokens represent characters, monsters and objects on the map. Place token instances on the grid, move them, and stack them when several occupy the same cell. Each token can carry a character sheet with its own fields, so a token is not just an image but a small data record."
+msgstr "Tokens represent characters, monsters and objects on the map. Place token instances on the grid, move them, and stack them when several occupy the same cell. Each token can carry a character sheet with its own fields, so a token is not just an image but a small data record."
 
 msgid "Too long context to show players"
 msgstr "Too long context to show players"
@@ -2096,6 +2198,9 @@ msgstr "Total parts"
 msgid "Total parts: {0}"
 msgstr "Total parts: {0}"
 
+msgid "Twenty-sided die drawn with typographic characters"
+msgstr "Twenty-sided die drawn with typographic characters"
+
 msgid "Type"
 msgstr "Type"
 
@@ -2104,6 +2209,9 @@ msgstr "Uncategorized"
 
 msgid "Undo"
 msgstr "Undo"
+
+msgid "Unexplored areas can be hidden under fog of war. During a session you reveal cells as the party moves, so players only see what their characters have discovered. The fog is part of the shared map view, so it applies to everyone at the table at once."
+msgstr "Unexplored areas can be hidden under fog of war. During a session you reveal cells as the party moves, so players only see what their characters have discovered. The fog is part of the shared map view, so it applies to everyone at the table at once."
 
 msgid "Unknown user"
 msgstr "Unknown user"
@@ -2198,11 +2306,17 @@ msgstr "Visible in public token template browsing."
 msgid "Visible tiles"
 msgstr "Visible tiles"
 
+msgid "Warrior token"
+msgstr "Warrior token"
+
 msgid "Water"
 msgstr "Water"
 
 msgid "Welcome to TTRPG map editor"
 msgstr "Welcome to TTRPG map editor"
+
+msgid "What is Realm Forge?"
+msgstr "What is Realm Forge?"
 
 msgid "Width"
 msgstr "Width"
@@ -2257,21 +2371,3 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
-
-msgid "Token owner"
-msgstr "Token owner"
-
-msgid "Take back control"
-msgstr "Take back control"
-
-msgid "Could not load session members"
-msgstr "Could not load session members"
-
-msgid "Missing someone? Invite them as a Player or change Viewer to Player in Session members."
-msgstr "Missing someone? Invite them as a Player or change Viewer to Player in Session members."
-
-msgid "Token ownership can only be changed in sessions"
-msgstr "Token ownership can only be changed in sessions"
-
-msgid "Only session players and GMs can own tokens"
-msgstr "Only session players and GMs can own tokens"

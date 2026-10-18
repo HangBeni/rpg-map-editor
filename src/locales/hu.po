@@ -125,6 +125,12 @@ msgstr "1 cellaél"
 msgid "10 × 10 workspace"
 msgstr "10 × 10-es munkaterület"
 
+msgid "A map editor for tabletop roleplaying games"
+msgstr "Térképszerkesztő asztali szerepjátékosoknak"
+
+msgid "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
+msgstr "A munkamenet a térkép élő, közös nézete. A játékmester vezeti a játékot, a játékosok saját nézettel csatlakoznak, a nézők pedig beavatkozás nélkül követhetik az eseményeket. Mindenki ugyanazt a térképet, tokeneket és ködöt látja, a változások pedig azonnal, valós időben jelennek meg, így nincs frissítős gomb, és senki sem marad le a táblától."
+
 msgid "A tile changed while this stroke was being edited."
 msgstr "A csempe megváltozott, miközben ezt szerkesztetted."
 
@@ -317,7 +323,7 @@ msgid "Buy"
 msgstr "Beszerzendő"
 
 msgid "Can edit"
-msgstr ""
+msgstr "Szerkesztheti"
 
 msgid "Cancel"
 msgstr "Mégse"
@@ -330,7 +336,7 @@ msgstr "cella"
 
 #. placeholder {0}: member.name
 msgid "Change role for {0}"
-msgstr ""
+msgstr "{0} szerepkörének módosítása"
 
 msgid "Changes apply to this map token. The template stays unchanged."
 msgstr "A módosítások erre a térképen lévő tokenre vonatkoznak. A sablon nem változik."
@@ -405,9 +411,6 @@ msgstr "Lap másolása"
 msgid "Close"
 msgstr "Bezárás"
 
-msgid "Close {title}"
-msgstr "Bezárás {title}"
-
 msgid "Close fog controls"
 msgstr "Ködvezérlők bezárása"
 
@@ -447,6 +450,9 @@ msgstr "A GM egyzetet nem sikerült törölni"
 msgid "Could not export parts list"
 msgstr "Az elemjegyzék exportálása sikertelen"
 
+msgid "Could not load session members"
+msgstr "Nem sikerült betölteni a játékmenet résztvevőit"
+
 msgid "Could not load sessions"
 msgstr "Nem sikerült betölteni a munkameneteket"
 
@@ -463,7 +469,7 @@ msgid "Could not present this note"
 msgstr "A jegyzet tartalmát nem sikerült bemutatni"
 
 msgid "Could not revoke user"
-msgstr ""
+msgstr "Nem sikerült visszavonni a felhasználó hozzáférését"
 
 msgid "Could not save"
 msgstr "Nem sikerült menteni"
@@ -515,6 +521,9 @@ msgstr "Mentés: Ctrl/Cmd+Enter"
 
 msgid "Dark"
 msgstr "Sötét"
+
+msgid "Dashboard"
+msgstr "Vezérlőpult"
 
 msgid "Decor"
 msgstr "Díszítés"
@@ -574,7 +583,7 @@ msgid "Double-click a region to select its group."
 msgstr "Dupla kattintással kiválaszthatod a terület csoportját."
 
 msgid "Download"
-msgstr ""
+msgstr "Letöltés"
 
 msgid "Drag {name}"
 msgstr "Húzd {name}"
@@ -583,16 +592,19 @@ msgid "Draw"
 msgstr "Rajzolás"
 
 msgid "Drop a file here or click to upload"
-msgstr ""
+msgstr "Húzz ide egy fájlt, vagy kattints a feltöltéshez"
 
 msgid "Drop files here or click to upload"
-msgstr ""
+msgstr "Húzd ide a fájlokat, vagy kattints a feltöltéshez"
 
 msgid "Duplicate"
 msgstr "Másolás"
 
 msgid "e.g. Strength"
 msgstr "pl. Erő"
+
+msgid "Each map keeps its own size, background and tile data. Start from a blank canvas or open an existing map and keep refining it between sessions. Because the grid cell is the unit of editing, walls, floors and features line up cleanly, and tokens always rest on whole cells."
+msgstr "Minden térkép saját méretet, hátteret és csempeadatokat őrzi. Kezdhetsz üres vászonnal, vagy nyiss meg egy meglévő térképet, és finomítsd tovább a játékok között. Mivel a szerkesztés alapegysége a rácscella, a falak, padlók és tereptárgyak tiszta sorban állnak, a tokenek pedig mindig egész cellán nyugszanak."
 
 msgid "Edit"
 msgstr "Szerkesztés"
@@ -648,7 +660,7 @@ msgid "Email or Username"
 msgstr "E-mail-cím vagy felhasználónév"
 
 msgid "Employee"
-msgstr ""
+msgstr "Alkalmazott"
 
 msgid "Enable session audio"
 msgstr "Munkamenet hangjának engedélyezése"
@@ -673,6 +685,9 @@ msgstr "Lapkák törlése"
 
 msgid "Error during action"
 msgstr "Hiba történt a művelet során"
+
+msgid "Everything lives in your account in the browser. Maps, token templates, notes and media are stored for you, so a campaign can span months and still open exactly where you left it. The interface is available in Hungarian and English, and it switches between a parchment daylight theme and a brass-and-stone night theme."
+msgstr "Mindent a saját fiókodban, a böngészőben tárolunk: a térképeket, tokensablonokat, jegyzeteket és médiafájlokat is. Így egy hónapokon át tartó kampányt is pontosan ott folytathatsz, ahol abbahagytad, a világ pedig épp ott marad, ahol a karaktereid hagyták. A felület magyarul és angolul is elérhető, a megjelenést pedig pergamenes nappali és réz-kő sötét témára válthatod a fejlécben lévő kapcsolóval."
 
 msgid "ex.: {example}"
 msgstr "pl.: {example}"
@@ -740,7 +755,7 @@ msgid "Flat panel"
 msgstr "Síklap"
 
 msgid "Focus {name} on map"
-msgstr ""
+msgstr "{name} megkeresése a térképen"
 
 msgid "Focus note on map"
 msgstr "Jegyzet megkeresése a térképen"
@@ -776,6 +791,9 @@ msgstr "Teljes képernyő"
 
 msgid "Fullscreen unavailable"
 msgstr "A teljes képernyő nem érhető el"
+
+msgid "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
+msgstr "A játékmester privát jegyzeteket tűzhet közvetlenül a térképre. Minden jegyzet egy rácspontban lévő jelölő, saját szöveggel és opcionális médiafájlokkal, amelyet csak a játékmester lát. Olyan, mint a mesélői paravánra ragasztott cetli: emlékeztethet az őrségváltásra, egy rejtett ajtóra, vagy egy történetszálra, ami akkor indul, amikor a csapat belép a szobába."
 
 msgid "GM"
 msgstr "GM"
@@ -890,7 +908,7 @@ msgid "Hungarian"
 msgstr "Magyar"
 
 msgid "Icon image"
-msgstr ""
+msgstr "Ikonkép"
 
 msgid "Identity"
 msgstr "Azonosítás"
@@ -905,7 +923,10 @@ msgid "Image must be smaller than 8 MB"
 msgstr "A képnak 8 MB-nál kisebbnek kell lennie"
 
 msgid "Images"
-msgstr ""
+msgstr "Képek"
+
+msgid "Images used by maps, tiles and tokens are stored as assets in your account. An asset manipulator lets you adjust and prepare images before they go into the game, and the storage is shared, so the same image can back a tile, a token and a note without being uploaded three times."
+msgstr "A térképekhez, csempékhez és tokenekhez használt képeket a fiókod tárolja. A képszerkesztővel előkészítheted és igazíthatod őket, mielőtt bekerülnének a játékba. A tárhely közös, így ugyanaz a kép csempének, tokennek és jegyzetnek is szolgálhat, három külön feltöltés nélkül."
 
 msgid "Include"
 msgstr "Beszámítás"
@@ -979,6 +1000,9 @@ msgstr "Világos"
 msgid "Limit: {MAX_FOG_TILES}"
 msgstr "Korlát: {MAX_FOG_TILES}"
 
+msgid "Live game sessions"
+msgstr "Élő munkamenetek"
+
 msgid "Live presence is unavailable."
 msgstr "Az élő jelenlét nem érhető el."
 
@@ -1011,6 +1035,9 @@ msgstr "Betöltés..."
 
 msgid "Looking for something specific?"
 msgstr "Valami konkrétat keres?"
+
+msgid "Mage token"
+msgstr "Varázsló token"
 
 msgid "Manage regions"
 msgstr "Területek kezelése"
@@ -1045,6 +1072,9 @@ msgstr "A térkép nem található"
 msgid "Map placement guide"
 msgstr "Térképes elhelyezési útmutató"
 
+msgid "Map preview"
+msgstr "Térképelőnézet"
+
 msgid "Map tools"
 msgstr "Térképeszközök"
 
@@ -1061,11 +1091,17 @@ msgstr "A(z) {input} azonosítójú térkép nem található"
 msgid "Maps"
 msgstr "Térképek"
 
+msgid "Maps are drawn on a square grid, one cell at a time. Paint tiles with a brush, erase them, and pan or zoom the canvas with a camera that keeps the pixel grid crisp at any scale. The editor works directly on the map, so what you see while preparing is exactly what the table sees while playing."
+msgstr "A térképek négyzetrácson készülnek, cellánként. Ecsettel festhetsz csempéket, törölheted őket, és a kamera bármilyen nagyításnál éles marad. A szerkesztő közvetlenül a térképen dolgozik, tehát amit előkészítés közben látsz, az pontosan az, amit a tábla a játék közben is lát."
+
 msgid "Media could not be loaded."
 msgstr "A médiát nem sikerült betölteni."
 
 msgid "Mine"
 msgstr "Saját"
+
+msgid "Missing someone? Invite them as a Player or change Viewer to Player in Session members."
+msgstr "Hiányzik valaki? Hívd meg Játékosként, vagy állítsd át a Néző szerepét Játékosra a Játékmenet résztvevői között."
 
 msgid "mm / cell"
 msgstr "mm / cella"
@@ -1075,6 +1111,9 @@ msgstr "Módosította"
 
 msgid "Monster"
 msgstr "Szörny"
+
+msgid "Monster token"
+msgstr "Szörny token"
 
 msgid "Move"
 msgstr "Áthelyezés"
@@ -1090,6 +1129,9 @@ msgstr "Érték mozgatása az attribútummal egy sorban"
 
 msgid "Movement"
 msgstr "Mozgás"
+
+msgid "Movement paths can be drawn for a token, which is useful for showing ranges, routes and chase sequences during a session."
+msgstr "A tokenekhez mozgási útvonalat is rajzolhatsz, ami hasznos, ha a játék során hatótávolságokat, vonalakat vagy üldözéseket szeretnél szemléltetni."
 
 msgid "MP3 or WAV · up to 16 MB"
 msgstr "MP3 vagy WAV · legfeljebb 16 MB"
@@ -1218,7 +1260,7 @@ msgid "No tokens found."
 msgstr "Nem található ilyen token."
 
 msgid "No tokens on the map yet."
-msgstr ""
+msgstr "Még nincsenek tokenek a térképen."
 
 msgid "Non-player characters"
 msgstr "Nem játékos karakterek"
@@ -1240,6 +1282,9 @@ msgstr "Megjegyzések"
 
 msgid "Notes & traits"
 msgstr "Jegyzetek és jellemzők"
+
+msgid "Notes are managed in a side panel where you can browse, edit and delete them, and they stay attached to the map between sessions."
+msgstr "A jegyzeteket egy oldalsávban böngészheted, szerkesztheted és törölheted, és a játékok között is a térképhez ragadva maradnak."
 
 msgid "NPC"
 msgstr "NPC"
@@ -1287,13 +1332,16 @@ msgid "Only player and viewer members can change roles"
 msgstr "Csak a játékos és megtekintő tagok szerepét lehet módosítani"
 
 msgid "Only players and viewers can be removed from a session"
-msgstr ""
+msgstr "Csak játékosok és nézők távolíthatók el a játékmenetből"
 
 msgid "Only saved maps can be copied into a session"
 msgstr "Csak a mentett térképek másolhatók be egy munkamenetbe"
 
 msgid "Only session owners and GMs can manage sessions"
 msgstr "Csak a munkamenet-tulajdonosok és a GM-ek kezelhetik a munkameneteket"
+
+msgid "Only session players and GMs can own tokens"
+msgstr "Csak a játékmenet játékosai és KM-jei lehetnek tokentulajdonosok"
 
 msgid "Only template owners can delete templates"
 msgstr "Csak a sablon tulajdonosai törölhetik a sablonokat"
@@ -1304,8 +1352,8 @@ msgstr "Csak a sablon tulajdonosai szerkeszthetik a sablonokat"
 msgid "Only the note author, map owners, and GMs can modify notes"
 msgstr "Csak a megjegyzés szerzője, a térkép tulajdonosai és a GM-ek módosíthatják a megjegyzéseket"
 
-msgid "Open {title}"
-msgstr "Megnyitás {title}"
+msgid "Open dashboard"
+msgstr "Vezérlőpult megnyitása"
 
 #. placeholder {0}: single.name
 msgid "Open GM note: {0}"
@@ -1406,6 +1454,9 @@ msgstr "kép"
 msgid "Piece code"
 msgstr "Elemkód"
 
+msgid "Pixel map editor"
+msgstr "Pixeles térképszerkesztő"
+
 msgid "Place GM note"
 msgstr "GM jegyzet elhelyezése"
 
@@ -1498,10 +1549,19 @@ msgid "Quantity"
 msgstr "Mennyiség"
 
 msgid "Read only"
-msgstr ""
+msgstr "Csak olvasható"
 
 msgid "Read-only details for this placed token."
 msgstr "A lehelyezett token csak olvasható adatai."
+
+msgid "Ready to forge your realm?"
+msgstr "Készen állsz, hogy megkovácsold a saját birodalmod?"
+
+msgid "Realm Forge is a web-based map editor and live session tool for tabletop roleplaying games. Draw pixel maps tile by tile, prepare tokens and private notes, then hand the table a shared view that stays in sync while you play."
+msgstr "A Realm Forge böngészős térképszerkesztő és élő játékeszköz asztali szerepjátékosoknak. Csempénként építsd fel a pixeles térképedet, készíts elő tokeneket és privát jegyzeteket, aztán add a táblának a közös nézetet, amely a játék alatt is szinkronban marad."
+
+msgid "Realm Forge is built around the way a game master actually works: prepare a world, then run it. You draw maps on a pixel grid, decorate them with tiles, tokens and notes, and keep the GM-only details hidden from the players. When the session starts, everyone joins through a single link and watches the same world update in real time. You don't have to install anything: the whole interface runs in the browser, so you can pick up your work from any machine. Preparation and play are two separate worlds: while preparing, you decide what the players see, and while playing, everyone stays in the same shared view. Tiles, tokens and notes are reusable building blocks: whatever you make once, you can drop onto any of your maps. Realm Forge is designed so the game master can focus on the world, the story and the table, not the technical details. Private notes keep the GM's secrets where they belong: the players never see what you are planning for the next scene."
+msgstr "A Realm Forge a játékmester munkamódját követi: először felépíted a világot, aztán levezeted a játékot. A térképeket pixeles rácson rajzolod, csempékkel, tokenekkel és jegyzetekkel építed ki, miközben a csak neked szánt részletek rejtve maradnak a játékosok elől. Amikor a játék elkezdődik, mindenki egyetlen linkre kattintva csatlakozik, és együtt látja, ahogy a világ valós időben változik. Semmit nem kell telepítened: a teljes felület a böngészőben fut, így bármelyik gépről folytathatod a munkát. A felkészítés és a játék két külön világ: előkészítés közben te döntöd el, mit látnak a játékosok, játék közben pedig a közös nézetben mindenki ugyanott tart. A csempék, tokenek és jegyzetek újrahasznosítható építőkövek: amit egyszer elkészítesz, azt bármelyik térképeden újra felhasználsz. A Realm Forge úgy lett tervezve, hogy a mesélő a világra, a történetre és a táblára fókuszálhasson, nem a technikai részletekre. A privát jegyzetekkel a mesélői titkok a helyükön maradnak: a játékosok sosem látják, mit tervezel a következő jelenethez."
 
 msgid "Recent"
 msgstr "Legfrissebb"
@@ -1610,6 +1670,9 @@ msgstr "Textúra cseréje"
 msgid "Reset"
 msgstr "Visszaállítás"
 
+msgid "Reset positions"
+msgstr "Pozíciók visszaállítása"
+
 msgid "Reset zoom"
 msgstr "Nézet visszaállítása"
 
@@ -1646,7 +1709,7 @@ msgstr "Bevonás előtt ellenőrizd a javaslatokat."
 
 #. placeholder {0}: member.name
 msgid "Revoke {0}"
-msgstr ""
+msgstr "{0} hozzáférésének visszavonása"
 
 msgid "Roads"
 msgstr "Utak"
@@ -1813,6 +1876,9 @@ msgstr "A munkamenet bemutatója nem érhető el."
 msgid "Session unavailable"
 msgstr "A munkamenet nem érhető el"
 
+msgid "Sessions are joined through a single link. The session screen is a lightweight, full-bleed view designed to be projected or opened on a second device, keeping the preparation interface out of the way while you play."
+msgstr "A munkamenetre egyetlen linkkel lehet csatlakozni. A munkamenet képernyője egy könnyed, teljes képernyős nézet, amely kivetítésre vagy második eszközön való megnyitásra készült, így a játék közben az előkészítő felület nem kerül a képbe."
+
 msgid "Set height"
 msgstr "Add meg a magasságot"
 
@@ -1887,8 +1953,14 @@ msgstr "Munkamenet vezérlők megjelenítése"
 msgid "Show tiles"
 msgstr "Lapkák megjelenítése"
 
+msgid "Sign in"
+msgstr "Bejelentkezés"
+
 msgid "Sign In"
 msgstr "Bejelentkezés"
+
+msgid "Sign in to open the dashboard and start editing your first map."
+msgstr "Jelentkezz be, nyisd meg a vezérlőpultot, és kezdj el szerkeszteni az első térképed."
 
 msgid "Sign in to your account"
 msgstr "Jelentkezz be a fiókodba"
@@ -1960,6 +2032,9 @@ msgstr "Címke"
 msgid "Tags"
 msgstr "Címkék"
 
+msgid "Take back control"
+msgstr "Irányítás visszavétele"
+
 #. placeholder {0}: token.template.name
 msgid "Template: {0}"
 msgstr "Sablon: {0}"
@@ -1974,13 +2049,25 @@ msgid "Text shared with players"
 msgstr "Szöveg megosztva a játékosokkal"
 
 msgid "Texture"
-msgstr ""
+msgstr "Textúra"
 
 msgid "Texture deleted"
 msgstr "Textúra törölve"
 
+msgid "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
+msgstr "A vezérlőpult a központod: minden térképed, tokensablonod és munkameneted egy helyen. Kereséssel, rendezéssel és láthatóság szerinti szűréssel gyorsan megtalálod, amin dolgozol, és bármelyiket közvetlenül megnyithatod a szerkesztőben vagy egy munkamenetben."
+
 msgid "The email or username is required in order to sign in"
 msgstr "A bejelentkezéshez e-mail cím vagy felhasználónév megadása szükséges"
+
+msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
+msgstr "A felület teljesen magyar és angol nyelvű, és bármikor válthatsz nyelvet anélkül, hogy elveszítenéd, hol tartasz. A megjelenés ugyanerre a gondolatra épül: nappal pergamenes színek, sötétben réz- és kőhatású elemek, a kapcsoló pedig a fejlécben van."
+
+msgid "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
+msgstr "A sablon lapszerkesztője a teljes karakterlapot lefedi: a mezőket, az értékeket és a megjelenést olyan űrlapon szerkesztheted, amely ugyanazt mutatja, amit a tábla a játék során lát."
+
+msgid "The tile system is the heart of the editor. A tile library holds the individual squares you paint with: floors, walls, water, doors, furniture. Simple tiles are single images, while complex tiles can stack several layers, so a wall with a window or a floor with a rug is one tile, not three."
+msgstr "A szerkesztő szíve a csemperendszer. A csempetárban találod a festéshez használt négyzeteket: padlót, falat, vizet, ajtót, bútort. Az egyszerű csempe egyetlen kép, az összetett viszont több rétegből állhat, így egy ablakos fal vagy egy szőnyeges padló egyetlen csempe, nem három."
 
 msgid "Theme"
 msgstr "Téma"
@@ -1992,7 +2079,7 @@ msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
 
 msgid "This file type is not allowed. Please select a valid file."
-msgstr ""
+msgstr "Ez a fájltípus nem engedélyezett. Válassz megfelelő fájlt."
 
 msgid "This file type is not supported"
 msgstr "Ez a fájltípus nem támogatott"
@@ -2037,6 +2124,9 @@ msgstr "Lapka neve"
 msgid "Tile stroke is too long; try a shorter drag"
 msgstr "A lapkahúzás túl hosszú; próbálj rövidebbet"
 
+msgid "Tiles can be edited in a dedicated dialog, shared between maps, and reused across your account. A map background sits under the grid, so you can set a base texture or image for the whole canvas before any tiles are painted."
+msgstr "A csempéket egy külön ablakban szerkesztheted, térképek között megoszthatod, és a fiókodban újra felhasználhatod. A térkép háttere a rács alatt fekszik, így még az első csempe megfestése előtt beállíthatsz egy alaptextúrát vagy képet az egész vászonra."
+
 msgid "Tiles could not be loaded. This area may contain content."
 msgstr "Nem sikerült betölteni a lapkákat. Ez a terület tartalmazhat tartalmat."
 
@@ -2058,6 +2148,12 @@ msgstr "Tokenazonosító"
 msgid "Token not found"
 msgstr "Token nem található"
 
+msgid "Token owner"
+msgstr "Token tulajdonosa"
+
+msgid "Token ownership can only be changed in sessions"
+msgstr "A token tulajdonosa csak játékmenetben módosítható"
+
 msgid "Token size (cells)"
 msgstr "Token mérete (cellákban)"
 
@@ -2067,8 +2163,14 @@ msgstr "Token sablon nem található"
 msgid "Token template saved"
 msgstr "Token sablon mentve"
 
+msgid "Token templates are the reusable originals behind placed tokens. Build a library of templates with images, names and tags, then drop instances of them onto any map. Tags let you group and filter the library, so a campaign with dozens of monsters stays organised."
+msgstr "A tokensablonok a lehelyezett tokenek újrahasznosítható mintái. Építs sablontárat képekkel, nevekkel és címkékkel, majd bármelyik térképedre dobhatsz le belőlük példányokat. A címkékkel csoportosíthatod és szűrheted a tárat, így egy több tucat szörnyes kampány is áttekinthető marad."
+
 msgid "Tokens"
 msgstr "Tokenek"
+
+msgid "Tokens represent characters, monsters and objects on the map. Place token instances on the grid, move them, and stack them when several occupy the same cell. Each token can carry a character sheet with its own fields, so a token is not just an image but a small data record."
+msgstr "A tokenek a térképen karaktereket, szörnyeket és tárgyakat jelölnek. Helyezz el tokenpéldányokat a rácsra, mozgasd őket, és ha több token is egy cellára fér, akkor egymásra is rakhatod őket. Minden tokenhez saját mezőkkel rendelkező karakterlap is tartozhat, így a token nem csupán egy kép, hanem egy kis adatrekord is."
 
 msgid "Too long context to show players"
 msgstr "Túl hosszú szöveg a játékosoknak való megjelenítéshez"
@@ -2080,6 +2182,9 @@ msgstr "Összes elem"
 msgid "Total parts: {0}"
 msgstr "Összes elem: {0}"
 
+msgid "Twenty-sided die drawn with typographic characters"
+msgstr "Tipográfiai karakterekből rajzolt húszoldalú dobókocka"
+
 msgid "Type"
 msgstr "Típus"
 
@@ -2088,6 +2193,9 @@ msgstr "Kategorizálatlan"
 
 msgid "Undo"
 msgstr "Visszavonás"
+
+msgid "Unexplored areas can be hidden under fog of war. During a session you reveal cells as the party moves, so players only see what their characters have discovered. The fog is part of the shared map view, so it applies to everyone at the table at once."
+msgstr "A felderítetlen területeket háború ködével takarhatod. A játék során a csapat haladásával fedheted fel a cellákat, így a játékosok csak azt látják, amit a karaktereik már felfedeztek. A köd a közös térképnézet része, ezért a táblánál ülőkre egyszerre érvényes."
 
 msgid "Unknown user"
 msgstr "Ismeretlen felhasználó"
@@ -2120,7 +2228,7 @@ msgid "Updating fog…"
 msgstr "Köd frissítése…"
 
 msgid "Upload"
-msgstr ""
+msgstr "Feltöltés"
 
 msgid "Upload images to start building your tile."
 msgstr "Tölts fel képeket a csempe összeállításához."
@@ -2182,11 +2290,17 @@ msgstr "Látható a nyilvános token sablon böngészésben."
 msgid "Visible tiles"
 msgstr "Látható lapkák"
 
+msgid "Warrior token"
+msgstr "Harcos token"
+
 msgid "Water"
 msgstr "Víz"
 
 msgid "Welcome to TTRPG map editor"
 msgstr "Üdvözöljük a TTRPG térkép szerkesztőben"
+
+msgid "What is Realm Forge?"
+msgstr "Mi az a Realm Forge?"
 
 msgid "Width"
 msgstr "Szélesség"
@@ -2234,28 +2348,10 @@ msgid "Your world, ready to explore."
 msgstr "A világod, felfedezésre várva."
 
 msgid "Yours"
-msgstr ""
+msgstr "Saját"
 
 msgid "Zoom in"
 msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
-
-msgid "Token owner"
-msgstr "Token tulajdonosa"
-
-msgid "Take back control"
-msgstr "Irányítás visszavétele"
-
-msgid "Could not load session members"
-msgstr "Nem sikerült betölteni a játékmenet résztvevőit"
-
-msgid "Missing someone? Invite them as a Player or change Viewer to Player in Session members."
-msgstr "Hiányzik valaki? Hívd meg Játékosként, vagy állítsd át a Néző szerepét Játékosra a Játékmenet résztvevői között."
-
-msgid "Token ownership can only be changed in sessions"
-msgstr "A token tulajdonosa csak játékmenetben módosítható"
-
-msgid "Only session players and GMs can own tokens"
-msgstr "Csak a játékmenet játékosai és KM-jei lehetnek tokentulajdonosok"
