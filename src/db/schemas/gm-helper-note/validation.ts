@@ -10,7 +10,7 @@ const coordinate = z
   .int()
   .min(-MAX_CELL_COORDINATE)
   .max(MAX_CELL_COORDINATE);
-const imageAssetIds = z.array(z.string().min(1)).min(1).max(50);
+const imageAssetIds = z.array(z.string().min(1)).max(50);
 
 export const gmHelperNoteKindSchema = z.enum(['text', 'image', 'audio']);
 export const gmHelperNoteSchema = z.object({

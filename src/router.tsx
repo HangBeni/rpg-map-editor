@@ -8,10 +8,11 @@ import { createIsomorphicFn, createServerOnlyFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import {
   createTRPCClient,
+  createWSClient,
   httpBatchStreamLink,
-  httpSubscriptionLink,
   loggerLink,
   splitLink,
+  wsLink,
 } from '@trpc/client';
 import type { TRPCClient } from '@trpc/client';
 import {
@@ -72,9 +73,21 @@ export function getRouter() {
       }),
       splitLink({
         condition: (operation) => operation.type === 'subscription',
-        true: httpSubscriptionLink({
+        true: wsLink({
           transformer: superjson,
-          url: `${getBaseUrl()}/api/trpc`,
+          client: createWSClient({
+            url: () => {
+              const url = new URL('/api/trpc/ws', window.location.href);
+              url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+              return url.toString();
+            },
+            lazy: { enabled: true, closeMs: 1_000 },
+            keepAlive: {
+              enabled: true,
+              intervalMs: 15_000,
+              pongTimeoutMs: 5_000,
+            },
+          }),
         }),
         false: httpBatchStreamLink({
           transformer: superjson,

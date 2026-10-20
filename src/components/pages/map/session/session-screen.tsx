@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
+import { getAudioPeerId } from '@/utils/audio-peer';
 import { getHiddenFogTiles, isTokenVisibleThroughFog } from '@/utils/map-fog';
 import type { GridBounds } from '@/utils/map-grid';
 import { materializePlacedToken } from '@/utils/token-instance';
@@ -31,7 +32,10 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   const query = useQuery({
     ...options,
     retry: false,
-    refetchOnWindowFocus: 'always',
+    // The `sessionScreen.listen` subscription keeps this query fresh in real time
+    // (its `onData` handler refetches with `staleTime: 0`), so refetching on window
+    // focus is redundant and makes the screen reload every time the tab regains
+    // focus. Keep `refetchOnReconnect` for real network recovery (offline -> online).
     refetchOnReconnect: 'always',
   });
   const [connected, setConnected] = useState(false);
@@ -75,18 +79,43 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
     let generation = 0;
     let refreshing = false;
     let refreshRequested = false;
-    const refresh = async () => {
+    let stateRequested = false;
+    let chunksRequested = false;
+    let presentationRequested = false;
+    // Coalesces overlapping change events: each event may enqueue more work
+    // (e.g. a snapshot refetch after a failed row read), so the loop keeps
+    // draining until the queue is empty. The `refreshing` flag serializes
+    // work across events; reportError(null) clears any stale error state.
+    const refresh = async (channel: string | null) => {
       refreshRequested = true;
+      stateRequested ||=
+        channel === null ||
+        (!channel.endsWith(':chunks') && !channel.endsWith(':gmPresentation'));
+      chunksRequested ||= channel === null || channel.endsWith(':chunks');
+      presentationRequested ||=
+        channel === null || channel.endsWith(':gmPresentation');
       if (refreshing) return;
       refreshing = true;
       while (active && refreshRequested) {
         refreshRequested = false;
+        const refreshState = stateRequested;
+        let refreshChunks = chunksRequested;
+        let refreshPresentation = presentationRequested;
+        stateRequested = chunksRequested = presentationRequested = false;
         const currentGeneration = generation;
         try {
-          await queryClient.query({
-            ...trpc.sessionScreen.getState.queryOptions({ sessionId }),
-            staleTime: 0,
-          });
+          const previousMapId = queryClient.getQueryData(options.queryKey)?.map
+            .id;
+          const updated = refreshState
+            ? await queryClient.query({
+                ...trpc.sessionScreen.getState.queryOptions({ sessionId }),
+                staleTime: 0,
+              })
+            : undefined;
+          if (updated && updated.map.id !== previousMapId) {
+            refreshChunks = true;
+            refreshPresentation = true;
+          }
           if (active && currentGeneration === generation)
             setConnected(streamReady.current && navigator.onLine);
         } catch (error) {
@@ -94,20 +123,22 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
           const errorIsCancelled = error instanceof CancelledError;
           if (active && !errorIsCancelled) setConnected(false);
         }
-        await queryClient.invalidateQueries({
-          queryKey: trpc.sessionScreen.getChunks.pathKey(),
-        });
-        await queryClient.invalidateQueries(
-          trpc.gmSessionCue.getState.queryOptions({ sessionId })
-        );
+        if (active && refreshChunks)
+          await queryClient.invalidateQueries({
+            queryKey: trpc.sessionScreen.getChunks.pathKey(),
+          });
+        if (active && refreshPresentation)
+          await queryClient.invalidateQueries(
+            trpc.gmSessionCue.getState.queryOptions({ sessionId })
+          );
       }
       refreshing = false;
     };
     const subscription = trpcClient.sessionScreen.listen.subscribe(
-      { sessionId },
+      { sessionId, clientId: getAudioPeerId() },
       {
-        onData: () => {
-          void refresh();
+        onData: (event) => {
+          void refresh(event.channel);
         },
         onConnectionStateChange: (connection) => {
           streamReady.current = connection.state === 'pending';
@@ -136,6 +167,8 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
         queryKey: trpc.sessionScreen.getState.queryKey({ sessionId }),
       });
     };
+    // options.queryKey is derived from sessionId, which is already a dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId, trpcClient, queryClient, trpc]);
 
   useEffect(() => {
@@ -356,7 +389,6 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
         sessionId={sessionId}
         mapId={map.id}
         canManage={false}
-        externalSubscription
       />
       {state.notes.length > 0 && (
         <details className='absolute bottom-2 left-2 z-50 max-h-[40vh] max-w-sm overflow-auto rounded border bg-background p-3'>

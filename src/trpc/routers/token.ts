@@ -27,9 +27,7 @@ import {
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import { requireSessionAccess } from '@/db/session-access';
 import { withMapSessionActivity } from '@/db/session-cleanup';
-import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
-import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   canActOnToken,
   getReadableTokenVisibilities,
@@ -234,11 +232,6 @@ export const tokenRouter = router({
           return created;
         })
       );
-      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-      publishCollectionChange(
-        RefetchChannel.mapTokens(input.mapId),
-        created.id
-      );
       return created;
     }),
   move: protectedProcedure
@@ -314,11 +307,6 @@ export const tokenRouter = router({
           }
           return updated;
         })
-      );
-      publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
-      publishCollectionChange(
-        RefetchChannel.mapTokens(existingToken.mapId),
-        input.id
       );
     }),
   update: protectedProcedure
@@ -423,6 +411,9 @@ export const tokenRouter = router({
         }
       }
 
+      // Controls the write path: position/gridSize changes go through
+      // withMapSessionActivity (which triggers the notification trigger),
+      // other changes go through withMapBounds.
       const positionChanged =
         (input.posX !== undefined && input.posX !== existingToken.posX) ||
         (input.posY !== undefined && input.posY !== existingToken.posY) ||
@@ -502,13 +493,6 @@ export const tokenRouter = router({
             withMapBounds(existingToken.mapId, writeToken)
           )
         : await withMapSessionActivity(existingToken.mapId, writeToken);
-      if (positionChanged) {
-        publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
-      }
-      publishCollectionChange(
-        RefetchChannel.mapTokens(existingToken.mapId),
-        updated.id
-      );
       return updated;
     }),
   delete: protectedProcedure
@@ -578,11 +562,6 @@ export const tokenRouter = router({
           }
           return deleted;
         })
-      );
-      publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
-      publishCollectionChange(
-        RefetchChannel.mapTokens(existingToken.mapId),
-        deleted.id
       );
       return deleted;
     }),

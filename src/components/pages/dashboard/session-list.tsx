@@ -2,12 +2,11 @@ import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useRouteContext } from '@tanstack/react-router';
-import { Users } from 'lucide-react';
+import { RefreshCw, Users } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 
-import { subscribeCollection } from '@/collections/utils/subscribe';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader } from '@/components/ui/loader';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -19,20 +18,21 @@ import {
 } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { getActiveSession } from '@/server/active-session';
-import { RefetchChannel } from '@/utils/refetch-channels';
+import { cn } from '@/utils';
 
 import { MapPreview } from './tables/map/preview';
 
 export function SessionList() {
   const { i18n } = useLingui();
   const isMobile = useIsMobile();
-  const { auth, trpc, trpcClient, queryClient } = useRouteContext({
+  const { auth, trpc, queryClient } = useRouteContext({
     from: '/_protected',
   });
   const {
     data: sessions,
     dataUpdatedAt: updatedAt,
     isPending,
+    isFetching,
     refetch,
     isError,
   } = useQuery({
@@ -55,16 +55,6 @@ export function SessionList() {
       queryClient.invalidateQueries({ queryKey: ['active-session'] }),
     ]);
   }, [queryClient, trpc]);
-
-  useEffect(() => {
-    const subscription = subscribeCollection(
-      trpcClient,
-      undefined,
-      RefetchChannel.sessionDiscovery,
-      refreshSessions
-    );
-    return () => subscription.unsubscribe();
-  }, [refreshSessions, trpcClient]);
 
   useEffect(() => {
     if (!sessions?.length) return;
@@ -101,6 +91,18 @@ export function SessionList() {
           </span>
           <CardTitle className='text-base'>{t`Active sessions`}</CardTitle>
         </div>
+        <CardAction>
+          <Button
+            type='button'
+            variant='ghost'
+            size='icon'
+            onClick={() => void refreshSessions()}
+            disabled={isFetching}
+            aria-label={t`Refresh active sessions`}>
+            <RefreshCw
+              className={cn('size-4', isFetching && 'animate-spin')} />
+          </Button>
+        </CardAction>
       </CardHeader>
       <CardContent className='grid gap-3'>
         {isPending ? (

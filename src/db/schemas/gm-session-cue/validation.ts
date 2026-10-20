@@ -21,7 +21,20 @@ export const gmCueShowMediaSchema = z.object({
 export const gmCueAudioControlSchema = z.object({
   sessionId,
   expectedRevision: z.number().int().positive(),
-  action: z.enum(['pause', 'resume', 'stop']),
+  action: z.enum([
+    'pause',
+    'resume',
+    'stop',
+    'start',
+    'force',
+    'restart',
+    'seek',
+  ]),
+  positionMs: z.number().int().min(0).max(86400000).optional(),
+});
+export const gmCueAudioReadySchema = gmSessionIdSchema.extend({
+  expectedRevision: z.number().int().positive(),
+  clientId: z.string().uuid(),
 });
 export const gmCueClearVisualSchema = gmSessionIdSchema.extend({
   expectedRevision: z.number().int().positive(),

@@ -15,6 +15,9 @@ import { tokenTemplateWithAssetSchema } from '@/db/schemas/token-template/valida
 export const screenSessionSchema = z.strictObject({
   sessionId: z.string().min(1),
 });
+export const screenListenSchema = screenSessionSchema.extend({
+  clientId: z.string().uuid().optional(),
+});
 export const screenMoveSchema = tokenMoveSchema
   .extend({ sessionId: z.string().min(1), expectedMapId: z.string().min(1) })
   .strict();

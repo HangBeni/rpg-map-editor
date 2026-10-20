@@ -27,9 +27,7 @@ import {
   type TileStrokeChange,
 } from '@/db/schemas/tile-definition/validation';
 import { retrySerializationFailure } from '@/db/retry';
-import { publishCollectionChange } from '@/server/collection-sync';
 import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
@@ -204,13 +202,6 @@ export const mapWriteRouter = router({
         )
       );
 
-      if (result.changed.length) {
-        publishCollectionChange(RefetchChannel.mapChunks(input.mapId));
-        if (result.expandsBounds) {
-          publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-          publishCollectionChange(RefetchChannel.mapList);
-        }
-      }
       return result;
     }),
   setBackground: protectedProcedure
@@ -269,8 +260,6 @@ export const mapWriteRouter = router({
         return updated;
         })
       );
-      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-      publishCollectionChange(RefetchChannel.mapList);
       return updated.id;
     }),
   setBounds: protectedProcedure
@@ -310,7 +299,6 @@ export const mapWriteRouter = router({
           () => false
         )
       );
-      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
       return input.mapId;
     }),
   insert: protectedProcedure
@@ -342,7 +330,6 @@ export const mapWriteRouter = router({
           message: ctx.i18n.t(msg`Failed to create map ${input.name}`),
         });
       }
-      publishCollectionChange(RefetchChannel.mapList);
       return created.id;
     }),
   share: protectedProcedure
@@ -428,14 +415,6 @@ export const mapWriteRouter = router({
             );
         }
       });
-
-      // Notify all connected clients that the sharing list changed.
-      publishCollectionChange(RefetchChannel.mapSharedWith);
-      publishCollectionChange(RefetchChannel.mapList);
-      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-      publishCollectionChange(RefetchChannel.mapTokens(input.mapId));
-      publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
-
       return { sharedCount: targetUserIds.length };
     }),
   revokeShare: protectedProcedure
@@ -492,14 +471,6 @@ export const mapWriteRouter = router({
             )
           );
       }
-
-      // Notify all connected clients that the sharing list changed.
-      publishCollectionChange(RefetchChannel.mapSharedWith);
-      publishCollectionChange(RefetchChannel.mapList);
-      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-      publishCollectionChange(RefetchChannel.mapTokens(input.mapId));
-      publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
-
       return { revokedCount: removed.length };
     }),
 });

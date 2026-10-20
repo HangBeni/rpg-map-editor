@@ -30,25 +30,9 @@ import {
 } from '@/db/session-access';
 import { duplicateAsPlayMap } from '@/db/session-duplicate';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
-import { publishCollectionChange } from '@/server/collection-sync';
 import { listPresence } from '@/server/presence';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
-
-async function notifySessionMaps(sessionId: string) {
-  publishCollectionChange(RefetchChannel.sessionDiscovery);
-  const maps = await db
-    .select({ id: map.id })
-    .from(map)
-    .where(eq(map.sessionId, sessionId));
-  for (const { id } of maps) {
-    publishCollectionChange(RefetchChannel.mapDetails(id));
-    publishCollectionChange(RefetchChannel.mapTokens(id));
-    publishCollectionChange(RefetchChannel.mapNotes(id));
-    publishCollectionChange(RefetchChannel.mapGmPresentation(id));
-  }
-}
 
 export const gameSessionRouter = router({
   setTileVisibility: protectedProcedure
@@ -61,7 +45,6 @@ export const gameSessionRouter = router({
           .set({ showTiles: input.showTiles })
           .where(eq(gameSession.id, input.sessionId));
       });
-      await notifySessionMaps(input.sessionId);
     }),
   start: protectedProcedure
     .input(startSessionInputSchema)
@@ -94,7 +77,6 @@ export const gameSessionRouter = router({
         },
         { isolationLevel: 'repeatable read' }
       );
-      publishCollectionChange(RefetchChannel.sessionDiscovery);
       return result;
     }),
   addMap: protectedProcedure
@@ -122,7 +104,6 @@ export const gameSessionRouter = router({
           { isolationLevel: 'repeatable read' }
         )
       );
-      await notifySessionMaps(input.sessionId);
       return result;
     }),
   switchMap: protectedProcedure
@@ -181,7 +162,6 @@ export const gameSessionRouter = router({
           .where(eq(gameSession.id, input.sessionId));
         return { mapId: target.id, assets: previousAssets.map(({ id }) => id) };
       });
-      await notifySessionMaps(input.sessionId);
       await Promise.all(result.assets.map(removeUnusedGmHelperAsset));
       return { mapId: result.mapId };
     }),
@@ -307,7 +287,6 @@ export const gameSessionRouter = router({
           .onConflictDoNothing()
           .returning({ userId: sessionMember.userId });
       });
-      await notifySessionMaps(input.sessionId);
       return { sharedCount: invited.length };
     }),
   setRole: protectedProcedure
@@ -334,12 +313,11 @@ export const gameSessionRouter = router({
             ),
           });
       });
-      await notifySessionMaps(input.sessionId);
     }),
   revoke: protectedProcedure
     .input(revokeSessionInputSchema)
     .mutation(async ({ ctx, input }) => {
-      const { session, userId } = await db.transaction(async (tx) => {
+      const { userId } = await db.transaction(async (tx) => {
         const access = await lockSession(
           tx,
           input.sessionId,
@@ -364,11 +342,8 @@ export const gameSessionRouter = router({
               msg`Only players and viewers can be removed from a session`
             ),
           });
-        return { session, userId: removed.userId };
+        return { userId: removed.userId };
       });
-      // Kicked clients refetch the session on these channels, the access
-      // check fails, and they are signed out of the session.
-      await notifySessionMaps(session.id);
       return { userId };
     }),
 });

@@ -10,16 +10,8 @@ import {
   saveFogGroupSchema,
 } from '@/db/schemas/map-fog-group/validation';
 import { withMapSessionActivity } from '@/db/session-cleanup';
-import { publishCollectionChange } from '@/server/collection-sync';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
-
-function refreshFog(mapId: string) {
-  publishCollectionChange(RefetchChannel.mapDetails(mapId));
-  publishCollectionChange(RefetchChannel.mapList);
-  publishCollectionChange(RefetchChannel.mapTokens(mapId));
-}
 
 export const mapFogRouter = router({
   saveFogGroup: protectedProcedure
@@ -65,7 +57,6 @@ export const mapFogRouter = router({
           .where(eq(map.id, input.mapId));
         return row;
       });
-      refreshFog(input.mapId);
       return saved;
     }),
   revealFogGroup: protectedProcedure
@@ -99,7 +90,6 @@ export const mapFogRouter = router({
           .where(eq(map.id, input.mapId));
         return row;
       });
-      refreshFog(input.mapId);
       return saved;
     }),
   deleteFogGroup: protectedProcedure
@@ -128,6 +118,5 @@ export const mapFogRouter = router({
           .set({ updatedAt: new Date() })
           .where(eq(map.id, input.mapId));
       });
-      refreshFog(input.mapId);
     }),
 });

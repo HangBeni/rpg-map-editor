@@ -32,9 +32,7 @@ import {
   tokenTemplateGetByIdSchema,
   tokenTemplateUpsertSchema,
 } from '@/db/schemas/token-template/validation';
-import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
-import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   type TokenTableSortColumn,
   tokenTemplateListInputSchema,
@@ -378,7 +376,6 @@ export const tokenTemplateRouter = router({
         });
       }
 
-      publishCollectionChange(RefetchChannel.tokenTemplateList);
       return template;
     }),
   delete: protectedProcedure
@@ -402,7 +399,6 @@ export const tokenTemplateRouter = router({
         });
       }
 
-      publishCollectionChange(RefetchChannel.tokenTemplateList);
       return result[0];
     }),
 });

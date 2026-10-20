@@ -9,14 +9,14 @@ import {
 import { Suspense, useEffect, useRef, useState } from 'react';
 
 import { cleanupInactiveMapCollections } from '@/collections/map-editor';
-import { subscribeCollection } from '@/collections/utils/subscribe';
+import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
 import { SessionToolbar } from '@/components/pages/map/session/session-toolbar';
 import { SessionUnavailable } from '@/components/pages/map/session/session-unavailable';
 import { Loader } from '@/components/ui/loader';
 import { sessionSearchSchema } from '@/db/schemas/game-session/validation';
+import { useCollectionSync } from '@/hooks/use-collection-sync';
 import { joinGameSession } from '@/server/join-session';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 export const Route = createFileRoute('/_protected/session/$sessionId')({
   ssr: false,
@@ -48,9 +48,6 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
       }),
       staleTime: 0,
     });
-    // The editor's live queries initialize collections after navigation commits.
-    // Waiting for them here keeps the previous editor's SSE streams mounted,
-    // which can prevent the incoming collection reads from getting a connection.
   },
   onLeave: () => cleanupInactiveMapCollections(undefined),
   component: SessionPage,
@@ -78,7 +75,7 @@ function SessionPage() {
 
 function SessionContent({ sessionId }: { sessionId: string }) {
   const { t } = useLingui();
-  const { trpc, trpcClient, queryClient, auth } = Route.useRouteContext();
+  const { trpc, queryClient, auth } = Route.useRouteContext();
   const search = Route.useSearch();
   const [sessionToolbarOpen, setSessionToolbarOpen] = useState(false);
   const sessionQuery = useQuery({
@@ -112,20 +109,15 @@ function SessionContent({ sessionId }: { sessionId: string }) {
   const mapId = isGm
     ? (search.map ?? session?.currentMapId)
     : session?.currentMapId;
-  useEffect(() => {
-    if (!mapId) return;
-    const subscription = subscribeCollection(
-      trpcClient,
-      mapId,
-      RefetchChannel.mapDetails(mapId),
-      () => {
-        void queryClient.invalidateQueries(
-          trpc.gameSession.get.queryOptions({ sessionId })
-        );
-      }
-    );
-    return () => subscription.unsubscribe();
-  }, [mapId, queryClient, sessionId, trpc, trpcClient]);
+  const sync = useCollectionSync({
+    mapId: mapId ?? undefined,
+    sessionId,
+    enabled:
+      joined &&
+      !sessionQuery.isError &&
+      !joinError &&
+      !!session?.maps.some((map) => map.id === mapId),
+  });
 
   const expiresInMs = session?.expiresInMs;
   const sessionUpdatedAt = sessionQuery.dataUpdatedAt;
@@ -144,12 +136,16 @@ function SessionContent({ sessionId }: { sessionId: string }) {
   }, [expiresInMs, sessionUpdatedAt, queryClient, sessionId, trpc]);
 
   useEffect(() => {
+    if (sessionQuery.isError || joinError) {
+      void cleanupInactiveMapCollections(undefined);
+      return;
+    }
     if (mapId && auth)
       cleanupInactiveMapCollections(
         { mapId, userId: auth.user.id },
         auth.user.id
       );
-  }, [mapId, auth]);
+  }, [mapId, auth, sessionQuery.isError, joinError]);
 
   if (sessionQuery.isError || joinError)
     return (
@@ -168,25 +164,28 @@ function SessionContent({ sessionId }: { sessionId: string }) {
     return <p role='alert'>{t`Map does not belong to this session`}</p>;
 
   return (
-    <Suspense fallback={<Loader />}>
-      <ExistingMapEditor
-        id={mapId}
-        sessionId={sessionId}
-        sessionShowTiles={session.showTiles}
-        sessionExpiresAt={session.expiresAt}
-        sessionCurrentMapId={session.currentMapId}
-        sessionToolbar={sessionToolbarOpen ? 'open' : 'closed'}
-        sessionControls={
-          isGm && (
-            <SessionToolbar
-              session={session}
-              mapId={mapId}
-              open={sessionToolbarOpen}
-              onOpenChange={setSessionToolbarOpen}
-            />
-          )
-        }
-      />
-    </Suspense>
+    <>
+      <CollectionSyncStatus state={sync} />
+      <Suspense fallback={<Loader />}>
+        <ExistingMapEditor
+          id={mapId}
+          sessionId={sessionId}
+          sessionShowTiles={session.showTiles}
+          sessionExpiresAt={session.expiresAt}
+          sessionCurrentMapId={session.currentMapId}
+          sessionToolbar={sessionToolbarOpen ? 'open' : 'closed'}
+          sessionControls={
+            isGm && (
+              <SessionToolbar
+                session={session}
+                mapId={mapId}
+                open={sessionToolbarOpen}
+                onOpenChange={setSessionToolbarOpen}
+              />
+            )
+          }
+        />
+      </Suspense>
+    </>
   );
 }

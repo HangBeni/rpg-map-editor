@@ -2355,3 +2355,30 @@ msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
+
+msgid "Live updates are disconnected. Displayed data may be outdated."
+msgstr "Az élő frissítések kapcsolata megszakadt. A megjelenített adatok elavultak lehetnek."
+
+msgid "Connecting live updates…"
+msgstr "Csatlakozás az élő frissítésekhez…"
+
+msgid "Reconnect"
+msgstr "Újracsatlakozás"
+
+msgid "Waiting for listeners"
+msgstr "Várakozás a hallgatókra"
+
+msgid "Force start"
+msgstr "Indítás mindenképp"
+
+msgid "listeners ready"
+msgstr "hallgató készen áll"
+
+msgid "Restart"
+msgstr "Újraindítás"
+
+msgid "Playback position"
+msgstr "Lejátszási pozíció"
+
+msgid "Ready for session audio"
+msgstr "Készen áll a közös hangra"

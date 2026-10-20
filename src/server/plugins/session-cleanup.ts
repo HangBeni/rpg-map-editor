@@ -1,10 +1,8 @@
 import { definePlugin } from 'nitro';
 
 import { cleanupExpiredSessions } from '@/db/session-cleanup';
-import { startPresenceCleanup } from '@/server/presence';
 
 export default definePlugin((nitroApp) => {
-  const stopPresenceCleanup = startPresenceCleanup();
   let running: Promise<void> | undefined;
   const cleanup = () => {
     if (running) return running;
@@ -26,7 +24,6 @@ export default definePlugin((nitroApp) => {
   interval.unref();
   nitroApp.hooks.hook('close', async () => {
     clearInterval(interval);
-    stopPresenceCleanup();
     await running;
   });
 });

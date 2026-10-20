@@ -38,7 +38,7 @@ export const gmSessionCue = pgTable(
     imageIndex: integer().notNull().default(0),
     altText: text(),
     status: text()
-      .$type<'playing' | 'paused' | 'cleared'>()
+      .$type<'waiting' | 'playing' | 'paused' | 'cleared'>()
       .notNull()
       .default('playing'),
     positionMs: integer().notNull().default(0),
@@ -70,7 +70,7 @@ export const gmSessionCue = pgTable(
     ),
     check(
       'gm_session_cue_status_check',
-      sql`${table.status} IN ('playing', 'paused', 'cleared') AND ${table.positionMs} >= 0 AND ${table.imageIndex} >= 0 AND ${table.revision} > 0`
+      sql`${table.status} IN ('waiting', 'playing', 'paused', 'cleared') AND ${table.positionMs} >= 0 AND ${table.imageIndex} >= 0 AND ${table.revision} > 0`
     ),
   ]
 );

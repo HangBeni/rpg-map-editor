@@ -25,7 +25,12 @@ export default defineConfig(() => {
       nitro({
         preset: 'bun',
         compatibilityDate: 'latest',
-        plugins: ['./src/server/plugins/session-cleanup.ts'],
+        serverDir: './src/nitro',
+        features: { websocket: true },
+        plugins: [
+          './src/server/plugins/session-cleanup.ts',
+          './src/server/plugins/collection-sync.ts',
+        ],
       }),
       viteReact({ compiler: true }),
       babel({ presets: [linguiTransformerBabelPreset()] }),

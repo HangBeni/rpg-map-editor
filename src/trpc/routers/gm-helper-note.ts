@@ -16,12 +16,10 @@ import {
 import { retrySerializationFailure } from '@/db/retry';
 import { requireSessionAccess } from '@/db/session-access';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
-import { publishCollectionChange } from '@/server/collection-sync';
 import {
   assertAttachableGmMedia,
   resolveGmMediaUrls,
 } from '@/server/gm-helper-media';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
@@ -131,10 +129,6 @@ export const gmHelperNoteRouter = router({
           () => false
         )
       );
-      publishCollectionChange(
-        RefetchChannel.mapGmHelpers(input.mapId),
-        created.id
-      );
       return created;
     }),
   update: protectedProcedure
@@ -199,10 +193,6 @@ export const gmHelperNoteRouter = router({
           },
           () => false
         )
-      );
-      publishCollectionChange(
-        RefetchChannel.mapGmHelpers(existing.mapId),
-        updated.id
       );
       // Retire assets that were removed from the note.
       const before = [
@@ -271,11 +261,6 @@ export const gmHelperNoteRouter = router({
           () => false
         )
       );
-      publishCollectionChange(
-        RefetchChannel.mapGmHelpers(existing.mapId),
-        input.id
-      );
-      publishCollectionChange(RefetchChannel.mapGmPresentation(existing.mapId));
       const allRetired = new Set([
         ...(existing.assetId ? [existing.assetId] : []),
         ...existing.imageAssetIds,

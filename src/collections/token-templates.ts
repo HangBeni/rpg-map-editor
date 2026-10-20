@@ -1,12 +1,10 @@
+import { queryCollectionOptions } from '@tanstack/query-db-collection';
 import { createCollection } from '@tanstack/react-db';
+import type { QueryClient } from '@tanstack/react-query';
 import type { TRPCClient } from '@trpc/client';
-import { scopedTrpcCollectionOptions } from 'trpc-db-collection';
 
 import { tokenTemplateWithAssetSchema } from '@/db/schemas/token-template/validation';
 import type { AppRouter } from '@/trpc/routers';
-import { RefetchChannel } from '@/utils/refetch-channels';
-
-import { subscribeCollection } from './utils/subscribe';
 
 const collections = new Map<string, TokenTemplatesCollection>();
 
@@ -19,30 +17,32 @@ const collections = new Map<string, TokenTemplatesCollection>();
  */
 export function createTokenTemplatesCollection({
   trpcClient,
+  queryClient,
   userId,
 }: {
   trpcClient: TRPCClient<AppRouter>;
+  queryClient: QueryClient;
   userId: string;
 }) {
-  return createCollection({
-    ...scopedTrpcCollectionOptions({
-      id: `editor-token-templates:${userId}`,
-      getKey: (template) => template.id,
-      list: () => trpcClient.tokenTemplate.listForEditor.query(),
-      listen: (refresh) =>
-        subscribeCollection(
-          trpcClient,
-          undefined,
-          RefetchChannel.tokenTemplateList,
-          refresh
-        ),
-    }),
-    schema: tokenTemplateWithAssetSchema,
-    compare: (first, second) =>
-      first.metadata.type.localeCompare(second.metadata.type) ||
-      first.name.localeCompare(second.name) ||
-      first.id.localeCompare(second.id),
-  });
+  return createCollection(
+    queryCollectionOptions({
+      queryKey: ['collection', 'templates', userId],
+      queryClient,
+      queryFn: ({ signal }) =>
+        trpcClient.tokenTemplate.listForEditor.query(undefined, { signal }),
+      gcTime: 0,
+      staleTime: Infinity,
+      retry: 3,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      getKey: (row) => row.id,
+      schema: tokenTemplateWithAssetSchema,
+      compare: (first, second) =>
+        first.metadata.type.localeCompare(second.metadata.type) ||
+        first.name.localeCompare(second.name) ||
+        first.id.localeCompare(second.id),
+    })
+  );
 }
 
 export type TokenTemplatesCollection = ReturnType<
@@ -55,6 +55,7 @@ export type TokenTemplatesCollection = ReturnType<
  */
 export function getTokenTemplatesCollection(options: {
   trpcClient: TRPCClient<AppRouter>;
+  queryClient: QueryClient;
   userId: string;
 }) {
   const existing = collections.get(options.userId);
@@ -66,7 +67,7 @@ export function getTokenTemplatesCollection(options: {
 
 /**
  * Destroy all token templates collections except `userId`. Called on editor
- * route enter/leave so abandoned users release their SSE listeners and rows.
+ * route enter/leave so abandoned users release their query observers and rows.
  */
 export async function cleanupTokenTemplatesCollectionsExcept(userId?: string) {
   for (const [key, collection] of collections) {

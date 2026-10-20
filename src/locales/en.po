@@ -2371,3 +2371,30 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
+
+msgid "Live updates are disconnected. Displayed data may be outdated."
+msgstr "Live updates are disconnected. Displayed data may be outdated."
+
+msgid "Connecting live updates…"
+msgstr "Connecting live updates…"
+
+msgid "Reconnect"
+msgstr "Reconnect"
+
+msgid "Waiting for listeners"
+msgstr "Waiting for listeners"
+
+msgid "Force start"
+msgstr "Force start"
+
+msgid "listeners ready"
+msgstr "listeners ready"
+
+msgid "Restart"
+msgstr "Restart"
+
+msgid "Playback position"
+msgstr "Playback position"
+
+msgid "Ready for session audio"
+msgstr "Ready for session audio"

@@ -6,7 +6,7 @@ import { cleanupTokenTemplatesCollectionsExcept } from './token-templates';
 /**
  * Destroy all cached map collections except the one being opened. Called on
  * route enter (keep the incoming map, drop the previous) and on route leave
- * (drop everything) so each map's SSE listeners and rows are released as soon
+ * (drop everything) so each map's query observers and rows are released as soon
  * as the editor stops showing it. `keep` scopes the map collections; `userId`
  * scopes the token templates collection.
  */

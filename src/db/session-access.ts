@@ -7,8 +7,6 @@ import { db, type DbTransaction } from '@/db';
 import { resolveSessionAccess } from '@/db/access';
 import { gameSession } from '@/db/schema';
 import { touchSession } from '@/db/session-cleanup';
-import { publishCollectionChange } from '@/server/collection-sync';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 export async function requireSessionAccess(
   connection: Pick<typeof db, 'select'>,
@@ -62,7 +60,6 @@ export async function joinSession(sessionId: string, userId: string) {
   const { session } = await db.transaction((tx) =>
     lockSession(tx, sessionId, userId)
   );
-  publishCollectionChange(RefetchChannel.sessionDiscovery);
   return {
     sessionId: session.id,
     mapId: session.currentMapId,

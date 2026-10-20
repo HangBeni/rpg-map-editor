@@ -7,6 +7,7 @@ import {
   EyeOff,
   Pause,
   Play,
+  RotateCcw,
   Square,
   Volume2,
   VolumeX,
@@ -15,7 +16,6 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { subscribeCollection } from '@/collections/utils/subscribe';
 import { Button } from '@/components/ui/button';
 import {
   Carousel,
@@ -25,27 +25,27 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from '@/components/ui/carousel';
-import { RefetchChannel } from '@/utils/refetch-channels';
+import { getAudioPeerId } from '@/utils/audio-peer';
 
 export function GmSessionPresentation({
   mapId,
   sessionId,
   canManage,
-  externalSubscription = false,
 }: {
   mapId: string;
   sessionId: string;
   canManage: boolean;
-  externalSubscription?: boolean;
 }) {
   const { t } = useLingui();
-  const { queryClient, trpc, trpcClient } = useRouteContext({
+  const { queryClient, trpc } = useRouteContext({
     from: '/_protected',
   });
   const query = useQuery({
     ...trpc.gmSessionCue.getState.queryOptions({ sessionId }),
     retry: false,
-    refetchOnWindowFocus: 'always',
+    // Driven by the session screen's subscription (which invalidates this query on
+    // `:gmPresentation` changes), so a window-focus refetch is redundant and made the
+    // GM panel reload on every refocus.
   });
   const refresh = () =>
     queryClient.invalidateQueries(
@@ -78,10 +78,20 @@ export function GmSessionPresentation({
       },
     })
   );
+  const { mutate: reportReady } = useMutation(
+    trpc.gmSessionCue.audioReady.mutationOptions({
+      onError: (error) => toast.error(error.message),
+    })
+  );
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const [duration, setDuration] = useState(0);
+  const [playbackTime, setPlaybackTime] = useState(0);
+  const [seekPosition, setSeekPosition] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const automaticStart = useRef<string | null>(null);
   const mediaRetries = useRef(new Set<string>());
   const [expiredUpdatedAt, setExpiredUpdatedAt] = useState<number | null>(null);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(canManage);
   const [audioBlocked, setAudioBlocked] = useState(false);
   const [audioFinished, setAudioFinished] = useState(false);
   const [audioFailed, setAudioFailed] = useState(false);
@@ -110,26 +120,11 @@ export function GmSessionPresentation({
     : null;
   const imageFailed = imageKey !== null && failedImageKey === imageKey;
   const sharedAudio = presentation?.audio;
-  const audio = canManage ? null : sharedAudio;
+  const audio = sharedAudio;
   const visible =
     !canManage &&
     visual &&
     !(dismissed?.id === visual.id && dismissed.revision === visual.revision);
-
-  useEffect(() => {
-    if (externalSubscription) return;
-    const subscription = subscribeCollection(
-      trpcClient,
-      mapId,
-      RefetchChannel.mapGmPresentation(mapId),
-      () => {
-        void queryClient.invalidateQueries(
-          trpc.gmSessionCue.getState.queryOptions({ sessionId })
-        );
-      }
-    );
-    return () => subscription.unsubscribe();
-  }, [externalSubscription, mapId, queryClient, sessionId, trpc, trpcClient]);
 
   useEffect(() => {
     if (
@@ -178,7 +173,7 @@ export function GmSessionPresentation({
       }
       setAudioFinished(false);
       element.currentTime = position;
-      if (audio.status === 'paused' || !start) return;
+      if (audio.status !== 'playing' || !start) return;
       void element.play().then(
         () => setAudioBlocked(false),
         () => setAudioBlocked(true)
@@ -189,7 +184,11 @@ export function GmSessionPresentation({
 
   useEffect(() => {
     const element = audioRef.current;
-    if (!element || !audio) return;
+    if (!element || !audio) {
+      setSoundEnabled(canManage);
+      setLoadedUrl(null);
+      return;
+    }
     setAudioFailed(false);
     setAudioBlocked(false);
     const loaded = () => synchronizeAudio(soundEnabled);
@@ -199,7 +198,7 @@ export function GmSessionPresentation({
       element.removeEventListener('loadedmetadata', loaded);
       element.pause();
     };
-  }, [audio, soundEnabled, synchronizeAudio]);
+  }, [audio, soundEnabled, synchronizeAudio, canManage]);
 
   useEffect(() => {
     const element = audioRef.current;
@@ -226,11 +225,97 @@ export function GmSessionPresentation({
   };
 
   const enableSound = () => {
-    setSoundEnabled(true);
-    synchronizeAudio(true);
+    const element = audioRef.current;
+    if (!element || !audio) return;
+    if (audio.status === 'playing') {
+      setSoundEnabled(true);
+      synchronizeAudio(true);
+      return;
+    }
+    // Unlock this media element during the user's gesture without starting the cue audibly.
+    element.volume = 0;
+    void element.play().then(
+      () => {
+        element.pause();
+        element.currentTime = audio.positionMs / 1000;
+        element.volume = volume;
+        setAudioBlocked(false);
+        setSoundEnabled(true);
+      },
+      () => {
+        element.volume = volume;
+        setAudioBlocked(true);
+      }
+    );
+  };
+  useEffect(() => {
+    const clientId = getAudioPeerId();
+    if (
+      !canManage &&
+      clientId &&
+      audio?.status === 'waiting' &&
+      soundEnabled &&
+      !audioBlocked &&
+      !audioFailed &&
+      loadedUrl === audio.url
+    )
+      reportReady({ sessionId, clientId, expectedRevision: audio.revision });
+  }, [
+    audio?.status,
+    audio?.revision,
+    audio?.url,
+    query.dataUpdatedAt,
+    soundEnabled,
+    audioBlocked,
+    audioFailed,
+    loadedUrl,
+    reportReady,
+    canManage,
+    sessionId,
+  ]);
+
+  const { mutate: sendAudioControl, isPending: audioControlPending } =
+    controlAudio;
+  useEffect(() => {
+    if (
+      !canManage ||
+      audio?.status !== 'waiting' ||
+      !audio.readiness ||
+      audio.readiness.ready !== audio.readiness.total ||
+      audioControlPending
+    )
+      return;
+    const attempt = JSON.stringify([audio.id, audio.revision, audio.readiness]);
+    if (automaticStart.current === attempt) return;
+    automaticStart.current = attempt;
+    sendAudioControl({
+      sessionId,
+      expectedRevision: audio.revision,
+      action: 'start',
+    });
+  }, [
+    canManage,
+    audio?.id,
+    audio?.revision,
+    audio?.status,
+    audio?.readiness,
+    audioControlPending,
+    sendAudioControl,
+    sessionId,
+  ]);
+
+  const seek = () => {
+    if (seekPosition === null || !audio) return;
+    controlAudio.mutate({
+      sessionId,
+      expectedRevision: audio.revision,
+      action: 'seek',
+      positionMs: Math.round(seekPosition * 1000),
+    });
+    setSeekPosition(null);
   };
   const panelClass =
-    'pxl-panel pointer-events-auto absolute right-3 bottom-24 z-40 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-md border border-border bg-popover p-2 text-sm text-foreground shadow-lg';
+    'pxl-panel pointer-events-auto absolute right-3 bottom-24 z-40 flex w-80 max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1.5 rounded-md border border-border bg-popover p-2 text-sm text-foreground shadow-lg';
 
   if (query.isError)
     return (
@@ -244,9 +329,11 @@ export function GmSessionPresentation({
     );
   if (!presentation) return null;
 
-  if (canManage)
-    return visual || sharedAudio ? (
-      <div aria-label={t`Player presentation controls`} className={panelClass}>
+  const managerControls =
+    canManage && (visual || sharedAudio) ? (
+      <div
+        aria-label={t`Player presentation controls`}
+        className='flex w-full flex-wrap items-center gap-1.5'>
         {visual && (
           <>
             <span>
@@ -309,9 +396,11 @@ export function GmSessionPresentation({
         {sharedAudio && (
           <>
             <span>
-              {sharedAudio.status === 'paused'
-                ? t`Player audio paused`
-                : t`Player audio playing`}
+              {sharedAudio.status === 'waiting'
+                ? t`Waiting for listeners`
+                : sharedAudio.status === 'paused'
+                  ? t`Player audio paused`
+                  : t`Player audio playing`}
             </span>
             <Button
               size='sm'
@@ -321,16 +410,73 @@ export function GmSessionPresentation({
                 controlAudio.mutate({
                   sessionId,
                   expectedRevision: sharedAudio.revision,
-                  action: sharedAudio.status === 'paused' ? 'resume' : 'pause',
+                  action:
+                    sharedAudio.status === 'waiting'
+                      ? 'force'
+                      : sharedAudio.status === 'paused'
+                        ? 'resume'
+                        : 'pause',
                 })
               }>
-              {sharedAudio.status === 'paused' ? (
+              {sharedAudio.status === 'paused' ||
+              sharedAudio.status === 'waiting' ? (
                 <Play aria-hidden='true' className='size-4' />
               ) : (
                 <Pause aria-hidden='true' className='size-4' />
               )}
-              {sharedAudio.status === 'paused' ? t`Resume` : t`Pause`}
+              {sharedAudio.status === 'waiting'
+                ? t`Force start`
+                : sharedAudio.status === 'paused'
+                  ? t`Resume`
+                  : t`Pause`}
             </Button>
+            {sharedAudio.status === 'waiting' && (
+              <span role='status'>
+                {sharedAudio.readiness?.ready ?? 0}/
+                {sharedAudio.readiness?.total ?? 0} {t`listeners ready`}
+              </span>
+            )}
+            <Button
+              size='sm'
+              variant='outline'
+              disabled={controlAudio.isPending}
+              onClick={() =>
+                controlAudio.mutate({
+                  sessionId,
+                  expectedRevision: sharedAudio.revision,
+                  action: 'restart',
+                })
+              }
+              aria-label={t`Restart`}
+              title={t`Restart`}>
+              <RotateCcw aria-hidden='true' className='size-4' />
+            </Button>
+            <label className='order-last flex w-full items-center gap-2'>
+              <span className='sr-only'>{t`Playback position`}</span>
+              <input
+                type='range'
+                className='min-w-0 flex-1'
+                min={0}
+                max={duration || 1}
+                step={1}
+                disabled={
+                  !duration ||
+                  loadedUrl !== sharedAudio.url ||
+                  controlAudio.isPending
+                }
+                value={seekPosition ?? Math.min(playbackTime, duration || 1)}
+                onChange={(event) =>
+                  setSeekPosition(Number(event.target.value))
+                }
+                onPointerUp={seek}
+                onKeyUp={seek}
+                onBlur={seek}
+              />
+              <span className='tabular-nums'>
+                {Math.floor(seekPosition ?? playbackTime)} /{' '}
+                {Math.floor(duration)} s
+              </span>
+            </label>
             <Button
               size='sm'
               variant='outline'
@@ -341,9 +487,10 @@ export function GmSessionPresentation({
                   expectedRevision: sharedAudio.revision,
                   action: 'stop',
                 })
-              }>
+              }
+              aria-label={t`Stop`}
+              title={t`Stop`}>
               <Square aria-hidden='true' className='size-4' />
-              {t`Stop`}
             </Button>
           </>
         )}
@@ -352,6 +499,9 @@ export function GmSessionPresentation({
 
   return (
     <>
+      {!audio && managerControls && (
+        <div className={panelClass}>{managerControls}</div>
+      )}
       {visible && (
         <div className='pointer-events-none absolute inset-0 z-40 grid place-items-center p-4'>
           <section
@@ -434,10 +584,22 @@ export function GmSessionPresentation({
       )}
       {audio && (
         <div className={panelClass}>
+          {managerControls}
           <audio
             ref={audioRef}
-            preload='metadata'
+            preload='auto'
             src={audio.url}
+            onCanPlay={() => setLoadedUrl(audio.url)}
+            onLoadedMetadata={(event) =>
+              setDuration(
+                Number.isFinite(event.currentTarget.duration)
+                  ? event.currentTarget.duration
+                  : 0
+              )
+            }
+            onTimeUpdate={(event) =>
+              setPlaybackTime(event.currentTarget.currentTime)
+            }
             onEnded={() => setAudioFinished(true)}
             onError={() => mediaError('audio', audio.id, audio.revision)}
           />
@@ -455,14 +617,21 @@ export function GmSessionPresentation({
           ) : audioFinished ? (
             <span role='status'>{t`Audio finished`}</span>
           ) : !soundEnabled || audioBlocked ? (
-            <Button size='sm' onClick={enableSound}>
+            <Button
+              size='sm'
+              onClick={enableSound}
+              disabled={loadedUrl !== audio.url}>
               {audioBlocked ? t`Start audio` : t`Enable session audio`}
             </Button>
-          ) : (
+          ) : !canManage ? (
             <span role='status'>
-              {audio.status === 'paused' ? t`Audio paused` : t`Session audio`}
+              {audio.status === 'waiting'
+                ? t`Ready for session audio`
+                : audio.status === 'paused'
+                  ? t`Audio paused`
+                  : t`Session audio`}
             </span>
-          )}
+          ) : null}
           <Button
             size='icon'
             variant='ghost'
