@@ -101,7 +101,70 @@ bun auth:secret
 ## Live updates
 
 The `sync.listen` tRPC subscription delivers map-scoped change notifications.
-Collections refetch authorized rows through their tRPC queries.
+Collections use official `@tanstack/query-db-collection` options with user/map
+query keys. Version `1.3.4` matches the installed TanStack DB `0.11.3`.
+No forked or custom collection sync adapter is required.
+React's `useCollectionSync` hook owns connections through `useSubscription`:
+map/session pages mount map and global streams, while the dashboard mounts its
+global discovery stream. All subscriptions share one lazy WebSocket per router/tab
+at `/api/trpc/ws`, following the JSI starter's Nitro transport approach. Leaving
+the page unsubscribes its streams; the socket closes after one idle second when
+none remain. Collection
+preloading only loads snapshots; the ready event refreshes them after mounting.
+Call `useCollectionSync({ mapId })` for map and global changes, or
+`useCollectionSync()` for global changes only. Set `enableGlobalChanges: false` to
+disable the global stream, or `enabled: false` to pause both streams.
+
+Persisted-data inserts, updates and deletes use PostgreSQL triggers consolidated
+in migration `0032_token_instance_notifications`: tokens, notes, maps/chunks,
+sharing/unread markers, fog, build plans, GM helpers/presentation, sessions/members,
+templates and the tile library/shares. A dedicated `pg` connection managed by the
+Nitro plugin listens on `collection_changed` and forwards validated
+`{ channel, key? }` hints to the central server event bus, including the session
+screen. It retries connection failures and sends a snapshot reset after LISTEN
+succeeds so clients recover changes missed during database outages.
+The listener uses the existing `POSTGRES_*` configuration, identifies itself as
+`rpg-collection-sync`, and closes when Nitro shuts down. Each application process
+listens independently. Presence and its discovery-count notifications remain
+in memory for a single application process. Authorized map subscriptions register
+presence until cancellation, disconnect or access failure. Counts deduplicate user
+IDs across tabs and, for session discovery, across maps. The app sends no HTTP
+presence heartbeats; presence is owned by live subscriptions. Silent
+WebSocket peers expire after 45 seconds without incoming traffic (the existing
+client sends PING every 15 seconds).
+
+The persisted-data flow is PostgreSQL notifications → server event bus
+→ authorized tRPC subscriptions → shared WebSocket → React `onData` handlers
+→ authorized row/snapshot queries. Queries and mutations still use HTTP.
+There is no browser event registry. The hook explicitly refreshes collections,
+invalidates page queries, and stores presence in the Query cache.
+Token and note events coalesce pending row IDs and fetch them serially, applying
+authorized results through `writeUpsert`/`writeDelete`. Reconnects and keyless
+events refetch snapshots. Mutation confirmation independently reads the persisted
+row and awaits its direct write, so it does not wait for WebSocket delivery or a
+snapshot queued behind the optimistic transaction. Successful mutations disable
+the adapter's automatic full-list refetch. Template-reference invalidation remains
+limited to membership/visibility changes and movement under hidden fog.
+Session activity timestamps publish discovery changes without resetting map
+collections; session roles, map switches and settings still refresh affected maps.
+The Nitro route adapts JSI's tRPC protocol handling for async-generator subscriptions
+only. It validates same-origin upgrades, checks the session for each subscription,
+closes expired sessions, and aborts pending work on unsubscribe/disconnect.
+Review this adapter against `@trpc/server/src/adapters/ws.ts` when upgrading tRPC.
+Reconnects reload snapshots; there is no durable event replay. PostgreSQL fans out
+persisted changes across application processes; presence is still process-local.
+
+Shared audio queues in a waiting state until connected player browsers
+enable audio. GM/owner browsers do not count toward readiness. The GM can force start, restart or seek; browser
+autoplay restrictions still require a user gesture. Audio readiness currently
+shares presence's process-local scope. Migration `0032` also enables the `waiting`
+cue status.
+
+Apply the migration before using this version: persisted-data writers no longer
+publish application notifications. If an earlier version of `0032` is already
+recorded as applied, `db:migrate` will skip it; reapply the revised SQL explicitly
+in a transaction, then restart the existing server. See
+[realtime validation](docs/realtime-validation.md) for commands and checks.
 
 Stop local services without deleting volumes:
 
