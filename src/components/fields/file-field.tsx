@@ -16,6 +16,7 @@ import { FieldLayout } from './field-layout';
 interface FileFieldProps {
   label?: string;
   allowed?: string[];
+  className?: string;
   compact?: boolean;
   disabled?: boolean;
   optional?: boolean;
@@ -37,7 +38,12 @@ export function FileField(props: FileFieldProps) {
   const error = field ? getFieldErrorMessage(field) : undefined;
 
   return (
-    <FieldLayout label={props.label} required={!props.optional} error={error}>
+    <FieldLayout
+      label={props.label}
+      required={!props.optional}
+      error={error}
+      className={props.className}
+    >
       <Dropzone
         className='w-full min-w-0'
         compact={props.compact}

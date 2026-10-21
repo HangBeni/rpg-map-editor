@@ -195,6 +195,7 @@ export function TileEditorDialog({
               <FileField
                 label={t`Texture`}
                 allowed={imageFileExtensions}
+                className='min-w-0 flex-1'
                 disabled={uploading || !onUploadTileAsset}
                 optional
                 value={values.previewFile ? [values.previewFile] : []}
