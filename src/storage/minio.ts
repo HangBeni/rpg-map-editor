@@ -126,12 +126,32 @@ export async function getObject(key: string): Promise<Buffer> {
 }
 
 /**
+ * Presigned URLs embed the signing time, so re-signing on every call yields a
+ * different string and forces browsers to refetch <img>/<audio> media on every
+ * refetch (and reloads the audio element). Reuse each URL until near expiry.
+ */
+const presignedCache = new Map<string, { url: string; expiresAt: number }>();
+
+/**
  * Create a presigned GET URL for an object. The URL is ephemeral
- * (default 1 hour) and must never be persisted.
+ * (default 1 hour) and must never be persisted. The same URL is returned
+ * for the life of the signature.
  */
 export async function getPresignedUrl(key: string, expirySeconds = 3600) {
+  const cached = presignedCache.get(key);
+  if (cached && cached.expiresAt - 60_000 > Date.now()) return cached.url;
   const client = await getClient();
-  return client.presignedGetObject(serverEnv.S3_BUCKET, key, expirySeconds);
+  const url = await client.presignedGetObject(
+    serverEnv.S3_BUCKET,
+    key,
+    expirySeconds
+  );
+  presignedCache.set(key, {
+    url,
+    // The library takes seconds (above); the cache timestamp is in ms to match Date.now().
+    expiresAt: Date.now() + expirySeconds * 1000,
+  });
+  return url;
 }
 
 /** Bucket policy granting public read on the `public/` prefix; everything else stays private and presigned-only. */
