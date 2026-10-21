@@ -31,6 +31,7 @@ type CueValues = Omit<
 > & {
   startedAt?: Date | SQL | null;
 };
+type CueRow = typeof gmSessionCue.$inferSelect;
 type NoteSelection = { helperNoteId: string; expectedRevision: number };
 
 const playbackPosition = sql<number>`least(86400000, ${gmSessionCue.positionMs} +
@@ -189,6 +190,51 @@ async function presentMedia(
   });
 }
 
+// Explicit projections: private note IDs, titles, descriptions and positions never leave this query.
+function projectVisual(cue: CueRow | undefined, images: (string | null)[] | null) {
+  if (!cue) return null;
+  if (cue.kind === 'text')
+    return {
+      id: cue.id,
+      revision: cue.revision,
+      kind: cue.kind,
+      textBody: cue.textBody,
+      altText: null,
+      url: null,
+      images: null,
+      imageIndex: 0,
+    };
+  if (cue.kind === 'image' && images?.length)
+    return {
+      id: cue.id,
+      revision: cue.revision,
+      kind: cue.kind,
+      textBody: null,
+      altText: cue.altText,
+      url: images[cue.imageIndex] ?? null,
+      images,
+      imageIndex: cue.imageIndex,
+    };
+  return null;
+}
+
+function projectAudio(
+  row: { cue: CueRow; positionMs: number } | undefined,
+  url: string | null,
+  readiness: { total: number; ready: number } | null
+) {
+  if (!row || !url) return null;
+  return {
+    id: row.cue.id,
+    revision: row.cue.revision,
+    // The row lookup above excludes 'cleared' cues.
+    status: row.cue.status as 'waiting' | 'playing' | 'paused',
+    positionMs: row.positionMs,
+    url,
+    readiness,
+  };
+}
+
 export const gmSessionCueRouter = router({
   getState: protectedProcedure
     .input(gmSessionIdSchema)
@@ -225,7 +271,7 @@ export const gmSessionCueRouter = router({
           ? resolveGmMediaUrls(visual.imageAssetIds)
           : null,
         audio
-          ? resolveGmMediaUrls([audio.cue.assetId]).then(([url]) => url)
+          ? resolveGmMediaUrls([audio.cue.assetId]).then(([url]) => url ?? null)
           : null,
       ]);
       const readiness = audio
@@ -236,40 +282,12 @@ export const gmSessionCueRouter = router({
             audio.cue.revision
           )
         : null;
-      // Explicit projections: private note IDs, titles, descriptions and positions never leave this query.
+      // Explicit projections: private note fields never leave this query.
       return {
         mapId,
         expiresInMs,
-        visual:
-          visual &&
-          (visual.kind === 'text' ||
-            (visual.kind === 'image' && !!visualImages?.length))
-            ? {
-                id: visual.id,
-                revision: visual.revision,
-                kind: visual.kind,
-                textBody: visual.kind === 'text' ? visual.textBody : null,
-                altText: visual.kind === 'image' ? visual.altText : null,
-                url:
-                  visual.kind === 'image'
-                    ? (visualImages?.[visual.imageIndex] ?? null)
-                    : null,
-                images: visual.kind === 'image' ? (visualImages ?? []) : null,
-                imageIndex: visual.kind === 'image' ? visual.imageIndex : 0,
-              }
-            : null,
-        audio:
-          audio && audioUrl
-            ? {
-                id: audio.cue.id,
-                revision: audio.cue.revision,
-                // The row lookup above excludes 'cleared' cues.
-                status: audio.cue.status as 'waiting' | 'playing' | 'paused',
-                positionMs: audio.positionMs,
-                url: audioUrl,
-                readiness,
-              }
-            : null,
+        visual: projectVisual(visual, visualImages),
+        audio: projectAudio(audio, audioUrl, readiness),
       };
     }),
   showText: protectedProcedure
