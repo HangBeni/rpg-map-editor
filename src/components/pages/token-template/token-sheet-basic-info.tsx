@@ -226,6 +226,7 @@ export function IconPresetField({
       <FileField
         label={t`Icon image`}
         allowed={imageFileExtensions}
+        compact
         disabled={uploading}
         optional
         value={[]}
