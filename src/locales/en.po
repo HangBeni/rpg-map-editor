@@ -442,6 +442,9 @@ msgstr "Compared with a 1 × 1 token"
 msgid "Complex tile manager"
 msgstr "Complex tile manager"
 
+msgid "Connecting live updates…"
+msgstr "Connecting live updates…"
+
 msgid "Connecting to table screen…"
 msgstr "Connecting to table screen…"
 
@@ -543,6 +546,9 @@ msgstr "Dashboard"
 
 msgid "Decor"
 msgstr "Decor"
+
+msgid "Decrease"
+msgstr "Decrease"
 
 msgid "Decrease quantity"
 msgstr "Decrease quantity"
@@ -799,6 +805,9 @@ msgstr "Footprint: {width} × {height} cells"
 msgid "For {0}: {1} required"
 msgstr "For {0}: {1} required"
 
+msgid "Force start"
+msgstr "Force start"
+
 msgid "Full sheet"
 msgstr "Full sheet"
 
@@ -956,6 +965,9 @@ msgstr "Included"
 msgid "Included regions"
 msgstr "Included regions"
 
+msgid "Increase"
+msgstr "Increase"
+
 msgid "Increase quantity"
 msgstr "Increase quantity"
 
@@ -1016,6 +1028,9 @@ msgstr "Light"
 msgid "Limit: {MAX_FOG_TILES}"
 msgstr "Limit: {MAX_FOG_TILES}"
 
+msgid "listeners ready"
+msgstr "listeners ready"
+
 msgid "Live game sessions"
 msgstr "Live game sessions"
 
@@ -1024,6 +1039,9 @@ msgstr "Live presence is unavailable."
 
 msgid "Live token synchronization failed. Reload the map to retry."
 msgstr "Live token synchronization failed. Reload the map to retry."
+
+msgid "Live updates are disconnected. Displayed data may be outdated."
+msgstr "Live updates are disconnected. Displayed data may be outdated."
 
 msgid "Load more"
 msgstr "Load more"
@@ -1491,6 +1509,9 @@ msgstr "Play for players"
 msgid "Play maps use session membership and cannot be shared individually"
 msgstr "Play maps use session membership and cannot be shared individually"
 
+msgid "Playback position"
+msgstr "Playback position"
+
 msgid "Player"
 msgstr "Player"
 
@@ -1570,6 +1591,9 @@ msgstr "Read only"
 msgid "Read-only details for this placed token."
 msgstr "Read-only details for this placed token."
 
+msgid "Ready for session audio"
+msgstr "Ready for session audio"
+
 msgid "Ready to forge your realm?"
 msgstr "Ready to forge your realm?"
 
@@ -1589,8 +1613,20 @@ msgstr "Recommended to buy"
 msgid "Recommended to buy: {0}"
 msgstr "Recommended to buy: {0}"
 
+msgid "Reconnect"
+msgstr "Reconnect"
+
 msgid "Redo"
 msgstr "Redo"
+
+msgid "Refresh"
+msgstr "Refresh"
+
+msgid "Refresh {title}"
+msgstr "Refresh {title}"
+
+msgid "Refresh active sessions"
+msgstr "Refresh active sessions"
 
 #. placeholder {0}: plan.regions.length + 1
 msgid "Region {0}"
@@ -1694,6 +1730,9 @@ msgstr "Reset zoom"
 
 msgid "Resize image"
 msgstr "Resize image"
+
+msgid "Restart"
+msgstr "Restart"
 
 msgid "Resume"
 msgstr "Resume"
@@ -1983,6 +2022,9 @@ msgstr "Sign in to your account"
 
 msgid "Sign out"
 msgstr "Sign out"
+
+msgid "Size"
+msgstr "Size"
 
 msgid "Size in cells"
 msgstr "Size in cells"
@@ -2306,6 +2348,9 @@ msgstr "Visible in public token template browsing."
 msgid "Visible tiles"
 msgstr "Visible tiles"
 
+msgid "Waiting for listeners"
+msgstr "Waiting for listeners"
+
 msgid "Warrior token"
 msgstr "Warrior token"
 
@@ -2323,9 +2368,6 @@ msgstr "Width"
 
 msgid "Write a note for this cell..."
 msgstr "Write a note for this cell..."
-
-msgid "you"
-msgstr "you"
 
 msgid "You"
 msgstr "You"
@@ -2371,30 +2413,3 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
-
-msgid "Live updates are disconnected. Displayed data may be outdated."
-msgstr "Live updates are disconnected. Displayed data may be outdated."
-
-msgid "Connecting live updates…"
-msgstr "Connecting live updates…"
-
-msgid "Reconnect"
-msgstr "Reconnect"
-
-msgid "Waiting for listeners"
-msgstr "Waiting for listeners"
-
-msgid "Force start"
-msgstr "Force start"
-
-msgid "listeners ready"
-msgstr "listeners ready"
-
-msgid "Restart"
-msgstr "Restart"
-
-msgid "Playback position"
-msgstr "Playback position"
-
-msgid "Ready for session audio"
-msgstr "Ready for session audio"

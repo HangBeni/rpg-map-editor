@@ -426,6 +426,9 @@ msgstr "Összehasonlítás egy 1 × 1 méretű tokennel"
 msgid "Complex tile manager"
 msgstr "Összetett csempék szerkesztője"
 
+msgid "Connecting live updates…"
+msgstr "Csatlakozás az élő frissítésekhez…"
+
 msgid "Connecting to table screen…"
 msgstr "Csatlakozás az asztali képernyőhöz…"
 
@@ -527,6 +530,9 @@ msgstr "Vezérlőpult"
 
 msgid "Decor"
 msgstr "Díszítés"
+
+msgid "Decrease"
+msgstr "Csökkentés"
 
 msgid "Decrease quantity"
 msgstr "Mennyiség csökkentése"
@@ -783,6 +789,9 @@ msgstr "Elfoglalt terület: {width} × {height} mező"
 msgid "For {0}: {1} required"
 msgstr "{0}: {1} darab szükséges"
 
+msgid "Force start"
+msgstr "Indítás mindenképp"
+
 msgid "Full sheet"
 msgstr "Teljes lap"
 
@@ -940,6 +949,9 @@ msgstr "Beleszámít"
 msgid "Included regions"
 msgstr "Beszámított területek"
 
+msgid "Increase"
+msgstr "Növelés"
+
 msgid "Increase quantity"
 msgstr "Mennyiség növelése"
 
@@ -1000,6 +1012,9 @@ msgstr "Világos"
 msgid "Limit: {MAX_FOG_TILES}"
 msgstr "Korlát: {MAX_FOG_TILES}"
 
+msgid "listeners ready"
+msgstr "hallgató készen áll"
+
 msgid "Live game sessions"
 msgstr "Élő munkamenetek"
 
@@ -1008,6 +1023,9 @@ msgstr "Az élő jelenlét nem érhető el."
 
 msgid "Live token synchronization failed. Reload the map to retry."
 msgstr "Az élő token-szinkronizálás sikertelen. Töltsd újra a térképet az újrapróbáláshoz."
+
+msgid "Live updates are disconnected. Displayed data may be outdated."
+msgstr "Az élő frissítések kapcsolata megszakadt. A megjelenített adatok elavultak lehetnek."
 
 msgid "Load more"
 msgstr "Több betöltése"
@@ -1475,6 +1493,9 @@ msgstr "Lejátszás a játékosoknál"
 msgid "Play maps use session membership and cannot be shared individually"
 msgstr "A játéktérképek a munkamenet-tagságot használják, és nem oszthatók meg egyénileg"
 
+msgid "Playback position"
+msgstr "Lejátszási pozíció"
+
 msgid "Player"
 msgstr "Játékos"
 
@@ -1554,6 +1575,9 @@ msgstr "Csak olvasható"
 msgid "Read-only details for this placed token."
 msgstr "A lehelyezett token csak olvasható adatai."
 
+msgid "Ready for session audio"
+msgstr "Készen áll a közös hangra"
+
 msgid "Ready to forge your realm?"
 msgstr "Készen állsz, hogy megkovácsold a saját birodalmod?"
 
@@ -1573,8 +1597,20 @@ msgstr "Javasolt beszerzés"
 msgid "Recommended to buy: {0}"
 msgstr "Javasolt beszerzés: {0}"
 
+msgid "Reconnect"
+msgstr "Újracsatlakozás"
+
 msgid "Redo"
 msgstr "Újra"
+
+msgid "Refresh"
+msgstr "Frissítés"
+
+msgid "Refresh {title}"
+msgstr "{title} frissítése"
+
+msgid "Refresh active sessions"
+msgstr "Aktív munkamenetek frissítése"
 
 #. placeholder {0}: plan.regions.length + 1
 msgid "Region {0}"
@@ -1679,6 +1715,9 @@ msgstr "Nézet visszaállítása"
 msgid "Resize image"
 msgstr "Kép átméretezése"
 
+msgid "Restart"
+msgstr "Újraindítás"
+
 msgid "Resume"
 msgstr "Folytatás"
 
@@ -1724,7 +1763,7 @@ msgid "Rotate right"
 msgstr "Forgatás jobbra"
 
 msgid "RPG map editor"
-msgstr "TTRPG térkép szerkesztő"
+msgstr "TTRPG térképszerkesztő"
 
 msgid "Save"
 msgstr "Mentés"
@@ -1967,6 +2006,9 @@ msgstr "Jelentkezz be a fiókodba"
 
 msgid "Sign out"
 msgstr "Kijelentkezés"
+
+msgid "Size"
+msgstr "Méret"
 
 msgid "Size in cells"
 msgstr "Méret mezőkben"
@@ -2290,6 +2332,9 @@ msgstr "Látható a nyilvános token sablon böngészésben."
 msgid "Visible tiles"
 msgstr "Látható lapkák"
 
+msgid "Waiting for listeners"
+msgstr "Várakozás a hallgatókra"
+
 msgid "Warrior token"
 msgstr "Harcos token"
 
@@ -2297,7 +2342,7 @@ msgid "Water"
 msgstr "Víz"
 
 msgid "Welcome to TTRPG map editor"
-msgstr "Üdvözöljük a TTRPG térkép szerkesztőben"
+msgstr "Üdvözöljük a TTRPG térképszerkesztőben"
 
 msgid "What is Realm Forge?"
 msgstr "Mi az a Realm Forge?"
@@ -2307,9 +2352,6 @@ msgstr "Szélesség"
 
 msgid "Write a note for this cell..."
 msgstr "Írj egy megjegyzést ehhez a mezőhöz..."
-
-msgid "you"
-msgstr "te"
 
 msgid "You"
 msgstr "Te"
@@ -2355,30 +2397,3 @@ msgstr "Nagyítás"
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"
-
-msgid "Live updates are disconnected. Displayed data may be outdated."
-msgstr "Az élő frissítések kapcsolata megszakadt. A megjelenített adatok elavultak lehetnek."
-
-msgid "Connecting live updates…"
-msgstr "Csatlakozás az élő frissítésekhez…"
-
-msgid "Reconnect"
-msgstr "Újracsatlakozás"
-
-msgid "Waiting for listeners"
-msgstr "Várakozás a hallgatókra"
-
-msgid "Force start"
-msgstr "Indítás mindenképp"
-
-msgid "listeners ready"
-msgstr "hallgató készen áll"
-
-msgid "Restart"
-msgstr "Újraindítás"
-
-msgid "Playback position"
-msgstr "Lejátszási pozíció"
-
-msgid "Ready for session audio"
-msgstr "Készen áll a közös hangra"
