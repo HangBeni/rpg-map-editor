@@ -263,7 +263,8 @@ export const gmSessionCueRouter = router({
             ? {
                 id: audio.cue.id,
                 revision: audio.cue.revision,
-                status: audio.cue.status,
+                // The row lookup above excludes 'cleared' cues.
+                status: audio.cue.status as 'waiting' | 'playing' | 'paused',
                 positionMs: audio.positionMs,
                 url: audioUrl,
                 readiness,
