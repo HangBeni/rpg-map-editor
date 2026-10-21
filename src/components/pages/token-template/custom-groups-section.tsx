@@ -10,7 +10,6 @@ import { type ButtonHTMLAttributes, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type {
   TokenTemplateCustomGroup,
-  TokenTemplateCustomGroupItem,
   TokenTemplateForm,
   TokenTemplateType,
 } from '@/db/schemas/token-template/validation';
@@ -27,8 +26,8 @@ import {
 } from '@/utils/token-template';
 
 import {
-  createSortableDragEndHandler,
   createOrderedListActions,
+  createSortableDragEndHandler,
   ResponsiveReorderControls,
   SortableItem,
   useSortableItemSensors,
@@ -86,27 +85,23 @@ export const CustomGroupsSection = withForm({
                   <SortableContext
                     items={groups.map((group) => group.id)}
                     strategy={verticalListSortingStrategy}>
-                    <>
-                      <div className='grid gap-4'>
-                        {groups.map((group, groupIndex) => (
-                          <CustomGroup
-                            form={form}
-                            group={group}
-                            groupIndex={groupIndex}
-                            key={group.id}
-                            onMoveDown={() =>
-                              moveGroup(groupIndex, groupIndex + 1)
-                            }
-                            onMoveUp={() =>
-                              moveGroup(groupIndex, groupIndex - 1)
-                            }
-                            onRemove={() => removeGroup(groupIndex)}
-                            totalGroups={groups.length}
-                            tokenType={tokenType}
-                          />
-                        ))}
-                      </div>
-                    </>
+                    <div className='grid gap-2'>
+                      {groups.map((group, groupIndex) => (
+                        <CustomGroup
+                          form={form}
+                          group={group}
+                          groupIndex={groupIndex}
+                          key={group.id}
+                          onMoveDown={() =>
+                            moveGroup(groupIndex, groupIndex + 1)
+                          }
+                          onMoveUp={() => moveGroup(groupIndex, groupIndex - 1)}
+                          onRemove={() => removeGroup(groupIndex)}
+                          totalGroups={groups.length}
+                          tokenType={tokenType}
+                        />
+                      ))}
+                    </div>
                   </SortableContext>
                 </DndContext>
               )}
@@ -138,6 +133,7 @@ function CustomGroup({
   tokenType: TokenTemplateType;
 }) {
   const { t } = useLingui();
+  const itemSensors = useSortableItemSensors();
 
   return (
     <SortableItem className='min-w-0' dataTokenType={tokenType} id={group.id}>
@@ -164,54 +160,102 @@ function CustomGroup({
               };
               const { move: moveRow, remove: removeRow } =
                 createOrderedListActions(items, itemsField, setItemOrder);
+              const handleItemDragEnd = createSortableDragEndHandler(
+                items,
+                moveRow
+              );
 
               return (
                 <>
-                  <div className='grid min-w-0 gap-3'>
-                    <div className='col-span-full flex items-center justify-between gap-2'>
-                      <ResponsiveReorderControls
-                        canMoveDown={groupIndex < totalGroups - 1}
-                        canMoveUp={groupIndex > 0}
-                        handleProps={handleProps}
-                        label={t`Reorder group`}
-                        onMoveDown={onMoveDown}
-                        onMoveUp={onMoveUp}
-                      />
-                      <IconButton label={t`Remove group`} onClick={onRemove} />
+                  <div className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 gap-x-3'>
+                    <ResponsiveReorderControls
+                      canMoveDown={groupIndex < totalGroups - 1}
+                      canMoveUp={groupIndex > 0}
+                      handleProps={handleProps}
+                      label={t`Reorder group`}
+                      onMoveDown={onMoveDown}
+                      onMoveUp={onMoveUp}
+                    />
+                    <div className='relative min-w-0'>
+                      <form.AppField
+                        name={`metadata.customGroups[${groupIndex}].name`}>
+                        {({ TextField }) => (
+                          <TextField
+                            aria-label={t`Group name`}
+                            className='dnd-input h-10 font-medium'
+                            errorClassName='absolute left-0 top-full mt-1'
+                            placeholder={t`Group name`}
+                          />
+                        )}
+                      </form.AppField>
                     </div>
-                    <form.AppField
-                      name={`metadata.customGroups[${groupIndex}].name`}>
-                      {({ TextField }) => (
-                        <TextField
-                          className='dnd-input h-10 font-medium'
-                          label={t`Group Name`}
-                          placeholder={t`Group name`}
-                        />
-                      )}
-                    </form.AppField>
-                    <div className='flex flex-wrap items-center justify-between gap-2'>
-                      <Button
-                        className={cn(tokenTypeEditorAccentClasses)}
-                        data-token-type={tokenType}
-                        onClick={addRow}
-                        type='button'
-                        size='sm'
-                        variant='ghost'>
-                        <Plus className='size-4' />
-                        {t`Add Item`}
-                      </Button>
-                    </div>
+                    <IconButton label={t`Remove group`} onClick={onRemove} />
                   </div>
-                  <CustomGroupRows
-                    addRow={addRow}
-                    form={form}
-                    groupId={group.id}
-                    groupIndex={groupIndex}
-                    items={items}
-                    moveRow={moveRow}
-                    removeRow={removeRow}
-                    tokenType={tokenType}
-                  />
+                  <div className='mt-2 flex flex-col gap-1.5'>
+                    {items.length === 0 ? (
+                      <button
+                        className='flex h-10 w-full items-center justify-center gap-2 rounded-md border border-dashed bg-background/55 px-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-accent-foreground'
+                        onClick={addRow}
+                        type='button'>
+                        <ListPlus className='size-4' />
+                        {t`Add Item`}
+                      </button>
+                    ) : (
+                      <>
+                        <DndContext
+                          collisionDetection={closestCenter}
+                          id={`token-template-custom-group-${group.id}-items-dnd`}
+                          onDragEnd={handleItemDragEnd}
+                          sensors={itemSensors}>
+                          <SortableContext
+                            items={items.map((item) => item.id)}
+                            strategy={verticalListSortingStrategy}>
+                            <div className='grid gap-1.5'>
+                              {items.map((item, itemIndex) => (
+                                <SortableItem
+                                  className='min-w-0'
+                                  dataTokenType={tokenType}
+                                  id={item.id}
+                                  key={item.id}>
+                                  {({
+                                    handleProps: itemHandleProps,
+                                    isDragging,
+                                  }) => (
+                                    <CustomGroupRow
+                                      form={form}
+                                      groupIndex={groupIndex}
+                                      handleProps={itemHandleProps}
+                                      isDragging={isDragging}
+                                      itemIndex={itemIndex}
+                                      onMoveDown={() =>
+                                        moveRow(itemIndex, itemIndex + 1)
+                                      }
+                                      onMoveUp={() =>
+                                        moveRow(itemIndex, itemIndex - 1)
+                                      }
+                                      onRemove={() => removeRow(itemIndex)}
+                                      totalItems={items.length}
+                                      tokenType={tokenType}
+                                    />
+                                  )}
+                                </SortableItem>
+                              ))}
+                            </div>
+                          </SortableContext>
+                        </DndContext>
+                        <Button
+                          className={cn(tokenTypeEditorAccentClasses)}
+                          data-token-type={tokenType}
+                          onClick={addRow}
+                          type='button'
+                          size='sm'
+                          variant='ghost'>
+                          <Plus className='size-4' />
+                          {t`Add Item`}
+                        </Button>
+                      </>
+                    )}
+                  </div>
                 </>
               );
             }}
@@ -219,81 +263,6 @@ function CustomGroup({
         </div>
       )}
     </SortableItem>
-  );
-}
-
-function CustomGroupRows({
-  addRow,
-  form,
-  groupId,
-  groupIndex,
-  items,
-  moveRow,
-  removeRow,
-  tokenType,
-}: {
-  addRow: () => void;
-  form: Parameters<typeof CustomGroupsSection>[0]['form'];
-  groupId: string;
-  groupIndex: number;
-  items: TokenTemplateCustomGroupItem[];
-  moveRow: (from: number, to: number) => void;
-  removeRow: (itemIndex: number) => void;
-  tokenType: TokenTemplateType;
-}) {
-  const { t } = useLingui();
-  const sensors = useSortableItemSensors();
-  const handleDragEnd = createSortableDragEndHandler(items, moveRow);
-
-  if (items.length === 0) {
-    return (
-      <div className='mt-3'>
-        <button
-          className='flex min-h-16 w-full items-center justify-center gap-2 rounded-md border border-dashed bg-background/55 px-3 text-sm text-muted-foreground transition hover:bg-accent hover:text-accent-foreground'
-          onClick={addRow}
-          type='button'>
-          <ListPlus className='size-4' />
-          {t`Add Item`}
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <DndContext
-      collisionDetection={closestCenter}
-      id={`token-template-custom-group-${groupId}-items-dnd`}
-      onDragEnd={handleDragEnd}
-      sensors={sensors}>
-      <SortableContext
-        items={items.map((item) => item.id)}
-        strategy={verticalListSortingStrategy}>
-        <div className='mt-4 grid gap-3'>
-          {items.map((item, itemIndex) => (
-            <SortableItem
-              className='min-w-0'
-              dataTokenType={tokenType}
-              id={item.id}
-              key={item.id}>
-              {({ handleProps, isDragging }) => (
-                <CustomGroupRow
-                  form={form}
-                  groupIndex={groupIndex}
-                  handleProps={handleProps}
-                  isDragging={isDragging}
-                  itemIndex={itemIndex}
-                  onMoveDown={() => moveRow(itemIndex, itemIndex + 1)}
-                  onMoveUp={() => moveRow(itemIndex, itemIndex - 1)}
-                  onRemove={() => removeRow(itemIndex)}
-                  totalItems={items.length}
-                  tokenType={tokenType}
-                />
-              )}
-            </SortableItem>
-          ))}
-        </div>
-      </SortableContext>
-    </DndContext>
   );
 }
 
@@ -321,7 +290,7 @@ function CustomGroupRow({
   tokenType: TokenTemplateType;
 }) {
   const { t } = useLingui();
-  const [inline, setInline] = useState(false);
+  const [inline, setInline] = useState(true);
   const toggleLabel = inline
     ? t`Expand value to textarea`
     : t`Move value inline with attribute`;
@@ -329,12 +298,12 @@ function CustomGroupRow({
   return (
     <div
       className={cn(
-        'grid gap-2 rounded-sm',
+        'min-w-0',
         tokenTypeAccentClasses,
         isDragging && 'bg-folio-paper shadow-md'
       )}
       data-token-type={tokenType}>
-      <div className='col-span-full flex items-center justify-between gap-2'>
+      <div className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 gap-x-2 @lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto_auto]'>
         <ResponsiveReorderControls
           canMoveDown={itemIndex < totalItems - 1}
           canMoveUp={itemIndex > 0}
@@ -343,7 +312,42 @@ function CustomGroupRow({
           onMoveDown={onMoveDown}
           onMoveUp={onMoveUp}
         />
-        <div className='flex items-center gap-2'>
+        <div className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-1.5 gap-x-2 @lg:col-span-3 @lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]'>
+          <div className='relative col-span-full min-w-0 @lg:col-span-1'>
+            <form.AppField
+              name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].key`}>
+              {({ TextField }) => (
+                <TextField
+                  aria-label={t`Attribute`}
+                  className='dnd-input'
+                  errorClassName='absolute left-0 top-full mt-1'
+                  placeholder={t`e.g. Strength`}
+                />
+              )}
+            </form.AppField>
+          </div>
+          <div className='relative min-w-0'>
+            <form.AppField
+              name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].value`}>
+              {({ TextField, TextareaField }) =>
+                inline ? (
+                  <TextField
+                    aria-label={t`Value`}
+                    className='dnd-input'
+                    errorClassName='absolute left-0 top-full mt-1'
+                    placeholder={t`Value`}
+                  />
+                ) : (
+                  <TextareaField
+                    aria-label={t`Value`}
+                    className='min-h-16 bg-transparent!'
+                    errorClassName='absolute left-0 top-full mt-1'
+                    placeholder={t`Value`}
+                  />
+                )
+              }
+            </form.AppField>
+          </div>
           <Button
             aria-label={toggleLabel}
             aria-pressed={inline}
@@ -359,38 +363,8 @@ function CustomGroupRow({
               <Minimize2 className='size-3.5' />
             )}
           </Button>
-          <IconButton label={t`Remove row`} onClick={onRemove} />
         </div>
-      </div>
-      <div className={cn('grid gap-2', inline && 'grid-cols-2')}>
-        <form.AppField
-          name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].key`}>
-          {({ TextField }) => (
-            <TextField
-              className={cn('dnd-input', !inline && 'w-1/2')}
-              label={t`Attribute`}
-              placeholder={t`e.g. Strength`}
-            />
-          )}
-        </form.AppField>
-        <form.AppField
-          name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].value`}>
-          {({ TextField, TextareaField }) =>
-            inline ? (
-              <TextField
-                className='dnd-input'
-                label={t`Value`}
-                placeholder={t`Value`}
-              />
-            ) : (
-              <TextareaField
-                className='bg-transparent!'
-                label={t`Value`}
-                placeholder={t`Value`}
-              />
-            )
-          }
-        </form.AppField>
+        <IconButton label={t`Remove row`} onClick={onRemove} />
       </div>
     </div>
   );
