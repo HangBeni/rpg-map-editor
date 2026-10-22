@@ -112,6 +112,9 @@ msgstr "{present} jelenlévő"
 msgid "{reviewCount} regions awaiting review are not counted."
 msgstr "{reviewCount} ellenőrzésre váró terület nem számít bele."
 
+msgid "{selectionCount} tokens selected"
+msgstr "{selectionCount} token kiválasztva"
+
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
 msgstr "+ további {0}"
@@ -534,12 +537,6 @@ msgstr "Díszítés"
 msgid "Decrease"
 msgstr "Csökkentés"
 
-msgid "Decrease quantity"
-msgstr "Mennyiség csökkentése"
-
-msgid "Decrease token size"
-msgstr "Token méretének csökkentése"
-
 msgid "Delete"
 msgstr "Törlés"
 
@@ -862,9 +859,6 @@ msgstr "Csoport elrejtve"
 msgid "Group name"
 msgstr "Csoport neve"
 
-msgid "Group Name"
-msgstr "Csoport neve"
-
 msgid "Group revealed"
 msgstr "Csoport felfedve"
 
@@ -951,12 +945,6 @@ msgstr "Beszámított területek"
 
 msgid "Increase"
 msgstr "Növelés"
-
-msgid "Increase quantity"
-msgstr "Mennyiség növelése"
-
-msgid "Increase token size"
-msgstr "Token méretének növelése"
 
 msgid "Invalid email or password"
 msgstr "Érvénytelen e-mail-cím vagy jelszó"
@@ -1385,6 +1373,9 @@ msgstr "Token megnyitása"
 
 msgid "Outline"
 msgstr "Körvonal"
+
+msgid "Outside the map bounds"
+msgstr "A térkép határain kívül"
 
 msgid "Overlapping regions"
 msgstr "Átfedő régiók"
@@ -2102,6 +2093,9 @@ msgstr "A vezérlőpult a központod: minden térképed, tokensablonod és munka
 msgid "The email or username is required in order to sign in"
 msgstr "A bejelentkezéshez e-mail cím vagy felhasználónév megadása szükséges"
 
+msgid "The group would exceed the map coordinate limit"
+msgstr "A csoport túllépné a térkép koordinátahatárát"
+
 msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 msgstr "A felület teljesen magyar és angol nyelvű, és bármikor válthatsz nyelvet anélkül, hogy elveszítenéd, hol tartasz. A megjelenés ugyanerre a gondolatra épül: nappal pergamenes színek, sötétben réz- és kőhatású elemek, a kapcsoló pedig a fejlécben van."
 
@@ -2116,6 +2110,9 @@ msgstr "Téma"
 
 msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
 msgstr "Vastag: kijelölt. Szaggatott: ellenőrzendő vagy kihagyott. Halvány: kihagyott."
+
+msgid "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
+msgstr "Ez a művelet a térkép határain kívülre esik. A játékmenet térképének határai rögzítettek. A teljes tokennek vagy elemnek a térképen belül kell maradnia."
 
 msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
@@ -2195,9 +2192,6 @@ msgstr "Token tulajdonosa"
 
 msgid "Token ownership can only be changed in sessions"
 msgstr "A token tulajdonosa csak játékmenetben módosítható"
-
-msgid "Token size (cells)"
-msgstr "Token mérete (cellákban)"
 
 msgid "Token template not found"
 msgstr "Token sablon nem található"

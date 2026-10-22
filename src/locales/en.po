@@ -128,6 +128,9 @@ msgstr "{present} present"
 msgid "{reviewCount} regions awaiting review are not counted."
 msgstr "{reviewCount} regions awaiting review are not counted."
 
+msgid "{selectionCount} tokens selected"
+msgstr "{selectionCount} tokens selected"
+
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
 msgstr "+ {0} more"
@@ -550,12 +553,6 @@ msgstr "Decor"
 msgid "Decrease"
 msgstr "Decrease"
 
-msgid "Decrease quantity"
-msgstr "Decrease quantity"
-
-msgid "Decrease token size"
-msgstr "Decrease token size"
-
 msgid "Delete"
 msgstr "Delete"
 
@@ -878,9 +875,6 @@ msgstr "Group hidden"
 msgid "Group name"
 msgstr "Group name"
 
-msgid "Group Name"
-msgstr "Group Name"
-
 msgid "Group revealed"
 msgstr "Group revealed"
 
@@ -967,12 +961,6 @@ msgstr "Included regions"
 
 msgid "Increase"
 msgstr "Increase"
-
-msgid "Increase quantity"
-msgstr "Increase quantity"
-
-msgid "Increase token size"
-msgstr "Increase token size"
 
 msgid "Invalid email or password"
 msgstr "Invalid email or password"
@@ -1401,6 +1389,9 @@ msgstr "Open token"
 
 msgid "Outline"
 msgstr "Outline"
+
+msgid "Outside the map bounds"
+msgstr "Outside the map bounds"
 
 msgid "Overlapping regions"
 msgstr "Overlapping regions"
@@ -2118,6 +2109,9 @@ msgstr "The dashboard is your overview: all of your maps, token templates and se
 msgid "The email or username is required in order to sign in"
 msgstr "The email or username is required in order to sign in"
 
+msgid "The group would exceed the map coordinate limit"
+msgstr "The group would exceed the map coordinate limit"
+
 msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 msgstr "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 
@@ -2132,6 +2126,9 @@ msgstr "Theme"
 
 msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
 msgstr "Thick: selected. Dashed: review or excluded. Faded: excluded."
+
+msgid "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
+msgstr "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
 
 msgid "This asset is not stored in object storage"
 msgstr "This asset is not stored in object storage"
@@ -2211,9 +2208,6 @@ msgstr "Token owner"
 
 msgid "Token ownership can only be changed in sessions"
 msgstr "Token ownership can only be changed in sessions"
-
-msgid "Token size (cells)"
-msgstr "Token size (cells)"
 
 msgid "Token template not found"
 msgstr "Token template not found"
