@@ -248,23 +248,24 @@ export function GmHelperNoteDialog({
           helperNoteId: note.id,
           expectedRevision: note.revision,
         };
-        if (note.kind === 'text' && selectionValid && selection)
+        if (note.kind === 'text' && selectionValid && selection) {
           await trpcClient.gmSessionCue.showText.mutate({
             ...input,
             selectionStart: selection.start,
             selectionEnd: selection.end,
             selectionBasis: 'reading-v1',
           });
-        else if (note.kind === 'image')
+        } else if (note.kind === 'image') {
           await trpcClient.gmSessionCue.showImage.mutate(input);
-        else if (note.kind === 'audio') {
+        } else if (note.kind === 'audio') {
           await trpcClient.gmSessionCue.playAudio.mutate(input);
-          onClose();
         }
 
         await queryClient.invalidateQueries(
           trpc.gmSessionCue.getState.queryOptions({ sessionId })
         );
+
+        onClose();
 
         toast.success(
           note.kind === 'audio'
