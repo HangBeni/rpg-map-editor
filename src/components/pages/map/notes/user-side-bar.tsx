@@ -171,11 +171,13 @@ function SharedWithList({
 function TokenList({
   canEditPlacedToken,
   onFocusToken,
+  selectedTokenIds,
   tokens,
   userId,
 }: {
   canEditPlacedToken: (token: PlacedToken) => boolean;
-  onFocusToken: (token: PlacedToken) => void;
+  onFocusToken: (token: PlacedToken, append?: boolean) => void;
+  selectedTokenIds: ReadonlySet<string>;
   tokens: PlacedToken[];
   userId?: string;
 }) {
@@ -195,11 +197,17 @@ function TokenList({
         return (
           <li key={token.id}>
             <button
-              className='flex w-full min-w-0 items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left hover:bg-accent/60 focus-visible:outline-ring'
+              className={cn(
+                'flex w-full min-w-0 items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left hover:bg-accent/60 focus-visible:outline-ring',
+                selectedTokenIds.has(token.id) &&
+                  'bg-accent ring-1 ring-primary'
+              )}
+              aria-pressed={selectedTokenIds.has(token.id)}
               aria-label={t`Focus ${name} on map`}
-              onClick={() => {
-                onFocusToken(token);
-                closePanel?.();
+              onClick={(event) => {
+                const append = event.metaKey || event.ctrlKey;
+                onFocusToken(token, append);
+                if (!append) closePanel?.();
               }}
               type='button'>
               <span className='min-w-0 truncate text-sm text-foreground'>
@@ -248,6 +256,7 @@ export function EditorSidebarContent({
   onDeleteNote,
   onFocusNote,
   onFocusToken,
+  selectedTokenIds,
   onUpdateNote,
   scrollAreaClassName,
   selectedCell,
@@ -264,7 +273,8 @@ export function EditorSidebarContent({
   onCreateNote: (input: NoteComposerInput) => void;
   onDeleteNote: (noteId: string) => void;
   onFocusNote: (note: Note) => void;
-  onFocusToken: (token: PlacedToken) => void;
+  onFocusToken: (token: PlacedToken, append?: boolean) => void;
+  selectedTokenIds: ReadonlySet<string>;
   onUpdateNote: (noteId: string, patch: NoteEditPatch) => void;
   scrollAreaClassName?: string;
   selectedCell: ParsedCell | null;
@@ -348,6 +358,7 @@ export function EditorSidebarContent({
               <TokenList
                 canEditPlacedToken={canEditPlacedToken}
                 onFocusToken={onFocusToken}
+                selectedTokenIds={selectedTokenIds}
                 tokens={tokens}
                 userId={userId}
               />

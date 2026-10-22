@@ -9,11 +9,13 @@ import type {
 } from '@/db/schemas/tile-definition/validation';
 import type { DragPoint } from '@/utils/map-dnd';
 import {
+  type GridBounds,
   MAP_CELL_SIZE,
   MIN_MAP_ZOOM,
   MAX_MAP_ZOOM,
   MAX_CELL_COORDINATE,
 } from '@/utils/map-grid';
+import { tokenIntersectsSelection } from '@/utils/token-selection';
 
 import {
   computeAreaDrag,
@@ -55,11 +57,27 @@ export function useMapCanvas({
   onSetBounds,
   onPlaceToken,
   onSelectCell,
+  onSelectTokens,
+  placingToken,
   selectedCell,
   selectedTokenId,
   tokens,
 }: MapCanvasProps) {
   const { t } = useLingui();
+  const [selectionBounds, setSelectionBounds] = useState<GridBounds | null>(
+    null
+  );
+  const selectionDrag = useRef<{
+    pointerId: number;
+    start: DragPoint;
+    startClient: DragPoint;
+    append: boolean;
+    bounds: GridBounds | null;
+  } | null>(null);
+  const cancelSelectionDrag = useCallback(() => {
+    selectionDrag.current = null;
+    setSelectionBounds(null);
+  }, []);
   const fogStroke = useRef<{ pointerId: number; last: DragPoint } | null>(null);
   const fogTool = tileTool === 'fog-add' || tileTool === 'fog-remove';
   const [hover, setHover] = useState<DragPoint | null>(null);
@@ -90,6 +108,7 @@ export function useMapCanvas({
   const gesture = useRef<{ center: DragPoint; distance: number } | null>(null);
   const resetNavigationPreview = useCallback(() => {
     activeRotationCancelRef.current?.();
+    cancelSelectionDrag();
     fogStroke.current = null;
     tileStroke.current = null;
     setStrokePreview((current) => (current.size ? new Map() : current));
@@ -97,8 +116,9 @@ export function useMapCanvas({
     setAreaDraft(null);
     setHover(null);
     onFogHover?.(null);
-  }, [onFogHover]);
+  }, [onFogHover, cancelSelectionDrag]);
   const resetAfterWindowBlur = useCallback(() => {
+    cancelSelectionDrag();
     fogStroke.current = null;
     tileStroke.current = null;
     setStrokePreview((current) => (current.size ? new Map() : current));
@@ -106,7 +126,7 @@ export function useMapCanvas({
     setAreaDraft(null);
     setHover(null);
     onFogHover?.(null);
-  }, [onFogHover]);
+  }, [onFogHover, cancelSelectionDrag]);
   const {
     commitZoom,
     moveCamera,
@@ -199,6 +219,14 @@ export function useMapCanvas({
           )
         )
       ),
+    };
+  };
+  const worldAt = (point: DragPoint) => {
+    const rect = viewportRef.current!.getBoundingClientRect();
+    const { camera, zoom } = stateRef.current;
+    return {
+      x: (point.x - rect.left - camera.x) / (MAP_CELL_SIZE * zoom),
+      y: (point.y - rect.top - camera.y) / (MAP_CELL_SIZE * zoom),
     };
   };
   const { addTileStrokeSegment, startTileStroke, finishTileStroke } =
@@ -381,6 +409,30 @@ export function useMapCanvas({
     });
     if (pointers.current.size === 1) suppressClick.current = false;
     if (
+      onSelectTokens &&
+      tileTool === 'select' &&
+      !placingToken &&
+      !onPlaceGmHelper &&
+      !panMode &&
+      !spacePan &&
+      !navigating &&
+      !dragging &&
+      event.button === 0 &&
+      event.pointerType !== 'touch' &&
+      pointers.current.size === 1 &&
+      event.target instanceof Element &&
+      !event.target.closest('[data-map-token], [data-map-area-handle], button')
+    ) {
+      const point = { x: event.clientX, y: event.clientY };
+      selectionDrag.current = {
+        pointerId: event.pointerId,
+        start: worldAt(point),
+        startClient: point,
+        append: event.metaKey || event.ctrlKey,
+        bounds: null,
+      };
+    }
+    if (
       pointers.current.size >= 2 ||
       panMode ||
       spacePan ||
@@ -388,6 +440,7 @@ export function useMapCanvas({
       rightPan
     ) {
       activeRotationCancelRef.current?.();
+      cancelSelectionDrag();
       areaDrag.current = null;
       setAreaDraft(null);
       onNavigationStart();
@@ -402,6 +455,36 @@ export function useMapCanvas({
     }
   };
   const pointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const selection = selectionDrag.current;
+    if (selection?.pointerId === event.pointerId && !(event.buttons & 1)) {
+      cancelSelectionDrag();
+      pointers.current.delete(event.pointerId);
+      return;
+    } else if (selection?.pointerId === event.pointerId && !gesture.current) {
+      const point = { x: event.clientX, y: event.clientY };
+      if (
+        selection.bounds ||
+        Math.hypot(
+          point.x - selection.startClient.x,
+          point.y - selection.startClient.y
+        ) >= 4
+      ) {
+        const end = worldAt(point);
+        selection.bounds = {
+          minX: Math.min(selection.start.x, end.x),
+          minY: Math.min(selection.start.y, end.y),
+          maxX: Math.max(selection.start.x, end.x),
+          maxY: Math.max(selection.start.y, end.y),
+        };
+        setSelectionBounds(selection.bounds);
+        suppressClick.current = true;
+        setHover(null);
+        event.currentTarget.setPointerCapture(event.pointerId);
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+    }
     const fog = fogStroke.current;
     if (fog?.pointerId === event.pointerId) {
       const next = cellAt({ x: event.clientX, y: event.clientY });
@@ -497,6 +580,25 @@ export function useMapCanvas({
     event.stopPropagation();
   };
   const pointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const selection = selectionDrag.current;
+    if (selection?.pointerId === event.pointerId) {
+      if (selection.bounds) {
+        const bounds = selection.bounds;
+        onSelectTokens?.(
+          tokens
+            .filter((token) =>
+              tokenIntersectsSelection(
+                token,
+                bounds,
+                canManageFog ? undefined : fogHidden
+              )
+            )
+            .map((token) => token.id),
+          selection.append
+        );
+      }
+      cancelSelectionDrag();
+    }
     if (fogStroke.current?.pointerId === event.pointerId)
       fogStroke.current = null;
     finishTileStroke(event);
@@ -510,6 +612,7 @@ export function useMapCanvas({
     }
   };
   const pointerCancel = (event: PointerEvent<HTMLDivElement>) => {
+    cancelSelectionDrag();
     finishTileStroke(event, true);
     pointerUp(event);
   };
@@ -528,6 +631,10 @@ export function useMapCanvas({
           event.target.closest('input, textarea, select, [contenteditable]'))
       )
         return;
+      if (selectionDrag.current) {
+        cancelSelectionDrag();
+        return;
+      }
       if (fogStroke.current) {
         fogStroke.current = null;
         return;
@@ -558,6 +665,7 @@ export function useMapCanvas({
   }, [selectedCell, viewportRef]);
 
   return {
+    selectionBounds,
     fogTool,
     hover,
     setHover,

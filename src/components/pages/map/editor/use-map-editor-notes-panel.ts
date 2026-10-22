@@ -15,6 +15,7 @@ export function useMapEditorNotesPanel({
   map,
   notes,
   selectedCell,
+  selectedTokenIds,
   setFocusRequest,
   tokens,
   canEditPlacedToken,
@@ -27,6 +28,7 @@ export function useMapEditorNotesPanel({
   map: MapWithChunks | undefined;
   notes: Note[];
   selectedCell: ParsedCell | null;
+  selectedTokenIds: ReadonlySet<string>;
   setFocusRequest: Dispatch<
     SetStateAction<{ nonce: number; x: number; y: number } | null>
   >;
@@ -56,8 +58,9 @@ export function useMapEditorNotesPanel({
     setFocusRequest({ nonce: Date.now(), x: note.posX, y: note.posY });
   };
 
-  const onFocusToken = (token: PlacedToken) => {
-    actions.selectToken(token.id);
+  const onFocusToken = (token: PlacedToken, append = false) => {
+    actions.selectToken(token.id, append);
+    if (append) return;
     setFocusRequest({ nonce: Date.now(), x: token.posX, y: token.posY });
   };
 
@@ -72,6 +75,7 @@ export function useMapEditorNotesPanel({
     onFocusToken,
     onUpdateNote: actions.updateNote,
     selectedCell,
+    selectedTokenIds,
     tokens,
     canEditPlacedToken,
     userId,

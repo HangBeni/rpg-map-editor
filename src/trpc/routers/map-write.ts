@@ -1,3 +1,4 @@
+import { MAP_BOUNDS_ERROR } from '@/utils/map-bounds';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, exists, inArray, or, sql } from 'drizzle-orm';
@@ -5,7 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { db } from '@/db';
 import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
-import { withMapBounds } from '@/db/map-bounds';
+import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
 import {
   asset,
   map,
@@ -149,6 +150,7 @@ export const mapWriteRouter = router({
               if (isDeepStrictEqual(before, change.next)) continue;
 
               if (change.next) {
+                assertPlayMapPosition(currentMap, change.x, change.y);
                 tiles[key] = change.next;
                 if (
                   change.x < currentMap.minX ||
@@ -278,8 +280,10 @@ export const mapWriteRouter = router({
       await retrySerializationFailure(() =>
         withMapBounds(
           input.mapId,
-          (tx, current) =>
-            tx
+          (tx, current) => {
+            if (current.kind === 'play')
+              throw new TRPCError({ code: 'BAD_REQUEST', message: MAP_BOUNDS_ERROR });
+            return tx
               .update(map)
               .set({
                 minX: input.minX,
@@ -295,7 +299,8 @@ export const mapWriteRouter = router({
                     }
                   : {}),
               })
-              .where(eq(map.id, input.mapId)),
+              .where(eq(map.id, input.mapId));
+          },
           () => false
         )
       );

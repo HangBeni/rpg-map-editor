@@ -3,7 +3,7 @@ import { and, eq, gte, lte, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { tokenVisibleThroughFog } from '@/db/fog-access';
-import { withMapBounds } from '@/db/map-bounds';
+import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
 import { retrySerializationFailure } from '@/db/retry';
 import {
   map,
@@ -31,6 +31,7 @@ import {
   screenMoveSchema,
   screenChunksSchema,
 } from '@/utils/schemas/session-screen/validation';
+import { getTokenGridSize } from '@/utils/token-instance';
 
 import { protectedProcedure, router } from '../init';
 import { getBackgroundUrl, getTileAssetUrls } from './map-read';
@@ -144,7 +145,7 @@ export const sessionScreenRouter = router({
     .input(screenMoveSchema)
     .mutation(async ({ ctx, input }) => {
       await retrySerializationFailure(() =>
-        withMapBounds(input.expectedMapId, async (tx) => {
+        withMapBounds(input.expectedMapId, async (tx, current) => {
           const access = await requireSessionAccess(
             tx,
             input.sessionId,
@@ -183,12 +184,21 @@ export const sessionScreenRouter = router({
                 tokenVisibleThroughFog('player')
               )
             )
-            .returning({ id: tokenInstance.id });
+            .returning({
+              id: tokenInstance.id,
+              metadata: tokenInstance.metadata,
+            });
           if (!updated)
             throw new TRPCError({
               code: 'CONFLICT',
               message: 'Token changed or is no longer visible. Retry the move.',
             });
+          assertPlayMapPosition(
+            current,
+            input.posX,
+            input.posY,
+            getTokenGridSize(updated.metadata)
+          );
         })
       );
     }),

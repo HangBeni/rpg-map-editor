@@ -51,6 +51,7 @@ export function GmHelperNoteDialog({
   onClose,
   onSaved,
   onMove,
+  handleBoundsError,
 }: {
   mapId: string;
   sessionId?: string;
@@ -60,6 +61,7 @@ export function GmHelperNoteDialog({
   onClose: () => void;
   onSaved: (note: GmHelperNote) => void;
   onMove: (note: GmHelperNote) => void;
+  handleBoundsError: (error: unknown) => boolean;
 }) {
   const { t } = useLingui();
   const { trpc, trpcClient, queryClient } = useRouteContext({
@@ -122,7 +124,7 @@ export function GmHelperNoteDialog({
     try {
       await action();
     } catch (error) {
-      if (mounted.current)
+      if (mounted.current && !handleBoundsError(error))
         toast.error(errorMessage, {
           description: Error.isError(error) ? error.message : undefined,
         });

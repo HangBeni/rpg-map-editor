@@ -7,7 +7,7 @@ import {
 } from '@/db/schemas/map/validation';
 import { noteSchema } from '@/db/schemas/note/validation';
 import {
-  tokenMoveSchema,
+  tokenMoveManySchema,
   tokenInstanceSchema,
 } from '@/db/schemas/token-instance/validation';
 import { tokenTemplateWithAssetSchema } from '@/db/schemas/token-template/validation';
@@ -18,7 +18,7 @@ export const screenSessionSchema = z.strictObject({
 export const screenListenSchema = screenSessionSchema.extend({
   clientId: z.string().uuid().optional(),
 });
-export const screenMoveSchema = tokenMoveSchema
+export const screenMoveSchema = tokenMoveManySchema.shape.tokens.element
   .extend({ sessionId: z.string().min(1), expectedMapId: z.string().min(1) })
   .strict();
 export const screenChunksSchema = mapChunksInputSchema

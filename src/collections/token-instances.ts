@@ -5,6 +5,7 @@ import type { TRPCClient } from '@trpc/client';
 
 import {
   tokenInstanceSchema,
+  tokenMoveManySchema,
   tokenPatchSchema,
   tokenPlaceSchema,
 } from '@/db/schemas/token-instance/validation';
@@ -43,7 +44,6 @@ function createMapTokenInstancesCollection({
         trpcClient.token.listForMap.query({ mapId }, { signal }),
       gcTime: 0,
       staleTime: Infinity,
-      retry: 3,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       getKey: (row) => row.id,
@@ -67,6 +67,30 @@ function createMapTokenInstancesCollection({
         return { refetch: false };
       },
       onUpdate: async ({ transaction }) => {
+        if (
+          transaction.mutations.length > 0 &&
+          transaction.mutations.every(({ changes }) =>
+            Object.keys(changes).every((key) =>
+              ['posX', 'posY', 'modifiedBy', 'updatedAt'].includes(key)
+            )
+          )
+        ) {
+          await trpcClient.token.moveMany.mutate(
+            tokenMoveManySchema.parse({
+              mapId,
+              tokens: transaction.mutations.map(({ original, modified }) => ({
+                id: original.id,
+                expectedVersion: original.version,
+                posX: modified.posX,
+                posY: modified.posY,
+              })),
+            })
+          );
+          await Promise.all(
+            transaction.mutations.map(({ original }) => confirm(original.id))
+          );
+          return { refetch: false };
+        }
         for (const { original, changes } of transaction.mutations) {
           await trpcClient.token.update.mutate(
             tokenPatchSchema.parse({
@@ -100,6 +124,7 @@ function createMapTokenInstancesCollection({
         (previous) => ({ ...previous, tokens: error })
       )
   );
+  // Wired after the collection exists; handlers only call it at runtime.
   confirm = (key) => refresh.confirm(key);
   return Object.assign(collection, { refresh: refresh.refresh });
 }

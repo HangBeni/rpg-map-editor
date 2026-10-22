@@ -4,6 +4,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Button } from '@/components/ui/button';
 import { getClientPoint } from '@/utils/map-dnd';
 import { MAP_CELL_SIZE } from '@/utils/map-grid';
+import { isMapPlacementWithinBounds } from '@/utils/map-bounds';
 
 import { BillOfMaterialsDialog } from './bom/bill-of-materials-dialog';
 import { MapCanvas } from './canvas/map-canvas';
@@ -17,6 +18,7 @@ import { FogPanel } from './fog/fog-panel';
 import { GmHelperNoteDialog } from './notes/gm-helper-note-dialog';
 import { UserSideBar } from './notes/user-side-bar';
 import { GmSessionPresentation } from './session/gm-session-presentation';
+import { MapBoundsDialog } from './shared/map-bounds-dialog';
 import { TokenCharacterSheet } from './tokens/token-character-sheet';
 import { TokenInstanceEditor } from './tokens/token-instance-editor';
 import { TokenRemoveConfirmationDialog } from './tokens/token-remove-confirmation-dialog';
@@ -36,6 +38,9 @@ export default function MapEditor(props: MapEditorProps) {
   } = props;
   const { t } = useLingui();
   const {
+    boundsErrorOpen,
+    closeBoundsError,
+    handleBoundsError,
     buildPlanOpen,
     setBuildPlanOpen,
     canWrite,
@@ -91,6 +96,8 @@ export default function MapEditor(props: MapEditorProps) {
     selectCell,
     selectedCell,
     selectedTokenId,
+    selectedTokenIds,
+    selectTokens,
     selectToken,
     undo,
     updateToken,
@@ -111,6 +118,17 @@ export default function MapEditor(props: MapEditorProps) {
     handleNavigationStart,
     handleSetBounds,
   } = useMapEditor(props);
+  const preview = dragHover.movementPreview;
+  const previewInvalid =
+    !!preview &&
+    map?.kind === 'play' &&
+    dragHover.activeDragData?.kind === 'token-instance' &&
+    !isMapPlacementWithinBounds(
+      map,
+      preview.to.x,
+      preview.to.y,
+      dragHover.activeDragData.gridSize
+    );
   return (
     <div
       data-play-mode={playMode || undefined}
@@ -155,7 +173,9 @@ export default function MapEditor(props: MapEditorProps) {
               <NewMapShell />
             ) : (
               <MapCanvas
-                movementPreview={dragHover.movementPreview}
+                movementPreview={
+                  preview ? { ...preview, invalid: previewInvalid } : null
+                }
                 map={map}
                 fogHidden={fog.renderHidden}
                 fogHighlight={fog.highlightedTiles}
@@ -223,6 +243,9 @@ export default function MapEditor(props: MapEditorProps) {
                 onViewToken={viewToken}
                 selectedCell={selectedCell}
                 selectedTokenId={selectedTokenId}
+                selectedTokenIds={selectedTokenIds}
+                onSelectTokens={selectTokens}
+                placingToken={!!pendingTokenTemplateId}
                 sessionToolbar={sessionToolbar}
                 tokens={tokens}
               />
@@ -312,6 +335,12 @@ export default function MapEditor(props: MapEditorProps) {
             cellSize={MAP_CELL_SIZE * zoom}
             canceling={dragHover.cancelingTemplateDrop}
             dragData={dragHover.activeDragData}
+            groupTokens={
+              dragHover.activeDragData?.kind === 'token-instance' &&
+              selectedTokenIds.has(dragHover.activeDragData.tokenId)
+                ? tokens.filter((token) => selectedTokenIds.has(token.id))
+                : undefined
+            }
           />
         </DragOverlay>
       </DndContext>
@@ -406,6 +435,7 @@ export default function MapEditor(props: MapEditorProps) {
           initialPosition={gmHelpers.dialog.position}
           onClose={gmHelpers.close}
           onSaved={gmHelpers.open}
+          handleBoundsError={handleBoundsError}
           onMove={(note) => {
             setTool('select');
             setPendingTokenTemplateId(null);
@@ -413,6 +443,7 @@ export default function MapEditor(props: MapEditorProps) {
           }}
         />
       )}
+      <MapBoundsDialog open={boundsErrorOpen} onClose={closeBoundsError} />
       {playMode && sessionId && map && (
         <GmSessionPresentation
           mapId={map.id}

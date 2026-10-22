@@ -20,6 +20,7 @@ export function MapTokenStackPopover({
   onSelectToken,
   onViewToken,
   selectedTokenId,
+  selectedTokenIds,
   tokens,
 }: {
   canEditToken: (token: PlacedToken) => boolean;
@@ -27,9 +28,10 @@ export function MapTokenStackPopover({
   moveOnly?: boolean;
   canWrite: boolean;
   onRemoveToken: (tokenId: string) => void;
-  onSelectToken: (tokenId: string) => void;
+  onSelectToken: (tokenId: string, append?: boolean) => void;
   onViewToken: (tokenId: string) => void;
   selectedTokenId: string | null;
+  selectedTokenIds?: ReadonlySet<string>;
   tokens: PlacedToken[];
 }) {
   const { t } = useLingui();
@@ -75,9 +77,12 @@ export function MapTokenStackPopover({
                 canWrite={canWrite}
                 key={token.id}
                 onRemove={() => onRemoveToken(token.id)}
-                onSelect={() => onSelectToken(token.id)}
+                onSelect={(append) => onSelectToken(token.id, append)}
                 onView={() => onViewToken(token.id)}
-                selected={selectedTokenId === token.id}
+                selected={
+                  selectedTokenIds?.has(token.id) ??
+                  selectedTokenId === token.id
+                }
                 token={token}
               />
             ))}

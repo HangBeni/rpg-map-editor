@@ -1,12 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 import { useRouteContext } from '@tanstack/react-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ulid } from 'ulidx';
 
 import type { MapNotesCollection } from '@/collections/notes';
 import type { MapTokenInstancesCollection } from '@/collections/token-instances';
 import type { MapRole } from '@/db/schemas/enums/validation';
+import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type {
   PlacedToken,
   TokenEdit,
@@ -15,9 +16,14 @@ import type {
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 import { useEditorHistory } from '@/utils/editor-history';
 import type { ParsedCell } from '@/utils/editor-types';
+import {
+  isMapPlacementWithinBounds,
+  MAP_BOUNDS_ERROR,
+} from '@/utils/map-bounds';
 import type { CellDropTarget, DragPoint, MapDragData } from '@/utils/map-dnd';
-import { canActOnToken } from '@/utils/token-instance';
+import { canActOnToken, getTokenGridSize } from '@/utils/token-instance';
 import { createOptimisticTokenInstance } from '@/utils/token-placement';
+import { getTokenGroupMove, selectTokenIds } from '@/utils/token-selection';
 
 import { useMapNoteActions } from './use-map-note-actions';
 
@@ -30,7 +36,9 @@ export type MapEditorTokenDrop = {
 export type { NoteComposerInput, NoteEditPatch } from './use-map-note-actions';
 
 interface UseMapEditorActionsOptions {
+  handleBoundsError: (error: unknown) => boolean;
   accessRole?: MapRole;
+  mapBounds?: Pick<MapWithChunks, 'minX' | 'minY' | 'width' | 'height'>;
   mapKind?: 'saved' | 'play';
   canCreateNote: boolean;
   canEditToken: boolean;
@@ -48,8 +56,10 @@ type PersistableTransaction = {
 };
 
 export function useMapEditorActions({
+  handleBoundsError,
   accessRole,
   mapKind,
+  mapBounds,
   canCreateNote,
   canEditToken,
   canPlaceToken,
@@ -75,15 +85,20 @@ export function useMapEditorActions({
     [mapKind, accessRole, tokens, userId]
   );
   const [selectedCell, setSelectedCell] = useState<ParsedCell | null>(null);
-  const [selectedTokenId, setSelectedTokenId] = useState<string | null>(null);
+  const [selectedTokenIds, setSelectedTokenIds] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
   const [editingTokenId, setEditingTokenId] = useState<string | null>(null);
   const [viewingTokenId, setViewingTokenId] = useState<string | null>(null);
 
   // Derive the active ids during render so a selection pointing at a token
   // that has been removed from the map clears itself without an effect.
   const tokenIds = new Set(tokens.map((token) => token.id));
-  const activeSelectedTokenId =
-    selectedTokenId && tokenIds.has(selectedTokenId) ? selectedTokenId : null;
+  const activeSelectedTokenIds = useMemo(() => {
+    const available = new Set(tokens.map((token) => token.id));
+    return new Set([...selectedTokenIds].filter((id) => available.has(id)));
+  }, [selectedTokenIds, tokens]);
+  const activeSelectedTokenId = [...activeSelectedTokenIds].at(-1) ?? null;
   const activeEditingTokenId =
     editingTokenId && tokenIds.has(editingTokenId) ? editingTokenId : null;
   const activeViewingTokenId =
@@ -91,11 +106,29 @@ export function useMapEditorActions({
 
   const showActionError = useCallback(
     (error: unknown) => {
+      if (handleBoundsError(error)) return;
       if (Error.isError(error)) {
         toast.error(t`Error during action`, { description: error.message });
       }
     },
-    [t]
+    [t, handleBoundsError]
+  );
+
+  const assertTokenPosition = useCallback(
+    (token: Pick<TokenInstance, 'posX' | 'posY' | 'metadata'>) => {
+      if (
+        mapKind === 'play' &&
+        mapBounds &&
+        !isMapPlacementWithinBounds(
+          mapBounds,
+          token.posX,
+          token.posY,
+          getTokenGridSize(token.metadata)
+        )
+      )
+        throw new Error(MAP_BOUNDS_ERROR);
+    },
+    [mapKind, mapBounds]
   );
 
   const watchTransaction = useCallback(
@@ -157,15 +190,24 @@ export function useMapEditorActions({
   const selectCell = useCallback((cell: ParsedCell | null) => {
     setEditingTokenId(null);
     setViewingTokenId(null);
-    setSelectedTokenId(null);
+    setSelectedTokenIds(new Set());
     setSelectedCell(cell);
   }, []);
 
-  const selectToken = useCallback((tokenId: string) => {
+  const selectTokens = useCallback((ids: string[], append = false) => {
     setEditingTokenId(null);
     setViewingTokenId(null);
     setSelectedCell(null);
-    setSelectedTokenId(tokenId);
+    setSelectedTokenIds((current) => selectTokenIds(current, ids, append));
+  }, []);
+
+  const selectToken = useCallback((tokenId: string, append = false) => {
+    setEditingTokenId(null);
+    setViewingTokenId(null);
+    setSelectedCell(null);
+    setSelectedTokenIds((current) =>
+      selectTokenIds(current, [tokenId], append, append)
+    );
   }, []);
 
   const editToken = useCallback(
@@ -174,7 +216,7 @@ export function useMapEditorActions({
 
       setViewingTokenId(null);
       setSelectedCell(null);
-      setSelectedTokenId(tokenId);
+      setSelectedTokenIds(new Set([tokenId]));
       setEditingTokenId(tokenId);
     },
     [canEditToken, canAct]
@@ -185,7 +227,7 @@ export function useMapEditorActions({
   const viewToken = useCallback((tokenId: string) => {
     setEditingTokenId(null);
     setSelectedCell(null);
-    setSelectedTokenId(tokenId);
+    setSelectedTokenIds(new Set([tokenId]));
     setViewingTokenId(tokenId);
   }, []);
 
@@ -199,8 +241,8 @@ export function useMapEditorActions({
       try {
         const transaction = tokenInstancesCollection.delete(tokenId);
         watchTransaction(transaction);
-        setSelectedTokenId((currentTokenId) =>
-          currentTokenId === tokenId ? null : currentTokenId
+        setSelectedTokenIds(
+          (current) => new Set([...current].filter((id) => id !== tokenId))
         );
         setEditingTokenId((currentTokenId) =>
           currentTokenId === tokenId ? null : currentTokenId
@@ -291,6 +333,7 @@ export function useMapEditorActions({
           throw new Error(t`Token template not found`);
         }
 
+        assertTokenPosition(input);
         const transaction = tokenInstancesCollection.update(
           input.id,
           (draft) => {
@@ -350,6 +393,7 @@ export function useMapEditorActions({
       canAct,
       tokenInstancesCollection,
       tokenTemplatesById,
+      assertTokenPosition,
       userId,
       t,
       showActionError,
@@ -376,6 +420,7 @@ export function useMapEditorActions({
           template,
           userId: userId ?? null,
         });
+        assertTokenPosition(instance);
         const transaction = tokenInstancesCollection.insert(instance);
         watchTransaction(transaction);
         if (canWrite) {
@@ -396,6 +441,7 @@ export function useMapEditorActions({
       mapId,
       tokenInstancesCollection,
       tokenTemplatesById,
+      assertTokenPosition,
       userId,
       t,
       watchTransaction,
@@ -407,6 +453,49 @@ export function useMapEditorActions({
     ]
   );
 
+  const moveTokens = useCallback(
+    async (positions: { id: string; posX: number; posY: number }[]) => {
+      if (!tokenInstancesCollection || !canEditToken) return;
+      try {
+        if (positions.some(({ id }) => !canAct(id))) {
+          throw new Error(t`You cannot move this token`);
+        }
+        for (const position of positions) {
+          const token = tokenInstancesCollection.get(position.id);
+          if (token) assertTokenPosition({ ...token, ...position });
+        }
+        const byId = new Map(
+          positions.map((position) => [position.id, position])
+        );
+        const transaction = tokenInstancesCollection.update(
+          [...byId.keys()],
+          (drafts) => {
+            for (const draft of drafts) {
+              const position = byId.get(draft.id)!;
+              draft.posX = position.posX;
+              draft.posY = position.posY;
+              draft.modifiedBy = userId ?? draft.modifiedBy;
+              draft.updatedAt = new Date();
+            }
+          }
+        );
+        await transaction.isPersisted.promise;
+      } catch (error) {
+        showActionError(error);
+        throw error;
+      }
+    },
+    [
+      tokenInstancesCollection,
+      canEditToken,
+      canAct,
+      assertTokenPosition,
+      userId,
+      showActionError,
+      t,
+    ]
+  );
+
   const applyTokenDrop = useCallback(
     (drop: MapEditorTokenDrop) => {
       if (!mapId || !drop || !tokenInstancesCollection) return;
@@ -415,46 +504,34 @@ export function useMapEditorActions({
         placeToken(dragData.templateId, cell);
         return;
       }
-
       if (!canEditToken || !canAct(dragData.tokenId)) return;
-
-      if (dragData.x === cell.x && dragData.y === cell.y) return;
-
-      const before = tokens.find(
-        (candidate) => candidate.id === dragData.tokenId
+      const positions = getTokenGroupMove(
+        tokens,
+        activeSelectedTokenIds,
+        dragData.tokenId,
+        cell
       );
-
-      try {
-        const transaction = tokenInstancesCollection.update(
-          dragData.tokenId,
-          (draft) => {
-            draft.posX = cell.x;
-            draft.posY = cell.y;
-            draft.modifiedBy = userId ?? draft.modifiedBy;
-            draft.updatedAt = new Date();
-          }
+      if (!positions) {
+        showActionError(
+          new Error(t`The group would exceed the map coordinate limit`)
         );
-        watchTransaction(transaction);
-      } catch (error) {
-        showActionError(error);
         return;
       }
-
-      if (before) {
-        record({
-          id: dragData.tokenId,
-          redo: () =>
-            updateTokenFields(dragData.tokenId, {
-              posX: cell.x,
-              posY: cell.y,
-            }),
-          undo: () =>
-            updateTokenFields(dragData.tokenId, {
-              posX: before.posX,
-              posY: before.posY,
-            }),
-        });
-      }
+      if (!positions.length) return;
+      const ids = new Set(positions.map(({ id }) => id));
+      const before = tokens
+        .filter((token) => ids.has(token.id))
+        .map(({ id, posX, posY }) => ({ id, posX, posY }));
+      void moveTokens(positions).then(
+        () => {
+          record({
+            id: dragData.tokenId,
+            redo: () => moveTokens(positions),
+            undo: () => moveTokens(before),
+          });
+        },
+        () => {}
+      );
     },
     [
       mapId,
@@ -463,11 +540,11 @@ export function useMapEditorActions({
       canEditToken,
       canAct,
       tokens,
-      userId,
-      watchTransaction,
-      showActionError,
+      activeSelectedTokenIds,
+      moveTokens,
       record,
-      updateTokenFields,
+      showActionError,
+      t,
     ]
   );
 
@@ -498,6 +575,8 @@ export function useMapEditorActions({
     selectCell,
     selectedCell,
     selectedTokenId: activeSelectedTokenId,
+    selectedTokenIds: activeSelectedTokenIds,
+    selectTokens,
     selectToken,
     undo,
     updateNote,

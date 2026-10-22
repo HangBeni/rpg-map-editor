@@ -6,13 +6,15 @@ import { toast } from 'sonner';
 
 import type { GmHelperNote } from '@/db/schemas/gm-helper-note/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
+import { MAP_BOUNDS_ERROR } from '@/utils/map-bounds';
 import type { DragPoint } from '@/utils/map-dnd';
 
 const EMPTY_NOTES: GmHelperNote[] = [];
 
 export function useMapGmHelpers(
   map: MapWithChunks | undefined,
-  enabled: boolean
+  enabled: boolean,
+  handleBoundsError: (error: unknown) => boolean
 ) {
   const { t } = useLingui();
   const { trpc, queryClient } = useRouteContext({
@@ -50,7 +52,8 @@ export function useMapGmHelpers(
         position.x >= map.minX + map.width ||
         position.y >= map.minY + map.height
       ) {
-        toast.error(t`Choose a cell inside the map boundary.`);
+        if (map.kind === 'play') handleBoundsError(new Error(MAP_BOUNDS_ERROR));
+        else toast.error(t`Choose a cell inside the map boundary.`);
         return;
       }
       if (placement === 'new') {
@@ -66,9 +69,10 @@ export function useMapGmHelpers(
         });
         toast.success(t`GM note moved`);
       } catch (error) {
-        toast.error(t`Could not move GM note`, {
-          description: Error.isError(error) ? error.message : undefined,
-        });
+        if (!handleBoundsError(error))
+          toast.error(t`Could not move GM note`, {
+            description: Error.isError(error) ? error.message : undefined,
+          });
       } finally {
         setPlacement(null);
         await queryClient.invalidateQueries(
@@ -76,7 +80,17 @@ export function useMapGmHelpers(
         );
       }
     },
-    [map, enabled, placement, moving, moveNote, queryClient, trpc, t]
+    [
+      map,
+      enabled,
+      placement,
+      moving,
+      moveNote,
+      queryClient,
+      trpc,
+      t,
+      handleBoundsError,
+    ]
   );
   const open = useCallback((note: GmHelperNote) => {
     setPlacement(null);

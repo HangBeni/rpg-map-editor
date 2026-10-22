@@ -11,19 +11,24 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import { useMapBoundsError } from '@/hooks/use-map-bounds-error';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { getAudioPeerId } from '@/utils/audio-peer';
 import { getHiddenFogTiles, isTokenVisibleThroughFog } from '@/utils/map-fog';
 import type { GridBounds } from '@/utils/map-grid';
-import { materializePlacedToken } from '@/utils/token-instance';
+import { isMapPlacementWithinBounds, MAP_BOUNDS_ERROR } from '@/utils/map-bounds';
+import { getTokenGridSize, materializePlacedToken } from '@/utils/token-instance';
 
 import { MapCanvas } from '../canvas/map-canvas';
 import { useMapEditorTileData } from '../editor/use-map-editor-tile-data';
+import { MapBoundsDialog } from '../shared/map-bounds-dialog';
 import { GmSessionPresentation } from './gm-session-presentation';
 
 const disableFeature = () => {};
 export function SessionScreen({ sessionId }: { sessionId: string }) {
   const { t } = useLingui();
+  const { boundsErrorOpen, handleBoundsError, closeBoundsError } =
+    useMapBoundsError();
   const { trpc, trpcClient, queryClient } = useRouteContext({
     from: '/_protected',
   });
@@ -238,7 +243,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
       onError: (error, _input, context) => {
         if (context?.previous)
           queryClient.setQueryData(options.queryKey, context.previous);
-        toast.error(error.message);
+        if (!handleBoundsError(error)) toast.error(error.message);
       },
       onSettled: async () => {
         await query.refetch();
@@ -269,6 +274,17 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   if (!state || !map || !connected)
     return (
       <div className='grid min-h-dvh place-content-center'>{t`Connecting to table screen…`}</div>
+    );
+
+  const preview = drag.movementPreview;
+  const previewInvalid =
+    !!preview &&
+    drag.activeDragData?.kind === 'token-instance' &&
+    !isMapPlacementWithinBounds(
+      map,
+      preview.to.x,
+      preview.to.y,
+      drag.activeDragData.gridSize
     );
 
   return (
@@ -316,7 +332,18 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
           const tokenId = drop.dragData.tokenId;
           const token = state.tokens.find((item) => item.id === tokenId);
           const started = dragStart.current;
-          if (token && started?.id === token.id && started.mapId === map.id)
+          if (token && started?.id === token.id && started.mapId === map.id) {
+            if (
+              !isMapPlacementWithinBounds(
+                map,
+                drop.cell.x,
+                drop.cell.y,
+                getTokenGridSize(token.metadata)
+              )
+            ) {
+              handleBoundsError(new Error(MAP_BOUNDS_ERROR));
+              return;
+            }
             move.mutate({
               sessionId,
               expectedMapId: map.id,
@@ -325,10 +352,13 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
               posX: drop.cell.x,
               posY: drop.cell.y,
             });
+          }
         }}>
         <MapCanvas
           key={map.id}
-          movementPreview={drag.movementPreview}
+          movementPreview={
+            preview ? { ...preview, invalid: previewInvalid } : null
+          }
           map={map}
           moveOnly
           fogHidden={getHiddenFogTiles(map.fogGroups)}
@@ -370,6 +400,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
           tokens={tokens}
         />
       </DndContext>
+      <MapBoundsDialog open={boundsErrorOpen} onClose={closeBoundsError} />
       {state.showTiles && range && (chunks.isPending || chunks.isError) && (
         <div
           role={chunks.isError ? 'alert' : 'status'}

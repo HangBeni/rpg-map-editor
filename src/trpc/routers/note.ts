@@ -5,7 +5,8 @@ import { and, eq, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
-import { withMapBounds } from '@/db/map-bounds';
+import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
+import { retrySerializationFailure } from '@/db/retry';
 import { note } from '@/db/schema';
 import type { MapRole } from '@/db/schemas/enums/validation';
 import {
@@ -16,7 +17,6 @@ import {
   noteSchema,
   noteUpdateInputSchema,
 } from '@/db/schemas/note/validation';
-import { retrySerializationFailure } from '@/db/retry';
 import { withMapSessionActivity } from '@/db/session-cleanup';
 
 import { protectedProcedure, router } from '../init';
@@ -170,7 +170,8 @@ export const noteRouter = router({
       }
 
       const created = await retrySerializationFailure(() =>
-        withMapBounds(input.mapId, async (tx) => {
+        withMapBounds(input.mapId, async (tx, current) => {
+          assertPlayMapPosition(current, input.posX, input.posY);
           const [created] = await tx
             .insert(note)
             .values({

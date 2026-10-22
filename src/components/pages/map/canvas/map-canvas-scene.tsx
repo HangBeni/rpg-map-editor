@@ -24,18 +24,27 @@ import {
 
 function getVisibleTokens(
   tokens: PlacedToken[],
-  selectedTokenId: string | null
+  selectedTokenId: string | null,
+  selectedTokenIds?: ReadonlySet<string>
 ) {
   const tokensBySize = new Map<number, PlacedToken>();
   for (const token of tokens) {
     const size = getTokenGridSize(token.metadata);
-    if (tokensBySize.get(size)?.id !== selectedTokenId)
+    const current = tokensBySize.get(size);
+    if (current?.id === selectedTokenId) continue;
+    if (
+      token.id === selectedTokenId ||
+      selectedTokenIds?.has(token.id) ||
+      !current ||
+      !selectedTokenIds?.has(current.id)
+    )
       tokensBySize.set(size, token);
   }
   return [...tokensBySize.values()];
 }
 
 interface MapCanvasSceneProps {
+  selectionBounds?: GridBounds | null;
   activeTile: TileAppearance | null;
   movementPreview?: TokenMovementPreview | null;
   fogHidden: ReadonlySet<string>;
@@ -66,7 +75,7 @@ interface MapCanvasSceneProps {
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
   onSelectCell: (cell: ParsedCell | null) => void;
-  onSelectToken: (tokenId: string) => void;
+  onSelectToken: (tokenId: string, append?: boolean) => void;
   onSetBounds?: (bounds: MapAreaBounds) => void;
   onStartAreaDrag: (
     event: PointerEvent<HTMLElement>,
@@ -77,6 +86,7 @@ interface MapCanvasSceneProps {
   sceneRef: RefObject<HTMLDivElement | null>;
   selectedCell: ParsedCell | null;
   selectedTokenId: string | null;
+  selectedTokenIds?: ReadonlySet<string>;
   showGrid: boolean;
   size: number;
   spacePan: boolean;
@@ -98,6 +108,7 @@ const AREA_HANDLE_DEFS: { id: AreaHandle; cursor: string }[] = [
 ];
 
 export function MapCanvasScene({
+  selectionBounds,
   activeTile,
   movementPreview,
   fogHidden,
@@ -136,6 +147,7 @@ export function MapCanvasScene({
   sceneRef,
   selectedCell,
   selectedTokenId,
+  selectedTokenIds,
   showGrid,
   size,
   spacePan,
@@ -243,6 +255,7 @@ export function MapCanvasScene({
         onSelectToken={onSelectToken}
         onViewToken={onViewToken}
         selectedTokenId={selectedTokenId}
+        selectedTokenIds={selectedTokenIds}
         size={size}
         tokensByPosition={tokensByPosition}
         mapId={map.id}
@@ -253,6 +266,17 @@ export function MapCanvasScene({
           preview={movementPreview}
           cellSize={size}
           bounds={renderBounds}
+        />
+      )}
+      {selectionBounds && (
+        <div
+          className='pointer-events-none absolute z-30 border border-primary bg-primary/15'
+          style={{
+            left: selectionBounds.minX * size,
+            top: selectionBounds.minY * size,
+            width: (selectionBounds.maxX - selectionBounds.minX) * size,
+            height: (selectionBounds.maxY - selectionBounds.minY) * size,
+          }}
         />
       )}
       {showGrid && (
@@ -448,6 +472,7 @@ const MapTokenLayer = memo(function MapTokenLayer({
   onSelectToken,
   onViewToken,
   selectedTokenId,
+  selectedTokenIds,
   size,
   tokensByPosition,
   mapId,
@@ -464,6 +489,7 @@ const MapTokenLayer = memo(function MapTokenLayer({
   | 'onSelectToken'
   | 'onViewToken'
   | 'selectedTokenId'
+  | 'selectedTokenIds'
   | 'size'
   | 'tokensByPosition'
 > & { mapId: string; disableDrag: boolean }) {
@@ -476,7 +502,8 @@ const MapTokenLayer = memo(function MapTokenLayer({
             : tokens.filter((token) =>
                 isTokenVisibleThroughFog(token, fogHidden)
               ),
-          selectedTokenId
+          selectedTokenId,
+          selectedTokenIds
         ).map((token) => (
           <MapTokenMarker
             key={`${mapId}:${token.id}`}
@@ -488,9 +515,11 @@ const MapTokenLayer = memo(function MapTokenLayer({
             hiddenFog={canManageFog ? undefined : fogHidden}
             onRotate={(rotation) => onRotateToken(token.id, rotation)}
             onRotationCancelChange={handleRotationCancelChange}
-            onSelect={() => onSelectToken(token.id)}
+            onSelect={(append) => onSelectToken(token.id, append)}
             onView={() => onViewToken(token.id)}
-            selected={selectedTokenId === token.id}
+            selected={
+              selectedTokenIds?.has(token.id) ?? selectedTokenId === token.id
+            }
             token={token}
           />
         ))
