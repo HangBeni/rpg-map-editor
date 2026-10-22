@@ -49,33 +49,35 @@ export const gameSessionRouter = router({
   start: protectedProcedure
     .input(startSessionInputSchema)
     .mutation(async ({ ctx, input }) => {
-      const result = await db.transaction(
-        async (tx) => {
-          const sessionId = ulid();
-          await tx.insert(gameSession).values({
-            id: sessionId,
-            ownerId: ctx.auth.user.id,
-            name: input.name,
-            lastActivityAt: sql`statement_timestamp()`,
-            expiresAt: sql`statement_timestamp() + interval '168 hours'`,
-          });
-          const { playId } = await duplicateAsPlayMap(
-            tx,
-            input.sourceMapId,
-            sessionId,
-            0,
-            ctx.auth.user.id
-          );
-          await tx
-            .update(gameSession)
-            .set({ currentMapId: playId })
-            .where(eq(gameSession.id, sessionId));
-          await tx
-            .insert(sessionMember)
-            .values({ sessionId, userId: ctx.auth.user.id, role: 'owner' });
-          return { sessionId, mapId: playId };
-        },
-        { isolationLevel: 'repeatable read' }
+      const result = await retrySerializationFailure(() =>
+        db.transaction(
+          async (tx) => {
+            const sessionId = ulid();
+            await tx.insert(gameSession).values({
+              id: sessionId,
+              ownerId: ctx.auth.user.id,
+              name: input.name,
+              lastActivityAt: sql`statement_timestamp()`,
+              expiresAt: sql`statement_timestamp() + interval '168 hours'`,
+            });
+            const { playId } = await duplicateAsPlayMap(
+              tx,
+              input.sourceMapId,
+              sessionId,
+              0,
+              ctx.auth.user.id
+            );
+            await tx
+              .update(gameSession)
+              .set({ currentMapId: playId })
+              .where(eq(gameSession.id, sessionId));
+            await tx
+              .insert(sessionMember)
+              .values({ sessionId, userId: ctx.auth.user.id, role: 'owner' });
+            return { sessionId, mapId: playId };
+          },
+          { isolationLevel: 'repeatable read' }
+        )
       );
       return result;
     }),
