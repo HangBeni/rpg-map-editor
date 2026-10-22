@@ -1939,7 +1939,7 @@ msgid "Share this map with the session before presenting its notes."
 msgstr "A jegyzetek bemutatása előtt oszd meg ezt a térképet a munkamenettel."
 
 msgid "Share with..."
-msgstr "Megosztás ezzel..."
+msgstr "Megosztás vele..."
 
 msgid "Shared"
 msgstr "Megosztott"
