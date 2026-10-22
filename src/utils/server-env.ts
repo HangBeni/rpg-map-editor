@@ -34,5 +34,4 @@ export const serverEnv = z
     S3_ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID,
     S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
     S3_BUCKET: process.env.S3_BUCKET,
-    MAIL_COMPANY_NAME: process.env.MAIL_COMPANY_NAME,
   });
