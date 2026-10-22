@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-export const MAP_FETCH_SIZE = 1;
-export const TOKEN_FETCH_SIZE = 1;
+export const MAP_FETCH_SIZE = 10;
+export const TOKEN_FETCH_SIZE = 10;
 
 export const dashboardItemTypes = ['maps', 'tokens'] as const;
 export const dashboardItemTypeSchema = z.enum(dashboardItemTypes);
