@@ -32,7 +32,6 @@ export function createTokenTemplatesCollection({
         trpcClient.tokenTemplate.listForEditor.query(undefined, { signal }),
       gcTime: 0,
       staleTime: Infinity,
-      retry: 3,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       getKey: (row) => row.id,

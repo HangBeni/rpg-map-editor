@@ -40,7 +40,6 @@ function createMapNotesCollection({
         trpcClient.note.listForMap.query({ mapId }, { signal }),
       gcTime: 0,
       staleTime: Infinity,
-      retry: 3,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       getKey: (row) => row.id,
@@ -95,6 +94,7 @@ function createMapNotesCollection({
         (previous) => ({ ...previous, notes: error })
       )
   );
+  // Wired after the collection exists; handlers only call it at runtime.
   confirm = (key) => refresh.confirm(key);
   return Object.assign(collection, { refresh: refresh.refresh });
 }

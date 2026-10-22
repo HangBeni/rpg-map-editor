@@ -40,7 +40,6 @@ function createMapTokenTemplateReferencesCollection({
         ),
       gcTime: 0,
       staleTime: Infinity,
-      retry: 3,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       getKey: (row) => row.id,
