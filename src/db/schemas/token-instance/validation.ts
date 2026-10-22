@@ -55,12 +55,6 @@ export const tokenInstanceUpsertSchema = z.object({
   metadata: z.record(z.string(), z.unknown()).default({}),
 });
 
-export const tokenInstanceUpdateInputSchema = z.object({
-  id: z.string().min(1),
-  posX: z.number().int().optional(),
-  posY: z.number().int().optional(),
-});
-
 export const tokenInstanceDeleteSchema = z.object({
   id: z.string().min(1),
   expectedVersion: z.number().int().positive(),
@@ -173,9 +167,6 @@ export const editorFormSchema = z.object({
 
 export type TokenInstanceList = z.infer<typeof tokenInstanceListSchema>;
 export type TokenInstanceUpsert = z.infer<typeof tokenInstanceUpsertSchema>;
-export type TokenInstanceUpdateInput = z.infer<
-  typeof tokenInstanceUpdateInputSchema
->;
 export type TokenInstanceDelete = z.infer<typeof tokenInstanceDeleteSchema>;
 export type TokenPlace = z.infer<typeof tokenPlaceSchema>;
 export type TokenEdit = z.infer<typeof tokenEditSchema>;
