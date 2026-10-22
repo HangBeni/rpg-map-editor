@@ -1,10 +1,13 @@
 import { EventEmitter, on } from 'node:events';
 
 export const COLLECTION_RESET_CHANNEL = 'sync:reset';
+
 type CollectionChange = { channel: string; key?: string };
+
 const globalForEvents = globalThis as typeof globalThis & {
   collectionEvents?: EventEmitter;
 };
+
 const emitter = (globalForEvents.collectionEvents ??=
   new EventEmitter().setMaxListeners(0));
 

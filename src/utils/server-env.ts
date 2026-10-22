@@ -17,6 +17,9 @@ export const serverEnv = z
     S3_ACCESS_KEY_ID: z.string().min(1).trim().default('rustfsadmin'),
     S3_SECRET_ACCESS_KEY: z.string().min(1).trim().default('rustfsadmin'),
     S3_BUCKET: z.string().min(1).trim().default('rpg-map-editor'),
+    ALLOWED_ORIGINS: z
+      .array(z.string().min(1))
+      .default(['http://localhost:3000']),
   })
   .parse({
     PORT: process.env.PORT,
@@ -34,4 +37,7 @@ export const serverEnv = z
     S3_ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID,
     S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
     S3_BUCKET: process.env.S3_BUCKET,
+    ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS
+      ? process.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim())
+      : undefined,
   });

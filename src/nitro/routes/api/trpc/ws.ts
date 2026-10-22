@@ -10,6 +10,7 @@ import { defineWebSocketHandler } from 'nitro/h3';
 
 import { createWsContext } from '@/trpc/init';
 import { appRouter } from '@/trpc/routers';
+import { serverEnv } from '@/utils/server-env';
 
 type PeerState = {
   closed: boolean;
@@ -35,7 +36,9 @@ const send = (
 
 export default defineWebSocketHandler({
   upgrade(request) {
-    if (request.headers.get('origin') !== new URL(request.url).origin) {
+    const origin = request.headers.get('origin');
+    if (!origin || !serverEnv.ALLOWED_ORIGINS.includes(origin)) {
+      console.warn(`WebSocket rejected origin: ${origin}`);
       return new Response('Forbidden', { status: 403 });
     }
   },
