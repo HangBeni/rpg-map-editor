@@ -4,8 +4,10 @@ import {
   redirect,
   useLocation,
 } from '@tanstack/react-router';
+import { Suspense } from 'react';
 
 import { Navbar } from '@/components/navbar';
+import { Loader } from '@/components/ui/loader';
 
 export const Route = createFileRoute('/_protected')({
   component: RouteComponent,
@@ -20,7 +22,9 @@ function RouteComponent() {
     <div className='flex min-h-screen flex-col'>
       {!screen && <Navbar />}
       <main className='flex-1'>
-        <Outlet />
+        <Suspense fallback={<Loader />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

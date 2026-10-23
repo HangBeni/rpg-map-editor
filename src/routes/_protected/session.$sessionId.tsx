@@ -6,7 +6,7 @@ import {
   useRouter,
   type ErrorComponentProps,
 } from '@tanstack/react-router';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { cleanupInactiveMapCollections } from '@/collections/map-editor';
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
@@ -166,26 +166,24 @@ function SessionContent({ sessionId }: { sessionId: string }) {
   return (
     <>
       <CollectionSyncStatus state={sync} />
-      <Suspense fallback={<Loader />}>
-        <ExistingMapEditor
-          id={mapId}
-          sessionId={sessionId}
-          sessionShowTiles={session.showTiles}
-          sessionExpiresAt={session.expiresAt}
-          sessionCurrentMapId={session.currentMapId}
-          sessionToolbar={sessionToolbarOpen ? 'open' : 'closed'}
-          sessionControls={
-            isGm && (
-              <SessionToolbar
-                session={session}
-                mapId={mapId}
-                open={sessionToolbarOpen}
-                onOpenChange={setSessionToolbarOpen}
-              />
-            )
-          }
-        />
-      </Suspense>
+      <ExistingMapEditor
+        id={mapId}
+        sessionId={sessionId}
+        sessionShowTiles={session.showTiles}
+        sessionExpiresAt={session.expiresAt}
+        sessionCurrentMapId={session.currentMapId}
+        sessionToolbar={sessionToolbarOpen ? 'open' : 'closed'}
+        sessionControls={
+          isGm && (
+            <SessionToolbar
+              session={session}
+              mapId={mapId}
+              open={sessionToolbarOpen}
+              onOpenChange={setSessionToolbarOpen}
+            />
+          )
+        }
+      />
     </>
   );
 }

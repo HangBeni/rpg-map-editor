@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { Suspense } from 'react';
 
 import { cleanupInactiveMapCollections } from '@/collections/map-editor';
 import { getMapNotesCollection } from '@/collections/notes';
@@ -9,7 +8,6 @@ import { getTokenTemplatesCollection } from '@/collections/token-templates';
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import MapEditor from '@/components/pages/map/editor';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
-import { Loader } from '@/components/ui/loader';
 import { useCollectionSync } from '@/hooks/use-collection-sync';
 
 export const Route = createFileRoute('/_protected/map/$id')({
@@ -113,9 +111,7 @@ function RouteComponent() {
   return (
     <>
       <CollectionSyncStatus state={sync} />
-      <Suspense fallback={<Loader />}>
-        {newMap ? <MapEditor newMap /> : <ExistingMapEditor id={id} />}
-      </Suspense>
+      {newMap ? <MapEditor newMap /> : <ExistingMapEditor id={id} />}
     </>
   );
 }
