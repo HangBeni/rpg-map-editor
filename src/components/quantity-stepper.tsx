@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Minus, Plus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,21 +8,21 @@ import { cn } from '@/utils';
 
 interface QuantityStepperProps {
   value: number;
+  onChange: (value: number) => void;
   min?: number;
   max?: number;
   disabled?: boolean;
   invalid?: boolean;
-  onChange: (value: number) => void;
   onBlur?: () => void;
 }
 
 export function QuantityStepper({
   value,
+  onChange,
   min = 1,
   max,
   disabled = false,
   invalid = false,
-  onChange,
   onBlur,
 }: QuantityStepperProps) {
   const { t } = useLingui();
@@ -32,13 +32,6 @@ export function QuantityStepper({
 
   const clamp = (next: number) =>
     Math.min(Math.max(min, next), max ?? Number.POSITIVE_INFINITY);
-
-  useEffect(() => {
-    if (editing) {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    }
-  }, [editing]);
 
   const commit = () => {
     const parsed = Number(draft);
