@@ -90,7 +90,7 @@ bun auth:secret
 
 - `S3_BUCKET`: Bucket name for uploaded images. The application creates it on first use if it does not exist.
 
-- `MAIL_COMPANY_NAME`: Company name used for sending emails.
+- `ALLOWED_ORIGINS`: Comma-separated list of allowed WebSocket origins. Defaults to `http://localhost:3000`.
 
 - `VITE_PUBLIC_AUTH_BASE_URL`: URL of the better-auth server, which is usually the same as the host url of the application and is exposed to the frontend.
 
@@ -138,8 +138,8 @@ The persisted-data flow is PostgreSQL notifications → server event bus
 → authorized row/snapshot queries. Queries and mutations still use HTTP.
 There is no browser event registry. The hook explicitly refreshes collections,
 invalidates page queries, and stores presence in the Query cache.
-Token and note events coalesce pending row IDs and fetch them serially, applying
-authorized results through `writeUpsert`/`writeDelete`. Reconnects and keyless
+Token and note events carry the changed row key; the client re-reads that row or
+refetches the snapshot when no key is present. Reconnects and keyless
 events refetch snapshots. Mutation confirmation independently reads the persisted
 row and awaits its direct write, so it does not wait for WebSocket delivery or a
 snapshot queued behind the optimistic transaction. Successful mutations disable
@@ -213,14 +213,10 @@ texture. The `asset` rows remain and their `s3://` URIs will no longer resolve.
 
 ## Deployment
 
-Using the [Dockerfile](Dockerfile) or the [docker-compose.yml](docker-compose.yml) file, the application can be deployed to any `docker host`. The following command will build the `docker image` and start the application.
+The application is configured for local development only. Use `docker-compose.dev.yml`
+to run Postgres and RustFS alongside the dev server:
 
 ```bash
-make start
-```
-
-To stop the application, run the following command:
-
-```bash
-make stop
+make start-dev
+make stop-dev
 ```
