@@ -1,4 +1,4 @@
-CREATE TABLE "map_build_plan" (
+CREATE TABLE IF NOT EXISTS "map_build_plan" (
 	"map_id" text PRIMARY KEY NOT NULL,
 	"version" integer DEFAULT 1 NOT NULL,
 	"scale" double precision,
@@ -7,10 +7,19 @@ CREATE TABLE "map_build_plan" (
 --> statement-breakpoint
 ALTER TABLE "token_template" ALTER COLUMN "metadata" SET DEFAULT '{"type":"character","iconPreset":"swords","gridSize":1,"inventory":[],"abilities":[],"customGroups":[],"extras":{"notes":"","tags":[]}}'::jsonb;
 --> statement-breakpoint
-ALTER TABLE "map_build_plan" ADD CONSTRAINT "map_build_plan_map_id_map_id_fk" FOREIGN KEY ("map_id") REFERENCES "public"."map"("id") ON DELETE cascade ON UPDATE no action;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public."map_build_plan"'::regclass
+      AND conname = 'map_build_plan_map_id_map_id_fk'
+  ) THEN
+    ALTER TABLE "map_build_plan" ADD CONSTRAINT "map_build_plan_map_id_map_id_fk" FOREIGN KEY ("map_id") REFERENCES "public"."map"("id") ON DELETE cascade ON UPDATE no action;
+  END IF;
+END $$;
 --> statement-breakpoint
 -- gm_helper_note: add multi-image support
-ALTER TABLE "gm_helper_note" ADD COLUMN "image_asset_ids" text[] NOT NULL DEFAULT '{}'::text[];
+ALTER TABLE "gm_helper_note" ADD COLUMN IF NOT EXISTS "image_asset_ids" text[] NOT NULL DEFAULT '{}'::text[];
 
 -- Backfill: image notes that have a single asset_id get it in image_asset_ids
 UPDATE "gm_helper_note"
@@ -26,8 +35,8 @@ ALTER TABLE "gm_helper_note" ADD CONSTRAINT "gm_helper_note_content_check" CHECK
 );
 --> statement-breakpoint
 -- gm_session_cue: add multi-image support
-ALTER TABLE "gm_session_cue" ADD COLUMN "image_asset_ids" text[] NOT NULL DEFAULT '{}'::text[];
-ALTER TABLE "gm_session_cue" ADD COLUMN "image_index" integer NOT NULL DEFAULT 0;
+ALTER TABLE "gm_session_cue" ADD COLUMN IF NOT EXISTS "image_asset_ids" text[] NOT NULL DEFAULT '{}'::text[];
+ALTER TABLE "gm_session_cue" ADD COLUMN IF NOT EXISTS "image_index" integer NOT NULL DEFAULT 0;
 
 -- Backfill: image cues that have a single asset_id get it in image_asset_ids
 UPDATE "gm_session_cue"

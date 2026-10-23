@@ -1,1 +1,1 @@
-ALTER TABLE "map" ADD COLUMN "public" boolean DEFAULT false NOT NULL;
+ALTER TABLE "map" ADD COLUMN IF NOT EXISTS "public" boolean DEFAULT false NOT NULL;
