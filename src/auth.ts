@@ -7,11 +7,15 @@ import { ulid } from 'ulidx';
 
 import { db } from '@/db';
 import { appName } from '@/utils/name';
+import { serverEnv } from '@/utils/server-env';
 
 export const OTP_EXPIRATION_TIME = 5;
 
 export const auth = betterAuth({
   appName,
+  secret: serverEnv.BETTER_AUTH_SECRET,
+  baseURL: serverEnv.BETTER_AUTH_URL,
+  trustedOrigins: serverEnv.ALLOWED_ORIGINS,
   database: drizzleAdapter(db, {
     provider: 'pg',
   }),

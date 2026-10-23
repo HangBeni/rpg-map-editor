@@ -2,7 +2,7 @@ import { Client } from 'pg';
 import { z } from 'zod';
 
 import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
-import { serverEnv } from '@/utils/server-env';
+import { dbEnv } from '@/utils/db-env';
 
 import {
   COLLECTION_RESET_CHANNEL,
@@ -53,13 +53,9 @@ export function startCollectionSync() {
 
 function connectListener() {
   if (state.stopped || state.client || state.connecting) return;
+  // Direct (unpooled) connection: the pooled endpoint does not support LISTEN.
   const client = new Client({
-    host: serverEnv.POSTGRES_HOST,
-    port: serverEnv.POSTGRES_PORT,
-    user: serverEnv.POSTGRES_USER,
-    password: serverEnv.POSTGRES_PASSWORD,
-    database: serverEnv.POSTGRES_DB,
-    ssl: serverEnv.POSTGRES_SSL,
+    ...dbEnv.direct,
     application_name: 'rpg-collection-sync',
     connectionTimeoutMillis: 10_000,
   });

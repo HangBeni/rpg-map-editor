@@ -23,7 +23,8 @@ export default defineConfig(() => {
       tanstackStart(),
       tailwindcss(),
       nitro({
-        preset: 'bun',
+        // Vercel sets VERCEL at build time; local/container keeps the bun preset.
+        preset: process.env.VERCEL ? 'vercel' : 'bun',
         compatibilityDate: 'latest',
         serverDir: './src/nitro',
         features: { websocket: true },

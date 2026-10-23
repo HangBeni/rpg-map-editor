@@ -213,10 +213,46 @@ texture. The `asset` rows remain and their `s3://` URIs will no longer resolve.
 
 ## Deployment
 
-The application is configured for local development only. Use `docker-compose.dev.yml`
-to run Postgres and RustFS alongside the dev server:
+Local development runs on Docker (Postgres + RustFS) via the `POSTGRES_*` and
+`S3_*` fields in `.env`:
 
 ```bash
 make start-dev
 make stop-dev
 ```
+
+Cloud deployment targets Vercel (Nitro `vercel` preset, selected automatically
+when Vercel builds the repo), Neon PostgreSQL, and Neon Object Storage. The
+local configuration stays untouched: cloud values are read from
+`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and the cloud `S3_*` variables.
+
+1. Provision a Neon project (region close to the Vercel function region) and
+   a branch. Copy the **pooled** and **direct** connection URLs.
+2. Create an object-storage bucket on the branch and a scoped credential:
+   `neon credentials create --project-id <id> --branch <id> --name app \
+   --scope storage:read --scope storage:write`.
+3. Copy `.env.vercel.example` to `.env.vercel` and fill in: both Neon URLs,
+   `BETTER_AUTH_SECRET` (`bun auth:secret`), the deployment origin for
+   `BETTER_AUTH_URL`, `VITE_PUBLIC_AUTH_BASE_URL` and `ALLOWED_ORIGINS`, and
+   the storage endpoint/credentials/bucket.
+4. Push the variables to Vercel:
+
+   ```bash
+   bun x vercel login
+   bun vercel:env
+   ```
+
+5. Import the repo in Vercel and deploy. Run migrations against the direct
+   endpoint before first boot: `bun run db:migrate` (with the cloud URLs in
+   your local `.env`, or exported in the shell).
+
+Notes:
+
+- Migrations and the realtime sync listener always use the **direct**
+  endpoint; the pooled endpoint does not support `LISTEN`.
+- `VITE_PUBLIC_AUTH_BASE_URL` is build-time: rebuild after changing it, and
+  do not promote a preview bundle with a preview origin to production.
+- Keep `BETTER_AUTH_SECRET` stable across redeployments; use a different
+  secret for preview and production.
+- Public signup stays disabled; create the first administrator with a
+  controlled one-off step, not the development seed.
