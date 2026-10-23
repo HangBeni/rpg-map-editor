@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import type { InfiniteData } from '@tanstack/react-query';
-import { Search, TriangleAlert } from 'lucide-react';
+import { RefreshCw, Search, TriangleAlert } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
 import { useCallback, useEffect, useRef } from 'react';
 
@@ -132,7 +132,20 @@ export function SectionGrid<TData>({
             <p className='truncate text-sm text-muted-foreground'>{subtitle}</p>
           </div>
         </div>
-        <VisibilityFilter value={visibility} onChange={onVisibilityChange} />
+        <div className='flex items-center gap-2'>
+          <Button
+            type='button'
+            variant='ghost'
+            size='sm'
+            onClick={() => void query.refetch()}
+            disabled={query.isFetching}
+            aria-label={t`Refresh ${title}`}>
+            <RefreshCw
+              className={cn('size-4', query.isFetching && 'animate-spin')} />
+            {t`Refresh`}
+          </Button>
+          <VisibilityFilter value={visibility} onChange={onVisibilityChange} />
+        </div>
       </div>
 
       <div className='flex flex-col flex-wrap gap-3 p-4 sm:flex-row sm:items-center sm:justify-between'>

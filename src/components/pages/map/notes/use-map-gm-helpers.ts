@@ -4,20 +4,20 @@ import { useRouteContext } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { subscribeCollection } from '@/collections/utils/subscribe';
 import type { GmHelperNote } from '@/db/schemas/gm-helper-note/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
+import { MAP_BOUNDS_ERROR } from '@/utils/map-bounds';
 import type { DragPoint } from '@/utils/map-dnd';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 const EMPTY_NOTES: GmHelperNote[] = [];
 
 export function useMapGmHelpers(
   map: MapWithChunks | undefined,
-  enabled: boolean
+  enabled: boolean,
+  handleBoundsError: (error: unknown) => boolean
 ) {
   const { t } = useLingui();
-  const { trpc, trpcClient, queryClient } = useRouteContext({
+  const { trpc, queryClient } = useRouteContext({
     from: '/_protected',
   });
   const [placement, setPlacement] = useState<'new' | GmHelperNote | null>(null);
@@ -33,21 +33,6 @@ export function useMapGmHelpers(
   const { mutateAsync: moveNote, isPending: moving } = useMutation(
     trpc.gmHelperNote.update.mutationOptions()
   );
-  const mapId = map?.id;
-  useEffect(() => {
-    if (!mapId || !enabled) return;
-    const subscription = subscribeCollection(
-      trpcClient,
-      mapId,
-      RefetchChannel.mapGmHelpers(mapId),
-      () => {
-        void queryClient.invalidateQueries(
-          trpc.gmHelperNote.listForMap.queryOptions({ mapId })
-        );
-      }
-    );
-    return () => subscription.unsubscribe();
-  }, [mapId, enabled, trpc, trpcClient, queryClient]);
 
   useEffect(() => {
     if (!placement) return;
@@ -67,7 +52,8 @@ export function useMapGmHelpers(
         position.x >= map.minX + map.width ||
         position.y >= map.minY + map.height
       ) {
-        toast.error(t`Choose a cell inside the map boundary.`);
+        if (map.kind === 'play') handleBoundsError(new Error(MAP_BOUNDS_ERROR));
+        else toast.error(t`Choose a cell inside the map boundary.`);
         return;
       }
       if (placement === 'new') {
@@ -83,9 +69,10 @@ export function useMapGmHelpers(
         });
         toast.success(t`GM note moved`);
       } catch (error) {
-        toast.error(t`Could not move GM note`, {
-          description: Error.isError(error) ? error.message : undefined,
-        });
+        if (!handleBoundsError(error))
+          toast.error(t`Could not move GM note`, {
+            description: Error.isError(error) ? error.message : undefined,
+          });
       } finally {
         setPlacement(null);
         await queryClient.invalidateQueries(
@@ -93,7 +80,17 @@ export function useMapGmHelpers(
         );
       }
     },
-    [map, enabled, placement, moving, moveNote, queryClient, trpc, t]
+    [
+      map,
+      enabled,
+      placement,
+      moving,
+      moveNote,
+      queryClient,
+      trpc,
+      t,
+      handleBoundsError,
+    ]
   );
   const open = useCallback((note: GmHelperNote) => {
     setPlacement(null);

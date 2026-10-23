@@ -50,6 +50,7 @@ import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
 import { compressImage } from '@/utils/image-upload';
+import { isMapBoundsError } from '@/utils/map-bounds';
 import { getPlacedTokenName } from '@/utils/token-instance';
 import {
   tokenTypeAccentClasses,
@@ -187,6 +188,7 @@ export function TokenInstanceEditor({
         toast.success(t`Placed token saved`);
         onClose();
       } catch (error) {
+        if (isMapBoundsError(error)) return;
         toast.error(t`Could not save token`, {
           description: Error.isError(error) ? error.message : undefined,
         });

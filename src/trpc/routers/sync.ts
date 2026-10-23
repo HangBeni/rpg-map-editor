@@ -1,8 +1,11 @@
 import { TRPCError } from '@trpc/server';
 
 import { getMapAccessRole } from '@/db/access';
-import { collectionChanges } from '@/server/collection-sync';
-import { listPresence } from '@/server/presence';
+import {
+  COLLECTION_RESET_CHANNEL,
+  collectionChanges,
+} from '@/server/collection-sync';
+import { joinPresence, listPresence } from '@/server/presence';
 import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
 import { syncListenInputSchema } from '@/utils/schemas/presence/validation';
 
@@ -10,7 +13,7 @@ import { protectedProcedure, router } from '../init';
 
 export const syncRouter = router({
   /**
-   * SSE subscription that streams refetch-channel change notifications to
+   * Subscription that streams refetch-channel change notifications to
    * the client. Row changes include a key so collections can fetch one row
    * through an authorized query. Other changes reload the authorized list.
    * The first event has a null channel and triggers a fresh list after
@@ -33,25 +36,21 @@ export const syncRouter = router({
       }
 
       // Subscribe before sending ready, so a change during the first list is
-      // queued. A new ready event after SSE reconnect triggers a fresh list.
+      // queued. A new ready event after reconnect triggers a fresh list.
       const events = collectionChanges(signal);
-      yield {
-        channel: null,
-        presence: input.mapId ? listPresence(input.mapId) : undefined,
-      };
+      const leave = input.mapId
+        ? joinPresence(input.mapId, ctx.auth.user.id, signal, input.clientId)
+        : undefined;
       try {
+        yield {
+          channel: null,
+          presence: input.mapId ? listPresence(input.mapId) : undefined,
+        };
         for await (const { channel, key } of events) {
-          const isGmHelperChange =
-            !!input.mapId &&
-            (channel === RefetchChannel.mapGmHelpers(input.mapId) ||
-              channel === RefetchChannel.mapBuildPlan(input.mapId));
-          if (isGmHelperChange) {
-            const role = await getMapAccessRole(input.mapId!, ctx.auth.user.id);
-            if (role !== 'owner' && role !== 'gm') continue;
-          }
           const isPresenceChange =
             !!input.mapId && channel === `presence:${input.mapId}`;
-          if (
+          const relevant =
+            channel === COLLECTION_RESET_CHANNEL ||
             channel === RefetchChannel.mapList ||
             channel === RefetchChannel.tokenTemplateList ||
             channel === RefetchChannel.tileLibrary ||
@@ -59,27 +58,40 @@ export const syncRouter = router({
             (channel === RefetchChannel.mapSharedWith &&
               ctx.auth.user.role === 'admin') ||
             isPresenceChange ||
-            (input.mapId && getRefetchMapId(channel) === input.mapId)
-          ) {
-            if (
-              isPresenceChange &&
-              input.mapId &&
-              !(await getMapAccessRole(input.mapId, ctx.auth.user.id))
-            ) {
-              throw new TRPCError({ code: 'FORBIDDEN' });
-            }
+            (input.mapId && getRefetchMapId(channel) === input.mapId);
+          if (!relevant) continue;
+          const role = input.mapId
+            ? await getMapAccessRole(input.mapId, ctx.auth.user.id)
+            : null;
+          if (input.mapId && !role) throw new TRPCError({ code: 'FORBIDDEN' });
+          if (channel === COLLECTION_RESET_CHANNEL) {
             yield {
-              channel: channel as string,
-              presence:
-                isPresenceChange && input.mapId
-                  ? listPresence(input.mapId)
-                  : undefined,
-              key,
+              channel: null,
+              presence: input.mapId ? listPresence(input.mapId) : undefined,
+              key: undefined,
             };
+            continue;
           }
+          const isGmHelperChange =
+            !!input.mapId &&
+            (channel === RefetchChannel.mapGmHelpers(input.mapId) ||
+              channel === RefetchChannel.mapBuildPlan(input.mapId));
+          if (isGmHelperChange) {
+            if (role !== 'owner' && role !== 'gm') continue;
+          }
+          yield {
+            channel: channel as string,
+            presence:
+              isPresenceChange && input.mapId
+                ? listPresence(input.mapId)
+                : undefined,
+            key,
+          };
         }
       } catch (error) {
         if (!signal?.aborted) throw error;
+      } finally {
+        leave?.();
       }
     }),
 });

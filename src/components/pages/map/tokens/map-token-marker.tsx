@@ -83,7 +83,7 @@ export function MapTokenMarker({
   hiddenFog?: ReadonlySet<string>;
   onRotate: (rotation: number) => void;
   onRotationCancelChange: (cancel: (() => void) | null) => void;
-  onSelect: () => void;
+  onSelect: (append?: boolean) => void;
   onView: () => void;
   selected: boolean;
   token: PlacedToken;
@@ -121,6 +121,8 @@ export function MapTokenMarker({
             {...attributes}
             {...listeners}
             aria-label={name}
+            aria-pressed={selected}
+            data-map-token='true'
             className={cn(
               'flex items-center justify-center rounded-full border bg-popover text-sm font-bold uppercase',
               !disableDrag && 'touch-none',
@@ -138,7 +140,7 @@ export function MapTokenMarker({
             onContextMenu={rotation.onContextMenu}
             onClick={(event) => {
               event.stopPropagation();
-              onSelect();
+              onSelect(event.metaKey || event.ctrlKey);
             }}
             onDoubleClick={(event) => {
               event.stopPropagation();
@@ -190,7 +192,7 @@ export function MapTokenStackRow({
   moveOnly?: boolean;
   canWrite: boolean;
   onRemove: () => void;
-  onSelect: () => void;
+  onSelect: (append?: boolean) => void;
   onView: () => void;
   selected: boolean;
   token: PlacedToken;
@@ -222,7 +224,7 @@ export function MapTokenStackRow({
         data-token-type={tokenType}
         onClick={(event) => {
           event.stopPropagation();
-          onSelect();
+          onSelect(event.metaKey || event.ctrlKey);
         }}
         ref={setNodeRef}
         title={t`Drag ${name}`}
@@ -233,9 +235,10 @@ export function MapTokenStackRow({
         <TooltipTrigger asChild>
           <button
             className='min-w-0 flex-1 text-left'
+            aria-pressed={selected}
             onClick={(event) => {
               event.stopPropagation();
-              onSelect();
+              onSelect(event.metaKey || event.ctrlKey);
             }}
             onDoubleClick={(event) => {
               event.stopPropagation();

@@ -14,11 +14,9 @@ import {
   removeStoredObject,
   removeUnusedComplexTileAsset,
 } from '@/server/asset-lifecycle';
-import { publishCollectionChange } from '@/server/collection-sync';
 import { formatS3Url, getPresignedUrl, putObject } from '@/storage/minio';
 import { getComplexTileBounds } from '@/utils/complex-tile';
 import { getI18n } from '@/utils/lingui/i18n.server';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 const PIXELS_PER_CELL = 128;
 const saveComplexTileSchema = complexTileSchema.extend({
@@ -249,7 +247,6 @@ export const createComplexTile = createServerFn({ method: 'POST' })
     }
     await Promise.all(replacedLayerKeys.map(removeStoredObject));
     await removeUnusedComplexTileAsset(replacedAssetId);
-    publishCollectionChange(RefetchChannel.tileLibrary);
     const { complexLayout: _layout, ...savedTile } = created;
     return { ...savedTile, previewUrl, isComplex: true };
   });

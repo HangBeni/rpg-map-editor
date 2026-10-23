@@ -112,6 +112,9 @@ msgstr "{present} jelenlévő"
 msgid "{reviewCount} regions awaiting review are not counted."
 msgstr "{reviewCount} ellenőrzésre váró terület nem számít bele."
 
+msgid "{selectionCount} tokens selected"
+msgstr "{selectionCount} token kiválasztva"
+
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
 msgstr "+ további {0}"
@@ -426,6 +429,9 @@ msgstr "Összehasonlítás egy 1 × 1 méretű tokennel"
 msgid "Complex tile manager"
 msgstr "Összetett csempék szerkesztője"
 
+msgid "Connecting live updates…"
+msgstr "Csatlakozás az élő frissítésekhez…"
+
 msgid "Connecting to table screen…"
 msgstr "Csatlakozás az asztali képernyőhöz…"
 
@@ -528,11 +534,8 @@ msgstr "Vezérlőpult"
 msgid "Decor"
 msgstr "Díszítés"
 
-msgid "Decrease quantity"
-msgstr "Mennyiség csökkentése"
-
-msgid "Decrease token size"
-msgstr "Token méretének csökkentése"
+msgid "Decrease"
+msgstr "Csökkentés"
 
 msgid "Delete"
 msgstr "Törlés"
@@ -783,6 +786,9 @@ msgstr "Elfoglalt terület: {width} × {height} mező"
 msgid "For {0}: {1} required"
 msgstr "{0}: {1} darab szükséges"
 
+msgid "Force start"
+msgstr "Indítás mindenképp"
+
 msgid "Full sheet"
 msgstr "Teljes lap"
 
@@ -851,9 +857,6 @@ msgid "Group hidden"
 msgstr "Csoport elrejtve"
 
 msgid "Group name"
-msgstr "Csoport neve"
-
-msgid "Group Name"
 msgstr "Csoport neve"
 
 msgid "Group revealed"
@@ -940,11 +943,8 @@ msgstr "Beleszámít"
 msgid "Included regions"
 msgstr "Beszámított területek"
 
-msgid "Increase quantity"
-msgstr "Mennyiség növelése"
-
-msgid "Increase token size"
-msgstr "Token méretének növelése"
+msgid "Increase"
+msgstr "Növelés"
 
 msgid "Invalid email or password"
 msgstr "Érvénytelen e-mail-cím vagy jelszó"
@@ -1000,6 +1000,9 @@ msgstr "Világos"
 msgid "Limit: {MAX_FOG_TILES}"
 msgstr "Korlát: {MAX_FOG_TILES}"
 
+msgid "listeners ready"
+msgstr "hallgató készen áll"
+
 msgid "Live game sessions"
 msgstr "Élő munkamenetek"
 
@@ -1008,6 +1011,9 @@ msgstr "Az élő jelenlét nem érhető el."
 
 msgid "Live token synchronization failed. Reload the map to retry."
 msgstr "Az élő token-szinkronizálás sikertelen. Töltsd újra a térképet az újrapróbáláshoz."
+
+msgid "Live updates are disconnected. Displayed data may be outdated."
+msgstr "Az élő frissítések kapcsolata megszakadt. A megjelenített adatok elavultak lehetnek."
 
 msgid "Load more"
 msgstr "Több betöltése"
@@ -1368,6 +1374,9 @@ msgstr "Token megnyitása"
 msgid "Outline"
 msgstr "Körvonal"
 
+msgid "Outside the map bounds"
+msgstr "A térkép határain kívül"
+
 msgid "Overlapping regions"
 msgstr "Átfedő régiók"
 
@@ -1475,6 +1484,9 @@ msgstr "Lejátszás a játékosoknál"
 msgid "Play maps use session membership and cannot be shared individually"
 msgstr "A játéktérképek a munkamenet-tagságot használják, és nem oszthatók meg egyénileg"
 
+msgid "Playback position"
+msgstr "Lejátszási pozíció"
+
 msgid "Player"
 msgstr "Játékos"
 
@@ -1554,6 +1566,9 @@ msgstr "Csak olvasható"
 msgid "Read-only details for this placed token."
 msgstr "A lehelyezett token csak olvasható adatai."
 
+msgid "Ready for session audio"
+msgstr "Készen áll a közös hangra"
+
 msgid "Ready to forge your realm?"
 msgstr "Készen állsz, hogy megkovácsold a saját birodalmod?"
 
@@ -1573,8 +1588,20 @@ msgstr "Javasolt beszerzés"
 msgid "Recommended to buy: {0}"
 msgstr "Javasolt beszerzés: {0}"
 
+msgid "Reconnect"
+msgstr "Újracsatlakozás"
+
 msgid "Redo"
 msgstr "Újra"
+
+msgid "Refresh"
+msgstr "Frissítés"
+
+msgid "Refresh {title}"
+msgstr "{title} frissítése"
+
+msgid "Refresh active sessions"
+msgstr "Aktív munkamenetek frissítése"
 
 #. placeholder {0}: plan.regions.length + 1
 msgid "Region {0}"
@@ -1679,6 +1706,9 @@ msgstr "Nézet visszaállítása"
 msgid "Resize image"
 msgstr "Kép átméretezése"
 
+msgid "Restart"
+msgstr "Újraindítás"
+
 msgid "Resume"
 msgstr "Folytatás"
 
@@ -1724,7 +1754,7 @@ msgid "Rotate right"
 msgstr "Forgatás jobbra"
 
 msgid "RPG map editor"
-msgstr "TTRPG térkép szerkesztő"
+msgstr "TTRPG térképszerkesztő"
 
 msgid "Save"
 msgstr "Mentés"
@@ -1909,7 +1939,7 @@ msgid "Share this map with the session before presenting its notes."
 msgstr "A jegyzetek bemutatása előtt oszd meg ezt a térképet a munkamenettel."
 
 msgid "Share with..."
-msgstr "Megosztás ezzel..."
+msgstr "Megosztás vele..."
 
 msgid "Shared"
 msgstr "Megosztott"
@@ -1967,6 +1997,9 @@ msgstr "Jelentkezz be a fiókodba"
 
 msgid "Sign out"
 msgstr "Kijelentkezés"
+
+msgid "Size"
+msgstr "Méret"
 
 msgid "Size in cells"
 msgstr "Méret mezőkben"
@@ -2060,6 +2093,9 @@ msgstr "A vezérlőpult a központod: minden térképed, tokensablonod és munka
 msgid "The email or username is required in order to sign in"
 msgstr "A bejelentkezéshez e-mail cím vagy felhasználónév megadása szükséges"
 
+msgid "The group would exceed the map coordinate limit"
+msgstr "A csoport túllépné a térkép koordinátahatárát"
+
 msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 msgstr "A felület teljesen magyar és angol nyelvű, és bármikor válthatsz nyelvet anélkül, hogy elveszítenéd, hol tartasz. A megjelenés ugyanerre a gondolatra épül: nappal pergamenes színek, sötétben réz- és kőhatású elemek, a kapcsoló pedig a fejlécben van."
 
@@ -2074,6 +2110,9 @@ msgstr "Téma"
 
 msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
 msgstr "Vastag: kijelölt. Szaggatott: ellenőrzendő vagy kihagyott. Halvány: kihagyott."
+
+msgid "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
+msgstr "Ez a művelet a térkép határain kívülre esik. A játékmenet térképének határai rögzítettek. A teljes tokennek vagy elemnek a térképen belül kell maradnia."
 
 msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
@@ -2153,9 +2192,6 @@ msgstr "Token tulajdonosa"
 
 msgid "Token ownership can only be changed in sessions"
 msgstr "A token tulajdonosa csak játékmenetben módosítható"
-
-msgid "Token size (cells)"
-msgstr "Token mérete (cellákban)"
 
 msgid "Token template not found"
 msgstr "Token sablon nem található"
@@ -2290,6 +2326,9 @@ msgstr "Látható a nyilvános token sablon böngészésben."
 msgid "Visible tiles"
 msgstr "Látható lapkák"
 
+msgid "Waiting for listeners"
+msgstr "Várakozás a hallgatókra"
+
 msgid "Warrior token"
 msgstr "Harcos token"
 
@@ -2297,7 +2336,7 @@ msgid "Water"
 msgstr "Víz"
 
 msgid "Welcome to TTRPG map editor"
-msgstr "Üdvözöljük a TTRPG térkép szerkesztőben"
+msgstr "Üdvözöljük a TTRPG térképszerkesztőben"
 
 msgid "What is Realm Forge?"
 msgstr "Mi az a Realm Forge?"
@@ -2307,9 +2346,6 @@ msgstr "Szélesség"
 
 msgid "Write a note for this cell..."
 msgstr "Írj egy megjegyzést ehhez a mezőhöz..."
-
-msgid "you"
-msgstr "te"
 
 msgid "You"
 msgstr "Te"

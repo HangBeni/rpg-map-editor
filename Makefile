@@ -1,14 +1,7 @@
 VERSION := $(shell jq -r '.version' package.json)
 
-.PHONY: start stop start-dev stop-dev start-postgres stop-postgres logs exec release
+.PHONY: start-dev stop-dev start-postgres stop-postgres release
 
-start:
-	docker compose up --build -d
-	docker compose exec app bun db:migrate
-	docker compose exec app bun db:seed
-	docker compose logs app --follow
-stop:
-	docker compose down -v
 start-dev:
 	docker compose -f docker-compose.dev.yml up -d postgres
 	bun db:migrate
@@ -25,9 +18,5 @@ start-postgres:
 	bun db:seed
 stop-postgres:
 	docker compose -f docker-compose.dev.yml down -v postgres
-logs:
-	docker compose logs app --follow
-exec:
-	docker compose exec -it app sh
 release:
 	git tag -f ${VERSION} && git push origin refs/tags/${VERSION} --force

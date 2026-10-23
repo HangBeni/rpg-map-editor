@@ -3,7 +3,8 @@ import { and, eq, gte, lte, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { tokenVisibleThroughFog } from '@/db/fog-access';
-import { withMapBounds } from '@/db/map-bounds';
+import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
+import { retrySerializationFailure } from '@/db/retry';
 import {
   map,
   mapChunk,
@@ -16,19 +17,21 @@ import {
   tokenTemplateWithAssetCols,
   asset,
 } from '@/db/schema';
-import { retrySerializationFailure } from '@/db/retry';
 import { requireSessionAccess } from '@/db/session-access';
 import {
+  COLLECTION_RESET_CHANNEL,
   collectionChanges,
-  publishCollectionChange,
 } from '@/server/collection-sync';
+import { joinPresence } from '@/server/presence';
 import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   screenStateSchema,
+  screenListenSchema,
   screenSessionSchema,
   screenMoveSchema,
   screenChunksSchema,
 } from '@/utils/schemas/session-screen/validation';
+import { getTokenGridSize } from '@/utils/token-instance';
 
 import { protectedProcedure, router } from '../init';
 import { getBackgroundUrl, getTileAssetUrls } from './map-read';
@@ -142,58 +145,65 @@ export const sessionScreenRouter = router({
     .input(screenMoveSchema)
     .mutation(async ({ ctx, input }) => {
       await retrySerializationFailure(() =>
-        withMapBounds(input.expectedMapId, async (tx) => {
-        const access = await requireSessionAccess(
-          tx,
-          input.sessionId,
-          ctx.auth.user.id,
-          true
-        );
-
-        if (access.session.currentMapId !== input.expectedMapId)
-          throw new TRPCError({ code: 'CONFLICT' });
-
-        const [target] = await tx
-          .select({ id: map.id })
-          .from(map)
-          .where(
-            and(
-              eq(map.id, input.expectedMapId),
-              eq(map.sessionId, input.sessionId),
-              eq(map.kind, 'play')
-            )
+        withMapBounds(input.expectedMapId, async (tx, current) => {
+          const access = await requireSessionAccess(
+            tx,
+            input.sessionId,
+            ctx.auth.user.id,
+            true
           );
-        if (!target) throw new TRPCError({ code: 'FORBIDDEN' });
-        const [updated] = await tx
-          .update(tokenInstance)
-          .set({
-            posX: input.posX,
-            posY: input.posY,
-            modifiedBy: ctx.auth.user.id,
-            version: sql`${tokenInstance.version} + 1`,
-          })
-          .where(
-            and(
-              eq(tokenInstance.id, input.id),
-              eq(tokenInstance.mapId, input.expectedMapId),
-              eq(tokenInstance.visibility, 'public'),
-              eq(tokenInstance.version, input.expectedVersion),
-              tokenVisibleThroughFog('player')
+
+          if (access.session.currentMapId !== input.expectedMapId)
+            throw new TRPCError({ code: 'CONFLICT' });
+
+          const [target] = await tx
+            .select({ id: map.id })
+            .from(map)
+            .where(
+              and(
+                eq(map.id, input.expectedMapId),
+                eq(map.sessionId, input.sessionId),
+                eq(map.kind, 'play')
+              )
+            );
+          if (!target) throw new TRPCError({ code: 'FORBIDDEN' });
+          const [updated] = await tx
+            .update(tokenInstance)
+            .set({
+              posX: input.posX,
+              posY: input.posY,
+              modifiedBy: ctx.auth.user.id,
+              version: sql`${tokenInstance.version} + 1`,
+            })
+            .where(
+              and(
+                eq(tokenInstance.id, input.id),
+                eq(tokenInstance.mapId, input.expectedMapId),
+                eq(tokenInstance.visibility, 'public'),
+                eq(tokenInstance.version, input.expectedVersion),
+                tokenVisibleThroughFog('player')
+              )
             )
-          )
-          .returning({ id: tokenInstance.id });
-        if (!updated)
-          throw new TRPCError({
-            code: 'CONFLICT',
-            message: 'Token changed or is no longer visible. Retry the move.',
-          });
+            .returning({
+              id: tokenInstance.id,
+              metadata: tokenInstance.metadata,
+            });
+          if (!updated)
+            throw new TRPCError({
+              code: 'CONFLICT',
+              message: 'Token changed or is no longer visible. Retry the move.',
+            });
+          assertPlayMapPosition(
+            current,
+            input.posX,
+            input.posY,
+            getTokenGridSize(updated.metadata)
+          );
         })
       );
-      publishCollectionChange(RefetchChannel.mapTokens(input.expectedMapId));
-      publishCollectionChange(RefetchChannel.mapDetails(input.expectedMapId));
     }),
   listen: protectedProcedure
-    .input(screenSessionSchema)
+    .input(screenListenSchema)
     .subscription(async function* ({ ctx, input, signal }) {
       const initialAccess = await requireSessionAccess(
         db,
@@ -203,30 +213,55 @@ export const sessionScreenRouter = router({
       );
       let currentMapId = initialAccess.session.currentMapId;
       const events = collectionChanges(signal);
-      yield { kind: 'refresh' as const };
-      for await (const { channel } of events) {
-        if (channel === RefetchChannel.sessionDiscovery) {
-          const access = await requireSessionAccess(
-            db,
-            input.sessionId,
-            ctx.auth.user.id,
-            true
-          );
-          currentMapId = access.session.currentMapId;
+      let leave = currentMapId
+        ? joinPresence(currentMapId, ctx.auth.user.id, signal, input.clientId)
+        : undefined;
+      try {
+        yield { kind: 'refresh' as const, channel: null as string | null };
+        for await (const { channel } of events) {
+          if (
+            channel === COLLECTION_RESET_CHANNEL ||
+            channel === RefetchChannel.sessionDiscovery
+          ) {
+            const access = await requireSessionAccess(
+              db,
+              input.sessionId,
+              ctx.auth.user.id,
+              true
+            );
+            if (currentMapId !== access.session.currentMapId) {
+              leave?.();
+              currentMapId = access.session.currentMapId;
+              leave = currentMapId
+                ? joinPresence(
+                    currentMapId,
+                    ctx.auth.user.id,
+                    signal,
+                    input.clientId
+                  )
+                : undefined;
+            }
+          }
+          if (
+            channel === COLLECTION_RESET_CHANNEL ||
+            channel === RefetchChannel.sessionDiscovery ||
+            channel === RefetchChannel.tokenTemplateList ||
+            (currentMapId &&
+              [
+                RefetchChannel.mapDetails(currentMapId),
+                RefetchChannel.mapTokens(currentMapId),
+                RefetchChannel.mapNotes(currentMapId),
+                RefetchChannel.mapChunks(currentMapId),
+                RefetchChannel.mapGmPresentation(currentMapId),
+              ].includes(channel))
+          )
+            yield {
+              kind: 'refresh' as const,
+              channel: channel === COLLECTION_RESET_CHANNEL ? null : channel,
+            };
         }
-        if (
-          channel === RefetchChannel.sessionDiscovery ||
-          channel === RefetchChannel.tokenTemplateList ||
-          (currentMapId &&
-            [
-              RefetchChannel.mapDetails(currentMapId),
-              RefetchChannel.mapTokens(currentMapId),
-              RefetchChannel.mapNotes(currentMapId),
-              RefetchChannel.mapChunks(currentMapId),
-              RefetchChannel.mapGmPresentation(currentMapId),
-            ].includes(channel))
-        )
-          yield { kind: 'refresh' as const };
+      } finally {
+        leave?.();
       }
     }),
 });

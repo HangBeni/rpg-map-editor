@@ -4,6 +4,23 @@ import { eq, sql } from 'drizzle-orm';
 import type { DbTransaction } from '@/db';
 import { map } from '@/db/schema';
 import { withMapSessionActivity } from '@/db/session-cleanup';
+import {
+  isMapPlacementWithinBounds,
+  MAP_BOUNDS_ERROR,
+} from '@/utils/map-bounds';
+
+export function assertPlayMapPosition(
+  current: typeof map.$inferSelect,
+  x: number,
+  y: number,
+  size = 1
+) {
+  if (
+    current.kind === 'play' &&
+    !isMapPlacementWithinBounds(current, x, y, size)
+  )
+    throw new TRPCError({ code: 'BAD_REQUEST', message: MAP_BOUNDS_ERROR });
+}
 
 /** All spatial writers lock the map first, then mutate content and recompute bounds. */
 export async function withMapBounds<T>(
@@ -19,7 +36,7 @@ export async function withMapBounds<T>(
       .for('update');
     if (!locked) throw new TRPCError({ code: 'NOT_FOUND' });
     const result = await write(tx, locked);
-    if (!shouldRecompute(result)) return result;
+    if (locked.kind === 'play' || !shouldRecompute(result)) return result;
     const [current] = await tx.select().from(map).where(eq(map.id, mapId));
     if (!current) throw new TRPCError({ code: 'NOT_FOUND' });
     // Aggregate on the server; tile payloads never travel to the client for bounds.

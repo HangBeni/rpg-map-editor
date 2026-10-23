@@ -22,6 +22,7 @@ export function MapTokenSelectionToolbar({
   onViewToken,
   selectedToken,
   selectedTokenId,
+  selectedTokenIds,
   sessionToolbar,
   stackTokens,
 }: {
@@ -34,14 +35,18 @@ export function MapTokenSelectionToolbar({
   onRemoveToken: (tokenId: string) => void;
   onRotateToken: (tokenId: string, rotation: number) => void;
   onSelectCell: (cell: null) => void;
-  onSelectToken: (tokenId: string) => void;
+  onSelectToken: (tokenId: string, append?: boolean) => void;
   onViewToken: (tokenId: string) => void;
   selectedToken: PlacedToken;
   selectedTokenId: string | null;
+  selectedTokenIds?: ReadonlySet<string>;
   sessionToolbar?: 'open' | 'closed';
   stackTokens: PlacedToken[];
 }) {
   const { t } = useLingui();
+
+  const selectionCount = selectedTokenIds?.size ?? 1;
+  const multiple = selectionCount > 1;
 
   return (
     <div
@@ -61,12 +66,15 @@ export function MapTokenSelectionToolbar({
         onSelectToken={onSelectToken}
         onViewToken={onViewToken}
         selectedTokenId={selectedTokenId}
+        selectedTokenIds={selectedTokenIds}
         tokens={stackTokens}
       />
       <span className='max-w-24 truncate px-1.5 text-sm md:max-w-36 md:px-2'>
-        {getPlacedTokenName(selectedToken)}
+        {multiple
+          ? t`${selectionCount} tokens selected`
+          : getPlacedTokenName(selectedToken)}
       </span>
-      {!moveOnly && (
+      {!multiple && !moveOnly && (
         <Button
           size='icon'
           variant='ghost'
@@ -76,7 +84,7 @@ export function MapTokenSelectionToolbar({
           <BookOpen />
         </Button>
       )}
-      {!moveOnly && canEditSelected && (
+      {!multiple && !moveOnly && canEditSelected && (
         <>
           <Button
             size='icon'
@@ -114,7 +122,7 @@ export function MapTokenSelectionToolbar({
           </Button>
         </>
       )}
-      {canRemove && canEditSelected && (
+      {!multiple && canRemove && canEditSelected && (
         <Button
           size='icon'
           variant='ghost'

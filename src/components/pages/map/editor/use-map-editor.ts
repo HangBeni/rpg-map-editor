@@ -19,6 +19,7 @@ import { useMapTilePainting } from '@/components/pages/map/tiles/use-map-tile-pa
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { TileDefinition } from '@/db/schemas/tile-definition/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
+import { useMapBoundsError } from '@/hooks/use-map-bounds-error';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { useMapEditorActions } from '@/hooks/use-map-editor-actions';
 import { useMapEditorData } from '@/hooks/use-map-editor-data';
@@ -64,12 +65,14 @@ export function useMapEditor({
     from: '/_protected',
   });
 
+  const { boundsErrorOpen, handleBoundsError, closeBoundsError } =
+    useMapBoundsError();
   const [buildPlanOpen, setBuildPlanOpen] = useState(false);
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
   const canPlaceToken = canWrite || map?.accessRole === 'player';
   const canCreateNote = canWrite || map?.accessRole === 'player';
   const canEditToken = canWrite || map?.accessRole === 'player';
-  const gmHelpers = useMapGmHelpers(map, canWrite);
+  const gmHelpers = useMapGmHelpers(map, canWrite, handleBoundsError);
   const { cancel: cancelGmPlacement } = gmHelpers;
   const canEditPlacedToken = useCallback(
     (token: PlacedToken) =>
@@ -203,6 +206,8 @@ export function useMapEditor({
     selectCell,
     selectedCell,
     selectedTokenId,
+    selectedTokenIds,
+    selectTokens,
     selectToken,
     undo,
     updateNote,
@@ -210,8 +215,10 @@ export function useMapEditor({
     viewingTokenId,
     viewToken,
   } = useMapEditorActions({
+    handleBoundsError,
     accessRole: map?.accessRole,
     mapKind: map?.kind,
+    mapBounds: map,
     canCreateNote,
     canEditToken,
     canPlaceToken,
@@ -248,6 +255,7 @@ export function useMapEditor({
     map,
     record,
     showTileError,
+    handleBoundsError,
   });
   const sidebarProps = useMapEditorNotesPanel({
     actions: { createNote, deleteNote, selectCell, selectToken, updateNote },
@@ -257,6 +265,7 @@ export function useMapEditor({
     map,
     notes,
     selectedCell,
+    selectedTokenIds,
     setFocusRequest,
     tokens,
     canEditPlacedToken,
@@ -416,9 +425,19 @@ export function useMapEditor({
     gmHelpers.cancel();
     canceledDrag.current = false;
     setPendingTokenTemplateId(null);
+    const data = event.active.data.current;
+    if (
+      data?.kind === 'token-instance' &&
+      !selectedTokenIds.has(data.tokenId)
+    ) {
+      selectToken(data.tokenId);
+    }
     dragHover.onDragStart(event);
   };
   return {
+    boundsErrorOpen,
+    closeBoundsError,
+    handleBoundsError,
     buildPlanOpen,
     setBuildPlanOpen,
     canWrite,
@@ -477,6 +496,8 @@ export function useMapEditor({
     selectCell,
     selectedCell,
     selectedTokenId,
+    selectedTokenIds,
+    selectTokens,
     selectToken,
     undo,
     updateToken,

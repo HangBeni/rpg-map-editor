@@ -128,6 +128,9 @@ msgstr "{present} present"
 msgid "{reviewCount} regions awaiting review are not counted."
 msgstr "{reviewCount} regions awaiting review are not counted."
 
+msgid "{selectionCount} tokens selected"
+msgstr "{selectionCount} tokens selected"
+
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
 msgstr "+ {0} more"
@@ -442,6 +445,9 @@ msgstr "Compared with a 1 × 1 token"
 msgid "Complex tile manager"
 msgstr "Complex tile manager"
 
+msgid "Connecting live updates…"
+msgstr "Connecting live updates…"
+
 msgid "Connecting to table screen…"
 msgstr "Connecting to table screen…"
 
@@ -544,11 +550,8 @@ msgstr "Dashboard"
 msgid "Decor"
 msgstr "Decor"
 
-msgid "Decrease quantity"
-msgstr "Decrease quantity"
-
-msgid "Decrease token size"
-msgstr "Decrease token size"
+msgid "Decrease"
+msgstr "Decrease"
 
 msgid "Delete"
 msgstr "Delete"
@@ -799,6 +802,9 @@ msgstr "Footprint: {width} × {height} cells"
 msgid "For {0}: {1} required"
 msgstr "For {0}: {1} required"
 
+msgid "Force start"
+msgstr "Force start"
+
 msgid "Full sheet"
 msgstr "Full sheet"
 
@@ -868,9 +874,6 @@ msgstr "Group hidden"
 
 msgid "Group name"
 msgstr "Group name"
-
-msgid "Group Name"
-msgstr "Group Name"
 
 msgid "Group revealed"
 msgstr "Group revealed"
@@ -956,11 +959,8 @@ msgstr "Included"
 msgid "Included regions"
 msgstr "Included regions"
 
-msgid "Increase quantity"
-msgstr "Increase quantity"
-
-msgid "Increase token size"
-msgstr "Increase token size"
+msgid "Increase"
+msgstr "Increase"
 
 msgid "Invalid email or password"
 msgstr "Invalid email or password"
@@ -1016,6 +1016,9 @@ msgstr "Light"
 msgid "Limit: {MAX_FOG_TILES}"
 msgstr "Limit: {MAX_FOG_TILES}"
 
+msgid "listeners ready"
+msgstr "listeners ready"
+
 msgid "Live game sessions"
 msgstr "Live game sessions"
 
@@ -1024,6 +1027,9 @@ msgstr "Live presence is unavailable."
 
 msgid "Live token synchronization failed. Reload the map to retry."
 msgstr "Live token synchronization failed. Reload the map to retry."
+
+msgid "Live updates are disconnected. Displayed data may be outdated."
+msgstr "Live updates are disconnected. Displayed data may be outdated."
 
 msgid "Load more"
 msgstr "Load more"
@@ -1384,6 +1390,9 @@ msgstr "Open token"
 msgid "Outline"
 msgstr "Outline"
 
+msgid "Outside the map bounds"
+msgstr "Outside the map bounds"
+
 msgid "Overlapping regions"
 msgstr "Overlapping regions"
 
@@ -1491,6 +1500,9 @@ msgstr "Play for players"
 msgid "Play maps use session membership and cannot be shared individually"
 msgstr "Play maps use session membership and cannot be shared individually"
 
+msgid "Playback position"
+msgstr "Playback position"
+
 msgid "Player"
 msgstr "Player"
 
@@ -1570,6 +1582,9 @@ msgstr "Read only"
 msgid "Read-only details for this placed token."
 msgstr "Read-only details for this placed token."
 
+msgid "Ready for session audio"
+msgstr "Ready for session audio"
+
 msgid "Ready to forge your realm?"
 msgstr "Ready to forge your realm?"
 
@@ -1589,8 +1604,20 @@ msgstr "Recommended to buy"
 msgid "Recommended to buy: {0}"
 msgstr "Recommended to buy: {0}"
 
+msgid "Reconnect"
+msgstr "Reconnect"
+
 msgid "Redo"
 msgstr "Redo"
+
+msgid "Refresh"
+msgstr "Refresh"
+
+msgid "Refresh {title}"
+msgstr "Refresh {title}"
+
+msgid "Refresh active sessions"
+msgstr "Refresh active sessions"
 
 #. placeholder {0}: plan.regions.length + 1
 msgid "Region {0}"
@@ -1694,6 +1721,9 @@ msgstr "Reset zoom"
 
 msgid "Resize image"
 msgstr "Resize image"
+
+msgid "Restart"
+msgstr "Restart"
 
 msgid "Resume"
 msgstr "Resume"
@@ -1984,6 +2014,9 @@ msgstr "Sign in to your account"
 msgid "Sign out"
 msgstr "Sign out"
 
+msgid "Size"
+msgstr "Size"
+
 msgid "Size in cells"
 msgstr "Size in cells"
 
@@ -2076,6 +2109,9 @@ msgstr "The dashboard is your overview: all of your maps, token templates and se
 msgid "The email or username is required in order to sign in"
 msgstr "The email or username is required in order to sign in"
 
+msgid "The group would exceed the map coordinate limit"
+msgstr "The group would exceed the map coordinate limit"
+
 msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 msgstr "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 
@@ -2090,6 +2126,9 @@ msgstr "Theme"
 
 msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
 msgstr "Thick: selected. Dashed: review or excluded. Faded: excluded."
+
+msgid "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
+msgstr "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
 
 msgid "This asset is not stored in object storage"
 msgstr "This asset is not stored in object storage"
@@ -2169,9 +2208,6 @@ msgstr "Token owner"
 
 msgid "Token ownership can only be changed in sessions"
 msgstr "Token ownership can only be changed in sessions"
-
-msgid "Token size (cells)"
-msgstr "Token size (cells)"
 
 msgid "Token template not found"
 msgstr "Token template not found"
@@ -2306,6 +2342,9 @@ msgstr "Visible in public token template browsing."
 msgid "Visible tiles"
 msgstr "Visible tiles"
 
+msgid "Waiting for listeners"
+msgstr "Waiting for listeners"
+
 msgid "Warrior token"
 msgstr "Warrior token"
 
@@ -2323,9 +2362,6 @@ msgstr "Width"
 
 msgid "Write a note for this cell..."
 msgstr "Write a note for this cell..."
-
-msgid "you"
-msgstr "you"
 
 msgid "You"
 msgstr "You"

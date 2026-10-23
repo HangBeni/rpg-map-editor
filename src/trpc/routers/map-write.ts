@@ -1,3 +1,4 @@
+import { MAP_BOUNDS_ERROR } from '@/utils/map-bounds';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, exists, inArray, or, sql } from 'drizzle-orm';
@@ -5,7 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { db } from '@/db';
 import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
-import { withMapBounds } from '@/db/map-bounds';
+import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
 import {
   asset,
   map,
@@ -27,9 +28,7 @@ import {
   type TileStrokeChange,
 } from '@/db/schemas/tile-definition/validation';
 import { retrySerializationFailure } from '@/db/retry';
-import { publishCollectionChange } from '@/server/collection-sync';
 import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
@@ -151,6 +150,7 @@ export const mapWriteRouter = router({
               if (isDeepStrictEqual(before, change.next)) continue;
 
               if (change.next) {
+                assertPlayMapPosition(currentMap, change.x, change.y);
                 tiles[key] = change.next;
                 if (
                   change.x < currentMap.minX ||
@@ -204,13 +204,6 @@ export const mapWriteRouter = router({
         )
       );
 
-      if (result.changed.length) {
-        publishCollectionChange(RefetchChannel.mapChunks(input.mapId));
-        if (result.expandsBounds) {
-          publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-          publishCollectionChange(RefetchChannel.mapList);
-        }
-      }
       return result;
     }),
   setBackground: protectedProcedure
@@ -269,8 +262,6 @@ export const mapWriteRouter = router({
         return updated;
         })
       );
-      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-      publishCollectionChange(RefetchChannel.mapList);
       return updated.id;
     }),
   setBounds: protectedProcedure
@@ -289,8 +280,10 @@ export const mapWriteRouter = router({
       await retrySerializationFailure(() =>
         withMapBounds(
           input.mapId,
-          (tx, current) =>
-            tx
+          (tx, current) => {
+            if (current.kind === 'play')
+              throw new TRPCError({ code: 'BAD_REQUEST', message: MAP_BOUNDS_ERROR });
+            return tx
               .update(map)
               .set({
                 minX: input.minX,
@@ -306,11 +299,11 @@ export const mapWriteRouter = router({
                     }
                   : {}),
               })
-              .where(eq(map.id, input.mapId)),
+              .where(eq(map.id, input.mapId));
+          },
           () => false
         )
       );
-      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
       return input.mapId;
     }),
   insert: protectedProcedure
@@ -342,7 +335,6 @@ export const mapWriteRouter = router({
           message: ctx.i18n.t(msg`Failed to create map ${input.name}`),
         });
       }
-      publishCollectionChange(RefetchChannel.mapList);
       return created.id;
     }),
   share: protectedProcedure
@@ -428,14 +420,6 @@ export const mapWriteRouter = router({
             );
         }
       });
-
-      // Notify all connected clients that the sharing list changed.
-      publishCollectionChange(RefetchChannel.mapSharedWith);
-      publishCollectionChange(RefetchChannel.mapList);
-      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-      publishCollectionChange(RefetchChannel.mapTokens(input.mapId));
-      publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
-
       return { sharedCount: targetUserIds.length };
     }),
   revokeShare: protectedProcedure
@@ -492,14 +476,6 @@ export const mapWriteRouter = router({
             )
           );
       }
-
-      // Notify all connected clients that the sharing list changed.
-      publishCollectionChange(RefetchChannel.mapSharedWith);
-      publishCollectionChange(RefetchChannel.mapList);
-      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-      publishCollectionChange(RefetchChannel.mapTokens(input.mapId));
-      publishCollectionChange(RefetchChannel.mapNotes(input.mapId));
-
       return { revokedCount: removed.length };
     }),
 });

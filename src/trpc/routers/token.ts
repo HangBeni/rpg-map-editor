@@ -5,7 +5,7 @@ import { and, eq, inArray, or, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
 import { tokenVisibleThroughFog } from '@/db/fog-access';
-import { withMapBounds } from '@/db/map-bounds';
+import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
 import { retrySerializationFailure } from '@/db/retry';
 import {
   asset,
@@ -19,7 +19,7 @@ import {
   tokenInstanceListSchema,
   tokenInstanceMapListSchema,
   tokenInstanceSchema,
-  tokenMoveSchema,
+  tokenMoveManySchema,
   tokenPatchSchema,
   tokenPlaceSchema,
   type TokenInstance,
@@ -27,11 +27,10 @@ import {
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import { requireSessionAccess } from '@/db/session-access';
 import { withMapSessionActivity } from '@/db/session-cleanup';
-import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
-import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   canActOnToken,
+  getTokenGridSize,
   getReadableTokenVisibilities,
 } from '@/utils/token-instance';
 
@@ -210,7 +209,13 @@ export const tokenRouter = router({
       // New instances inherit the template portrait until an instance override is saved.
       delete metadata.iconAssetId;
       const created = await retrySerializationFailure(() =>
-        withMapBounds(input.mapId, async (tx) => {
+        withMapBounds(input.mapId, async (tx, current) => {
+          assertPlayMapPosition(
+            current,
+            input.posX,
+            input.posY,
+            getTokenGridSize(metadata)
+          );
           const [created] = await tx
             .insert(tokenInstance)
             .values({
@@ -234,91 +239,83 @@ export const tokenRouter = router({
           return created;
         })
       );
-      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-      publishCollectionChange(
-        RefetchChannel.mapTokens(input.mapId),
-        created.id
-      );
       return created;
     }),
-  move: protectedProcedure
-    .input(tokenMoveSchema)
+  moveMany: protectedProcedure
+    .input(tokenMoveManySchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
-      const [existingToken] = await db
-        .select({
-          id: tokenInstance.id,
-          mapId: tokenInstance.mapId,
-          visibility: tokenInstance.visibility,
-          ownerId: tokenInstance.ownerId,
-        })
-        .from(tokenInstance)
-        .where(eq(tokenInstance.id, input.id))
-        .limit(1);
-
-      if (!existingToken) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: i18n.t(msg`Token not found`),
-        });
-      }
-
       const selectedMap = await getEditableMap(
-        existingToken.mapId,
+        input.mapId,
         auth.user.id,
         i18n.t(msg`Only map owners, GMs, and players can move tokens`),
         true
       );
-      if (
-        !canActOnToken(
-          selectedMap.kind,
-          selectedMap.role,
-          existingToken,
-          auth.user.id
-        )
-      ) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: i18n.t(msg`You cannot move this token`),
-        });
-      }
-
       await retrySerializationFailure(() =>
-        withMapBounds(existingToken.mapId, async (tx) => {
-          const [updated] = await tx
-            .update(tokenInstance)
-            .set({
-              posX: input.posX,
-              posY: input.posY,
-              modifiedBy: auth.user.id,
-              version: sql`${tokenInstance.version} + 1`,
-            })
+        withMapBounds(input.mapId, async (tx, current) => {
+          const existing = await tx
+            .select()
+            .from(tokenInstance)
             .where(
               and(
-                eq(tokenInstance.id, input.id),
-                eq(tokenInstance.version, input.expectedVersion),
-                selectedMap.kind === 'play' && selectedMap.role === 'player'
-                  ? and(
-                      eq(tokenInstance.ownerId, auth.user.id),
-                      eq(tokenInstance.visibility, 'public')
-                    )
-                  : undefined,
+                eq(tokenInstance.mapId, input.mapId),
+                inArray(
+                  tokenInstance.id,
+                  input.tokens.map((token) => token.id)
+                ),
                 tokenVisibleThroughFog(selectedMap.role)
               )
             )
-            .returning({ id: tokenInstance.id });
-
-          if (!updated) {
-            throw tokenConflict(
-              i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+            .for('update');
+          if (
+            existing.length !== input.tokens.length ||
+            existing.some(
+              (token) =>
+                !canActOnToken(
+                  selectedMap.kind,
+                  selectedMap.role,
+                  token,
+                  auth.user.id
+                )
+            )
+          ) {
+            throw new TRPCError({
+              code: 'FORBIDDEN',
+              message: i18n.t(msg`You cannot move this token`),
+            });
+          }
+          for (const token of input.tokens) {
+            const [updated] = await tx
+              .update(tokenInstance)
+              .set({
+                posX: token.posX,
+                posY: token.posY,
+                modifiedBy: auth.user.id,
+                version: sql`${tokenInstance.version} + 1`,
+              })
+              .where(
+                and(
+                  eq(tokenInstance.id, token.id),
+                  eq(tokenInstance.mapId, input.mapId),
+                  eq(tokenInstance.version, token.expectedVersion)
+                )
+              )
+              .returning({
+                id: tokenInstance.id,
+                metadata: tokenInstance.metadata,
+              });
+            if (!updated) {
+              throw tokenConflict(
+                i18n.t(msg`This token changed elsewhere. Retry your edit.`)
+              );
+            }
+            assertPlayMapPosition(
+              current,
+              token.posX,
+              token.posY,
+              getTokenGridSize(updated.metadata)
             );
           }
-          return updated;
         })
-      );
-      publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
-      publishCollectionChange(
-        RefetchChannel.mapTokens(existingToken.mapId),
-        input.id
       );
     }),
   update: protectedProcedure
@@ -423,6 +420,9 @@ export const tokenRouter = router({
         }
       }
 
+      // Controls the write path: position/gridSize changes go through
+      // withMapSessionActivity (which triggers the notification trigger),
+      // other changes go through withMapBounds.
       const positionChanged =
         (input.posX !== undefined && input.posX !== existingToken.posX) ||
         (input.posY !== undefined && input.posY !== existingToken.posY) ||
@@ -499,16 +499,18 @@ export const tokenRouter = router({
       // Non-spatial edits skip bounds calculation but still refresh session activity.
       const updated = positionChanged
         ? await retrySerializationFailure(() =>
-            withMapBounds(existingToken.mapId, writeToken)
+            withMapBounds(existingToken.mapId, async (tx, current) => {
+              const updated = await writeToken(tx);
+              assertPlayMapPosition(
+                current,
+                updated.posX,
+                updated.posY,
+                getTokenGridSize(updated.metadata)
+              );
+              return updated;
+            })
           )
         : await withMapSessionActivity(existingToken.mapId, writeToken);
-      if (positionChanged) {
-        publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
-      }
-      publishCollectionChange(
-        RefetchChannel.mapTokens(existingToken.mapId),
-        updated.id
-      );
       return updated;
     }),
   delete: protectedProcedure
@@ -578,11 +580,6 @@ export const tokenRouter = router({
           }
           return deleted;
         })
-      );
-      publishCollectionChange(RefetchChannel.mapDetails(existingToken.mapId));
-      publishCollectionChange(
-        RefetchChannel.mapTokens(existingToken.mapId),
-        deleted.id
       );
       return deleted;
     }),

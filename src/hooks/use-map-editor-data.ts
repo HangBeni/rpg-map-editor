@@ -29,7 +29,7 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
   tokenTemplatesById: ReadonlyMap<string, TokenTemplateWithAsset>;
   tokens: PlacedToken[];
 } {
-  const { auth, trpcClient } = useRouteContext({
+  const { auth, trpcClient, queryClient } = useRouteContext({
     from: '/_protected',
   });
   const mapId = newMap ? undefined : map?.id;
@@ -44,9 +44,10 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
     return getMapTokenInstancesCollection({
       mapId,
       trpcClient,
+      queryClient,
       userId,
     });
-  }, [mapId, trpcClient, userId]);
+  }, [mapId, trpcClient, queryClient, userId]);
 
   const tokenTemplateReferencesCollection = useMemo(() => {
     if (!mapId || !userId) return null;
@@ -54,19 +55,21 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
     return getMapTokenTemplateReferencesCollection({
       mapId,
       trpcClient,
+      queryClient,
       userId,
     });
-  }, [mapId, trpcClient, userId]);
+  }, [mapId, trpcClient, queryClient, userId]);
 
   const tokenTemplatesCollection = useMemo(
     () =>
       needsTokenLibrary
         ? getTokenTemplatesCollection({
             trpcClient,
+            queryClient,
             userId: userId ?? '',
           })
         : null,
-    [trpcClient, userId, needsTokenLibrary]
+    [trpcClient, queryClient, userId, needsTokenLibrary]
   );
 
   const liveTokenInstances = useLiveQuery(

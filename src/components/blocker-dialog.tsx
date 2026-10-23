@@ -14,7 +14,7 @@ import {
 interface BlockerDialogProps {
   open: boolean;
   onCancel: () => void;
-  onProceed: () => void | Promise<void>;
+  onProceed?: () => void | Promise<void>;
   title?: ReactNode;
   description?: ReactNode;
   confirmLabel?: ReactNode;
@@ -55,14 +55,18 @@ export default function BlockerDialog({
             type='button'
             disabled={pending}
             variant='outline'
-            onClick={onCancel}>{t`Cancel`}</Button>
-          <Button
-            type='button'
-            loading={pending}
-            variant={destructive ? 'destructive' : 'default'}
-            onClick={onProceed}>
-            {confirmLabel ?? t`Proceed`}
+            onClick={onCancel}>
+            {onProceed ? t`Cancel` : t`Close`}
           </Button>
+          {onProceed && (
+            <Button
+              type='button'
+              loading={pending}
+              variant={destructive ? 'destructive' : 'default'}
+              onClick={onProceed}>
+              {confirmLabel ?? t`Proceed`}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

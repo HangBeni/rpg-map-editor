@@ -16,6 +16,8 @@ import { FieldLayout } from './field-layout';
 interface FileFieldProps {
   label?: string;
   allowed?: string[];
+  className?: string;
+  compact?: boolean;
   disabled?: boolean;
   optional?: boolean;
   multiple?: boolean;
@@ -36,9 +38,15 @@ export function FileField(props: FileFieldProps) {
   const error = field ? getFieldErrorMessage(field) : undefined;
 
   return (
-    <FieldLayout label={props.label} required={!props.optional} error={error}>
+    <FieldLayout
+      label={props.label}
+      required={!props.optional}
+      error={error}
+      className={props.className}
+    >
       <Dropzone
         className='w-full min-w-0'
+        compact={props.compact}
         disabled={props.disabled}
         allowed={props.allowed}
         handleOnDrop={(acceptedFiles) => {
@@ -54,28 +62,30 @@ export function FileField(props: FileFieldProps) {
         }}
         multiple={props.multiple ?? false}
       />
-      <ScrollArea
-        className={cn(value.length > 0 && 'max-h-64 rounded-md border')}>
-        <div className='flex flex-col gap-3 p-2'>
-          {value.map((file, idx) => (
-            <div
-              key={`${file.name}-${idx}`}
-              className='grid gap-2 border-b pb-3 last:border-b-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'>
-              <div className='flex h-10 items-center overflow-hidden rounded-md border bg-background px-2 text-base ring-offset-background md:text-sm'>
-                <span className='block w-full truncate'>{file.name}</span>
+      {!props.compact && (
+        <ScrollArea
+          className={cn(value.length > 0 && 'max-h-64 rounded-md border')}>
+          <div className='flex flex-col gap-3 p-2'>
+            {value.map((file, idx) => (
+              <div
+                key={`${file.name}-${idx}`}
+                className='grid gap-2 border-b pb-3 last:border-b-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'>
+                <div className='flex h-10 items-center overflow-hidden rounded-md border bg-background px-2 text-base ring-offset-background md:text-sm'>
+                  <span className='block w-full truncate'>{file.name}</span>
+                </div>
+                <Button
+                  type='button'
+                  variant='destructive'
+                  className='w-full sm:w-auto'
+                  onClick={() => setValue(value.filter((f) => f !== file))}>
+                  <Trash />
+                  {t`Delete`}
+                </Button>
               </div>
-              <Button
-                type='button'
-                variant='destructive'
-                className='w-full sm:w-auto'
-                onClick={() => setValue(value.filter((f) => f !== file))}>
-                <Trash />
-                {t`Delete`}
-              </Button>
-            </div>
-          ))}
-        </div>
-      </ScrollArea>
+            ))}
+          </div>
+        </ScrollArea>
+      )}
     </FieldLayout>
   );
 }

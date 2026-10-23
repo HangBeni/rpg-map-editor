@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
-import { Globe2, Images, Minus, Plus } from 'lucide-react';
+import { Globe2, Images } from 'lucide-react';
 
 import { FileField } from '@/components/fields/file-field';
+import { QuantityStepper } from '@/components/quantity-stepper';
 import type { TokenMetadataFormApi } from '@/components/pages/token-template/metadata-section-tabs';
 import { TypeSelect } from '@/components/pages/token-template/type-select';
 import { Button } from '@/components/ui/button';
@@ -167,30 +168,14 @@ export function TokenSizeField({
                 </div>
               )}
             </form.Subscribe>
-            <div className='flex items-center gap-2'>
-              <Button
-                type='button'
-                variant='outline'
-                size='icon'
-                aria-label={t`Decrease token size`}
-                disabled={size <= 1}
-                onClick={() => field.handleChange(size - 1)}>
-                <Minus />
-              </Button>
-              <output
-                aria-label={t`Token size (cells)`}
-                className='flex-1 text-center text-sm tabular-nums'>
-                {size} × {size}
-              </output>
-              <Button
-                type='button'
-                variant='outline'
-                size='icon'
-                aria-label={t`Increase token size`}
-                disabled={size >= 10}
-                onClick={() => field.handleChange(size + 1)}>
-                <Plus />
-              </Button>
+            <div className='flex items-center justify-center gap-2'>
+              <span className='text-sm text-muted-foreground'>{t`Size`}</span>
+              <QuantityStepper
+                value={size}
+                min={1}
+                max={10}
+                onChange={(value) => field.handleChange(value)}
+              />
             </div>
           </div>
         );
@@ -241,6 +226,7 @@ export function IconPresetField({
       <FileField
         label={t`Icon image`}
         allowed={imageFileExtensions}
+        compact
         disabled={uploading}
         optional
         value={[]}

@@ -11,9 +11,7 @@ import {
   suggestBuildPlanSchema,
 } from '@/db/schemas/map-build-plan/validation';
 import { withMapSessionActivity } from '@/db/session-cleanup';
-import { publishCollectionChange } from '@/server/collection-sync';
 import { suggestBuildRegions } from '@/server/suggest-build-regions';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 import { getTileAssetUrls } from './map-read';
@@ -101,7 +99,6 @@ export const billOfMaterialsRouter = router({
               .returning();
         return row!;
       });
-      publishCollectionChange(RefetchChannel.mapBuildPlan(input.mapId));
       return saved;
     }),
   suggest: protectedProcedure

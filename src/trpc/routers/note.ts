@@ -5,7 +5,8 @@ import { and, eq, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
-import { withMapBounds } from '@/db/map-bounds';
+import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
+import { retrySerializationFailure } from '@/db/retry';
 import { note } from '@/db/schema';
 import type { MapRole } from '@/db/schemas/enums/validation';
 import {
@@ -16,10 +17,7 @@ import {
   noteSchema,
   noteUpdateInputSchema,
 } from '@/db/schemas/note/validation';
-import { retrySerializationFailure } from '@/db/retry';
 import { withMapSessionActivity } from '@/db/session-cleanup';
-import { publishCollectionChange } from '@/server/collection-sync';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
@@ -172,7 +170,8 @@ export const noteRouter = router({
       }
 
       const created = await retrySerializationFailure(() =>
-        withMapBounds(input.mapId, async (tx) => {
+        withMapBounds(input.mapId, async (tx, current) => {
+          assertPlayMapPosition(current, input.posX, input.posY);
           const [created] = await tx
             .insert(note)
             .values({
@@ -200,10 +199,7 @@ export const noteRouter = router({
           return created;
         })
       );
-      publishCollectionChange(RefetchChannel.mapDetails(input.mapId));
-      publishCollectionChange(RefetchChannel.mapList);
       const item = noteSchema.parse(created);
-      publishCollectionChange(RefetchChannel.mapNotes(input.mapId), item.id);
       return item;
     }),
   update: protectedProcedure
@@ -272,10 +268,6 @@ export const noteRouter = router({
         .limit(1);
       if (!item) throw new TRPCError({ code: 'NOT_FOUND' });
       const parsedItem = noteSchema.parse(item);
-      publishCollectionChange(
-        RefetchChannel.mapNotes(existingNote.mapId),
-        parsedItem.id
-      );
       return parsedItem;
     }),
   delete: protectedProcedure
@@ -303,13 +295,7 @@ export const noteRouter = router({
           return deleted;
         })
       );
-      publishCollectionChange(RefetchChannel.mapDetails(existingNote.mapId));
-      publishCollectionChange(RefetchChannel.mapList);
       const item = noteSchema.parse(deleted);
-      publishCollectionChange(
-        RefetchChannel.mapNotes(existingNote.mapId),
-        item.id
-      );
       return item;
     }),
 });

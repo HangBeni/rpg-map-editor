@@ -55,12 +55,6 @@ export const tokenInstanceUpsertSchema = z.object({
   metadata: z.record(z.string(), z.unknown()).default({}),
 });
 
-export const tokenInstanceUpdateInputSchema = z.object({
-  id: z.string().min(1),
-  posX: z.number().int().optional(),
-  posY: z.number().int().optional(),
-});
-
 export const tokenInstanceDeleteSchema = z.object({
   id: z.string().min(1),
   expectedVersion: z.number().int().positive(),
@@ -74,11 +68,32 @@ export const tokenPlaceSchema = z.object({
   posY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
 });
 
-export const tokenMoveSchema = z.object({
-  id: z.string().min(1),
-  expectedVersion: z.number().int().positive(),
-  posX: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
-  posY: z.number().int().min(-MAX_CELL_COORDINATE).max(MAX_CELL_COORDINATE),
+export const tokenMoveManySchema = z.object({
+  mapId: z.string().min(1),
+  tokens: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        expectedVersion: z.number().int().positive(),
+        posX: z
+          .number()
+          .int()
+          .min(-MAX_CELL_COORDINATE)
+          .max(MAX_CELL_COORDINATE),
+        posY: z
+          .number()
+          .int()
+          .min(-MAX_CELL_COORDINATE)
+          .max(MAX_CELL_COORDINATE),
+      })
+    )
+    .min(1)
+    .max(1000)
+    .refine(
+      (tokens) =>
+        new Set(tokens.map((token) => token.id)).size === tokens.length,
+      { error: 'Duplicate token IDs' }
+    ),
 });
 
 export const tokenEditSchema = z.object({
@@ -152,12 +167,8 @@ export const editorFormSchema = z.object({
 
 export type TokenInstanceList = z.infer<typeof tokenInstanceListSchema>;
 export type TokenInstanceUpsert = z.infer<typeof tokenInstanceUpsertSchema>;
-export type TokenInstanceUpdateInput = z.infer<
-  typeof tokenInstanceUpdateInputSchema
->;
 export type TokenInstanceDelete = z.infer<typeof tokenInstanceDeleteSchema>;
 export type TokenPlace = z.infer<typeof tokenPlaceSchema>;
-export type TokenMove = z.infer<typeof tokenMoveSchema>;
 export type TokenEdit = z.infer<typeof tokenEditSchema>;
 export type TokenPatch = z.infer<typeof tokenPatchSchema>;
 export type PlacedToken = z.infer<typeof placedTokenSchema>;

@@ -1,20 +1,25 @@
 import { RefetchChannel } from '@/utils/refetch-channels';
 
-import { collectionChanges, publishCollectionChange } from './collection-sync';
+import { publishCollectionChange } from './collection-sync';
 
 // In-process presence state. Assumes a single server instance; multi-instance
-// deployments would need a shared store (e.g. Redis) for presence and the
-// collection change bus.
-const TIMEOUT_MS = 30_000;
-const sessions = new Map<
-  string,
-  Map<string, { userId: string; seen: number }>
->();
+// deployments would need a shared store (e.g. Redis) for presence.
+// Stored on globalThis so HMR re-evaluation doesn't
+// wipe active sessions.
+const globalForPresence = globalThis as typeof globalThis & {
+  presenceSubscriptions?: Map<
+    string,
+    Map<symbol, { userId: string; clientId?: string; readyRevision?: number }>
+  >;
+};
+
+const subscriptions = (globalForPresence.presenceSubscriptions ??= new Map());
 
 const channel = (mapId: string) => `presence:${mapId}`;
 
 function notifyPresence(mapId: string) {
   publishCollectionChange(channel(mapId));
+  publishCollectionChange(RefetchChannel.mapGmPresentation(mapId));
   // Discovery contains no presence identities; the authorized list returns counts.
   publishCollectionChange(RefetchChannel.sessionDiscovery);
 }
@@ -22,57 +27,67 @@ function notifyPresence(mapId: string) {
 export function listPresence(mapId: string) {
   return [
     ...new Set(
-      [...(sessions.get(mapId)?.values() ?? [])].map(
-        (session) => session.userId
+      [...(subscriptions.get(mapId)?.values() ?? [])].map(
+        (peer) => peer.userId
       )
     ),
   ];
 }
 
-export function pingPresence(mapId: string, sessionId: string, userId: string) {
-  let mapSessions = sessions.get(mapId);
-  if (!mapSessions) {
-    mapSessions = new Map();
-    sessions.set(mapId, mapSessions);
-  }
-  const isNew = !mapSessions.has(sessionId);
-  mapSessions.set(sessionId, { userId, seen: Date.now() });
-  if (isNew) notifyPresence(mapId);
-}
-
-export function leavePresence(
+/** Each authorized subscription owns one registration, including duplicate tabs. */
+export function joinPresence(
   mapId: string,
-  sessionId: string,
-  userId: string
+  userId: string,
+  signal?: AbortSignal,
+  clientId?: string
 ) {
-  const mapSessions = sessions.get(mapId);
-  if (mapSessions?.get(sessionId)?.userId !== userId) return;
-  mapSessions.delete(sessionId);
-  if (mapSessions.size === 0) sessions.delete(mapId);
+  if (signal?.aborted) return () => {};
+  const key = Symbol();
+  const peers =
+    subscriptions.get(mapId) ??
+    new Map<
+      symbol,
+      { userId: string; clientId?: string; readyRevision?: number }
+    >();
+  subscriptions.set(mapId, peers);
+  peers.set(key, { userId, clientId });
+  const leave = () => {
+    signal?.removeEventListener('abort', leave);
+    if (!peers.delete(key)) return;
+    if (!peers.size) subscriptions.delete(mapId);
+    notifyPresence(mapId);
+  };
+  signal?.addEventListener('abort', leave, { once: true });
   notifyPresence(mapId);
+  return leave;
 }
 
-export function presenceChanges(signal?: AbortSignal) {
-  return collectionChanges(signal);
-}
-
-export function startPresenceCleanup() {
-  const interval = setInterval(() => {
-    const now = Date.now();
-    for (const [mapId, mapSessions] of sessions) {
-      let changed = false;
-      for (const [sessionId, session] of mapSessions) {
-        if (now - session.seen <= TIMEOUT_MS) continue;
-        mapSessions.delete(sessionId);
-        changed = true;
-      }
-      if (mapSessions.size === 0) sessions.delete(mapId);
-      if (changed) notifyPresence(mapId);
-    }
-  }, 10_000);
-  interval.unref?.();
-  return () => {
-    clearInterval(interval);
-    sessions.clear();
+export function audioReadiness(
+  mapId: string,
+  revision: number,
+  userIds: string[]
+) {
+  const peers = [...(subscriptions.get(mapId)?.values() ?? [])].filter((peer) =>
+    userIds.includes(peer.userId)
+  );
+  return {
+    total: peers.length,
+    ready: peers.filter((peer) => peer.readyRevision === revision).length,
   };
 }
+
+export function setAudioReady(
+  mapId: string,
+  userId: string,
+  clientId: string,
+  revision: number
+) {
+  const peers = [...(subscriptions.get(mapId)?.values() ?? [])].filter(
+    (peer) => peer.userId === userId && peer.clientId === clientId
+  );
+  const changed = peers.some((peer) => peer.readyRevision !== revision);
+  for (const peer of peers) peer.readyRevision = revision;
+  if (changed) publishCollectionChange(RefetchChannel.mapGmPresentation(mapId));
+  return !!peers.length;
+}
+

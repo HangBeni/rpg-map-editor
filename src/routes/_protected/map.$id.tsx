@@ -5,8 +5,10 @@ import { getMapNotesCollection } from '@/collections/notes';
 import { getMapTokenInstancesCollection } from '@/collections/token-instances';
 import { getMapTokenTemplateReferencesCollection } from '@/collections/token-template-references';
 import { getTokenTemplatesCollection } from '@/collections/token-templates';
+import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import MapEditor from '@/components/pages/map/editor';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
+import { useCollectionSync } from '@/hooks/use-collection-sync';
 
 export const Route = createFileRoute('/_protected/map/$id')({
   ssr: false,
@@ -23,6 +25,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
       if (!preload) {
         await getTokenTemplatesCollection({
           trpcClient,
+          queryClient,
           userId: auth.user.id,
         }).preload();
       }
@@ -33,7 +36,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
       trpc.map.getMapById.queryOptions({ id, includeChunks: false })
     );
     // beforeLoad runs separately for navigation, even while a hover is loading.
-    // Only navigation starts live collections or records a map as viewed.
+    // Only navigation preloads collections or records a map as viewed.
     if (preload) return;
 
     if (selectedMap?.kind === 'play' && selectedMap.sessionId) {
@@ -46,12 +49,14 @@ export const Route = createFileRoute('/_protected/map/$id')({
 
     const tokenTemplatesCollection = getTokenTemplatesCollection({
       trpcClient,
+      queryClient,
       userId: auth.user.id,
     });
 
     const collectionOptions = {
       mapId: id,
       trpcClient,
+      queryClient,
       userId: auth.user.id,
     };
 
@@ -101,10 +106,12 @@ export const Route = createFileRoute('/_protected/map/$id')({
 
 function RouteComponent() {
   const { id, newMap } = Route.useLoaderData();
+  const sync = useCollectionSync({ mapId: newMap ? undefined : id });
 
-  if (newMap) {
-    return <MapEditor newMap />;
-  }
-
-  return <ExistingMapEditor id={id} />;
+  return (
+    <>
+      <CollectionSyncStatus state={sync} />
+      {newMap ? <MapEditor newMap /> : <ExistingMapEditor id={id} />}
+    </>
+  );
 }

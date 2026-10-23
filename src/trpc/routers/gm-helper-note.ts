@@ -3,7 +3,8 @@ import { and, eq, sql } from 'drizzle-orm';
 
 import { db, type DbTransaction } from '@/db';
 import { getMapAccessRole } from '@/db/access';
-import { withMapBounds } from '@/db/map-bounds';
+import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
+import { retrySerializationFailure } from '@/db/retry';
 import { gmHelperNote, gmSessionCue, type map } from '@/db/schema';
 import {
   gmHelperNoteCreateSchema,
@@ -13,15 +14,12 @@ import {
   gmHelperNoteSchema,
   gmHelperNoteUpdateSchema,
 } from '@/db/schemas/gm-helper-note/validation';
-import { retrySerializationFailure } from '@/db/retry';
 import { requireSessionAccess } from '@/db/session-access';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
-import { publishCollectionChange } from '@/server/collection-sync';
 import {
   assertAttachableGmMedia,
   resolveGmMediaUrls,
 } from '@/server/gm-helper-media';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
@@ -54,6 +52,7 @@ function assertPosition(
   x: number,
   y: number
 ) {
+  assertPlayMapPosition(selectedMap, x, y);
   if (
     x < selectedMap.minX ||
     y < selectedMap.minY ||
@@ -119,10 +118,12 @@ export const gmHelperNoteRouter = router({
                 ...input,
                 createdBy: ctx.auth.user.id,
                 textBody: input.kind === 'text' ? input.textBody : null,
-                assetId: input.kind === 'audio' ? (input.assetId ?? null) : null,
+                assetId:
+                  input.kind === 'audio' ? (input.assetId ?? null) : null,
                 imageAssetIds:
                   input.kind === 'image' ? (input.imageAssetIds ?? []) : [],
-                altText: input.kind === 'image' ? (input.altText ?? null) : null,
+                altText:
+                  input.kind === 'image' ? (input.altText ?? null) : null,
               })
               .returning();
             if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
@@ -130,10 +131,6 @@ export const gmHelperNoteRouter = router({
           },
           () => false
         )
-      );
-      publishCollectionChange(
-        RefetchChannel.mapGmHelpers(input.mapId),
-        created.id
       );
       return created;
     }),
@@ -199,10 +196,6 @@ export const gmHelperNoteRouter = router({
           },
           () => false
         )
-      );
-      publishCollectionChange(
-        RefetchChannel.mapGmHelpers(existing.mapId),
-        updated.id
       );
       // Retire assets that were removed from the note.
       const before = [
@@ -271,11 +264,6 @@ export const gmHelperNoteRouter = router({
           () => false
         )
       );
-      publishCollectionChange(
-        RefetchChannel.mapGmHelpers(existing.mapId),
-        input.id
-      );
-      publishCollectionChange(RefetchChannel.mapGmPresentation(existing.mapId));
       const allRetired = new Set([
         ...(existing.assetId ? [existing.assetId] : []),
         ...existing.imageAssetIds,

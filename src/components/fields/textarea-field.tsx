@@ -10,6 +10,7 @@ import { FieldLayout } from './field-layout';
 interface TextareaProps extends ComponentProps<typeof Textarea> {
   label?: string;
   optional?: boolean;
+  errorClassName?: string;
 }
 
 export function TextareaField({
@@ -23,11 +24,17 @@ export function TextareaField({
   const {
     className,
     id = `${field.form.formId}-${field.name}`,
+    errorClassName,
     ...rest
   } = props;
 
   return (
-    <FieldLayout id={id} label={label} required={required} error={error}>
+    <FieldLayout
+      id={id}
+      label={label}
+      required={required}
+      error={error}
+      errorClassName={errorClassName}>
       <Textarea
         id={id}
         name={field.name}

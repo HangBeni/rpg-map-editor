@@ -20,9 +20,7 @@ import {
   removeStoredObject,
   removeUnusedComplexTileAsset,
 } from '@/server/asset-lifecycle';
-import { publishCollectionChange } from '@/server/collection-sync';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
@@ -155,7 +153,6 @@ export const tileDefinitionRouter = router({
             );
         }
       });
-      publishCollectionChange(RefetchChannel.tileLibrary);
     }),
   create: protectedProcedure
     .input(tileDefinitionInsertSchema)
@@ -173,7 +170,6 @@ export const tileDefinitionRouter = router({
         })
         .returning();
       if (!created) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
-      publishCollectionChange(RefetchChannel.tileLibrary);
       return withPreviewUrl(created);
     }),
   update: protectedProcedure
@@ -197,7 +193,6 @@ export const tileDefinitionRouter = router({
         )
         .returning();
       if (!updated) throw new TRPCError({ code: 'NOT_FOUND' });
-      publishCollectionChange(RefetchChannel.tileLibrary);
       return withPreviewUrl(updated);
     }),
   delete: protectedProcedure
@@ -226,7 +221,6 @@ export const tileDefinitionRouter = router({
       );
       if (deleted.complexLayout || deleted.width > 1 || deleted.height > 1)
         await removeUnusedComplexTileAsset(deleted.assetId);
-      publishCollectionChange(RefetchChannel.tileLibrary);
       return deleted.id;
     }),
 });

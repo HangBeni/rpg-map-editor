@@ -34,6 +34,7 @@ type DropzoneCommonProps = Omit<
 > & {
   className?: string;
   allowed?: string[];
+  compact?: boolean;
   handleOnDrop: (acceptedFiles: FileList | null) => void;
 };
 
@@ -53,7 +54,7 @@ type DropzoneProps = DropzoneCommonProps &
   );
 
 const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
-  ({ allowed, className, handleOnDrop, ...props }, ref) => {
+  ({ allowed, className, compact, handleOnDrop, ...props }, ref) => {
     const { t } = useLingui();
     const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -104,6 +105,48 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
       handleOnDrop(e.target.files);
       clearInput();
     };
+
+    if (compact && !props.multiple) {
+      return (
+        <Card
+          ref={ref}
+          className={cn(
+            '@container border-2 border-dashed bg-muted hover:cursor-pointer hover:border-muted-foreground/50',
+            className
+          )}>
+          <CardContent
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
+            onClick={handleButtonClick}>
+            <div className='flex flex-col gap-2 text-muted-foreground sm:flex-row sm:items-center'>
+              <div className='flex min-w-0 flex-1 items-center gap-2'>
+                <File className='size-4 shrink-0' aria-hidden='true' />
+                <span className='truncate text-sm'>
+                  {t`Drop a file here or click to upload`}
+                </span>
+              </div>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                className='shrink-0'>
+                <UploadCloud className='size-4' />
+                {t`Upload`}
+              </Button>
+              <Input
+                {...props}
+                value={undefined}
+                ref={inputRef}
+                type='file'
+                className='hidden'
+                onChange={handleChange}
+                accept={allowed ? allowed.join(',') : undefined}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      );
+    }
 
     return (
       <Card

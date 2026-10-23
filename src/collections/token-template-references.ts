@@ -1,25 +1,20 @@
+import { queryCollectionOptions } from '@tanstack/query-db-collection';
 import { createCollection } from '@tanstack/react-db';
+import type { QueryClient } from '@tanstack/react-query';
 import type { TRPCClient } from '@trpc/client';
-import { scopedTrpcCollectionOptions } from 'trpc-db-collection';
 
 import { tokenTemplateWithAssetSchema } from '@/db/schemas/token-template/validation';
 import type { AppRouter } from '@/trpc/routers';
-import { RefetchChannel } from '@/utils/refetch-channels';
-
-import { subscribeCollection } from './utils/subscribe';
+import { getCollectionKey } from '@/utils/collection';
 
 interface MapTokenTemplateReferencesCollectionOptions {
   mapId: string;
   trpcClient: TRPCClient<AppRouter>;
+  queryClient: QueryClient;
   userId: string;
 }
 
 const collections = new Map<string, MapTokenTemplateReferencesCollection>();
-
-/** Stable cache key for a per-user, per-map collection instance. */
-function getCollectionKey(userId: string, mapId: string) {
-  return JSON.stringify([userId, mapId]);
-}
 
 /**
  * TanStack DB collection of token templates referenced by tokens on a map,
@@ -31,40 +26,30 @@ function getCollectionKey(userId: string, mapId: string) {
 function createMapTokenTemplateReferencesCollection({
   mapId,
   trpcClient,
+  queryClient,
   userId,
 }: MapTokenTemplateReferencesCollectionOptions) {
-  return createCollection({
-    ...scopedTrpcCollectionOptions({
-      id: `map-token-template-references:${getCollectionKey(userId, mapId)}`,
-      getKey: (template) => template.id,
-      list: () => trpcClient.tokenTemplate.listReferencedByMap.query({ mapId }),
-      listen: (refresh) => {
-        const tokens = subscribeCollection(
-          trpcClient,
-          mapId,
-          RefetchChannel.mapTokens(mapId),
-          refresh
-        );
-        const templates = subscribeCollection(
-          trpcClient,
-          mapId,
-          RefetchChannel.tokenTemplateList,
-          refresh
-        );
-        return {
-          unsubscribe: () => {
-            tokens.unsubscribe();
-            templates.unsubscribe();
-          },
-        };
-      },
-    }),
-    schema: tokenTemplateWithAssetSchema,
-    compare: (first, second) =>
-      first.metadata.type.localeCompare(second.metadata.type) ||
-      first.name.localeCompare(second.name) ||
-      first.id.localeCompare(second.id),
-  });
+  return createCollection(
+    queryCollectionOptions({
+      queryKey: ['collection', 'references', userId, mapId],
+      queryClient,
+      queryFn: ({ signal }) =>
+        trpcClient.tokenTemplate.listReferencedByMap.query(
+          { mapId },
+          { signal }
+        ),
+      gcTime: 0,
+      staleTime: Infinity,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      getKey: (row) => row.id,
+      schema: tokenTemplateWithAssetSchema,
+      compare: (first, second) =>
+        first.metadata.type.localeCompare(second.metadata.type) ||
+        first.name.localeCompare(second.name) ||
+        first.id.localeCompare(second.id),
+    })
+  );
 }
 
 /**
@@ -84,7 +69,7 @@ export function getMapTokenTemplateReferencesCollection(
 
 /**
  * Destroy all template-references collections except `keep`. Called on editor
- * route enter/leave so abandoned maps release their SSE listeners and rows.
+ * route enter/leave so abandoned maps release their query observers and rows.
  */
 export async function cleanupMapTokenTemplateReferencesCollectionsExcept(
   keep: { mapId: string; userId: string } | undefined

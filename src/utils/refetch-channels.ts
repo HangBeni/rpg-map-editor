@@ -13,6 +13,7 @@ export const RefetchChannel = {
   mapDetails: (mapId: string) => `map:${mapId}:details`,
   mapChunks: (mapId: string) => `map:${mapId}:chunks`,
   mapTokens: (mapId: string) => `map:${mapId}:tokens`,
+  mapTokenReferences: (mapId: string) => `map:${mapId}:tokenReferences`,
   mapNotes: (mapId: string) => `map:${mapId}:notes`,
   mapGmHelpers: (mapId: string) => `map:${mapId}:gmHelpers`,
   mapGmPresentation: (mapId: string) => `map:${mapId}:gmPresentation`,
@@ -24,7 +25,7 @@ export const RefetchChannel = {
  */
 export function getRefetchMapId(channel: string): string | null {
   const match =
-    /^map:([^:]+):(details|chunks|tokens|notes|gmHelpers|gmPresentation|buildPlan)$/.exec(
+    /^map:([^:]+):(details|chunks|tokens|tokenReferences|notes|gmHelpers|gmPresentation|buildPlan)$/.exec(
       channel
     );
   return match?.[1] ?? null;

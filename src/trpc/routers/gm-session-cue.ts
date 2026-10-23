@@ -2,9 +2,15 @@ import { TRPCError } from '@trpc/server';
 import { and, eq, sql, type SQL } from 'drizzle-orm';
 
 import { db, type DbTransaction } from '@/db';
-import { gmHelperNote, gmSessionCue } from '@/db/schema';
+import {
+  gmHelperNote,
+  gmSessionCue,
+  sessionMember,
+  gameSession,
+} from '@/db/schema';
 import {
   gmCueAudioControlSchema,
+  gmCueAudioReadySchema,
   gmCueClearVisualSchema,
   gmCueNavigateImageSchema,
   gmCueShowMediaSchema,
@@ -13,10 +19,9 @@ import {
 } from '@/db/schemas/gm-session-cue/validation';
 import { lockSession, requireSessionAccess } from '@/db/session-access';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
-import { publishCollectionChange } from '@/server/collection-sync';
 import { resolveGmMediaUrls } from '@/server/gm-helper-media';
+import { audioReadiness, setAudioReady } from '@/server/presence';
 import { getNoteReadingText } from '@/utils/note-markdown';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { protectedProcedure, router } from '../init';
 
@@ -26,12 +31,36 @@ type CueValues = Omit<
 > & {
   startedAt?: Date | SQL | null;
 };
+type CueRow = typeof gmSessionCue.$inferSelect;
 type NoteSelection = { helperNoteId: string; expectedRevision: number };
 
 const playbackPosition = sql<number>`least(86400000, ${gmSessionCue.positionMs} +
   CASE WHEN ${gmSessionCue.status} = 'playing' AND ${gmSessionCue.startedAt} IS NOT NULL
   THEN greatest(0, extract(epoch FROM (statement_timestamp() - ${gmSessionCue.startedAt})) * 1000)
   ELSE 0 END)::integer`;
+
+// shortcut: readiness uses process-local presence; use shared peer leases before multi-instance audio.
+async function getAudioReadiness(
+  connection: Pick<typeof db, 'select'>,
+  sessionId: string,
+  mapId: string,
+  revision: number
+) {
+  const members = await connection
+    .select({ userId: sessionMember.userId })
+    .from(sessionMember)
+    .where(
+      and(
+        eq(sessionMember.sessionId, sessionId),
+        eq(sessionMember.role, 'player')
+      )
+    );
+  return audioReadiness(
+    mapId,
+    revision,
+    members.map((member) => member.userId)
+  );
+}
 
 async function writeCue(tx: DbTransaction, values: CueValues) {
   const content = {
@@ -80,7 +109,7 @@ async function changeCue(
   userId: string,
   change: (tx: DbTransaction, mapId: string) => Promise<void>
 ) {
-  const { mapId, retiredAssets } = await db.transaction(async (tx) => {
+  const { retiredAssets } = await db.transaction(async (tx) => {
     const { session } = await lockSession(tx, sessionId, userId, true);
     if (!session.currentMapId)
       throw new TRPCError({
@@ -91,12 +120,9 @@ async function changeCue(
     await change(tx, session.currentMapId);
     const currentAssets = await collectCueAssetIds(tx, sessionId);
     return {
-      mapId: session.currentMapId,
       retiredAssets: [...previousAssets].filter((id) => !currentAssets.has(id)),
     };
   });
-  publishCollectionChange(RefetchChannel.mapGmPresentation(mapId));
-  publishCollectionChange(RefetchChannel.sessionDiscovery);
   await Promise.all(retiredAssets.map((id) => removeUnusedGmHelperAsset(id)));
 }
 
@@ -148,6 +174,7 @@ async function presentMedia(
       });
     } else {
       if (!note.assetId) throw new TRPCError({ code: 'NOT_FOUND' });
+      const { total } = await getAudioReadiness(tx, sessionId, mapId, 0);
       await writeCue(tx, {
         sessionId,
         mapId,
@@ -156,10 +183,56 @@ async function presentMedia(
         helperNoteId: note.id,
         assetId: note.assetId,
         altText: null,
-        startedAt: sql`statement_timestamp()`,
+        status: total ? 'waiting' : 'playing',
+        startedAt: total ? null : sql`statement_timestamp()`,
       });
     }
   });
+}
+
+// Explicit projections: private note IDs, titles, descriptions and positions never leave this query.
+function projectVisual(cue: CueRow | undefined, images: (string | null)[] | null) {
+  if (!cue) return null;
+  if (cue.kind === 'text')
+    return {
+      id: cue.id,
+      revision: cue.revision,
+      kind: cue.kind,
+      textBody: cue.textBody,
+      altText: null,
+      url: null,
+      images: null,
+      imageIndex: 0,
+    };
+  if (cue.kind === 'image' && images?.length)
+    return {
+      id: cue.id,
+      revision: cue.revision,
+      kind: cue.kind,
+      textBody: null,
+      altText: cue.altText,
+      url: images[cue.imageIndex] ?? null,
+      images,
+      imageIndex: cue.imageIndex,
+    };
+  return null;
+}
+
+function projectAudio(
+  row: { cue: CueRow; positionMs: number } | undefined,
+  url: string | null,
+  readiness: { total: number; ready: number } | null
+) {
+  if (!row || !url) return null;
+  return {
+    id: row.cue.id,
+    revision: row.cue.revision,
+    // The row lookup above excludes 'cleared' cues.
+    status: row.cue.status as 'waiting' | 'playing' | 'paused',
+    positionMs: row.positionMs,
+    url,
+    readiness,
+  };
 }
 
 export const gmSessionCueRouter = router({
@@ -198,41 +271,23 @@ export const gmSessionCueRouter = router({
           ? resolveGmMediaUrls(visual.imageAssetIds)
           : null,
         audio
-          ? resolveGmMediaUrls([audio.cue.assetId]).then(([url]) => url)
+          ? resolveGmMediaUrls([audio.cue.assetId]).then(([url]) => url ?? null)
           : null,
       ]);
-      // Explicit projections: private note IDs, titles, descriptions and positions never leave this query.
+      const readiness = audio
+        ? await getAudioReadiness(
+            db,
+            input.sessionId,
+            mapId,
+            audio.cue.revision
+          )
+        : null;
+      // Explicit projections: private note fields never leave this query.
       return {
         mapId,
         expiresInMs,
-        visual:
-          visual &&
-          (visual.kind === 'text' ||
-            (visual.kind === 'image' && !!visualImages?.length))
-            ? {
-                id: visual.id,
-                revision: visual.revision,
-                kind: visual.kind,
-                textBody: visual.kind === 'text' ? visual.textBody : null,
-                altText: visual.kind === 'image' ? visual.altText : null,
-                url:
-                  visual.kind === 'image'
-                    ? (visualImages?.[visual.imageIndex] ?? null)
-                    : null,
-                images: visual.kind === 'image' ? (visualImages ?? []) : null,
-                imageIndex: visual.kind === 'image' ? visual.imageIndex : 0,
-              }
-            : null,
-        audio:
-          audio && audioUrl
-            ? {
-                id: audio.cue.id,
-                revision: audio.cue.revision,
-                status: audio.cue.status,
-                positionMs: audio.positionMs,
-                url: audioUrl,
-              }
-            : null,
+        visual: projectVisual(visual, visualImages),
+        audio: projectAudio(audio, audioUrl, readiness),
       };
     }),
   showText: protectedProcedure
@@ -345,6 +400,73 @@ export const gmSessionCueRouter = router({
         });
       })
     ),
+  audioReady: protectedProcedure
+    .input(gmCueAudioReadySchema)
+    .mutation(async ({ ctx, input }) => {
+      await db.transaction(async (tx) => {
+        await tx
+          .select({ id: gameSession.id })
+          .from(gameSession)
+          .where(eq(gameSession.id, input.sessionId))
+          .for('update');
+        const access = await requireSessionAccess(
+          tx,
+          input.sessionId,
+          ctx.auth.user.id
+        );
+        if (access.role === 'viewer' || !access.session.currentMapId)
+          throw new TRPCError({ code: 'FORBIDDEN' });
+        const [cue] = await tx
+          .select()
+          .from(gmSessionCue)
+          .where(
+            and(
+              eq(gmSessionCue.sessionId, input.sessionId),
+              eq(gmSessionCue.slot, 'audio'),
+              eq(gmSessionCue.mapId, access.session.currentMapId)
+            )
+          );
+        if (!cue || cue.kind !== 'audio')
+          throw new TRPCError({ code: 'NOT_FOUND' });
+        // Readiness can race the final acknowledgement that starts playback.
+        if (cue.status !== 'waiting' || cue.revision !== input.expectedRevision)
+          return;
+        if (
+          !setAudioReady(
+            cue.mapId,
+            ctx.auth.user.id,
+            input.clientId,
+            cue.revision
+          )
+        )
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: 'Reconnect to the map before enabling audio.',
+          });
+        const readiness = await getAudioReadiness(
+          tx,
+          input.sessionId,
+          cue.mapId,
+          cue.revision
+        );
+        if (readiness.ready === readiness.total) {
+          await tx
+            .update(gmSessionCue)
+            .set({
+              status: 'playing',
+              startedAt: sql`statement_timestamp()`,
+              revision: sql`${gmSessionCue.revision} + 1`,
+              updatedAt: sql`statement_timestamp()`,
+            })
+            .where(
+              and(
+                eq(gmSessionCue.id, cue.id),
+                eq(gmSessionCue.revision, cue.revision)
+              )
+            );
+        }
+      });
+    }),
   controlAudio: protectedProcedure
     .input(gmCueAudioControlSchema)
     .mutation(({ ctx, input }) =>
@@ -369,7 +491,49 @@ export const gmSessionCueRouter = router({
             code: 'CONFLICT',
             message: 'Audio changed; retry with the current controls.',
           });
+        if (
+          current.cue.status === 'waiting' &&
+          ['pause', 'resume'].includes(input.action)
+        )
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Audio is waiting for listeners.',
+          });
+        if (input.action === 'start') {
+          if (current.cue.status !== 'waiting')
+            throw new TRPCError({ code: 'CONFLICT' });
+          const readiness = await getAudioReadiness(
+            tx,
+            input.sessionId,
+            mapId,
+            current.cue.revision
+          );
+          if (readiness.ready !== readiness.total)
+            throw new TRPCError({
+              code: 'CONFLICT',
+              message: 'Some listeners have not enabled audio yet.',
+            });
+        }
+        if (input.action === 'seek' && input.positionMs === undefined)
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Choose a playback position.',
+          });
         const stopped = input.action === 'stop';
+        const status = stopped
+          ? 'cleared'
+          : input.action === 'pause'
+            ? 'paused'
+            : ['start', 'force', 'resume'].includes(input.action) ||
+                (input.action === 'restart' && current.cue.status !== 'waiting')
+              ? 'playing'
+              : current.cue.status;
+        const positionMs =
+          stopped || input.action === 'restart'
+            ? 0
+            : input.action === 'seek'
+              ? input.positionMs!
+              : current.positionMs;
         await writeCue(tx, {
           sessionId: input.sessionId,
           mapId,
@@ -377,14 +541,9 @@ export const gmSessionCueRouter = router({
           kind: stopped ? 'cleared' : 'audio',
           helperNoteId: stopped ? null : current.cue.helperNoteId,
           assetId: stopped ? null : current.cue.assetId,
-          status: stopped
-            ? 'cleared'
-            : input.action === 'pause'
-              ? 'paused'
-              : 'playing',
-          positionMs: stopped ? 0 : current.positionMs,
-          startedAt:
-            input.action === 'resume' ? sql`statement_timestamp()` : null,
+          status,
+          positionMs,
+          startedAt: status === 'playing' ? sql`statement_timestamp()` : null,
         });
       })
     ),

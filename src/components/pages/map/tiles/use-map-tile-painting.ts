@@ -11,10 +11,12 @@ export function useMapTilePainting({
   map,
   record,
   showTileError,
+  handleBoundsError,
 }: {
   map?: MapWithChunks;
   record: ReturnType<typeof useMapEditorActions>['record'];
   showTileError: (error: unknown) => void;
+  handleBoundsError: (error: unknown) => boolean;
 }) {
   const { queryClient, trpc } = useRouteContext({ from: '/_protected' });
   const { mutateAsync: paintTiles } = useMutation(
@@ -27,7 +29,7 @@ export function useMapTilePainting({
       try {
         result = await paintTiles({ mapId: map.id, changes });
       } catch (error) {
-        showTileError(error);
+        if (!handleBoundsError(error)) showTileError(error);
         void queryClient.invalidateQueries({
           queryKey: trpc.map.getChunks.pathKey(),
         });
@@ -48,6 +50,7 @@ export function useMapTilePainting({
       paintTiles,
       queryClient,
       showTileError,
+      handleBoundsError,
       trpc.map.getChunks,
       trpc.map.getMapById,
     ]

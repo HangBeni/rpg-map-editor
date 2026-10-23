@@ -7,7 +7,6 @@ import { gmHelperNoteRouter } from './gm-helper-note';
 import { gmSessionCueRouter } from './gm-session-cue';
 import { mapRouter } from './map';
 import { noteRouter } from './note';
-import { presenceRouter } from './presence';
 import { sessionScreenRouter } from './session-screen';
 import { syncRouter } from './sync';
 import { tileDefinitionRouter } from './tile-definition';
@@ -24,7 +23,6 @@ export const appRouter = router({
   gmSessionCue: gmSessionCueRouter,
   map: mapRouter,
   note: noteRouter,
-  presence: presenceRouter,
   sync: syncRouter,
   token: tokenRouter,
   tileDefinition: tileDefinitionRouter,

@@ -3,6 +3,7 @@ import type { DragPoint } from '@/utils/map-dnd';
 export interface TokenMovementPreview {
   from: DragPoint;
   to: DragPoint;
+  invalid?: boolean;
 }
 
 export function getTokenMovementFeet({ from, to }: TokenMovementPreview) {

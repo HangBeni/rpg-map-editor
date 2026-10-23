@@ -94,7 +94,7 @@ export function NoteList({
                 className='max-h-20 max-w-10/12 overflow-y-auto text-sm text-foreground'
               />
               <button
-                className='mt-2 block w-full min-w-0 text-left hover:text-foreground focus-visible:outline-ring'
+                className='mt-2 block w-full min-w-0 text-left hover:text-foreground hover:underline focus-visible:outline-ring'
                 aria-label={t`Focus note on map`}
                 onClick={() => onFocusNote(note)}
                 type='button'>

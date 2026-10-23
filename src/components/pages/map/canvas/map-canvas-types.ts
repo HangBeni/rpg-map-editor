@@ -45,6 +45,7 @@ export interface MapCanvasProps {
   dimTiles: boolean;
   onTileStroke: (changes: TileStrokeChange[]) => Promise<void>;
   disableTokenDrag: boolean;
+  placingToken?: boolean;
   dragging: boolean;
   movementPreview?: TokenMovementPreview | null;
   focusRequest?: MapFocusRequest | null;
@@ -67,11 +68,13 @@ export interface MapCanvasProps {
   onPlaceToken?: (position: DragPoint) => boolean;
   onRotateToken: (tokenId: string, rotation: number) => void;
   onSelectCell: (cell: ParsedCell | null) => void;
-  onSelectToken: (tokenId: string) => void;
+  onSelectTokens?: (tokenIds: string[], append?: boolean) => void;
+  onSelectToken: (tokenId: string, append?: boolean) => void;
   onRemoveToken: (tokenId: string) => void;
   onViewToken: (tokenId: string) => void;
   selectedCell: ParsedCell | null;
   selectedTokenId: string | null;
+  selectedTokenIds?: ReadonlySet<string>;
   tokens: PlacedToken[];
   sessionToolbar?: 'open' | 'closed';
 }

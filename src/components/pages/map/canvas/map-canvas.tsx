@@ -48,10 +48,12 @@ export function MapCanvas(props: MapCanvasProps) {
     onViewToken,
     selectedCell,
     selectedTokenId,
+    selectedTokenIds,
     sessionToolbar,
   } = props;
   const { t } = useLingui();
   const {
+    selectionBounds,
     fogTool,
     hover,
     setHover,
@@ -238,6 +240,7 @@ export function MapCanvas(props: MapCanvasProps) {
           }
         }}>
         <MapCanvasScene
+          selectionBounds={selectionBounds}
           movementPreview={props.movementPreview}
           activeTile={activeTile}
           fogHidden={fogHidden}
@@ -276,6 +279,7 @@ export function MapCanvas(props: MapCanvasProps) {
           sceneRef={sceneRef}
           selectedCell={selectedCell}
           selectedTokenId={selectedTokenId}
+          selectedTokenIds={selectedTokenIds}
           showGrid={showGrid}
           size={size}
           spacePan={spacePan}
@@ -300,6 +304,7 @@ export function MapCanvas(props: MapCanvasProps) {
           onViewToken={onViewToken}
           selectedToken={selectedToken}
           selectedTokenId={selectedTokenId}
+          selectedTokenIds={selectedTokenIds}
           sessionToolbar={sessionToolbar}
           stackTokens={
             tokensByPosition.get(
