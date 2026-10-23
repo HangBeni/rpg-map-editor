@@ -143,6 +143,12 @@ msgstr "Képességek"
 msgid "Ability name"
 msgstr "Képesség neve"
 
+msgid "Account created! Redirecting..."
+msgstr "Fiók létrehozva! Átirányítás..."
+
+msgid "Account created! Check your email before signing in."
+msgstr "Fiók létrehozva! Bejelentkezés előtt ellenőrizd az e-mailjeidet."
+
 msgid "Active area updated"
 msgstr "Aktív terület frissítve"
 
@@ -195,6 +201,9 @@ msgstr "Mind"
 msgid "All changes saved"
 msgstr "Minden módosítás mentve"
 
+msgid "All rights reserved."
+msgstr "Minden jog fenntartva."
+
 msgid "All types"
 msgstr "Minden típus"
 
@@ -203,6 +212,9 @@ msgstr "Az összes módosításod elvész, ha folytatod."
 
 msgid "Allow pop-ups to print the parts list."
 msgstr "Az elemjegyzék nyomtatásához engedélyezd a felugró ablakokat."
+
+msgid "Already have an account?"
+msgstr "Már van fiókod?"
 
 msgid "An outline needs occupied cells"
 msgstr "A körvonalnak cellákat kell tartalmaznia"
@@ -402,6 +414,9 @@ msgstr "Keresés törlése"
 msgid "Clear selection"
 msgstr "Kiválasztás törlése"
 
+msgid "Click here"
+msgstr "Kattints ide"
+
 msgid "Click on the map to place the full tile."
 msgstr "Kattints a térképre a teljes csempe elhelyezéséhez."
 
@@ -513,8 +528,14 @@ msgstr "Összetett csempe létrehozása"
 msgid "Create map"
 msgstr "Térkép létrehozása"
 
+msgid "Create pixel maps for tabletop RPGs. Prepare tokens and private GM notes, reveal fog of war and play together in live, synchronized sessions with Realm Forge."
+msgstr "Készíts pixeles térképeket asztali szerepjátékokhoz. Készíts elő jelölőket és titkos mesélői jegyzeteket, fedd fel a ködöt, és játsszatok együtt élőben a Realm Forge-dzsal."
+
 msgid "Create tile"
 msgstr "Csempe létrehozása"
+
+msgid "Create your account"
+msgstr "Készítsd el a fiókodat"
 
 msgid "Created"
 msgstr "Létrehozva"
@@ -581,6 +602,9 @@ msgstr "Elveted a nem mentett módosításokat?"
 
 msgid "Dismiss presentation for me"
 msgstr "Bemutató elrejtése csak nálam"
+
+msgid "Don't have an account?"
+msgstr "Nincs még fiókod?"
 
 msgid "Double-click a region to select its group."
 msgstr "Dupla kattintással kiválaszthatod a terület csoportját."
@@ -652,6 +676,9 @@ msgstr "Megjegyzés szerkesztése"
 
 msgid "Editor side panel."
 msgstr "Szerkesztő oldalsáv."
+
+msgid "Email"
+msgstr "E-mail"
 
 msgid "Email already in use"
 msgstr "Az e-mail-cím már használatban van"
@@ -916,6 +943,12 @@ msgstr "Ikonkép"
 msgid "Identity"
 msgstr "Azonosítás"
 
+msgid "If you didn't create an account, you can safely ignore this email."
+msgstr "Ha nem te hoztál létre fiókot, bátran ignorálhatod ezt az e-mailt."
+
+msgid "If you didn't request a password reset, you can safely ignore this email."
+msgstr "Ha nem te kértél jelszó-visszaállítást, bátran ignorálhatod ezt az e-mailt."
+
 msgid "Image asset not found"
 msgstr "A képfájl nem található"
 
@@ -1038,6 +1071,9 @@ msgstr "Lapkák betöltése…"
 
 msgid "Loading..."
 msgstr "Betöltés..."
+
+msgid "Log in"
+msgstr "Bejelentkezés"
 
 msgid "Looking for something specific?"
 msgstr "Valami konkrétat keres?"
@@ -1700,6 +1736,9 @@ msgstr "Visszaállítás"
 msgid "Reset positions"
 msgstr "Pozíciók visszaállítása"
 
+msgid "Reset your password"
+msgstr "Állítsd vissza a jelszavad"
+
 msgid "Reset zoom"
 msgstr "Nézet visszaállítása"
 
@@ -1755,6 +1794,9 @@ msgstr "Forgatás jobbra"
 
 msgid "RPG map editor"
 msgstr "TTRPG térképszerkesztő"
+
+msgid "RPG map editor & live tabletop sessions"
+msgstr "Szerepjátékos térképszerkesztő és élő játékülések"
 
 msgid "Save"
 msgstr "Mentés"
@@ -1998,6 +2040,15 @@ msgstr "Jelentkezz be a fiókodba"
 msgid "Sign out"
 msgstr "Kijelentkezés"
 
+msgid "Sign up"
+msgstr "Regisztrálj"
+
+msgid "Sign Up"
+msgstr "Regisztráció"
+
+msgid "Sign up to start building your maps"
+msgstr "Regisztrálj, hogy elkezdd a térképeid készítését"
+
 msgid "Size"
 msgstr "Méret"
 
@@ -2116,6 +2167,9 @@ msgstr "Ez a művelet a térkép határain kívülre esik. A játékmenet térk�
 
 msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
+
+msgid "This email was sent automatically. Do not reply to this address."
+msgstr "Ez az e-mail automatikusan küldött. Ne válaszolj erre a címre."
 
 msgid "This file type is not allowed. Please select a valid file."
 msgstr "Ez a fájltípus nem engedélyezett. Válassz megfelelő fájlt."
@@ -2293,6 +2347,9 @@ msgstr "A felhasználó már létezik"
 msgid "User has been deactivated"
 msgstr "A felhasználó deaktiválva lett"
 
+msgid "Username"
+msgstr "Felhasználónév"
+
 msgid "Username is required"
 msgstr "A felhasználónév megadása kötelező"
 
@@ -2301,6 +2358,9 @@ msgstr "Érték"
 
 msgid "Value is required"
 msgstr "Érték megadása kötelező"
+
+msgid "Verify your email address"
+msgstr "Ellenőrizd e-mail-címed"
 
 msgid "Version"
 msgstr "Verzió"
@@ -2334,6 +2394,12 @@ msgstr "Harcos token"
 
 msgid "Water"
 msgstr "Víz"
+
+msgid "We received a request to reset your password. Use the link below to reset it."
+msgstr "Egy jelszó-visszaállítási kérést kaptunk. Használd az alábbi linket a visszaállításhoz."
+
+msgid "We received a request to verify your email address. Use the link below to verify."
+msgstr "Egy e-mail-ellenőrzési kérést kaptunk. Használd az alábbi linket az ellenőrzéshez."
 
 msgid "Welcome to TTRPG map editor"
 msgstr "Üdvözöljük a TTRPG térképszerkesztőben"
@@ -2374,8 +2440,14 @@ msgstr "A képek módosításához be kell jelentkezned"
 msgid "You must be signed in to upload assets"
 msgstr "A feltöltéshez be kell jelentkezned"
 
+msgid "Your password reset link:"
+msgstr "A jelszó-visszaállítási linked:"
+
 msgid "Your template library"
 msgstr "Saját sablonjaid"
+
+msgid "Your verification link:"
+msgstr "Az ellenőrzési linked:"
 
 msgid "Your world maps"
 msgstr "A világod térképei"

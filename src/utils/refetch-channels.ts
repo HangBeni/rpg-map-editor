@@ -4,7 +4,6 @@
  * row data, so each list query re-checks access.
  */
 export const RefetchChannel = {
-  mapSharedWith: 'mapSharedWith',
   mapList: 'mapList',
   tokenTemplateList: 'tokenTemplateList',
   tileLibrary: 'tileLibrary',

@@ -159,6 +159,12 @@ msgstr "Abilities"
 msgid "Ability name"
 msgstr "Ability name"
 
+msgid "Account created! Redirecting..."
+msgstr "Account created! Redirecting..."
+
+msgid "Account created! Check your email before signing in."
+msgstr "Account created! Check your email before signing in."
+
 msgid "Active area updated"
 msgstr "Active area updated"
 
@@ -211,6 +217,9 @@ msgstr "All"
 msgid "All changes saved"
 msgstr "All changes saved"
 
+msgid "All rights reserved."
+msgstr "All rights reserved."
+
 msgid "All types"
 msgstr "All types"
 
@@ -219,6 +228,9 @@ msgstr "All your changes will be lost if you proceed."
 
 msgid "Allow pop-ups to print the parts list."
 msgstr "Allow pop-ups to print the parts list."
+
+msgid "Already have an account?"
+msgstr "Already have an account?"
 
 msgid "An outline needs occupied cells"
 msgstr "An outline needs occupied cells"
@@ -418,6 +430,9 @@ msgstr "Clear search"
 msgid "Clear selection"
 msgstr "Clear selection"
 
+msgid "Click here"
+msgstr "Click here"
+
 msgid "Click on the map to place the full tile."
 msgstr "Click on the map to place the full tile."
 
@@ -529,8 +544,14 @@ msgstr "Create complex tile"
 msgid "Create map"
 msgstr "Create map"
 
+msgid "Create pixel maps for tabletop RPGs. Prepare tokens and private GM notes, reveal fog of war and play together in live, synchronized sessions with Realm Forge."
+msgstr "Create pixel maps for tabletop RPGs. Prepare tokens and private GM notes, reveal fog of war and play together in live, synchronized sessions with Realm Forge."
+
 msgid "Create tile"
 msgstr "Create tile"
+
+msgid "Create your account"
+msgstr "Create your account"
 
 msgid "Created"
 msgstr "Created"
@@ -597,6 +618,9 @@ msgstr "Discard unsaved changes?"
 
 msgid "Dismiss presentation for me"
 msgstr "Dismiss presentation for me"
+
+msgid "Don't have an account?"
+msgstr "Don't have an account?"
 
 msgid "Double-click a region to select its group."
 msgstr "Double-click a region to select its group."
@@ -668,6 +692,9 @@ msgstr "Editing note"
 
 msgid "Editor side panel."
 msgstr "Editor side panel."
+
+msgid "Email"
+msgstr "Email"
 
 msgid "Email already in use"
 msgstr "Email already in use"
@@ -932,6 +959,12 @@ msgstr "Icon image"
 msgid "Identity"
 msgstr "Identity"
 
+msgid "If you didn't create an account, you can safely ignore this email."
+msgstr "If you didn't create an account, you can safely ignore this email."
+
+msgid "If you didn't request a password reset, you can safely ignore this email."
+msgstr "If you didn't request a password reset, you can safely ignore this email."
+
 msgid "Image asset not found"
 msgstr "Image asset not found"
 
@@ -1054,6 +1087,9 @@ msgstr "Loading tiles…"
 
 msgid "Loading..."
 msgstr "Loading..."
+
+msgid "Log in"
+msgstr "Log in"
 
 msgid "Looking for something specific?"
 msgstr "Looking for something specific?"
@@ -1716,6 +1752,9 @@ msgstr "Reset"
 msgid "Reset positions"
 msgstr "Reset positions"
 
+msgid "Reset your password"
+msgstr "Reset your password"
+
 msgid "Reset zoom"
 msgstr "Reset zoom"
 
@@ -1771,6 +1810,9 @@ msgstr "Rotate right"
 
 msgid "RPG map editor"
 msgstr "RPG map editor"
+
+msgid "RPG map editor & live tabletop sessions"
+msgstr "RPG map editor & live tabletop sessions"
 
 msgid "Save"
 msgstr "Save"
@@ -2014,6 +2056,15 @@ msgstr "Sign in to your account"
 msgid "Sign out"
 msgstr "Sign out"
 
+msgid "Sign up"
+msgstr "Sign up"
+
+msgid "Sign Up"
+msgstr "Sign Up"
+
+msgid "Sign up to start building your maps"
+msgstr "Sign up to start building your maps"
+
 msgid "Size"
 msgstr "Size"
 
@@ -2132,6 +2183,9 @@ msgstr "This action is outside the map bounds. Session map borders are fixed. Ke
 
 msgid "This asset is not stored in object storage"
 msgstr "This asset is not stored in object storage"
+
+msgid "This email was sent automatically. Do not reply to this address."
+msgstr "This email was sent automatically. Do not reply to this address."
 
 msgid "This file type is not allowed. Please select a valid file."
 msgstr "This file type is not allowed. Please select a valid file."
@@ -2309,6 +2363,9 @@ msgstr "User already exists"
 msgid "User has been deactivated"
 msgstr "User has been deactivated"
 
+msgid "Username"
+msgstr "Username"
+
 msgid "Username is required"
 msgstr "Username is required"
 
@@ -2317,6 +2374,9 @@ msgstr "Value"
 
 msgid "Value is required"
 msgstr "Value is required"
+
+msgid "Verify your email address"
+msgstr "Verify your email address"
 
 msgid "Version"
 msgstr "Version"
@@ -2350,6 +2410,12 @@ msgstr "Warrior token"
 
 msgid "Water"
 msgstr "Water"
+
+msgid "We received a request to reset your password. Use the link below to reset it."
+msgstr "We received a request to reset your password. Use the link below to reset it."
+
+msgid "We received a request to verify your email address. Use the link below to verify."
+msgstr "We received a request to verify your email address. Use the link below to verify."
 
 msgid "Welcome to TTRPG map editor"
 msgstr "Welcome to TTRPG map editor"
@@ -2390,8 +2456,14 @@ msgstr "You must be signed in to manipulate assets"
 msgid "You must be signed in to upload assets"
 msgstr "You must be signed in to upload assets"
 
+msgid "Your password reset link:"
+msgstr "Your password reset link:"
+
 msgid "Your template library"
 msgstr "Your template library"
+
+msgid "Your verification link:"
+msgstr "Your verification link:"
 
 msgid "Your world maps"
 msgstr "Your world maps"

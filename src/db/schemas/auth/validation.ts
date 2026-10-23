@@ -4,10 +4,6 @@ import { z } from 'zod';
 
 import { session, user } from '.';
 
-export const roleSchema = z.enum(['admin', 'user']);
-
-export type Role = z.infer<typeof roleSchema>;
-
 export const userSelectSchema = createSelectSchema(user);
 
 export type User = z.infer<typeof userSelectSchema>;

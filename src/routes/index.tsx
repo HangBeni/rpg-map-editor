@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Swords } from 'lucide-react';
@@ -7,9 +8,66 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import { MapTeaser } from '@/components/map-teaser';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
+import { clientEnv } from '@/utils/client-env';
 import { mapBrowsingSearchDefaults } from '@/utils/schemas/browsing';
 
 export const Route = createFileRoute('/')({
+  loader: ({ context: { i18n } }) => ({
+    title: `Realm Forge — ${i18n._(msg`RPG map editor & live tabletop sessions`)}`,
+    description: i18n._(
+      msg`Create pixel maps for tabletop RPGs. Prepare tokens and private GM notes, reveal fog of war and play together in live, synchronized sessions with Realm Forge.`
+    ),
+    locale: i18n.locale,
+  }),
+  head: ({ loaderData }) => {
+    const url = new URL('/', clientEnv.VITE_PUBLIC_AUTH_BASE_URL).href;
+    const image = new URL('/og-image.png', url).href;
+    return {
+      meta: [
+        { title: loaderData?.title },
+        { name: 'description', content: loaderData?.description },
+        { name: 'robots', content: 'index, follow, max-image-preview:large' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: 'Realm Forge' },
+        { property: 'og:title', content: loaderData?.title },
+        { property: 'og:description', content: loaderData?.description },
+        { property: 'og:url', content: url },
+        {
+          property: 'og:locale',
+          content: loaderData?.locale === 'hu' ? 'hu_HU' : 'en_GB',
+        },
+        { property: 'og:image', content: image },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        {
+          property: 'og:image:alt',
+          content: loaderData?.title,
+        },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: loaderData?.title },
+        { name: 'twitter:description', content: loaderData?.description },
+        { name: 'twitter:image', content: image },
+        {
+          name: 'twitter:image:alt',
+          content: loaderData?.title,
+        },
+      ],
+      links: [{ rel: 'canonical', href: url }],
+      scripts: [
+        {
+          type: 'application/ld+json',
+          children: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'Realm Forge',
+            description: loaderData?.description,
+            inLanguage: loaderData?.locale,
+            url,
+          }),
+        },
+      ],
+    };
+  },
   component: RouteComponent,
 });
 

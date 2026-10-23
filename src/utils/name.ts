@@ -1,3 +1,1 @@
-import { name } from '../../package.json';
-
-export const appName = name;
+export const appName = 'Realm Forge';

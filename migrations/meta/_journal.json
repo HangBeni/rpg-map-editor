@@ -239,6 +239,13 @@
       "when": 1792454400000,
       "tag": "0033_fog_tiles_gin",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1792780316436,
+      "tag": "0034_natural_gamma_corps",
+      "breakpoints": true
     }
   ]
 }

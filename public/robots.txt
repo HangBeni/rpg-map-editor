@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://realm-forge-beryl.vercel.app/sitemap.xml

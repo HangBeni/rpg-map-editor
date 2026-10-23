@@ -33,7 +33,8 @@
     "forceConsistentCasingInFileNames": true,
 
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@emails/*": ["./emails/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],

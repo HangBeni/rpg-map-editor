@@ -15,6 +15,9 @@ export const serverEnv = z
     ALLOWED_ORIGINS: z
       .array(z.string().min(1))
       .default(['http://localhost:3000']),
+    RESEND_API_KEY: z.string().min(1).trim().optional(),
+    EMAIL_FROM: z.string().min(1).trim().optional(),
+    OWNER_EMAIL: z.string().trim().email().toLowerCase(),
   })
   .parse({
     PORT: process.env.PORT,
@@ -29,4 +32,7 @@ export const serverEnv = z
     ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS
       ? process.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim())
       : undefined,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    EMAIL_FROM: process.env.EMAIL_FROM,
+    OWNER_EMAIL: process.env.OWNER_EMAIL,
   });
