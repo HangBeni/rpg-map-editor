@@ -13,6 +13,7 @@
     "check:type": "tsc",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:cloud": "sh scripts/db-migrate-cloud.sh",
     "db:push": "drizzle-kit push",
     "db:seed": "bun seed.ts",
     "db:studio": "drizzle-kit studio",

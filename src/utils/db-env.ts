@@ -73,7 +73,11 @@ function fromEnv(): { pooled: DbConnection; direct: DbConnection } {
     );
   }
   const connection = toConnection(fields.data);
-  return { pooled: connection, direct: connection };
+  // The direct URL always wins for direct work, even without a pooled URL set.
+  return {
+    pooled: connection,
+    direct: directUrl ? { connectionString: directUrl } : connection,
+  };
 }
 
 export const dbEnv = fromEnv();
