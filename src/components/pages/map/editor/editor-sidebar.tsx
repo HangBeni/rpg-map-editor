@@ -31,6 +31,8 @@ import {
 import { cn } from '@/utils';
 
 const PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
+const PANEL_MIN_WIDTH_REM = 10;
+const PANEL_MAX_WIDTH_REM = 40;
 type EditorPanelSide = 'left' | 'right';
 const EditorSidePanelCloseContext = React.createContext<(() => void) | null>(
   null
@@ -73,6 +75,27 @@ function writeStoredPanelOpen(storageKey: string, open: boolean) {
   // The cookie keeps the preference visible to SSR loaders.
   document.cookie = `${storageKey}=${open}; path=/; max-age=${PANEL_COOKIE_MAX_AGE}; samesite=lax`;
 }
+function parseWidthRem(widthClassName: string) {
+  // Tailwind spacing classes are 0.25rem per unit (w-92 = 23rem).
+  const match = /w-(\d+)/.exec(widthClassName);
+  return match ? Number(match[1]) * 0.25 : 16;
+}
+function readStoredPanelWidth(storageKey: string, fallback: number) {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const value = Number(window.localStorage.getItem(`${storageKey}_width`));
+    if (
+      Number.isFinite(value) &&
+      value >= PANEL_MIN_WIDTH_REM &&
+      value <= PANEL_MAX_WIDTH_REM
+    ) {
+      return value;
+    }
+  } catch {
+    // Storage can be unavailable in hardened browser contexts.
+  }
+  return fallback;
+}
 function useStoredPanelOpen(storageKey: string) {
   const [open, setOpenState] = React.useState(false);
   const [isSheet, setIsSheet] = React.useState(false);
@@ -109,13 +132,13 @@ function EditorPanelToggle({
   onOpenChange,
   open,
   side,
-  widthClassName,
+  widthRem,
 }: {
   label: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
   side: EditorPanelSide;
-  widthClassName: string;
+  widthRem: number;
 }) {
   const Icon =
     side === 'left'
@@ -125,9 +148,6 @@ function EditorPanelToggle({
       : open
         ? PanelRightClose
         : PanelRightOpen;
-  // Tailwind spacing classes are 0.25rem per unit (w-92 = 23rem).
-  const widthMatch = /w-(\d+)/.exec(widthClassName);
-  const widthRem = widthMatch ? Number(widthMatch[1]) * 0.25 : 16;
   const offset = open ? `calc(${widthRem}rem + 1rem)` : '0.75rem';
   return (
     <Tooltip>
@@ -147,6 +167,51 @@ function EditorPanelToggle({
         {label}
       </TooltipContent>
     </Tooltip>
+  );
+}
+function PanelResizeHandle({
+  getStartWidth,
+  onResize,
+  onEnd,
+  side,
+}: {
+  getStartWidth: () => number;
+  onResize: (widthRem: number) => void;
+  onEnd: () => void;
+  side: EditorPanelSide;
+}) {
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const target = event.currentTarget;
+    target.setPointerCapture(event.pointerId);
+    const startX = event.clientX;
+    const startWidth = getStartWidth();
+    const handleMove = (moveEvent: PointerEvent) => {
+      const delta =
+        (side === 'left'
+          ? moveEvent.clientX - startX
+          : startX - moveEvent.clientX) / 16;
+      onResize(startWidth + delta);
+    };
+    const handleUp = () => {
+      target.removeEventListener('pointermove', handleMove);
+      target.removeEventListener('pointerup', handleUp);
+      target.removeEventListener('pointercancel', handleUp);
+      onEnd();
+    };
+    target.addEventListener('pointermove', handleMove);
+    target.addEventListener('pointerup', handleUp);
+    target.addEventListener('pointercancel', handleUp);
+  };
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        'absolute inset-y-0 z-10 w-3 cursor-col-resize touch-none',
+        side === 'left' ? 'right-0' : 'left-0'
+      )}
+      onPointerDown={handlePointerDown}
+    />
   );
 }
 function EditorSheetCloseButton({
@@ -196,6 +261,29 @@ export function EditorSidePanel({
     setOpen: setStoredOpen,
   } = useStoredPanelOpen(storageKey);
   const open = controlledOpen ?? storedOpen;
+  const [widthRem, setWidthRem] = React.useState(() =>
+    readStoredPanelWidth(storageKey, parseWidthRem(widthClassName))
+  );
+  const widthRef = React.useRef(widthRem);
+  widthRef.current = widthRem;
+  const handleResize = React.useCallback((width: number) => {
+    setWidthRem(
+      Math.min(
+        PANEL_MAX_WIDTH_REM,
+        Math.max(PANEL_MIN_WIDTH_REM, width)
+      )
+    );
+  }, []);
+  const handleResizeEnd = React.useCallback(() => {
+    try {
+      window.localStorage.setItem(
+        `${storageKey}_width`,
+        String(widthRef.current)
+      );
+    } catch {
+      // Width preference is lost; the default width still applies.
+    }
+  }, [storageKey]);
   const setOpen = React.useCallback(
     (nextOpen: boolean) => {
       setStoredOpen(nextOpen);
@@ -216,7 +304,7 @@ export function EditorSidePanel({
             onOpenChange={setOpen}
             open={open}
             side={side}
-            widthClassName={widthClassName}
+            widthRem={widthRem}
           />
         )}
 
@@ -248,9 +336,15 @@ export function EditorSidePanel({
               data-token-drag-cancel-zone='true'
               className={cn(
                 'pxl-panel absolute top-8 bottom-12 z-40 flex flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-xl',
-                side === 'left' ? 'left-2' : 'right-2',
-                widthClassName
-              )}>
+                side === 'left' ? 'left-2' : 'right-2'
+              )}
+              style={{ width: `${widthRem}rem` }}>
+              <PanelResizeHandle
+                getStartWidth={() => widthRef.current}
+                onResize={handleResize}
+                onEnd={handleResizeEnd}
+                side={side}
+              />
               {children}
             </aside>
           )
