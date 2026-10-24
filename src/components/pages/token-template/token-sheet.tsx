@@ -29,7 +29,7 @@ import { useObjectUrl } from '@/hooks/use-object-url';
 import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
-import { compressImage } from '@/utils/image-upload';
+import { compressImage, trimTransparentImage } from '@/utils/image-upload';
 import { tokenTypeAccentClasses } from '@/utils/token-sheet-styles';
 
 export {
@@ -110,7 +110,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     setUploading(true);
     try {
       const data = new FormData();
-      data.set('file', await compressImage(file));
+      data.set('file', await compressImage(await trimTransparentImage(file)));
       const uploaded = await uploadAsset({ data });
       setUploadedIcon({ id: uploaded.id, file });
       form.setFieldValue('iconAssetId', uploaded.id);
