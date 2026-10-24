@@ -107,7 +107,7 @@ export function MapTokenMarker({
   return (
     <div
       ref={movementRef}
-      className='pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2'
+      className='pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-popover shadow-lg shadow-black/40 ring-1 ring-foreground/60'
       style={{
         left: (token.posX + gridSize / 2) * cellSize,
         top: (token.posY + gridSize / 2) * cellSize,
@@ -124,7 +124,7 @@ export function MapTokenMarker({
             aria-pressed={selected}
             data-map-token='true'
             className={cn(
-              'flex items-center justify-center rounded-full border bg-popover text-sm font-bold uppercase',
+              'flex items-center justify-center rounded-full border-2 bg-popover text-sm font-bold uppercase',
               !disableDrag && 'touch-none',
               canEdit && !disableDrag
                 ? 'cursor-grab active:cursor-grabbing'
@@ -154,7 +154,7 @@ export function MapTokenMarker({
             style={{
               width: markerSize,
               height: markerSize,
-              fontSize: cellSize * gridSize * 0.3,
+              fontSize: cellSize * gridSize * 0.5,
               transform: `rotate(${rotation.previewRotation}deg)`,
             }}
             type='button'>
