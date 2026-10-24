@@ -5,6 +5,7 @@ import {
   COLLECTION_RESET_CHANNEL,
   collectionChanges,
 } from '@/server/collection-sync';
+import { waitForCollectionSyncReady } from '@/server/collection-sync-listener';
 import { joinPresence, listPresence } from '@/server/presence';
 import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
 import { syncListenInputSchema } from '@/utils/schemas/presence/validation';
@@ -42,6 +43,10 @@ export const syncRouter = router({
         ? joinPresence(input.mapId, ctx.auth.user.id, signal, input.clientId)
         : undefined;
       try {
+        // Wait until this instance is LISTENing before the first snapshot, so a
+        // change committed during the connection window can't be missed. Skips
+        // the wait when the listener is already live or in a failed/backoff state.
+        await waitForCollectionSyncReady();
         yield {
           channel: null,
           presence: input.mapId ? listPresence(input.mapId) : undefined,

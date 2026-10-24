@@ -22,6 +22,7 @@ import {
   COLLECTION_RESET_CHANNEL,
   collectionChanges,
 } from '@/server/collection-sync';
+import { waitForCollectionSyncReady } from '@/server/collection-sync-listener';
 import { joinPresence } from '@/server/presence';
 import { RefetchChannel } from '@/utils/refetch-channels';
 import {
@@ -217,6 +218,11 @@ export const sessionScreenRouter = router({
         ? joinPresence(currentMapId, ctx.auth.user.id, signal, input.clientId)
         : undefined;
       try {
+        // Wait until this instance is LISTENing before the first snapshot, so a
+        // change committed during the connection window can't be missed. Skips
+        // the wait (no added latency) when the listener is already live or is in
+        // a failed/backoff state.
+        await waitForCollectionSyncReady();
         yield { kind: 'refresh' as const, channel: null as string | null };
         for await (const { channel } of events) {
           if (
