@@ -5,6 +5,7 @@ import {
   Lock,
   MessageSquareText,
   Pencil,
+  ScrollText,
   Swords,
   Users,
   X,
@@ -17,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { MapRole } from '@/db/schemas/enums/validation';
+import type { GmHelperNote } from '@/db/schemas/gm-helper-note/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { Note } from '@/db/schemas/note/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
@@ -250,10 +252,12 @@ export function EditorSidebarContent({
   canCreateNote,
   canManageNotes,
   className,
+  gmHelperNotes,
   map,
   notes,
   onCreateNote,
   onDeleteNote,
+  onFocusGmHelper,
   onFocusNote,
   onFocusToken,
   selectedTokenIds,
@@ -268,10 +272,12 @@ export function EditorSidebarContent({
   canCreateNote: boolean;
   canManageNotes: boolean;
   className?: string;
+  gmHelperNotes: GmHelperNote[];
   map?: MapWithChunks;
   notes: Note[];
   onCreateNote: (input: NoteComposerInput) => void;
   onDeleteNote: (noteId: string) => void;
+  onFocusGmHelper: (note: GmHelperNote) => void;
   onFocusNote: (note: Note) => void;
   onFocusToken: (token: PlacedToken, append?: boolean) => void;
   selectedTokenIds: ReadonlySet<string>;
@@ -284,6 +290,7 @@ export function EditorSidebarContent({
   userId?: string;
 }) {
   const { t } = useLingui();
+  const closePanel = useEditorSidePanelClose();
   const { trpc } = useRouteContext({
     from: '/_protected',
   });
@@ -318,7 +325,7 @@ export function EditorSidebarContent({
         <div className='mt-7 space-y-2 p-2 sm:mt-0'>
           <Accordion
             className='space-y-2'
-            defaultValue={['shared-with', 'notes', 'tokens']}
+            defaultValue={['shared-with', 'notes', 'gm-notes', 'tokens']}
             type='multiple'>
             <SidebarPanel
               count={sharedCount}
@@ -349,6 +356,44 @@ export function EditorSidebarContent({
                 userId={userId}
               />
             </SidebarPanel>
+
+            {canManageNotes && (
+              <SidebarPanel
+                count={gmHelperNotes.length}
+                icon={<ScrollText className='size-4' />}
+                title={t`GM notes`}
+                value='gm-notes'>
+                {gmHelperNotes.length ? (
+                  <ul className='space-y-1'>
+                    {gmHelperNotes.map((note) => {
+                      const name = note.name;
+                      return (
+                        <li key={note.id}>
+                          <button
+                            className='flex w-full min-w-0 items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left hover:bg-accent/60 focus-visible:outline-ring'
+                            aria-label={t`Focus ${name} on map`}
+                            title={name}
+                            onClick={() => {
+                              onFocusGmHelper(note);
+                              closePanel?.();
+                            }}
+                            type='button'>
+                            <span className='min-w-0 truncate text-sm text-foreground'>
+                              {name}
+                            </span>
+                            <span className='shrink-0 text-[10px] text-muted-foreground'>
+                              ({note.posX}, {note.posY})
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <EmptyPanelText>{t`No notes yet.`}</EmptyPanelText>
+                )}
+              </SidebarPanel>
+            )}
 
             <SidebarPanel
               count={tokens.length}
