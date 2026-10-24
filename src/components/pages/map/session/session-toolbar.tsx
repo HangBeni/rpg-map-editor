@@ -14,6 +14,7 @@ import {
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import BlockerDialog from '@/components/blocker-dialog';
 import { SessionMapPicker } from '@/components/pages/dashboard/session-map-picker';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useUnsavedChangesBlocker } from '@/hooks/use-unsaved-changes-blocker';
 import type { AppRouter } from '@/trpc/routers';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
@@ -113,6 +115,19 @@ export function SessionToolbar({
     form.store,
     (state) => state.values.sourceMapId
   );
+  const formDirty = useSelector(form.store, (state) => state.isDirty);
+  const {
+    blockerOpen,
+    requestClose,
+    cancel: cancelBlocker,
+    confirm: confirmBlocker,
+  } = useUnsavedChangesBlocker(
+    () => formDirty,
+    () => {
+      setAddOpen(false);
+      form.reset();
+    }
+  );
 
   return (
     <div className='absolute top-15 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center'>
@@ -167,8 +182,12 @@ export function SessionToolbar({
           <Dialog
             open={addOpen}
             onOpenChange={(next) => {
-              setAddOpen(next);
-              if (!next) form.reset();
+              if (next) {
+                setAddOpen(true);
+                return;
+              }
+              if (adding) return;
+              requestClose();
             }}>
             <Button
               type='button'
@@ -240,6 +259,14 @@ export function SessionToolbar({
           <SharePopover mapId={mapId} sessionId={session.id} />
         </div>
       )}
+      <BlockerDialog
+        open={blockerOpen}
+        onCancel={cancelBlocker}
+        onProceed={confirmBlocker}
+        title={t`Discard unsaved changes?`}
+        confirmLabel={t`Discard changes`}
+        destructive
+      />
     </div>
   );
 }

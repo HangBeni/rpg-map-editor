@@ -6,6 +6,7 @@ import { Move, Pencil, Send, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import BlockerDialog from '@/components/blocker-dialog';
 import { Button } from '@/components/ui/button';
 import {
   Carousel,
@@ -34,6 +35,7 @@ import {
   type GmHelperNote,
 } from '@/db/schemas/gm-helper-note/validation';
 import { useObjectUrl } from '@/hooks/use-object-url';
+import { useUnsavedChangesBlocker } from '@/hooks/use-unsaved-changes-blocker';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
 import { getGmHelperNoteFormDefaults } from '@/utils/gm-helper-note';
@@ -222,6 +224,12 @@ export function GmHelperNoteDialog({
     },
   });
   const { files } = useSelector(form.store, (state) => state.values);
+  const {
+    blockerOpen,
+    requestClose,
+    cancel: cancelBlocker,
+    confirm: confirmBlocker,
+  } = useUnsavedChangesBlocker(() => editing && form.state.isDirty, close);
   const previewUrl = useObjectUrl(files?.[0] ?? undefined);
   const mediaSource =
     previewUrl ??
@@ -230,13 +238,15 @@ export function GmHelperNoteDialog({
     undefined;
 
   const cancelEdit = () => {
-    if (!note) {
-      close();
-      return;
-    }
-    void discardUpload();
-    form.reset();
-    setEditing(false);
+    requestClose(() => {
+      if (!note) {
+        close();
+        return;
+      }
+      void discardUpload();
+      form.reset();
+      setEditing(false);
+    });
   };
 
   const present = () => {
@@ -296,238 +306,248 @@ export function GmHelperNoteDialog({
   };
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) close();
-      }}>
-      <DialogContent
-        showCloseButton={!pending}
-        className={cn(
-          'flex flex-col border-0 bg-folio-paper text-folio-ink sm:max-w-2xl',
-          editing && 'max-h-[90dvh] overflow-hidden',
-          !editing && note?.kind === 'text' && 'select-none'
-        )}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          if (opener.current?.isConnected) opener.current.focus();
+    <>
+      <Dialog
+        open
+        onOpenChange={(open) => {
+          if (!open) requestClose();
         }}>
-        {editing ? (
-          <DialogHeader className='shrink-0 pr-7'>
-            <DialogTitle className='flex items-center gap-3 font-sans text-lg leading-snug'>
-              {note ? t`Edit GM note` : t`Place GM note`}
-            </DialogTitle>
-            <DialogDescription>
-              {t`Private to GMs. Reveal content using the player presentation actions.`}
-            </DialogDescription>
-          </DialogHeader>
-        ) : (
-          note && (
-            <>
-              <div className='flex shrink-0 items-start justify-between gap-4 pr-7'>
-                <div className='flex min-w-0 items-center gap-3'>
-                  <div className='min-w-0'>
-                    <DialogTitle className='truncate font-sans text-lg leading-snug'>
-                      {note.name}
-                    </DialogTitle>
-                    <DialogDescription className='text-folio-muted'>
-                      {note.kind !== 'text' && note.description
-                        ? note.description
-                        : t`GM note · private`}
-                    </DialogDescription>
+        <DialogContent
+          showCloseButton={!pending}
+          className={cn(
+            'flex flex-col border-0 bg-folio-paper text-folio-ink sm:max-w-2xl',
+            editing && 'max-h-[90dvh] overflow-hidden',
+            !editing && note?.kind === 'text' && 'select-none'
+          )}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (opener.current?.isConnected) opener.current.focus();
+          }}>
+          {editing ? (
+            <DialogHeader className='shrink-0 pr-7'>
+              <DialogTitle className='flex items-center gap-3 font-sans text-lg leading-snug'>
+                {note ? t`Edit GM note` : t`Place GM note`}
+              </DialogTitle>
+              <DialogDescription>
+                {t`Private to GMs. Reveal content using the player presentation actions.`}
+              </DialogDescription>
+            </DialogHeader>
+          ) : (
+            note && (
+              <>
+                <div className='flex shrink-0 items-start justify-between gap-4 pr-7'>
+                  <div className='flex min-w-0 items-center gap-3'>
+                    <div className='min-w-0'>
+                      <DialogTitle className='truncate font-sans text-lg leading-snug'>
+                        {note.name}
+                      </DialogTitle>
+                      <DialogDescription className='text-folio-muted'>
+                        {note.kind !== 'text' && note.description
+                          ? note.description
+                          : t`GM note · private`}
+                      </DialogDescription>
+                    </div>
+                  </div>
+                  <div className='flex shrink-0 items-center gap-1'>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant='ghost'
+                          size='icon'
+                          aria-label={t`Move`}
+                          disabled={pending}
+                          onClick={() => {
+                            audioRef.current?.pause();
+                            requestClose(() => onMove(note));
+                          }}>
+                          <Move aria-hidden='true' className='size-4' />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t`Move`}</TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant='ghost'
+                          size='icon'
+                          aria-label={t`Edit`}
+                          disabled={pending}
+                          onClick={() => {
+                            audioRef.current?.pause();
+                            setEditing(true);
+                            setSelection(null);
+                          }}>
+                          <Pencil aria-hidden='true' className='size-4' />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t`Edit`}</TooltipContent>
+                    </Tooltip>
                   </div>
                 </div>
-                <div className='flex shrink-0 items-center gap-1'>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant='ghost'
-                        size='icon'
-                        aria-label={t`Move`}
-                        disabled={pending}
-                        onClick={() => {
-                          audioRef.current?.pause();
-                          onMove(note);
-                        }}>
-                        <Move aria-hidden='true' className='size-4' />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t`Move`}</TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant='ghost'
-                        size='icon'
-                        aria-label={t`Edit`}
-                        disabled={pending}
-                        onClick={() => {
-                          audioRef.current?.pause();
-                          setEditing(true);
-                          setSelection(null);
-                        }}>
-                        <Pencil aria-hidden='true' className='size-4' />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t`Edit`}</TooltipContent>
-                  </Tooltip>
-                </div>
-              </div>
-              <Separator className='bg-folio-rule' />
-            </>
-          )
-        )}
-        {editing ? (
-          <GmHelperNoteForm
-            form={form}
-            note={note}
-            pending={pending}
-            discardUpload={discardUpload}
-            cancelEdit={cancelEdit}
-            mediaSource={mediaSource}
-            images={mediaQuery.data?.images}
-          />
-        ) : (
-          note && (
-            <>
-              <div
-                className={cn(
-                  'grid max-h-[70dvh] min-h-0 gap-4 overflow-y-auto pr-1',
-                  note.kind === 'audio' && 'h-10 overflow-hidden'
-                )}>
-                {note.kind === 'text' ? (
-                  <>
-                    <NoteMarkdown
-                      ref={setTextElement}
-                      tabIndex={0}
-                      source={note.textBody ?? ''}
-                      noteId={note.id}
-                      className='max-h-[50dvh] overflow-y-auto py-2 font-folio-display text-xl leading-9 select-text'
-                    />
-                    {(!!sessionId || !!selection?.text.trim()) && (
-                      <div className='grid gap-2 border-t border-folio-rule pt-4'>
-                        <p className='text-xs text-folio-muted'>
-                          {selection?.text.trim() && sessionId
-                            ? t`Players will see this excerpt:`
-                            : t`Selected text:`}
-                        </p>
-                        {selection?.text.trim() && (
-                          <blockquote className='max-h-32 overflow-auto border-l-2 border-folio-rule pl-3 text-sm whitespace-pre-wrap'>
-                            {selection.text}
-                          </blockquote>
-                        )}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    {mediaQuery.isPending && (
-                      <p
-                        role='status'
-                        className='text-sm text-folio-muted'>{t`Loading media…`}</p>
-                    )}
-                    {mediaQuery.isError ? (
-                      <div
-                        role='alert'
-                        className='flex items-center gap-2 text-sm'>
-                        <span>{t`Media could not be loaded.`}</span>
-                        <Button
-                          size='sm'
-                          variant='outline'
-                          onClick={() =>
-                            mediaQuery.refetch()
-                          }>{t`Retry`}</Button>
-                      </div>
-                    ) : note.kind === 'image' ? (
-                      <Carousel
-                        key={note.id}
-                        opts={{
-                          loop: (mediaQuery.data?.images?.length ?? 0) > 1,
-                        }}>
-                        <CarouselContent>
-                          {mediaQuery.data?.images?.map((img, i) => (
-                            <CarouselItem key={i}>
-                              <img
-                                alt={img.altText ?? ''}
-                                className='mx-auto max-h-[50svh] max-w-full object-contain'
-                                src={img.url ?? undefined}
-                              />
-                            </CarouselItem>
-                          ))}
-                        </CarouselContent>
-                        {(mediaQuery.data?.images?.length ?? 0) > 1 && (
-                          <>
-                            <CarouselPrevious className='left-0 z-10 border-0' />
-                            <CarouselNext className='right-0 z-10 border-0' />
-                          </>
-                        )}
-                      </Carousel>
-                    ) : (
-                      <audio
-                        ref={audioRef}
-                        aria-label={t`Audio preview for GM`}
-                        className='h-fit w-full'
-                        controls
-                        preload='metadata'
-                        src={mediaSource}
+                <Separator className='bg-folio-rule' />
+              </>
+            )
+          )}
+          {editing ? (
+            <GmHelperNoteForm
+              form={form}
+              note={note}
+              pending={pending}
+              discardUpload={discardUpload}
+              cancelEdit={cancelEdit}
+              mediaSource={mediaSource}
+              images={mediaQuery.data?.images}
+            />
+          ) : (
+            note && (
+              <>
+                <div
+                  className={cn(
+                    'grid max-h-[70dvh] min-h-0 gap-4 overflow-y-auto pr-1',
+                    note.kind === 'audio' && 'h-10 overflow-hidden'
+                  )}>
+                  {note.kind === 'text' ? (
+                    <>
+                      <NoteMarkdown
+                        ref={setTextElement}
+                        tabIndex={0}
+                        source={note.textBody ?? ''}
+                        noteId={note.id}
+                        className='max-h-[50dvh] overflow-y-auto py-2 font-folio-display text-xl leading-9 select-text'
                       />
-                    )}
-                  </>
-                )}
-              </div>
-              <DialogFooter className='shrink-0 gap-3 border-t border-folio-rule pt-4'>
-                {confirmDelete ? (
-                  <>
-                    <p className='mr-auto self-center text-sm'>{t`Delete this note?`}</p>
-                    <Button
-                      disabled={pending}
-                      variant='outline'
-                      onClick={() =>
-                        setConfirmDelete(false)
-                      }>{t`Cancel`}</Button>
-                    <Button
-                      disabled={pending}
-                      variant='destructive'
-                      onClick={deleteNote}>{t`Delete note`}</Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      disabled={pending}
-                      variant='ghost'
-                      className='mr-auto text-destructive'
-                      onClick={() => setConfirmDelete(true)}>
-                      <Trash2 aria-hidden='true' className='size-4' />
-                      {t`Delete`}
-                    </Button>
-                    {sessionId && (
-                      <div className='flex flex-col items-end gap-2'>
-                        <Button
-                          disabled={
-                            pending ||
-                            !canPresent ||
-                            (note.kind === 'text' && !selectionValid)
-                          }
-                          onClick={present}>
-                          <Send aria-hidden='true' className='size-4' />
-                          {note.kind === 'text'
-                            ? t`Show selection to players`
-                            : note.kind === 'image'
-                              ? t`Show picture to players`
-                              : t`Play for players`}
-                        </Button>
-                        {!canPresent && (
-                          <p className='text-xs text-folio-muted'>{t`Share this map with the session before presenting its notes.`}</p>
-                        )}
-                      </div>
-                    )}
-                  </>
-                )}
-              </DialogFooter>
-            </>
-          )
-        )}
-      </DialogContent>
-    </Dialog>
+                      {(!!sessionId || !!selection?.text.trim()) && (
+                        <div className='grid gap-2 border-t border-folio-rule pt-4'>
+                          <p className='text-xs text-folio-muted'>
+                            {selection?.text.trim() && sessionId
+                              ? t`Players will see this excerpt:`
+                              : t`Selected text:`}
+                          </p>
+                          {selection?.text.trim() && (
+                            <blockquote className='max-h-32 overflow-auto border-l-2 border-folio-rule pl-3 text-sm whitespace-pre-wrap'>
+                              {selection.text}
+                            </blockquote>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {mediaQuery.isPending && (
+                        <p
+                          role='status'
+                          className='text-sm text-folio-muted'>{t`Loading media…`}</p>
+                      )}
+                      {mediaQuery.isError ? (
+                        <div
+                          role='alert'
+                          className='flex items-center gap-2 text-sm'>
+                          <span>{t`Media could not be loaded.`}</span>
+                          <Button
+                            size='sm'
+                            variant='outline'
+                            onClick={() =>
+                              mediaQuery.refetch()
+                            }>{t`Retry`}</Button>
+                        </div>
+                      ) : note.kind === 'image' ? (
+                        <Carousel
+                          key={note.id}
+                          opts={{
+                            loop: (mediaQuery.data?.images?.length ?? 0) > 1,
+                          }}>
+                          <CarouselContent>
+                            {mediaQuery.data?.images?.map((img, i) => (
+                              <CarouselItem key={i}>
+                                <img
+                                  alt={img.altText ?? ''}
+                                  className='mx-auto max-h-[50svh] max-w-full object-contain'
+                                  src={img.url ?? undefined}
+                                />
+                              </CarouselItem>
+                            ))}
+                          </CarouselContent>
+                          {(mediaQuery.data?.images?.length ?? 0) > 1 && (
+                            <>
+                              <CarouselPrevious className='left-0 z-10 border-0' />
+                              <CarouselNext className='right-0 z-10 border-0' />
+                            </>
+                          )}
+                        </Carousel>
+                      ) : (
+                        <audio
+                          ref={audioRef}
+                          aria-label={t`Audio preview for GM`}
+                          className='h-fit w-full'
+                          controls
+                          preload='metadata'
+                          src={mediaSource}
+                        />
+                      )}
+                    </>
+                  )}
+                </div>
+                <DialogFooter className='shrink-0 gap-3 border-t border-folio-rule pt-4'>
+                  {confirmDelete ? (
+                    <>
+                      <p className='mr-auto self-center text-sm'>{t`Delete this note?`}</p>
+                      <Button
+                        disabled={pending}
+                        variant='outline'
+                        onClick={() =>
+                          setConfirmDelete(false)
+                        }>{t`Cancel`}</Button>
+                      <Button
+                        disabled={pending}
+                        variant='destructive'
+                        onClick={deleteNote}>{t`Delete note`}</Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        disabled={pending}
+                        variant='ghost'
+                        className='mr-auto text-destructive'
+                        onClick={() => setConfirmDelete(true)}>
+                        <Trash2 aria-hidden='true' className='size-4' />
+                        {t`Delete`}
+                      </Button>
+                      {sessionId && (
+                        <div className='flex flex-col items-end gap-2'>
+                          <Button
+                            disabled={
+                              pending ||
+                              !canPresent ||
+                              (note.kind === 'text' && !selectionValid)
+                            }
+                            onClick={present}>
+                            <Send aria-hidden='true' className='size-4' />
+                            {note.kind === 'text'
+                              ? t`Show selection to players`
+                              : note.kind === 'image'
+                                ? t`Show picture to players`
+                                : t`Play for players`}
+                          </Button>
+                          {!canPresent && (
+                            <p className='text-xs text-folio-muted'>{t`Share this map with the session before presenting its notes.`}</p>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </DialogFooter>
+              </>
+            )
+          )}
+        </DialogContent>
+      </Dialog>
+      <BlockerDialog
+        open={blockerOpen}
+        onCancel={cancelBlocker}
+        onProceed={confirmBlocker}
+        title={t`Discard unsaved changes?`}
+        confirmLabel={t`Discard changes`}
+        destructive
+      />
+    </>
   );
 }
