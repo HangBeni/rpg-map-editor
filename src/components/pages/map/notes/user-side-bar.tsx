@@ -398,7 +398,7 @@ export function UserSideBar(
       side='left'
       storageKey='map_editor_left_user_panel_open'
       title={t`Details`}
-      widthClassName='w-64'>
+      widthClassName='w-92'>
       <EditorSidebarContent
         className='h-full'
         scrollAreaClassName='h-full'

@@ -109,11 +109,13 @@ function EditorPanelToggle({
   onOpenChange,
   open,
   side,
+  widthClassName,
 }: {
   label: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
   side: EditorPanelSide;
+  widthClassName: string;
 }) {
   const Icon =
     side === 'left'
@@ -123,11 +125,10 @@ function EditorPanelToggle({
       : open
         ? PanelRightClose
         : PanelRightOpen;
-  const offset = open
-    ? side === 'left'
-      ? 'calc(16rem + 1rem)'
-      : 'calc(23rem + 1rem)'
-    : '0.75rem';
+  // Tailwind spacing classes are 0.25rem per unit (w-92 = 23rem).
+  const widthMatch = /w-(\d+)/.exec(widthClassName);
+  const widthRem = widthMatch ? Number(widthMatch[1]) * 0.25 : 16;
+  const offset = open ? `calc(${widthRem}rem + 1rem)` : '0.75rem';
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -215,6 +216,7 @@ export function EditorSidePanel({
             onOpenChange={setOpen}
             open={open}
             side={side}
+            widthClassName={widthClassName}
           />
         )}
 
