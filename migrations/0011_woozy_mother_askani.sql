@@ -1,8 +1,8 @@
-ALTER TABLE "token_instance" DROP CONSTRAINT "token_instance_owner_id_user_id_fk";
+ALTER TABLE "token_instance" DROP CONSTRAINT IF EXISTS "token_instance_owner_id_user_id_fk";
 --> statement-breakpoint
-DROP INDEX "map_chunk_map_id_idx";--> statement-breakpoint
-DROP INDEX "token_template_created_by_idx";--> statement-breakpoint
-DROP INDEX "token_instance_map_id_idx";--> statement-breakpoint
+DROP INDEX IF EXISTS "map_chunk_map_id_idx";--> statement-breakpoint
+DROP INDEX IF EXISTS "token_template_created_by_idx";--> statement-breakpoint
+DROP INDEX IF EXISTS "token_instance_map_id_idx";--> statement-breakpoint
 ALTER TABLE "token_instance" ALTER COLUMN "owner_id" DROP NOT NULL;--> statement-breakpoint
 ALTER TABLE "token_template" ADD COLUMN IF NOT EXISTS "modified_by" text;--> statement-breakpoint
 ALTER TABLE "token_instance" ADD COLUMN IF NOT EXISTS "modified_by" text;--> statement-breakpoint

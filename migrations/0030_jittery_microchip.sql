@@ -27,7 +27,7 @@ SET "image_asset_ids" = ARRAY["asset_id"]
 WHERE "kind" = 'image' AND "asset_id" IS NOT NULL;
 
 -- Drop old content check and add new one
-ALTER TABLE "gm_helper_note" DROP CONSTRAINT "gm_helper_note_content_check";
+ALTER TABLE "gm_helper_note" DROP CONSTRAINT IF EXISTS "gm_helper_note_content_check";
 ALTER TABLE "gm_helper_note" ADD CONSTRAINT "gm_helper_note_content_check" CHECK (
   ("kind" = 'text' AND "text_body" IS NOT NULL AND "asset_id" IS NULL AND "alt_text" IS NULL AND "image_asset_ids" = '{}'::text[])
   OR ("kind" = 'image' AND "text_body" IS NULL AND "asset_id" IS NULL AND cardinality("image_asset_ids") > 0)
@@ -44,7 +44,7 @@ SET "image_asset_ids" = ARRAY["asset_id"]
 WHERE "kind" = 'image' AND "asset_id" IS NOT NULL;
 
 -- Drop old content check and add new one
-ALTER TABLE "gm_session_cue" DROP CONSTRAINT "gm_session_cue_content_check";
+ALTER TABLE "gm_session_cue" DROP CONSTRAINT IF EXISTS "gm_session_cue_content_check";
 ALTER TABLE "gm_session_cue" ADD CONSTRAINT "gm_session_cue_content_check" CHECK (
   ("kind" = 'text' AND "text_body" IS NOT NULL AND "asset_id" IS NULL AND "image_asset_ids" = '{}'::text[])
   OR ("kind" = 'image' AND "asset_id" IS NULL AND "text_body" IS NULL AND cardinality("image_asset_ids") > 0)
@@ -53,7 +53,7 @@ ALTER TABLE "gm_session_cue" ADD CONSTRAINT "gm_session_cue_content_check" CHECK
 );
 --> statement-breakpoint
 -- Add image_index >= 0 to status check
-ALTER TABLE "gm_session_cue" DROP CONSTRAINT "gm_session_cue_status_check";
+ALTER TABLE "gm_session_cue" DROP CONSTRAINT IF EXISTS "gm_session_cue_status_check";
 ALTER TABLE "gm_session_cue" ADD CONSTRAINT "gm_session_cue_status_check" CHECK (
   ("status" = 'playing' AND "position_ms" >= 0 AND "image_index" >= 0)
   OR ("status" = 'paused' AND "position_ms" >= 0 AND "image_index" >= 0)

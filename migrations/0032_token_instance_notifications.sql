@@ -240,7 +240,7 @@ CREATE OR REPLACE TRIGGER collection_changed AFTER INSERT OR UPDATE OR DELETE ON
 FOR EACH ROW EXECUTE FUNCTION public.notify_persisted_collection_change();
 
 --> statement-breakpoint
-ALTER TABLE public.gm_session_cue DROP CONSTRAINT gm_session_cue_status_check;
+ALTER TABLE public.gm_session_cue DROP CONSTRAINT IF EXISTS gm_session_cue_status_check;
 --> statement-breakpoint
 ALTER TABLE public.gm_session_cue ADD CONSTRAINT gm_session_cue_status_check CHECK (
   status IN ('waiting', 'playing', 'paused', 'cleared') AND position_ms >= 0 AND image_index >= 0 AND revision > 0

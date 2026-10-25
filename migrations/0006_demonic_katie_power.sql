@@ -1,1 +1,1 @@
-DROP TABLE "sso_provider" CASCADE;
+DROP TABLE IF EXISTS "sso_provider" CASCADE;

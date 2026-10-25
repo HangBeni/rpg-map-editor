@@ -19,5 +19,5 @@ BEGIN
 END $$;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "map_fog_group_map_id_idx" ON "map_fog_group" USING btree ("map_id");
 --> statement-breakpoint
-DROP TABLE "map_fog_chunk";--> statement-breakpoint
-DROP TYPE "public"."fog_state";
+DROP TABLE IF EXISTS "map_fog_chunk";--> statement-breakpoint
+DROP TYPE IF EXISTS "public"."fog_state";
