@@ -12,8 +12,6 @@ import {
   Scripts,
 } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 import type * as React from 'react';
 
 import { FormSaveHotkey } from '@/components/app-form';
@@ -125,8 +123,6 @@ function RootDocument({
         )}
         <Scripts />
         <Toaster />
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   );

@@ -86,11 +86,11 @@ export function useGmSessionAudio({
 
   // Re-sync only when the cue itself changes (or sound is toggled), not on
   // every refetch: pausing and seeking live playback on unrelated updates
-  // (e.g. the GM stepping an image) causes audible lag and tearing. The URL is a
-  // delivery detail (re-signed per server instance) and is excluded so a
-  // URL-only change does not re-sync playback.
+  // (e.g. the GM stepping an image) causes audible lag and tearing.
   const syncKey = audio
-    ? `${audio.id}:${audio.revision}:${audio.status}:${soundEnabled ? 1 : 0}`
+    ? `${audio.id}:${audio.revision}:${audio.status}:${audio.url}:${
+        soundEnabled ? 1 : 0
+      }`
     : null;
 
   useEffect(() => {

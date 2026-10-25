@@ -15,14 +15,7 @@ const globalForDb = globalThis as unknown as {
 
 const pool =
   globalForDb.pool ??
-  new Pool({
-    ...dbEnv.pooled,
-    // Serverless-friendly limits: small per-instance pool, bounded wait,
-    // idle connections released before Vercel suspension.
-    max: 5,
-    connectionTimeoutMillis: 5_000,
-    idleTimeoutMillis: 20_000,
-  });
+  new Pool(dbEnv.pooled);
 
 if (process.env.NODE_ENV !== 'production') {
   globalForDb.pool = pool;

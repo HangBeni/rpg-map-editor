@@ -15,7 +15,6 @@ import {
   wsLink,
 } from '@trpc/client';
 import type { TRPCClient } from '@trpc/client';
-import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import {
   createTRPCOptionsProxy,
   type TRPCOptionsProxy,
@@ -27,9 +26,8 @@ import NotFoundComponent from '@/components/not-found';
 import { Loader } from '@/components/ui/loader';
 import { routeTree } from '@/routeTree.gen';
 import { TRPCProvider } from '@/trpc/client';
-import { createContext } from '@/trpc/init';
 import { makeQueryClient } from '@/trpc/query-client';
-import { appRouter, type AppRouter } from '@/trpc/routers';
+import type { AppRouter } from '@/trpc/routers';
 import type { AuthType } from '@/utils/auth-utils';
 import { dynamicActivate } from '@/utils/lingui/i18n';
 import { getLocaleFromRequest } from '@/utils/lingui/i18n.server';
@@ -94,19 +92,6 @@ export function getRouter() {
         false: httpBatchStreamLink({
           transformer: superjson,
           url: `${getBaseUrl()}/api/trpc`,
-          fetch: createIsomorphicFn()
-            // SSR has no localhost HTTP server on Vercel.
-            .server((url: RequestInfo | URL, options?: RequestInit) =>
-              fetchRequestHandler({
-                endpoint: '/api/trpc',
-                req: new Request(url, options),
-                router: appRouter,
-                createContext,
-              })
-            )
-            .client((url: RequestInfo | URL, options?: RequestInit) =>
-              fetch(url, options)
-            ),
           async headers() {
             return getRequestHeaders();
           },

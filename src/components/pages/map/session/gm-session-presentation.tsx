@@ -44,14 +44,9 @@ export function GmSessionPresentation({
   const query = useQuery({
     ...trpc.gmSessionCue.getState.queryOptions({ sessionId }),
     retry: false,
-    // Multi-instance deployments can drop the NOTIFY that carries a cue change
-    // (fresh/suspended function instances), leaving this stale until the next
-    // WebSocket reconnect cycle (minutes on Vercel). Poll so a missed cue
-    // converges quickly. The audio sync key ignores URL-only refetches.
-    refetchInterval: 15_000,
-    // The session screen's subscription invalidates this query on `:gmPresentation`
-    // changes, so a window-focus refetch is redundant and made the GM panel reload
-    // on every refocus.
+    // Driven by the session screen's subscription (which invalidates this query on
+    // `:gmPresentation` changes), so a window-focus refetch is redundant and made the
+    // GM panel reload on every refocus.
   });
   const refresh = async () =>
     await queryClient.invalidateQueries(
