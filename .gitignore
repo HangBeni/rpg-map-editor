@@ -5,7 +5,10 @@ yarn.lock
 .DS_Store
 .cache
 .env
+.env.local
 .env.vercel
+.env.production
+backups/
 .ocli
 .vercel
 .output

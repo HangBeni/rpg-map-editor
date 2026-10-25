@@ -11,7 +11,7 @@ import { z } from 'zod';
 
 const dbFields = z.object({
   POSTGRES_HOST: z.string().min(1).trim(),
-  POSTGRES_PORT: z.coerce.number().int().positive(),
+  POSTGRES_PORT: z.coerce.number().int().min(1).max(65535),
   POSTGRES_USER: z.string().min(1).trim(),
   POSTGRES_PASSWORD: z.string().min(1).trim(),
   POSTGRES_DB: z.string().min(1).trim(),
@@ -61,7 +61,10 @@ function fromEnv(): { pooled: DbConnection; direct: DbConnection } {
       };
     }
     if (fields.success) {
-      return { pooled: { connectionString: url }, direct: toConnection(fields.data) };
+      return {
+        pooled: { connectionString: url },
+        direct: toConnection(fields.data),
+      };
     }
     throw new Error(
       'DATABASE_URL is set but neither DATABASE_URL_UNPOOLED nor the POSTGRES_* variables are; set the direct Neon endpoint for migrations and the sync listener.'

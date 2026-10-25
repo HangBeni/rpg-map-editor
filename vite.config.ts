@@ -11,12 +11,12 @@ import { z } from 'zod';
 export default defineConfig(() => {
   const env = z
     .object({
-      PORT: z.coerce.number().int().positive().optional(),
+      PORT: z.coerce.number().int().min(1).max(65535).default(3000),
       VITE_PUBLIC_AUTH_BASE_URL: z.url().min(1).trim(),
     })
     .parse(loadEnv('', process.cwd(), ''));
   return {
-    server: { port: env.PORT, host: true },
+    server: { port: env.PORT, host: true, strictPort: true },
     plugins: [
       devtools(),
       lingui(),

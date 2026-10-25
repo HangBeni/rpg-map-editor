@@ -1,0 +1,13 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:{$PORT:3000}
+}
+
+{$S3_DOMAIN} {
+	# Preserve the Host, object path and query string used in S3 signatures.
+	reverse_proxy rustfs:9000
+}
