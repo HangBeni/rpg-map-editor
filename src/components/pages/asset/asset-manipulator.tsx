@@ -1,11 +1,16 @@
 import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
-import { useNavigate, useRouteContext } from '@tanstack/react-router';
+import {
+  useBlocker,
+  useNavigate,
+  useRouteContext,
+} from '@tanstack/react-router';
 import { ArrowLeft, Crop, RotateCcw, RotateCw, Save } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import BlockerDialog from '@/components/blocker-dialog';
 import { Button } from '@/components/ui/button';
 import { manipulateAsset } from '@/server/manipulate-asset';
 import { useAppForm } from '@/utils/form';
@@ -61,6 +66,8 @@ export function AssetManipulator({
     },
     onSuccess: async () => {
       toast.success(t`Manipulated image saved`);
+      // Reset before navigating so the blocker below does not intercept it.
+      form.reset();
       await queryClient.invalidateQueries({
         queryKey: trpc.asset.list.queryKey(),
       });
@@ -85,6 +92,11 @@ export function AssetManipulator({
     },
   });
   const { rotation, crop } = useSelector(form.store, (state) => state.values);
+  const { proceed, reset, status } = useBlocker({
+    shouldBlockFn: () => form.state.isDirty,
+    enableBeforeUnload: () => form.state.isDirty,
+    withResolver: true,
+  });
   const setCrop = (
     value: CropRect | null | ((previous: CropRect | null) => CropRect | null)
   ) => form.setFieldValue('crop', value);
@@ -270,6 +282,11 @@ export function AssetManipulator({
         the result is saved as a new image.
       `}
       </p>
+      <BlockerDialog
+        open={status === 'blocked'}
+        onCancel={() => reset?.()}
+        onProceed={() => proceed?.()}
+      />
     </form.Form>
   );
 }

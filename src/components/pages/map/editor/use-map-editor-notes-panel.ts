@@ -40,7 +40,7 @@ export function useMapEditorNotesPanel({
     'createNote' | 'deleteNote' | 'selectCell' | 'selectToken' | 'updateNote'
   >;
 }) {
-  const onFocusNote = (note: Note) => {
+  const onFocusNote = (note: Pick<Note, 'posX' | 'posY'>) => {
     const cell = cells.find(
       (candidate) => candidate.x === note.posX && candidate.y === note.posY
     );

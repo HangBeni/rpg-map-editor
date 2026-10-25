@@ -1,11 +1,11 @@
-ALTER TABLE "map" ADD COLUMN "min_x" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
-ALTER TABLE "map" ADD COLUMN "min_y" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
-ALTER TABLE "map" ADD COLUMN "initial_width" integer DEFAULT 16 NOT NULL;--> statement-breakpoint
-ALTER TABLE "map" ADD COLUMN "initial_height" integer DEFAULT 16 NOT NULL;--> statement-breakpoint
-ALTER TABLE "map" ADD COLUMN "background_x" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
-ALTER TABLE "map" ADD COLUMN "background_y" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
-ALTER TABLE "map" ADD COLUMN "background_width" integer DEFAULT 16 NOT NULL;--> statement-breakpoint
-ALTER TABLE "map" ADD COLUMN "background_height" integer DEFAULT 16 NOT NULL;
+ALTER TABLE "map" ADD COLUMN IF NOT EXISTS "min_x" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "map" ADD COLUMN IF NOT EXISTS "min_y" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "map" ADD COLUMN IF NOT EXISTS "initial_width" integer DEFAULT 16 NOT NULL;--> statement-breakpoint
+ALTER TABLE "map" ADD COLUMN IF NOT EXISTS "initial_height" integer DEFAULT 16 NOT NULL;--> statement-breakpoint
+ALTER TABLE "map" ADD COLUMN IF NOT EXISTS "background_x" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "map" ADD COLUMN IF NOT EXISTS "background_y" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "map" ADD COLUMN IF NOT EXISTS "background_width" integer DEFAULT 16 NOT NULL;--> statement-breakpoint
+ALTER TABLE "map" ADD COLUMN IF NOT EXISTS "background_height" integer DEFAULT 16 NOT NULL;
 --> statement-breakpoint
 UPDATE "map" SET initial_width = width, initial_height = height, background_width = width, background_height = height;
 --> statement-breakpoint

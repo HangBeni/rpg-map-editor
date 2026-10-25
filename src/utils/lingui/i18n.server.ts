@@ -27,7 +27,8 @@ const getLocaleFromHeaders = (request: Request) => {
   return requestLocale && isValidLocale(requestLocale) ? requestLocale : null;
 };
 
-export function getLocaleFromRequest(request: Request) {
+export function getLocaleFromRequest(request?: Request) {
+  if (!request) return defaultLocale;
   return (
     getLocaleFromCookies(request) ??
     getLocaleFromHeaders(request) ??

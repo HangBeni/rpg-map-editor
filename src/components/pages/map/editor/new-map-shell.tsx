@@ -1,8 +1,13 @@
 import { t } from '@lingui/core/macro';
 import { useMutation } from '@tanstack/react-query';
-import { useNavigate, useRouteContext } from '@tanstack/react-router';
+import {
+  useBlocker,
+  useNavigate,
+  useRouteContext,
+} from '@tanstack/react-router';
 import { toast } from 'sonner';
 
+import BlockerDialog from '@/components/blocker-dialog';
 import {
   getDefaultMapValues,
   mapInsertSchema,
@@ -14,21 +19,6 @@ export function NewMapShell() {
   const { trpc, queryClient } = useRouteContext({
     from: '/_protected',
   });
-  const { mutateAsync: insert } = useMutation(
-    trpc.map.insert.mutationOptions({
-      onSuccess: async (data) => {
-        await queryClient.invalidateQueries({
-          queryKey: trpc.map.getMapById.queryKey(),
-        });
-        await navigate({
-          to: '/map/$id',
-          params: {
-            id: data,
-          },
-        });
-      },
-    })
-  );
   const form = useAppForm({
     defaultValues: getDefaultMapValues(),
     validators: {
@@ -45,6 +35,28 @@ export function NewMapShell() {
         }
       }
     },
+  });
+  const { mutateAsync: insert } = useMutation(
+    trpc.map.insert.mutationOptions({
+      onSuccess: async (data) => {
+        // Reset before navigating so the blocker below does not intercept it.
+        form.reset();
+        await queryClient.invalidateQueries({
+          queryKey: trpc.map.getMapById.queryKey(),
+        });
+        await navigate({
+          to: '/map/$id',
+          params: {
+            id: data,
+          },
+        });
+      },
+    })
+  );
+  const { proceed, reset, status } = useBlocker({
+    shouldBlockFn: () => form.state.isDirty,
+    enableBeforeUnload: () => form.state.isDirty,
+    withResolver: true,
   });
   return (
     <div className='relative z-10 flex size-full min-h-0 flex-col items-center overflow-y-auto px-4 pt-20 pb-24'>
@@ -74,6 +86,11 @@ export function NewMapShell() {
             {t`Create map`}
           </form.SubmitButton>
         </form.Form>
+        <BlockerDialog
+          open={status === 'blocked'}
+          onCancel={() => reset?.()}
+          onProceed={() => proceed?.()}
+        />
       </div>
     </div>
   );

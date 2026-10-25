@@ -1,4 +1,4 @@
-CREATE TABLE "gm_helper_note" (
+CREATE TABLE IF NOT EXISTS "gm_helper_note" (
 	"id" text PRIMARY KEY NOT NULL,
 	"map_id" text NOT NULL,
 	"created_by" text NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE "gm_helper_note" (
 );
 
 --> statement-breakpoint
-CREATE TABLE "gm_session_cue" (
+CREATE TABLE IF NOT EXISTS "gm_session_cue" (
 	"id" text PRIMARY KEY NOT NULL,
 	"session_id" text NOT NULL,
 	"map_id" text NOT NULL,
@@ -52,22 +52,85 @@ CREATE TABLE "gm_session_cue" (
 );
 
 --> statement-breakpoint
-ALTER TABLE "gm_helper_note" ADD CONSTRAINT "gm_helper_note_map_id_map_id_fk" FOREIGN KEY ("map_id") REFERENCES "public"."map"("id") ON DELETE cascade ON UPDATE no action;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public."gm_helper_note"'::regclass
+      AND conname = 'gm_helper_note_map_id_map_id_fk'
+  ) THEN
+    ALTER TABLE "gm_helper_note" ADD CONSTRAINT "gm_helper_note_map_id_map_id_fk" FOREIGN KEY ("map_id") REFERENCES "public"."map"("id") ON DELETE cascade ON UPDATE no action;
+  END IF;
+END $$;
 --> statement-breakpoint
-ALTER TABLE "gm_helper_note" ADD CONSTRAINT "gm_helper_note_created_by_user_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public."gm_helper_note"'::regclass
+      AND conname = 'gm_helper_note_created_by_user_id_fk'
+  ) THEN
+    ALTER TABLE "gm_helper_note" ADD CONSTRAINT "gm_helper_note_created_by_user_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;
+  END IF;
+END $$;
 --> statement-breakpoint
-ALTER TABLE "gm_helper_note" ADD CONSTRAINT "gm_helper_note_asset_id_asset_id_fk" FOREIGN KEY ("asset_id") REFERENCES "public"."asset"("id") ON DELETE restrict ON UPDATE no action;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public."gm_helper_note"'::regclass
+      AND conname = 'gm_helper_note_asset_id_asset_id_fk'
+  ) THEN
+    ALTER TABLE "gm_helper_note" ADD CONSTRAINT "gm_helper_note_asset_id_asset_id_fk" FOREIGN KEY ("asset_id") REFERENCES "public"."asset"("id") ON DELETE restrict ON UPDATE no action;
+  END IF;
+END $$;
 --> statement-breakpoint
-ALTER TABLE "gm_session_cue" ADD CONSTRAINT "gm_session_cue_session_id_game_session_id_fk" FOREIGN KEY ("session_id") REFERENCES "public"."game_session"("id") ON DELETE cascade ON UPDATE no action;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public."gm_session_cue"'::regclass
+      AND conname = 'gm_session_cue_session_id_game_session_id_fk'
+  ) THEN
+    ALTER TABLE "gm_session_cue" ADD CONSTRAINT "gm_session_cue_session_id_game_session_id_fk" FOREIGN KEY ("session_id") REFERENCES "public"."game_session"("id") ON DELETE cascade ON UPDATE no action;
+  END IF;
+END $$;
 --> statement-breakpoint
-ALTER TABLE "gm_session_cue" ADD CONSTRAINT "gm_session_cue_map_id_map_id_fk" FOREIGN KEY ("map_id") REFERENCES "public"."map"("id") ON DELETE cascade ON UPDATE no action;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public."gm_session_cue"'::regclass
+      AND conname = 'gm_session_cue_map_id_map_id_fk'
+  ) THEN
+    ALTER TABLE "gm_session_cue" ADD CONSTRAINT "gm_session_cue_map_id_map_id_fk" FOREIGN KEY ("map_id") REFERENCES "public"."map"("id") ON DELETE cascade ON UPDATE no action;
+  END IF;
+END $$;
 --> statement-breakpoint
-ALTER TABLE "gm_session_cue" ADD CONSTRAINT "gm_session_cue_helper_note_id_gm_helper_note_id_fk" FOREIGN KEY ("helper_note_id") REFERENCES "public"."gm_helper_note"("id") ON DELETE set null ON UPDATE no action;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public."gm_session_cue"'::regclass
+      AND conname = 'gm_session_cue_helper_note_id_gm_helper_note_id_fk'
+  ) THEN
+    ALTER TABLE "gm_session_cue" ADD CONSTRAINT "gm_session_cue_helper_note_id_gm_helper_note_id_fk" FOREIGN KEY ("helper_note_id") REFERENCES "public"."gm_helper_note"("id") ON DELETE set null ON UPDATE no action;
+  END IF;
+END $$;
 --> statement-breakpoint
-ALTER TABLE "gm_session_cue" ADD CONSTRAINT "gm_session_cue_asset_id_asset_id_fk" FOREIGN KEY ("asset_id") REFERENCES "public"."asset"("id") ON DELETE restrict ON UPDATE no action;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public."gm_session_cue"'::regclass
+      AND conname = 'gm_session_cue_asset_id_asset_id_fk'
+  ) THEN
+    ALTER TABLE "gm_session_cue" ADD CONSTRAINT "gm_session_cue_asset_id_asset_id_fk" FOREIGN KEY ("asset_id") REFERENCES "public"."asset"("id") ON DELETE restrict ON UPDATE no action;
+  END IF;
+END $$;
 --> statement-breakpoint
-CREATE INDEX "gm_helper_note_map_id_idx" ON "gm_helper_note" USING btree ("map_id");
+CREATE INDEX IF NOT EXISTS "gm_helper_note_map_id_idx" ON "gm_helper_note" USING btree ("map_id");
 --> statement-breakpoint
-CREATE INDEX "gm_session_cue_map_idx" ON "gm_session_cue" USING btree ("map_id");
+CREATE INDEX IF NOT EXISTS "gm_session_cue_map_idx" ON "gm_session_cue" USING btree ("map_id");
 --> statement-breakpoint
-CREATE UNIQUE INDEX "gm_session_cue_session_slot_idx" ON "gm_session_cue" USING btree ("session_id","slot");
+CREATE UNIQUE INDEX IF NOT EXISTS "gm_session_cue_session_slot_idx" ON "gm_session_cue" USING btree ("session_id","slot");

@@ -1,5 +1,4 @@
 /// <reference types="vite/client" />
-
 import { msg } from '@lingui/core/macro';
 import { TanStackDevtools } from '@tanstack/react-devtools';
 import { FormDevtoolsPanel } from '@tanstack/react-form-devtools';
@@ -29,7 +28,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     return { auth };
   },
   loader: async ({ context: { i18n } }) => {
-    return { title: i18n._(msg`RPG map editor`) };
+    return { title: `Realm Forge — ${i18n._(msg`RPG map editor`)}` };
   },
   head: ({ loaderData }) => ({
     meta: [
@@ -43,16 +42,31 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       {
         title: loaderData?.title,
       },
+      { name: 'application-name', content: 'Realm Forge' },
+      { name: 'theme-color', content: '#1c1927' },
+      { name: 'robots', content: 'noindex, follow' },
     ],
     links: [
       { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+      {
+        rel: 'preconnect',
+        href: 'https://fonts.gstatic.com',
+        crossOrigin: 'anonymous',
+      },
       {
         rel: 'stylesheet',
         href: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Figtree:wght@300..900&display=swap',
       },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.ico' },
+      { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+      { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/favicon.png' },
+      {
+        rel: 'apple-touch-icon',
+        sizes: '180x180',
+        href: '/apple-touch-icon.png',
+      },
+      { rel: 'manifest', href: '/site.webmanifest' },
     ],
   }),
   shellComponent: RootComponent,

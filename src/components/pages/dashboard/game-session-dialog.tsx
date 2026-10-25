@@ -1,10 +1,15 @@
 import { t } from '@lingui/core/macro';
 import { useMutation } from '@tanstack/react-query';
-import { useNavigate, useRouteContext } from '@tanstack/react-router';
+import {
+  useBlocker,
+  useNavigate,
+  useRouteContext,
+} from '@tanstack/react-router';
 import { Swords } from 'lucide-react';
 import { type ReactElement, useState } from 'react';
 import { toast } from 'sonner';
 
+import BlockerDialog from '@/components/blocker-dialog';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -45,6 +50,8 @@ export default function GameSessionDialog({
         await queryClient.invalidateQueries({
           queryKey: trpc.gameSession.list.queryKey(),
         });
+        // Reset before navigating so the blocker below does not intercept it.
+        form.reset();
         setOpen(false);
         await navigate({
           to: '/session/$sessionId',
@@ -57,45 +64,62 @@ export default function GameSessionDialog({
       }
     },
   });
+  const { proceed, reset, status } = useBlocker({
+    shouldBlockFn: () => form.state.isDirty,
+    enableBeforeUnload: () => form.state.isDirty,
+    withResolver: true,
+  });
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {trigger ?? (
-          <Button
-            aria-label='Play'
-            className='rounded-full'
-            type='button'
-            variant='ghost'
-            size='icon'>
-            <Swords className='size-4' />
-          </Button>
-        )}
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t`Set new session`}</DialogTitle>
-        </DialogHeader>
-        <form.Form form={form} className='grid gap-4' noValidate>
-          <form.AppField name='name'>
-            {({ TextField }) => <TextField />}
-          </form.AppField>
-          <form.AppField name='sourceMapId'>
-            {({ state, setValue }) =>
-              open && (
-                <SessionMapPicker
-                  value={state.value}
-                  onChange={setValue}
-                  disabled={isPending}
-                />
-              )
-            }
-          </form.AppField>
-          <form.SubmitButton disabled={isPending || form.state.isSubmitting}>
-            {t`Start session`}
-          </form.SubmitButton>
-        </form.Form>
-      </DialogContent>
-    </Dialog>
+    <>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) form.reset();
+        }}>
+        <DialogTrigger asChild>
+          {trigger ?? (
+            <Button
+              aria-label='Play'
+              className='rounded-full'
+              type='button'
+              variant='ghost'
+              size='icon'>
+              <Swords className='size-4' />
+            </Button>
+          )}
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t`Set new session`}</DialogTitle>
+          </DialogHeader>
+          <form.Form form={form} className='grid gap-4' noValidate>
+            <form.AppField name='name'>
+              {({ TextField }) => <TextField />}
+            </form.AppField>
+            <form.AppField name='sourceMapId'>
+              {({ state, setValue }) =>
+                open && (
+                  <SessionMapPicker
+                    value={state.value}
+                    onChange={setValue}
+                    disabled={isPending}
+                  />
+                )
+              }
+            </form.AppField>
+            <form.SubmitButton disabled={isPending || form.state.isSubmitting}>
+              {t`Start session`}
+            </form.SubmitButton>
+          </form.Form>
+        </DialogContent>
+      </Dialog>
+      <BlockerDialog
+        open={status === 'blocked'}
+        onCancel={() => reset?.()}
+        onProceed={() => proceed?.()}
+      />
+    </>
   );
 }

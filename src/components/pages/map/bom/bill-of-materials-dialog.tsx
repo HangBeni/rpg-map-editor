@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { LoaderCircle } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import BlockerDialog from '@/components/blocker-dialog';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
+import { useUnsavedChangesBlocker } from '@/hooks/use-unsaved-changes-blocker';
 
 import { BuildPlanEditor } from './bill-of-materials-editor';
 
@@ -31,22 +32,20 @@ export function BillOfMaterialsDialog({
   const { t } = useLingui();
   const { trpc } = useRouteContext({ from: '/_protected' });
   const query = useQuery(trpc.billOfMaterials.get.queryOptions({ mapId }));
-  const dirtyRef = useRef(false);
-  const [confirmClose, setConfirmClose] = useState(false);
-  const requestClose = () => {
-    if (dirtyRef.current) setConfirmClose(true);
-    else onClose();
-  };
-  const setDirtyRef = useCallback((dirty: boolean) => {
-    dirtyRef.current = dirty;
-  }, []);
+  const [dirty, setDirty] = useState(false);
+  const {
+    blockerOpen,
+    requestClose,
+    cancel: cancelBlocker,
+    confirm: confirmBlocker,
+  } = useUnsavedChangesBlocker(() => dirty, onClose);
   return (
     <Dialog
       open
       onOpenChange={(next) => {
         if (!next) requestClose();
       }}>
-      <DialogContent className='flex h-[96dvh] max-h-[96dvh] flex-col gap-3 overflow-y-auto p-3 sm:max-w-[96vw] sm:p-5 min-[900px]:overflow-hidden 2xl:max-w-360'>
+      <DialogContent className='flex h-[96dvh] max-h-[96dvh] flex-col gap-3 overflow-y-auto p-3 min-[900px]:overflow-hidden sm:max-w-[96vw] sm:p-5 2xl:max-w-360'>
         <DialogHeader className='shrink-0 pr-6 text-left'>
           <DialogTitle className='flex flex-wrap items-center gap-2'>
             {name}
@@ -80,14 +79,14 @@ export function BillOfMaterialsDialog({
             initial={query.data}
             latestVersion={query.data.version}
             map={map}
-            onDirtyChange={setDirtyRef}
+            onDirtyChange={setDirty}
             onClose={requestClose}
           />
         )}
         <BlockerDialog
-          open={confirmClose}
-          onCancel={() => setConfirmClose(false)}
-          onProceed={onClose}
+          open={blockerOpen}
+          onCancel={cancelBlocker}
+          onProceed={confirmBlocker}
           title={t`Discard unsaved changes?`}
           confirmLabel={t`Discard changes`}
           destructive

@@ -2,7 +2,7 @@ import { Client } from 'pg';
 import { z } from 'zod';
 
 import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
-import { serverEnv } from '@/utils/server-env';
+import { dbEnv } from '@/utils/db-env';
 
 import {
   COLLECTION_RESET_CHANNEL,
@@ -15,6 +15,7 @@ type SyncState = {
   retry?: ReturnType<typeof setTimeout>;
   retryDelay: number;
   stopped: boolean;
+  ready?: boolean;
 };
 
 const globalForSync = globalThis as typeof globalThis & {
@@ -24,6 +25,47 @@ const state: SyncState = (globalForSync.collectionSync ??= {
   retryDelay: 1_000,
   stopped: false,
 });
+
+// Waiters blocked on the listener becoming live (see waitForCollectionSyncReady).
+const readyWaiters = new Set<() => void>();
+
+function setReady(ready: boolean) {
+  state.ready = ready;
+  if (ready) {
+    readyWaiters.forEach((wake) => wake());
+    readyWaiters.clear();
+  }
+}
+
+/**
+ * Resolve once this instance's LISTEN connection is live, so a caller can take an
+ * initial snapshot that no subsequent change can outrun. Resolves `false`
+ * without waiting when the listener is in a failed/backoff state (no active
+ * connect), so a broken connection never blocks a subscription; times out if a
+ * connect hangs.
+ */
+export function waitForCollectionSyncReady(timeoutMs = 5_000): Promise<boolean> {
+  if (state.ready) return Promise.resolve(true);
+  if (!state.connecting) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    let done = false;
+    const wake = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      readyWaiters.delete(wake);
+      resolve(true);
+    };
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      readyWaiters.delete(wake);
+      resolve(false);
+    }, timeoutMs);
+    readyWaiters.add(wake);
+    if (state.ready) wake();
+  });
+}
 const collectionChangeSchema = z.object({
   channel: z
     .string()
@@ -53,13 +95,9 @@ export function startCollectionSync() {
 
 function connectListener() {
   if (state.stopped || state.client || state.connecting) return;
+  // Direct (unpooled) connection: the pooled endpoint does not support LISTEN.
   const client = new Client({
-    host: serverEnv.POSTGRES_HOST,
-    port: serverEnv.POSTGRES_PORT,
-    user: serverEnv.POSTGRES_USER,
-    password: serverEnv.POSTGRES_PASSWORD,
-    database: serverEnv.POSTGRES_DB,
-    ssl: serverEnv.POSTGRES_SSL,
+    ...dbEnv.direct,
     application_name: 'rpg-collection-sync',
     connectionTimeoutMillis: 10_000,
   });
@@ -67,6 +105,7 @@ function connectListener() {
   const disconnect = () => {
     if (state.client !== client) return;
     state.client = undefined;
+    setReady(false);
     void client.end().catch(() => {});
     scheduleReconnect();
   };
@@ -93,6 +132,7 @@ function connectListener() {
       await client.query('LISTEN collection_changed');
       if (state.client !== client || state.stopped) return;
       state.retryDelay = 1_000;
+      setReady(true);
       publishCollectionChange(COLLECTION_RESET_CHANNEL);
     } catch (error) {
       console.error('Could not connect collection sync listener', error);

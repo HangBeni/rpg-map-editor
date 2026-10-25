@@ -14,13 +14,11 @@ const DEMO_USERS = {
   admin: {
     name: 'Admin',
     email: 'admin@justsapit.hu',
-    role: 'admin' as const,
     password: 'admin-password',
   },
   user: {
     name: 'User',
     email: 'user@justsapit.hu',
-    role: 'user' as const,
     password: 'user-password',
   },
 };
@@ -44,7 +42,6 @@ const ensureDemoUser = async (
             displayUsername: input.name,
             email: input.email,
             emailVerified: true,
-            role: input.role,
           })
           .returning()
       )[0];

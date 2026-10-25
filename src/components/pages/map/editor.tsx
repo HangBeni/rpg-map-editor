@@ -151,7 +151,16 @@ export default function MapEditor(props: MapEditorProps) {
         onDragStart={handleDragStart}
         sensors={sensors}>
         <div className='absolute inset-0'>
-          <UserSideBar sessionId={sessionId} {...sidebarProps} />
+          <UserSideBar
+            sessionId={sessionId}
+            gmHelperNotes={gmHelpers.notes}
+            onFocusGmHelper={(note) => {
+              gmHelpers.cancel();
+              setShowHelperNotes(true);
+              sidebarProps.onFocusNote(note);
+            }}
+            {...sidebarProps}
+          />
           <FogPanel fog={fog} tool={tool} setTool={changeTool} />
 
           <main className='absolute inset-0 bg-workspace'>

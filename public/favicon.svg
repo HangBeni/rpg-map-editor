@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Realm Forge</title>
+  <rect width="512" height="512" rx="104" fill="#1c1927"/>
+  <path d="M256 66 422 162V350L256 446 90 350V162Z" fill="#302c3e" stroke="#e9bd65" stroke-width="22" stroke-linejoin="round"/>
+  <path d="M256 66 154 208H358ZM90 162 154 208 90 350M422 162 358 208 422 350M154 208 256 390 358 208M90 350 256 390 422 350M256 390V446" fill="none" stroke="#e9bd65" stroke-width="14" stroke-linejoin="round"/>
+</svg>

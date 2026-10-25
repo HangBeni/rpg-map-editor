@@ -1,1 +1,1 @@
-DROP TABLE "map_presence" CASCADE;
+DROP TABLE IF EXISTS "map_presence" CASCADE;

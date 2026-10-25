@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute, Link, redirect } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import z from 'zod';
 
@@ -118,6 +118,14 @@ function RouteComponent() {
                 {t`Sign In`}
               </form.SubmitButton>
             </form.Form>
+            <p className='text-center text-sm text-muted-foreground'>
+              {t`Don't have an account?`}{" "}
+              <Link
+                to='/sign-up'
+                className='font-medium text-foreground underline underline-offset-4'>
+                {t`Sign up`}
+              </Link>
+            </p>
           </div>
         </div>
       </div>

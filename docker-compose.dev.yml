@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
     ports:
-      - '${POSTGRES_PORT:-5432}:5432'
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -17,15 +17,28 @@ services:
       timeout: 5s
       retries: 20
 
+  # Docker creates this nested volume mount as root; RustFS runs as 10001.
+  rustfs-init:
+    image: rustfs/rustfs:1.0.3
+    user: '0:0'
+    entrypoint: ['chown']
+    command: ['-R', '10001:10001', '/data/rustfs0']
+    volumes:
+      - rustfs_data:/data/rustfs0
+    restart: 'no'
+
   rustfs:
     image: rustfs/rustfs:1.0.3
+    depends_on:
+      rustfs-init:
+        condition: service_completed_successfully
     environment:
       RUSTFS_ADDRESS: 0.0.0.0:9000
       RUSTFS_VOLUMES: /data/rustfs0
       RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:-rustfsadmin}
       RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:-rustfsadmin}
     ports:
-      - '9000:9000'
+      - '127.0.0.1:${S3_PORT:-9000}:9000'
     volumes:
       - rustfs_data:/data/rustfs0
     healthcheck:

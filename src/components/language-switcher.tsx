@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useNavigate } from '@tanstack/react-router';
+import { useRouter } from '@tanstack/react-router';
 import { Languages } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -14,12 +14,12 @@ import type { Locale } from '@/utils/lingui/locales';
 import { changeLanguage } from '@/utils/lingui/update-language';
 
 export function LanguageSwitcher() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { i18n, t } = useLingui();
 
   const switchLanguage = async (lang: Locale) => {
     await changeLanguage(lang);
-    await navigate({ to: '.' });
+    await router.invalidate();
   };
 
   return (
