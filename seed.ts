@@ -13,12 +13,12 @@ type SeedTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 const DEMO_USERS = {
   admin: {
     name: 'Admin',
-    email: 'admin@justsapit.hu',
+    email: 'admin@mail.hu',
     password: 'admin-password',
   },
   user: {
     name: 'User',
-    email: 'user@justsapit.hu',
+    email: 'user@mail.hu',
     password: 'user-password',
   },
 };
