@@ -17,8 +17,21 @@ services:
       timeout: 5s
       retries: 20
 
+  # Docker creates this nested volume mount as root; RustFS runs as 10001.
+  rustfs-init:
+    image: rustfs/rustfs:1.0.3
+    user: '0:0'
+    entrypoint: ['chown']
+    command: ['-R', '10001:10001', '/data/rustfs0']
+    volumes:
+      - rustfs_data:/data/rustfs0
+    restart: 'no'
+
   rustfs:
     image: rustfs/rustfs:1.0.3
+    depends_on:
+      rustfs-init:
+        condition: service_completed_successfully
     environment:
       RUSTFS_ADDRESS: 0.0.0.0:9000
       RUSTFS_VOLUMES: /data/rustfs0
