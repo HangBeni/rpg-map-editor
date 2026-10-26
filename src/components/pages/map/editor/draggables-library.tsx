@@ -60,11 +60,14 @@ export function DraggablesSidebar(
         className='min-h-0 flex-1'
         onValueChange={(tab) => setActiveTab(tab as DraggablesSidebarTabs)}
         value={playMode ? 'tokens' : activeTab}>
-        <TabsList className='w-full flex-wrap rounded-none group-data-[orientation=horizontal]/tabs:h-auto *:min-h-11 *:min-w-max'>
+        <TabsList className='w-full flex-wrap rounded-none *:min-w-max group-data-[orientation=horizontal]/tabs:h-auto'>
           {baseTabs
             .filter((tab) => !playMode || tab.value === 'tokens')
             .map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value}>
+              // h-11 overrides the base h-[calc(100%-1px)]: a percentage height
+              // resolves against the whole (wrapped) list, making each trigger
+              // as tall as every row and overflowing onto the content below.
+              <TabsTrigger key={tab.value} value={tab.value} className='h-11'>
                 {tab.label}
               </TabsTrigger>
             ))}
