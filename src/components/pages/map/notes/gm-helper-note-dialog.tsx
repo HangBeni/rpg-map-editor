@@ -338,7 +338,7 @@ export function GmHelperNoteDialog({
                 <div className='flex shrink-0 items-start justify-between gap-4 pr-7'>
                   <div className='flex min-w-0 items-center gap-3'>
                     <div className='min-w-0'>
-                      <DialogTitle className='truncate font-sans text-lg leading-snug'>
+                      <DialogTitle className='font-sans text-lg leading-snug'>
                         {note.name}
                       </DialogTitle>
                       <DialogDescription className='text-folio-muted'>
@@ -402,10 +402,7 @@ export function GmHelperNoteDialog({
             note && (
               <>
                 <div
-                  className={cn(
-                    'grid max-h-[70dvh] min-h-0 gap-4 overflow-y-auto pr-1',
-                    note.kind === 'audio' && 'h-10 overflow-hidden'
-                  )}>
+                  className='grid max-h-[70dvh] min-h-0 gap-4 overflow-y-auto pr-1'>
                   {note.kind === 'text' ? (
                     <>
                       <NoteMarkdown
@@ -477,7 +474,7 @@ export function GmHelperNoteDialog({
                         <audio
                           ref={audioRef}
                           aria-label={t`Audio preview for GM`}
-                          className='h-fit w-full'
+                          className='w-full'
                           controls
                           preload='metadata'
                           src={mediaSource}
