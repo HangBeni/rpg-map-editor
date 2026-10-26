@@ -150,6 +150,9 @@ msgstr "A map editor for tabletop roleplaying games"
 msgid "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
 msgstr "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
 
+msgid "A session owner or GM is still in the session"
+msgstr "A session owner or GM is still in the session"
+
 msgid "A tile changed while this stroke was being edited."
 msgstr "A tile changed while this stroke was being edited."
 
@@ -502,6 +505,9 @@ msgstr "Could not change role"
 msgid "Could not delete GM note"
 msgstr "Could not delete GM note"
 
+msgid "Could not delete session"
+msgstr "Could not delete session"
+
 msgid "Could not export parts list"
 msgstr "Could not export parts list"
 
@@ -634,8 +640,15 @@ msgstr "Delete image"
 msgid "Delete note"
 msgstr "Delete note"
 
+msgid "Delete session"
+msgstr "Delete session"
+
 msgid "Delete this note?"
 msgstr "Delete this note?"
+
+#. placeholder {0}: deleteTarget.name
+msgid "Deleting {0} will disconnect the other players in it. This cannot be undone."
+msgstr "Deleting {0} will disconnect the other players in it. This cannot be undone."
 
 msgid "Description"
 msgstr "Description"
@@ -2051,6 +2064,9 @@ msgstr "Session audio"
 msgid "Session audio volume"
 msgstr "Session audio volume"
 
+msgid "Session deleted"
+msgstr "Session deleted"
+
 msgid "Session expired"
 msgstr "Session expired"
 
@@ -2068,6 +2084,9 @@ msgstr "Session name must be at most 60 characters"
 
 msgid "Session not available"
 msgstr "Session not available"
+
+msgid "Session not found"
+msgstr "Session not found"
 
 msgid "Session presentation is unavailable."
 msgstr "Session presentation is unavailable."

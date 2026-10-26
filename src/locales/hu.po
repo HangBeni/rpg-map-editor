@@ -134,6 +134,9 @@ msgstr "Térképszerkesztő asztali szerepjátékosoknak"
 msgid "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
 msgstr "A munkamenet a térkép élő, közös nézete. A játékmester vezeti a játékot, a játékosok saját nézettel csatlakoznak, a nézők pedig beavatkozás nélkül követhetik az eseményeket. Mindenki ugyanazt a térképet, tokeneket és ködöt látja, a változások pedig azonnal, valós időben jelennek meg, így nincs frissítős gomb, és senki sem marad le a táblától."
 
+msgid "A session owner or GM is still in the session"
+msgstr "A munkamenet tulajdonosa vagy a játékmester még mindig a munkamenetben van"
+
 msgid "A tile changed while this stroke was being edited."
 msgstr "A csempe megváltozott, miközben ezt szerkesztetted."
 
@@ -486,6 +489,9 @@ msgstr "Nem sikerült megváltoztatni a szerepet"
 msgid "Could not delete GM note"
 msgstr "A GM egyzetet nem sikerült törölni"
 
+msgid "Could not delete session"
+msgstr "Nem sikerült törölni a munkamenetet"
+
 msgid "Could not export parts list"
 msgstr "Az elemjegyzék exportálása sikertelen"
 
@@ -618,8 +624,15 @@ msgstr "Kép törlése"
 msgid "Delete note"
 msgstr "Jegyzet törlése"
 
+msgid "Delete session"
+msgstr "Munkamenet törlése"
+
 msgid "Delete this note?"
 msgstr "Törlöd ezt a jegyzetet?"
+
+#. placeholder {0}: deleteTarget.name
+msgid "Deleting {0} will disconnect the other players in it. This cannot be undone."
+msgstr "A(z) {0} törlése megszakítja a többi játékos kapcsolatát. Ezt nem lehet visszavonni."
 
 msgid "Description"
 msgstr "Leírás"
@@ -2035,6 +2048,9 @@ msgstr "Munkamenet hangja"
 msgid "Session audio volume"
 msgstr "Munkamenet hangereje"
 
+msgid "Session deleted"
+msgstr "A munkamenet törölve"
+
 msgid "Session expired"
 msgstr "A munkamenet lejárt"
 
@@ -2052,6 +2068,9 @@ msgstr "A munkamenet neve legfeljebb 60 karakter lehet"
 
 msgid "Session not available"
 msgstr "A munkamenet nem érhető el"
+
+msgid "Session not found"
+msgstr "A munkamenet nem található"
 
 msgid "Session presentation is unavailable."
 msgstr "A munkamenet bemutatója nem érhető el."
