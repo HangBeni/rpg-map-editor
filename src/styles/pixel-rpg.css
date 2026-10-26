@@ -344,6 +344,12 @@
     box-shadow: 4px 4px 0 var(--pxl-drop);
     font-family: var(--font-sans);
   }
+
+  /* Sonner's own description color follows the OS theme (theme='system'), which
+     can mismatch the app theme; keep it on the app palette for contrast. */
+  & [data-sonner-toast][data-styled='true'] [data-description] {
+    color: var(--muted-foreground);
+  }
 }
 
 /* Offset strokes leave actual stepped corners without clipping content or focus rings. */
