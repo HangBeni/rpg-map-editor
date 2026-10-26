@@ -96,7 +96,7 @@ export default function GameSessionDialog({
           </DialogHeader>
           <form.Form form={form} className='grid gap-4' noValidate>
             <form.AppField name='name'>
-              {({ TextField }) => <TextField />}
+              {({ TextField }) => <TextField label={t`Session name`} />}
             </form.AppField>
             <form.AppField name='sourceMapId'>
               {({ state, setValue }) =>

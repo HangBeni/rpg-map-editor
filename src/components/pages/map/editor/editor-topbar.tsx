@@ -59,7 +59,7 @@ export function EditorTopbar({
         aria-label={t`Go back`}
         className={cn(
           buttonVariants({ variant: 'ghost', size: 'icon' }),
-          'rounded-full'
+          'bg-transparent'
         )}>
         <ArrowLeft className='size-5' />
       </Link>
