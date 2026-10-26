@@ -16,13 +16,13 @@ type SeedUser = {
   emailVerified?: boolean;
 };
 
-const DEMO_USERS = {
+//The owner is seeded unverified so the
+// sign-in → verify-email → sign-in flow can be exercised;
+const USERS = {
   admin: {
     name: 'Admin',
     email: 'admin@mail.hu',
     password: 'admin-password',
-    // Bare 'admin'/'user' are taken in the shared local DB, so use project-
-    // distinct handles that still satisfy the username rule.
     username: 'rpgadmin',
   },
   user: {
@@ -31,38 +31,12 @@ const DEMO_USERS = {
     password: 'user-password',
     username: 'rpguser',
   },
-};
-
-// Auth-only test accounts (no demo maps). The owner is seeded unverified so the
-// sign-in → verify-email → sign-in flow can be exercised; the test user is a
-// plain verified account.
-const TEST_ACCOUNTS = {
   owner: {
     name: 'Owner',
     email: serverEnv.OWNER_EMAIL,
     password: 'owner-password',
     emailVerified: false,
   },
-  test: {
-    name: 'Teszt János',
-    email: 'teszt.janos@mail.hu',
-    password: 'test-password',
-    emailVerified: true,
-  },
-};
-
-// The local Postgres is shared across projects, so an email-derived username can
-// already be taken. Find the first free variant instead of failing on the unique
-// constraint.
-const findFreeUsername = async (tx: SeedTx, base: string): Promise<string> => {
-  for (let i = 0; i < 100; i++) {
-    const candidate = i === 0 ? base : `${base}_${i}`;
-    const taken = await tx.query.user.findFirst({
-      where: (table, { eq: userEq }) => userEq(table.username, candidate),
-    });
-    if (!taken) return candidate;
-  }
-  return `${base}_${ulid().slice(0, 6)}`;
 };
 
 const ensureDemoUser = async (tx: SeedTx, input: SeedUser) => {
@@ -72,10 +46,7 @@ const ensureDemoUser = async (tx: SeedTx, input: SeedUser) => {
 
   let user = existing;
   if (!user) {
-    const username = await findFreeUsername(
-      tx,
-      input.username ?? input.email.split('@')[0] ?? input.email
-    );
+    const username = input.username ?? input.email.split('@')[0] ?? input.email;
     user = (
       await tx
         .insert(schema.user)
@@ -219,27 +190,21 @@ const buildDemoMemberships = (input: { adminId: string; userId: string }) =>
 
 await db.transaction(async (tx) => {
   console.log('[⣷] Ensuring demo accounts exist...');
-  const admin = await ensureDemoUser(tx, DEMO_USERS.admin);
-  const user = await ensureDemoUser(tx, DEMO_USERS.user);
+  const admin = await ensureDemoUser(tx, USERS.admin);
+  const owner = await ensureDemoUser(tx, USERS.owner);
 
-  if (!admin || !user) {
+  if (!admin || !owner) {
     throw new Error('Failed to prepare demo users');
   }
-
-  console.log('[⣷] Ensuring test accounts exist...');
-  for (const account of Object.values(TEST_ACCOUNTS)) {
-    await ensureDemoUser(tx, account);
-  }
-
   const demoMaps = buildDemoMaps({
     adminId: admin.id,
     adminName: admin.name,
-    userId: user.id,
-    userName: user.name,
+    userId: owner.id,
+    userName: owner.name,
   });
   const demoMemberships = buildDemoMemberships({
     adminId: admin.id,
-    userId: user.id,
+    userId: owner.id,
   });
 
   console.log('[⣷] Ensuring dashboard demo maps exist...');
@@ -278,7 +243,7 @@ await db.transaction(async (tx) => {
   );
   const userOwned = await tx.$count(
     schema.map,
-    eq(schema.map.ownerId, user.id)
+    eq(schema.map.ownerId, owner.id)
   );
 
   console.log(
