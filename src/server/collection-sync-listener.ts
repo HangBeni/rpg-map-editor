@@ -1,8 +1,8 @@
 import { Client } from 'pg';
 import { z } from 'zod';
 
-import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
 import { dbEnv } from '@/utils/db-env';
+import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
 
 import {
   COLLECTION_RESET_CHANNEL,
@@ -44,7 +44,9 @@ function setReady(ready: boolean) {
  * connect), so a broken connection never blocks a subscription; times out if a
  * connect hangs.
  */
-export function waitForCollectionSyncReady(timeoutMs = 5_000): Promise<boolean> {
+export function waitForCollectionSyncReady(
+  timeoutMs = 5_000
+): Promise<boolean> {
   if (state.ready) return Promise.resolve(true);
   if (!state.connecting) return Promise.resolve(false);
   return new Promise((resolve) => {

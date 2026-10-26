@@ -6,7 +6,13 @@ import { RefreshCw, Users } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Loader } from '@/components/ui/loader';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -99,8 +105,7 @@ export function SessionList() {
             onClick={() => void refreshSessions()}
             disabled={isFetching}
             aria-label={t`Refresh active sessions`}>
-            <RefreshCw
-              className={cn('size-4', isFetching && 'animate-spin')} />
+            <RefreshCw className={cn('size-4', isFetching && 'animate-spin')} />
           </Button>
         </CardAction>
       </CardHeader>

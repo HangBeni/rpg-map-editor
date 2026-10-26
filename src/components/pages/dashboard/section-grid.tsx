@@ -141,7 +141,8 @@ export function SectionGrid<TData>({
             disabled={query.isFetching}
             aria-label={t`Refresh ${title}`}>
             <RefreshCw
-              className={cn('size-4', query.isFetching && 'animate-spin')} />
+              className={cn('size-4', query.isFetching && 'animate-spin')}
+            />
             {t`Refresh`}
           </Button>
           <VisibilityFilter value={visibility} onChange={onVisibilityChange} />

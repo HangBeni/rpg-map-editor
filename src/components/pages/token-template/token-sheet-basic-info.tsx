@@ -2,9 +2,9 @@ import { useLingui } from '@lingui/react/macro';
 import { Globe2, Images } from 'lucide-react';
 
 import { FileField } from '@/components/fields/file-field';
-import { QuantityStepper } from '@/components/quantity-stepper';
 import type { TokenMetadataFormApi } from '@/components/pages/token-template/metadata-section-tabs';
 import { TypeSelect } from '@/components/pages/token-template/type-select';
+import { QuantityStepper } from '@/components/quantity-stepper';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,

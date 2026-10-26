@@ -202,7 +202,7 @@ export function SharePopover({
                 <li
                   key={member.id}
                   className='flex items-center justify-between gap-2 text-xs'>
-                  <span className='min-w-0 break-words'>
+                  <span className='min-w-0 wrap-break-word'>
                     {getUserDisplayLabel(member)}
                   </span>
                   {member.role === 'owner' || member.role === 'gm' ? (

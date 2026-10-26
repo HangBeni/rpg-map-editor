@@ -46,7 +46,7 @@ function RouteComponent() {
       toast.success(
         emailVerified
           ? t`Account created! Redirecting...`
-          : t`Account created! Check your email before signing in.`,
+          : t`Account created! Check your email before signing in.`
       );
       navigate({
         reloadDocument: true,
@@ -66,10 +66,18 @@ function RouteComponent() {
     },
     validators: {
       onSubmit: z.object({
-        name: z.string().trim().min(1, {
-          error: () => t`Name is required`,
-        }),
-        username: z.string().trim().min(3).max(30).regex(/^[a-zA-Z0-9_.]+$/),
+        name: z
+          .string()
+          .trim()
+          .min(1, {
+            error: () => t`Name is required`,
+          }),
+        username: z
+          .string()
+          .trim()
+          .min(3)
+          .max(30)
+          .regex(/^[a-zA-Z0-9_.]+$/),
         email: z.string().trim().min(1).email(),
         password: z.string().min(8),
       }),
@@ -102,10 +110,7 @@ function RouteComponent() {
             <form.Form form={form} className='flex flex-col gap-6'>
               <form.AppField name='name'>
                 {(field) => (
-                  <field.TextField
-                    placeholder='Your name'
-                    label={t`Name`}
-                  />
+                  <field.TextField placeholder='Your name' label={t`Name`} />
                 )}
               </form.AppField>
               <form.AppField name='username'>

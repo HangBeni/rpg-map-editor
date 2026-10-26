@@ -14,10 +14,16 @@ import { Button } from '@/components/ui/button';
 import { useMapBoundsError } from '@/hooks/use-map-bounds-error';
 import { useMapDragHover } from '@/hooks/use-map-drag-hover';
 import { getAudioPeerId } from '@/utils/audio-peer';
+import {
+  isMapPlacementWithinBounds,
+  MAP_BOUNDS_ERROR,
+} from '@/utils/map-bounds';
 import { getHiddenFogTiles, isTokenVisibleThroughFog } from '@/utils/map-fog';
 import type { GridBounds } from '@/utils/map-grid';
-import { isMapPlacementWithinBounds, MAP_BOUNDS_ERROR } from '@/utils/map-bounds';
-import { getTokenGridSize, materializePlacedToken } from '@/utils/token-instance';
+import {
+  getTokenGridSize,
+  materializePlacedToken,
+} from '@/utils/token-instance';
 
 import { MapCanvas } from '../canvas/map-canvas';
 import { useMapEditorTileData } from '../editor/use-map-editor-tile-data';

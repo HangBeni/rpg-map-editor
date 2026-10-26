@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import {
@@ -10,6 +9,7 @@ import {
   Section,
   Text,
 } from '@react-email/components';
+import type { CSSProperties } from 'react';
 
 type Props = {
   children: React.ReactNode;
@@ -100,7 +100,7 @@ export default function Email({
           <Section style={footer}>
             <Text style={footerText}>
               {i18n.t(
-                msg`This email was sent automatically. Do not reply to this address.`,
+                msg`This email was sent automatically. Do not reply to this address.`
               )}
             </Text>
             <Text style={footerText}>

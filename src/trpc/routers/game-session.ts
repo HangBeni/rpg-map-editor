@@ -5,6 +5,7 @@ import { ulid } from 'ulidx';
 
 import { db } from '@/db';
 import { resolveSessionAccess } from '@/db/access';
+import { retrySerializationFailure } from '@/db/retry';
 import {
   gameSession,
   gmSessionCue,
@@ -22,7 +23,6 @@ import {
   startSessionInputSchema,
   switchSessionMapInputSchema,
 } from '@/db/schemas/game-session/validation';
-import { retrySerializationFailure } from '@/db/retry';
 import {
   joinSession,
   lockSession,

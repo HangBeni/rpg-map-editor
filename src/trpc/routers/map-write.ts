@@ -1,4 +1,3 @@
-import { MAP_BOUNDS_ERROR } from '@/utils/map-bounds';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, exists, inArray, or, sql } from 'drizzle-orm';
@@ -7,6 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { db } from '@/db';
 import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
 import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
+import { retrySerializationFailure } from '@/db/retry';
 import {
   asset,
   map,
@@ -27,7 +27,7 @@ import {
   tileStrokeSchema,
   type TileStrokeChange,
 } from '@/db/schemas/tile-definition/validation';
-import { retrySerializationFailure } from '@/db/retry';
+import { MAP_BOUNDS_ERROR } from '@/utils/map-bounds';
 import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
 
 import { protectedProcedure, router } from '../init';
@@ -45,140 +45,82 @@ export const mapWriteRouter = router({
         withMapBounds(
           input.mapId,
           async (tx, currentMap) => {
-          const imageAssetIds = [
-            ...new Set(
-              input.changes.flatMap(({ next }) => {
-                if (!next || typeof next !== 'object' || Array.isArray(next))
-                  return [];
-                const value = next as Record<string, unknown>;
-                return value.kind === 'texture' &&
-                  typeof value.assetId === 'string'
-                  ? [value.assetId]
-                  : [];
-              })
-            ),
-          ].sort();
-          if (imageAssetIds.length) {
-            const imageAssets = await tx
-              .select({ id: asset.id })
-              .from(asset)
-              .where(
-                and(
-                  inArray(asset.id, imageAssetIds),
-                  or(
-                    eq(asset.createdBy, auth.user.id),
-                    exists(
-                      tx
-                        .select({ id: tileDefinition.id })
-                        .from(tileDefinition)
-                        .innerJoin(
-                          tileShare,
-                          eq(tileShare.tileId, tileDefinition.id)
-                        )
-                        .where(
-                          and(
-                            eq(tileDefinition.assetId, asset.id),
-                            eq(tileShare.userId, auth.user.id)
+            const imageAssetIds = [
+              ...new Set(
+                input.changes.flatMap(({ next }) => {
+                  if (!next || typeof next !== 'object' || Array.isArray(next))
+                    return [];
+                  const value = next as Record<string, unknown>;
+                  return value.kind === 'texture' &&
+                    typeof value.assetId === 'string'
+                    ? [value.assetId]
+                    : [];
+                })
+              ),
+            ].sort();
+            if (imageAssetIds.length) {
+              const imageAssets = await tx
+                .select({ id: asset.id })
+                .from(asset)
+                .where(
+                  and(
+                    inArray(asset.id, imageAssetIds),
+                    or(
+                      eq(asset.createdBy, auth.user.id),
+                      exists(
+                        tx
+                          .select({ id: tileDefinition.id })
+                          .from(tileDefinition)
+                          .innerJoin(
+                            tileShare,
+                            eq(tileShare.tileId, tileDefinition.id)
                           )
-                        )
-                    ),
-                    // Placed textures belong to the map's content and remain
-                    // usable by its editors after library access is revoked.
-                    sql`EXISTS (
+                          .where(
+                            and(
+                              eq(tileDefinition.assetId, asset.id),
+                              eq(tileShare.userId, auth.user.id)
+                            )
+                          )
+                      ),
+                      // Placed textures belong to the map's content and remain
+                      // usable by its editors after library access is revoked.
+                      sql`EXISTS (
                     SELECT 1 FROM ${mapChunk}, jsonb_each(${mapChunk.tiles}) AS cell
                     WHERE ${mapChunk.mapId} = ${input.mapId}
                       AND cell.value->>'kind' = 'texture'
                       AND cell.value->>'assetId' = ${asset.id}
                   )`
+                    )
                   )
                 )
-              )
-              .orderBy(asset.id)
-              .for('share');
-            if (imageAssets.length !== imageAssetIds.length)
-              throw new TRPCError({ code: 'NOT_FOUND' });
-          }
-          const grouped = new Map<string, typeof input.changes>();
-          for (const change of input.changes) {
-            const chunkX = Math.floor(change.x / currentMap.chunkSize);
-            const chunkY = Math.floor(change.y / currentMap.chunkSize);
-            const groupKey = `${chunkX}:${chunkY}`;
-            const group = grouped.get(groupKey) ?? [];
-            group.push(change);
-            grouped.set(groupKey, group);
-          }
-
-          const changed: {
-            x: number;
-            y: number;
-            before: TileStrokeChange['expected'];
-            after: TileStrokeChange['next'];
-          }[] = [];
-          let expandsBounds = false;
-
-          for (const [groupKey, group] of grouped) {
-            const [chunkX, chunkY] = groupKey.split(':').map(Number);
-            const [chunk] = await tx
-              .select()
-              .from(mapChunk)
-              .where(
-                and(
-                  eq(mapChunk.mapId, input.mapId),
-                  eq(mapChunk.chunkX, chunkX!),
-                  eq(mapChunk.chunkY, chunkY!),
-                  eq(mapChunk.layer, 'terrain')
-                )
-              )
-              .for('update');
-            const tiles = { ...chunk?.tiles };
-            let chunkChanged = false;
-
-            for (const change of group) {
-              const localX = change.x - chunkX! * currentMap.chunkSize;
-              const localY = change.y - chunkY! * currentMap.chunkSize;
-              const key = `${localX},${localY}`;
-              const before = (
-                Object.hasOwn(tiles, key) ? tiles[key] : null
-              ) as TileStrokeChange['expected'];
-              if (!isDeepStrictEqual(before, change.expected))
-                throw new TRPCError({
-                  code: 'CONFLICT',
-                  message: i18n.t(
-                    msg`A tile changed while this stroke was being edited.`
-                  ),
-                });
-              if (isDeepStrictEqual(before, change.next)) continue;
-
-              if (change.next) {
-                assertPlayMapPosition(currentMap, change.x, change.y);
-                tiles[key] = change.next;
-                if (
-                  change.x < currentMap.minX ||
-                  change.x >= currentMap.minX + currentMap.width ||
-                  change.y < currentMap.minY ||
-                  change.y >= currentMap.minY + currentMap.height
-                )
-                  expandsBounds = true;
-              } else {
-                delete tiles[key];
-              }
-              chunkChanged = true;
-              changed.push({
-                x: change.x,
-                y: change.y,
-                before,
-                after: change.next,
-              });
+                .orderBy(asset.id)
+                .for('share');
+              if (imageAssets.length !== imageAssetIds.length)
+                throw new TRPCError({ code: 'NOT_FOUND' });
+            }
+            const grouped = new Map<string, typeof input.changes>();
+            for (const change of input.changes) {
+              const chunkX = Math.floor(change.x / currentMap.chunkSize);
+              const chunkY = Math.floor(change.y / currentMap.chunkSize);
+              const groupKey = `${chunkX}:${chunkY}`;
+              const group = grouped.get(groupKey) ?? [];
+              group.push(change);
+              grouped.set(groupKey, group);
             }
 
-            if (!chunkChanged) continue;
-            if (chunk) {
-              await tx
-                .update(mapChunk)
-                .set({
-                  tiles,
-                  version: sql`${mapChunk.version} + 1`,
-                })
+            const changed: {
+              x: number;
+              y: number;
+              before: TileStrokeChange['expected'];
+              after: TileStrokeChange['next'];
+            }[] = [];
+            let expandsBounds = false;
+
+            for (const [groupKey, group] of grouped) {
+              const [chunkX, chunkY] = groupKey.split(':').map(Number);
+              const [chunk] = await tx
+                .select()
+                .from(mapChunk)
                 .where(
                   and(
                     eq(mapChunk.mapId, input.mapId),
@@ -186,21 +128,79 @@ export const mapWriteRouter = router({
                     eq(mapChunk.chunkY, chunkY!),
                     eq(mapChunk.layer, 'terrain')
                   )
-                );
-            } else {
-              await tx.insert(mapChunk).values({
-                mapId: input.mapId,
-                chunkX: chunkX!,
-                chunkY: chunkY!,
-                layer: 'terrain',
-                tiles,
-                version: 1,
-              });
+                )
+                .for('update');
+              const tiles = { ...chunk?.tiles };
+              let chunkChanged = false;
+
+              for (const change of group) {
+                const localX = change.x - chunkX! * currentMap.chunkSize;
+                const localY = change.y - chunkY! * currentMap.chunkSize;
+                const key = `${localX},${localY}`;
+                const before = (
+                  Object.hasOwn(tiles, key) ? tiles[key] : null
+                ) as TileStrokeChange['expected'];
+                if (!isDeepStrictEqual(before, change.expected))
+                  throw new TRPCError({
+                    code: 'CONFLICT',
+                    message: i18n.t(
+                      msg`A tile changed while this stroke was being edited.`
+                    ),
+                  });
+                if (isDeepStrictEqual(before, change.next)) continue;
+
+                if (change.next) {
+                  assertPlayMapPosition(currentMap, change.x, change.y);
+                  tiles[key] = change.next;
+                  if (
+                    change.x < currentMap.minX ||
+                    change.x >= currentMap.minX + currentMap.width ||
+                    change.y < currentMap.minY ||
+                    change.y >= currentMap.minY + currentMap.height
+                  )
+                    expandsBounds = true;
+                } else {
+                  delete tiles[key];
+                }
+                chunkChanged = true;
+                changed.push({
+                  x: change.x,
+                  y: change.y,
+                  before,
+                  after: change.next,
+                });
+              }
+
+              if (!chunkChanged) continue;
+              if (chunk) {
+                await tx
+                  .update(mapChunk)
+                  .set({
+                    tiles,
+                    version: sql`${mapChunk.version} + 1`,
+                  })
+                  .where(
+                    and(
+                      eq(mapChunk.mapId, input.mapId),
+                      eq(mapChunk.chunkX, chunkX!),
+                      eq(mapChunk.chunkY, chunkY!),
+                      eq(mapChunk.layer, 'terrain')
+                    )
+                  );
+              } else {
+                await tx.insert(mapChunk).values({
+                  mapId: input.mapId,
+                  chunkX: chunkX!,
+                  chunkY: chunkY!,
+                  layer: 'terrain',
+                  tiles,
+                  version: 1,
+                });
+              }
             }
-          }
-          return { changed, expandsBounds };
-        },
-        ({ expandsBounds }) => expandsBounds
+            return { changed, expandsBounds };
+          },
+          ({ expandsBounds }) => expandsBounds
         )
       );
 
@@ -237,29 +237,29 @@ export const mapWriteRouter = router({
       }
       const updated = await retrySerializationFailure(() =>
         withMapBounds(input.mapId, async (tx, current) => {
-        const [updated] = await tx
-          .update(map)
-          .set({
-            backgroundAssetId: input.assetId ?? null,
-            // First attachment fits the current map; replacing an image preserves alignment.
-            ...(!current.backgroundAssetId && input.assetId
-              ? {
-                  backgroundX: current.minX,
-                  backgroundY: current.minY,
-                  backgroundWidth: current.width,
-                  backgroundHeight: current.height,
-                }
-              : {}),
-          })
-          .where(eq(map.id, input.mapId))
-          .returning({ id: map.id });
-        if (!updated) {
-          throw new TRPCError({
-            code: 'NOT_FOUND',
-            message: ctx.i18n.t(msg`Map not found`),
-          });
-        }
-        return updated;
+          const [updated] = await tx
+            .update(map)
+            .set({
+              backgroundAssetId: input.assetId ?? null,
+              // First attachment fits the current map; replacing an image preserves alignment.
+              ...(!current.backgroundAssetId && input.assetId
+                ? {
+                    backgroundX: current.minX,
+                    backgroundY: current.minY,
+                    backgroundWidth: current.width,
+                    backgroundHeight: current.height,
+                  }
+                : {}),
+            })
+            .where(eq(map.id, input.mapId))
+            .returning({ id: map.id });
+          if (!updated) {
+            throw new TRPCError({
+              code: 'NOT_FOUND',
+              message: ctx.i18n.t(msg`Map not found`),
+            });
+          }
+          return updated;
         })
       );
       return updated.id;
@@ -282,7 +282,10 @@ export const mapWriteRouter = router({
           input.mapId,
           (tx, current) => {
             if (current.kind === 'play')
-              throw new TRPCError({ code: 'BAD_REQUEST', message: MAP_BOUNDS_ERROR });
+              throw new TRPCError({
+                code: 'BAD_REQUEST',
+                message: MAP_BOUNDS_ERROR,
+              });
             return tx
               .update(map)
               .set({

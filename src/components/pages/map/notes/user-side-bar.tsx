@@ -92,7 +92,7 @@ function SharedWithList({
           <li
             className='flex items-center justify-between gap-2'
             key={member.id}>
-            <span className='min-w-0 text-sm break-words text-foreground'>
+            <span className='min-w-0 text-sm wrap-break-word text-foreground'>
               {getUserDisplayLabel(member)}
             </span>
             <div className='flex shrink-0 items-center gap-1'>

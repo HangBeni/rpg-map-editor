@@ -2,9 +2,9 @@ import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
 
 import { Button } from '@/components/ui/button';
+import { isMapPlacementWithinBounds } from '@/utils/map-bounds';
 import { getClientPoint } from '@/utils/map-dnd';
 import { MAP_CELL_SIZE } from '@/utils/map-grid';
-import { isMapPlacementWithinBounds } from '@/utils/map-bounds';
 
 import { BillOfMaterialsDialog } from './bom/bill-of-materials-dialog';
 import { MapCanvas } from './canvas/map-canvas';

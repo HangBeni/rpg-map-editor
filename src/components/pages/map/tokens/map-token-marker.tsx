@@ -107,7 +107,7 @@ export function MapTokenMarker({
   return (
     <div
       ref={movementRef}
-      className='pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-popover shadow-lg shadow-black/40 ring-1 ring-foreground/60'
+      className='pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-popover shadow-lg ring-1 shadow-black/40 ring-foreground/60'
       style={{
         left: (token.posX + gridSize / 2) * cellSize,
         top: (token.posY + gridSize / 2) * cellSize,
