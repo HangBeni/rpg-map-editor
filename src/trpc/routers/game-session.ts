@@ -28,6 +28,7 @@ import {
   lockSession,
   requireSessionAccess,
 } from '@/db/session-access';
+import { deleteGameSession } from '@/db/session-cleanup';
 import { duplicateAsPlayMap } from '@/db/session-duplicate';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
 import { listPresence } from '@/server/presence';
@@ -196,14 +197,41 @@ export const gameSessionRouter = router({
           sessions.map((session) => session.id)
         )
       );
-    return sessions.map((session) => ({
-      ...session,
-      presenceCount: new Set(
+    const members = await db
+      .select({
+        sessionId: sessionMember.sessionId,
+        userId: sessionMember.userId,
+        role: sessionMember.role,
+      })
+      .from(sessionMember)
+      .where(
+        inArray(
+          sessionMember.sessionId,
+          sessions.map((session) => session.id)
+        )
+      );
+    return sessions.map((session) => {
+      const present = new Set(
         maps
           .filter((playMap) => playMap.sessionId === session.id)
           .flatMap((playMap) => listPresence(playMap.id))
-      ).size,
-    }));
+      );
+      return {
+        ...session,
+        presenceCount: present.size,
+        otherPresenceCount: present.has(ctx.auth.user.id)
+          ? present.size - 1
+          : present.size,
+        // Presence-based: the owner is always a member, so membership would disable deletion forever.
+        gmOrOwnerPresent: members.some(
+          (member) =>
+            member.sessionId === session.id &&
+            member.userId !== ctx.auth.user.id &&
+            present.has(member.userId) &&
+            (member.role === 'owner' || member.role === 'gm')
+        ),
+      };
+    });
   }),
   status: protectedProcedure
     .input(sessionInputSchema)
@@ -263,6 +291,11 @@ export const gameSessionRouter = router({
         { isolationLevel: 'repeatable read', accessMode: 'read only' }
       );
     }),
+  delete: protectedProcedure
+    .input(sessionInputSchema)
+    .mutation(({ ctx, input }) =>
+      deleteGameSession(input.sessionId, ctx.auth.user.id)
+    ),
   join: protectedProcedure
     .input(sessionInputSchema)
     .mutation(({ ctx, input }) =>
