@@ -45,6 +45,38 @@ export const userSearchInputSchema = z.object({
   search: z.string().max(100).default(''),
 });
 
+export const usernameSchema = z
+  .string()
+  .trim()
+  .min(3, { error: () => t`Username must be at least 3 characters` })
+  .max(30, { error: () => t`Username must be at most 30 characters` })
+  .regex(/^[a-zA-Z0-9_.]+$/, {
+    error: () => t`Use only letters, numbers, dots and underscores`,
+  });
+
+export type Username = z.infer<typeof usernameSchema>;
+
+export const updateUsernameSchema = z.object({
+  username: usernameSchema,
+});
+
+export type UpdateUsername = z.infer<typeof updateUsernameSchema>;
+
+// Display name is not unique (unlike username) — it just needs to be present.
+export const nameSchema = z
+  .string()
+  .trim()
+  .min(1, { error: () => t`Name is required` })
+  .max(50, { error: () => t`Name must be at most 50 characters` });
+
+export type Name = z.infer<typeof nameSchema>;
+
+export const updateNameSchema = z.object({
+  name: nameSchema,
+});
+
+export type UpdateName = z.infer<typeof updateNameSchema>;
+
 export const userGetByIdsInputSchema = z.object({
   ids: z.array(z.ulid()),
 });
@@ -52,3 +84,48 @@ export const userGetByIdsInputSchema = z.object({
 export type CurrentUserProfileUpdate = z.infer<
   typeof currentUserProfileUpdateSchema
 >;
+
+export const changeCurrentUserPasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .trim()
+      .min(1, { error: () => t`Current password is required` }),
+    newPassword: z
+      .string()
+      .trim()
+      .min(1, { error: () => t`New password is required` })
+      .min(8, { error: () => t`New password must be at least 8 characters` }),
+    newPasswordConfirmation: z
+      .string()
+      .trim()
+      .min(1, { error: () => t`New password is required` }),
+  })
+  .refine((data) => data.newPassword === data.newPasswordConfirmation, {
+    error: () => t`New passwords must match`,
+    path: ['newPasswordConfirmation'],
+  });
+
+export type ChangeCurrentUserPassword = z.infer<
+  typeof changeCurrentUserPasswordSchema
+>;
+
+export function createDefaultChangeCurrentUserPassword(
+  opts?: Partial<ChangeCurrentUserPassword>
+): ChangeCurrentUserPassword {
+  return {
+    currentPassword: '',
+    newPassword: '',
+    newPasswordConfirmation: '',
+    ...opts,
+  };
+}
+
+export const currentUserDeleteSchema = z.object({
+  password: z
+    .string()
+    .trim()
+    .min(1, { error: () => t`Password is required` }),
+});
+
+export type CurrentUserDelete = z.infer<typeof currentUserDeleteSchema>;

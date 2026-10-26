@@ -4,7 +4,14 @@ import { TRPCError } from '@trpc/server';
 import { and, eq, inArray, lte, sql } from 'drizzle-orm';
 
 import { db, type DbTransaction } from '@/db';
-import { gameSession, gmHelperNote, gmSessionCue, map } from '@/db/schema';
+import {
+  gameSession,
+  gmHelperNote,
+  gmSessionCue,
+  map,
+  sessionMember,
+} from '@/db/schema';
+import { listPresence } from '@/server/presence';
 
 /** Keep activity and its write atomic, with session locks before map locks. */
 export async function withMapSessionActivity<T>(
@@ -58,6 +65,101 @@ export async function touchSession(tx: DbTransaction, sessionId: string) {
   return updated ?? null;
 }
 
+/** Captures session media, then deletes the session rows. Call within a transaction after locking the sessions. */
+export async function deleteGameSessions(
+  tx: DbTransaction,
+  sessionIds: string[]
+) {
+  // Capture media before the cascade removes play notes and presentation slots.
+  const helpers = await tx
+    .select({ assetId: gmHelperNote.assetId })
+    .from(gmHelperNote)
+    .innerJoin(map, eq(map.id, gmHelperNote.mapId))
+    .where(inArray(map.sessionId, sessionIds));
+  const cues = await tx
+    .select({ assetId: gmSessionCue.assetId })
+    .from(gmSessionCue)
+    .where(inArray(gmSessionCue.sessionId, sessionIds));
+  await tx.delete(gameSession).where(inArray(gameSession.id, sessionIds));
+  return [...new Set([...helpers, ...cues].map(({ assetId }) => assetId))];
+}
+
+async function removeSessionAssets(assetIds: (string | null)[]) {
+  if (!assetIds.length) return;
+  const { removeUnusedGmHelperAsset } =
+    await import('@/server/asset-lifecycle');
+  await Promise.all(
+    assetIds.map((assetId) => removeUnusedGmHelperAsset(assetId))
+  );
+}
+
+/** Deletes a session for one of its members. Refuses while another owner or GM is present. */
+export async function deleteGameSession(sessionId: string, userId: string) {
+  const assets = await db.transaction(async (tx) => {
+    const [session] = await tx
+      .select({ id: gameSession.id })
+      .from(gameSession)
+      .where(eq(gameSession.id, sessionId))
+      .for('update');
+    if (!session)
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: i18n.t(msg`Session not found`),
+      });
+    const [member] = await tx
+      .select({ userId: sessionMember.userId, role: sessionMember.role })
+      .from(sessionMember)
+      .where(
+        and(
+          eq(sessionMember.sessionId, session.id),
+          eq(sessionMember.userId, userId)
+        )
+      );
+    if (!member)
+      throw new TRPCError({
+        code: 'FORBIDDEN',
+        message: i18n.t(msg`Session not available`),
+      });
+    if (member.role !== 'owner' && member.role !== 'gm')
+      throw new TRPCError({
+        code: 'FORBIDDEN',
+        message: i18n.t(msg`Only session owners and GMs can delete sessions`),
+      });
+    const present = new Set(
+      (
+        await tx
+          .select({ id: map.id })
+          .from(map)
+          .where(and(eq(map.sessionId, session.id), eq(map.kind, 'play')))
+      ).flatMap((playMap) => listPresence(playMap.id))
+    );
+    if (present.size) {
+      const hosts = await tx
+        .select({ userId: sessionMember.userId, role: sessionMember.role })
+        .from(sessionMember)
+        .where(
+          and(
+            eq(sessionMember.sessionId, session.id),
+            inArray(sessionMember.userId, [...present])
+          )
+        );
+      if (
+        hosts.some(
+          (host) =>
+            host.userId !== userId &&
+            (host.role === 'owner' || host.role === 'gm')
+        )
+      )
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(msg`A session owner or GM is still in the session`),
+        });
+    }
+    return deleteGameSessions(tx, [session.id]);
+  });
+  await removeSessionAssets(assets);
+}
+
 export async function cleanupExpiredSessions() {
   const { removed, assets } = await db.transaction(async (tx) => {
     // Lock sessions before maps/content; a concurrent activity touch rechecks expiry.
@@ -68,32 +170,12 @@ export async function cleanupExpiredSessions() {
       .orderBy(gameSession.id)
       .for('update');
     if (!expired.length) return { removed: [], assets: [] };
-    const ids = expired.map(({ id }) => id);
-    // Capture media before the cascade removes play notes and presentation slots.
-    const helpers = await tx
-      .select({ id: gmHelperNote.assetId })
-      .from(gmHelperNote)
-      .innerJoin(map, eq(map.id, gmHelperNote.mapId))
-      .where(inArray(map.sessionId, ids));
-    const cues = await tx
-      .select({ id: gmSessionCue.assetId })
-      .from(gmSessionCue)
-      .where(inArray(gmSessionCue.sessionId, ids));
-    const removed = await tx
-      .delete(gameSession)
-      .where(inArray(gameSession.id, ids))
-      .returning({ id: gameSession.id });
-    return {
-      removed,
-      assets: [...new Set([...helpers, ...cues].map(({ id }) => id))],
-    };
-  });
-  if (assets.length) {
-    const { removeUnusedGmHelperAsset } =
-      await import('@/server/asset-lifecycle');
-    await Promise.all(
-      assets.map((assetId) => removeUnusedGmHelperAsset(assetId))
+    const assets = await deleteGameSessions(
+      tx,
+      expired.map(({ id }) => id)
     );
-  }
+    return { removed: expired, assets };
+  });
+  await removeSessionAssets(assets);
   return removed;
 }

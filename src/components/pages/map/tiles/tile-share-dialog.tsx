@@ -20,6 +20,7 @@ import type { TileDefinition } from '@/db/schemas/tile-definition/validation';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useUnsavedChangesBlocker } from '@/hooks/use-unsaved-changes-blocker';
 import { useAppForm } from '@/utils/form';
+import { getUserDisplayLabel } from '@/utils/name';
 
 export function TileShareDialog({
   tile,
@@ -155,7 +156,7 @@ export function TileShareDialog({
                       )
                     }
                     options={[...availableUsers.values()].map((user) => ({
-                      label: user.name,
+                      label: getUserDisplayLabel(user),
                       value: user.id,
                     }))}
                     placeholder={t`Search users...`}

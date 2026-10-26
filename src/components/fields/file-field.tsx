@@ -42,8 +42,7 @@ export function FileField(props: FileFieldProps) {
       label={props.label}
       required={!props.optional}
       error={error}
-      className={props.className}
-    >
+      className={props.className}>
       <Dropzone
         className='w-full min-w-0'
         compact={props.compact}

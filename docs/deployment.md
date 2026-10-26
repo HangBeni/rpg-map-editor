@@ -156,8 +156,8 @@ ignored in production. `VITE_PUBLIC_AUTH_BASE_URL` is supplied at image build ti
 
 Keep `.env.local` on your development machine and `.env` on the VM. For development,
 copy the entire template, fill in Resend, and leave both database URL overrides empty
-when using local PostgreSQL. If changing local `PORT`, update `BETTER_AUTH_URL`,
-`VITE_PUBLIC_AUTH_BASE_URL` and `ALLOWED_ORIGINS` to match. Development Docker binds
+when using local PostgreSQL. If changing local `PORT`, update `BETTER_AUTH_URL`
+and `VITE_PUBLIC_AUTH_BASE_URL` to match. Development Docker binds
 PostgreSQL and RustFS to loopback using `POSTGRES_PORT` and `S3_PORT`; use SSH tunnels
 if accessing them remotely. Exported shell variables override Compose env files,
 so unset stale overrides before deploying.

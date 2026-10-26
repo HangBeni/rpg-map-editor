@@ -1,10 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
-import { Globe2, Images } from 'lucide-react';
+import { Crop, Globe2, Images } from 'lucide-react';
 
 import { FileField } from '@/components/fields/file-field';
-import { QuantityStepper } from '@/components/quantity-stepper';
 import type { TokenMetadataFormApi } from '@/components/pages/token-template/metadata-section-tabs';
 import { TypeSelect } from '@/components/pages/token-template/type-select';
+import { QuantityStepper } from '@/components/quantity-stepper';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -26,11 +26,13 @@ type TokenTemplateFormApi = TokenMetadataFormApi;
 export function BasicInfoSection({
   assetPreview,
   form,
+  onCrop,
   onUpload,
   uploading,
 }: {
   assetPreview: string | null;
   form: TokenTemplateFormApi;
+  onCrop?: () => void;
   onUpload: (file: File) => Promise<void>;
   uploading: boolean;
 }) {
@@ -45,6 +47,7 @@ export function BasicInfoSection({
             <IconPresetField
               assetPreview={assetPreview}
               form={form}
+              onCrop={onCrop}
               onUpload={onUpload}
               uploading={uploading}
               tokenType={tokenType}
@@ -187,12 +190,14 @@ export function TokenSizeField({
 export function IconPresetField({
   assetPreview,
   form,
+  onCrop,
   onUpload,
   uploading,
   tokenType,
 }: {
   assetPreview: string | null;
   form: TokenTemplateFormApi;
+  onCrop?: () => void;
   onUpload: (file: File) => Promise<void>;
   uploading: boolean;
   tokenType: TokenTemplateFormApi['state']['values']['metadata']['type'];
@@ -268,6 +273,17 @@ export function IconPresetField({
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+            {onCrop && (
+              <Button
+                type='button'
+                size='icon'
+                variant='ghost'
+                className='absolute -top-2 -right-4'
+                aria-label={t`Crop and rotate icon`}
+                onClick={onCrop}>
+                <Crop />
+              </Button>
+            )}
           </>
         )}
       </form.AppField>

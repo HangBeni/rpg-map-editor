@@ -27,9 +27,7 @@ function notifyPresence(mapId: string) {
 export function listPresence(mapId: string) {
   return [
     ...new Set(
-      [...(subscriptions.get(mapId)?.values() ?? [])].map(
-        (peer) => peer.userId
-      )
+      [...(subscriptions.get(mapId)?.values() ?? [])].map((peer) => peer.userId)
     ),
   ];
 }
@@ -90,4 +88,3 @@ export function setAudioReady(
   if (changed) publishCollectionChange(RefetchChannel.mapGmPresentation(mapId));
   return !!peers.length;
 }
-

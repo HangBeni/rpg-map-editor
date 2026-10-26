@@ -28,6 +28,7 @@ import type {
 } from '@/hooks/use-map-editor-actions';
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
+import { getUserDisplayLabel } from '@/utils/name';
 import { getPlacedTokenName } from '@/utils/token-instance';
 
 import {
@@ -46,7 +47,15 @@ function SharedWithList({
 }: {
   canManage: boolean;
   map?: MapWithChunks;
-  members: { id: string; name: string; role: MapRole }[] | undefined;
+  members:
+    | {
+        id: string;
+        name: string;
+        role: MapRole;
+        username?: string | null;
+        showName?: boolean;
+      }[]
+    | undefined;
   sessionId?: string;
 }) {
   const { t } = useLingui();
@@ -83,8 +92,8 @@ function SharedWithList({
           <li
             className='flex items-center justify-between gap-2'
             key={member.id}>
-            <span className='truncate text-sm text-foreground'>
-              {member.name}
+            <span className='min-w-0 text-sm wrap-break-word text-foreground'>
+              {getUserDisplayLabel(member)}
             </span>
             <div className='flex shrink-0 items-center gap-1'>
               {manageable ? (
@@ -92,7 +101,7 @@ function SharedWithList({
                   type='button'
                   size='sm'
                   variant='outline'
-                  aria-label={t`Change role for ${member.name}`}
+                  aria-label={t`Change role for ${getUserDisplayLabel(member)}`}
                   className='h-6 px-1.5 text-[10px]'
                   disabled={busy}
                   onClick={async () => {
@@ -143,7 +152,7 @@ function SharedWithList({
                   type='button'
                   size='sm'
                   variant='ghost'
-                  aria-label={t`Revoke ${member.name}`}
+                  aria-label={t`Revoke ${getUserDisplayLabel(member)}`}
                   disabled={busy}
                   onClick={async () => {
                     try {

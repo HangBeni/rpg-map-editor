@@ -1,4 +1,6 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { sendResetPasswordEmail } from '@emails/reset-password-email';
+import { sendVerificationEmail } from '@emails/verification-email';
 import { hash, verify } from 'argon2';
 import { betterAuth } from 'better-auth';
 import { openAPI, username } from 'better-auth/plugins';
@@ -6,8 +8,6 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { ulid } from 'ulidx';
 
 import { db } from '@/db';
-import { sendResetPasswordEmail } from '@emails/reset-password-email';
-import { sendVerificationEmail } from '@emails/verification-email';
 import { getLocaleFromRequest } from '@/utils/lingui/i18n.server';
 import { appName } from '@/utils/name';
 import { serverEnv } from '@/utils/server-env';
@@ -18,7 +18,6 @@ export const auth = betterAuth({
   appName,
   secret: serverEnv.BETTER_AUTH_SECRET,
   baseURL: serverEnv.BETTER_AUTH_URL,
-  trustedOrigins: serverEnv.ALLOWED_ORIGINS,
   database: drizzleAdapter(db, {
     provider: 'pg',
   }),
@@ -31,6 +30,11 @@ export const auth = betterAuth({
     cookieCache: {
       enabled: true,
       maxAge: 5 * 60, // 5 mins
+    },
+  },
+  user: {
+    deleteUser: {
+      enabled: true,
     },
   },
   plugins: [username(), openAPI(), tanstackStartCookies()],

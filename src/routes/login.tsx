@@ -119,11 +119,18 @@ function RouteComponent() {
               </form.SubmitButton>
             </form.Form>
             <p className='text-center text-sm text-muted-foreground'>
-              {t`Don't have an account?`}{" "}
+              {t`Don't have an account?`}{' '}
               <Link
                 to='/sign-up'
                 className='font-medium text-foreground underline underline-offset-4'>
                 {t`Sign up`}
+              </Link>
+            </p>
+            <p className='text-center text-sm text-muted-foreground'>
+              <Link
+                to='/forgot-password'
+                className='font-medium text-foreground underline underline-offset-4'>
+                {t`Forgot your password?`}
               </Link>
             </p>
           </div>

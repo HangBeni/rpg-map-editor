@@ -22,6 +22,7 @@ import { startSessionInputSchema } from '@/db/schemas/game-session/validation';
 import { useAppForm } from '@/utils/form';
 
 import { SessionMapPicker } from './session-map-picker';
+import { SessionMembersDialog } from './session-members-dialog';
 
 export default function GameSessionDialog({
   trigger,
@@ -31,6 +32,7 @@ export default function GameSessionDialog({
   const { trpc, queryClient } = useRouteContext({ from: '/_protected' });
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [createdSessionId, setCreatedSessionId] = useState<string | null>(null);
   const { mutateAsync: start, isPending } = useMutation(
     trpc.gameSession.start.mutationOptions()
   );
@@ -50,13 +52,10 @@ export default function GameSessionDialog({
         await queryClient.invalidateQueries({
           queryKey: trpc.gameSession.list.queryKey(),
         });
-        // Reset before navigating so the blocker below does not intercept it.
+        // Reset before the members dialog so the blocker below stays idle.
         form.reset();
         setOpen(false);
-        await navigate({
-          to: '/session/$sessionId',
-          params: { sessionId: session.sessionId },
-        });
+        setCreatedSessionId(session.sessionId);
       } catch (error) {
         toast.error(t`Could not start session`, {
           description: Error.isError(error) ? error.message : undefined,
@@ -96,7 +95,7 @@ export default function GameSessionDialog({
           </DialogHeader>
           <form.Form form={form} className='grid gap-4' noValidate>
             <form.AppField name='name'>
-              {({ TextField }) => <TextField />}
+              {({ TextField }) => <TextField label={t`Session name`} />}
             </form.AppField>
             <form.AppField name='sourceMapId'>
               {({ state, setValue }) =>
@@ -115,6 +114,19 @@ export default function GameSessionDialog({
           </form.Form>
         </DialogContent>
       </Dialog>
+      <SessionMembersDialog
+        open={!!createdSessionId}
+        onOpenChange={(nextOpen) => !nextOpen && setCreatedSessionId(null)}
+        sessionId={createdSessionId}
+        onDone={() => {
+          if (!createdSessionId) return;
+          setCreatedSessionId(null);
+          void navigate({
+            to: '/session/$sessionId',
+            params: { sessionId: createdSessionId },
+          });
+        }}
+      />
       <BlockerDialog
         open={status === 'blocked'}
         onCancel={() => reset?.()}

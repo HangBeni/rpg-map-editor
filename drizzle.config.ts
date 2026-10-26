@@ -12,7 +12,9 @@ const direct =
         user: dbEnv.direct.user,
         password: dbEnv.direct.password,
         database: dbEnv.direct.database,
-        sslmode: dbEnv.direct.ssl ? 'require' : 'disable',
+        // drizzle-kit reads `ssl` (not `sslmode`); a missing key defaults to `{}`
+        // which turns SSL on. `false` disables it, `'require'` accepts self-signed certs.
+        ssl: dbEnv.direct.ssl ? ('require' as const) : false,
       };
 
 export default defineConfig({

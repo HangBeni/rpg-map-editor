@@ -1,50 +1,65 @@
 import { hash } from 'argon2';
 import { eq } from 'drizzle-orm';
-import { readdir, readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { ulid } from 'ulidx';
 
 import { db } from '@/db';
 import * as schema from '@/db/schema';
-import { formatS3Url, listObjectKeys, putObject } from '@/storage/minio';
+import { serverEnv } from '@/utils/server-env';
 
 type SeedTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-const DEMO_USERS = {
+type SeedUser = {
+  name: string;
+  email: string;
+  password: string;
+  username?: string;
+  emailVerified?: boolean;
+};
+
+//The owner is seeded unverified so the
+// sign-in → verify-email → sign-in flow can be exercised;
+const USERS = {
   admin: {
     name: 'Admin',
-    email: 'admin@justsapit.hu',
+    email: 'admin@mail.hu',
     password: 'admin-password',
+    username: 'rpgadmin',
   },
   user: {
     name: 'User',
-    email: 'user@justsapit.hu',
+    email: 'user@mail.hu',
     password: 'user-password',
+    username: 'rpguser',
+  },
+  owner: {
+    name: 'Owner',
+    email: serverEnv.OWNER_EMAIL,
+    password: 'owner-password',
+    emailVerified: false,
   },
 };
 
-const ensureDemoUser = async (
-  tx: SeedTx,
-  input: (typeof DEMO_USERS)[keyof typeof DEMO_USERS]
-) => {
+const ensureDemoUser = async (tx: SeedTx, input: SeedUser) => {
   const existing = await tx.query.user.findFirst({
     where: (table, { eq: userEq }) => userEq(table.email, input.email),
   });
 
-  const user = existing
-    ? existing
-    : (
-        await tx
-          .insert(schema.user)
-          .values({
-            name: input.name,
-            username: input.email.split('@')[0],
-            displayUsername: input.name,
-            email: input.email,
-            emailVerified: true,
-          })
-          .returning()
-      )[0];
+  let user = existing;
+  if (!user) {
+    const username = input.username ?? input.email.split('@')[0] ?? input.email;
+    user = (
+      await tx
+        .insert(schema.user)
+        .values({
+          name: input.name,
+          username,
+          displayUsername: input.name,
+          email: input.email,
+          emailVerified: input.emailVerified ?? true,
+        })
+        .returning()
+    )[0];
+  }
 
   if (!user) {
     throw new Error(`Failed to create demo user for ${input.email}`);
@@ -173,126 +188,23 @@ const buildDemoMemberships = (input: { adminId: string; userId: string }) =>
     },
   ] as const;
 
-/**
- * Demo tile textures live in the repo's `assets/` directory. When the bucket's `tiles/`
- * folder is empty, every image in this directory is uploaded there and
- * recorded as an `asset` + `tile_definition` row so the tile library has
- * texture tiles to use.
- */
-const TILE_ASSETS_DIR = path.join(import.meta.dir, 'assets');
-
-const TILE_ASSET_MIME_TYPES: Record<string, string> = {
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
-};
-
-const TILE_SEED_STYLES: Record<string, { category: string; color: string }> = {
-  brick: { category: 'structures', color: '#9c4a3a' },
-  dirt: { category: 'terrain', color: '#8b5e3c' },
-  forest: { category: 'nature', color: '#2f6b3a' },
-  grass: { category: 'terrain', color: '#4f8f5d' },
-  lava: { category: 'terrain', color: '#c0392b' },
-  road: { category: 'roads', color: '#6b6f76' },
-  sand: { category: 'terrain', color: '#d9c58b' },
-  snow: { category: 'terrain', color: '#e8edf2' },
-  stone: { category: 'terrain', color: '#7d7f85' },
-  water: { category: 'water', color: '#3f6fb5' },
-};
-
-const seedTileAssets = async (owners: string[]) => {
-  const assetOwner = owners[0];
-  if (!assetOwner) return;
-  console.log('[⣷] Checking bucket for tile assets...');
-  const existing = await listObjectKeys('tiles/');
-  if (existing.length > 0) {
-    console.log(
-      `[✓] Bucket already has ${existing.length} tile assets, skipping seed.`
-    );
-    return;
-  }
-
-  let entries: string[];
-  try {
-    entries = await readdir(TILE_ASSETS_DIR);
-  } catch {
-    console.log(`[!] ${TILE_ASSETS_DIR} not found, skipping tile asset seed.`);
-    return;
-  }
-
-  const files = entries
-    .filter((name) => {
-      const ext = name.split('.').pop()?.toLowerCase() ?? '';
-      return ext in TILE_ASSET_MIME_TYPES;
-    })
-    .sort();
-
-  if (files.length === 0) {
-    console.log(
-      `[!] No image files in ${TILE_ASSETS_DIR}, skipping tile asset seed.`
-    );
-    return;
-  }
-
-  for (const name of files) {
-    const ext = name.split('.').pop()?.toLowerCase() ?? '';
-    const mimeType = TILE_ASSET_MIME_TYPES[ext];
-    if (!mimeType) continue;
-    const base = path.basename(name, path.extname(name));
-    const style = TILE_SEED_STYLES[base.toLowerCase()] ?? {
-      category: 'terrain',
-      color: '#888888',
-    };
-    const body = await readFile(path.join(TILE_ASSETS_DIR, name));
-    const id = ulid();
-    const key = `tiles/${id}.${ext}`;
-    await putObject(key, body, mimeType);
-    await db.insert(schema.asset).values({
-      id,
-      type: 'image',
-      url: formatS3Url(key),
-      mimeType,
-      createdBy: assetOwner,
-    });
-    for (const owner of owners) {
-      await db.insert(schema.tileDefinition).values({
-        name: base.charAt(0).toUpperCase() + base.slice(1),
-        assetId: id,
-        category: style.category,
-        color: style.color,
-        createdBy: owner,
-      });
-    }
-    console.log(`[✓] Seeded tile ${style.category}/${base} → ${key}`);
-  }
-  console.log(`[✓] Seeded ${files.length} tile assets into tiles/`);
-};
-
-let adminId: string | undefined;
-let userId: string | undefined;
-
 await db.transaction(async (tx) => {
   console.log('[⣷] Ensuring demo accounts exist...');
-  const admin = await ensureDemoUser(tx, DEMO_USERS.admin);
-  const user = await ensureDemoUser(tx, DEMO_USERS.user);
+  const admin = await ensureDemoUser(tx, USERS.admin);
+  const owner = await ensureDemoUser(tx, USERS.owner);
 
-  if (!admin || !user) {
+  if (!admin || !owner) {
     throw new Error('Failed to prepare demo users');
   }
-
-  adminId = admin.id;
-  userId = user.id;
-
   const demoMaps = buildDemoMaps({
     adminId: admin.id,
     adminName: admin.name,
-    userId: user.id,
-    userName: user.name,
+    userId: owner.id,
+    userName: owner.name,
   });
   const demoMemberships = buildDemoMemberships({
     adminId: admin.id,
-    userId: user.id,
+    userId: owner.id,
   });
 
   console.log('[⣷] Ensuring dashboard demo maps exist...');
@@ -331,7 +243,7 @@ await db.transaction(async (tx) => {
   );
   const userOwned = await tx.$count(
     schema.map,
-    eq(schema.map.ownerId, user.id)
+    eq(schema.map.ownerId, owner.id)
   );
 
   console.log(
@@ -339,13 +251,6 @@ await db.transaction(async (tx) => {
   );
 });
 
-try {
-  if (adminId && userId) {
-    await seedTileAssets([adminId, userId]);
-  }
-} catch (error) {
-  console.warn('[!] Tile asset seed failed (storage unreachable?):', error);
-}
 console.log('[✓] Seed script completed successfully!');
 
 process.exit();

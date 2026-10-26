@@ -13,9 +13,7 @@ const globalForDb = globalThis as unknown as {
   pool: NodePgClient;
 };
 
-const pool =
-  globalForDb.pool ??
-  new Pool(dbEnv.pooled);
+const pool = globalForDb.pool ?? new Pool(dbEnv.pooled);
 
 if (process.env.NODE_ENV !== 'production') {
   globalForDb.pool = pool;

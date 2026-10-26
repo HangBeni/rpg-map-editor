@@ -128,12 +128,14 @@ function useStoredPanelOpen(storageKey: string) {
 }
 
 function EditorPanelToggle({
+  buttonRef,
   label,
   onOpenChange,
   open,
   side,
   widthRem,
 }: {
+  buttonRef?: React.Ref<HTMLButtonElement>;
   label: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
@@ -153,6 +155,7 @@ function EditorPanelToggle({
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
+          ref={buttonRef}
           aria-label={label}
           className='fixed top-3 z-60 size-11 border border-input bg-popover text-foreground shadow-lg transition-[left,right,background-color,color,border-color] hover:border-ring hover:bg-accent hover:text-foreground'
           style={side === 'left' ? { left: offset } : { right: offset }}
@@ -265,16 +268,27 @@ export function EditorSidePanel({
     readStoredPanelWidth(storageKey, parseWidthRem(widthClassName))
   );
   const widthRef = React.useRef(widthRem);
-  widthRef.current = widthRem;
-  const handleResize = React.useCallback((width: number) => {
-    setWidthRem(
-      Math.min(
+  const asideRef = React.useRef<HTMLElement | null>(null);
+  const toggleRef = React.useRef<HTMLButtonElement | null>(null);
+
+  const handleResize = React.useCallback(
+    (width: number) => {
+      const clamped = Math.min(
         PANEL_MAX_WIDTH_REM,
         Math.max(PANEL_MIN_WIDTH_REM, width)
-      )
-    );
-  }, []);
+      );
+      widthRef.current = clamped;
+      if (asideRef.current) asideRef.current.style.width = `${clamped}rem`;
+      if (toggleRef.current) {
+        const offset = open ? `calc(${clamped}rem + 1rem)` : '0.75rem';
+        if (side === 'left') toggleRef.current.style.left = offset;
+        else toggleRef.current.style.right = offset;
+      }
+    },
+    [side, open]
+  );
   const handleResizeEnd = React.useCallback(() => {
+    setWidthRem(widthRef.current);
     try {
       window.localStorage.setItem(
         `${storageKey}_width`,
@@ -300,6 +314,7 @@ export function EditorSidePanel({
       <>
         {(!isSheet || !open) && (
           <EditorPanelToggle
+            buttonRef={toggleRef}
             label={label}
             onOpenChange={setOpen}
             open={open}
@@ -333,6 +348,7 @@ export function EditorSidePanel({
         ) : (
           open && (
             <aside
+              ref={asideRef}
               data-token-drag-cancel-zone='true'
               className={cn(
                 'pxl-panel absolute top-8 bottom-12 z-40 flex flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-xl',

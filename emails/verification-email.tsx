@@ -1,10 +1,10 @@
-import type { CSSProperties } from 'react';
-import type { User } from 'better-auth';
+import Email from '@emails/_email';
 import { msg } from '@lingui/core/macro';
 import { Button, Section, Text } from '@react-email/components';
 import { render } from '@react-email/render';
+import type { User } from 'better-auth';
+import type { CSSProperties } from 'react';
 
-import Email from '@emails/_email';
 import { resend } from '@/utils/email';
 import { getI18n } from '@/utils/lingui/i18n.server';
 import type { Locale } from '@/utils/lingui/locales';
@@ -13,12 +13,12 @@ import { serverEnv } from '@/utils/server-env';
 
 export const sendVerificationEmail = async (
   data: { user: User; url: string },
-  locale: Locale,
+  locale: Locale
 ) => {
   const i18n = getI18n(undefined, { override: locale });
   const year = new Date().getFullYear();
   const html = await render(
-    <VerificationEmail data={data} locale={locale} year={year} />,
+    <VerificationEmail data={data} locale={locale} year={year} />
   );
   await resend.emails.send({
     from: serverEnv.EMAIL_FROM ?? `${appName} <onboarding@example.com>`,
@@ -48,7 +48,7 @@ export default function VerificationEmail({
       <Section style={content}>
         <Text style={bodyText}>
           {i18n.t(
-            msg`We received a request to verify your email address. Use the link below to verify.`,
+            msg`We received a request to verify your email address. Use the link below to verify.`
           )}
         </Text>
         <Section style={linkBox}>
@@ -60,7 +60,7 @@ export default function VerificationEmail({
         </Section>
         <Text style={note}>
           {i18n.t(
-            msg`If you didn't create an account, you can safely ignore this email.`,
+            msg`If you didn't create an account, you can safely ignore this email.`
           )}
         </Text>
       </Section>

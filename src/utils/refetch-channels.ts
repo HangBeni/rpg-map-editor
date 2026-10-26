@@ -5,6 +5,7 @@
  */
 export const RefetchChannel = {
   mapList: 'mapList',
+  mapSharedWith: 'mapSharedWith',
   tokenTemplateList: 'tokenTemplateList',
   tileLibrary: 'tileLibrary',
   sessionDiscovery: 'session:discovery',

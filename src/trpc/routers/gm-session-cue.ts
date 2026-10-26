@@ -191,7 +191,10 @@ async function presentMedia(
 }
 
 // Explicit projections: private note IDs, titles, descriptions and positions never leave this query.
-function projectVisual(cue: CueRow | undefined, images: (string | null)[] | null) {
+function projectVisual(
+  cue: CueRow | undefined,
+  images: (string | null)[] | null
+) {
   if (!cue) return null;
   if (cue.kind === 'text')
     return {

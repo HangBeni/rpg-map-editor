@@ -12,8 +12,9 @@ import { Map as MapIcon, Play, Swords } from 'lucide-react';
 import GameSessionDialog from '@/components/pages/dashboard/game-session-dialog';
 import ItemBrowser from '@/components/pages/dashboard/item-browser';
 import { SessionList } from '@/components/pages/dashboard/session-list';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
+import { cn } from '@/utils';
 import { getUserQueryOptions } from '@/utils/auth-utils';
 import {
   MAP_FETCH_SIZE,
@@ -94,21 +95,23 @@ function RouteComponent() {
             </p>
           </div>
           <div className='flex shrink-0 flex-wrap items-center gap-3'>
-            <Button asChild variant='outline'>
-              <Link to='/map/$id' params={{ id: '_new' }}>
-                <MapIcon className='size-4' />
-                {t`New map`}
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link to='/token/$id' params={{ id: '_new' }}>
-                <Swords className='size-4' />
-                {t`New token`}
-              </Link>
-            </Button>
+            <Link
+              to='/map/$id'
+              params={{ id: '_new' }}
+              className={buttonVariants({ variant: 'outline' })}>
+              <MapIcon className={cn('size-4')} />
+              {t`New map`}
+            </Link>
+            <Link
+              to='/token/$id'
+              params={{ id: '_new' }}
+              className={buttonVariants({ variant: 'outline' })}>
+              <Swords className={cn('size-4')} />
+              {t`New token`}
+            </Link>
             <GameSessionDialog
               trigger={
-                <Button type='button' variant='outline'>
+                <Button type='button'>
                   <Play className='size-4' />
                   {t`New session`}
                 </Button>

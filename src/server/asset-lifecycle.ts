@@ -9,23 +9,23 @@ export async function isAssetReferenced(tx: DbTransaction, assetId: string) {
     .select({ found: sql`true` })
     .from(
       sql`(
-        SELECT 1 FROM map WHERE background_asset_id = ${assetId} LIMIT 1
+        (SELECT 1 FROM map WHERE background_asset_id = ${assetId} LIMIT 1)
         UNION ALL
-        SELECT 1 FROM token_template WHERE icon_asset_id = ${assetId} LIMIT 1
+        (SELECT 1 FROM token_template WHERE icon_asset_id = ${assetId} LIMIT 1)
         UNION ALL
-        SELECT 1 FROM token_instance WHERE metadata->>'iconAssetId' = ${assetId} LIMIT 1
+        (SELECT 1 FROM token_instance WHERE metadata->>'iconAssetId' = ${assetId} LIMIT 1)
         UNION ALL
-        SELECT 1 FROM tile_definition WHERE asset_id = ${assetId} LIMIT 1
+        (SELECT 1 FROM tile_definition WHERE asset_id = ${assetId} LIMIT 1)
         UNION ALL
-        SELECT 1 FROM map_chunk c WHERE EXISTS (
+        (SELECT 1 FROM map_chunk c WHERE EXISTS (
           SELECT 1 FROM jsonb_each(c.tiles) AS cell(key, value)
           WHERE cell.value->>'kind' = 'texture'
             AND cell.value->>'assetId' = ${assetId}
-        ) LIMIT 1
+        ) LIMIT 1)
         UNION ALL
-        SELECT 1 FROM gm_helper_note WHERE asset_id = ${assetId} OR ${assetId} = ANY(image_asset_ids) LIMIT 1
+        (SELECT 1 FROM gm_helper_note WHERE asset_id = ${assetId} OR ${assetId} = ANY(image_asset_ids) LIMIT 1)
         UNION ALL
-        SELECT 1 FROM gm_session_cue WHERE asset_id = ${assetId} OR ${assetId} = ANY(image_asset_ids) LIMIT 1
+        (SELECT 1 FROM gm_session_cue WHERE asset_id = ${assetId} OR ${assetId} = ANY(image_asset_ids) LIMIT 1)
       ) AS refs`
     )
     .limit(1);

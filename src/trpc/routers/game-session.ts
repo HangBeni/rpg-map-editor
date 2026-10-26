@@ -5,10 +5,12 @@ import { ulid } from 'ulidx';
 
 import { db } from '@/db';
 import { resolveSessionAccess } from '@/db/access';
+import { retrySerializationFailure } from '@/db/retry';
 import {
   gameSession,
   gmSessionCue,
   map,
+  mapMember,
   sessionMember,
   user,
 } from '@/db/schema';
@@ -22,12 +24,12 @@ import {
   startSessionInputSchema,
   switchSessionMapInputSchema,
 } from '@/db/schemas/game-session/validation';
-import { retrySerializationFailure } from '@/db/retry';
 import {
   joinSession,
   lockSession,
   requireSessionAccess,
 } from '@/db/session-access';
+import { deleteGameSession } from '@/db/session-cleanup';
 import { duplicateAsPlayMap } from '@/db/session-duplicate';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
 import { listPresence } from '@/server/presence';
@@ -74,6 +76,29 @@ export const gameSessionRouter = router({
             await tx
               .insert(sessionMember)
               .values({ sessionId, userId: ctx.auth.user.id, role: 'owner' });
+            // Users shared on the source map join the session with the same role.
+            const shared = await tx
+              .select({ userId: mapMember.userId, role: mapMember.role })
+              .from(mapMember)
+              .where(eq(mapMember.mapId, input.sourceMapId));
+            if (shared.length) {
+              await tx
+                .insert(sessionMember)
+                .values(
+                  shared
+                    .filter(
+                      (member) =>
+                        member.userId !== ctx.auth.user.id &&
+                        member.role !== 'owner'
+                    )
+                    .map((member) => ({
+                      sessionId,
+                      userId: member.userId,
+                      role: member.role,
+                    }))
+                )
+                .onConflictDoNothing();
+            }
             return { sessionId, mapId: playId };
           },
           { isolationLevel: 'repeatable read' }
@@ -196,14 +221,41 @@ export const gameSessionRouter = router({
           sessions.map((session) => session.id)
         )
       );
-    return sessions.map((session) => ({
-      ...session,
-      presenceCount: new Set(
+    const members = await db
+      .select({
+        sessionId: sessionMember.sessionId,
+        userId: sessionMember.userId,
+        role: sessionMember.role,
+      })
+      .from(sessionMember)
+      .where(
+        inArray(
+          sessionMember.sessionId,
+          sessions.map((session) => session.id)
+        )
+      );
+    return sessions.map((session) => {
+      const present = new Set(
         maps
           .filter((playMap) => playMap.sessionId === session.id)
           .flatMap((playMap) => listPresence(playMap.id))
-      ).size,
-    }));
+      );
+      return {
+        ...session,
+        presenceCount: present.size,
+        otherPresenceCount: present.has(ctx.auth.user.id)
+          ? present.size - 1
+          : present.size,
+        // Presence-based: the owner is always a member, so membership would disable deletion forever.
+        gmOrOwnerPresent: members.some(
+          (member) =>
+            member.sessionId === session.id &&
+            member.userId !== ctx.auth.user.id &&
+            present.has(member.userId) &&
+            (member.role === 'owner' || member.role === 'gm')
+        ),
+      };
+    });
   }),
   status: protectedProcedure
     .input(sessionInputSchema)
@@ -241,7 +293,14 @@ export const gameSessionRouter = router({
             )
             .orderBy(asc(map.sessionOrder), asc(map.id));
           const members = await tx
-            .select({ id: user.id, name: user.name, role: sessionMember.role })
+            .select({
+              id: user.id,
+              name: user.name,
+              username: user.username,
+              displayUsername: user.displayUsername,
+              showName: user.showName,
+              role: sessionMember.role,
+            })
             .from(sessionMember)
             .innerJoin(user, eq(user.id, sessionMember.userId))
             .where(eq(sessionMember.sessionId, input.sessionId))
@@ -257,6 +316,11 @@ export const gameSessionRouter = router({
         { isolationLevel: 'repeatable read', accessMode: 'read only' }
       );
     }),
+  delete: protectedProcedure
+    .input(sessionInputSchema)
+    .mutation(({ ctx, input }) =>
+      deleteGameSession(input.sessionId, ctx.auth.user.id)
+    ),
   join: protectedProcedure
     .input(sessionInputSchema)
     .mutation(({ ctx, input }) =>

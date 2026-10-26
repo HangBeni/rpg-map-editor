@@ -194,8 +194,11 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
               <main
                 className='mx-auto w-full max-w-360 flex-1 p-4 @min-[58rem]:p-6'
                 data-token-type={tokenType}>
-                <form.Subscribe selector={(state) => state.values.iconAssetId}>
-                  {(iconAssetId) => (
+                <form.Subscribe
+                  selector={(state) =>
+                    [state.values.iconAssetId, state.values.id] as const
+                  }>
+                  {([iconAssetId, templateId]) => (
                     <BasicInfoSection
                       assetPreview={
                         uploadedIcon && iconAssetId === uploadedIcon.id
@@ -205,6 +208,18 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                             : null
                       }
                       form={form}
+                      onCrop={
+                        iconAssetId && templateId
+                          ? () =>
+                              navigate({
+                                to: '/asset/$id',
+                                params: { id: iconAssetId },
+                                search: {
+                                  template: templateId,
+                                },
+                              })
+                          : undefined
+                      }
                       onUpload={handleIconUpload}
                       uploading={uploading}
                     />

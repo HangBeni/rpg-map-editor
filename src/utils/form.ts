@@ -4,6 +4,7 @@ import { AppForm } from '@/components/app-form';
 import { CheckboxField } from '@/components/fields/checkbox-field';
 import { ComboboxField } from '@/components/fields/combobox-field';
 import { DateField } from '@/components/fields/date-field';
+import { FileField } from '@/components/fields/file-field';
 import { MarkdownField } from '@/components/fields/markdown-field';
 import { MultiSelectField } from '@/components/fields/multi-select-field';
 import { NumberField } from '@/components/fields/number-field';
@@ -22,6 +23,7 @@ export const { useAppForm, withForm } = createFormHook({
     CheckboxField,
     ComboboxField,
     DateField,
+    FileField,
     MultiSelectField,
     NumberField,
     QuantityStepperField,
