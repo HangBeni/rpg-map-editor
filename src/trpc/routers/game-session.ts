@@ -10,6 +10,7 @@ import {
   gameSession,
   gmSessionCue,
   map,
+  mapMember,
   sessionMember,
   user,
 } from '@/db/schema';
@@ -75,6 +76,29 @@ export const gameSessionRouter = router({
             await tx
               .insert(sessionMember)
               .values({ sessionId, userId: ctx.auth.user.id, role: 'owner' });
+            // Users shared on the source map join the session with the same role.
+            const shared = await tx
+              .select({ userId: mapMember.userId, role: mapMember.role })
+              .from(mapMember)
+              .where(eq(mapMember.mapId, input.sourceMapId));
+            if (shared.length) {
+              await tx
+                .insert(sessionMember)
+                .values(
+                  shared
+                    .filter(
+                      (member) =>
+                        member.userId !== ctx.auth.user.id &&
+                        member.role !== 'owner'
+                    )
+                    .map((member) => ({
+                      sessionId,
+                      userId: member.userId,
+                      role: member.role,
+                    }))
+                )
+                .onConflictDoNothing();
+            }
             return { sessionId, mapId: playId };
           },
           { isolationLevel: 'repeatable read' }
