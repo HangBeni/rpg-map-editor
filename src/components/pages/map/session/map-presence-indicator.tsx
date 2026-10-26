@@ -2,12 +2,14 @@ import { useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 
+import { Avatar } from '@/components/ui/avatar';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/utils';
+import { getUserDisplayLabel } from '@/utils/name';
 
 interface MapPresenceIndicatorProps {
   presentUserIds: string[];
@@ -55,14 +57,24 @@ export function MapPresenceIndicator({
           <div className='grid gap-1.5'>
             <p className='font-semibold'>{heading}</p>
             <ul className='grid'>
-              {activeUsers?.map((viewer) => (
-                <li key={viewer.id}>
-                  {viewer.name}
-                  {viewer.id === auth?.user.id && (
-                    <span className='text-lg text-green-400'>*</span>
-                  )}
-                </li>
-              ))}
+              {activeUsers?.map((viewer) => {
+                const label = getUserDisplayLabel(viewer);
+                return (
+                  <li key={viewer.id} className='flex items-center gap-2'>
+                    <Avatar
+                      src={viewer.image}
+                      name={label}
+                      className='size-5 text-[10px]'
+                    />
+                    <span>
+                      {label}
+                      {viewer.id === auth?.user.id && (
+                        <span className='text-lg text-green-400'>*</span>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

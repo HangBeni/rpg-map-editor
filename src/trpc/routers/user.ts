@@ -11,10 +11,36 @@ import {
   userGetByIdsInputSchema,
   userSearchInputSchema,
 } from '@/db/schemas/auth/validation';
+import { getPresignedUrl, getS3Key } from '@/storage/minio';
 
 import { protectedProcedure, router } from '../init';
 
 export const userRouter = router({
+  me: protectedProcedure.query(async ({ ctx }) => {
+    // Read the user row, not the session: the session cookie cache can lag
+    // up to its TTL behind profile changes (e.g. a fresh avatar upload).
+    const [row] = await db
+      .select({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        username: user.username,
+        showName: user.showName,
+        image: user.image,
+      })
+      .from(user)
+      .where(eq(user.id, ctx.auth.user.id));
+    if (!row) return null;
+    const key = getS3Key(row.image ?? '');
+    return {
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      username: row.username,
+      showName: row.showName,
+      image: key ? await getPresignedUrl(key) : null,
+    };
+  }),
   updateUsername: protectedProcedure
     .input(updateUsernameSchema)
     .mutation(async ({ ctx, input }) => {
@@ -93,14 +119,21 @@ export const userRouter = router({
   getByIds: protectedProcedure
     .input(userGetByIdsInputSchema)
     .query(async ({ input }) => {
-      return db
+      const rows = await db
         .select({
           id: user.id,
           name: user.name,
           username: user.username,
           showName: user.showName,
+          image: user.image,
         })
         .from(user)
         .where(inArray(user.id, input.ids));
+      return Promise.all(
+        rows.map(async (row) => {
+          const key = getS3Key(row.image ?? '');
+          return { ...row, image: key ? await getPresignedUrl(key) : null };
+        })
+      );
     }),
 });
