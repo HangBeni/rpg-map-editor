@@ -6,8 +6,6 @@ This checklist does not record passing results.
 ## Setup
 
 1. Run `bun install --frozen-lockfile`, then `bun run db:migrate` against your local database.
-2. Set `ALLOWED_ORIGINS` in `.env` to your dev origin (default: `http://localhost:3000`).
-   Comma-separate multiple origins if needed.
 2. If an earlier migration `0032` is already applied, reapply the revised SQL explicitly
    with your normal PostgreSQL connection arguments:
 
@@ -43,8 +41,7 @@ The SQL check captures hints and rolls back its fixtures and function changes.
   incoming message; reconnecting restores presence. No HTTP presence pings remain.
 - **Transport:** Expect one shared `/api/trpc/ws` socket per tab, with HTTP queries
   and mutations. Leaving pages stops their subscriptions. Reject unauthenticated
-  subscriptions, foreign-origin upgrades (not in `ALLOWED_ORIGINS`), malformed
-  messages and socket mutations.
+  subscriptions, malformed messages and socket mutations.
 - **Recovery:** Disconnect a browser, edit/delete rows elsewhere, then reconnect.
   Snapshots must converge. Terminate the specific `rpg-collection-sync` database
   listener; after its retry, connected editors and the session screen must refresh.

@@ -91,8 +91,6 @@ bun auth:secret
 
 - `S3_BUCKET`: Bucket name for uploaded images. The application creates it on first use if it does not exist.
 
-- `ALLOWED_ORIGINS`: Comma-separated list of allowed WebSocket origins. Defaults to `http://localhost:3000`.
-
 - `VITE_PUBLIC_AUTH_BASE_URL`: URL of the better-auth server, which is usually the same as the host url of the application and is exposed to the frontend.
 
 - `COMPOSE_PROJECT_NAME`: Name of the docker compose project.

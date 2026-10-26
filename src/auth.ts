@@ -18,7 +18,6 @@ export const auth = betterAuth({
   appName,
   secret: serverEnv.BETTER_AUTH_SECRET,
   baseURL: serverEnv.BETTER_AUTH_URL,
-  trustedOrigins: serverEnv.ALLOWED_ORIGINS,
   database: drizzleAdapter(db, {
     provider: 'pg',
   }),

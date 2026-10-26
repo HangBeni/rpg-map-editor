@@ -16,7 +16,6 @@ export const serverEnv = z
     S3_ACCESS_KEY_ID: z.string().trim().min(1).default('rustfsadmin'),
     S3_SECRET_ACCESS_KEY: z.string().trim().min(1).default('rustfsadmin'),
     S3_BUCKET: z.string().trim().min(1).default('rpg-map-editor'),
-    ALLOWED_ORIGINS: z.array(z.url()).default(['http://localhost:3000']),
     RESEND_API_KEY: z.string().trim().min(1),
     EMAIL_FROM: z.string().trim().min(1),
     OWNER_EMAIL: z.string().trim().toLowerCase().pipe(z.email()),
@@ -30,9 +29,6 @@ export const serverEnv = z
     S3_ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID,
     S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
     S3_BUCKET: process.env.S3_BUCKET,
-    ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS
-      ? process.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim())
-      : undefined,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     EMAIL_FROM: process.env.EMAIL_FROM,
     OWNER_EMAIL: process.env.OWNER_EMAIL,
