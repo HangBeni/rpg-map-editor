@@ -21,6 +21,7 @@ export function CheckboxField(props: CheckboxFieldProps) {
     <div className='flex w-full flex-col gap-2'>
       <div className='flex items-center gap-2'>
         <Checkbox
+          id={field.name}
           className={cn(
             error &&
               'border-destructive text-destructive focus-visible:ring-destructive',
@@ -32,6 +33,7 @@ export function CheckboxField(props: CheckboxFieldProps) {
         />
         {label && (
           <Label
+            htmlFor={field.name}
             className={cn(
               'gap-1 text-sm leading-none font-medium',
               error && 'text-destructive'
