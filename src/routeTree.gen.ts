@@ -14,6 +14,7 @@ import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dashboard'
+import { Route as ProtectedSettingsRouteImport } from './routes/_protected/settings'
 import { Route as ProtectedAssetIdRouteImport } from './routes/_protected/asset.$id'
 import { Route as ProtectedMapIdRouteImport } from './routes/_protected/map.$id'
 import { Route as ProtectedSessionScreenSessionIdRouteImport } from './routes/_protected/session-screen.$sessionId'
@@ -44,6 +45,11 @@ const SignUpRoute = SignUpRouteImport.update({
 const ProtectedDashboardRoute = ProtectedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedAssetIdRoute = ProtectedAssetIdRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/sign-up': typeof SignUpRoute
   '/dashboard': typeof ProtectedDashboardRoute
+  '/settings': typeof ProtectedSettingsRoute
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
   '/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/sign-up': typeof SignUpRoute
   '/dashboard': typeof ProtectedDashboardRoute
+  '/settings': typeof ProtectedSettingsRoute
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
   '/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/sign-up': typeof SignUpRoute
   '/_protected/dashboard': typeof ProtectedDashboardRoute
+  '/_protected/settings': typeof ProtectedSettingsRoute
   '/_protected/asset/$id': typeof ProtectedAssetIdRoute
   '/_protected/map/$id': typeof ProtectedMapIdRoute
   '/_protected/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/sign-up'
     | '/dashboard'
+    | '/settings'
     | '/asset/$id'
     | '/map/$id'
     | '/session-screen/$sessionId'
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/sign-up'
     | '/dashboard'
+    | '/settings'
     | '/asset/$id'
     | '/map/$id'
     | '/session-screen/$sessionId'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/sign-up'
     | '/_protected/dashboard'
+    | '/_protected/settings'
     | '/_protected/asset/$id'
     | '/_protected/map/$id'
     | '/_protected/session-screen/$sessionId'
@@ -212,6 +224,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof ProtectedDashboardRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/settings': {
+      id: '/_protected/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof ProtectedSettingsRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/asset/$id': {
@@ -268,6 +287,7 @@ declare module '@tanstack/react-router' {
 
 interface ProtectedRouteChildren {
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
+  ProtectedSettingsRoute: typeof ProtectedSettingsRoute
   ProtectedAssetIdRoute: typeof ProtectedAssetIdRoute
   ProtectedMapIdRoute: typeof ProtectedMapIdRoute
   ProtectedSessionScreenSessionIdRoute: typeof ProtectedSessionScreenSessionIdRoute
@@ -277,6 +297,7 @@ interface ProtectedRouteChildren {
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedDashboardRoute: ProtectedDashboardRoute,
+  ProtectedSettingsRoute: ProtectedSettingsRoute,
   ProtectedAssetIdRoute: ProtectedAssetIdRoute,
   ProtectedMapIdRoute: ProtectedMapIdRoute,
   ProtectedSessionScreenSessionIdRoute: ProtectedSessionScreenSessionIdRoute,

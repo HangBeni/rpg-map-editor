@@ -85,3 +85,47 @@ export type CurrentUserProfileUpdate = z.infer<
   typeof currentUserProfileUpdateSchema
 >;
 
+export const changeCurrentUserPasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .trim()
+      .min(1, { error: () => t`Current password is required` }),
+    newPassword: z
+      .string()
+      .trim()
+      .min(1, { error: () => t`New password is required` })
+      .min(8, { error: () => t`New password must be at least 8 characters` }),
+    newPasswordConfirmation: z
+      .string()
+      .trim()
+      .min(1, { error: () => t`New password is required` }),
+  })
+  .refine((data) => data.newPassword === data.newPasswordConfirmation, {
+    error: () => t`New passwords must match`,
+    path: ['newPasswordConfirmation'],
+  });
+
+export type ChangeCurrentUserPassword = z.infer<
+  typeof changeCurrentUserPasswordSchema
+>;
+
+export function createDefaultChangeCurrentUserPassword(
+  opts?: Partial<ChangeCurrentUserPassword>
+): ChangeCurrentUserPassword {
+  return {
+    currentPassword: '',
+    newPassword: '',
+    newPasswordConfirmation: '',
+    ...opts,
+  };
+}
+
+export const currentUserDeleteSchema = z.object({
+  password: z
+    .string()
+    .trim()
+    .min(1, { error: () => t`Password is required` }),
+});
+
+export type CurrentUserDelete = z.infer<typeof currentUserDeleteSchema>;

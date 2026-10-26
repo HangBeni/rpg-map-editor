@@ -32,6 +32,13 @@ export const auth = betterAuth({
       maxAge: 5 * 60, // 5 mins
     },
   },
+  user: {
+    // Account deletion is confirmed with the user's current password in the
+    // settings dialog, so no separate verification email is needed.
+    deleteUser: {
+      enabled: true,
+    },
+  },
   plugins: [username(), openAPI(), tanstackStartCookies()],
   databaseHooks: {
     user: {
