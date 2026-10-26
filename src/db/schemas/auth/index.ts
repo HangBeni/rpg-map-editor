@@ -13,6 +13,8 @@ export const user = pgTable('user', {
   name: text('name').notNull(),
   username: varchar('username', { length: 255 }).unique(),
   displayUsername: text('display_username'),
+  // When true, the user's name is shown beside their username as "username (name)".
+  showName: boolean('show_name').default(false).notNull(),
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   image: text('image'),

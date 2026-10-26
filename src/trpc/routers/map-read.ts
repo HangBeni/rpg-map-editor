@@ -326,7 +326,13 @@ export const mapReadRouter = router({
 
       if (selectedMap.kind === 'play') {
         return db
-          .select({ id: user.id, name: user.name, role: sessionMember.role })
+          .select({
+            id: user.id,
+            name: user.name,
+            username: user.username,
+            showName: user.showName,
+            role: sessionMember.role,
+          })
           .from(sessionMember)
           .innerJoin(user, eq(sessionMember.userId, user.id))
           .where(eq(sessionMember.sessionId, selectedMap.sessionId!))
@@ -334,7 +340,12 @@ export const mapReadRouter = router({
       }
 
       const [owner] = await db
-        .select({ id: user.id, name: user.name })
+        .select({
+          id: user.id,
+          name: user.name,
+          username: user.username,
+          showName: user.showName,
+        })
         .from(user)
         .where(eq(user.id, selectedMap.ownerId))
         .limit(1);
@@ -343,6 +354,8 @@ export const mapReadRouter = router({
         .select({
           id: user.id,
           name: user.name,
+          username: user.username,
+          showName: user.showName,
           role: mapMember.role,
         })
         .from(mapMember)
@@ -357,7 +370,15 @@ export const mapReadRouter = router({
 
       return [
         ...(owner
-          ? [{ id: owner.id, name: owner.name, role: 'owner' as const }]
+          ? [
+              {
+                id: owner.id,
+                name: owner.name,
+                username: owner.username,
+                showName: owner.showName,
+                role: 'owner' as const,
+              },
+            ]
           : []),
         ...members,
       ];

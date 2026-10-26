@@ -51,6 +51,7 @@ import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
 import { compressImage, trimTransparentImage } from '@/utils/image-upload';
 import { isMapBoundsError } from '@/utils/map-bounds';
+import { getUserDisplayLabel } from '@/utils/name';
 import { getPlacedTokenName } from '@/utils/token-instance';
 import {
   tokenTypeAccentClasses,
@@ -102,7 +103,9 @@ export function TokenInstanceEditor({
     trpc.user.getByIds.queryOptions({ ids: userIds })
   );
   const userNameById = useMemo(() => {
-    const map = new Map((users ?? []).map((u) => [u.id, u.name]));
+    const map = new Map(
+      (users ?? []).map((u) => [u.id, getUserDisplayLabel(u)])
+    );
     return (id: string | null) => (id ? (map.get(id) ?? id) : null);
   }, [users]);
   const ownerOptions = (session?.members ?? [])
@@ -110,7 +113,9 @@ export function TokenInstanceEditor({
     .map((member) => ({
       value: member.id,
       label:
-        member.role === 'player' ? member.name : `${member.name} (${t`GM`})`,
+        member.role === 'player'
+          ? getUserDisplayLabel(member)
+          : `${getUserDisplayLabel(member)} (${t`GM`})`,
     }));
   if (
     token.ownerId &&

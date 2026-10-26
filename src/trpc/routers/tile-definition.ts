@@ -112,7 +112,12 @@ export const tileDefinitionRouter = router({
         );
       if (!owned) throw new TRPCError({ code: 'NOT_FOUND' });
       return db
-        .select({ id: user.id, name: user.name })
+        .select({
+          id: user.id,
+          name: user.name,
+          username: user.username,
+          showName: user.showName,
+        })
         .from(tileShare)
         .innerJoin(user, eq(user.id, tileShare.userId))
         .where(eq(tileShare.tileId, input.tileId))

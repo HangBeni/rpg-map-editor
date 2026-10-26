@@ -16,6 +16,7 @@ import {
 import { useDebounce } from '@/hooks/use-debounce';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
+import { getUserDisplayLabel } from '@/utils/name';
 
 const SHARE_ROLES = ['viewer', 'player', 'gm'] as const;
 type ShareRole = (typeof SHARE_ROLES)[number];
@@ -90,7 +91,7 @@ export function SharePopover({
   const userOptions = (users ?? [])
     .filter((user) => !excludedIds.has(user.id))
     .map((user) => ({
-      label: user.name,
+      label: getUserDisplayLabel(user),
       value: user.id,
     }));
 
@@ -201,7 +202,9 @@ export function SharePopover({
                 <li
                   key={member.id}
                   className='flex items-center justify-between gap-2 text-xs'>
-                  <span className='truncate'>{member.name}</span>
+                  <span className='min-w-0 break-words'>
+                    {getUserDisplayLabel(member)}
+                  </span>
                   {member.role === 'owner' || member.role === 'gm' ? (
                     <span>{member.role === 'owner' ? t`Owner` : t`GM`}</span>
                   ) : (
@@ -239,7 +242,7 @@ export function SharePopover({
                         type='button'
                         size='sm'
                         variant='ghost'
-                        aria-label={t`Revoke ${member.name}`}
+                        aria-label={t`Revoke ${getUserDisplayLabel(member)}`}
                         disabled={busy}
                         onClick={async () => {
                           try {

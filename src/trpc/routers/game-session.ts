@@ -241,7 +241,13 @@ export const gameSessionRouter = router({
             )
             .orderBy(asc(map.sessionOrder), asc(map.id));
           const members = await tx
-            .select({ id: user.id, name: user.name, role: sessionMember.role })
+            .select({
+              id: user.id,
+              name: user.name,
+              username: user.username,
+              showName: user.showName,
+              role: sessionMember.role,
+            })
             .from(sessionMember)
             .innerJoin(user, eq(user.id, sessionMember.userId))
             .where(eq(sessionMember.sessionId, input.sessionId))

@@ -30,6 +30,7 @@ import type {
 import { cn } from '@/utils';
 import type { ParsedCell } from '@/utils/editor-types';
 import { useAppForm } from '@/utils/form';
+import { getUserDisplayLabel } from '@/utils/name';
 
 import { EmptyPanelText } from '../shared/empty-panel-text';
 
@@ -45,7 +46,14 @@ export function NoteList({
 }: {
   canCreateNote: boolean;
   canManageNotes: boolean;
-  members: { id: string; name: string }[] | undefined;
+  members:
+    | {
+        id: string;
+        name: string;
+        username?: string | null;
+        showName?: boolean;
+      }[]
+    | undefined;
   notes: Note[];
   onDeleteNote: (noteId: string) => void;
   onFocusNote: (note: Note) => void;
@@ -62,7 +70,7 @@ export function NoteList({
   };
 
   const memberNames = new Map(
-    (members ?? []).map((member) => [member.id, member.name])
+    (members ?? []).map((member) => [member.id, getUserDisplayLabel(member)])
   );
 
   if (notes.length === 0) {
@@ -270,7 +278,7 @@ export function NoteComposer({
   );
 
   const userOptions = (users ?? []).map((user) => ({
-    label: user.name,
+    label: getUserDisplayLabel(user),
     value: user.id,
   }));
 

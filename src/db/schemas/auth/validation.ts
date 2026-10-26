@@ -45,6 +45,38 @@ export const userSearchInputSchema = z.object({
   search: z.string().max(100).default(''),
 });
 
+export const usernameSchema = z
+  .string()
+  .trim()
+  .min(3, { error: () => t`Username must be at least 3 characters` })
+  .max(30, { error: () => t`Username must be at most 30 characters` })
+  .regex(/^[a-zA-Z0-9_.]+$/, {
+    error: () => t`Use only letters, numbers, dots and underscores`,
+  });
+
+export type Username = z.infer<typeof usernameSchema>;
+
+export const updateUsernameSchema = z.object({
+  username: usernameSchema,
+});
+
+export type UpdateUsername = z.infer<typeof updateUsernameSchema>;
+
+// Display name is not unique (unlike username) — it just needs to be present.
+export const nameSchema = z
+  .string()
+  .trim()
+  .min(1, { error: () => t`Name is required` })
+  .max(50, { error: () => t`Name must be at most 50 characters` });
+
+export type Name = z.infer<typeof nameSchema>;
+
+export const updateNameSchema = z.object({
+  name: nameSchema,
+});
+
+export type UpdateName = z.infer<typeof updateNameSchema>;
+
 export const userGetByIdsInputSchema = z.object({
   ids: z.array(z.ulid()),
 });
@@ -52,3 +84,4 @@ export const userGetByIdsInputSchema = z.object({
 export type CurrentUserProfileUpdate = z.infer<
   typeof currentUserProfileUpdateSchema
 >;
+
