@@ -1,19 +1,20 @@
 import { i18n } from '@lingui/core';
+import { type Locale as DateFnsLocale, enGB, hu } from 'date-fns/locale';
 
-export const locales = ['en', 'hu'] as const;
+import type { Locale } from './locales';
 
-export type Locale = (typeof locales)[number];
+export const languages: { code: Locale; label: string }[] = [
+  { code: 'hu', label: 'Magyar' },
+  { code: 'en', label: 'English' },
+];
 
-export const isLocaleValid = (locale: string) =>
-  (locales as unknown as string[]).includes(locale);
+export const dateFnsLocales: Record<Locale, DateFnsLocale> = {
+  en: enGB,
+  hu,
+};
 
-export const defaultLocale = 'en';
-
-/**
- * We do a dynamic import of just the catalog that we need
- * @param locale any locale string
- */
-export async function dynamicActivate(locale: string) {
+/** Dynamically import and activate the catalog for a locale. */
+export async function dynamicActivate(locale: Locale) {
   const { messages } = await import(`../../locales/${locale}.po`);
   i18n.loadAndActivate({ locale, messages });
 }

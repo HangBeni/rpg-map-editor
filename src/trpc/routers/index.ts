@@ -1,26 +1,33 @@
 import { router } from '@/trpc/init';
-import { assetRouter } from '@/trpc/routers/asset';
-import { mapRouter } from '@/trpc/routers/map';
-import { mapChunkRouter } from '@/trpc/routers/map-chunk';
-import { mapEventLogRouter } from '@/trpc/routers/map-event-log';
-import { mapFogChunkRouter } from '@/trpc/routers/map-fog-chunk';
-import { mapMemberRouter } from '@/trpc/routers/map-member';
-import { noteRouter } from '@/trpc/routers/note';
-import { tokenInstanceRouter } from '@/trpc/routers/token-instance';
-import { tokenTemplateRouter } from '@/trpc/routers/token-template';
-import { userRouter } from '@/trpc/routers/user';
+
+import { assetRouter } from './asset';
+import { billOfMaterialsRouter } from './bill-of-materials';
+import { gameSessionRouter } from './game-session';
+import { gmHelperNoteRouter } from './gm-helper-note';
+import { gmSessionCueRouter } from './gm-session-cue';
+import { mapRouter } from './map';
+import { noteRouter } from './note';
+import { sessionScreenRouter } from './session-screen';
+import { syncRouter } from './sync';
+import { tileDefinitionRouter } from './tile-definition';
+import { tokenRouter } from './token';
+import { tokenTemplateRouter } from './token-template';
+import { userRouter } from './user';
 
 export const appRouter = router({
-  user: userRouter,
-  map: mapRouter,
-  mapMember: mapMemberRouter,
-  mapChunk: mapChunkRouter,
-  mapFogChunk: mapFogChunkRouter,
+  billOfMaterials: billOfMaterialsRouter,
+  sessionScreen: sessionScreenRouter,
   asset: assetRouter,
-  tokenTemplate: tokenTemplateRouter,
-  tokenInstance: tokenInstanceRouter,
+  gameSession: gameSessionRouter,
+  gmHelperNote: gmHelperNoteRouter,
+  gmSessionCue: gmSessionCueRouter,
+  map: mapRouter,
   note: noteRouter,
-  mapEventLog: mapEventLogRouter,
+  sync: syncRouter,
+  token: tokenRouter,
+  tileDefinition: tileDefinitionRouter,
+  tokenTemplate: tokenTemplateRouter,
+  user: userRouter,
 });
 
 export type AppRouter = typeof appRouter;

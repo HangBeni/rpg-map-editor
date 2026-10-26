@@ -8,19 +8,22 @@ export default function NotFoundComponent() {
   const { t } = useLingui();
   return (
     <div className='flex min-h-screen items-center justify-center bg-background px-4'>
-      <div className='w-full max-w-2xl text-center'>
+      <div className='pxl-scroll w-full max-w-2xl text-center'>
         <div className='mb-8'>
-          <h1 className='font-bold text-9xl text-primary tracking-tight'>
+          <h1 className='text-9xl font-bold tracking-tight text-primary'>
             404
           </h1>
           <div className='mx-auto mt-2 h-1 w-24 rounded-full bg-primary/20' />
         </div>
 
-        <h2 className='mb-4 text-balance font-bold text-3xl text-foreground'>
+        <h2 className='mb-4 text-3xl font-bold text-balance text-foreground'>
           {t`Page Not Found`}
         </h2>
-        <p className='mx-auto mb-8 max-w-md text-pretty text-lg text-muted-foreground'>
-          {t`The page you're looking for doesn't exist or has been moved. Let's get you back on track.`}
+        <p className='mx-auto mb-8 max-w-md text-lg text-pretty text-muted-foreground'>
+          {t`
+            The page you're looking for doesn't exist or has been moved. Let's
+            get you back on track.
+          `}
         </p>
 
         <div className='flex flex-col items-center justify-center gap-4 sm:flex-row'>
@@ -48,8 +51,11 @@ export default function NotFoundComponent() {
               <h3 className='mb-2 font-semibold text-foreground'>
                 {t`Looking for something specific?`}
               </h3>
-              <p className='text-muted-foreground text-sm'>
-                {t`Try searching from the homepage or check our navigation menu for all available pages.`}
+              <p className='text-sm text-muted-foreground'>
+                {t`
+                  Try searching from the homepage or check our navigation menu
+                  for all available pages.
+                `}
               </p>
             </div>
           </div>

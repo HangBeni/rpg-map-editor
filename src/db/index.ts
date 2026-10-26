@@ -1,7 +1,7 @@
 import { drizzle, type NodePgClient } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
-import { serverEnv } from '@/utils/server-env';
+import { dbEnv } from '@/utils/db-env';
 
 import * as schema from './schema';
 
@@ -13,16 +13,7 @@ const globalForDb = globalThis as unknown as {
   pool: NodePgClient;
 };
 
-const pool =
-  globalForDb.pool ??
-  new Pool({
-    host: serverEnv.POSTGRES_HOST,
-    port: serverEnv.POSTGRES_PORT,
-    user: serverEnv.POSTGRES_USER,
-    password: serverEnv.POSTGRES_PASSWORD,
-    database: serverEnv.POSTGRES_DB,
-    ssl: serverEnv.POSTGRES_SSL,
-  });
+const pool = globalForDb.pool ?? new Pool(dbEnv.pooled);
 
 if (process.env.NODE_ENV !== 'production') {
   globalForDb.pool = pool;
@@ -34,3 +25,5 @@ export const db = drizzle({
   logger: process.env.NODE_ENV === 'development',
   casing: 'snake_case',
 });
+
+export type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];

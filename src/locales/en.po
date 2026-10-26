@@ -13,317 +13,2665 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/todo-list.tsx:75
-msgid "{completedCount} of {totalCount} tasks completed"
-msgstr "{completedCount} of {totalCount} tasks completed"
+#. js-lingui-explicit-id
+msgid "Furniture: excluded by default; include if needed."
+msgstr "Furniture: excluded by default; include if needed."
 
-#: emails/verify-address.tsx:102
-#: emails/verify-email.tsx:100
-msgid "2025 {companyName}. All rights reserved."
-msgstr "2025 {companyName}. All rights reserved."
+#. js-lingui-explicit-id
+msgid "Category-based suggestion. Review outline and touching features."
+msgstr "Category-based suggestion. Review outline and touching features."
 
-#: src/components/todo-list.tsx:61
-msgid "Add a new task..."
-msgstr "Add a new task..."
+msgid ""
+"\n"
+"                  Try searching from the homepage or check our navigation menu\n"
+"                  for all available pages.\n"
+"                "
+msgstr ""
+"\n"
+"                  Try searching from the homepage or check our navigation menu\n"
+"                  for all available pages.\n"
+"                "
 
-#: src/components/todo-list.tsx:85
-msgid "Add your first task above to get started"
-msgstr "Add your first task above to get started"
+msgid ""
+"\n"
+"              JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the\n"
+"              active area, which grows square (1:1) when content is placed\n"
+"              outside it. Drag the area handles on the canvas to resize it."
+msgstr ""
+"\n"
+"              JPEG, PNG, or WebP up to 8 MB. The image is stretched to fill the\n"
+"              active area, which grows square (1:1) when content is placed\n"
+"              outside it. Drag the area handles on the canvas to resize it."
 
-#: src/utils/auth-client-utils.ts:31
+msgid ""
+"\n"
+"            The page you're looking for doesn't exist or has been moved. Let's\n"
+"            get you back on track.\n"
+"          "
+msgstr ""
+"\n"
+"            The page you're looking for doesn't exist or has been moved. Let's\n"
+"            get you back on track.\n"
+"          "
+
+msgid ""
+"\n"
+"        Drag on the image to select a crop area. The original image is kept;\n"
+"        the result is saved as a new image.\n"
+"      "
+msgstr ""
+"\n"
+"        Drag on the image to select a crop area. The original image is kept;\n"
+"        the result is saved as a new image.\n"
+"      "
+
+#. placeholder {0}: group.tiles.length
+msgid "{0} cells"
+msgstr "{0} cells"
+
+#. placeholder {0}: notes.length
+msgid "{0} GM notes"
+msgstr "{0} GM notes"
+
+#. placeholder {0}: reviewList.length
+msgid "{0} regions awaiting review are not counted."
+msgstr "{0} regions awaiting review are not counted."
+
+#. placeholder {0}: bom.regionCount
+msgid "{0} regions included"
+msgstr "{0} regions included"
+
+#. placeholder {0}: selectedValues.length
+msgid "{0} selected"
+msgstr "{0} selected"
+
+#. placeholder {0}: tokens.length
+msgid "{0} tokens on this cell"
+msgstr "{0} tokens on this cell"
+
+#. placeholder {0}: form.state.values.name
+msgid "{0} Variant"
+msgstr "{0} Variant"
+
+#. placeholder {0}: region.name
+msgid "{0}: drag to draw; Shift to erase."
+msgstr "{0}: drag to draw; Shift to erase."
+
+#. placeholder {0}: region.name
+msgid "{0}: drag to erase."
+msgstr "{0}: drag to erase."
+
+msgid "{attentionCount} regions need attention"
+msgstr "{attentionCount} regions need attention"
+
+msgid "{count} cells"
+msgstr "{count} cells"
+
+msgid "{days}d {hours}h"
+msgstr "{days}d {hours}h"
+
+msgid "{hours}h"
+msgstr "{hours}h"
+
+msgid "{minutes}m"
+msgstr "{minutes}m"
+
+msgid "{missingHeightCount} part sizes need a height."
+msgstr "{missingHeightCount} part sizes need a height."
+
+msgid "{name} character sheet"
+msgstr "{name} character sheet"
+
+msgid "{present} present"
+msgstr "{present} present"
+
+msgid "{reviewCount} regions awaiting review are not counted."
+msgstr "{reviewCount} regions awaiting review are not counted."
+
+msgid "{selectionCount} tokens selected"
+msgstr "{selectionCount} tokens selected"
+
+#. placeholder {0}: selectedValues.length - maxCount
+msgid "+ {0} more"
+msgstr "+ {0} more"
+
+msgid "1 cell = {scale} mm"
+msgstr "1 cell = {scale} mm"
+
+msgid "1 cell edge"
+msgstr "1 cell edge"
+
+msgid "10 × 10 workspace"
+msgstr "10 × 10 workspace"
+
+msgid "A map editor for tabletop roleplaying games"
+msgstr "A map editor for tabletop roleplaying games"
+
+msgid "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
+msgstr "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
+
+msgid "A session owner or GM is still in the session"
+msgstr "A session owner or GM is still in the session"
+
+msgid "A tile changed while this stroke was being edited."
+msgstr "A tile changed while this stroke was being edited."
+
+msgid "Abilities"
+msgstr "Abilities"
+
+msgid "Ability name"
+msgstr "Ability name"
+
+msgid "Account created! Check your email before signing in."
+msgstr "Account created! Check your email before signing in."
+
+msgid "Account created! Redirecting..."
+msgstr "Account created! Redirecting..."
+
+msgid "Account deleted"
+msgstr "Account deleted"
+
+msgid "Active area updated"
+msgstr "Active area updated"
+
+msgid "Active sessions"
+msgstr "Active sessions"
+
+msgid "Add Ability"
+msgstr "Add Ability"
+
+msgid "Add cells"
+msgstr "Add cells"
+
+msgid "Add cells · click or drag"
+msgstr "Add cells · click or drag"
+
+#. placeholder {0}: region.name
+msgid "Add cells to {0} (D)"
+msgstr "Add cells to {0} (D)"
+
+msgid "Add Group"
+msgstr "Add Group"
+
+msgid "Add groups for ability scores, skills, and combat stats."
+msgstr "Add groups for ability scores, skills, and combat stats."
+
+msgid "Add Item"
+msgstr "Add Item"
+
+msgid "Add map"
+msgstr "Add map"
+
+msgid "Add map to session"
+msgstr "Add map to session"
+
+msgid "Add or include a region."
+msgstr "Add or include a region."
+
+msgid "Add region"
+msgstr "Add region"
+
+msgid "Add Tag"
+msgstr "Add Tag"
+
+msgid "Adding…"
+msgstr "Adding…"
+
+msgid "All"
+msgstr "All"
+
+msgid "All changes saved"
+msgstr "All changes saved"
+
+msgid "All rights reserved."
+msgstr "All rights reserved."
+
+msgid "All types"
+msgstr "All types"
+
+msgid "All your changes will be lost if you proceed."
+msgstr "All your changes will be lost if you proceed."
+
+msgid "Allow pop-ups to print the parts list."
+msgstr "Allow pop-ups to print the parts list."
+
+msgid "Already have an account?"
+msgstr "Already have an account?"
+
+msgid "An outline needs occupied cells"
+msgstr "An outline needs occupied cells"
+
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
 
-#: src/components/forgot-password.tsx:57
-msgid "Back to Login"
-msgstr "Back to Login"
+msgid "Appearance, role, and background…"
+msgstr "Appearance, role, and background…"
 
-#: src/components/reset-password.tsx:62
-msgid "Change Password"
-msgstr "Change Password"
+msgid "Apply to all included boxes"
+msgstr "Apply to all included boxes"
 
-#: src/routes/login.tsx:94
+msgid "Are you sure you want to proceed?"
+msgstr "Are you sure you want to proceed?"
+
+msgid "Area"
+msgstr "Area"
+
+#. placeholder {0}: format((bom.boundaryPieces * scale) / 10)
+msgid "Area boundary length: {0} cm"
+msgstr "Area boundary length: {0} cm"
+
+msgid "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset."
+msgstr "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset."
+
+msgid "Asset not found"
+msgstr "Asset not found"
+
+msgid "At least one token field must be changed"
+msgstr "At least one token field must be changed"
+
+msgid "Attacks, spells, and features."
+msgstr "Attacks, spells, and features."
+
+msgid "Attribute"
+msgstr "Attribute"
+
+msgid "Attributes"
+msgstr "Attributes"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Audio could not be loaded."
+msgstr "Audio could not be loaded."
+
+msgid "Audio file"
+msgstr "Audio file"
+
+msgid "Audio file contents do not match the file type"
+msgstr "Audio file contents do not match the file type"
+
+msgid "Audio finished"
+msgstr "Audio finished"
+
+msgid "Audio must be smaller than 16 MB"
+msgstr "Audio must be smaller than 16 MB"
+
+msgid "Audio paused"
+msgstr "Audio paused"
+
+msgid "Audio preview for GM"
+msgstr "Audio preview for GM"
+
+msgid "Awaiting review"
+msgstr "Awaiting review"
+
+msgid "Back to dashboard"
+msgstr "Back to dashboard"
+
+msgid "Background"
+msgstr "Background"
+
+msgid "Background removed"
+msgstr "Background removed"
+
+msgid "Background updated"
+msgstr "Background updated"
+
+msgid "Bill of materials"
+msgstr "Bill of materials"
+
+msgid "Bonus"
+msgstr "Bonus"
+
+msgid "boundary edges"
+msgstr "boundary edges"
+
+#. placeholder {0}: line.width
+#. placeholder {1}: line.length
+#. placeholder {2}: line.occupiedCells
+msgid "Bounds: {0} × {1} cells ({2} occupied)"
+msgstr "Bounds: {0} × {1} cells ({2} occupied)"
+
+msgid "Box"
+msgstr "Box"
+
+msgid "Bring forward"
+msgstr "Bring forward"
+
+msgid "Browse sheets"
+msgstr "Browse sheets"
+
+msgid "Browse your maps and tokens, then jump into a session."
+msgstr "Browse your maps and tokens, then jump into a session."
+
+msgid "Build plan changed. Reopen the dialog to review the latest version."
+msgstr "Build plan changed. Reopen the dialog to review the latest version."
+
+msgid "Build plan is too large"
+msgstr "Build plan is too large"
+
+msgid "Build region outlines"
+msgstr "Build region outlines"
+
+msgid "Build regions"
+msgstr "Build regions"
+
+msgid "Buy"
+msgstr "Buy"
+
+msgid "Can edit"
+msgstr "Can edit"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Category"
+msgstr "Category"
+
+msgid "cells"
+msgstr "cells"
+
+msgid "Change name"
+msgstr "Change name"
+
+msgid "Change password"
+msgstr "Change password"
+
+#. placeholder {0}: getUserDisplayLabel(member)
+msgid "Change role for {0}"
+msgstr "Change role for {0}"
+
+msgid "Change username"
+msgstr "Change username"
+
+msgid "Change your password for future sign-ins."
+msgstr "Change your password for future sign-ins."
+
+msgid "Changes apply to this map token. The template stays unchanged."
+msgstr "Changes apply to this map token. The template stays unchanged."
+
+msgid "Character"
+msgstr "Character"
+
+msgid "Character sheet"
+msgstr "Character sheet"
+
+msgid "Characters, monsters, and props"
+msgstr "Characters, monsters, and props"
+
+msgid "Check the highlighted fields"
+msgstr "Check the highlighted fields"
+
+msgid "Check this section"
+msgstr "Check this section"
+
+msgid "Checking availability…"
+msgstr "Checking availability…"
+
+msgid "Choose a cell inside the map boundary."
+msgstr "Choose a cell inside the map boundary."
+
+#. placeholder {0}: gmHelpers.movingName
+msgid "Choose a cell to move {0}"
+msgstr "Choose a cell to move {0}"
+
+msgid "Choose a cell to place a GM note"
+msgstr "Choose a cell to place a GM note"
+
+msgid "Choose a cell to place the token"
+msgstr "Choose a cell to place the token"
+
+msgid "Choose a map cell for this note."
+msgstr "Choose a map cell for this note."
+
+msgid "Choose a non-empty file"
+msgstr "Choose a non-empty file"
+
+msgid "Choose a texture or character and a category for your tile."
+msgstr "Choose a texture or character and a category for your tile."
+
+msgid "Choose Add or Remove to paint"
+msgstr "Choose Add or Remove to paint"
+
+msgid "Choose an audio file first."
+msgstr "Choose an audio file first."
+
+msgid "Choose at least one picture first."
+msgstr "Choose at least one picture first."
+
+msgid "Choose at least one picture."
+msgstr "Choose at least one picture."
+
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
 
-#: emails/verify-address.tsx:83
+msgid "Clear search"
+msgstr "Clear search"
+
+msgid "Clear selection"
+msgstr "Clear selection"
+
 msgid "Click here"
 msgstr "Click here"
 
-#: src/components/reset-password.tsx:58
-msgid "Confirm New Password"
-msgstr "Confirm New Password"
+msgid "Click on the map to place the full tile."
+msgstr "Click on the map to place the full tile."
 
-#: src/components/send-verification-email.tsx:44
-#: src/components/verify-email.tsx:86
-msgid "Couldn't send verification email!"
-msgstr "Couldn't send verification email!"
+msgid "Click or drag on the map to paint."
+msgstr "Click or drag on the map to paint."
 
-#: src/components/verify-email.tsx:42
-msgid "Couldn't verify code!"
-msgstr "Couldn't verify code!"
+msgid "Clone sheet"
+msgstr "Clone sheet"
 
-#: src/components/theme-switcher.tsx:36
+msgid "Close"
+msgstr "Close"
+
+msgid "Close fog controls"
+msgstr "Close fog controls"
+
+msgid "cm high"
+msgstr "cm high"
+
+msgid "Codes identify region outlines."
+msgstr "Codes identify region outlines."
+
+msgid "Compared with a 1 × 1 token"
+msgstr "Compared with a 1 × 1 token"
+
+msgid "Complex tile manager"
+msgstr "Complex tile manager"
+
+msgid "Connecting live updates…"
+msgstr "Connecting live updates…"
+
+msgid "Connecting to table screen…"
+msgstr "Connecting to table screen…"
+
+msgid "Content type"
+msgstr "Content type"
+
+msgid "Converts cells into real-world sizes."
+msgstr "Converts cells into real-world sizes."
+
+msgid "Copy as text"
+msgstr "Copy as text"
+
+msgid "Could not add map"
+msgstr "Could not add map"
+
+msgid "Could not change role"
+msgstr "Could not change role"
+
+msgid "Could not delete GM note"
+msgstr "Could not delete GM note"
+
+msgid "Could not delete session"
+msgstr "Could not delete session"
+
+msgid "Could not export parts list"
+msgstr "Could not export parts list"
+
+msgid "Could not load session members"
+msgstr "Could not load session members"
+
+msgid "Could not load sessions"
+msgstr "Could not load sessions"
+
+msgid "Could not load users"
+msgstr "Could not load users"
+
+msgid "Could not move GM note"
+msgstr "Could not move GM note"
+
+msgid "Could not open session"
+msgstr "Could not open session"
+
+msgid "Could not present this note"
+msgstr "Could not present this note"
+
+msgid "Could not revoke user"
+msgstr "Could not revoke user"
+
+msgid "Could not save"
+msgstr "Could not save"
+
+msgid "Could not save GM note"
+msgstr "Could not save GM note"
+
+msgid "Could not save token"
+msgstr "Could not save token"
+
+msgid "Could not share map"
+msgstr "Could not share map"
+
+msgid "Could not start session"
+msgstr "Could not start session"
+
+msgid "Could not update fog"
+msgstr "Could not update fog"
+
+msgid "Could not update tile access"
+msgstr "Could not update tile access"
+
+msgid "Create a map or change filters"
+msgstr "Create a map or change filters"
+
+msgid "Create a tile to start painting this map."
+msgstr "Create a tile to start painting this map."
+
+msgid "Create a token template or change filters"
+msgstr "Create a token template or change filters"
+
+msgid "Create complex tile"
+msgstr "Create complex tile"
+
+msgid "Create map"
+msgstr "Create map"
+
+msgid "Create pixel maps for tabletop RPGs. Prepare tokens and private GM notes, reveal fog of war and play together in live, synchronized sessions with Realm Forge."
+msgstr "Create pixel maps for tabletop RPGs. Prepare tokens and private GM notes, reveal fog of war and play together in live, synchronized sessions with Realm Forge."
+
+msgid "Create tile"
+msgstr "Create tile"
+
+msgid "Create your account"
+msgstr "Create your account"
+
+msgid "Created"
+msgstr "Created"
+
+msgid "Crop and rotate"
+msgstr "Crop and rotate"
+
+msgid "Crop and rotate icon"
+msgstr "Crop and rotate icon"
+
+msgid "Crop and rotate image"
+msgstr "Crop and rotate image"
+
+msgid "Ctrl/Cmd+Enter to save"
+msgstr "Ctrl/Cmd+Enter to save"
+
+msgid "Current password"
+msgstr "Current password"
+
+msgid "Current password is required"
+msgstr "Current password is required"
+
+msgid "Danger zone"
+msgstr "Danger zone"
+
 msgid "Dark"
 msgstr "Dark"
 
-#: src/routes/_protected.tsx:35
-#: src/routes/_public/index.tsx:22
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: src/components/verify-email.tsx:68
-msgid "Didn't receive the code?"
-msgstr "Didn't receive the code?"
+msgid "Decor"
+msgstr "Decor"
 
-#: src/routes/login.tsx:107
+msgid "Decrease"
+msgstr "Decrease"
+
+msgid "Delete"
+msgstr "Delete"
+
+#. placeholder {0}: group.name
+#. placeholder {0}: selectedTile.name
+msgid "Delete {0}"
+msgstr "Delete {0}"
+
+#. placeholder {0}: deletingTile.name
+msgid "Delete {0}?"
+msgstr "Delete {0}?"
+
+msgid "Delete {name}"
+msgstr "Delete {name}"
+
+msgid "Delete account"
+msgstr "Delete account"
+
+msgid "Delete all"
+msgstr "Delete all"
+
+msgid "Delete image"
+msgstr "Delete image"
+
+msgid "Delete note"
+msgstr "Delete note"
+
+msgid "Delete session"
+msgstr "Delete session"
+
+msgid "Delete this note?"
+msgstr "Delete this note?"
+
+#. placeholder {0}: deleteTarget.name
+msgid "Deleting {0} will disconnect the other players in it. This cannot be undone."
+msgstr "Deleting {0} will disconnect the other players in it. This cannot be undone."
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Dimensions"
+msgstr "Dimensions"
+
+msgid "Discard changes"
+msgstr "Discard changes"
+
+msgid "Discard unsaved changes?"
+msgstr "Discard unsaved changes?"
+
+msgid "Dismiss presentation for me"
+msgstr "Dismiss presentation for me"
+
+msgid "Display your name beside your username, like username (name)."
+msgstr "Display your name beside your username, like username (name)."
+
+msgid "Don't have an account?"
+msgstr "Don't have an account?"
+
+msgid "Double-click a region to select its group."
+msgstr "Double-click a region to select its group."
+
+msgid "Download"
+msgstr "Download"
+
+msgid "Drag {name}"
+msgstr "Drag {name}"
+
+msgid "Draw"
+msgstr "Draw"
+
+msgid "Drop a file here or click to upload"
+msgstr "Drop a file here or click to upload"
+
+msgid "Drop files here or click to upload"
+msgstr "Drop files here or click to upload"
+
+msgid "Duplicate"
+msgstr "Duplicate"
+
+msgid "e.g. Strength"
+msgstr "e.g. Strength"
+
+msgid "Each map keeps its own size, background and tile data. Start from a blank canvas or open an existing map and keep refining it between sessions. Because the grid cell is the unit of editing, walls, floors and features line up cleanly, and tokens always rest on whole cells."
+msgstr "Each map keeps its own size, background and tile data. Start from a blank canvas or open an existing map and keep refining it between sessions. Because the grid cell is the unit of editing, walls, floors and features line up cleanly, and tokens always rest on whole cells."
+
+msgid "Edit"
+msgstr "Edit"
+
+#. placeholder {0}: group.name
+#. placeholder {0}: selectedTile.name
+msgid "Edit {0}"
+msgstr "Edit {0}"
+
+msgid "Edit {tokenName}"
+msgstr "Edit {tokenName}"
+
+msgid "Edit GM note"
+msgstr "Edit GM note"
+
+msgid "Edit image"
+msgstr "Edit image"
+
+msgid "Edit placed token"
+msgstr "Edit placed token"
+
+msgid "Edit selected region"
+msgstr "Edit selected region"
+
+msgid "Edit sheet"
+msgstr "Edit sheet"
+
+msgid "Edit the note text..."
+msgstr "Edit the note text..."
+
+msgid "Edit this placed token instance."
+msgstr "Edit this placed token instance."
+
+msgid "Edit tile"
+msgstr "Edit tile"
+
+msgid "Edit token"
+msgstr "Edit token"
+
+msgid "Editing note"
+msgstr "Editing note"
+
+msgid "Editor side panel."
+msgstr "Editor side panel."
+
 msgid "Email"
 msgstr "Email"
 
-#: src/components/send-verification-email.tsx:64
-msgid "Email Address"
-msgstr "Email Address"
-
-#: src/utils/auth-client-utils.ts:28
 msgid "Email already in use"
 msgstr "Email already in use"
 
-#: src/utils/auth-client-utils.ts:20
 msgid "Email not verified"
 msgstr "Email not verified"
 
-#: src/components/send-verification-email.tsx:58
-msgid "Enter your email address and we'll send you a verification code to reset your password."
-msgstr "Enter your email address and we'll send you a verification code to reset your password."
+msgid "Email or Username"
+msgstr "Email or Username"
 
-#: src/components/forgot-password.tsx:61
-#: src/components/send-verification-email.tsx:70
-msgid "Forgot Password"
-msgstr "Forgot Password"
+msgid "Employee"
+msgstr "Employee"
 
-#: src/routes/login.tsx:131
-msgid "Forgot your password?"
-msgstr "Forgot your password?"
+msgid "Enable session audio"
+msgstr "Enable session audio"
 
-#: src/components/error-component.tsx:69
-#: src/components/not-found.tsx:39
+msgid "English"
+msgstr "English"
+
+msgid "Enter a valid JSON object"
+msgstr "Enter a valid JSON object"
+
+msgid "Enter or blur to apply."
+msgstr "Enter or blur to apply."
+
+msgid "Equipment, treasure, and supplies."
+msgstr "Equipment, treasure, and supplies."
+
+msgid "Erase"
+msgstr "Erase"
+
+msgid "Erase tiles"
+msgstr "Erase tiles"
+
+msgid "Error during action"
+msgstr "Error during action"
+
+msgid "Error during changing the password"
+msgstr "Error during changing the password"
+
+msgid "Error during deleting the account"
+msgstr "Error during deleting the account"
+
+msgid "Error during updating the name"
+msgstr "Error during updating the name"
+
+msgid "Error during updating the profile picture"
+msgstr "Error during updating the profile picture"
+
+msgid "Error during updating the username"
+msgstr "Error during updating the username"
+
+msgid "Everything lives in your account in the browser. Maps, token templates, notes and media are stored for you, so a campaign can span months and still open exactly where you left it. The interface is available in Hungarian and English, and it switches between a parchment daylight theme and a brass-and-stone night theme."
+msgstr "Everything lives in your account in the browser. Maps, token templates, notes and media are stored for you, so a campaign can span months and still open exactly where you left it. The interface is available in Hungarian and English, and it switches between a parchment daylight theme and a brass-and-stone night theme."
+
+msgid "ex.: {example}"
+msgstr "ex.: {example}"
+
+msgid "Exclude"
+msgstr "Exclude"
+
+msgid "Excluded"
+msgstr "Excluded"
+
+msgid "Expand value to textarea"
+msgstr "Expand value to textarea"
+
+#. placeholder {0}: expiresAt.toLocaleString(i18n.locale)
+msgid "Expires {0}"
+msgstr "Expires {0}"
+
+msgid "Expires in {countdown}"
+msgstr "Expires in {countdown}"
+
+msgid "Export"
+msgstr "Export"
+
+msgid "Facing"
+msgstr "Facing"
+
+#. placeholder {0}: input.name
+msgid "Failed to create map {0}"
+msgstr "Failed to create map {0}"
+
+msgid "Failed to create note"
+msgstr "Failed to create note"
+
+msgid "Failed to load the complex tile"
+msgstr "Failed to load the complex tile"
+
+msgid "Failed to place token"
+msgstr "Failed to place token"
+
+msgid "Failed to save the complex tile"
+msgstr "Failed to save the complex tile"
+
+msgid "Failed to save the manipulated image"
+msgstr "Failed to save the manipulated image"
+
+msgid "Failed to save the uploaded media"
+msgstr "Failed to save the uploaded media"
+
+msgid "Failed to upload texture"
+msgstr "Failed to upload texture"
+
+msgid "File is not a valid image"
+msgstr "File is not a valid image"
+
+msgid "file(s)"
+msgstr "file(s)"
+
+msgid "Filter by tags"
+msgstr "Filter by tags"
+
+msgid "Fit map"
+msgstr "Fit map"
+
+msgid "Flat panel"
+msgstr "Flat panel"
+
+msgid "Focus {name} on map"
+msgstr "Focus {name} on map"
+
+msgid "Focus note on map"
+msgstr "Focus note on map"
+
+msgid "Fog cells"
+msgstr "Fog cells"
+
+msgid "Fog group"
+msgstr "Fog group"
+
+msgid "Fog group deleted"
+msgstr "Fog group deleted"
+
+msgid "Fog group saved"
+msgstr "Fog group saved"
+
+msgid "Fog of war"
+msgstr "Fog of war"
+
+msgid "Footprint: {width} × {height} cells"
+msgstr "Footprint: {width} × {height} cells"
+
+#. placeholder {0}: region.name
+#. placeholder {1}: selectedPart.quantity
+msgid "For {0}: {1} required"
+msgstr "For {0}: {1} required"
+
+msgid "Force start"
+msgstr "Force start"
+
+msgid "Full sheet"
+msgstr "Full sheet"
+
+msgid "Fullscreen"
+msgstr "Fullscreen"
+
+msgid "Fullscreen unavailable"
+msgstr "Fullscreen unavailable"
+
+msgid "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
+msgstr "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
+
+msgid "GM"
+msgstr "GM"
+
+msgid "GM description (optional)"
+msgstr "GM description (optional)"
+
+msgid "GM note · private"
+msgstr "GM note · private"
+
+msgid "GM note deleted"
+msgstr "GM note deleted"
+
+msgid "GM note moved"
+msgstr "GM note moved"
+
+msgid "GM note placed"
+msgstr "GM note placed"
+
+msgid "GM note saved"
+msgstr "GM note saved"
+
+msgid "GM notes"
+msgstr "GM notes"
+
+msgid "GM notes could not be loaded."
+msgstr "GM notes could not be loaded."
+
+msgid "GM only"
+msgstr "GM only"
+
+msgid "GM presentation"
+msgstr "GM presentation"
+
+msgid "Go back"
+msgstr "Go back"
+
 msgid "Go Back"
 msgstr "Go Back"
 
-#: src/components/error-component.tsx:59
-#: src/components/not-found.tsx:30
 msgid "Go Home"
 msgstr "Go Home"
 
-#. placeholder {0}: user.email
-#: emails/verify-address.tsx:75
-msgid "Hi there! We received a request to verify your email address ({0}). Use the verification link below to complete your verification."
-msgstr "Hi there! We received a request to verify your email address ({0}). Use the verification link below to complete your verification."
+msgid "Go to origin"
+msgstr "Go to origin"
 
-#: emails/verify-email.tsx:72
-msgid "Hi there! We received a request to verify your email address ({email}). Use the verification code below to complete your verification."
-msgstr "Hi there! We received a request to verify your email address ({email}). Use the verification code below to complete your verification."
+msgid "Grid"
+msgstr "Grid"
 
-#: src/components/error-component.tsx:80
-msgid "If this problem persists, please contact our support team with the error details above."
-msgstr "If this problem persists, please contact our support team with the error details above."
+#. placeholder {0}: dimension(step)
+msgid "Grid spacing: {0}"
+msgstr "Grid spacing: {0}"
 
-#: emails/verify-email.tsx:88
-msgid "If you didn't request this verification code, you can safely ignore this email. Someone else might have typed your email address by mistake."
-msgstr "If you didn't request this verification code, you can safely ignore this email. Someone else might have typed your email address by mistake."
+msgid "Group hidden"
+msgstr "Group hidden"
 
-#: emails/verify-address.tsx:90
-msgid "If you didn't request this verification link, you can safely ignore this email. Someone else might have typed your email address by mistake."
-msgstr "If you didn't request this verification link, you can safely ignore this email. Someone else might have typed your email address by mistake."
+msgid "Group name"
+msgstr "Group name"
 
-#: src/utils/auth-client-utils.ts:17
+msgid "Group revealed"
+msgstr "Group revealed"
+
+msgid "Group your stats, skills, and traits."
+msgstr "Group your stats, skills, and traits."
+
+msgid "Height"
+msgstr "Height"
+
+msgid "Height (cm)"
+msgstr "Height (cm)"
+
+#. placeholder {0}: partLabel(shape)
+msgid "Height in centimetres for {0}"
+msgstr "Height in centimetres for {0}"
+
+msgid "Height not set"
+msgstr "Height not set"
+
+#. placeholder {0}: format(region.height / 10)
+msgid "Height: {0} cm"
+msgstr "Height: {0} cm"
+
+msgid "Hidden"
+msgstr "Hidden"
+
+msgid "Hide"
+msgstr "Hide"
+
+#. placeholder {0}: group.name
+msgid "Hide {0}"
+msgstr "Hide {0}"
+
+msgid "Hide GM notes"
+msgstr "Hide GM notes"
+
+msgid "Hide session controls"
+msgstr "Hide session controls"
+
+msgid "Hostile creatures"
+msgstr "Hostile creatures"
+
+msgid "House"
+msgstr "House"
+
+msgid "House inferred from surrounding wall tiles. Review openings and footprint."
+msgstr "House inferred from surrounding wall tiles. Review openings and footprint."
+
+msgid "Hungarian"
+msgstr "Hungarian"
+
+msgid "Icon image"
+msgstr "Icon image"
+
+msgid "Identity"
+msgstr "Identity"
+
+msgid "If you didn't create an account, you can safely ignore this email."
+msgstr "If you didn't create an account, you can safely ignore this email."
+
+msgid "If you didn't request a password reset, you can safely ignore this email."
+msgstr "If you didn't request a password reset, you can safely ignore this email."
+
+msgid "Image asset not found"
+msgstr "Image asset not found"
+
+msgid "Image must be at most 4096 pixels wide and tall"
+msgstr "Image must be at most 4096 pixels wide and tall"
+
+msgid "Image must be at most 5 MB"
+msgstr "Image must be at most 5 MB"
+
+msgid "Image must be smaller than 8 MB"
+msgstr "Image must be smaller than 8 MB"
+
+msgid "Images"
+msgstr "Images"
+
+msgid "Images used by maps, tiles and tokens are stored as assets in your account. An asset manipulator lets you adjust and prepare images before they go into the game, and the storage is shared, so the same image can back a tile, a token and a note without being uploaded three times."
+msgstr "Images used by maps, tiles and tokens are stored as assets in your account. An asset manipulator lets you adjust and prepare images before they go into the game, and the storage is shared, so the same image can back a tile, a token and a note without being uploaded three times."
+
+msgid "Include"
+msgstr "Include"
+
+msgid "Include {name} in parts list"
+msgstr "Include {name} in parts list"
+
+msgid "Included"
+msgstr "Included"
+
+msgid "Included regions"
+msgstr "Included regions"
+
+msgid "Increase"
+msgstr "Increase"
+
 msgid "Invalid email or password"
 msgstr "Invalid email or password"
 
-#: src/utils/auth-client-utils.ts:18
 msgid "Invalid password"
 msgstr "Invalid password"
 
-#: src/routes/__root.tsx:28
-msgid "JUST SAP IT! Start"
-msgstr "JUST SAP IT! Start"
+msgid "Inventory"
+msgstr "Inventory"
 
-#: src/components/language-switcher.tsx:29
+msgid "Invite"
+msgstr "Invite"
+
+msgid "Invite to session"
+msgstr "Invite to session"
+
+msgid "Invite users to every map in this session."
+msgstr "Invite users to every map in this session."
+
+msgid "Item name"
+msgstr "Item name"
+
+msgid "Join"
+msgstr "Join"
+
+msgid "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
+msgstr "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
+
+msgid "Key is required"
+msgstr "Key is required"
+
 msgid "Language"
 msgstr "Language"
 
-#: src/components/theme-switcher.tsx:31
+msgid "Layer dimensions must fit within a 10x10 grid"
+msgstr "Layer dimensions must fit within a 10x10 grid"
+
+msgid "Layers (top first)"
+msgstr "Layers (top first)"
+
+msgid "Leave the file empty to keep the current media."
+msgstr "Leave the file empty to keep the current media."
+
+msgid "Legend"
+msgstr "Legend"
+
+msgid "Library"
+msgstr "Library"
+
 msgid "Light"
 msgstr "Light"
 
-#: src/components/not-found.tsx:49
+msgid "Limit: {MAX_FOG_TILES}"
+msgstr "Limit: {MAX_FOG_TILES}"
+
+msgid "listeners ready"
+msgstr "listeners ready"
+
+msgid "Live game sessions"
+msgstr "Live game sessions"
+
+msgid "Live presence is unavailable."
+msgstr "Live presence is unavailable."
+
+msgid "Live token synchronization failed. Reload the map to retry."
+msgstr "Live token synchronization failed. Reload the map to retry."
+
+msgid "Live updates are disconnected. Displayed data may be outdated."
+msgstr "Live updates are disconnected. Displayed data may be outdated."
+
+msgid "Load more"
+msgstr "Load more"
+
+msgid "Loading"
+msgstr "Loading"
+
+msgid "Loading live tokens…"
+msgstr "Loading live tokens…"
+
+msgid "Loading map viewers…"
+msgstr "Loading map viewers…"
+
+msgid "Loading media…"
+msgstr "Loading media…"
+
+msgid "Loading preview…"
+msgstr "Loading preview…"
+
+msgid "Loading tiles…"
+msgstr "Loading tiles…"
+
+msgid "Loading..."
+msgstr "Loading..."
+
+msgid "Log in"
+msgstr "Log in"
+
 msgid "Looking for something specific?"
 msgstr "Looking for something specific?"
 
-#: src/routes/login.tsx:157
-msgid "Need help? Contact your administrator."
-msgstr "Need help? Contact your administrator."
+msgid "Mage token"
+msgstr "Mage token"
 
-#: src/components/error-component.tsx:77
-msgid "Need immediate assistance?"
-msgstr "Need immediate assistance?"
+msgid "Manage access to your account."
+msgstr "Manage access to your account."
 
-#: src/routes/login.tsx:87
-msgid "New apps made simple"
-msgstr "New apps made simple"
+msgid "Manage regions"
+msgstr "Manage regions"
 
-#: src/components/reset-password.tsx:54
-msgid "New Password"
-msgstr "New Password"
+msgid "Manage your profile, password and account."
+msgstr "Manage your profile, password and account."
 
-#: src/components/todo-list.tsx:83
-msgid "No tasks yet"
-msgstr "No tasks yet"
+msgid "Manipulated image"
+msgstr "Manipulated image"
 
-#: src/routes/login.tsx:142
-msgid "or"
-msgstr "or"
+msgid "Manipulated image saved"
+msgstr "Manipulated image saved"
 
-#: src/components/not-found.tsx:20
+msgid "Map background"
+msgstr "Map background"
+
+msgid "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
+msgstr "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
+
+msgid "Map does not belong to this session"
+msgstr "Map does not belong to this session"
+
+msgid "Map exceeds the 100,000-cell suggestion limit. Outline regions manually."
+msgstr "Map exceeds the 100,000-cell suggestion limit. Outline regions manually."
+
+msgid "Map exceeds the preview limit."
+msgstr "Map exceeds the preview limit."
+
+msgid "Map ID"
+msgstr "Map ID"
+
+msgid "Map not found"
+msgstr "Map not found"
+
+msgid "Map placement guide"
+msgstr "Map placement guide"
+
+msgid "Map preview"
+msgstr "Map preview"
+
+msgid "Map tools"
+msgstr "Map tools"
+
+msgid "Map view"
+msgstr "Map view"
+
+#. placeholder {0}: input.id
+msgid "Map with id {0} not found"
+msgstr "Map with id {0} not found"
+
+msgid "Map with id {input} not found"
+msgstr "Map with id {input} not found"
+
+msgid "Maps"
+msgstr "Maps"
+
+msgid "Maps are drawn on a square grid, one cell at a time. Paint tiles with a brush, erase them, and pan or zoom the canvas with a camera that keeps the pixel grid crisp at any scale. The editor works directly on the map, so what you see while preparing is exactly what the table sees while playing."
+msgstr "Maps are drawn on a square grid, one cell at a time. Paint tiles with a brush, erase them, and pan or zoom the canvas with a camera that keeps the pixel grid crisp at any scale. The editor works directly on the map, so what you see while preparing is exactly what the table sees while playing."
+
+msgid "Media could not be loaded."
+msgstr "Media could not be loaded."
+
+msgid "Mine"
+msgstr "Mine"
+
+msgid "Missing someone? Invite them as a Player or change Viewer to Player in Session members."
+msgstr "Missing someone? Invite them as a Player or change Viewer to Player in Session members."
+
+msgid "mm / cell"
+msgstr "mm / cell"
+
+msgid "Modified by"
+msgstr "Modified by"
+
+msgid "Monster"
+msgstr "Monster"
+
+msgid "Monster token"
+msgstr "Monster token"
+
+msgid "Move"
+msgstr "Move"
+
+msgid "Move down"
+msgstr "Move down"
+
+msgid "Move up"
+msgstr "Move up"
+
+msgid "Move value inline with attribute"
+msgstr "Move value inline with attribute"
+
+msgid "Movement"
+msgstr "Movement"
+
+msgid "Movement paths can be drawn for a token, which is useful for showing ranges, routes and chase sequences during a session."
+msgstr "Movement paths can be drawn for a token, which is useful for showing ranges, routes and chase sequences during a session."
+
+msgid "MP3 or WAV · up to 16 MB"
+msgstr "MP3 or WAV · up to 16 MB"
+
+msgid "Mute session audio"
+msgstr "Mute session audio"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Name for the group is required"
+msgstr "Name for the group is required"
+
+msgid "Name is required"
+msgstr "Name is required"
+
+msgid "Name must be at most 50 characters"
+msgstr "Name must be at most 50 characters"
+
+msgid "Name override"
+msgstr "Name override"
+
+msgid "Name required"
+msgstr "Name required"
+
+msgid "Name updated"
+msgstr "Name updated"
+
+msgid "Nature"
+msgstr "Nature"
+
+msgid "Neutral"
+msgstr "Neutral"
+
+msgid "New"
+msgstr "New"
+
+msgid "New group"
+msgstr "New group"
+
+msgid "New map"
+msgstr "New map"
+
+msgid "New Map"
+msgstr "New Map"
+
+msgid "New password"
+msgstr "New password"
+
+msgid "New password again"
+msgstr "New password again"
+
+msgid "New password is required"
+msgstr "New password is required"
+
+msgid "New password must be at least 8 characters"
+msgstr "New password must be at least 8 characters"
+
+msgid "New passwords must match"
+msgstr "New passwords must match"
+
+msgid "New session"
+msgstr "New session"
+
+msgid "New Template"
+msgstr "New Template"
+
+msgid "New token"
+msgstr "New token"
+
+msgid "No abilities yet. Add attacks, spells, or features."
+msgstr "No abilities yet. Add attacks, spells, or features."
+
+msgid "No abilities yet. Add one to get started."
+msgstr "No abilities yet. Add one to get started."
+
+msgid "No active sessions"
+msgstr "No active sessions"
+
+msgid "No attributes yet."
+msgstr "No attributes yet."
+
+msgid "No background available"
+msgstr "No background available"
+
+msgid "No background texture yet"
+msgstr "No background texture yet"
+
+msgid "No changes"
+msgstr "No changes"
+
+msgid "No custom groups yet. Add one to get started."
+msgstr "No custom groups yet. Add one to get started."
+
+msgid "No equipment recorded."
+msgstr "No equipment recorded."
+
+msgid "No fog groups yet. Add one to cover part of this map."
+msgstr "No fog groups yet. Add one to cover part of this map."
+
+msgid "No inventory items yet. Add one to get started."
+msgstr "No inventory items yet. Add one to get started."
+
+msgid "No maps found"
+msgstr "No maps found"
+
+msgid "No more loadable maps"
+msgstr "No more loadable maps"
+
+msgid "No more loadable tokens"
+msgstr "No more loadable tokens"
+
+msgid "No notes yet."
+msgstr "No notes yet."
+
+msgid "No parts"
+msgstr "No parts"
+
+msgid "No regions. Add a region to begin."
+msgstr "No regions. Add a region to begin."
+
+msgid "No results found."
+msgstr "No results found."
+
+msgid "No saved maps you own or manage."
+msgstr "No saved maps you own or manage."
+
+msgid "No scale. Dimensions in cells."
+msgstr "No scale. Dimensions in cells."
+
+msgid "No shared users yet."
+msgstr "No shared users yet."
+
+msgid "No tags yet. Add one to get started."
+msgstr "No tags yet. Add one to get started."
+
+msgid "No tiles match your search."
+msgstr "No tiles match your search."
+
+msgid "No tokens found"
+msgstr "No tokens found"
+
+msgid "No tokens found."
+msgstr "No tokens found."
+
+msgid "No tokens on the map yet."
+msgstr "No tokens on the map yet."
+
+msgid "Non-player characters"
+msgstr "Non-player characters"
+
+msgid "Not included"
+msgstr "Not included"
+
+msgid "Not to scale."
+msgstr "Not to scale."
+
+msgid "Note deleted"
+msgstr "Note deleted"
+
+msgid "Note not found"
+msgstr "Note not found"
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "Notes & traits"
+msgstr "Notes & traits"
+
+msgid "Notes are managed in a side panel where you can browse, edit and delete them, and they stay attached to the map between sessions."
+msgstr "Notes are managed in a side panel where you can browse, edit and delete them, and they stay attached to the map between sessions."
+
+msgid "NPC"
+msgstr "NPC"
+
+msgid "Objects, hazards, and ambience"
+msgstr "Objects, hazards, and ambience"
+
+msgid "Oldest"
+msgstr "Oldest"
+
+msgid "One or more users no longer exist"
+msgstr "One or more users no longer exist"
+
+msgid "Only JPEG, PNG, and WebP images are supported"
+msgstr "Only JPEG, PNG, and WebP images are supported"
+
+msgid "Only map owners and GMs can change token visibility"
+msgstr "Only map owners and GMs can change token visibility"
+
+msgid "Only map owners and GMs can create GM-only notes"
+msgstr "Only map owners and GMs can create GM-only notes"
+
+msgid "Only map owners and GMs can paint tiles"
+msgstr "Only map owners and GMs can paint tiles"
+
+msgid "Only map owners and GMs can upload helper media"
+msgstr "Only map owners and GMs can upload helper media"
+
+msgid "Only map owners can perform this action"
+msgstr "Only map owners can perform this action"
+
+msgid "Only map owners, GMs, and players can add notes"
+msgstr "Only map owners, GMs, and players can add notes"
+
+msgid "Only map owners, GMs, and players can edit tokens"
+msgstr "Only map owners, GMs, and players can edit tokens"
+
+msgid "Only map owners, GMs, and players can move tokens"
+msgstr "Only map owners, GMs, and players can move tokens"
+
+msgid "Only map owners, GMs, and players can place tokens"
+msgstr "Only map owners, GMs, and players can place tokens"
+
+msgid "Only player and viewer members can change roles"
+msgstr "Only player and viewer members can change roles"
+
+msgid "Only players and viewers can be removed from a session"
+msgstr "Only players and viewers can be removed from a session"
+
+msgid "Only saved maps can be copied into a session"
+msgstr "Only saved maps can be copied into a session"
+
+msgid "Only session owners and GMs can manage sessions"
+msgstr "Only session owners and GMs can manage sessions"
+
+msgid "Only session players and GMs can own tokens"
+msgstr "Only session players and GMs can own tokens"
+
+msgid "Only template owners can delete templates"
+msgstr "Only template owners can delete templates"
+
+msgid "Only template owners can edit templates"
+msgstr "Only template owners can edit templates"
+
+msgid "Only the note author, map owners, and GMs can modify notes"
+msgstr "Only the note author, map owners, and GMs can modify notes"
+
+msgid "Open dashboard"
+msgstr "Open dashboard"
+
+#. placeholder {0}: single.name
+msgid "Open GM note: {0}"
+msgstr "Open GM note: {0}"
+
+msgid "Open map"
+msgstr "Open map"
+
+msgid "Open token"
+msgstr "Open token"
+
+msgid "Outline"
+msgstr "Outline"
+
+msgid "Outside the map bounds"
+msgstr "Outside the map bounds"
+
+msgid "Overlapping regions"
+msgstr "Overlapping regions"
+
+msgid "Owned"
+msgstr "Owned"
+
+msgid "Owner"
+msgstr "Owner"
+
 msgid "Page Not Found"
 msgstr "Page Not Found"
 
-#: src/routes/login.tsx:115
+msgid "Paint tiles"
+msgstr "Paint tiles"
+
+msgid "Pan"
+msgstr "Pan"
+
+msgid "Part"
+msgstr "Part"
+
+msgid "Part / dimensions"
+msgstr "Part / dimensions"
+
+msgid "Parts grouped by type and dimensions"
+msgstr "Parts grouped by type and dimensions"
+
+msgid "Parts list"
+msgstr "Parts list"
+
+msgid "Parts list (Alt+2)"
+msgstr "Parts list (Alt+2)"
+
+msgid "Parts list copied"
+msgstr "Parts list copied"
+
 msgid "Password"
 msgstr "Password"
 
-#: src/components/forgot-password.tsx:98
-msgid "Password changed successfully!"
-msgstr "Password changed successfully!"
+msgid "Password changed"
+msgstr "Password changed"
 
-#: src/routes/_protected.tsx:30
+msgid "Password is required"
+msgstr "Password is required"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "People viewing this map"
+msgstr "People viewing this map"
+
+#. placeholder {0}: line.perimeter
+#. placeholder {0}: measurement.perimeter
+msgid "Perimeter: {0} cell edges"
+msgstr "Perimeter: {0} cell edges"
+
+#. placeholder {0}: format((measurement.perimeter * scale) / 10)
+#. placeholder {0}: formatNumber((line.perimeter * scale) / 10, i18n)
+#. placeholder {0}: formatNumber((measurement.perimeter * scale) / 10, i18n)
+msgid "Perimeter: {0} cm"
+msgstr "Perimeter: {0} cm"
+
+msgid "Permanent account actions."
+msgstr "Permanent account actions."
+
+msgid "Permanently delete your account and remove your active sessions."
+msgstr "Permanently delete your account and remove your active sessions."
+
+msgid "Personality, history, and session notes."
+msgstr "Personality, history, and session notes."
+
+msgid "Personality, ideals, bonds, backstory…"
+msgstr "Personality, ideals, bonds, backstory…"
+
+msgid "Pick a saved map to copy into this session."
+msgstr "Pick a saved map to copy into this session."
+
+msgid "picture"
+msgstr "picture"
+
+msgid "Picture"
+msgstr "Picture"
+
+msgid "Picture could not be loaded."
+msgstr "Picture could not be loaded."
+
+msgid "Picture files"
+msgstr "Picture files"
+
+msgid "Picture shared with players"
+msgstr "Picture shared with players"
+
+msgid "pictures"
+msgstr "pictures"
+
+msgid "Piece code"
+msgstr "Piece code"
+
+msgid "Pixel map editor"
+msgstr "Pixel map editor"
+
+msgid "Place GM note"
+msgstr "Place GM note"
+
+msgid "Placed token saved"
+msgstr "Placed token saved"
+
+msgid "Placement guide: page 2."
+msgstr "Placement guide: page 2."
+
+msgid "Plan changed. Reopen before saving."
+msgstr "Plan changed. Reopen before saving."
+
+msgid "Play for players"
+msgstr "Play for players"
+
+msgid "Play maps use session membership and cannot be shared individually"
+msgstr "Play maps use session membership and cannot be shared individually"
+
+msgid "Playback position"
+msgstr "Playback position"
+
+msgid "Player"
+msgstr "Player"
+
+msgid "Player audio paused"
+msgstr "Player audio paused"
+
+msgid "Player audio playing"
+msgstr "Player audio playing"
+
+msgid "Player audio queued"
+msgstr "Player audio queued"
+
+msgid "Player controlled heroes"
+msgstr "Player controlled heroes"
+
+msgid "Player presentation controls"
+msgstr "Player presentation controls"
+
+msgid "Player-safe alt text"
+msgstr "Player-safe alt text"
+
+msgid "Players will see this excerpt:"
+msgstr "Players will see this excerpt:"
+
+msgid "Position"
+msgstr "Position"
+
+msgid "Preparing print view…"
+msgstr "Preparing print view…"
+
+msgid "Presentation"
+msgstr "Presentation"
+
+msgid "Presentation updated for players"
+msgstr "Presentation updated for players"
+
+msgid "Preview"
+msgstr "Preview"
+
+#. placeholder {0}: map.name
+msgid "Preview of {0}"
+msgstr "Preview of {0}"
+
+msgid "Preview unavailable"
+msgstr "Preview unavailable"
+
+msgid "Print parts list"
+msgstr "Print parts list"
+
+msgid "Private"
+msgstr "Private"
+
+msgid "Private ( Share later )"
+msgstr "Private ( Share later )"
+
+msgid "Private to GMs. Reveal content using the player presentation actions."
+msgstr "Private to GMs. Reveal content using the player presentation actions."
+
+msgid "Proceed"
+msgstr "Proceed"
+
+msgid "Profile"
+msgstr "Profile"
+
+msgid "Profile picture updated"
+msgstr "Profile picture updated"
+
+msgid "Provide a character or a texture"
+msgstr "Provide a character or a texture"
+
 msgid "Public"
 msgstr "Public"
 
-#: src/components/verify-email.tsx:93
-msgid "Resend Code"
-msgstr "Resend Code"
+msgid "Qty"
+msgstr "Qty"
 
-#: src/routes/_public/index.tsx:34
-#: src/routes/login.tsx:133
+msgid "Quantity"
+msgstr "Quantity"
+
+msgid "Read only"
+msgstr "Read only"
+
+msgid "Read-only details for this placed token."
+msgstr "Read-only details for this placed token."
+
+msgid "Ready for session audio"
+msgstr "Ready for session audio"
+
+msgid "Ready to forge your realm?"
+msgstr "Ready to forge your realm?"
+
+msgid "Realm Forge is a web-based map editor and live session tool for tabletop roleplaying games. Draw pixel maps tile by tile, prepare tokens and private notes, then hand the table a shared view that stays in sync while you play."
+msgstr "Realm Forge is a web-based map editor and live session tool for tabletop roleplaying games. Draw pixel maps tile by tile, prepare tokens and private notes, then hand the table a shared view that stays in sync while you play."
+
+msgid "Realm Forge is built around the way a game master actually works: prepare a world, then run it. You draw maps on a pixel grid, decorate them with tiles, tokens and notes, and keep the GM-only details hidden from the players. When the session starts, everyone joins through a single link and watches the same world update in real time. You don't have to install anything: the whole interface runs in the browser, so you can pick up your work from any machine. Preparation and play are two separate worlds: while preparing, you decide what the players see, and while playing, everyone stays in the same shared view. Tiles, tokens and notes are reusable building blocks: whatever you make once, you can drop onto any of your maps. Realm Forge is designed so the game master can focus on the world, the story and the table, not the technical details. Private notes keep the GM's secrets where they belong: the players never see what you are planning for the next scene."
+msgstr "Realm Forge is built around the way a game master actually works: prepare a world, then run it. You draw maps on a pixel grid, decorate them with tiles, tokens and notes, and keep the GM-only details hidden from the players. When the session starts, everyone joins through a single link and watches the same world update in real time. You don't have to install anything: the whole interface runs in the browser, so you can pick up your work from any machine. Preparation and play are two separate worlds: while preparing, you decide what the players see, and while playing, everyone stays in the same shared view. Tiles, tokens and notes are reusable building blocks: whatever you make once, you can drop onto any of your maps. Realm Forge is designed so the game master can focus on the world, the story and the table, not the technical details. Private notes keep the GM's secrets where they belong: the players never see what you are planning for the next scene."
+
+msgid "Recent"
+msgstr "Recent"
+
+msgid "Recommended to buy"
+msgstr "Recommended to buy"
+
+#. placeholder {0}: bom.recommended
+msgid "Recommended to buy: {0}"
+msgstr "Recommended to buy: {0}"
+
+msgid "Reconnect"
+msgstr "Reconnect"
+
+msgid "Redo"
+msgstr "Redo"
+
+msgid "Refresh"
+msgstr "Refresh"
+
+msgid "Refresh {title}"
+msgstr "Refresh {title}"
+
+msgid "Refresh active sessions"
+msgstr "Refresh active sessions"
+
+#. placeholder {0}: plan.regions.length + 1
+msgid "Region {0}"
+msgstr "Region {0}"
+
+msgid "Region area: {areaLabel}"
+msgstr "Region area: {areaLabel}"
+
+msgid "Region exceeds map coordinate limits"
+msgstr "Region exceeds map coordinate limits"
+
+msgid "Region name"
+msgstr "Region name"
+
+msgid "Regions"
+msgstr "Regions"
+
+msgid "Regions (Alt+1)"
+msgstr "Regions (Alt+1)"
+
+msgid "Regions, dimensions and quantities."
+msgstr "Regions, dimensions and quantities."
+
+msgid "Remove"
+msgstr "Remove"
+
+#. placeholder {0}: confirmRegion?.name
+msgid "Remove {0} and its outline?"
+msgstr "Remove {0} and its outline?"
+
+#. placeholder {0}: getPlacedTokenName(deletingToken)
+msgid "Remove {0} from this play map? This cannot be undone."
+msgstr "Remove {0} from this play map? This cannot be undone."
+
+msgid "Remove {name}"
+msgstr "Remove {name}"
+
+msgid "Remove ability"
+msgstr "Remove ability"
+
+msgid "Remove cells"
+msgstr "Remove cells"
+
+msgid "Remove cells · click or drag"
+msgstr "Remove cells · click or drag"
+
+#. placeholder {0}: region.name
+msgid "Remove cells from {0} (E)"
+msgstr "Remove cells from {0} (E)"
+
+msgid "Remove group"
+msgstr "Remove group"
+
+msgid "Remove item"
+msgstr "Remove item"
+
+msgid "Remove region"
+msgstr "Remove region"
+
+msgid "Remove region?"
+msgstr "Remove region?"
+
+msgid "Remove row"
+msgstr "Remove row"
+
+msgid "Remove tag"
+msgstr "Remove tag"
+
+msgid "Remove this tile from the library? This cannot be undone."
+msgstr "Remove this tile from the library? This cannot be undone."
+
+msgid "Remove token"
+msgstr "Remove token"
+
+msgid "Remove token?"
+msgstr "Remove token?"
+
+msgid "Reorder ability"
+msgstr "Reorder ability"
+
+msgid "Reorder group"
+msgstr "Reorder group"
+
+msgid "Reorder item"
+msgstr "Reorder item"
+
+msgid "Reorder row"
+msgstr "Reorder row"
+
+msgid "Replace texture"
+msgstr "Replace texture"
+
+msgid "Reset"
+msgstr "Reset"
+
+msgid "Reset positions"
+msgstr "Reset positions"
+
+msgid "Reset your password"
+msgstr "Reset your password"
+
+msgid "Reset zoom"
+msgstr "Reset zoom"
+
+msgid "Resize image"
+msgstr "Resize image"
+
+msgid "Restart"
+msgstr "Restart"
+
+msgid "Resume"
+msgstr "Resume"
+
+msgid "Retry"
+msgstr "Retry"
+
+msgid "Retry loading maps"
+msgstr "Retry loading maps"
+
+msgid "Reveal"
+msgstr "Reveal"
+
+#. placeholder {0}: group.name
+msgid "Reveal {0}"
+msgstr "Reveal {0}"
+
+msgid "Revealed"
+msgstr "Revealed"
+
+msgid "Review"
+msgstr "Review"
+
+msgid "Review regions"
+msgstr "Review regions"
+
+msgid "Review suggestions before including."
+msgstr "Review suggestions before including."
+
+#. placeholder {0}: getUserDisplayLabel(member)
+msgid "Revoke {0}"
+msgstr "Revoke {0}"
+
+msgid "Roads"
+msgstr "Roads"
+
+msgid "Role"
+msgstr "Role"
+
+msgid "Rotate left"
+msgstr "Rotate left"
+
+msgid "Rotate right"
+msgstr "Rotate right"
+
+msgid "RPG map editor"
+msgstr "RPG map editor"
+
+msgid "RPG map editor & live tabletop sessions"
+msgstr "RPG map editor & live tabletop sessions"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Save changes"
+msgstr "Save changes"
+
+msgid "Save complex tile"
+msgstr "Save complex tile"
+
+msgid "Save group"
+msgstr "Save group"
+
+msgid "Save note"
+msgstr "Save note"
+
+msgid "Save or cancel your edit before selecting another group."
+msgstr "Save or cancel your edit before selecting another group."
+
+msgid "Save sheet"
+msgstr "Save sheet"
+
+msgid "Save tile"
+msgstr "Save tile"
+
+msgid "Saved"
+msgstr "Saved"
+
+msgid "Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint."
+msgstr "Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint."
+
+msgid "Saving…"
+msgstr "Saving…"
+
+msgid "Scale"
+msgstr "Scale"
+
+msgid "Scanning…"
+msgstr "Scanning…"
+
+msgid "Search by name or ID"
+msgstr "Search by name or ID"
+
+msgid "Search by name, ID, or description"
+msgstr "Search by name, ID, or description"
+
+msgid "Search maps"
+msgstr "Search maps"
+
+msgid "Search saved maps"
+msgstr "Search saved maps"
+
+msgid "Search templates..."
+msgstr "Search templates..."
+
+msgid "Search tiles..."
+msgstr "Search tiles..."
+
+msgid "Search tokens"
+msgstr "Search tokens"
+
+msgid "Search users..."
+msgstr "Search users..."
+
+msgid "Search..."
+msgstr "Search..."
+
+msgid "Secret"
+msgstr "Secret"
+
+msgid "Security"
+msgstr "Security"
+
+msgid "Select"
+msgstr "Select"
+
+msgid "Select a cell first..."
+msgstr "Select a cell first..."
+
+msgid "Select a date"
+msgstr "Select a date"
+
+msgid "Select a region (S)"
+msgstr "Select a region (S)"
+
+msgid "Select a region first"
+msgstr "Select a region first"
+
+msgid "Select a region to edit."
+msgstr "Select a region to edit."
+
+msgid "Select a single image"
+msgstr "Select a single image"
+
+msgid "Select a tile from the library to paint"
+msgstr "Select a tile from the library to paint"
+
+msgid "Select a value"
+msgstr "Select a value"
+
+msgid "Select an image"
+msgstr "Select an image"
+
+msgid "Select at most 10,000 cells."
+msgstr "Select at most 10,000 cells."
+
+msgid "Select icon preset"
+msgstr "Select icon preset"
+
+msgid "Select users to share this map with."
+msgstr "Select users to share this map with."
+
+msgid "Select visibility"
+msgstr "Select visibility"
+
+msgid "Select: click or arrows + Enter. Deselect: Escape."
+msgstr "Select: click or arrows + Enter. Deselect: Escape."
+
+msgid "Selected text:"
+msgstr "Selected text:"
+
+msgid "Selected token"
+msgstr "Selected token"
+
+msgid "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
+msgstr "Selected users can see and use this tile. Only you can edit, delete, or share it. Save changes to update access."
+
+msgid "Send backward"
+msgstr "Send backward"
+
+msgid "Send note"
+msgstr "Send note"
+
+msgid "Session audio"
+msgstr "Session audio"
+
+msgid "Session audio volume"
+msgstr "Session audio volume"
+
+msgid "Session deleted"
+msgstr "Session deleted"
+
+msgid "Session expired"
+msgstr "Session expired"
+
+msgid "Session members"
+msgstr "Session members"
+
+msgid "Session name"
+msgstr "Session name"
+
+msgid "Session name is required"
+msgstr "Session name is required"
+
+msgid "Session name must be at most 60 characters"
+msgstr "Session name must be at most 60 characters"
+
+msgid "Session not available"
+msgstr "Session not available"
+
+msgid "Session not found"
+msgstr "Session not found"
+
+msgid "Session presentation is unavailable."
+msgstr "Session presentation is unavailable."
+
+msgid "Session unavailable"
+msgstr "Session unavailable"
+
+msgid "Sessions are joined through a single link. The session screen is a lightweight, full-bleed view designed to be projected or opened on a second device, keeping the preparation interface out of the way while you play."
+msgstr "Sessions are joined through a single link. The session screen is a lightweight, full-bleed view designed to be projected or opened on a second device, keeping the preparation interface out of the way while you play."
+
+msgid "Set height"
+msgstr "Set height"
+
+msgid "Set new session"
+msgstr "Set new session"
+
+msgid "Set scale for dimensions."
+msgstr "Set scale for dimensions."
+
+msgid "Set up a new map"
+msgstr "Set up a new map"
+
+msgid "Settings"
+msgstr "Settings"
+
+msgid "Shape"
+msgstr "Shape"
+
+msgid "Share"
+msgstr "Share"
+
+#. placeholder {0}: selectedTile.name
+#. placeholder {0}: tile.name
+msgid "Share {0}"
+msgstr "Share {0}"
+
+msgid "Share map"
+msgstr "Share map"
+
+msgid "Share this map with the session before presenting its notes."
+msgstr "Share this map with the session before presenting its notes."
+
+msgid "Share with..."
+msgstr "Share with..."
+
+msgid "Shared"
+msgstr "Shared"
+
+msgid "Shared notes"
+msgstr "Shared notes"
+
+msgid "Shared with"
+msgstr "Shared with"
+
+msgid "Shared with {count} users"
+msgstr "Shared with {count} users"
+
+msgid "Shared with you"
+msgstr "Shared with you"
+
+msgid "Sharing…"
+msgstr "Sharing…"
+
+msgid "Sheet sections"
+msgstr "Sheet sections"
+
+msgid "Sheets"
+msgstr "Sheets"
+
+msgid "Show GM notes"
+msgstr "Show GM notes"
+
+msgid "Show name"
+msgstr "Show name"
+
+msgid "Show or hide map tiles"
+msgstr "Show or hide map tiles"
+
+msgid "Show picture to players"
+msgstr "Show picture to players"
+
+msgid "Show selection to players"
+msgstr "Show selection to players"
+
+msgid "Show session controls"
+msgstr "Show session controls"
+
+msgid "Show tiles"
+msgstr "Show tiles"
+
+msgid "Sign in"
+msgstr "Sign in"
+
 msgid "Sign In"
 msgstr "Sign In"
 
-#: src/routes/login.tsx:93
+msgid "Sign in to open the dashboard and start editing your first map."
+msgstr "Sign in to open the dashboard and start editing your first map."
+
 msgid "Sign in to your account"
 msgstr "Sign in to your account"
 
-#: src/routes/login.tsx:151
-msgid "Sign in with SSO"
-msgstr "Sign in with SSO"
-
-#: src/components/sign-out-button.tsx:24
 msgid "Sign out"
 msgstr "Sign out"
 
-#: src/components/error-component.tsx:28
-msgid "Something went wrong"
-msgstr "Something went wrong"
+msgid "Sign up"
+msgstr "Sign up"
 
-#: src/components/theme-switcher.tsx:41
+msgid "Sign Up"
+msgstr "Sign Up"
+
+msgid "Sign up to start building your maps"
+msgstr "Sign up to start building your maps"
+
+msgid "Size"
+msgstr "Size"
+
+msgid "Size in cells"
+msgstr "Size in cells"
+
+msgid "Small region"
+msgstr "Small region"
+
+msgid "Something went wrong while loading."
+msgstr "Something went wrong while loading."
+
+msgid "Source map"
+msgstr "Source map"
+
+msgid "Source map not found"
+msgstr "Source map not found"
+
+msgid "Spare allowance"
+msgstr "Spare allowance"
+
+#. placeholder {0}: data.sparePercent
+msgid "Spare allowance: {0}%"
+msgstr "Spare allowance: {0}%"
+
+msgid "Start audio"
+msgstr "Start audio"
+
+msgid "Start session"
+msgstr "Start session"
+
+msgid "Start with a 16×16 grid. Your map grows as you add content."
+msgstr "Start with a 16×16 grid. Your map grows as you add content."
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Stored textures"
+msgstr "Stored textures"
+
+msgid "Structures"
+msgstr "Structures"
+
+msgid "Successfully signed in! Redirecting..."
+msgstr "Successfully signed in! Redirecting..."
+
+msgid "Suggest regions"
+msgstr "Suggest regions"
+
+msgid "Suggestion failed"
+msgstr "Suggestion failed"
+
+msgid "Suggestion regions exceed limits. Outline manually."
+msgstr "Suggestion regions exceed limits. Outline manually."
+
+msgid "Switch map"
+msgstr "Switch map"
+
 msgid "System"
 msgstr "System"
 
-#: src/routes/_protected.tsx:40
-msgid "Test"
-msgstr "Test"
+msgid "Tag"
+msgstr "Tag"
 
-#: src/components/not-found.tsx:23
-msgid "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
-msgstr "The page you're looking for doesn't exist or has been moved. Let's get you back on track."
+msgid "Tags"
+msgstr "Tags"
 
-#: src/components/theme-switcher.tsx:24
+msgid "Take back control"
+msgstr "Take back control"
+
+#. placeholder {0}: token.template.name
+msgid "Template: {0}"
+msgstr "Template: {0}"
+
+msgid "Terrain"
+msgstr "Terrain"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Text shared with players"
+msgstr "Text shared with players"
+
+msgid "Texture"
+msgstr "Texture"
+
+msgid "Texture deleted"
+msgstr "Texture deleted"
+
+msgid "That username is already taken"
+msgstr "That username is already taken"
+
+msgid "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
+msgstr "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
+
+msgid "The email or username is required in order to sign in"
+msgstr "The email or username is required in order to sign in"
+
+msgid "The group would exceed the map coordinate limit"
+msgstr "The group would exceed the map coordinate limit"
+
+msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
+msgstr "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
+
+msgid "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
+msgstr "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
+
+msgid "The tile system is the heart of the editor. A tile library holds the individual squares you paint with: floors, walls, water, doors, furniture. Simple tiles are single images, while complex tiles can stack several layers, so a wall with a window or a floor with a rug is one tile, not three."
+msgstr "The tile system is the heart of the editor. A tile library holds the individual squares you paint with: floors, walls, water, doors, furniture. Simple tiles are single images, while complex tiles can stack several layers, so a wall with a window or a floor with a rug is one tile, not three."
+
+msgid "The unique handle you sign in with."
+msgstr "The unique handle you sign in with."
+
 msgid "Theme"
 msgstr "Theme"
 
-#: emails/verify-email.tsx:81
-msgid "This code will expire in {OTP_EXPIRATION_TIME} minutes."
-msgstr "This code will expire in {OTP_EXPIRATION_TIME} minutes."
+msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
+msgstr "Thick: selected. Dashed: review or excluded. Faded: excluded."
 
-#. placeholder {0}: user.email
-#: emails/verify-address.tsx:98
-msgid "This email was sent to {0}. If you have any questions, please contact our support team."
-msgstr "This email was sent to {0}. If you have any questions, please contact our support team."
+msgid "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
+msgstr "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
 
-#: emails/verify-email.tsx:96
-msgid "This email was sent to {email}. If you have any questions, please contact our support team."
-msgstr "This email was sent to {email}. If you have any questions, please contact our support team."
+msgid "This asset is not stored in object storage"
+msgstr "This asset is not stored in object storage"
 
-#: src/components/error-component.tsx:50
-msgid "Try Again"
-msgstr "Try Again"
+msgid "This email was sent automatically. Do not reply to this address."
+msgstr "This email was sent automatically. Do not reply to this address."
 
-#: src/components/not-found.tsx:52
-msgid "Try searching from the homepage or check our navigation menu for all available pages."
-msgstr "Try searching from the homepage or check our navigation menu for all available pages."
+msgid "This file type is not allowed. Please select a valid file."
+msgstr "This file type is not allowed. Please select a valid file."
 
-#: src/utils/auth-client-utils.ts:19
+msgid "This file type is not supported"
+msgstr "This file type is not supported"
+
+msgid "This fog group changed. Cancel your edit and select it again."
+msgstr "This fog group changed. Cancel your edit and select it again."
+
+msgid "This fog group changed. Try again."
+msgstr "This fog group changed. Try again."
+
+msgid "This is your current username"
+msgstr "This is your current username"
+
+msgid "This media is still in use"
+msgstr "This media is still in use"
+
+msgid "This profile picture cannot be edited"
+msgstr "This profile picture cannot be edited"
+
+#. placeholder {0}: status.expiresAt.toLocaleString(i18n.locale)
+msgid "This session expired on {0}. Its play maps are no longer accessible."
+msgstr "This session expired on {0}. Its play maps are no longer accessible."
+
+msgid "This session has expired or is no longer available to you."
+msgstr "This session has expired or is no longer available to you."
+
+msgid "This token changed elsewhere. Retry your edit."
+msgstr "This token changed elsewhere. Retry your edit."
+
+msgid "Tile character"
+msgstr "Tile character"
+
+msgid "Tile color"
+msgstr "Tile color"
+
+msgid "Tile letters: map content. Labels: regions."
+msgstr "Tile letters: map content. Labels: regions."
+
+msgid "Tile Library"
+msgstr "Tile Library"
+
+msgid "Tile library could not be loaded."
+msgstr "Tile library could not be loaded."
+
+msgid "Tile name"
+msgstr "Tile name"
+
+msgid "Tile stroke is too long; try a shorter drag"
+msgstr "Tile stroke is too long; try a shorter drag"
+
+msgid "Tiles can be edited in a dedicated dialog, shared between maps, and reused across your account. A map background sits under the grid, so you can set a base texture or image for the whole canvas before any tiles are painted."
+msgstr "Tiles can be edited in a dedicated dialog, shared between maps, and reused across your account. A map background sits under the grid, so you can set a base texture or image for the whole canvas before any tiles are painted."
+
+msgid "Tiles could not be loaded. This area may contain content."
+msgstr "Tiles could not be loaded. This area may contain content."
+
+msgid "Toggle grid"
+msgstr "Toggle grid"
+
+msgid "Toggle map tiles"
+msgstr "Toggle map tiles"
+
+msgid "Token collection is not available"
+msgstr "Token collection is not available"
+
+msgid "Token details"
+msgstr "Token details"
+
+msgid "Token ID"
+msgstr "Token ID"
+
+msgid "Token not found"
+msgstr "Token not found"
+
+msgid "Token owner"
+msgstr "Token owner"
+
+msgid "Token ownership can only be changed in sessions"
+msgstr "Token ownership can only be changed in sessions"
+
+msgid "Token template not found"
+msgstr "Token template not found"
+
+msgid "Token template saved"
+msgstr "Token template saved"
+
+msgid "Token templates are the reusable originals behind placed tokens. Build a library of templates with images, names and tags, then drop instances of them onto any map. Tags let you group and filter the library, so a campaign with dozens of monsters stays organised."
+msgstr "Token templates are the reusable originals behind placed tokens. Build a library of templates with images, names and tags, then drop instances of them onto any map. Tags let you group and filter the library, so a campaign with dozens of monsters stays organised."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Tokens represent characters, monsters and objects on the map. Place token instances on the grid, move them, and stack them when several occupy the same cell. Each token can carry a character sheet with its own fields, so a token is not just an image but a small data record."
+msgstr "Tokens represent characters, monsters and objects on the map. Place token instances on the grid, move them, and stack them when several occupy the same cell. Each token can carry a character sheet with its own fields, so a token is not just an image but a small data record."
+
+msgid "Too long context to show players"
+msgstr "Too long context to show players"
+
+msgid "Total parts"
+msgstr "Total parts"
+
+#. placeholder {0}: bom.parts
+msgid "Total parts: {0}"
+msgstr "Total parts: {0}"
+
+msgid "Twenty-sided die drawn with typographic characters"
+msgstr "Twenty-sided die drawn with typographic characters"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Uncategorized"
+msgstr "Uncategorized"
+
+msgid "Undo"
+msgstr "Undo"
+
+msgid "Unexplored areas can be hidden under fog of war. During a session you reveal cells as the party moves, so players only see what their characters have discovered. The fog is part of the shared map view, so it applies to everyone at the table at once."
+msgstr "Unexplored areas can be hidden under fog of war. During a session you reveal cells as the party moves, so players only see what their characters have discovered. The fog is part of the shared map view, so it applies to everyone at the table at once."
+
+msgid "Unknown user"
+msgstr "Unknown user"
+
+msgid "Unmute session audio"
+msgstr "Unmute session audio"
+
+msgid "Unnamed ability"
+msgstr "Unnamed ability"
+
+msgid "Unnamed item"
+msgstr "Unnamed item"
+
+msgid "Unnamed region"
+msgstr "Unnamed region"
+
+msgid "Unsaved changes"
+msgstr "Unsaved changes"
+
+msgid "Unsaved sheet"
+msgstr "Unsaved sheet"
+
+msgid "Update picture"
+msgstr "Update picture"
+
+msgid "Update your profile picture."
+msgstr "Update your profile picture."
+
+msgid "Updated"
+msgstr "Updated"
+
+msgid "Updated {updated}"
+msgstr "Updated {updated}"
+
+msgid "Updating fog…"
+msgstr "Updating fog…"
+
+msgid "Upload"
+msgstr "Upload"
+
+msgid "Upload images to start building your tile."
+msgstr "Upload images to start building your tile."
+
+msgid "Upload texture"
+msgstr "Upload texture"
+
+msgid "Uploading…"
+msgstr "Uploading…"
+
+msgid "Uploads when saved"
+msgstr "Uploads when saved"
+
+msgid "Use a JPEG, PNG or WebP image"
+msgstr "Use a JPEG, PNG or WebP image"
+
+msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
+msgstr "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
+
+msgid "Use only letters, numbers, dots and underscores"
+msgstr "Use only letters, numbers, dots and underscores"
+
+msgid "Use up to 30 JPEG, PNG, or WebP images, at most 8 MB each and 32 MB in total"
+msgstr "Use up to 30 JPEG, PNG, or WebP images, at most 8 MB each and 32 MB in total"
+
+msgid "Used in"
+msgstr "Used in"
+
 msgid "User already exists"
 msgstr "User already exists"
 
-#: src/utils/auth-client-utils.ts:29
 msgid "User has been deactivated"
 msgstr "User has been deactivated"
 
-#: src/components/send-verification-email.tsx:40
-#: src/components/verify-email.tsx:83
-msgid "Verification email sent!"
-msgstr "Verification email sent!"
+msgid "Username"
+msgstr "Username"
 
-#: src/components/verify-email.tsx:66
-msgid "Verify Code"
-msgstr "Verify Code"
+msgid "Username is available"
+msgstr "Username is available"
 
-#: emails/verify-address.tsx:43
-#: emails/verify-address.tsx:72
-#: emails/verify-email.tsx:36
-#: emails/verify-email.tsx:69
+msgid "Username is required"
+msgstr "Username is required"
+
+msgid "Username must be at least 3 characters"
+msgstr "Username must be at least 3 characters"
+
+msgid "Username must be at most 30 characters"
+msgstr "Username must be at most 30 characters"
+
+msgid "Username updated"
+msgstr "Username updated"
+
+msgid "Value"
+msgstr "Value"
+
+msgid "Value is required"
+msgstr "Value is required"
+
 msgid "Verify your email address"
 msgstr "Verify your email address"
 
-#: src/components/error-component.tsx:31
-msgid "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
-msgstr "We encountered an unexpected error. Don't worry, our team has been notified and we're working on it."
+msgid "Version"
+msgstr "Version"
 
-#. placeholder {0}: auth?.user.name
-#: src/routes/_protected/dashboard.tsx:21
-msgid "Welcome Protected: {0}"
-msgstr "Welcome Protected: {0}"
+msgid "View"
+msgstr "View"
 
-#. placeholder {0}: auth.user.name
-#: src/routes/_public/index.tsx:27
-msgid "Welcome Public {0}!"
-msgstr "Welcome Public {0}!"
+msgid "View {name} character sheet"
+msgstr "View {name} character sheet"
 
-#: src/routes/_public/index.tsx:38
-msgid "Welcome Public!"
-msgstr "Welcome Public!"
+msgid "View character sheet"
+msgstr "View character sheet"
 
-#: src/routes/login.tsx:86
-msgid "Welcome to JUST SAP IT! Start"
-msgstr "Welcome to JUST SAP IT! Start"
+msgid "Viewer"
+msgstr "Viewer"
 
-#: src/routes/login.tsx:106
-msgid "you@example.com"
-msgstr "you@example.com"
+msgid "Visibility ( on the map )"
+msgstr "Visibility ( on the map )"
 
-#: emails/verify-email.tsx:78
-msgid "Your verification code:"
-msgstr "Your verification code:"
+msgid "Visible in public token template browsing."
+msgstr "Visible in public token template browsing."
 
-#: emails/verify-email.tsx:61
-msgid "Your verification code: {otp}"
-msgstr "Your verification code: {otp}"
+msgid "Visible tiles"
+msgstr "Visible tiles"
 
-#: emails/verify-address.tsx:81
+msgid "Waiting for listeners"
+msgstr "Waiting for listeners"
+
+msgid "Warrior token"
+msgstr "Warrior token"
+
+msgid "Water"
+msgstr "Water"
+
+msgid "We received a request to reset your password. Use the link below to reset it."
+msgstr "We received a request to reset your password. Use the link below to reset it."
+
+msgid "We received a request to verify your email address. Use the link below to verify."
+msgstr "We received a request to verify your email address. Use the link below to verify."
+
+msgid "Welcome to TTRPG map editor"
+msgstr "Welcome to TTRPG map editor"
+
+msgid "What is Realm Forge?"
+msgstr "What is Realm Forge?"
+
+msgid "Width"
+msgstr "Width"
+
+msgid "Write a note for this cell..."
+msgstr "Write a note for this cell..."
+
+msgid "You"
+msgstr "You"
+
+msgid "You cannot edit this token"
+msgstr "You cannot edit this token"
+
+msgid "You cannot move this token"
+msgstr "You cannot move this token"
+
+msgid "You cannot remove this token"
+msgstr "You cannot remove this token"
+
+msgid "You do not have access to this map"
+msgstr "You do not have access to this map"
+
+msgid "You do not have permission to modify this map"
+msgstr "You do not have permission to modify this map"
+
+msgid "You have no profile picture to edit"
+msgstr "You have no profile picture to edit"
+
+msgid "You must be signed in to export the parts list"
+msgstr "You must be signed in to export the parts list"
+
+msgid "You must be signed in to manipulate assets"
+msgstr "You must be signed in to manipulate assets"
+
+msgid "You must be signed in to update your profile picture"
+msgstr "You must be signed in to update your profile picture"
+
+msgid "You must be signed in to upload assets"
+msgstr "You must be signed in to upload assets"
+
+msgid "Your display name, shown to other users."
+msgstr "Your display name, shown to other users."
+
+msgid "Your identity across maps and sessions."
+msgstr "Your identity across maps and sessions."
+
+msgid "Your name"
+msgstr "Your name"
+
+msgid "Your name is shown to other users. It can be the same as anyone else's."
+msgstr "Your name is shown to other users. It can be the same as anyone else's."
+
+msgid "Your password reset link:"
+msgstr "Your password reset link:"
+
+msgid "Your template library"
+msgstr "Your template library"
+
+msgid "Your username is the unique handle you sign in with."
+msgstr "Your username is the unique handle you sign in with."
+
 msgid "Your verification link:"
 msgstr "Your verification link:"
 
-#: emails/verify-address.tsx:64
-msgid "Your verification link: {url}"
-msgstr "Your verification link: {url}"
+msgid "Your world maps"
+msgstr "Your world maps"
+
+msgid "Your world, ready to explore."
+msgstr "Your world, ready to explore."
+
+msgid "your_username"
+msgstr "your_username"
+
+msgid "Yours"
+msgstr "Yours"
+
+msgid "Zoom in"
+msgstr "Zoom in"
+
+msgid "Zoom out"
+msgstr "Zoom out"

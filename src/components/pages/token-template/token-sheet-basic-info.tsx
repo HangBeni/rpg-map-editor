@@ -1,0 +1,328 @@
+import { useLingui } from '@lingui/react/macro';
+import { Crop, Globe2, Images } from 'lucide-react';
+
+import { FileField } from '@/components/fields/file-field';
+import type { TokenMetadataFormApi } from '@/components/pages/token-template/metadata-section-tabs';
+import { TypeSelect } from '@/components/pages/token-template/type-select';
+import { QuantityStepper } from '@/components/quantity-stepper';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/utils';
+import { imageFileExtensions } from '@/utils/image-upload';
+import {
+  tokenTypeBadgeClasses,
+  tokenTypeSelectedClasses,
+} from '@/utils/token-sheet-styles';
+import { iconPresets } from '@/utils/token-template';
+
+type TokenTemplateFormApi = TokenMetadataFormApi;
+
+export function BasicInfoSection({
+  assetPreview,
+  form,
+  onCrop,
+  onUpload,
+  uploading,
+}: {
+  assetPreview: string | null;
+  form: TokenTemplateFormApi;
+  onCrop?: () => void;
+  onUpload: (file: File) => Promise<void>;
+  uploading: boolean;
+}) {
+  const { t } = useLingui();
+  return (
+    <form.Subscribe selector={(state) => state.values.metadata.type}>
+      {(tokenType) => (
+        <section
+          className='grid grid-cols-[minmax(0,1fr)] gap-6 rounded-folio-panel border border-t-[3px] border-folio-rule border-t-(--folio-accent) bg-folio-paper p-4 text-folio-ink @lg:grid-cols-[10rem_minmax(0,1fr)] @lg:p-6 @min-[58rem]:grid-cols-[11rem_minmax(0,1fr)]'
+          aria-label={t`Identity`}>
+          <div className='grid w-full max-w-52 min-w-0 gap-3 justify-self-center'>
+            <IconPresetField
+              assetPreview={assetPreview}
+              form={form}
+              onCrop={onCrop}
+              onUpload={onUpload}
+              uploading={uploading}
+              tokenType={tokenType}
+            />
+            <TokenSizeField form={form} assetPreview={assetPreview} />
+          </div>
+          <div className='grid min-w-0 content-start gap-4'>
+            <h1 className='sr-only'>{t`Character sheet`}</h1>
+            <div className='grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 @lg:grid-cols-3'>
+              <form.AppField name='name'>
+                {({ TextField }) => (
+                  <TextField
+                    aria-label={t`Name`}
+                    label={t`Name`}
+                    placeholder={t`New Template`}
+                  />
+                )}
+              </form.AppField>
+              <div className='grid content-start gap-2'>
+                <Label>{t`Type`}</Label>
+                <form.AppField name='metadata.type'>
+                  {(field) => (
+                    <TypeSelect
+                      type={field.state.value}
+                      onChange={field.handleChange}
+                    />
+                  )}
+                </form.AppField>
+              </div>
+              <form.AppField name='metadata.stepCount'>
+                {({ NumberField }) => (
+                  <NumberField
+                    aria-label={t`Movement`}
+                    label={t`Movement`}
+                    placeholder='—'
+                    optional
+                  />
+                )}
+              </form.AppField>
+            </div>
+            <form.AppField name='description'>
+              {({ TextareaField }) => (
+                <TextareaField
+                  aria-label={t`Description`}
+                  label={t`Description`}
+                  className='min-h-20'
+                  optional
+                  placeholder={t`Appearance, role, and background…`}
+                />
+              )}
+            </form.AppField>
+            <PublicField form={form} tokenType={tokenType} />
+          </div>
+        </section>
+      )}
+    </form.Subscribe>
+  );
+}
+export function TokenSizeField({
+  form,
+  assetPreview,
+}: {
+  form: TokenTemplateFormApi;
+  assetPreview: string | null;
+}) {
+  const { t } = useLingui();
+  return (
+    <form.AppField name='metadata.gridSize'>
+      {(field) => {
+        const size = field.state.value;
+        // Both samples share a cell scale, even at the maximum 10x10 size.
+        const cellSize = 128 / (size + 2);
+        return (
+          <div className='space-y-3'>
+            <form.Subscribe
+              selector={(state) => state.values.metadata.iconPreset}>
+              {(iconPreset) => (
+                <div className='rounded-md border bg-folio-paper p-3'>
+                  <div
+                    className='flex items-end justify-center'
+                    style={{ gap: cellSize }}>
+                    {[size, 1].map((sampleSize, index) => (
+                      <div
+                        key={index}
+                        className='grid justify-items-center gap-2'>
+                        <div
+                          className='relative border border-border'
+                          style={{
+                            width: cellSize * sampleSize,
+                            height: cellSize * sampleSize,
+                            backgroundImage:
+                              'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)',
+                            backgroundSize: `${cellSize}px ${cellSize}px`,
+                          }}>
+                          <div
+                            className='absolute flex items-center justify-center overflow-hidden rounded-full border border-primary bg-primary/10'
+                            style={{
+                              inset: cellSize * 0.1,
+                              fontSize: cellSize * sampleSize * 0.3,
+                            }}>
+                            {assetPreview ? (
+                              <img
+                                src={assetPreview}
+                                alt=''
+                                className='size-full object-contain'
+                              />
+                            ) : (
+                              (iconPresets.find(
+                                (preset) => preset.id === iconPreset
+                              )?.value ?? '?')
+                            )}
+                          </div>
+                        </div>
+                        <span className='text-[10px] whitespace-nowrap text-muted-foreground'>
+                          {sampleSize} × {sampleSize}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className='mt-2 text-center text-xs text-muted-foreground'>{t`Compared with a 1 × 1 token`}</p>
+                </div>
+              )}
+            </form.Subscribe>
+            <div className='flex items-center justify-center gap-2'>
+              <span className='text-sm text-muted-foreground'>{t`Size`}</span>
+              <QuantityStepper
+                value={size}
+                min={1}
+                max={10}
+                onChange={(value) => field.handleChange(value)}
+              />
+            </div>
+          </div>
+        );
+      }}
+    </form.AppField>
+  );
+}
+
+export function IconPresetField({
+  assetPreview,
+  form,
+  onCrop,
+  onUpload,
+  uploading,
+  tokenType,
+}: {
+  assetPreview: string | null;
+  form: TokenTemplateFormApi;
+  onCrop?: () => void;
+  onUpload: (file: File) => Promise<void>;
+  uploading: boolean;
+  tokenType: TokenTemplateFormApi['state']['values']['metadata']['type'];
+}) {
+  const { t } = useLingui();
+
+  const clearAssetPreview = () => {
+    form.setFieldValue('iconAssetId', null);
+  };
+  return (
+    <div className='relative grid gap-3'>
+      <div
+        data-token-type={tokenType}
+        className='flex aspect-square h-auto w-full flex-col items-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft p-0'>
+        {assetPreview ? (
+          <img alt='' className='size-full object-cover' src={assetPreview} />
+        ) : (
+          <div className='grid place-items-center'>
+            <form.Subscribe
+              selector={(state) => state.values.metadata.iconPreset}>
+              {(iconPreset) => (
+                <span className='text-5xl' aria-hidden='true'>
+                  {iconPresets.find((preset) => preset.id === iconPreset)
+                    ?.value ?? iconPresets[0].value}
+                </span>
+              )}
+            </form.Subscribe>
+          </div>
+        )}
+      </div>
+      <FileField
+        label={t`Icon image`}
+        allowed={imageFileExtensions}
+        compact
+        disabled={uploading}
+        optional
+        value={[]}
+        onChange={(files) => {
+          const file = files[0];
+          if (file) void onUpload(file);
+        }}
+      />
+      <form.AppField name='metadata.iconPreset'>
+        {(iconPresetField) => (
+          <>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type='button'
+                  size='icon'
+                  variant='ghost'
+                  className='absolute -top-2 -left-4'>
+                  <Images />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className='grid grid-cols-4 gap-1'>
+                {iconPresets.map((preset) => (
+                  <DropdownMenuItem
+                    aria-label={t`Select icon preset`}
+                    data-token-type={tokenType}
+                    className={cn(
+                      'p-4',
+                      preset.id === iconPresetField.state.value &&
+                        tokenTypeSelectedClasses
+                    )}
+                    key={preset.id}
+                    onClick={() => {
+                      iconPresetField.handleChange(preset.id);
+                      clearAssetPreview();
+                    }}>
+                    {preset.value}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {onCrop && (
+              <Button
+                type='button'
+                size='icon'
+                variant='ghost'
+                className='absolute -top-2 -right-4'
+                aria-label={t`Crop and rotate icon`}
+                onClick={onCrop}>
+                <Crop />
+              </Button>
+            )}
+          </>
+        )}
+      </form.AppField>
+    </div>
+  );
+}
+function PublicField({
+  form,
+  tokenType,
+}: {
+  form: TokenTemplateFormApi;
+  tokenType: TokenTemplateFormApi['state']['values']['metadata']['type'];
+}) {
+  const { t } = useLingui();
+
+  return (
+    <form.AppField name='public'>
+      {({ CheckboxField, state }) => (
+        <div className='border-t pt-3'>
+          <div className='flex items-start gap-3'>
+            <div
+              data-token-type={tokenType}
+              className={cn(
+                'flex size-8 shrink-0 items-center justify-center rounded-full',
+                state.value
+                  ? tokenTypeBadgeClasses
+                  : 'bg-muted text-muted-foreground'
+              )}>
+              <Globe2 className='size-4' />
+            </div>
+            <div className='grid gap-1.5'>
+              <CheckboxField label={t`Public`} optional />
+              <p className='text-xs leading-relaxed text-muted-foreground'>
+                {t`Visible in public token template browsing.`}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </form.AppField>
+  );
+}

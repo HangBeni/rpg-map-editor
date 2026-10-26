@@ -1,6 +1,7 @@
 import { defineConfig } from '@lingui/cli';
+import { formatter } from '@lingui/format-po';
 
-import { locales } from './src/utils/lingui/i18n';
+import { locales } from './src/utils/lingui/locales';
 
 export default defineConfig({
   sourceLocale: 'en',
@@ -11,4 +12,6 @@ export default defineConfig({
       include: ['src', 'emails'],
     },
   ],
+  format: formatter({ origins: false }),
+  compileNamespace: 'ts',
 });

@@ -1,79 +1,90 @@
+import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 
 import { db } from '@/db';
+import { asset } from '@/db/schema';
+import { assetDeleteSchema } from '@/db/schemas/asset/validation';
 import {
-  asset,
-  assetDeleteSchema,
-  assetInsertSchema,
-  assetUpdateSchema,
-} from '@/db/schema';
-import { protectedProcedure, router } from '@/trpc/init';
+  isAssetReferenced,
+  removeStoredObject,
+} from '@/server/asset-lifecycle';
+import { getPresignedUrl, getS3Key } from '@/storage/minio';
+
+import { protectedProcedure, router } from '../init';
 
 export const assetRouter = router({
   list: protectedProcedure.query(async ({ ctx }) => {
-    return await db.query.asset.findMany({
-      where: (table, { eq }) => eq(table.createdBy, ctx.auth.user.id),
-      orderBy: [desc(asset.createdAt)],
-    });
+    const rows = await db
+      .select()
+      .from(asset)
+      .where(
+        and(eq(asset.type, 'image'), eq(asset.createdBy, ctx.auth.user.id))
+      )
+      .orderBy(desc(asset.createdAt));
+
+    return Promise.all(
+      rows
+        .filter((row) => !getS3Key(row.url)?.startsWith('gm-helpers/'))
+        .map(async (row) => {
+          const key = getS3Key(row.url);
+          return {
+            id: row.id,
+            isDerived: key?.includes('_manipulation/') ?? false,
+            mimeType: row.mimeType,
+            previewUrl: key ? await getPresignedUrl(key) : null,
+          };
+        })
+    );
   }),
-  post: protectedProcedure
-    .input(assetInsertSchema)
-    .mutation(async ({ input, ctx }) => {
-      const [created] = await db
-        .insert(asset)
-        .values({
-          id: input.id,
-          type: input.type,
-          url: input.url,
-          mimeType: input.mimeType,
-          sizeBytes: input.sizeBytes,
-          createdBy: ctx.auth.user.id,
-        })
-        .returning();
-
-      return created;
-    }),
-  update: protectedProcedure
-    .input(assetUpdateSchema)
-    .mutation(async ({ input, ctx }) => {
-      const existing = await db.query.asset.findFirst({
-        where: (table, { eq }) => eq(table.id, input.id),
-      });
-
-      if (!existing || existing.createdBy !== ctx.auth.user.id) {
-        throw new TRPCError({ code: 'FORBIDDEN', message: 'Asset not found' });
-      }
-
-      const [updated] = await db
-        .update(asset)
-        .set({
-          type: input.type,
-          url: input.url,
-          mimeType: input.mimeType,
-          sizeBytes: input.sizeBytes,
-        })
-        .where(
-          and(eq(asset.id, input.id), eq(asset.createdBy, ctx.auth.user.id))
-        )
-        .returning();
-
-      return updated;
-    }),
-  delete: protectedProcedure
+  remove: protectedProcedure
     .input(assetDeleteSchema)
-    .mutation(async ({ input, ctx }) => {
-      const [deleted] = await db
-        .delete(asset)
-        .where(
-          and(eq(asset.id, input.id), eq(asset.createdBy, ctx.auth.user.id))
-        )
-        .returning();
-
-      if (!deleted) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Asset not found' });
+    .mutation(async ({ ctx, input }) => {
+      const key = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .select()
+          .from(asset)
+          .where(eq(asset.id, input.id))
+          .for('update');
+        if (!row || row.createdBy !== ctx.auth.user.id) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: ctx.i18n.t(msg`Asset not found`),
+          });
+        }
+        if (await isAssetReferenced(tx, input.id)) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: ctx.i18n.t(msg`This media is still in use`),
+          });
+        }
+        await tx.delete(asset).where(eq(asset.id, input.id));
+        return getS3Key(row.url);
+      });
+      if (key) await removeStoredObject(key);
+      return input.id;
+    }),
+  getUrl: protectedProcedure
+    .input(assetDeleteSchema)
+    .query(async ({ ctx, input }) => {
+      const [row] = await db
+        .select()
+        .from(asset)
+        .where(eq(asset.id, input.id))
+        .limit(1);
+      if (!row || row.createdBy !== ctx.auth.user.id) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: ctx.i18n.t(msg`Asset not found`),
+        });
       }
-
-      return deleted;
+      const key = getS3Key(row.url);
+      if (!key) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: ctx.i18n.t(msg`This asset is not stored in object storage`),
+        });
+      }
+      return { url: await getPresignedUrl(key) };
     }),
 });

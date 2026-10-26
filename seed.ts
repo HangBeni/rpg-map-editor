@@ -4,45 +4,62 @@ import { ulid } from 'ulidx';
 
 import { db } from '@/db';
 import * as schema from '@/db/schema';
+import { serverEnv } from '@/utils/server-env';
 
 type SeedTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-const DEMO_USERS = {
+type SeedUser = {
+  name: string;
+  email: string;
+  password: string;
+  username?: string;
+  emailVerified?: boolean;
+};
+
+//The owner is seeded unverified so the
+// sign-in → verify-email → sign-in flow can be exercised;
+const USERS = {
   admin: {
     name: 'Admin',
-    email: 'admin@justsapit.hu',
-    role: 'admin' as const,
+    email: 'admin@mail.hu',
     password: 'admin-password',
+    username: 'rpgadmin',
   },
   user: {
     name: 'User',
-    email: 'user@justsapit.hu',
-    role: 'user' as const,
+    email: 'user@mail.hu',
     password: 'user-password',
+    username: 'rpguser',
+  },
+  owner: {
+    name: 'Owner',
+    email: serverEnv.OWNER_EMAIL,
+    password: 'owner-password',
+    emailVerified: false,
   },
 };
 
-const ensureDemoUser = async (
-  tx: SeedTx,
-  input: (typeof DEMO_USERS)[keyof typeof DEMO_USERS]
-) => {
+const ensureDemoUser = async (tx: SeedTx, input: SeedUser) => {
   const existing = await tx.query.user.findFirst({
     where: (table, { eq: userEq }) => userEq(table.email, input.email),
   });
 
-  const user = existing
-    ? existing
-    : (
-        await tx
-          .insert(schema.user)
-          .values({
-            name: input.name,
-            email: input.email,
-            emailVerified: true,
-            role: input.role,
-          })
-          .returning()
-      )[0];
+  let user = existing;
+  if (!user) {
+    const username = input.username ?? input.email.split('@')[0] ?? input.email;
+    user = (
+      await tx
+        .insert(schema.user)
+        .values({
+          name: input.name,
+          username,
+          displayUsername: input.name,
+          email: input.email,
+          emailVerified: input.emailVerified ?? true,
+        })
+        .returning()
+    )[0];
+  }
 
   if (!user) {
     throw new Error(`Failed to create demo user for ${input.email}`);
@@ -62,6 +79,7 @@ const ensureDemoUser = async (
     await tx
       .update(schema.account)
       .set({
+        issuer: 'local:credential',
         accountId: user.id,
         password: hashedPassword,
       })
@@ -69,6 +87,7 @@ const ensureDemoUser = async (
   } else {
     await tx.insert(schema.account).values({
       id: ulid(),
+      issuer: 'local:credential',
       accountId: user.id,
       providerId: 'credential',
       userId: user.id,
@@ -100,8 +119,7 @@ const buildDemoMaps = (input: {
         scene: 'Moonlit assault on the outer walls',
         ownerName: input.adminName,
         activity: 'Fog updates and token movement',
-        pulseCount: 3,
-        collaborators: [input.userName],
+        collaborators: [],
       },
     },
     {
@@ -117,8 +135,6 @@ const buildDemoMaps = (input: {
         summary: 'Admin-owned staging map for encounter pacing and initiative.',
         scene: 'Cargo cranes above a storm front',
         ownerName: input.adminName,
-        activity: 'Shared notes and route changes',
-        pulseCount: 1,
         collaborators: [input.userName],
       },
     },
@@ -136,9 +152,7 @@ const buildDemoMaps = (input: {
           'User-owned market district map shared back to admin for planning.',
         scene: 'Packed alleys, vendor stalls, rooftop chases',
         ownerName: input.userName,
-        activity: 'Pinned clues and visibility tweaks',
-        pulseCount: 2,
-        collaborators: [input.adminName],
+        collaborators: [],
       },
     },
     {
@@ -155,8 +169,6 @@ const buildDemoMaps = (input: {
           'User-owned archive map used to demo shared exploration state.',
         scene: 'Collapsed stacks under waist-deep water',
         ownerName: input.userName,
-        activity: 'Discovery log and pathfinding edits',
-        pulseCount: 4,
         collaborators: [input.adminName],
       },
     },
@@ -165,19 +177,9 @@ const buildDemoMaps = (input: {
 const buildDemoMemberships = (input: { adminId: string; userId: string }) =>
   [
     {
-      mapId: 'demo-map-admin-obsidian-keep',
-      userId: input.userId,
-      role: 'player' as const,
-    },
-    {
       mapId: 'demo-map-admin-sky-docks',
       userId: input.userId,
       role: 'viewer' as const,
-    },
-    {
-      mapId: 'demo-map-user-ember-market',
-      userId: input.adminId,
-      role: 'gm' as const,
     },
     {
       mapId: 'demo-map-user-sunken-archive',
@@ -188,22 +190,21 @@ const buildDemoMemberships = (input: { adminId: string; userId: string }) =>
 
 await db.transaction(async (tx) => {
   console.log('[⣷] Ensuring demo accounts exist...');
-  const admin = await ensureDemoUser(tx, DEMO_USERS.admin);
-  const user = await ensureDemoUser(tx, DEMO_USERS.user);
+  const admin = await ensureDemoUser(tx, USERS.admin);
+  const owner = await ensureDemoUser(tx, USERS.owner);
 
-  if (!admin || !user) {
+  if (!admin || !owner) {
     throw new Error('Failed to prepare demo users');
   }
-
   const demoMaps = buildDemoMaps({
     adminId: admin.id,
     adminName: admin.name,
-    userId: user.id,
-    userName: user.name,
+    userId: owner.id,
+    userName: owner.name,
   });
   const demoMemberships = buildDemoMemberships({
     adminId: admin.id,
-    userId: user.id,
+    userId: owner.id,
   });
 
   console.log('[⣷] Ensuring dashboard demo maps exist...');
@@ -219,7 +220,6 @@ await db.transaction(async (tx) => {
           width: demoMap.width,
           height: demoMap.height,
           chunkSize: demoMap.chunkSize,
-          metadata: demoMap.metadata,
         },
       });
   }
@@ -243,13 +243,14 @@ await db.transaction(async (tx) => {
   );
   const userOwned = await tx.$count(
     schema.map,
-    eq(schema.map.ownerId, user.id)
+    eq(schema.map.ownerId, owner.id)
   );
 
   console.log(
     `[✓] Demo data ready: admin owns ${adminOwned} maps, user owns ${userOwned} maps.`
   );
 });
+
 console.log('[✓] Seed script completed successfully!');
 
 process.exit();

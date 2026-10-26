@@ -1,13 +1,17 @@
-import { join } from 'node:path';
 import { command, number, run, string } from '@drizzle-team/brocli';
 import { format } from 'date-fns';
 import { is, type Table } from 'drizzle-orm';
 import { toCamelCase } from 'drizzle-orm/casing';
 import { getTableConfig, PgTable } from 'drizzle-orm/pg-core';
+import { join } from 'node:path';
 import { z } from 'zod';
 
 import { db } from '@/db';
 import * as schema from '@/db/schema';
+
+// Dynamic table names come from CLI args, so access the schema through a typed
+// record instead of a computed reference on the imported namespace.
+const schemaTables = schema as unknown as Record<string, PgTable>;
 
 const tables = Object.values(schema)
   .filter((schema) => is(schema, PgTable))
@@ -56,7 +60,7 @@ const load = command({
         }
         for (let i = 0; i < data.length; i += batchSize) {
           const batch = data.slice(i, i + batchSize);
-          await tx.insert(schema[table]).values(batch);
+          await tx.insert(schemaTables[table]!).values(batch);
         }
       }
     });
@@ -80,7 +84,7 @@ const save = command({
     for (const table of tables) {
       const tablePath = join(path, `${date}-${table}.json`);
       console.log(`Saving data to ${tablePath}`);
-      const data = await db.select().from(schema[table]);
+      const data = await db.select().from(schemaTables[table]!);
       await Bun.write(tablePath, JSON.stringify(data, null, 2));
     }
     process.exit();

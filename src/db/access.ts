@@ -1,33 +1,101 @@
-import { and, eq, isNotNull, or } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { map, mapMember } from '@/db/schema';
+import { gameSession, map, mapMember, sessionMember } from '@/db/schema';
+import type { MapRole } from '@/db/schemas/enums/validation';
 
-export const hasMapAccess = async (mapId: string, userId: string) => {
-  const rows = await db
-    .select({ id: map.id })
+interface MapAccess {
+  kind: 'saved' | 'play';
+  memberRole: MapRole | null;
+  ownerId: string;
+  public: boolean;
+}
+
+export function resolveMapAccessRole(
+  accessibleMap: MapAccess,
+  userId: string
+): MapRole | null {
+  // Play maps must go through resolveSessionAccess, even for their owner.
+  if (accessibleMap.kind === 'play') return null;
+  if (accessibleMap.ownerId === userId) return 'owner';
+  if (accessibleMap.memberRole) return accessibleMap.memberRole;
+  if (accessibleMap.public) return 'viewer';
+  return null;
+}
+
+export async function resolveSessionAccess(
+  userId: string,
+  selectedMap: Pick<typeof map.$inferSelect, 'kind' | 'sessionId'>,
+  connection: Pick<typeof db, 'select'> = db
+) {
+  if (selectedMap.kind !== 'play') return null;
+  if (!selectedMap.sessionId)
+    return { allowed: false, reason: 'not_member' } as const;
+
+  const [access] = await connection
+    .select({
+      session: gameSession,
+      role: sessionMember.role,
+      expiresInMs: sql<number>`greatest(0, extract(epoch from (${gameSession.expiresAt} - statement_timestamp())) * 1000)::double precision`,
+    })
+    .from(gameSession)
+    .innerJoin(
+      sessionMember,
+      and(
+        eq(sessionMember.sessionId, gameSession.id),
+        eq(sessionMember.userId, userId)
+      )
+    )
+    .where(eq(gameSession.id, selectedMap.sessionId))
+    .limit(1);
+
+  if (!access) return { allowed: false, reason: 'not_member' } as const;
+  if (access.expiresInMs <= 0)
+    return {
+      allowed: false,
+      reason: 'expired',
+      expiresAt: access.session.expiresAt,
+    } as const;
+  return { allowed: true, ...access } as const;
+}
+
+export const getMapAccessRole = async (
+  mapId: string,
+  userId: string
+): Promise<MapRole | null> => {
+  const [accessibleMap] = await db
+    .select({
+      kind: map.kind,
+      sessionId: map.sessionId,
+      memberRole: mapMember.role,
+      ownerId: map.ownerId,
+      public: map.public,
+    })
     .from(map)
     .leftJoin(
       mapMember,
       and(eq(mapMember.mapId, map.id), eq(mapMember.userId, userId))
     )
-    .where(
-      and(
-        eq(map.id, mapId),
-        or(eq(map.ownerId, userId), isNotNull(mapMember.userId))
-      )
-    )
+    .where(eq(map.id, mapId))
     .limit(1);
 
-  return rows.length > 0;
+  if (!accessibleMap) return null;
+  if (accessibleMap.kind === 'play') {
+    const access = await resolveSessionAccess(userId, accessibleMap);
+    return access?.allowed ? access.role : null;
+  }
+  return resolveMapAccessRole(accessibleMap, userId);
+};
+
+export const hasMapAccess = async (mapId: string, userId: string) => {
+  return !!(await getMapAccessRole(mapId, userId));
+};
+
+export const hasMapWriteAccess = async (mapId: string, userId: string) => {
+  const role = await getMapAccessRole(mapId, userId);
+  return role === 'owner' || role === 'gm';
 };
 
 export const isMapOwner = async (mapId: string, userId: string) => {
-  const rows = await db
-    .select({ id: map.id })
-    .from(map)
-    .where(and(eq(map.id, mapId), eq(map.ownerId, userId)))
-    .limit(1);
-
-  return rows.length > 0;
+  return (await getMapAccessRole(mapId, userId)) === 'owner';
 };

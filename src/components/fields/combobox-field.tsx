@@ -1,4 +1,4 @@
-import { Check, ChevronsUpDown, Loader2 } from 'lucide-react';
+import { Check, ChevronsUpDown, Loader2, Trash2 } from 'lucide-react';
 import { type Dispatch, type SetStateAction, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,8 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/utils';
-import { useFieldContext } from '@/utils/form';
+import { useFieldContext } from '@/utils/form-context';
+import { getFieldErrorMessage } from '@/utils/form-errors';
 
 interface ComboboxFieldProps<T> {
   label: string;
@@ -26,38 +27,77 @@ interface ComboboxFieldProps<T> {
   items: T[];
   isLoadingItems: boolean;
   getItemId: (item: T) => string;
-  getItemLabel: (item: T) => string;
+  getItemLabelById: (id: string) => string;
   query: string;
   setQuery: Dispatch<SetStateAction<string>>;
   queryPlaceholder: string;
   disabled?: boolean;
+  modal?: boolean;
+  optional?: boolean;
 }
 
 export function ComboboxField<T>(props: ComboboxFieldProps<T>) {
-  const field = useFieldContext<string>();
+  const field = useFieldContext<string | null>();
+  const error = getFieldErrorMessage(field);
+
   const [comboboxOpen, setComboboxOpen] = useState(false);
+  const selectedLabel = field.state.value
+    ? props.getItemLabelById(field.state.value)
+    : '';
 
   return (
     <div className='flex flex-col gap-2'>
-      <Label className={cn(!field.state.meta.isValid && 'text-destructive')}>
-        {props.label}
-      </Label>
-      <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant='outline'
-            role='combobox'
+      {props.label && (
+        <div className='flex items-center justify-between gap-2'>
+          <Label
             className={cn(
-              'justify-between',
-              !field.state.value && 'text-muted-foreground'
+              'gap-1 text-sm leading-none font-medium',
+              error && 'text-destructive'
+            )}>
+            {props.label}
+            {!props.optional && <span className='text-destructive'>*</span>}
+          </Label>
+        </div>
+      )}
+      <Popover
+        open={comboboxOpen}
+        onOpenChange={setComboboxOpen}
+        modal={props.modal}>
+        <div className='relative'>
+          <PopoverTrigger asChild>
+            <Button
+              variant='outline'
+              role='combobox'
+              className={cn(
+                'w-full justify-between',
+                !field.state.value && 'text-muted-foreground',
+                error &&
+                  'border-destructive focus-visible:ring-destructive dark:border-destructive'
+              )}
+              disabled={props.disabled}>
+              {selectedLabel || props.placeholder}
+
+              <ChevronsUpDown className='absolute top-1/2 right-5 -translate-y-1/2 opacity-50' />
+            </Button>
+            {field.state.value && (
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon'
+                className='absolute top-1/2 right-9 h-auto -translate-y-1/2 rounded-full text-destructive opacity-50'
+                disabled={props.disabled}
+                onClick={(e) => {
+                  e.preventDefault();
+                  field.handleChange(null);
+                  setComboboxOpen(false);
+                }}>
+                <Trash2 />
+              </Button>
             )}
-            disabled={props.disabled}>
-            {field.state.value || props.placeholder}
-            <ChevronsUpDown className='opacity-50' />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className='max-h-[--radix-popover-content-available-height] w-[--radix-popover-trigger-width] p-0'>
-          <Command>
+          </PopoverTrigger>
+        </div>
+        <PopoverContent className='max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) p-0'>
+          <Command shouldFilter={false}>
             <CommandInput
               value={props.query}
               onValueChange={(value) => props.setQuery(value)}
@@ -75,16 +115,22 @@ export function ComboboxField<T>(props: ComboboxFieldProps<T>) {
                   <CommandGroup>
                     {(props.items ?? []).map((item) => {
                       const id = props.getItemId(item);
+                      const label = props.getItemLabelById(id);
                       const isSelected = id === field.state.value;
                       return (
                         <CommandItem
                           key={id}
                           value={id}
                           onSelect={() => {
+                            if (field.state.value === id) {
+                              field.handleChange(null);
+                              setComboboxOpen(false);
+                              return;
+                            }
                             field.handleChange(id);
                             setComboboxOpen(false);
                           }}>
-                          {props.getItemLabel(item)}
+                          {label}
                           <Check
                             className={cn(
                               'ml-auto',
@@ -101,11 +147,7 @@ export function ComboboxField<T>(props: ComboboxFieldProps<T>) {
           </Command>
         </PopoverContent>
       </Popover>
-      {!field.state.meta.isValid && (
-        <p className='font-medium text-destructive text-sm'>
-          {field.state.meta.errors[0]?.message}
-        </p>
-      )}
+      {error && <p className='text-sm font-medium text-destructive'>{error}</p>}
     </div>
   );
 }

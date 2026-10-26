@@ -1,19 +1,14 @@
 import { relations } from 'drizzle-orm';
 
-import {
-  account,
-  asset,
-  map,
-  mapChunk,
-  mapEventLog,
-  mapFogChunk,
-  mapMember,
-  note,
-  session,
-  tokenInstance,
-  tokenTemplate,
-  user,
-} from './schema';
+import { asset } from '@/db/schemas/asset';
+import { account, session, user } from '@/db/schemas/auth';
+import { map } from '@/db/schemas/map';
+import { mapChunk } from '@/db/schemas/map-chunk';
+import { mapMember } from '@/db/schemas/map-member';
+import { note } from '@/db/schemas/note';
+import { tileDefinition } from '@/db/schemas/tile-definition';
+import { tokenInstance } from '@/db/schemas/token-instance';
+import { tokenTemplate } from '@/db/schemas/token-template';
 
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
@@ -24,6 +19,7 @@ export const userRelations = relations(user, ({ many }) => ({
   tokenInstances: many(tokenInstance),
   notes: many(note),
   tokenTemplates: many(tokenTemplate),
+  tileDefinitions: many(tileDefinition),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -47,10 +43,8 @@ export const mapRelations = relations(map, ({ one, many }) => ({
   }),
   members: many(mapMember),
   chunks: many(mapChunk),
-  fogChunks: many(mapFogChunk),
   tokenInstances: many(tokenInstance),
   notes: many(note),
-  eventLogs: many(mapEventLog),
 }));
 
 export const mapMemberRelations = relations(mapMember, ({ one }) => ({
@@ -67,13 +61,6 @@ export const mapMemberRelations = relations(mapMember, ({ one }) => ({
 export const mapChunkRelations = relations(mapChunk, ({ one }) => ({
   map: one(map, {
     fields: [mapChunk.mapId],
-    references: [map.id],
-  }),
-}));
-
-export const mapFogChunkRelations = relations(mapFogChunk, ({ one }) => ({
-  map: one(map, {
-    fields: [mapFogChunk.mapId],
     references: [map.id],
   }),
 }));
@@ -101,6 +88,13 @@ export const tokenTemplateRelations = relations(
   })
 );
 
+export const tileDefinitionRelations = relations(tileDefinition, ({ one }) => ({
+  creator: one(user, {
+    fields: [tileDefinition.createdBy],
+    references: [user.id],
+  }),
+}));
+
 export const tokenInstanceRelations = relations(tokenInstance, ({ one }) => ({
   map: one(map, {
     fields: [tokenInstance.mapId],
@@ -124,12 +118,5 @@ export const noteRelations = relations(note, ({ one }) => ({
   owner: one(user, {
     fields: [note.ownerId],
     references: [user.id],
-  }),
-}));
-
-export const mapEventLogRelations = relations(mapEventLog, ({ one }) => ({
-  map: one(map, {
-    fields: [mapEventLog.mapId],
-    references: [map.id],
   }),
 }));

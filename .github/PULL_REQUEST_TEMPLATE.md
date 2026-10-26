@@ -22,6 +22,11 @@ I have tested the changes in the following modes:
 - [ ] Light mode
 - [ ] Dark mode
 
+I have tested the changes in the following bandwidth conditions:
+
+- [ ] 3G
+- [ ] WiFi
+
 **Screenshots / recordings**
 
 **Breaking changes**
@@ -30,10 +35,5 @@ I have tested the changes in the following modes:
 
 If yes, please also confirm:
 
-- [ ] Stakeholders have been informed about the breaking changes
-- [ ] Documentation has been updated to reflect the breaking changes
+- [ ] Documentation has been updated to reflect the breaking changes and created an entry for conclusions
 - [ ] Backwards compatibility considered / migrations are provided
-
-<!-- PREVIEW-LINK:START -->
-### 🚀 Preview
-<!-- PREVIEW-LINK:END -->

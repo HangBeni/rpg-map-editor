@@ -4,6 +4,7 @@ Enum map_role {
   gm
   player
   viewer
+  guest_player
 }
 
 Enum note_visibility {
@@ -15,7 +16,6 @@ Enum note_visibility {
 Enum token_visibility {
   public
   hidden
-  gm_only
 }
 
 Enum asset_type {
@@ -34,6 +34,41 @@ Enum fog_state {
 Enum roles {
   user
   admin
+}
+
+Enum game_session_status {
+  draft
+  active
+  paused
+  ended
+  archived
+}
+
+Enum game_session_scope {
+  map
+  collection
+  linked_level
+}
+
+Enum game_participant_role {
+  gm
+  player
+  viewer
+  guest_player
+  observer
+}
+
+Enum game_browser_session_status {
+  active
+  disconnected
+  revoked
+  expired
+}
+
+Enum game_view_mode {
+  gm_full
+  player_filtered
+  gm_preview
 }
 
 Table user {
@@ -56,7 +91,7 @@ Table account {
   id text [pk, not null]
   account_id text [not null]
   provider_id text [not null]
-  user_id text [ref: - user.id, not null]
+  user_id text [ref: > user.id, not null]
   access_token text
   refresh_token text
   id_token text
@@ -80,7 +115,6 @@ Table session {
   impersonated_by text
 }
 
-
 Table verification {
   id text [pk, not null]
   identifier text [not null]
@@ -92,21 +126,54 @@ Table verification {
 
 Table map {
   id uuid [pk]
-  owner_id uuid [ref: > user.id]
+  owner_id text [ref: > user.id]
   name text [not null]
   width int [not null]
   height int [not null]
   chunk_size int [not null]
   metadata jsonb [not null, default: '{}']
-  created_at timestampt [default: "now()"]
-  updated_at timestampt [default: "now()"]
+  created_at timestamp [default: "now()"]
+  updated_at timestamp [default: "now()"]
+}
+
+Table map_collection {
+  id uuid [pk]
+  owner_id text [ref: > user.id, not null]
+  name text [not null]
+  description text
+  metadata jsonb [not null, default: '{}']
+  created_at timestamp [default: "now()"]
+  updated_at timestamp [default: "now()"]
+}
+
+Table map_collection_member {
+  collection_id uuid [ref: > map_collection.id]
+  user_id text [ref: > user.id]
+  role map_role [not null, default: "viewer"]
+  joined_at timestamp [default: "now()"]
+
+  Indexes {
+    (collection_id, user_id) [pk]
+  }
+}
+
+Table map_collection_map {
+  collection_id uuid [ref: > map_collection.id]
+  map_id uuid [ref: > map.id]
+  sort_order int [not null, default: 0]
+  added_at timestamp [default: "now()"]
+
+  Indexes {
+    (collection_id, map_id) [pk]
+    (collection_id, sort_order)
+  }
 }
 
 Table map_member {
   map_id uuid [ref: > map.id]
-  user_id uuid [ref: > user.id]
+  user_id text [ref: > user.id]
   role map_role [not null, default: "player"]
-  joined_at timestampt [default: "now()"]
+  joined_at timestamp [default: "now()"]
 
   Indexes {
     (map_id, user_id) [pk]
@@ -119,22 +186,27 @@ Table map_chunk {
   chunk_y int [not null]
   layer text [not null]
   tiles jsonb [not null, default: '{}']
-  version int [default: 1]
+  version int [not null, default: 1]
 
   Indexes {
     (map_id, chunk_x, chunk_y, layer) [pk]
   }
 }
 
-Table map_fog_chunk {
-  map_id uuid [ref: > map.id]
-  chunk_x int [not null]
-  chunk_y int [not null]
-  state fog_state [not null, default: "hidden"]
-  version int [not null, default: 1]
+Table map_level_link {
+  id uuid [pk]
+  source_map_id uuid [ref: > map.id, not null]
+  target_map_id uuid [ref: > map.id, not null]
+  source_anchor text [not null]
+  target_anchor text [not null]
+  label text
+  metadata jsonb [not null, default: '{}']
+  created_at timestamp [default: "now()"]
+  updated_at timestamp [default: "now()"]
 
   Indexes {
-    (map_id, chunk_x, chunk_y) [pk]
+    (source_map_id, source_anchor)
+    (target_map_id, target_anchor)
   }
 }
 
@@ -144,9 +216,9 @@ Table asset {
   url text [not null]
   mime_type text
   size_bytes int
-  created_by uuid [ref: > user.id]
-  created_at timestampt [default: "now()"]
-  updated_at timestampt [default: "now()"]
+  created_by text [ref: > user.id]
+  created_at timestamp [default: "now()"]
+  updated_at timestamp [default: "now()"]
 }
 
 Table token_template {
@@ -154,10 +226,10 @@ Table token_template {
   name text
   description text
   icon_asset_id uuid [ref: > asset.id]
-  metadata jsonb
-  created_by uuid [ref: > user.id]
-  created_at timestampt [default: "now()"]
-  updated_at timestampt [default: "now()"]
+  metadata jsonb [not null, default: '{}']
+  created_by text [ref: > user.id]
+  created_at timestamp [default: "now()"]
+  updated_at timestamp [default: "now()"]
 }
 
 Table token_instance {
@@ -169,11 +241,12 @@ Table token_instance {
   pos_y int
   rotation int
   visibility token_visibility
-  owner_id uuid [ref: > user.id, not null]
+  owner_id text [ref: > user.id, not null]
   version int [not null, default: 1]
   metadata jsonb [not null, default: '{}']
-  created_at timestampt [default: "now()"]
-  updated_at timestampt [default: "now()"]
+  created_at timestamp [default: "now()"]
+  updated_at timestamp [default: "now()"]
+
   Indexes {
     (map_id, pos_x, pos_y)
   }
@@ -182,20 +255,117 @@ Table token_instance {
 Table note {
   id uuid [pk]
   map_id uuid [ref: > map.id]
-  owner_id uuid [ref: > user.id]
+  owner_id text [ref: > user.id]
   visibility note_visibility
-  visibility_rules jsonb
-  content jsonb
+  visibility_rules jsonb [not null, default: '{}']
+  content jsonb [not null, default: '{}']
   pos_x int
   pos_y int
-  created_at timestampt [default: "now()"]
-  updated_at timestampt [default: "now()"]
+  created_at timestamp [default: "now()"]
+  updated_at timestamp [default: "now()"]
 }
 
-Table map_event_log {
+Table game_session {
+  id uuid [pk]
+  scope game_session_scope [not null, default: "map"]
+  source_map_id uuid [ref: > map.id, not null]
+  source_collection_id uuid [ref: > map_collection.id]
+  active_map_id uuid [ref: > map.id, not null]
+  status game_session_status [not null, default: "draft"]
+  snapshot jsonb [not null, default: '{}']
+  created_by text [ref: > user.id]
+  created_at timestamp [default: "now()"]
+  last_activity_at timestamp [default: "now()"]
+
+  Indexes {
+    (status, last_activity_at)
+    (source_map_id, status)
+  }
+}
+
+Table game_participant {
+  id uuid [pk]
+  game_session_id uuid [ref: > game_session.id, not null]
+  user_id text [ref: > user.id]
+  display_name text [not null]
+  role game_participant_role [not null, default: "player"]
+  permission_context jsonb [not null, default: '{}']
+  visibility_snapshot jsonb [not null, default: '{}']
+  joined_at timestamp [default: "now()"]
+  left_at timestamp [default: "now()"]
+
+  Indexes {
+    (game_session_id, role)
+    (game_session_id, user_id)
+  }
+}
+
+// Store an opaque browser-session id or signed token reference in the cookie.
+// Do not store raw game_session.id client-side as the reconnect identifier.
+Table game_browser_session {
+  id uuid [pk]
+  game_session_id uuid [ref: > game_session.id, not null]
+  participant_id uuid [ref: > game_participant.id, not null]
+  auth_session_id text [ref: > session.id]
+  cookie_key text [not null, unique]
+  reconnect_token_hash text [not null]
+  status game_browser_session_status [not null, default: "active"]
+  ip_address text
+  user_agent text
+  joined_at timestamp [default: "now()"]
+  last_seen_at timestamp [default: "now()"]
+  expires_at timestamp
+  revoked_at timestamp
+
+  Indexes {
+    (game_session_id, participant_id)
+    (participant_id, status)
+  }
+}
+
+Table game_participant_view {
+  game_session_id uuid [ref: > game_session.id, not null]
+  participant_id uuid [ref: > game_participant.id, not null]
+  active_map_id uuid [ref: > map.id, not null]
+  view_mode game_view_mode [not null, default: "player_filtered"]
+  gm_viewing_as_participant_id uuid [ref: > game_participant.id]
+  camera_state jsonb [not null, default: '{}']
+  selected_token_id uuid [ref: > token_instance.id]
+  fog_version int [not null, default: 1]
+  updated_at timestamp [default: "now()"]
+
+  Indexes {
+    (game_session_id, participant_id) [pk]
+  }
+}
+
+Table game_fog_chunk {
+  game_session_id uuid [ref: > game_session.id, not null]
+  participant_id uuid [ref: > game_participant.id, not null]
+  map_id uuid [ref: > map.id, not null]
+  chunk_x int [not null]
+  chunk_y int [not null]
+  state fog_state [not null, default: "hidden"]
+  revealed_by_participant_id uuid [ref: > game_participant.id]
+  version int [not null, default: 1]
+  updated_at timestamp [default: "now()"]
+
+  Indexes {
+    (game_session_id, participant_id, map_id, chunk_x, chunk_y) [pk]
+    (game_session_id, map_id, updated_at)
+  }
+}
+
+Table game_session_event {
   id bigint [pk]
-  map_id uuid
-  event_type text
-  payload jsonb
-  created_at timestampt [default: "now()"]
+  game_session_id uuid [ref: > game_session.id, not null]
+  participant_id uuid [ref: > game_participant.id]
+  browser_session_id uuid [ref: > game_browser_session.id]
+  event_type text [not null]
+  payload jsonb [not null, default: '{}']
+  created_at timestamp [default: "now()"]
+
+  Indexes {
+    (game_session_id, created_at)
+  }
 }

@@ -1,30 +1,31 @@
-COMPOSE_PROJECT_NAME := $(shell grep -E '^COMPOSE_PROJECT_NAME=' .env | cut -d '=' -f2 | tr -d '"')
+VERSION = $(shell jq -r '.version' package.json)
+DEV_COMPOSE = docker compose --env-file .env.local -f docker-compose.dev.yml
+PROD_COMPOSE = docker compose --env-file .env -f docker-compose.prod.yml
 
-start:
-	docker compose up --build -d
-	docker exec ${COMPOSE_PROJECT_NAME}-app-1 bun db:migrate
-	docker exec ${COMPOSE_PROJECT_NAME}-app-1 bun db:seed
-	docker logs ${COMPOSE_PROJECT_NAME}-app-1 --follow
-stop:
-	docker compose down -v
+.PHONY: start-dev stop-dev start-postgres stop-postgres deploy release
+
 start-dev:
-	docker compose -f docker-compose.dev.yml up --build -d
-	docker exec ${COMPOSE_PROJECT_NAME}-app-1 bun db:migrate
-	docker exec ${COMPOSE_PROJECT_NAME}-app-1 bun db:seed
-	docker logs ${COMPOSE_PROJECT_NAME}-app-1 --follow
+	$(DEV_COMPOSE) up -d --wait --wait-timeout 120 postgres rustfs
+	bun --env-file=.env.local run db:migrate
+	bun --env-file=.env.local run db:seed
+
 stop-dev:
-	docker compose -f docker-compose.dev.yml down -v
-start-postgres:
-	docker compose -f docker-compose.dev.yml up -d postgres
-	@echo "Waiting for Postgres to be healthy..."
-	@until docker inspect --format='{{.State.Health.Status}}' ${COMPOSE_PROJECT_NAME}-postgres-1 2>/dev/null | grep -q "healthy"; do \
-		sleep 1; \
-	done
-	bun db:migrate
-	bun db:seed
+	$(DEV_COMPOSE) stop
+
+start-postgres: start-dev
+
 stop-postgres:
-	docker compose -f docker-compose.dev.yml down -v postgres
-logs:
-	docker logs ${COMPOSE_PROJECT_NAME}-app-1 --follow
-exec:
-	docker exec -it ${COMPOSE_PROJECT_NAME}-app-1 bash
+	$(DEV_COMPOSE) stop postgres
+
+# Build before downtime; a failed migration must leave the app stopped.
+deploy:
+	$(PROD_COMPOSE) config --quiet
+	$(PROD_COMPOSE) build app migrate
+	$(PROD_COMPOSE) stop app
+	$(PROD_COMPOSE) up -d --wait --wait-timeout 120 postgres rustfs
+	$(PROD_COMPOSE) run --rm migrate
+	$(PROD_COMPOSE) up -d --no-deps --wait --wait-timeout 120 app
+	$(PROD_COMPOSE) up -d --no-deps --force-recreate caddy
+
+release:
+	git tag -f ${VERSION} && git push origin refs/tags/${VERSION} --force

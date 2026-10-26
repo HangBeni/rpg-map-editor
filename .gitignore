@@ -5,9 +5,13 @@ yarn.lock
 .DS_Store
 .cache
 .env
+.env.local
+.env.vercel
+.env.production
+backups/
+.ocli
 .vercel
 .output
-.vscode
 /build/
 /api/
 /server/build
@@ -18,8 +22,14 @@ yarn.lock
 /blob-report/
 /playwright/.cache/
 
-.swc
 .nitro
 .tanstack
 .db
+.react-email
 dist
+out
+
+src/locales/*.ts
+.hallmark
+
+assets

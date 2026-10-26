@@ -4,22 +4,26 @@ import { I18nProvider } from '@lingui/react';
 import type { QueryClient } from '@tanstack/react-query';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
-import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
+import { createIsomorphicFn, createServerOnlyFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import {
   createTRPCClient,
+  createWSClient,
   httpBatchStreamLink,
   loggerLink,
+  splitLink,
+  wsLink,
 } from '@trpc/client';
+import type { TRPCClient } from '@trpc/client';
 import {
   createTRPCOptionsProxy,
   type TRPCOptionsProxy,
 } from '@trpc/tanstack-react-query';
 import superjson from 'superjson';
 
-import { type AppCollections, createCollections } from '@/collections';
-import ErrorComponent from '@/components/error-component';
+import DefaultCatchBoundary from '@/components/default-catch-boundary';
 import NotFoundComponent from '@/components/not-found';
+import { Loader } from '@/components/ui/loader';
 import { routeTree } from '@/routeTree.gen';
 import { TRPCProvider } from '@/trpc/client';
 import { makeQueryClient } from '@/trpc/query-client';
@@ -35,17 +39,19 @@ export const getBaseUrl = () => {
   return `http://localhost:${process.env.PORT ?? 3000}`;
 };
 
-export const getRequestHeaders = createServerFn({ method: 'GET' }).handler(
-  () => {
+export const getRequestHeaders = createIsomorphicFn()
+  .server(() => {
     const { headers } = getRequest();
     return Object.fromEntries(headers);
-  }
-);
+  })
+  // Same-origin browser requests already include cookies; avoid a header RPC.
+  .client(() => ({}));
 
+export type TRPCProxy = TRPCOptionsProxy<AppRouter>;
 export interface RouterAppContext {
   queryClient: QueryClient;
-  trpc: TRPCOptionsProxy<AppRouter>;
-  collections: AppCollections;
+  trpc: TRPCProxy;
+  trpcClient: TRPCClient<AppRouter>;
   auth: AuthType | null;
   i18n: I18n;
 }
@@ -65,12 +71,31 @@ export function getRouter() {
       loggerLink({
         enabled: (op) => op.direction === 'down' && op.result instanceof Error,
       }),
-      httpBatchStreamLink({
-        transformer: superjson,
-        url: `${getBaseUrl()}/api/trpc`,
-        async headers() {
-          return await getRequestHeaders();
-        },
+      splitLink({
+        condition: (operation) => operation.type === 'subscription',
+        true: wsLink({
+          transformer: superjson,
+          client: createWSClient({
+            url: () => {
+              const url = new URL('/api/trpc/ws', window.location.href);
+              url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+              return url.toString();
+            },
+            lazy: { enabled: true, closeMs: 1_000 },
+            keepAlive: {
+              enabled: true,
+              intervalMs: 15_000,
+              pongTimeoutMs: 5_000,
+            },
+          }),
+        }),
+        false: httpBatchStreamLink({
+          transformer: superjson,
+          url: `${getBaseUrl()}/api/trpc`,
+          async headers() {
+            return getRequestHeaders();
+          },
+        }),
       }),
     ],
   });
@@ -79,15 +104,15 @@ export function getRouter() {
     client: trpcClient,
     queryClient,
   });
-  const collections = createCollections({ queryClient, trpc, trpcClient });
 
   const router = createTanStackRouter({
     routeTree,
-    context: { queryClient, trpc, collections, i18n, auth: null },
+    context: { queryClient, trpc, trpcClient, i18n, auth: null },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
-    defaultErrorComponent: ErrorComponent,
+    defaultErrorComponent: DefaultCatchBoundary,
     defaultNotFoundComponent: NotFoundComponent,
+    defaultPendingComponent: Loader,
     scrollRestoration: true,
     defaultStructuralSharing: true,
     dehydrate,
@@ -102,6 +127,26 @@ export function getRouter() {
       );
     },
   });
+
+  // Global view transitions: cross-fade on navigation in browsers with the
+  // View Transitions API (Chrome/Edge). No-op elsewhere.
+  if (
+    typeof document !== 'undefined' &&
+    typeof document.startViewTransition === 'function'
+  ) {
+    const startViewTransition = document.startViewTransition.bind(document);
+    const navigate = router.navigate.bind(router);
+    type NavOpts = Parameters<typeof navigate>[0];
+    router.navigate = ((opts: NavOpts) => {
+      let done: Promise<void> | undefined;
+      // The callback runs synchronously (before-snapshot first) and the
+      // transition waits for the navigation promise before the after-snapshot.
+      startViewTransition(() => {
+        done = navigate(opts);
+      });
+      return done!;
+    }) as unknown as typeof router.navigate;
+  }
 
   setupRouterSsrQueryIntegration({
     router,

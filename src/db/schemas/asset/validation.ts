@@ -1,0 +1,26 @@
+import { createSelectSchema } from 'drizzle-zod';
+import { z } from 'zod';
+
+import { asset } from '.';
+import { assetTypeSchema } from '../enums/validation';
+
+export const assetSchema = createSelectSchema(asset);
+
+export type Asset = z.infer<typeof assetSchema>;
+
+export const assetUpsertSchema = z.object({
+  id: z.string().min(1).optional(),
+  type: assetTypeSchema.default('link'),
+  url: z.string().min(1),
+  mimeType: z.string().nullable().optional(),
+});
+
+export const assetDeleteSchema = z.object({
+  id: z.string().min(1),
+});
+
+export const assetInsertSchema = assetUpsertSchema;
+export const assetUpdateSchema = assetUpsertSchema.required({ id: true });
+
+export type AssetUpsert = z.infer<typeof assetUpsertSchema>;
+export type AssetDelete = z.infer<typeof assetDeleteSchema>;

@@ -1,36 +1,60 @@
 import type { ComponentProps } from 'react';
 
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/utils';
-import { useFieldContext } from '@/utils/form';
+import { useFieldContext } from '@/utils/form-context';
+import { getFieldErrorMessage } from '@/utils/form-errors';
+
+import { FieldLayout } from './field-layout';
 
 interface TextareaProps extends ComponentProps<typeof Textarea> {
   label?: string;
-  placeholder?: string;
+  optional?: boolean;
+  errorClassName?: string;
 }
 
-export function TextareaField({ label, placeholder, ...props }: TextareaProps) {
+export function TextareaField({
+  label,
+  optional,
+  required = !optional,
+  ...props
+}: TextareaProps) {
   const field = useFieldContext<string | null>();
+  const error = getFieldErrorMessage(field);
+  const {
+    className,
+    id = `${field.form.formId}-${field.name}`,
+    errorClassName,
+    ...rest
+  } = props;
+
   return (
-    <div className='flex flex-col gap-2'>
-      {label && (
-        <Label className={cn(!field.state.meta.isValid && 'text-destructive')}>
-          {label}
-        </Label>
-      )}
+    <FieldLayout
+      id={id}
+      label={label}
+      required={required}
+      error={error}
+      errorClassName={errorClassName}>
       <Textarea
-        value={field.state.value ?? undefined}
-        onChange={(event) => field.handleChange(event.target.value)}
-        placeholder={placeholder}
-        className='resize-none'
-        {...props}
+        id={id}
+        name={field.name}
+        onBlur={field.handleBlur}
+        aria-invalid={!!error}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={cn(
+          'resize-none',
+          error && 'border-destructive focus-visible:ring-destructive',
+          className
+        )}
+        required={required}
+        value={field.state.value ?? ''}
+        onChange={(event) => {
+          const { value } = event.target;
+          if (optional) field.handleChange(value ? value : null);
+          else field.handleChange(value);
+        }}
+        {...rest}
       />
-      {!field.state.meta.isValid && (
-        <p className='font-medium text-destructive text-sm'>
-          {field.state.meta.errors[0]?.message}
-        </p>
-      )}
-    </div>
+    </FieldLayout>
   );
 }

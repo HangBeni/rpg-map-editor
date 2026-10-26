@@ -13,23 +13,29 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
   return { auth: session, i18n };
 };
 
-export const { router, procedure, middleware } = initTRPC
-  .context<typeof createContext>()
-  .create({
-    transformer: superjson,
-    errorFormatter({ shape, error }) {
-      return {
-        ...shape,
-        data: {
-          ...shape.data,
-          zodError:
-            error.cause instanceof ZodError
-              ? z.treeifyError(error.cause)
-              : null,
-        },
-      };
-    },
+export const createWsContext = async (request: Request) => {
+  const session = await auth.api.getSession({
+    headers: request.headers,
+    query: { disableCookieCache: true },
   });
+  return { auth: session, i18n: getI18n(request) };
+};
+
+const trpc = initTRPC.context<typeof createContext>().create({
+  transformer: superjson,
+  errorFormatter({ shape, error }) {
+    return {
+      ...shape,
+      data: {
+        ...shape.data,
+        zodError:
+          error.cause instanceof ZodError ? z.treeifyError(error.cause) : null,
+      },
+    };
+  },
+});
+
+export const { router, procedure, middleware, mergeRouters } = trpc;
 
 const isProtected = middleware(({ next, ctx }) => {
   if (!ctx.auth || isAfter(new Date(), ctx.auth.session.expiresAt)) {

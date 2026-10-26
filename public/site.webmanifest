@@ -1,6 +1,10 @@
 {
-  "name": "",
-  "short_name": "",
+  "id": "/",
+  "name": "Realm Forge — RPG Map Editor",
+  "short_name": "Realm Forge",
+  "description": "Draw RPG maps, prepare tokens and run live tabletop sessions with fog of war.",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -13,7 +17,7 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#1c1927",
+  "background_color": "#1c1927",
   "display": "standalone"
 }

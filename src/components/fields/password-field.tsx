@@ -3,29 +3,47 @@ import { type ComponentProps, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { cn } from '@/utils';
-import { useFieldContext } from '@/utils/form';
+import { useFieldContext } from '@/utils/form-context';
+import { getFieldErrorMessage } from '@/utils/form-errors';
+
+import { FieldLayout } from './field-layout';
 
 interface PasswordFieldProps extends ComponentProps<typeof Input> {
   label?: string;
+  optional?: boolean;
 }
 
-export function PasswordField({ label, ...props }: PasswordFieldProps) {
-  const field = useFieldContext<string>();
+export function PasswordField({
+  label,
+  optional,
+  id: providedId,
+  ...props
+}: PasswordFieldProps) {
+  const field = useFieldContext<string | null>();
+  const error = getFieldErrorMessage(field);
+  const id = providedId ?? `${field.form.formId}-${field.name}`;
+
   const [showPassword, setShowPassword] = useState(false);
   return (
-    <div className='flex flex-col gap-1'>
-      {label && <Label className='py-2'>{label}</Label>}
+    <FieldLayout id={id} label={label} required={!optional} error={error}>
       <div className='relative'>
         <Input
+          id={id}
+          name={field.name}
+          onBlur={field.handleBlur}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
           className={cn(
             'pr-10',
-            !field.state.meta.isValid &&
-              'border-red-400 focus-visible:ring-red-300'
+            error && 'border-destructive focus-visible:ring-destructive'
           )}
-          value={field.state.value}
-          onChange={(e) => field.handleChange(e.target.value)}
+          value={field.state.value ?? ''}
+          onChange={(e) => {
+            const { value } = e.target;
+            if (optional) field.handleChange(value ? value : null);
+            else field.handleChange(value);
+          }}
           type={showPassword ? 'text' : 'password'}
           {...props}
         />
@@ -33,22 +51,17 @@ export function PasswordField({ label, ...props }: PasswordFieldProps) {
           type='button'
           variant='ghost'
           size='icon'
-          className='absolute top-0 right-0 text-slate-200 hover:bg-slate-700/70 hover:text-slate-100'
+          className='absolute top-0 right-0'
           tabIndex={-1}
           onClick={() => setShowPassword(!showPassword)}
           aria-label={showPassword ? 'Hide' : 'Show'}>
           {showPassword ? (
-            <LucideEyeOff className='size-6' />
+            <LucideEyeOff className='size-4' />
           ) : (
-            <LucideEye className='size-6' />
+            <LucideEye className='size-4' />
           )}
         </Button>
       </div>
-      {!field.state.meta.isValid && field.state.meta.errors[0]?.message && (
-        <span className='text-red-400 text-sm'>
-          {field.state.meta.errors[0]?.message}
-        </span>
-      )}
-    </div>
+    </FieldLayout>
   );
 }

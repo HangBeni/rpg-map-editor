@@ -1,21 +1,21 @@
 {
   "compilerOptions": {
     // Environment setup & latest features
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "lib": ["ESNext", "DOM"],
     "target": "es2022",
-    "module": "esnext",
     "moduleDetection": "force",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "allowJs": true,
+    "types": ["bun", "node", "pg", "react", "react-dom", "negotiator"],
 
     // Bundler mode
-    "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
 
     // Best practices
-    "strict": true,
     "skipLibCheck": true,
     "strictNullChecks": true,
     "noFallthroughCasesInSwitch": true,
@@ -32,16 +32,15 @@
     "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true,
 
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@emails/*": ["./emails/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": [
     "node_modules",
     ".output",
-    ".swc",
     ".tanstack",
     ".nitro",
     "migrations",
