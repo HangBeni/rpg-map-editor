@@ -1,35 +1,52 @@
 import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
-import {
-  useBlocker,
-  useNavigate,
-  useRouteContext,
-} from '@tanstack/react-router';
+import { useBlocker, useRouteContext } from '@tanstack/react-router';
 import { ArrowLeft, Crop, RotateCcw, RotateCw, Save } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import BlockerDialog from '@/components/blocker-dialog';
 import { Button } from '@/components/ui/button';
+import type { TokenTemplateForm } from '@/db/schemas/token-template/validation';
 import { manipulateAsset } from '@/server/manipulate-asset';
+import { manipulateAvatar } from '@/server/manipulate-avatar';
 import { useAppForm } from '@/utils/form';
 
 type Rotation = 0 | 90 | 180 | 270;
 /** Crop rectangle normalized to 0..1 in the displayed (rotated) frame. */
 type CropRect = { h: number; w: number; x: number; y: number };
 
+/**
+ * What the manipulated image is applied to. `asset` keeps the existing
+ * behavior (new asset row only); the other targets re-point the avatar or
+ * token icon at the new asset.
+ */
+export type ManipulatorTarget =
+  | { assetId: string; type: 'asset' }
+  | { type: 'avatar' }
+  | {
+      assetId: string;
+      token: {
+        id: string;
+        mapId: string;
+        metadata: Record<string, unknown>;
+        version: number;
+      };
+      type: 'token';
+    }
+  | { assetId: string; template: TokenTemplateForm; type: 'template' };
+
 export function AssetManipulator({
-  assetId,
   imageUrl,
+  target,
 }: {
-  assetId: string;
   imageUrl: string;
+  target: ManipulatorTarget;
 }) {
   const { t } = useLingui();
-  const navigate = useNavigate();
-  const { queryClient, trpc } = useRouteContext({
-    from: '/_protected/asset/$id',
+  const { queryClient, trpc, trpcClient } = useRouteContext({
+    from: '/_protected',
   });
   const [natural, setNatural] = useState<{
     height: number;
@@ -56,21 +73,76 @@ export function AssetManipulator({
               width: Math.max(1, Math.round(crop.w * rotW)),
             }
           : undefined;
-      return manipulateAsset({
+      if (target.type === 'avatar') {
+        return manipulateAvatar({
+          data: {
+            crop: cropPixels,
+            rotation: String(rotation),
+          },
+        });
+      }
+      const { id: newAssetId } = await manipulateAsset({
         data: {
-          assetId,
+          assetId: target.assetId,
           rotation: String(rotation),
           crop: cropPixels,
         },
       });
+      if (target.type === 'token') {
+        await trpcClient.token.update.mutate({
+          expectedVersion: target.token.version,
+          id: target.token.id,
+          metadata: { ...target.token.metadata, iconAssetId: newAssetId },
+        });
+        return;
+      }
+      if (target.type === 'template') {
+        await trpcClient.tokenTemplate.upsert.mutate({
+          ...target.template,
+          iconAssetId: newAssetId,
+        });
+      }
     },
     onSuccess: async () => {
       toast.success(t`Manipulated image saved`);
-      // Reset before navigating so the blocker below does not intercept it.
       form.reset();
-      await queryClient.invalidateQueries({
-        queryKey: trpc.asset.list.queryKey(),
-      });
+      if (target.type === 'avatar') {
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: trpc.user.me.queryKey(),
+          }),
+          queryClient.invalidateQueries({ queryKey: ['user'] }),
+        ]);
+      } else if (target.type === 'token') {
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: trpc.token.getForMap.queryKey({
+              id: target.token.id,
+              mapId: target.token.mapId,
+            }),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: trpc.token.listForMap.queryKey({
+              mapId: target.token.mapId,
+            }),
+          }),
+        ]);
+      } else if (target.type === 'template') {
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: trpc.tokenTemplate.getById.queryKey({
+              id: target.template.id!,
+            }),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: trpc.tokenTemplate.list.queryKey(),
+          }),
+        ]);
+      } else {
+        await queryClient.invalidateQueries({
+          queryKey: trpc.asset.list.queryKey(),
+        });
+      }
       goBack();
     },
     onError: (error) => {
@@ -113,14 +185,7 @@ export function AssetManipulator({
     }
   }, [imageUrl]);
 
-  // history.back() would leave the app when this route was opened directly.
-  const goBack = () => {
-    if (window.document.referrer.startsWith(window.location.origin)) {
-      window.history.back();
-    } else {
-      navigate({ to: '/dashboard' });
-    }
-  };
+  const goBack = () => window.history.back();
 
   const rotW = natural
     ? rotation % 180 !== 0

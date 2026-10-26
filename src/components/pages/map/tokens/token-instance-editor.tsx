@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
 import { useSelector } from '@tanstack/react-form';
 import { useQuery } from '@tanstack/react-query';
-import { useBlocker, useRouteContext } from '@tanstack/react-router';
+import { useBlocker, useNavigate, useRouteContext } from '@tanstack/react-router';
 import { Save, Swords } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -85,6 +85,7 @@ export function TokenInstanceEditor({
   const [activeSection, setActiveSection] =
     useState<TokenSheetView>('overview');
   const { trpc } = useRouteContext({ from: '/_protected' });
+  const navigate = useNavigate();
   const canManageOwnership = canManageVisibility && !!sessionId;
   const { data: session, isError: membersError } = useQuery({
     ...trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' }),
@@ -354,6 +355,19 @@ export function TokenInstanceEditor({
                           <IconPresetField
                             form={appearanceForm}
                             assetPreview={assetPreview}
+                            onCrop={
+                              iconAssetId
+                                ? () =>
+                                    navigate({
+                                      to: '/asset/$id',
+                                      params: { id: iconAssetId },
+                                      search: {
+                                        map: token.mapId,
+                                        token: token.id,
+                                      },
+                                    })
+                                : undefined
+                            }
                             onUpload={handleIconUpload}
                             uploading={uploading}
                             tokenType={tokenType}

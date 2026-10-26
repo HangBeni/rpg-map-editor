@@ -2,7 +2,6 @@ import { msg } from '@lingui/core/macro';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import { eq } from 'drizzle-orm';
-import sharp from 'sharp';
 import { ulid } from 'ulidx';
 import { z } from 'zod';
 
@@ -18,17 +17,10 @@ import {
 } from '@/storage/minio';
 import { getI18n } from '@/utils/lingui/i18n.server';
 
-const inputSchema = z.object({
+import { imageManipulationSchema, manipulateImage } from './image-manipulation';
+
+const inputSchema = imageManipulationSchema.extend({
   assetId: z.string().min(1),
-  rotation: z.enum(['0', '90', '180', '270']),
-  crop: z
-    .object({
-      left: z.number().int().min(0),
-      top: z.number().int().min(0),
-      width: z.number().int().min(1),
-      height: z.number().int().min(1),
-    })
-    .optional(),
 });
 
 /**
@@ -65,28 +57,11 @@ export const manipulateAsset = createServerFn({ method: 'POST' })
     }
 
     const original = await getObject(sourceKey);
-    const rotation = Number(data.rotation);
-
-    let pipeline = sharp(original).rotate(rotation);
-    if (data.crop) {
-      // metadata() ignores the pending rotate, so derive the rotated
-      // frame from the raw buffer's dimensions.
-      const meta = await sharp(original).metadata();
-      const [width, height] =
-        rotation % 180 !== 0
-          ? [meta.height ?? 0, meta.width ?? 0]
-          : [meta.width ?? 0, meta.height ?? 0];
-      const left = Math.max(0, Math.min(data.crop.left, width - 1));
-      const top = Math.max(0, Math.min(data.crop.top, height - 1));
-      const cropWidth = Math.max(1, Math.min(data.crop.width, width - left));
-      const cropHeight = Math.max(1, Math.min(data.crop.height, height - top));
-      pipeline = pipeline.extract({
-        left,
-        top,
-        width: cropWidth,
-        height: cropHeight,
-      });
-    }
+    const output = await manipulateImage(
+      original,
+      Number(data.rotation),
+      data.crop ?? null
+    );
 
     const mimeType = source.mimeType ?? 'image/png';
     const ext =
@@ -95,7 +70,6 @@ export const manipulateAsset = createServerFn({ method: 'POST' })
         : mimeType === 'image/webp'
           ? 'webp'
           : 'png';
-    const output = await pipeline.toBuffer();
 
     const id = ulid();
     const key = `assets/${source.id}_manipulation/${id}.${ext}`;

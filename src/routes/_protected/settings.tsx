@@ -4,8 +4,13 @@
  */
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { createFileRoute, useRouteContext } from '@tanstack/react-router';
 import {
+  createFileRoute,
+  useNavigate,
+  useRouteContext,
+} from '@tanstack/react-router';
+import {
+  Crop,
   ImagePlus,
   KeyRound,
   Pencil,
@@ -36,6 +41,7 @@ export const Route = createFileRoute('/_protected/settings')({
 function RouteComponent() {
   const { t } = useLingui();
   const { auth, trpc, queryClient } = useRouteContext({ from: '/_protected' });
+  const navigate = useNavigate({ from: '/settings' });
   const { data: me } = useQuery(
     trpc.user.me.queryOptions(undefined, {
       initialData: auth
@@ -99,14 +105,26 @@ function RouteComponent() {
                 </p>
               </div>
             </div>
-            <Button
-              type='button'
-              variant='outline'
-              className='w-full sm:w-auto'
-              onClick={() => setShowUpdatePictureDialog(true)}>
-              <ImagePlus className='size-4' />
-              {t`Update picture`}
-            </Button>
+            <div className='flex w-full flex-col gap-2 sm:w-auto'>
+              <Button
+                type='button'
+                variant='outline'
+                className='w-full sm:w-auto'
+                onClick={() => setShowUpdatePictureDialog(true)}>
+                <ImagePlus className='size-4' />
+                {t`Update picture`}
+              </Button>
+              {me.image && (
+                <Button
+                  type='button'
+                  variant='outline'
+                  className='w-full sm:w-auto'
+                  onClick={() => navigate({ to: '/avatar' })}>
+                  <Crop className='size-4' />
+                  {t`Crop and rotate`}
+                </Button>
+              )}
+            </div>
           </div>
           <Separator />
           <SettingsRow
