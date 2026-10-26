@@ -137,7 +137,8 @@ export function SharePopover({
           type='button'
           aria-label={sessionId ? t`Invite to session` : t`Share map`}
           size={sessionId ? 'icon' : 'default'}
-          variant='ghost'>
+          variant='ghost'
+          className='bg-transparent'>
           <Share2 className='size-4' />
           <span className='hidden sm:inline'>{sessionId ? `` : t`Share`}</span>
         </Button>
