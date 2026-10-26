@@ -33,8 +33,6 @@ export const auth = betterAuth({
     },
   },
   user: {
-    // Account deletion is confirmed with the user's current password in the
-    // settings dialog, so no separate verification email is needed.
     deleteUser: {
       enabled: true,
     },

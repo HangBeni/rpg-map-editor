@@ -14,7 +14,6 @@ import { buttonVariants } from './ui/button';
 export function Navbar() {
   const { t } = useLingui();
   const { auth, trpc } = useRouteContext({ from: '/_protected' });
-  // On /settings the avatar is plain: linking to the current route is a no-op.
   const matchRoute = useMatchRoute();
   const isSettings = !!matchRoute({ from: '/settings' });
   const { data: me } = useQuery(

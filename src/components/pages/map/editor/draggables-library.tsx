@@ -64,9 +64,6 @@ export function DraggablesSidebar(
           {baseTabs
             .filter((tab) => !playMode || tab.value === 'tokens')
             .map((tab) => (
-              // h-11 overrides the base h-[calc(100%-1px)]: a percentage height
-              // resolves against the whole (wrapped) list, making each trigger
-              // as tall as every row and overflowing onto the content below.
               <TabsTrigger key={tab.value} value={tab.value} className='h-11'>
                 {tab.label}
               </TabsTrigger>
