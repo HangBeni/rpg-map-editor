@@ -558,6 +558,12 @@ msgstr "Készítsd el a fiókodat"
 msgid "Created"
 msgstr "Létrehozva"
 
+msgid "Crop and rotate"
+msgstr "Vágás és forgatás"
+
+msgid "Crop and rotate icon"
+msgstr "Ikon vágása és forgatása"
+
 msgid "Crop and rotate image"
 msgstr "Kép vágása és forgatása"
 
@@ -2306,6 +2312,9 @@ msgstr "Ez a jelenlegi felhasználónéved"
 msgid "This media is still in use"
 msgstr "Ez a média még használatban van"
 
+msgid "This profile picture cannot be edited"
+msgstr "Ezt a profilképet nem lehet szerkeszteni"
+
 #. placeholder {0}: status.expiresAt.toLocaleString(i18n.locale)
 msgid "This session expired on {0}. Its play maps are no longer accessible."
 msgstr "Ez a munkamenet {0}kor lejárt. A játéktérképei már nem érhetők el."
@@ -2574,6 +2583,9 @@ msgstr "Nincs hozzáférésed ehhez a térképhez"
 
 msgid "You do not have permission to modify this map"
 msgstr "Nincs jogosaltságod a térkép módosításához"
+
+msgid "You have no profile picture to edit"
+msgstr "Nincs szerkeszthető profilképed"
 
 msgid "You must be signed in to export the parts list"
 msgstr "Az elemjegyzék exportálásához be kell jelentkezned"

@@ -574,6 +574,12 @@ msgstr "Create your account"
 msgid "Created"
 msgstr "Created"
 
+msgid "Crop and rotate"
+msgstr "Crop and rotate"
+
+msgid "Crop and rotate icon"
+msgstr "Crop and rotate icon"
+
 msgid "Crop and rotate image"
 msgstr "Crop and rotate image"
 
@@ -2322,6 +2328,9 @@ msgstr "This is your current username"
 msgid "This media is still in use"
 msgstr "This media is still in use"
 
+msgid "This profile picture cannot be edited"
+msgstr "This profile picture cannot be edited"
+
 #. placeholder {0}: status.expiresAt.toLocaleString(i18n.locale)
 msgid "This session expired on {0}. Its play maps are no longer accessible."
 msgstr "This session expired on {0}. Its play maps are no longer accessible."
@@ -2590,6 +2599,9 @@ msgstr "You do not have access to this map"
 
 msgid "You do not have permission to modify this map"
 msgstr "You do not have permission to modify this map"
+
+msgid "You have no profile picture to edit"
+msgstr "You have no profile picture to edit"
 
 msgid "You must be signed in to export the parts list"
 msgstr "You must be signed in to export the parts list"
