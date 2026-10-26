@@ -159,11 +159,14 @@ msgstr "Abilities"
 msgid "Ability name"
 msgstr "Ability name"
 
+msgid "Account created! Check your email before signing in."
+msgstr "Account created! Check your email before signing in."
+
 msgid "Account created! Redirecting..."
 msgstr "Account created! Redirecting..."
 
-msgid "Account created! Check your email before signing in."
-msgstr "Account created! Check your email before signing in."
+msgid "Account deleted"
+msgstr "Account deleted"
 
 msgid "Active area updated"
 msgstr "Active area updated"
@@ -365,9 +368,21 @@ msgstr "Category"
 msgid "cells"
 msgstr "cells"
 
-#. placeholder {0}: member.name
+msgid "Change name"
+msgstr "Change name"
+
+msgid "Change password"
+msgstr "Change password"
+
+#. placeholder {0}: getUserDisplayLabel(member)
 msgid "Change role for {0}"
 msgstr "Change role for {0}"
+
+msgid "Change username"
+msgstr "Change username"
+
+msgid "Change your password for future sign-ins."
+msgstr "Change your password for future sign-ins."
 
 msgid "Changes apply to this map token. The template stays unchanged."
 msgstr "Changes apply to this map token. The template stays unchanged."
@@ -386,6 +401,9 @@ msgstr "Check the highlighted fields"
 
 msgid "Check this section"
 msgstr "Check this section"
+
+msgid "Checking availability…"
+msgstr "Checking availability…"
 
 msgid "Choose a cell inside the map boundary."
 msgstr "Choose a cell inside the map boundary."
@@ -562,6 +580,15 @@ msgstr "Crop and rotate image"
 msgid "Ctrl/Cmd+Enter to save"
 msgstr "Ctrl/Cmd+Enter to save"
 
+msgid "Current password"
+msgstr "Current password"
+
+msgid "Current password is required"
+msgstr "Current password is required"
+
+msgid "Danger zone"
+msgstr "Danger zone"
+
 msgid "Dark"
 msgstr "Dark"
 
@@ -588,6 +615,9 @@ msgstr "Delete {0}?"
 
 msgid "Delete {name}"
 msgstr "Delete {name}"
+
+msgid "Delete account"
+msgstr "Delete account"
 
 msgid "Delete all"
 msgstr "Delete all"
@@ -618,6 +648,9 @@ msgstr "Discard unsaved changes?"
 
 msgid "Dismiss presentation for me"
 msgstr "Dismiss presentation for me"
+
+msgid "Display your name beside your username, like username (name)."
+msgstr "Display your name beside your username, like username (name)."
 
 msgid "Don't have an account?"
 msgstr "Don't have an account?"
@@ -731,6 +764,21 @@ msgstr "Erase tiles"
 
 msgid "Error during action"
 msgstr "Error during action"
+
+msgid "Error during changing the password"
+msgstr "Error during changing the password"
+
+msgid "Error during deleting the account"
+msgstr "Error during deleting the account"
+
+msgid "Error during updating the name"
+msgstr "Error during updating the name"
+
+msgid "Error during updating the profile picture"
+msgstr "Error during updating the profile picture"
+
+msgid "Error during updating the username"
+msgstr "Error during updating the username"
 
 msgid "Everything lives in your account in the browser. Maps, token templates, notes and media are stored for you, so a campaign can span months and still open exactly where you left it. The interface is available in Hungarian and English, and it switches between a parchment daylight theme and a brass-and-stone night theme."
 msgstr "Everything lives in your account in the browser. Maps, token templates, notes and media are stored for you, so a campaign can span months and still open exactly where you left it. The interface is available in Hungarian and English, and it switches between a parchment daylight theme and a brass-and-stone night theme."
@@ -971,6 +1019,9 @@ msgstr "Image asset not found"
 msgid "Image must be at most 4096 pixels wide and tall"
 msgstr "Image must be at most 4096 pixels wide and tall"
 
+msgid "Image must be at most 5 MB"
+msgstr "Image must be at most 5 MB"
+
 msgid "Image must be smaller than 8 MB"
 msgstr "Image must be smaller than 8 MB"
 
@@ -1097,8 +1148,14 @@ msgstr "Looking for something specific?"
 msgid "Mage token"
 msgstr "Mage token"
 
+msgid "Manage access to your account."
+msgstr "Manage access to your account."
+
 msgid "Manage regions"
 msgstr "Manage regions"
+
+msgid "Manage your profile, password and account."
+msgstr "Manage your profile, password and account."
 
 msgid "Manipulated image"
 msgstr "Manipulated image"
@@ -1206,11 +1263,17 @@ msgstr "Name for the group is required"
 msgid "Name is required"
 msgstr "Name is required"
 
+msgid "Name must be at most 50 characters"
+msgstr "Name must be at most 50 characters"
+
 msgid "Name override"
 msgstr "Name override"
 
 msgid "Name required"
 msgstr "Name required"
+
+msgid "Name updated"
+msgstr "Name updated"
 
 msgid "Nature"
 msgstr "Nature"
@@ -1230,8 +1293,20 @@ msgstr "New map"
 msgid "New Map"
 msgstr "New Map"
 
+msgid "New password"
+msgstr "New password"
+
+msgid "New password again"
+msgstr "New password again"
+
+msgid "New password is required"
+msgstr "New password is required"
+
 msgid "New password must be at least 8 characters"
 msgstr "New password must be at least 8 characters"
+
+msgid "New passwords must match"
+msgstr "New passwords must match"
 
 msgid "New session"
 msgstr "New session"
@@ -1468,6 +1543,12 @@ msgstr "Parts list copied"
 msgid "Password"
 msgstr "Password"
 
+msgid "Password changed"
+msgstr "Password changed"
+
+msgid "Password is required"
+msgstr "Password is required"
+
 msgid "Pause"
 msgstr "Pause"
 
@@ -1484,6 +1565,12 @@ msgstr "Perimeter: {0} cell edges"
 #. placeholder {0}: formatNumber((measurement.perimeter * scale) / 10, i18n)
 msgid "Perimeter: {0} cm"
 msgstr "Perimeter: {0} cm"
+
+msgid "Permanent account actions."
+msgstr "Permanent account actions."
+
+msgid "Permanently delete your account and remove your active sessions."
+msgstr "Permanently delete your account and remove your active sessions."
 
 msgid "Personality, history, and session notes."
 msgstr "Personality, history, and session notes."
@@ -1599,6 +1686,12 @@ msgstr "Private to GMs. Reveal content using the player presentation actions."
 
 msgid "Proceed"
 msgstr "Proceed"
+
+msgid "Profile"
+msgstr "Profile"
+
+msgid "Profile picture updated"
+msgstr "Profile picture updated"
 
 msgid "Provide a character or a texture"
 msgstr "Provide a character or a texture"
@@ -1792,7 +1885,7 @@ msgstr "Review regions"
 msgid "Review suggestions before including."
 msgstr "Review suggestions before including."
 
-#. placeholder {0}: member.name
+#. placeholder {0}: getUserDisplayLabel(member)
 msgid "Revoke {0}"
 msgstr "Revoke {0}"
 
@@ -1883,6 +1976,9 @@ msgstr "Search..."
 msgid "Secret"
 msgstr "Secret"
 
+msgid "Security"
+msgstr "Security"
+
 msgid "Select"
 msgstr "Select"
 
@@ -1901,11 +1997,17 @@ msgstr "Select a region first"
 msgid "Select a region to edit."
 msgstr "Select a region to edit."
 
+msgid "Select a single image"
+msgstr "Select a single image"
+
 msgid "Select a tile from the library to paint"
 msgstr "Select a tile from the library to paint"
 
 msgid "Select a value"
 msgstr "Select a value"
+
+msgid "Select an image"
+msgstr "Select an image"
 
 msgid "Select at most 10,000 cells."
 msgstr "Select at most 10,000 cells."
@@ -1949,6 +2051,9 @@ msgstr "Session expired"
 msgid "Session members"
 msgstr "Session members"
 
+msgid "Session name"
+msgstr "Session name"
+
 msgid "Session name is required"
 msgstr "Session name is required"
 
@@ -1978,6 +2083,9 @@ msgstr "Set scale for dimensions."
 
 msgid "Set up a new map"
 msgstr "Set up a new map"
+
+msgid "Settings"
+msgstr "Settings"
 
 msgid "Shape"
 msgstr "Shape"
@@ -2025,6 +2133,9 @@ msgstr "Sheets"
 
 msgid "Show GM notes"
 msgstr "Show GM notes"
+
+msgid "Show name"
+msgstr "Show name"
 
 msgid "Show or hide map tiles"
 msgstr "Show or hide map tiles"
@@ -2154,6 +2265,9 @@ msgstr "Texture"
 msgid "Texture deleted"
 msgstr "Texture deleted"
 
+msgid "That username is already taken"
+msgstr "That username is already taken"
+
 msgid "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
 msgstr "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
 
@@ -2171,6 +2285,9 @@ msgstr "The template sheet editor covers the full character sheet: fields, value
 
 msgid "The tile system is the heart of the editor. A tile library holds the individual squares you paint with: floors, walls, water, doors, furniture. Simple tiles are single images, while complex tiles can stack several layers, so a wall with a window or a floor with a rug is one tile, not three."
 msgstr "The tile system is the heart of the editor. A tile library holds the individual squares you paint with: floors, walls, water, doors, furniture. Simple tiles are single images, while complex tiles can stack several layers, so a wall with a window or a floor with a rug is one tile, not three."
+
+msgid "The unique handle you sign in with."
+msgstr "The unique handle you sign in with."
 
 msgid "Theme"
 msgstr "Theme"
@@ -2198,6 +2315,9 @@ msgstr "This fog group changed. Cancel your edit and select it again."
 
 msgid "This fog group changed. Try again."
 msgstr "This fog group changed. Try again."
+
+msgid "This is your current username"
+msgstr "This is your current username"
 
 msgid "This media is still in use"
 msgstr "This media is still in use"
@@ -2324,6 +2444,12 @@ msgstr "Unsaved changes"
 msgid "Unsaved sheet"
 msgstr "Unsaved sheet"
 
+msgid "Update picture"
+msgstr "Update picture"
+
+msgid "Update your profile picture."
+msgstr "Update your profile picture."
+
 msgid "Updated"
 msgstr "Updated"
 
@@ -2348,8 +2474,14 @@ msgstr "Uploading…"
 msgid "Uploads when saved"
 msgstr "Uploads when saved"
 
+msgid "Use a JPEG, PNG or WebP image"
+msgstr "Use a JPEG, PNG or WebP image"
+
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
+
+msgid "Use only letters, numbers, dots and underscores"
+msgstr "Use only letters, numbers, dots and underscores"
 
 msgid "Use up to 30 JPEG, PNG, or WebP images, at most 8 MB each and 32 MB in total"
 msgstr "Use up to 30 JPEG, PNG, or WebP images, at most 8 MB each and 32 MB in total"
@@ -2366,8 +2498,20 @@ msgstr "User has been deactivated"
 msgid "Username"
 msgstr "Username"
 
+msgid "Username is available"
+msgstr "Username is available"
+
 msgid "Username is required"
 msgstr "Username is required"
+
+msgid "Username must be at least 3 characters"
+msgstr "Username must be at least 3 characters"
+
+msgid "Username must be at most 30 characters"
+msgstr "Username must be at most 30 characters"
+
+msgid "Username updated"
+msgstr "Username updated"
 
 msgid "Value"
 msgstr "Value"
@@ -2453,14 +2597,32 @@ msgstr "You must be signed in to export the parts list"
 msgid "You must be signed in to manipulate assets"
 msgstr "You must be signed in to manipulate assets"
 
+msgid "You must be signed in to update your profile picture"
+msgstr "You must be signed in to update your profile picture"
+
 msgid "You must be signed in to upload assets"
 msgstr "You must be signed in to upload assets"
+
+msgid "Your display name, shown to other users."
+msgstr "Your display name, shown to other users."
+
+msgid "Your identity across maps and sessions."
+msgstr "Your identity across maps and sessions."
+
+msgid "Your name"
+msgstr "Your name"
+
+msgid "Your name is shown to other users. It can be the same as anyone else's."
+msgstr "Your name is shown to other users. It can be the same as anyone else's."
 
 msgid "Your password reset link:"
 msgstr "Your password reset link:"
 
 msgid "Your template library"
 msgstr "Your template library"
+
+msgid "Your username is the unique handle you sign in with."
+msgstr "Your username is the unique handle you sign in with."
 
 msgid "Your verification link:"
 msgstr "Your verification link:"
@@ -2470,6 +2632,9 @@ msgstr "Your world maps"
 
 msgid "Your world, ready to explore."
 msgstr "Your world, ready to explore."
+
+msgid "your_username"
+msgstr "your_username"
 
 msgid "Yours"
 msgstr "Yours"
