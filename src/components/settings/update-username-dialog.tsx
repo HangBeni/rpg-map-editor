@@ -154,7 +154,7 @@ function UsernameAvailability({
   const { trpc } = useRouteContext({ from: '/_protected' });
   const deferred = useDeferredValue(value);
   const trimmed = deferred.trim();
-  const isOwn = !!current && trimmed === current;
+  const isOwn = !!current && trimmed.toLowerCase() === current.toLowerCase();
   const shouldCheck = !isOwn && usernameSchema.safeParse(trimmed).success;
 
   const { data, isPending } = useQuery(

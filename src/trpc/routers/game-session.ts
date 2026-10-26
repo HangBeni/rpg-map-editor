@@ -297,6 +297,7 @@ export const gameSessionRouter = router({
               id: user.id,
               name: user.name,
               username: user.username,
+              displayUsername: user.displayUsername,
               showName: user.showName,
               role: sessionMember.role,
             })

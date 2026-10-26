@@ -336,6 +336,7 @@ export const mapReadRouter = router({
             id: user.id,
             name: user.name,
             username: user.username,
+            displayUsername: user.displayUsername,
             showName: user.showName,
             role: sessionMember.role,
           })
@@ -350,6 +351,7 @@ export const mapReadRouter = router({
           id: user.id,
           name: user.name,
           username: user.username,
+          displayUsername: user.displayUsername,
           showName: user.showName,
         })
         .from(user)
@@ -361,6 +363,7 @@ export const mapReadRouter = router({
           id: user.id,
           name: user.name,
           username: user.username,
+          displayUsername: user.displayUsername,
           showName: user.showName,
           role: mapMember.role,
         })

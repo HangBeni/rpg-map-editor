@@ -14,7 +14,7 @@ import {
 } from '@/db/schemas/auth/validation';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
 
-import { protectedProcedure, router } from '../init';
+import { procedure, protectedProcedure, router } from '../init';
 
 export const userRouter = router({
   me: protectedProcedure.query(async ({ ctx }) => {
@@ -26,6 +26,7 @@ export const userRouter = router({
         name: user.name,
         email: user.email,
         username: user.username,
+        displayUsername: user.displayUsername,
         showName: user.showName,
         image: user.image,
       })
@@ -45,21 +46,24 @@ export const userRouter = router({
   updateUsername: protectedProcedure
     .input(updateUsernameSchema)
     .mutation(async ({ ctx, input }) => {
+      const username = input.username.toLowerCase();
       const [taken] = await db
         .select({ id: user.id })
         .from(user)
-        .where(eq(user.username, input.username));
+        .where(sql`lower(${user.username}) = ${username}`);
       if (taken && taken.id !== ctx.auth.user.id) {
         throw new TRPCError({
           code: 'CONFLICT',
           message: ctx.i18n.t(msg`That username is already taken`),
         });
       }
+      // The unique column stores the lowercase handle; the entered casing is
+      // kept in displayUsername for frontend display.
       await db
         .update(user)
-        .set({ username: input.username })
+        .set({ username, displayUsername: input.username })
         .where(eq(user.id, ctx.auth.user.id));
-      return { username: input.username };
+      return { username, displayUsername: input.username };
     }),
   usernameAvailability: protectedProcedure
     .input(updateUsernameSchema)
@@ -67,7 +71,7 @@ export const userRouter = router({
       const [taken] = await db
         .select({ id: user.id })
         .from(user)
-        .where(eq(user.username, input.username));
+        .where(sql`lower(${user.username}) = ${input.username.toLowerCase()}`);
       return { available: !taken || taken.id === ctx.auth.user.id };
     }),
   updateShowName: protectedProcedure
@@ -100,6 +104,7 @@ export const userRouter = router({
           id: user.id,
           name: user.name,
           username: user.username,
+          displayUsername: user.displayUsername,
           showName: user.showName,
         })
         .from(user)
@@ -125,6 +130,7 @@ export const userRouter = router({
           id: user.id,
           name: user.name,
           username: user.username,
+          displayUsername: user.displayUsername,
           showName: user.showName,
           image: user.image,
         })

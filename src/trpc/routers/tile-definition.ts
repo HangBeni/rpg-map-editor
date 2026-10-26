@@ -116,6 +116,7 @@ export const tileDefinitionRouter = router({
           id: user.id,
           name: user.name,
           username: user.username,
+          displayUsername: user.displayUsername,
           showName: user.showName,
         })
         .from(tileShare)
