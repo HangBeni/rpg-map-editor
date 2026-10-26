@@ -128,6 +128,26 @@ export function getRouter() {
     },
   });
 
+  // Global view transitions: cross-fade on navigation in browsers with the
+  // View Transitions API (Chrome/Edge). No-op elsewhere.
+  if (
+    typeof document !== 'undefined' &&
+    typeof document.startViewTransition === 'function'
+  ) {
+    const startViewTransition = document.startViewTransition.bind(document);
+    const navigate = router.navigate.bind(router);
+    type NavOpts = Parameters<typeof navigate>[0];
+    router.navigate = ((opts: NavOpts) => {
+      let done: Promise<void> | undefined;
+      // The callback runs synchronously (before-snapshot first) and the
+      // transition waits for the navigation promise before the after-snapshot.
+      startViewTransition(() => {
+        done = navigate(opts);
+      });
+      return done!;
+    }) as unknown as typeof router.navigate;
+  }
+
   setupRouterSsrQueryIntegration({
     router,
     queryClient,
