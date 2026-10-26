@@ -1,10 +1,11 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, ilike, inArray, ne, or } from 'drizzle-orm';
+import { hash } from 'argon2';
+import { and, asc, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { user } from '@/db/schema';
+import { account, session, user } from '@/db/schema';
 import {
   updateNameSchema,
   updateUsernameSchema,
@@ -135,5 +136,49 @@ export const userRouter = router({
           return { ...row, image: key ? await getPresignedUrl(key) : null };
         })
       );
+    }),
+  // No verification email by design: anyone who knows a user's name,
+  // username, or email can reset their password.
+  resetPassword: procedure
+    .input(
+      z.object({
+        identifier: z.string().trim().min(1),
+        password: z.string().min(8),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const q = input.identifier.toLowerCase();
+      const [found] = await db
+        .select({ id: user.id })
+        .from(user)
+        .where(
+          or(
+            sql`lower(${user.email}) = ${q}`,
+            sql`lower(${user.username}) = ${q}`,
+            sql`lower(${user.name}) = ${q}`
+          )
+        )
+        .limit(1);
+      if (!found)
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: ctx.i18n.t(
+            msg`No user found with that name, username, or email`
+          ),
+        });
+      await db.transaction(async (tx) => {
+        await tx
+          .update(account)
+          .set({ password: await hash(input.password) })
+          .where(
+            and(
+              eq(account.userId, found.id),
+              eq(account.providerId, 'credential')
+            )
+          );
+        // Sign out existing sessions so they cannot outlive the reset.
+        await tx.delete(session).where(eq(session.userId, found.id));
+      });
+      return { ok: true };
     }),
 });

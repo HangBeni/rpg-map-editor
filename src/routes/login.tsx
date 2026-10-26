@@ -126,6 +126,13 @@ function RouteComponent() {
                 {t`Sign up`}
               </Link>
             </p>
+            <p className='text-center text-sm text-muted-foreground'>
+              <Link
+                to='/forgot-password'
+                className='font-medium text-foreground underline underline-offset-4'>
+                {t`Forgot your password?`}
+              </Link>
+            </p>
           </div>
         </div>
       </div>
