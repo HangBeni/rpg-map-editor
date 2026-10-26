@@ -150,7 +150,7 @@ msgid "Account created! Redirecting..."
 msgstr "Fiók létrehozva! Átirányítás..."
 
 msgid "Account deleted"
-msgstr ""
+msgstr "A fiók törölve"
 
 msgid "Active area updated"
 msgstr "Aktív terület frissítve"
@@ -353,20 +353,20 @@ msgid "cells"
 msgstr "cella"
 
 msgid "Change name"
-msgstr ""
+msgstr "Név módosítása"
 
 msgid "Change password"
-msgstr ""
+msgstr "Jelszó módosítása"
 
 #. placeholder {0}: getUserDisplayLabel(member)
 msgid "Change role for {0}"
 msgstr "{0} szerepkörének módosítása"
 
 msgid "Change username"
-msgstr ""
+msgstr "Felhasználónév módosítása"
 
 msgid "Change your password for future sign-ins."
-msgstr ""
+msgstr "Írd át a jelszavad a későbbi bejelentkezésekhez."
 
 msgid "Changes apply to this map token. The template stays unchanged."
 msgstr "A módosítások erre a térképen lévő tokenre vonatkoznak. A sablon nem változik."
@@ -387,7 +387,7 @@ msgid "Check this section"
 msgstr "Ellenőrizd ezt a részt"
 
 msgid "Checking availability…"
-msgstr ""
+msgstr "Elérhetőség ellenőrzése…"
 
 msgid "Choose a cell inside the map boundary."
 msgstr "Válassz egy cellát a térkép határain belül."
@@ -565,13 +565,13 @@ msgid "Ctrl/Cmd+Enter to save"
 msgstr "Mentés: Ctrl/Cmd+Enter"
 
 msgid "Current password"
-msgstr ""
+msgstr "Jelenlegi jelszó"
 
 msgid "Current password is required"
-msgstr ""
+msgstr "A jelenlegi jelszó megadása kötelező"
 
 msgid "Danger zone"
-msgstr ""
+msgstr "Veszélyzóna"
 
 msgid "Dark"
 msgstr "Sötét"
@@ -601,7 +601,7 @@ msgid "Delete {name}"
 msgstr "{name} törlése"
 
 msgid "Delete account"
-msgstr ""
+msgstr "Fiók törlése"
 
 msgid "Delete all"
 msgstr "Összes törlése"
@@ -634,7 +634,7 @@ msgid "Dismiss presentation for me"
 msgstr "Bemutató elrejtése csak nálam"
 
 msgid "Display your name beside your username, like username (name)."
-msgstr ""
+msgstr "A neved a felhasználónéved mellett jelenik meg, így: felhasználónév (név)."
 
 msgid "Don't have an account?"
 msgstr "Nincs még fiókod?"
@@ -750,19 +750,19 @@ msgid "Error during action"
 msgstr "Hiba történt a művelet során"
 
 msgid "Error during changing the password"
-msgstr ""
+msgstr "Hiba a jelszó módosítása közben"
 
 msgid "Error during deleting the account"
-msgstr ""
+msgstr "Hiba a fiók törlése közben"
 
 msgid "Error during updating the name"
-msgstr ""
+msgstr "Hiba a név frissítése közben"
 
 msgid "Error during updating the profile picture"
-msgstr ""
+msgstr "Hiba a profilkép frissítése közben"
 
 msgid "Error during updating the username"
-msgstr ""
+msgstr "Hiba a felhasználónév frissítése közben"
 
 msgid "Everything lives in your account in the browser. Maps, token templates, notes and media are stored for you, so a campaign can span months and still open exactly where you left it. The interface is available in Hungarian and English, and it switches between a parchment daylight theme and a brass-and-stone night theme."
 msgstr "Mindent a saját fiókodban, a böngészőben tárolunk: a térképeket, tokensablonokat, jegyzeteket és médiafájlokat is. Így egy hónapokon át tartó kampányt is pontosan ott folytathatsz, ahol abbahagytad, a világ pedig épp ott marad, ahol a karaktereid hagyták. A felület magyarul és angolul is elérhető, a megjelenést pedig pergamenes nappali és réz-kő sötét témára válthatod a fejlécben lévő kapcsolóval."
@@ -1004,7 +1004,7 @@ msgid "Image must be at most 4096 pixels wide and tall"
 msgstr "A kép legfeljebb 4096 pixel lehet széles és magas"
 
 msgid "Image must be at most 5 MB"
-msgstr ""
+msgstr "A kép legfeljebb 5 MB lehet"
 
 msgid "Image must be smaller than 8 MB"
 msgstr "A képnak 8 MB-nál kisebbnek kell lennie"
@@ -1133,13 +1133,13 @@ msgid "Mage token"
 msgstr "Varázsló token"
 
 msgid "Manage access to your account."
-msgstr ""
+msgstr "Kezeld a fiókodhoz való hozzáférést."
 
 msgid "Manage regions"
 msgstr "Területek kezelése"
 
 msgid "Manage your profile, password and account."
-msgstr ""
+msgstr "Kezeld a profilod, a jelszavad és a fiókod."
 
 msgid "Manipulated image"
 msgstr "Módosított kép"
@@ -1248,7 +1248,7 @@ msgid "Name is required"
 msgstr "Név kötelező"
 
 msgid "Name must be at most 50 characters"
-msgstr ""
+msgstr "A név legfeljebb 50 karakter lehet"
 
 msgid "Name override"
 msgstr "Egyedi név"
@@ -1257,7 +1257,7 @@ msgid "Name required"
 msgstr "Név szükséges"
 
 msgid "Name updated"
-msgstr ""
+msgstr "A név frissítve"
 
 msgid "Nature"
 msgstr "Természet"
@@ -1278,19 +1278,19 @@ msgid "New Map"
 msgstr "Új térkép"
 
 msgid "New password"
-msgstr ""
+msgstr "Új jelszó"
 
 msgid "New password again"
-msgstr ""
+msgstr "Új jelszó újra"
 
 msgid "New password is required"
-msgstr ""
+msgstr "Az új jelszó megadása kötelező"
 
 msgid "New password must be at least 8 characters"
 msgstr "Az új jelszónak legalább 8 karakter hosszúnak kell lennie"
 
 msgid "New passwords must match"
-msgstr ""
+msgstr "Az új jelszavaknak egyezniük kell"
 
 msgid "New session"
 msgstr "Új munkamenet"
@@ -1528,10 +1528,10 @@ msgid "Password"
 msgstr "Jelszó"
 
 msgid "Password changed"
-msgstr ""
+msgstr "A jelszó megváltoztatva"
 
 msgid "Password is required"
-msgstr ""
+msgstr "A jelszó megadása kötelező"
 
 msgid "Pause"
 msgstr "Szünet"
@@ -1551,10 +1551,10 @@ msgid "Perimeter: {0} cm"
 msgstr "Kerület: {0} cm"
 
 msgid "Permanent account actions."
-msgstr ""
+msgstr "Végleges fiók műveletek."
 
 msgid "Permanently delete your account and remove your active sessions."
-msgstr ""
+msgstr "Töröld végleg a fiókodat, és szüntesd meg az aktív munkameneteidet."
 
 msgid "Personality, history, and session notes."
 msgstr "Személyiség, háttértörténet és játékjegyzetek."
@@ -1672,10 +1672,10 @@ msgid "Proceed"
 msgstr "Folytatás"
 
 msgid "Profile"
-msgstr ""
+msgstr "Profil"
 
 msgid "Profile picture updated"
-msgstr ""
+msgstr "A profilkép frissítve"
 
 msgid "Provide a character or a texture"
 msgstr "Adj meg egy karaktert vagy egy textúrát"
@@ -1961,7 +1961,7 @@ msgid "Secret"
 msgstr "Titkos"
 
 msgid "Security"
-msgstr ""
+msgstr "Biztonság"
 
 msgid "Select"
 msgstr "Kiválasztás"
@@ -1982,7 +1982,7 @@ msgid "Select a region to edit."
 msgstr "Válassz egy szerkesztendő régiót."
 
 msgid "Select a single image"
-msgstr ""
+msgstr "Válassz ki csak egy képet"
 
 msgid "Select a tile from the library to paint"
 msgstr "Válassz lapkát a tárból a rajzoláshoz"
@@ -1991,7 +1991,7 @@ msgid "Select a value"
 msgstr "Válassz értéket"
 
 msgid "Select an image"
-msgstr ""
+msgstr "Válassz ki egy képet"
 
 msgid "Select at most 10,000 cells."
 msgstr "Legfeljebb 10 000 cellát jelölj ki."
@@ -2036,7 +2036,7 @@ msgid "Session members"
 msgstr "Munkamenet tagjai"
 
 msgid "Session name"
-msgstr ""
+msgstr "Munkamenet neve"
 
 msgid "Session name is required"
 msgstr "A munkamenet neve kötelező"
@@ -2069,7 +2069,7 @@ msgid "Set up a new map"
 msgstr "Új térkép beállítása"
 
 msgid "Settings"
-msgstr ""
+msgstr "Beállítások"
 
 msgid "Shape"
 msgstr "Forma"
@@ -2119,7 +2119,7 @@ msgid "Show GM notes"
 msgstr "GM segédjegyzetek megjelenítése"
 
 msgid "Show name"
-msgstr ""
+msgstr "Név megjelenítése"
 
 msgid "Show or hide map tiles"
 msgstr "Térképcsempék megjelenítése vagy elrejtése"
@@ -2250,7 +2250,7 @@ msgid "Texture deleted"
 msgstr "Textúra törölve"
 
 msgid "That username is already taken"
-msgstr ""
+msgstr "Ezt a felhasználónevet már foglalták"
 
 msgid "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
 msgstr "A vezérlőpult a központod: minden térképed, tokensablonod és munkameneted egy helyen. Kereséssel, rendezéssel és láthatóság szerinti szűréssel gyorsan megtalálod, amin dolgozol, és bármelyiket közvetlenül megnyithatod a szerkesztőben vagy egy munkamenetben."
@@ -2271,7 +2271,7 @@ msgid "The tile system is the heart of the editor. A tile library holds the indi
 msgstr "A szerkesztő szíve a csemperendszer. A csempetárban találod a festéshez használt négyzeteket: padlót, falat, vizet, ajtót, bútort. Az egyszerű csempe egyetlen kép, az összetett viszont több rétegből állhat, így egy ablakos fal vagy egy szőnyeges padló egyetlen csempe, nem három."
 
 msgid "The unique handle you sign in with."
-msgstr ""
+msgstr "A egyedi azonosító, amellyel bejelentkezel."
 
 msgid "Theme"
 msgstr "Téma"
@@ -2301,7 +2301,7 @@ msgid "This fog group changed. Try again."
 msgstr "Ez a ködcsoport megváltozott. Próbáld újra."
 
 msgid "This is your current username"
-msgstr ""
+msgstr "Ez a jelenlegi felhasználónéved"
 
 msgid "This media is still in use"
 msgstr "Ez a média még használatban van"
@@ -2429,10 +2429,10 @@ msgid "Unsaved sheet"
 msgstr "Nem mentett lap"
 
 msgid "Update picture"
-msgstr ""
+msgstr "Kép frissítése"
 
 msgid "Update your profile picture."
-msgstr ""
+msgstr "Frissítsd a profilképed."
 
 msgid "Updated"
 msgstr "Frissítve"
@@ -2459,13 +2459,13 @@ msgid "Uploads when saved"
 msgstr "Feltöltés mentéskor"
 
 msgid "Use a JPEG, PNG or WebP image"
-msgstr ""
+msgstr "Használj JPEG, PNG vagy WebP képet"
 
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Legfeljebb 4096 × 4096 képpontos, álló JPEG-, PNG- vagy WebP-képet használj"
 
 msgid "Use only letters, numbers, dots and underscores"
-msgstr ""
+msgstr "Csak betűket, számokat, pontokat és alvonaleket használj"
 
 msgid "Use up to 30 JPEG, PNG, or WebP images, at most 8 MB each and 32 MB in total"
 msgstr "Legfeljebb 30 JPEG-, PNG- vagy WebP-képet használj, képenként legfeljebb 8 MB, összesen legfeljebb 32 MB méretben"
@@ -2483,19 +2483,19 @@ msgid "Username"
 msgstr "Felhasználónév"
 
 msgid "Username is available"
-msgstr ""
+msgstr "A felhasználónév elérhető"
 
 msgid "Username is required"
 msgstr "A felhasználónév megadása kötelező"
 
 msgid "Username must be at least 3 characters"
-msgstr ""
+msgstr "A felhasználónév legalább 3 karakter hosszú legyen"
 
 msgid "Username must be at most 30 characters"
-msgstr ""
+msgstr "A felhasználónév legfeljebb 30 karakter lehet"
 
 msgid "Username updated"
-msgstr ""
+msgstr "A felhasználónév frissítve"
 
 msgid "Value"
 msgstr "Érték"
@@ -2582,22 +2582,22 @@ msgid "You must be signed in to manipulate assets"
 msgstr "A képek módosításához be kell jelentkezned"
 
 msgid "You must be signed in to update your profile picture"
-msgstr ""
+msgstr "A profilkép frissítéséhez be kell jelentkezned"
 
 msgid "You must be signed in to upload assets"
 msgstr "A feltöltéshez be kell jelentkezned"
 
 msgid "Your display name, shown to other users."
-msgstr ""
+msgstr "A megjelenített neved, amit a többi felhasználó lát."
 
 msgid "Your identity across maps and sessions."
-msgstr ""
+msgstr "Az azonosításod a térképeken és a munkemenetekben."
 
 msgid "Your name"
-msgstr ""
+msgstr "A neved"
 
 msgid "Your name is shown to other users. It can be the same as anyone else's."
-msgstr ""
+msgstr "A neved a többi felhasználó számára látható. Máséval azonos is lehet."
 
 msgid "Your password reset link:"
 msgstr "A jelszó-visszaállítási linked:"
@@ -2606,7 +2606,7 @@ msgid "Your template library"
 msgstr "Saját sablonjaid"
 
 msgid "Your username is the unique handle you sign in with."
-msgstr ""
+msgstr "A felhasználónéved az egyedi azonosító, amellyel bejelentkezel."
 
 msgid "Your verification link:"
 msgstr "Az ellenőrzési linked:"
@@ -2618,7 +2618,7 @@ msgid "Your world, ready to explore."
 msgstr "A világod, felfedezésre várva."
 
 msgid "your_username"
-msgstr ""
+msgstr "your_username"
 
 msgid "Yours"
 msgstr "Saját"
