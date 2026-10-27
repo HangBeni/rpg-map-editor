@@ -125,7 +125,11 @@ function connectListener() {
       );
       publishCollectionChange(event.channel, event.key);
     } catch (error) {
-      console.error('Invalid collection sync notification', message.payload, error);
+      console.error(
+        'Invalid collection sync notification',
+        message.payload,
+        error
+      );
     }
   });
   state.connecting = (async () => {

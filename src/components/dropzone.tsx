@@ -118,13 +118,7 @@ const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
             onDragOver={handleDragOver}
             onDrop={handleDrop}
             onClick={handleButtonClick}>
-            <div className='flex flex-col gap-2 text-muted-foreground sm:flex-row sm:items-center'>
-              <div className='flex min-w-0 flex-1 items-center gap-2'>
-                <File className='size-4 shrink-0' aria-hidden='true' />
-                <span className='truncate text-sm'>
-                  {t`Drop a file here or click to upload`}
-                </span>
-              </div>
+            <div className='flex flex-col items-center justify-center gap-2 text-muted-foreground sm:flex-row'>
               <Button
                 type='button'
                 variant='outline'

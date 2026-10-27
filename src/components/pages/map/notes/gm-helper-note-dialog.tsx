@@ -401,8 +401,7 @@ export function GmHelperNoteDialog({
           ) : (
             note && (
               <>
-                <div
-                  className='grid max-h-[70dvh] min-h-0 gap-4 overflow-y-auto pr-1'>
+                <div className='grid max-h-[70dvh] min-h-0 gap-4 overflow-y-auto pr-1'>
                   {note.kind === 'text' ? (
                     <>
                       <NoteMarkdown

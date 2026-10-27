@@ -1,10 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
-import {
-  createFileRoute,
-  Link,
-  redirect,
-} from '@tanstack/react-router';
+import { createFileRoute, Link, redirect } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import z from 'zod';
 
