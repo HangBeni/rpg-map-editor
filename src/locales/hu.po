@@ -49,9 +49,6 @@ msgid ""
 "      "
 msgstr "Húzd a képet a vágási terület kiválasztásához. Az eredeti kép megmarad; az eredmény új képként lesz mentve."
 
-msgid "Reset positions"
-msgstr "Pozíciók visszaállítása"
-
 #. placeholder {0}: group.tiles.length
 msgid "{0} cells"
 msgstr "{0} mező"

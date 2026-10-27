@@ -2,7 +2,6 @@ import { t } from '@lingui/core/macro';
 import {
   Blocks,
   CloudFog,
-  Crosshair,
   Eraser,
   Expand,
   Eye,
@@ -52,7 +51,6 @@ export function EditorToolbar({
   onRedo,
   onResetZoom,
   onFit,
-  onOrigin,
   onToggleGrid,
   onToggleShowTiles,
   onToolChange,
@@ -85,7 +83,6 @@ export function EditorToolbar({
   onRedo?: () => void;
   onResetZoom?: () => void;
   onFit?: () => void;
-  onOrigin?: () => void;
   onToggleGrid?: () => void;
   onToggleShowTiles?: () => void;
   onToolChange?: (tool: EditorTool) => void;
@@ -258,9 +255,6 @@ export function EditorToolbar({
         <ZoomIn />
       </IconButton>
       {includeFit && fitButton}
-      <IconButton label={t`Go to origin`} onClick={onOrigin}>
-        <Crosshair />
-      </IconButton>
       <IconButton
         active={showGrid}
         label={t`Toggle grid`}

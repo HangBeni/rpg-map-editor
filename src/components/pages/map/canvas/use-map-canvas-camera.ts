@@ -25,7 +25,7 @@ interface MapCanvasCameraOptions {
   onZoomChange: (zoom: number) => void;
   onNavigationStart: () => void;
   focusRequest?: { nonce: number; x: number; y: number } | null;
-  viewRequest?: { nonce: number; kind: 'fit' | 'origin' } | null;
+  viewRequest?: { nonce: number; kind: 'fit' } | null;
   onNavigationReset: () => void;
   onWindowBlur: () => void;
   pointers: RefObject<Map<number, DragPoint>>;
@@ -318,33 +318,26 @@ export function useMapCanvasCamera({
     )
       return;
     viewNonce.current = viewRequest.nonce;
-    if (viewRequest.kind === 'origin') {
-      moveCamera({
-        x: viewport.width / 2 - size / 2,
-        y: viewport.height / 2 - size / 2,
-      });
-    } else {
-      const nextZoom = Math.max(
-        MIN_MAP_ZOOM,
-        Math.min(
-          MAX_MAP_ZOOM,
-          (viewport.width - 128) / (map.width * MAP_CELL_SIZE),
-          (viewport.height - 128) / (map.height * MAP_CELL_SIZE)
-        )
-      );
-      moveCamera(
-        {
-          x:
-            viewport.width / 2 -
-            (map.minX + map.width / 2) * MAP_CELL_SIZE * nextZoom,
-          y:
-            viewport.height / 2 -
-            (map.minY + map.height / 2) * MAP_CELL_SIZE * nextZoom,
-        },
-        nextZoom
-      );
-    }
-  }, [viewRequest, viewport, map, size, moveCamera]);
+    const nextZoom = Math.max(
+      MIN_MAP_ZOOM,
+      Math.min(
+        MAX_MAP_ZOOM,
+        (viewport.width - 128) / (map.width * MAP_CELL_SIZE),
+        (viewport.height - 128) / (map.height * MAP_CELL_SIZE)
+      )
+    );
+    moveCamera(
+      {
+        x:
+          viewport.width / 2 -
+          (map.minX + map.width / 2) * MAP_CELL_SIZE * nextZoom,
+        y:
+          viewport.height / 2 -
+          (map.minY + map.height / 2) * MAP_CELL_SIZE * nextZoom,
+      },
+      nextZoom
+    );
+  }, [viewRequest, viewport, map, moveCamera]);
 
   return {
     commitZoom,

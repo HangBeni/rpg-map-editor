@@ -65,9 +65,6 @@ msgstr ""
 "        the result is saved as a new image.\n"
 "      "
 
-msgid "Reset positions"
-msgstr "Reset positions"
-
 #. placeholder {0}: group.tiles.length
 msgid "{0} cells"
 msgstr "{0} cells"

@@ -21,7 +21,7 @@ export interface MapFocusRequest {
 
 export interface MapViewRequest {
   nonce: number;
-  kind: 'fit' | 'origin';
+  kind: 'fit';
 }
 
 export interface MapCanvasProps {

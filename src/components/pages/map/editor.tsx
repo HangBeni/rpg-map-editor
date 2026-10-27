@@ -390,7 +390,6 @@ export default function MapEditor(props: MapEditorProps) {
         onRedo={redo}
         onResetZoom={resetZoom}
         onFit={() => setViewRequest({ nonce: Date.now(), kind: 'fit' })}
-        onOrigin={() => setViewRequest({ nonce: Date.now(), kind: 'origin' })}
         onToolChange={changeTool}
         onToggleGrid={() => setShowGrid((value) => !value)}
         onToggleShowTiles={() =>
