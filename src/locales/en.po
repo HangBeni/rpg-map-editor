@@ -556,6 +556,9 @@ msgstr "Could not save GM note"
 msgid "Could not save token"
 msgstr "Could not save token"
 
+msgid "Could not save token template"
+msgstr "Could not save token template"
+
 msgid "Could not share map"
 msgstr "Could not share map"
 
@@ -585,6 +588,9 @@ msgstr "Create map"
 
 msgid "Create pixel maps for tabletop RPGs. Prepare tokens and private GM notes, reveal fog of war and play together in live, synchronized sessions with Realm Forge."
 msgstr "Create pixel maps for tabletop RPGs. Prepare tokens and private GM notes, reveal fog of war and play together in live, synchronized sessions with Realm Forge."
+
+msgid "Create template from token"
+msgstr "Create template from token"
 
 msgid "Create tile"
 msgstr "Create tile"
@@ -1999,6 +2005,9 @@ msgstr "Save sheet"
 msgid "Save tile"
 msgstr "Save tile"
 
+msgid "Save token to template"
+msgstr "Save token to template"
+
 msgid "Saved"
 msgstr "Saved"
 
@@ -2462,6 +2471,9 @@ msgstr "Token owner"
 
 msgid "Token ownership can only be changed in sessions"
 msgstr "Token ownership can only be changed in sessions"
+
+msgid "Token template created"
+msgstr "Token template created"
 
 msgid "Token template not found"
 msgstr "Token template not found"

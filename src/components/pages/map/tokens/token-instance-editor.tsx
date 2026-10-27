@@ -1,8 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
 import { useSelector } from '@tanstack/react-form';
-import { useQuery } from '@tanstack/react-query';
-import { useBlocker, useNavigate, useRouteContext } from '@tanstack/react-router';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useBlocker,
+  useNavigate,
+  useRouteContext,
+} from '@tanstack/react-router';
 import { Save, Swords } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -84,7 +88,13 @@ export function TokenInstanceEditor({
   const [uploading, setUploading] = useState(false);
   const [activeSection, setActiveSection] =
     useState<TokenSheetView>('overview');
-  const { trpc } = useRouteContext({ from: '/_protected' });
+  const { trpc, queryClient, auth } = useRouteContext({ from: '/_protected' });
+  const { data: sourceTemplate } = useQuery(
+    trpc.tokenTemplate.getById.queryOptions({ id: token.templateId })
+  );
+  const { mutateAsync: saveTemplate, isPending: savingTemplate } = useMutation(
+    trpc.tokenTemplate.upsert.mutationOptions()
+  );
   const navigate = useNavigate();
   const canManageOwnership = canManageVisibility && !!sessionId;
   const { data: session, isError: membersError } = useQuery({
@@ -131,6 +141,47 @@ export function TokenInstanceEditor({
     () => normalizeTokenTemplateMetadata(token.metadata),
     [token.metadata]
   );
+  const copyToTemplate = async (update: boolean) => {
+    if (
+      update &&
+      (!sourceTemplate || sourceTemplate.createdBy !== auth?.user.id)
+    )
+      return;
+    try {
+      await saveTemplate({
+        ...(update ? { id: token.templateId } : {}),
+        name: tokenName,
+        description:
+          tokenMetadata.description === undefined
+            ? token.template.description
+            : tokenMetadata.description,
+        iconAssetId: token.template.iconAsset?.id ?? null,
+        public: update ? !!sourceTemplate?.public : false,
+        metadata: tokenMetadata,
+      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: trpc.tokenTemplate.list.queryKey(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: trpc.tokenTemplate.getById.queryKey(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['collection', 'templates'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['collection', 'references'],
+        }),
+      ]);
+      toast.success(
+        update ? t`Token template saved` : t`Token template created`
+      );
+    } catch (error) {
+      toast.error(t`Could not save token template`, {
+        description: Error.isError(error) ? error.message : undefined,
+      });
+    }
+  };
   const defaultValues = useMemo<TokenInstanceEditorForm>(() => {
     return {
       id: token.id,
@@ -525,6 +576,24 @@ export function TokenInstanceEditor({
         </form.Subscribe>
       </div>
       <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
+        <div className='flex flex-wrap gap-2'>
+          <Button
+            type='button'
+            variant='outline'
+            disabled={savingTemplate || isDirty || uploading}
+            onClick={() =>
+              void copyToTemplate(false)
+            }>{t`Create template from token`}</Button>
+          {sourceTemplate?.createdBy === auth?.user.id && (
+            <Button
+              type='button'
+              variant='outline'
+              disabled={savingTemplate || isDirty || uploading}
+              onClick={() =>
+                void copyToTemplate(true)
+              }>{t`Save token to template`}</Button>
+          )}
+        </div>
         <form.Subscribe
           selector={(state) =>
             [state.isDirty, state.isSubmitting, state.isValid] as const

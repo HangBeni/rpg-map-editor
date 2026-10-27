@@ -540,6 +540,9 @@ msgstr "A GM egyzetet nem sikerült menteni"
 msgid "Could not save token"
 msgstr "A token mentése sikertelen"
 
+msgid "Could not save token template"
+msgstr "Nem sikerült menteni a tokensablont"
+
 msgid "Could not share map"
 msgstr "Nem sikerült megosztani a térképet"
 
@@ -569,6 +572,9 @@ msgstr "Térkép létrehozása"
 
 msgid "Create pixel maps for tabletop RPGs. Prepare tokens and private GM notes, reveal fog of war and play together in live, synchronized sessions with Realm Forge."
 msgstr "Készíts pixeles térképeket asztali szerepjátékokhoz. Készíts elő jelölőket és titkos mesélői jegyzeteket, fedd fel a ködöt, és játsszatok együtt élőben a Realm Forge-dzsal."
+
+msgid "Create template from token"
+msgstr "Sablon létrehozása a tokenből"
 
 msgid "Create tile"
 msgstr "Csempe létrehozása"
@@ -1983,6 +1989,9 @@ msgstr "Lap mentése"
 msgid "Save tile"
 msgstr "Lapka mentése"
 
+msgid "Save token to template"
+msgstr "Token mentése a sablonba"
+
 msgid "Saved"
 msgstr "Mentve"
 
@@ -2446,6 +2455,9 @@ msgstr "Token tulajdonosa"
 
 msgid "Token ownership can only be changed in sessions"
 msgstr "A token tulajdonosa csak játékmenetben módosítható"
+
+msgid "Token template created"
+msgstr "Tokensablon létrehozva"
 
 msgid "Token template not found"
 msgstr "Token sablon nem található"
