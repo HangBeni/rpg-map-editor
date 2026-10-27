@@ -83,7 +83,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
             queryKey: trpc.tokenTemplate.getById.queryKey({ id: saved.id }),
           }),
           queryClient.invalidateQueries({
-            queryKey: trpc.tokenTemplate.list.queryKey(),
+            queryKey: trpc.tokenTemplate.list.pathKey(),
           }),
         ]);
         await navigate({
