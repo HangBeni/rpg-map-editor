@@ -122,9 +122,6 @@ msgstr "{missingHeightCount} part sizes need a height."
 msgid "{name} character sheet"
 msgstr "{name} character sheet"
 
-msgid "{present} present"
-msgstr "{present} present"
-
 msgid "{reviewCount} regions awaiting review are not counted."
 msgstr "{reviewCount} regions awaiting review are not counted."
 
@@ -143,9 +140,6 @@ msgstr "1 cell edge"
 
 msgid "10 × 10 workspace"
 msgstr "10 × 10 workspace"
-
-msgid "A map editor for tabletop roleplaying games"
-msgstr "A map editor for tabletop roleplaying games"
 
 msgid "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
 msgstr "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
@@ -395,9 +389,6 @@ msgstr "Character"
 
 msgid "Character sheet"
 msgstr "Character sheet"
-
-msgid "Characters, monsters, and props"
-msgstr "Characters, monsters, and props"
 
 msgid "Check the highlighted fields"
 msgstr "Check the highlighted fields"
@@ -712,6 +703,9 @@ msgstr "Drag {name}"
 
 msgid "Draw"
 msgstr "Draw"
+
+msgid "Draw pixel maps and run live tabletop sessions with your party."
+msgstr "Draw pixel maps and run live tabletop sessions with your party."
 
 msgid "Drop a file here or click to upload"
 msgstr "Drop a file here or click to upload"
@@ -1784,9 +1778,6 @@ msgstr "Ready for session audio"
 msgid "Ready to forge your realm?"
 msgstr "Ready to forge your realm?"
 
-msgid "Realm Forge is a web-based map editor and live session tool for tabletop roleplaying games. Draw pixel maps tile by tile, prepare tokens and private notes, then hand the table a shared view that stays in sync while you play."
-msgstr "Realm Forge is a web-based map editor and live session tool for tabletop roleplaying games. Draw pixel maps tile by tile, prepare tokens and private notes, then hand the table a shared view that stays in sync while you play."
-
 msgid "Realm Forge is built around the way a game master actually works: prepare a world, then run it. You draw maps on a pixel grid, decorate them with tiles, tokens and notes, and keep the GM-only details hidden from the players. When the session starts, everyone joins through a single link and watches the same world update in real time. You don't have to install anything: the whole interface runs in the browser, so you can pick up your work from any machine. Preparation and play are two separate worlds: while preparing, you decide what the players see, and while playing, everyone stays in the same shared view. Tiles, tokens and notes are reusable building blocks: whatever you make once, you can drop onto any of your maps. Realm Forge is designed so the game master can focus on the world, the story and the table, not the technical details. Private notes keep the GM's secrets where they belong: the players never see what you are planning for the next scene."
 msgstr "Realm Forge is built around the way a game master actually works: prepare a world, then run it. You draw maps on a pixel grid, decorate them with tiles, tokens and notes, and keep the GM-only details hidden from the players. When the session starts, everyone joins through a single link and watches the same world update in real time. You don't have to install anything: the whole interface runs in the browser, so you can pick up your work from any machine. Preparation and play are two separate worlds: while preparing, you decide what the players see, and while playing, everyone stays in the same shared view. Tiles, tokens and notes are reusable building blocks: whatever you make once, you can drop onto any of your maps. Realm Forge is designed so the game master can focus on the world, the story and the table, not the technical details. Private notes keep the GM's secrets where they belong: the players never see what you are planning for the next scene."
 
@@ -2259,9 +2250,6 @@ msgstr "Sign Up"
 msgid "Sign up to start building your maps"
 msgstr "Sign up to start building your maps"
 
-msgid "Size"
-msgstr "Size"
-
 msgid "Size in cells"
 msgstr "Size in cells"
 
@@ -2716,6 +2704,9 @@ msgstr "Your name"
 msgid "Your name is shown to other users. It can be the same as anyone else's."
 msgstr "Your name is shown to other users. It can be the same as anyone else's."
 
+msgid "Your next adventure starts here"
+msgstr "Your next adventure starts here"
+
 msgid "Your password reset link:"
 msgstr "Your password reset link:"
 
@@ -2727,9 +2718,6 @@ msgstr "Your username is the unique handle you sign in with."
 
 msgid "Your verification link:"
 msgstr "Your verification link:"
-
-msgid "Your world maps"
-msgstr "Your world maps"
 
 msgid "Your world, ready to explore."
 msgstr "Your world, ready to explore."

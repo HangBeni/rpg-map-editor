@@ -32,8 +32,6 @@ type InfiniteQueryLike<TData> = {
 export function SectionGrid<TData>({
   icon: Icon,
   title,
-  subtitle,
-  count,
   visibility,
   onVisibilityChange,
   searchValue,
@@ -53,8 +51,6 @@ export function SectionGrid<TData>({
 }: {
   icon: ComponentType<{ className?: string }>;
   title: string;
-  subtitle: string;
-  count: number;
   visibility: ItemVisibility;
   onVisibilityChange: (value: ItemVisibility) => void;
   searchValue: string;
@@ -121,15 +117,9 @@ export function SectionGrid<TData>({
             <Icon className='size-5' />
           </div>
           <div className='min-w-0'>
-            <div className='flex items-center gap-2'>
-              <h2 className='truncate text-lg font-semibold tracking-tight'>
-                {title}
-              </h2>
-              <span className='rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground tabular-nums'>
-                {count}
-              </span>
-            </div>
-            <p className='truncate text-sm text-muted-foreground'>{subtitle}</p>
+            <h2 className='truncate text-lg font-semibold tracking-tight'>
+              {title}
+            </h2>
           </div>
         </div>
         <div className='flex items-center gap-2'>

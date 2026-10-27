@@ -106,9 +106,6 @@ msgstr "{missingHeightCount} elemmérethez hiányzik a magasság."
 msgid "{name} character sheet"
 msgstr "{name} karakterlapja"
 
-msgid "{present} present"
-msgstr "{present} jelenlévő"
-
 msgid "{reviewCount} regions awaiting review are not counted."
 msgstr "{reviewCount} ellenőrzésre váró terület nem számít bele."
 
@@ -127,9 +124,6 @@ msgstr "1 cellaél"
 
 msgid "10 × 10 workspace"
 msgstr "10 × 10-es munkaterület"
-
-msgid "A map editor for tabletop roleplaying games"
-msgstr "Térképszerkesztő asztali szerepjátékosoknak"
 
 msgid "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
 msgstr "A munkamenet a térkép élő, közös nézete. A játékmester vezeti a játékot, a játékosok saját nézettel csatlakoznak, a nézők pedig beavatkozás nélkül követhetik az eseményeket. Mindenki ugyanazt a térképet, tokeneket és ködöt látja, a változások pedig azonnal, valós időben jelennek meg, így nincs frissítős gomb, és senki sem marad le a táblától."
@@ -379,9 +373,6 @@ msgstr "Karakter"
 
 msgid "Character sheet"
 msgstr "Karakterlap"
-
-msgid "Characters, monsters, and props"
-msgstr "Karakterek, szörnyek és kellékek"
 
 msgid "Check the highlighted fields"
 msgstr "Ellenőrizd a megjelölt mezőket"
@@ -696,6 +687,9 @@ msgstr "Húzd {name}"
 
 msgid "Draw"
 msgstr "Rajzolás"
+
+msgid "Draw pixel maps and run live tabletop sessions with your party."
+msgstr "Rajzolj pixeles térképeket, és vezess élő szerepjátékokat a csapatoddal."
 
 msgid "Drop a file here or click to upload"
 msgstr "Húzz ide egy fájlt, vagy kattints a feltöltéshez"
@@ -1768,9 +1762,6 @@ msgstr "Készen áll a közös hangra"
 msgid "Ready to forge your realm?"
 msgstr "Készen állsz, hogy megkovácsold a saját birodalmod?"
 
-msgid "Realm Forge is a web-based map editor and live session tool for tabletop roleplaying games. Draw pixel maps tile by tile, prepare tokens and private notes, then hand the table a shared view that stays in sync while you play."
-msgstr "A Realm Forge böngészős térképszerkesztő és élő játékeszköz asztali szerepjátékosoknak. Csempénként építsd fel a pixeles térképedet, készíts elő tokeneket és privát jegyzeteket, aztán add a táblának a közös nézetet, amely a játék alatt is szinkronban marad."
-
 msgid "Realm Forge is built around the way a game master actually works: prepare a world, then run it. You draw maps on a pixel grid, decorate them with tiles, tokens and notes, and keep the GM-only details hidden from the players. When the session starts, everyone joins through a single link and watches the same world update in real time. You don't have to install anything: the whole interface runs in the browser, so you can pick up your work from any machine. Preparation and play are two separate worlds: while preparing, you decide what the players see, and while playing, everyone stays in the same shared view. Tiles, tokens and notes are reusable building blocks: whatever you make once, you can drop onto any of your maps. Realm Forge is designed so the game master can focus on the world, the story and the table, not the technical details. Private notes keep the GM's secrets where they belong: the players never see what you are planning for the next scene."
 msgstr "A Realm Forge a játékmester munkamódját követi: először felépíted a világot, aztán levezeted a játékot. A térképeket pixeles rácson rajzolod, csempékkel, tokenekkel és jegyzetekkel építed ki, miközben a csak neked szánt részletek rejtve maradnak a játékosok elől. Amikor a játék elkezdődik, mindenki egyetlen linkre kattintva csatlakozik, és együtt látja, ahogy a világ valós időben változik. Semmit nem kell telepítened: a teljes felület a böngészőben fut, így bármelyik gépről folytathatod a munkát. A felkészítés és a játék két külön világ: előkészítés közben te döntöd el, mit látnak a játékosok, játék közben pedig a közös nézetben mindenki ugyanott tart. A csempék, tokenek és jegyzetek újrahasznosítható építőkövek: amit egyszer elkészítesz, azt bármelyik térképeden újra felhasználsz. A Realm Forge úgy lett tervezve, hogy a mesélő a világra, a történetre és a táblára fókuszálhasson, nem a technikai részletekre. A privát jegyzetekkel a mesélői titkok a helyükön maradnak: a játékosok sosem látják, mit tervezel a következő jelenethez."
 
@@ -2243,9 +2234,6 @@ msgstr "Regisztráció"
 msgid "Sign up to start building your maps"
 msgstr "Regisztrálj, hogy elkezdd a térképeid készítését"
 
-msgid "Size"
-msgstr "Méret"
-
 msgid "Size in cells"
 msgstr "Méret mezőkben"
 
@@ -2700,6 +2688,9 @@ msgstr "A neved"
 msgid "Your name is shown to other users. It can be the same as anyone else's."
 msgstr "A neved a többi felhasználó számára látható. Máséval azonos is lehet."
 
+msgid "Your next adventure starts here"
+msgstr "Itt kezdődik a következő kalandod"
+
 msgid "Your password reset link:"
 msgstr "A jelszó-visszaállítási linked:"
 
@@ -2711,9 +2702,6 @@ msgstr "A felhasználónéved az egyedi azonosító, amellyel bejelentkezel."
 
 msgid "Your verification link:"
 msgstr "Az ellenőrzési linked:"
-
-msgid "Your world maps"
-msgstr "A világod térképei"
 
 msgid "Your world, ready to explore."
 msgstr "A világod, felfedezésre várva."

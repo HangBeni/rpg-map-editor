@@ -1,19 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { Shield, Skull, WandSparkles } from 'lucide-react';
+import { useId } from 'react';
 
 const COLS = 24;
-const ROWS = 12;
+const ROWS = 16;
 
 type Tile = 'floor' | 'wall' | 'water' | 'grass' | 'tree' | 'path';
-
-const TILE_COLOR: Record<Tile, string> = {
-  floor: '#d8c39a',
-  wall: '#5f5138',
-  water: '#4a7ba6',
-  grass: '#7d9b5a',
-  tree: '#46653a',
-  path: '#e3d3a6',
-};
 
 function buildMap(): Tile[][] {
   const m: Tile[][] = Array.from({ length: ROWS }, () =>
@@ -58,6 +50,10 @@ function buildMap(): Tile[][] {
     [14, 9],
     [17, 10],
     [20, 9],
+    [16, 12],
+    [21, 13],
+    [4, 12],
+    [7, 13],
   ];
   for (const [x, y] of trees) set(x, y, 'tree');
   return m;
@@ -65,12 +61,87 @@ function buildMap(): Tile[][] {
 
 const MAP = buildMap();
 function MapPicture() {
+  const id = useId();
   return (
     <svg
       viewBox={`0 0 ${COLS} ${ROWS}`}
       className='h-full w-full'
       aria-hidden='true'
       shapeRendering='crispEdges'>
+      <defs>
+        <pattern
+          id={`${id}-floor`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-floor)' />
+          <path
+            d='M0 0H1V1'
+            fill='none'
+            stroke='var(--map-joint)'
+            strokeWidth='.04'
+          />
+        </pattern>
+        <pattern
+          id={`${id}-wall`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-wall)' />
+          <path
+            d='M0 .5H1M.5 0V.5M.2 .5V1'
+            fill='none'
+            stroke='var(--map-joint)'
+            strokeWidth='.07'
+          />
+          <path d='M0 .08H1' stroke='var(--map-stone-edge)' strokeWidth='.08' />
+        </pattern>
+        <pattern
+          id={`${id}-water`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-water)' />
+          <path
+            d='M.1 .3H.5M.5 .7H.9'
+            stroke='var(--map-ripple)'
+            strokeWidth='.06'
+          />
+        </pattern>
+        <pattern
+          id={`${id}-grass`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-grass)' />
+          <path
+            d='M.2 .3V.4M.7 .7V.85'
+            stroke='var(--map-tree)'
+            strokeWidth='.06'
+          />
+        </pattern>
+        <pattern
+          id={`${id}-tree`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-grass)' />
+          <path d='M.45 .6H.6V1H.45Z' fill='var(--map-wall)' />
+          <path
+            d='M.2 .15H.8V.3H.95V.7H.75V.85H.2V.65H.05V.3H.2Z'
+            fill='var(--map-tree)'
+          />
+          <path d='M.25 .2H.65V.35H.25Z' fill='var(--map-leaf)' />
+        </pattern>
+        <pattern
+          id={`${id}-path`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-floor)' />
+          <path d='M0 .2H1M0 .8H1' stroke='var(--map-wall)' strokeWidth='.08' />
+        </pattern>
+      </defs>
       {MAP.flatMap((row, y) =>
         row.map((tile, x) => (
           <rect
@@ -79,7 +150,7 @@ function MapPicture() {
             y={y}
             width={1}
             height={1}
-            fill={TILE_COLOR[tile]}
+            fill={`url(#${id}-${tile})`}
           />
         ))
       )}
@@ -88,43 +159,25 @@ function MapPicture() {
 }
 
 const TOKEN_ICONS = [Shield, WandSparkles, Skull];
-const TOKEN_COLORS = [
-  'var(--primary)',
-  'var(--secondary)',
-  'var(--foreground)',
-];
-
-export function MapTeaser({ paragraphs }: { paragraphs: string[] }) {
+export function MapTeaser() {
   const { t } = useLingui();
   const labels = [t`Warrior token`, t`Mage token`, t`Monster token`];
 
   return (
-    <div className='flow-root'>
-      <div className='mx-auto mb-6 w-full max-w-70 sm:float-right sm:mb-4 sm:ml-6'>
-        <div
-          role='img'
-          aria-label={t`Map preview`}
-          className='pxl-editorial-object aspect-2/1 w-full'>
-          <MapPicture />
-        </div>
-        <div className='mt-4 flex justify-center gap-4'>
-          {TOKEN_ICONS.map((Icon, index) => (
-            <div
-              key={index}
-              role='img'
-              aria-label={labels[index]}
-              className='pxl-editorial-object flex size-12 items-center justify-center rounded-full'
-              style={{ background: TOKEN_COLORS[index] }}>
-              <Icon aria-hidden='true' className='size-6' />
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className='space-y-4 leading-7'>
-        {paragraphs.map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
+    <figure className='landing-map'>
+      <div role='img' aria-label={t`Map preview`} className='landing-map-scene'>
+        <MapPicture />
+        <div className='landing-map-fog' aria-hidden='true' />
+        {TOKEN_ICONS.map((Icon, index) => (
+          <div
+            key={index}
+            role='img'
+            aria-label={labels[index]}
+            className='landing-map-token'>
+            <Icon aria-hidden='true' className='size-4 sm:size-5' />
+          </div>
         ))}
       </div>
-    </div>
+    </figure>
   );
 }

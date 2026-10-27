@@ -76,12 +76,9 @@ export default function MapGrid() {
     trpc.map.list.infiniteQueryOptions(queryInput, mapListInfiniteQueryConfig)
   );
 
-  const count = query.data?.pages.at(-1)?.meta.totalRowCount ?? 0;
-
   return (
     <>
       <SectionGrid
-        count={count}
         emptyDescription={t`Create a map or change filters`}
         emptyTitle={t`No maps found`}
         endMessage={t`No more loadable maps`}
@@ -107,7 +104,6 @@ export default function MapGrid() {
           { value: 'oldest', label: t`Oldest` },
         ]}
         sortValue={sort}
-        subtitle={t`Your world maps`}
         title={t`Maps`}
         visibility={visibility}
       />

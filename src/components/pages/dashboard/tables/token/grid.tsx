@@ -77,11 +77,8 @@ export default function TokenGrid() {
     [tagsQuery.data]
   );
 
-  const count = query.data?.pages.at(-1)?.meta.totalRowCount ?? 0;
-
   return (
     <SectionGrid
-      count={count}
       emptyDescription={t`Create a token template or change filters`}
       emptyTitle={t`No tokens found`}
       endMessage={t`No more loadable tokens`}
@@ -127,7 +124,6 @@ export default function TokenGrid() {
         { value: 'oldest', label: t`Oldest` },
       ]}
       sortValue={sort}
-      subtitle={t`Characters, monsters, and props`}
       title={t`Tokens`}
       visibility={visibility}
     />

@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useRouteContext } from '@tanstack/react-router';
+import { addDays, isBefore } from 'date-fns';
 import { RefreshCw, Trash2, Users } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -37,6 +38,7 @@ import { cn } from '@/utils';
 
 import { MapPreview } from './tables/map/preview';
 
+const today = new Date();
 export function SessionList() {
   const { i18n } = useLingui();
   const isMobile = useIsMobile();
@@ -90,7 +92,7 @@ export function SessionList() {
         });
       }
     },
-    [deleteSession, refreshSessions]
+    [deleteSession, refreshSessions, setDeleteTarget]
   );
   useEffect(() => {
     if (!sessions?.length) return;
@@ -171,20 +173,25 @@ export function SessionList() {
               const present = session.presenceCount;
               return (
                 <Fragment key={session.id}>
-                  <div className='flex items-center gap-3 rounded-lg'>
+                  <div className='relative grid grid-cols-2 items-center gap-2'>
                     {session.currentMapId && (
-                      <div className='hidden size-14 shrink-0 sm:block'>
+                      <div className='relative hidden size-24 shrink-0 sm:block'>
                         <MapPreview
-                          className='mb-0'
                           map={{
                             id: session.currentMapId,
                             name: session.currentMapName ?? session.name,
                             updatedAt: session.lastActivityAt,
                           }}
                         />
+                        {present > 0 && (
+                          <span className='absolute top-0 left-0 ml-2 flex items-center gap-1'>
+                            <span className='size-1.5 rounded-full bg-success' />
+                            {present}
+                          </span>
+                        )}
                       </div>
                     )}
-                    <div className='min-w-0 flex-1'>
+                    <div className='grid gap-2'>
                       <p className='truncate text-sm font-medium'>
                         {session.name}
                       </p>
@@ -192,20 +199,35 @@ export function SessionList() {
                         {session.currentMapName}
                       </p>
                       <p className='text-xs text-muted-foreground'>
-                        <time
-                          dateTime={session.expiresAt.toISOString()}
-                          title={session.expiresAt.toLocaleString(i18n.locale)}>
-                          {t`Expires in ${countdown}`}
-                        </time>
-                        {present > 0 && (
-                          <span className='ml-2 flex items-center gap-1'>
-                            <span className='size-1.5 bg-success' />
-                            {t`${present} present`}
-                          </span>
+                        {isBefore(session.expiresAt, addDays(today, 1)) && (
+                          <time
+                            dateTime={session.expiresAt.toISOString()}
+                            title={session.expiresAt.toLocaleString(
+                              i18n.locale
+                            )}>
+                            {t`Expires in ${countdown}`}
+                          </time>
                         )}
                       </p>
-                    </div>
-                    <div className='flex shrink-0 gap-2'>
+                      {(session.role === 'owner' || session.role === 'gm') && (
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          size='icon'
+                          className='absolute top-0 right-0'
+                          aria-label={t`Delete session`}
+                          disabled={isDeleting || session.gmOrOwnerPresent}
+                          onClick={async () =>
+                            session.otherPresenceCount > 0
+                              ? setDeleteTarget({
+                                  id: session.id,
+                                  name: session.name,
+                                })
+                              : await confirmDelete(session)
+                          }>
+                          <Trash2 className='size-4 text-destructive' />
+                        </Button>
+                      )}
                       <Button asChild size='sm' variant='outline'>
                         <Link
                           to='/session/$sessionId'
@@ -216,24 +238,6 @@ export function SessionList() {
                             : t`Join`}
                         </Link>
                       </Button>
-                      {(session.role === 'owner' || session.role === 'gm') && (
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          size='icon'
-                          aria-label={t`Delete session`}
-                          disabled={isDeleting || session.gmOrOwnerPresent}
-                          onClick={() =>
-                            session.otherPresenceCount > 0
-                              ? setDeleteTarget({
-                                  id: session.id,
-                                  name: session.name,
-                                })
-                              : void confirmDelete(session)
-                          }>
-                          <Trash2 className='size-4 text-destructive' />
-                        </Button>
-                      )}
                     </div>
                   </div>
                   {index + 1 !== liveSessions.length && <Separator />}
