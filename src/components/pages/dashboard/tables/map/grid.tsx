@@ -34,17 +34,20 @@ export default function MapGrid() {
   });
   const [deleteTarget, setDeleteTarget] = useState<MapListItem | null>(null);
   const { mutateAsync: deleteMap, isPending: deleting } = useMutation(
-    trpc.map.delete.mutationOptions()
+    trpc.map.delete.mutationOptions({
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: trpc.map.list.pathKey(),
+        });
+        toast.success(t`Map deleted`);
+      },
+    })
   );
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     try {
       await deleteMap({ id: deleteTarget.id });
       setDeleteTarget(null);
-      await queryClient.invalidateQueries({
-        queryKey: trpc.map.list.queryKey(),
-      });
-      toast.success(t`Map deleted`);
     } catch (error) {
       toast.error(t`Could not delete map`, {
         description: Error.isError(error) ? error.message : undefined,
