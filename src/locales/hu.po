@@ -462,8 +462,8 @@ msgstr "cm magas"
 msgid "Codes identify region outlines."
 msgstr "A kódok a régiók körvonalait jelölik."
 
-msgid "Compared with a 1 × 1 token"
-msgstr "Összehasonlítás egy 1 × 1 méretű tokennel"
+msgid "Compered to 1 x 1"
+msgstr "Összehasonlítva 1 x 1"
 
 msgid "Complex tile manager"
 msgstr "Összetett csempék szerkesztője"

@@ -6,7 +6,6 @@ import {
 import { useLingui } from '@lingui/react/macro';
 import { Package } from 'lucide-react';
 
-import { QuantityStepper } from '@/components/quantity-stepper';
 import {
   Accordion,
   AccordionContent,
@@ -174,11 +173,9 @@ function InventoryItem({
                     const error = getFieldErrorMessage(quantityField);
                     return (
                       <div className='relative flex flex-col items-end'>
-                        <QuantityStepper
-                          invalid={!!error}
-                          min={1}
-                          onChange={quantityField.handleChange}
-                          value={quantityField.state.value ?? 1}
+                        <quantityField.QuantityStepperField
+                          min={0}
+                          stretch={false}
                         />
                         {error && (
                           <p className='absolute top-full right-0 mt-1 text-xs font-medium text-destructive'>

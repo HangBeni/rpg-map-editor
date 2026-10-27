@@ -4,7 +4,6 @@ import { Crop, Globe2, Images } from 'lucide-react';
 import { FileField } from '@/components/fields/file-field';
 import type { TokenMetadataFormApi } from '@/components/pages/token-template/metadata-section-tabs';
 import { TypeSelect } from '@/components/pages/token-template/type-select';
-import { QuantityStepper } from '@/components/quantity-stepper';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -121,7 +120,7 @@ export function TokenSizeField({
         // Both samples share a cell scale, even at the maximum 10x10 size.
         const cellSize = 128 / (size + 2);
         return (
-          <div className='space-y-3'>
+          <div className='grid justify-center space-y-3'>
             <form.Subscribe
               selector={(state) => state.values.metadata.iconPreset}>
               {(iconPreset) => (
@@ -167,19 +166,11 @@ export function TokenSizeField({
                       </div>
                     ))}
                   </div>
-                  <p className='mt-2 text-center text-xs text-muted-foreground'>{t`Compared with a 1 × 1 token`}</p>
+                  <p className='mt-2 text-center text-xs text-muted-foreground'>{t`Compered to 1 x 1`}</p>
                 </div>
               )}
             </form.Subscribe>
-            <div className='flex items-center justify-center gap-2'>
-              <span className='text-sm text-muted-foreground'>{t`Size`}</span>
-              <QuantityStepper
-                value={size}
-                min={1}
-                max={10}
-                onChange={(value) => field.handleChange(value)}
-              />
-            </div>
+            <field.QuantityStepperField min={1} max={10} />
           </div>
         );
       }}
