@@ -65,9 +65,6 @@ msgstr ""
 "        the result is saved as a new image.\n"
 "      "
 
-msgid "Go to origin"
-msgstr "Go to origin"
-
 msgid "Reset positions"
 msgstr "Reset positions"
 

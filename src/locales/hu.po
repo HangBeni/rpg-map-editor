@@ -49,9 +49,6 @@ msgid ""
 "      "
 msgstr "Húzd a képet a vágási terület kiválasztásához. Az eredeti kép megmarad; az eredmény új képként lesz mentve."
 
-msgid "Go to origin"
-msgstr "Ugrás az origóhoz"
-
 msgid "Reset positions"
 msgstr "Pozíciók visszaállítása"
 

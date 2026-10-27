@@ -1,4 +1,3 @@
-import { measureNaturalWidth, prepare } from '@chenglou/pretext';
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 
@@ -63,13 +62,12 @@ export function D20Ascii() {
           )
         );
         if (disposed) return;
-        const widths = weights.map((weight) =>
-          chars.map((char) =>
-            measureNaturalWidth(
-              prepare(char, `${weight} 11px Figtree, Arial, sans-serif`)
-            )
-          )
-        );
+        const context = document.createElement('canvas').getContext('2d');
+        if (!context) return;
+        const widths = weights.map((weight) => {
+          context.font = `${weight} 11px Figtree, Arial, sans-serif`;
+          return chars.map((char) => context.measureText(char).width);
+        });
         const next: typeof glyphs = [];
         for (let y = 14; y <= 294; y += 9) {
           const halfWidth =
@@ -127,16 +125,19 @@ export function D20Ascii() {
         fontSize: 11,
         fill: 'currentColor',
       }}>
-      {glyphs.map((glyph, index) => (
-        <text
-          key={index}
-          x={glyph.x}
-          y={glyph.y}
-          fontWeight={glyph.weight}
-          opacity={glyph.opacity}>
-          {glyph.char}
-        </text>
-      ))}
+      {[300, 500, 800].map((weight) => {
+        const group = glyphs.filter((glyph) => glyph.weight === weight);
+        return (
+          <text
+            key={weight}
+            x={group.map((glyph) => glyph.x).join(' ')}
+            y={group.map((glyph) => glyph.y).join(' ')}
+            fontWeight={weight}
+            opacity={group[0]?.opacity}>
+            {group.map((glyph) => glyph.char).join('')}
+          </text>
+        );
+      })}
       <text x='160' y='174' textAnchor='middle' fontSize='38' fontWeight='800'>
         20
       </text>
