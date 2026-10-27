@@ -199,7 +199,8 @@ export function FogPanel({
                     disabled={fog.pending}
                     onClick={(event) => {
                       fog.inspect(group.id);
-                      if (event.detail === 0 || event.detail === 2) {
+
+                      if (event.detail === 0 || event.detail >= 2) {
                         const center = getFogGroupCenter(group.tiles);
                         if (center) onFocus(center);
                       }
