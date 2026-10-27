@@ -45,8 +45,7 @@ export function Navbar() {
         {isSettings && (
           <Link
             to='/dashboard'
-            className={cn('pxl-nav-link', buttonVariants({ variant: 'link' }))}
-            viewTransition>
+            className={cn('pxl-nav-link', buttonVariants({ variant: 'link' }))}>
             {t`Dashboard`}
           </Link>
         )}

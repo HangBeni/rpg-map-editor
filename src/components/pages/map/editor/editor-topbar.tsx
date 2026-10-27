@@ -60,8 +60,7 @@ export function EditorTopbar({
         className={cn(
           buttonVariants({ variant: 'ghost', size: 'icon' }),
           'bg-transparent'
-        )}
-        viewTransition>
+        )}>
         <ArrowLeft className='size-5' />
       </Link>
       <span className='min-w-0 flex-1 truncate text-sm font-medium'>
