@@ -48,7 +48,8 @@ sudo make deploy
 This builds the images and runs migrations without demo seeding.
 
 For browser editing of the remote Caddyfile over HTTPS with an administrator
-password, follow [the optional Caddy editor setup](docs/caddy-editor.md).
+password, follow [the Caddy editor setup](docs/caddy-editor.md). The root
+`Caddyfile` is the single configuration used by deployments and browser edits.
 
 ## Database
 

@@ -1,6 +1,6 @@
 VERSION = $(shell jq -r '.version' package.json)
 DEV_COMPOSE = docker compose --env-file .env.local -f docker-compose.dev.yml
-PROD_COMPOSE = docker compose --env-file .env -f docker-compose.prod.yml $(if $(wildcard caddy/Caddyfile),-f docker-compose.caddy-editor.yml)
+PROD_COMPOSE = docker compose --env-file .env -f docker-compose.prod.yml
 
 .PHONY: start-dev stop-dev start-postgres stop-postgres deploy deploy-caddy release
 

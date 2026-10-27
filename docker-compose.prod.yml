@@ -127,18 +127,29 @@ services:
     logging: *logging
 
   caddy:
-    image: caddy:2.11.4-alpine
+    image: rpg-map-editor-caddy:2.11.4-editor
+    build:
+      context: .
+      dockerfile: Dockerfile.caddy
+    command: ['caddy', 'run', '--config', '/etc/caddy/Caddyfile', '--adapter', 'caddyfile']
     restart: unless-stopped
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN}
       S3_DOMAIN: ${S3_DOMAIN:?Set S3_DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL}
       PORT: ${PORT:-3000}
+      CADDY_EDITOR_DOMAIN: ${CADDY_EDITOR_DOMAIN:?Set CADDY_EDITOR_DOMAIN}
+      CADDY_EDITOR_PASSWORD_HASH: ${CADDY_EDITOR_PASSWORD_HASH:?Set CADDY_EDITOR_PASSWORD_HASH}
     ports:
       - '80:80'
       - '443:443'
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - type: bind
+        source: ./Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: false
+        bind:
+          create_host_path: false
       - caddy_data:/data
       - caddy_config:/config
     networks:

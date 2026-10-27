@@ -16,6 +16,7 @@ dist
 .idea
 assets
 backups
+Caddyfile
 caddy/Caddyfile
 test-results
 playwright-report
