@@ -2,6 +2,7 @@ import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, exists, inArray, or, sql } from 'drizzle-orm';
 import { isDeepStrictEqual } from 'node:util';
+import { z } from 'zod';
 
 import { db } from '@/db';
 import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
@@ -33,6 +34,29 @@ import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
 import { protectedProcedure, router } from '../init';
 
 export const mapWriteRouter = router({
+  delete: protectedProcedure
+    .input(z.object({ id: z.string().min(1) }))
+    .mutation(async ({ ctx: { auth }, input }) => {
+      await db.transaction(async (tx) => {
+        const [owned] = await tx
+          .select({ id: map.id })
+          .from(map)
+          .where(
+            and(
+              eq(map.id, input.id),
+              eq(map.ownerId, auth.user.id),
+              eq(map.kind, 'saved')
+            )
+          )
+          .for('update');
+        if (!owned) throw new TRPCError({ code: 'NOT_FOUND' });
+        await tx
+          .update(map)
+          .set({ sourceMapId: null })
+          .where(eq(map.sourceMapId, input.id));
+        await tx.delete(map).where(eq(map.id, input.id));
+      });
+    }),
   paintTiles: protectedProcedure
     .input(tileStrokeSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {

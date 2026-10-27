@@ -508,6 +508,9 @@ msgstr "Could not change role"
 msgid "Could not delete GM note"
 msgstr "Could not delete GM note"
 
+msgid "Could not delete map"
+msgstr "Could not delete map"
+
 msgid "Could not delete session"
 msgstr "Could not delete session"
 
@@ -649,6 +652,9 @@ msgstr "Delete all"
 msgid "Delete image"
 msgstr "Delete image"
 
+msgid "Delete map"
+msgstr "Delete map"
+
 msgid "Delete note"
 msgstr "Delete note"
 
@@ -661,6 +667,9 @@ msgstr "Delete this note?"
 #. placeholder {0}: deleteTarget.name
 msgid "Deleting {0} will disconnect the other players in it. This cannot be undone."
 msgstr "Deleting {0} will disconnect the other players in it. This cannot be undone."
+
+msgid "Deleting this map permanently deletes all placed tokens, GM notes, and other map content. This cannot be undone. Session copies are kept."
+msgstr "Deleting this map permanently deletes all placed tokens, GM notes, and other map content. This cannot be undone. Session copies are kept."
 
 msgid "Description"
 msgstr "Description"
@@ -1208,6 +1217,9 @@ msgstr "Map background"
 
 msgid "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
 msgstr "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
+
+msgid "Map deleted"
+msgstr "Map deleted"
 
 msgid "Map does not belong to this session"
 msgstr "Map does not belong to this session"

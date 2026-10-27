@@ -492,6 +492,9 @@ msgstr "Nem sikerült megváltoztatni a szerepet"
 msgid "Could not delete GM note"
 msgstr "A GM egyzetet nem sikerült törölni"
 
+msgid "Could not delete map"
+msgstr "Nem sikerült törölni a térképet"
+
 msgid "Could not delete session"
 msgstr "Nem sikerült törölni a munkamenetet"
 
@@ -633,6 +636,9 @@ msgstr "Összes törlése"
 msgid "Delete image"
 msgstr "Kép törlése"
 
+msgid "Delete map"
+msgstr "Térkép törlése"
+
 msgid "Delete note"
 msgstr "Jegyzet törlése"
 
@@ -645,6 +651,9 @@ msgstr "Törlöd ezt a jegyzetet?"
 #. placeholder {0}: deleteTarget.name
 msgid "Deleting {0} will disconnect the other players in it. This cannot be undone."
 msgstr "A(z) {0} törlése megszakítja a többi játékos kapcsolatát. Ezt nem lehet visszavonni."
+
+msgid "Deleting this map permanently deletes all placed tokens, GM notes, and other map content. This cannot be undone. Session copies are kept."
+msgstr "A térkép törlése véglegesen törli az összes elhelyezett tokent, mesélői jegyzetet és egyéb térképtartalmat. Ez nem vonható vissza. A játékmenetek másolatai megmaradnak."
 
 msgid "Description"
 msgstr "Leírás"
@@ -1192,6 +1201,9 @@ msgstr "Térkép háttér"
 
 msgid "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
 msgstr "Térkévtábla. A nyilakkal válassz mezőt, az Enter aktiválja. Szóközzel vagy két ujjal húzható."
+
+msgid "Map deleted"
+msgstr "Térkép törölve"
 
 msgid "Map does not belong to this session"
 msgstr "A térkép nem tartozik ehhez a munkamenethez"
