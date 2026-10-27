@@ -18,6 +18,8 @@ import { Card } from '@/components/ui/card';
 import { MAX_FOG_TILES } from '@/db/schemas/map-fog-group/validation';
 import { cn } from '@/utils';
 import type { EditorTool } from '@/utils/editor-types';
+import type { DragPoint } from '@/utils/map-dnd';
+import { getFogGroupCenter } from '@/utils/map-fog';
 
 import type { useMapFog } from './use-map-fog';
 
@@ -27,10 +29,12 @@ export function FogPanel({
   fog,
   tool,
   setTool,
+  onFocus,
 }: {
   fog: ReturnType<typeof useMapFog>;
   tool: EditorTool;
   setTool: (tool: EditorTool) => void;
+  onFocus: (point: DragPoint) => void;
 }) {
   const { t } = useLingui();
   const form = fog.form;
@@ -40,7 +44,12 @@ export function FogPanel({
     if (!fog.open || fog.draft) return;
     bodyRef.current
       ?.querySelector('[data-fog-selected="true"]')
-      ?.scrollIntoView({ block: 'nearest' });
+      ?.scrollIntoView({
+        block: 'nearest',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+      });
   }, [fog.open, fog.draft, fog.selectedGroupId, fog.groups]);
   if (!fog.open || !fog.canManage) return null;
   const count = fog.draft?.tiles.size ?? 0;
@@ -188,7 +197,13 @@ export function FogPanel({
                     type='button'
                     aria-pressed={fog.selectedGroupId === group.id}
                     disabled={fog.pending}
-                    onClick={() => fog.inspect(group.id)}
+                    onClick={(event) => {
+                      fog.inspect(group.id);
+                      if (event.detail === 0 || event.detail === 2) {
+                        const center = getFogGroupCenter(group.tiles);
+                        if (center) onFocus(center);
+                      }
+                    }}
                     className='flex min-h-9 min-w-0 flex-1 flex-col justify-center rounded-sm px-1.5 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11'>
                     <span className='flex min-w-0 items-center gap-1'>
                       {fog.selectedGroupId === group.id && (

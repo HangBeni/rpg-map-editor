@@ -485,6 +485,7 @@ export function useMapEditor({
     notes,
     notesByPosition,
     focusRequest,
+    setFocusRequest,
     canRedo,
     canUndo,
     closeTokenEditor,

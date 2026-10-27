@@ -1,5 +1,21 @@
 import { getTokenGridSize } from '@/utils/token-instance';
 
+export function getFogGroupCenter(tiles: readonly string[]) {
+  if (!tiles.length) return null;
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const key of tiles) {
+    const [x, y] = key.split(':').map(Number) as [number, number];
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  }
+  return { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+}
+
 export function getHiddenFogTiles(
   groups: readonly { revealed: boolean; tiles: Iterable<string> }[]
 ) {

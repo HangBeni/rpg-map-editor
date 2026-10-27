@@ -85,6 +85,7 @@ export default function MapEditor(props: MapEditorProps) {
     tokens,
     notesByPosition,
     focusRequest,
+    setFocusRequest,
     canRedo,
     canUndo,
     closeTokenEditor,
@@ -161,7 +162,15 @@ export default function MapEditor(props: MapEditorProps) {
             }}
             {...sidebarProps}
           />
-          <FogPanel fog={fog} tool={tool} setTool={changeTool} />
+          <FogPanel
+            fog={fog}
+            tool={tool}
+            setTool={changeTool}
+            onFocus={(point) => {
+              selectCell(null);
+              setFocusRequest({ ...point, nonce: Date.now() });
+            }}
+          />
 
           <main className='absolute inset-0 bg-workspace'>
             {isTokenDataLoading && (
