@@ -50,6 +50,7 @@ function RouteComponent() {
             name: auth.user.name,
             email: auth.user.email,
             username: null,
+            displayUsername: null,
             showName: false,
             image: null,
           }
@@ -223,7 +224,7 @@ function RouteComponent() {
         setOpen={setShowUpdateNameDialog}
       />
       <UpdateUsernameDialog
-        username={me.username}
+        username={me.displayUsername ?? me.username}
         open={showUpdateUsernameDialog}
         setOpen={setShowUpdateUsernameDialog}
       />

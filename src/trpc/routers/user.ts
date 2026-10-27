@@ -39,6 +39,7 @@ export const userRouter = router({
       name: row.name,
       email: row.email,
       username: row.username,
+      displayUsername: row.displayUsername,
       showName: row.showName,
       image: key ? await getPresignedUrl(key) : null,
     };

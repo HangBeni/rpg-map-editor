@@ -953,9 +953,6 @@ msgstr "Go Back"
 msgid "Go Home"
 msgstr "Go Home"
 
-msgid "Go to origin"
-msgstr "Go to origin"
-
 msgid "Grid"
 msgstr "Grid"
 
@@ -1070,6 +1067,9 @@ msgstr "Invalid email or password"
 
 msgid "Invalid password"
 msgstr "Invalid password"
+
+msgid "Invalid username or password. Usernames are case-sensitive; use the exact capitalization shown in settings."
+msgstr "Invalid username or password. Usernames are case-sensitive; use the exact capitalization shown in settings."
 
 msgid "Inventory"
 msgstr "Inventory"
@@ -1860,9 +1860,6 @@ msgstr "Replace texture"
 
 msgid "Reset"
 msgstr "Reset"
-
-msgid "Reset positions"
-msgstr "Reset positions"
 
 msgid "Reset your password"
 msgstr "Reset your password"

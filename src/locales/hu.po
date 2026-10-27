@@ -937,9 +937,6 @@ msgstr "Vissza"
 msgid "Go Home"
 msgstr "Vissza a kezdőlapra"
 
-msgid "Go to origin"
-msgstr "Ugrás az origóhoz"
-
 msgid "Grid"
 msgstr "Rács"
 
@@ -1054,6 +1051,9 @@ msgstr "Érvénytelen e-mail-cím vagy jelszó"
 
 msgid "Invalid password"
 msgstr "Érvénytelen jelszó"
+
+msgid "Invalid username or password. Usernames are case-sensitive; use the exact capitalization shown in settings."
+msgstr "Hibás felhasználónév vagy jelszó. A felhasználónév kis- és nagybetűérzékeny; pontosan a beállításokban látható írásmódot használd."
 
 msgid "Inventory"
 msgstr "Felszerelés"
@@ -1844,9 +1844,6 @@ msgstr "Textúra cseréje"
 
 msgid "Reset"
 msgstr "Visszaállítás"
-
-msgid "Reset positions"
-msgstr "Pozíciók visszaállítása"
 
 msgid "Reset your password"
 msgstr "Állítsd vissza a jelszavad"

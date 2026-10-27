@@ -7,6 +7,7 @@ import { openAPI, username } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { ulid } from 'ulidx';
 
+import { usernameSessionHooks } from '@/auth-username';
 import { db } from '@/db';
 import { getLocaleFromRequest } from '@/utils/lingui/i18n.server';
 import { appName } from '@/utils/name';
@@ -39,6 +40,7 @@ export const auth = betterAuth({
   },
   plugins: [username(), openAPI(), tanstackStartCookies()],
   databaseHooks: {
+    session: usernameSessionHooks,
     user: {
       create: {
         before: async (user) => ({

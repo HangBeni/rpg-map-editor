@@ -78,8 +78,8 @@ export function UpdateUsernameDialog({
   }, [form, i18n.locale, form.validate, form.state.submissionAttempts]);
 
   useEffect(() => {
-    if (!open) form.reset();
-  }, [form, open, form.reset]);
+    if (!open) form.reset({ username: username ?? '' });
+  }, [form, open, username, form.reset]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

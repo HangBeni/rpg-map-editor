@@ -23,6 +23,7 @@ export function Navbar() {
             name: auth.user.name,
             email: auth.user.email,
             username: null,
+            displayUsername: null,
             showName: false,
             image: null,
           }
@@ -33,7 +34,9 @@ export function Navbar() {
   return (
     <header className='pxl-masthead sticky top-0 z-50 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-2 sm:px-4'>
       <div className='flex min-w-0 items-center gap-2'>
-        <Link to='/' className='pxl-crest flex size-8 shrink-0 items-center justify-center rounded-md'>
+        <Link
+          to='/'
+          className='pxl-crest flex size-8 shrink-0 items-center justify-center rounded-md'>
           <img alt='' className='size-5' src='/favicon.svg' />
         </Link>
         <Link to='/' className='pxl-brand hidden truncate sm:block'>
@@ -48,7 +51,7 @@ export function Navbar() {
           </Link>
         )}
       </div>
-      <div className='flex shrink-0 items-center gap-1'>
+      <div className='flex shrink-0 items-center gap-3'>
         {isSettings ? (
           <Avatar src={me?.image} name={me?.name} className='size-8 text-xs' />
         ) : (
