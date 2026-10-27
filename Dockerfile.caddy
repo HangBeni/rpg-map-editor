@@ -1,0 +1,8 @@
+FROM caddy:2.11.4-builder-alpine AS builder
+
+RUN xcaddy build v2.11.4 \
+    --with github.com/Complexicon/caddyfile-editor@2179a6e5515c6c82e3565a853a57de4f943f28bb
+
+FROM caddy:2.11.4-alpine
+
+COPY --from=builder /usr/bin/caddy /usr/bin/caddy

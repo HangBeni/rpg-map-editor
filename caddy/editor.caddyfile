@@ -1,0 +1,16 @@
+# Append to the production Caddyfile; protect every editor endpoint.
+{$CADDY_EDITOR_DOMAIN} {
+	@crossOrigin {
+		method POST
+		header Origin *
+		not header Origin https://{$CADDY_EDITOR_DOMAIN}
+	}
+	route {
+		basic_auth {
+			admin {env.CADDY_EDITOR_PASSWORD_HASH}
+		}
+		# Browsers can send cached Basic credentials with cross-site requests.
+		respond @crossOrigin "Forbidden" 403
+		caddyfile_editor
+	}
+}

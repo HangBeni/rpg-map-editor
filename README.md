@@ -47,6 +47,9 @@ sudo make deploy
 
 This builds the images and runs migrations without demo seeding.
 
+For browser editing of the remote Caddyfile over HTTPS with an administrator
+password, follow [the optional Caddy editor setup](docs/caddy-editor.md).
+
 ## Database
 
 In case your database schema does not match the schema defined by `drizzle`, you need to run migrations. This can be done by running the following command:

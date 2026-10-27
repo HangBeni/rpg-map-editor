@@ -190,6 +190,10 @@ session, and always run it from the project directory:
 alias dc='sudo docker compose --env-file .env -f docker-compose.prod.yml'
 ```
 
+If you enabled the [optional browser Caddy editor](caddy-editor.md), use its
+two-file `dc` alias instead. `make deploy` and `make deploy-caddy` select the
+editor overlay automatically while `caddy/Caddyfile` exists.
+
 Validate Compose without printing resolved secrets:
 
 ```bash
@@ -307,6 +311,17 @@ cp .env "$backup_dir/env.production"
 chmod 600 "$backup_dir/database.dump" "$backup_dir/env.production"
 dc start rustfs app
 ```
+
+If the browser Caddy editor is enabled, also back up its complete runtime
+configuration in the same directory:
+
+```bash
+cp caddy/Caddyfile "$backup_dir/Caddyfile"
+chmod 600 "$backup_dir/Caddyfile"
+```
+
+Restore this file to `caddy/Caddyfile` and use the editor overlay when recovering
+that installation. The tracked root `Caddyfile` does not contain browser edits.
 
 If a backup command fails, restart services with `dc start rustfs app`, investigate,
 and do not treat the incomplete directory as a valid backup. Copy successful

@@ -1,0 +1,18 @@
+# Used with docker-compose.prod.yml when caddy/Caddyfile exists (see Makefile).
+services:
+  caddy:
+    image: rpg-map-editor-caddy:2.11.4-editor
+    build:
+      context: .
+      dockerfile: Dockerfile.caddy
+    command: ['caddy', 'run', '--config', '/etc/caddy/Caddyfile', '--adapter', 'caddyfile']
+    environment:
+      CADDY_EDITOR_DOMAIN: ${CADDY_EDITOR_DOMAIN:?Set CADDY_EDITOR_DOMAIN}
+      CADDY_EDITOR_PASSWORD_HASH: ${CADDY_EDITOR_PASSWORD_HASH:?Set CADDY_EDITOR_PASSWORD_HASH}
+    volumes:
+      - type: bind
+        source: ./caddy/Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: false
+        bind:
+          create_host_path: false
