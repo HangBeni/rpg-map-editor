@@ -49,6 +49,12 @@ msgid ""
 "      "
 msgstr "Húzd a képet a vágási terület kiválasztásához. Az eredeti kép megmarad; az eredmény új képként lesz mentve."
 
+msgid "Go to origin"
+msgstr "Ugrás az origóhoz"
+
+msgid "Reset positions"
+msgstr "Pozíciók visszaállítása"
+
 #. placeholder {0}: group.tiles.length
 msgid "{0} cells"
 msgstr "{0} mező"
@@ -408,6 +414,9 @@ msgstr "Válassz egy mezőt a token elhelyezéséhez"
 msgid "Choose a map cell for this note."
 msgstr "Válassz egy térképcellát ehhez a segédjegyzethez."
 
+msgid "Choose a new password"
+msgstr "Válassz egy új jelszót"
+
 msgid "Choose a non-empty file"
 msgstr "Válassz egy nem üres fájlt"
 
@@ -495,6 +504,9 @@ msgstr "Nem sikerült törölni a munkamenetet"
 msgid "Could not export parts list"
 msgstr "Az elemjegyzék exportálása sikertelen"
 
+msgid "Could not invite users"
+msgstr "Nem sikerült meghívni a felhasználókat"
+
 msgid "Could not load session members"
 msgstr "Nem sikerült betölteni a játékmenet résztvevőit"
 
@@ -512,6 +524,12 @@ msgstr "Nem sikerült megnyitni a munkamenetet"
 
 msgid "Could not present this note"
 msgstr "A jegyzet tartalmát nem sikerült bemutatni"
+
+msgid "Could not remove user"
+msgstr "Nem sikerült eltávolítani a felhasználót"
+
+msgid "Could not reset password"
+msgstr "Nem sikerült visszaállítani a jelszót"
 
 msgid "Could not revoke user"
 msgstr "Nem sikerült visszavonni a felhasználó hozzáférését"
@@ -756,6 +774,9 @@ msgstr "Adj meg egy érvényes JSON-objektumot"
 msgid "Enter or blur to apply."
 msgstr "Alkalmazás: Enter vagy kilépés a mezőből."
 
+msgid "Enter your username, full name, or email to find your account"
+msgstr "Írd be a felhasználóneved, teljes neved vagy e-mail-címed a fiókod megtalálásához"
+
 msgid "Equipment, treasure, and supplies."
 msgstr "Felszerelés, kincsek és készletek."
 
@@ -845,6 +866,9 @@ msgstr "fájl"
 msgid "Filter by tags"
 msgstr "Szűrés címkék szerint"
 
+msgid "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
+msgstr "Írd be a felhasználóneved, teljes neved vagy e-mail-címed a fiókod megtalálásához, majd állíts be egy új jelszót. A meglévő munkameneteid ki lesznek jelentkeztetve."
+
 msgid "Fit map"
 msgstr "Térkép illesztése"
 
@@ -882,6 +906,9 @@ msgstr "{0}: {1} darab szükséges"
 
 msgid "Force start"
 msgstr "Indítás mindenképp"
+
+msgid "Forgot your password?"
+msgstr "Elfelejtetted a jelszavad?"
 
 msgid "Full sheet"
 msgstr "Teljes lap"
@@ -1398,6 +1425,9 @@ msgstr "Nem található ilyen token."
 msgid "No tokens on the map yet."
 msgstr "Még nincsenek tokenek a térképen."
 
+msgid "No user found with that name, username, or email"
+msgstr "Nincs ilyen nevű, felhasználónevű vagy e-mail-című felhasználó"
+
 msgid "Non-player characters"
 msgstr "Nem játékos karakterek"
 
@@ -1472,6 +1502,9 @@ msgstr "Csak játékosok és nézők távolíthatók el a játékmenetből"
 
 msgid "Only saved maps can be copied into a session"
 msgstr "Csak a mentett térképek másolhatók be egy munkamenetbe"
+
+msgid "Only session owners and GMs can delete sessions"
+msgstr "Csak a munkamenet-tulajdonosok és a GM-ek törölhetik a munkameneteket"
 
 msgid "Only session owners and GMs can manage sessions"
 msgstr "Csak a munkamenet-tulajdonosok és a GM-ek kezelhetik a munkameneteket"
@@ -1551,6 +1584,9 @@ msgstr "A jelszó megváltoztatva"
 
 msgid "Password is required"
 msgstr "A jelszó megadása kötelező"
+
+msgid "Password updated. Sign in with your new password."
+msgstr "A jelszó frissítve. Jelentkezz be az új jelszóval."
 
 msgid "Pause"
 msgstr "Szünet"
@@ -1773,8 +1809,15 @@ msgstr "Területek (Alt+1)"
 msgid "Regions, dimensions and quantities."
 msgstr "Régiók, méretek és mennyiségek."
 
+msgid "Remembered it after all?"
+msgstr "Végül is emlékeztél rá?"
+
 msgid "Remove"
 msgstr "Eltávolítás"
+
+#. placeholder {0}: getUserDisplayLabel(member)
+msgid "Remove {0}"
+msgstr "{0} eltávolítása"
 
 #. placeholder {0}: confirmRegion?.name
 msgid "Remove {0} and its outline?"
@@ -1844,6 +1887,9 @@ msgstr "Textúra cseréje"
 
 msgid "Reset"
 msgstr "Visszaállítás"
+
+msgid "Reset password"
+msgstr "Jelszó visszaállítása"
 
 msgid "Reset your password"
 msgstr "Állítsd vissza a jelszavad"
@@ -2286,6 +2332,9 @@ msgstr "A csoport túllépné a térkép koordinátahatárát"
 msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 msgstr "A felület teljesen magyar és angol nyelvű, és bármikor válthatsz nyelvet anélkül, hogy elveszítenéd, hol tartasz. A megjelenés ugyanerre a gondolatra épül: nappal pergamenes színek, sötétben réz- és kőhatású elemek, a kapcsoló pedig a fejlécben van."
 
+msgid "The new password must be at least 8 characters"
+msgstr "Az új jelszónak legalább 8 karakter hosszúnak kell lennie"
+
 msgid "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
 msgstr "A sablon lapszerkesztője a teljes karakterlapot lefedi: a mezőket, az értékeket és a megjelenést olyan űrlapon szerkesztheted, amely ugyanazt mutatja, amit a tábla a játék során lát."
 
@@ -2521,6 +2570,12 @@ msgstr "A felhasználónév legfeljebb 30 karakter lehet"
 
 msgid "Username updated"
 msgstr "A felhasználónév frissítve"
+
+msgid "Username, full name, or email"
+msgstr "Felhasználónév, teljes név vagy e-mail"
+
+msgid "Users shared on the source map were invited. Add or remove users before starting."
+msgstr "A forrástérképen megosztott felhasználókat meghívtuk. Adj hozzá vagy távolíts el felhasználókat a kezdés előtt."
 
 msgid "Value"
 msgstr "Érték"

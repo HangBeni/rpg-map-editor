@@ -65,6 +65,12 @@ msgstr ""
 "        the result is saved as a new image.\n"
 "      "
 
+msgid "Go to origin"
+msgstr "Go to origin"
+
+msgid "Reset positions"
+msgstr "Reset positions"
+
 #. placeholder {0}: group.tiles.length
 msgid "{0} cells"
 msgstr "{0} cells"
@@ -424,6 +430,9 @@ msgstr "Choose a cell to place the token"
 msgid "Choose a map cell for this note."
 msgstr "Choose a map cell for this note."
 
+msgid "Choose a new password"
+msgstr "Choose a new password"
+
 msgid "Choose a non-empty file"
 msgstr "Choose a non-empty file"
 
@@ -511,6 +520,9 @@ msgstr "Could not delete session"
 msgid "Could not export parts list"
 msgstr "Could not export parts list"
 
+msgid "Could not invite users"
+msgstr "Could not invite users"
+
 msgid "Could not load session members"
 msgstr "Could not load session members"
 
@@ -528,6 +540,12 @@ msgstr "Could not open session"
 
 msgid "Could not present this note"
 msgstr "Could not present this note"
+
+msgid "Could not remove user"
+msgstr "Could not remove user"
+
+msgid "Could not reset password"
+msgstr "Could not reset password"
 
 msgid "Could not revoke user"
 msgstr "Could not revoke user"
@@ -772,6 +790,9 @@ msgstr "Enter a valid JSON object"
 msgid "Enter or blur to apply."
 msgstr "Enter or blur to apply."
 
+msgid "Enter your username, full name, or email to find your account"
+msgstr "Enter your username, full name, or email to find your account"
+
 msgid "Equipment, treasure, and supplies."
 msgstr "Equipment, treasure, and supplies."
 
@@ -861,6 +882,9 @@ msgstr "file(s)"
 msgid "Filter by tags"
 msgstr "Filter by tags"
 
+msgid "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
+msgstr "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
+
 msgid "Fit map"
 msgstr "Fit map"
 
@@ -898,6 +922,9 @@ msgstr "For {0}: {1} required"
 
 msgid "Force start"
 msgstr "Force start"
+
+msgid "Forgot your password?"
+msgstr "Forgot your password?"
 
 msgid "Full sheet"
 msgstr "Full sheet"
@@ -1414,6 +1441,9 @@ msgstr "No tokens found."
 msgid "No tokens on the map yet."
 msgstr "No tokens on the map yet."
 
+msgid "No user found with that name, username, or email"
+msgstr "No user found with that name, username, or email"
+
 msgid "Non-player characters"
 msgstr "Non-player characters"
 
@@ -1488,6 +1518,9 @@ msgstr "Only players and viewers can be removed from a session"
 
 msgid "Only saved maps can be copied into a session"
 msgstr "Only saved maps can be copied into a session"
+
+msgid "Only session owners and GMs can delete sessions"
+msgstr "Only session owners and GMs can delete sessions"
 
 msgid "Only session owners and GMs can manage sessions"
 msgstr "Only session owners and GMs can manage sessions"
@@ -1567,6 +1600,9 @@ msgstr "Password changed"
 
 msgid "Password is required"
 msgstr "Password is required"
+
+msgid "Password updated. Sign in with your new password."
+msgstr "Password updated. Sign in with your new password."
 
 msgid "Pause"
 msgstr "Pause"
@@ -1789,8 +1825,15 @@ msgstr "Regions (Alt+1)"
 msgid "Regions, dimensions and quantities."
 msgstr "Regions, dimensions and quantities."
 
+msgid "Remembered it after all?"
+msgstr "Remembered it after all?"
+
 msgid "Remove"
 msgstr "Remove"
+
+#. placeholder {0}: getUserDisplayLabel(member)
+msgid "Remove {0}"
+msgstr "Remove {0}"
 
 #. placeholder {0}: confirmRegion?.name
 msgid "Remove {0} and its outline?"
@@ -1860,6 +1903,9 @@ msgstr "Replace texture"
 
 msgid "Reset"
 msgstr "Reset"
+
+msgid "Reset password"
+msgstr "Reset password"
 
 msgid "Reset your password"
 msgstr "Reset your password"
@@ -2302,6 +2348,9 @@ msgstr "The group would exceed the map coordinate limit"
 msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 msgstr "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 
+msgid "The new password must be at least 8 characters"
+msgstr "The new password must be at least 8 characters"
+
 msgid "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
 msgstr "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
 
@@ -2537,6 +2586,12 @@ msgstr "Username must be at most 30 characters"
 
 msgid "Username updated"
 msgstr "Username updated"
+
+msgid "Username, full name, or email"
+msgstr "Username, full name, or email"
+
+msgid "Users shared on the source map were invited. Add or remove users before starting."
+msgstr "Users shared on the source map were invited. Add or remove users before starting."
 
 msgid "Value"
 msgstr "Value"
