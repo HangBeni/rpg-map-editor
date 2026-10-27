@@ -5,16 +5,8 @@ import { Grid2X2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import BlockerDialog from '@/components/blocker-dialog';
 import { SectionGrid } from '@/components/pages/dashboard/section-grid';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import type { MapListItem } from '@/db/schemas/map/validation';
 import { useDashboardBrowserSearch } from '@/hooks/use-dashboard-browser-search';
 import { useDebouncedUrlSearch } from '@/hooks/use-debounced-url-search';
@@ -116,30 +108,16 @@ export default function MapGrid() {
         title={t`Maps`}
         visibility={visibility}
       />
-      <Dialog
+      <BlockerDialog
         open={!!deleteTarget}
-        onOpenChange={(open) => {
-          if (!open && !deleting) setDeleteTarget(null);
-        }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t`Delete map`}</DialogTitle>
-            <DialogDescription>{t`Deleting this map permanently deletes all placed tokens, GM notes, and other map content. This cannot be undone. Session copies are kept.`}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              type='button'
-              variant='secondary'
-              disabled={deleting}
-              onClick={() => setDeleteTarget(null)}>{t`Cancel`}</Button>
-            <Button
-              type='button'
-              variant='destructive'
-              disabled={deleting}
-              onClick={() => void confirmDelete()}>{t`Delete map`}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        onCancel={() => setDeleteTarget(null)}
+        onProceed={confirmDelete}
+        title={t`Delete map`}
+        description={t`Deleting this map permanently deletes all placed tokens, GM notes, and other map content. This cannot be undone. Session copies are kept.`}
+        confirmLabel={t`Delete map`}
+        destructive
+        pending={deleting}
+      />
     </>
   );
 }
