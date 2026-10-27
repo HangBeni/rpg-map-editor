@@ -16,7 +16,7 @@ export function ThemeSwitcher() {
   const { t } = useLingui();
   const { theme, setTheme } = useTheme();
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
           variant='ghost'
