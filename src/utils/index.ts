@@ -1,10 +1,6 @@
 import { i18n } from '@lingui/core';
-import { type ClassValue, clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+export { cn } from 'cn';
 
 export function addTimeStringToDate(baseDate: Date, time: string) {
   const date = new Date(baseDate);
