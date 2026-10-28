@@ -113,20 +113,20 @@ Use `.env.local` only for host-side development; it is excluded from images.
 
 Set these values:
 
-| Variable               | Value                                                |
-| ---------------------- | ---------------------------------------------------- |
-| `APP_DOMAIN`           | App hostname, without `https://` or a path           |
-| `S3_DOMAIN`            | Different storage hostname, without a scheme or path |
-| `ACME_EMAIL`           | Your real email for certificate administration       |
-| `CADDY_EDITOR_DOMAIN`  | Separate editor hostname, without a scheme or path   |
-| `CADDY_EDITOR_PASSWORD_HASH` | Bcrypt hash of a separate administrator password |
-| `POSTGRES_PASSWORD`    | Newly generated database password                    |
-| `BETTER_AUTH_SECRET`   | Newly generated, persistent auth secret              |
-| `S3_ACCESS_KEY_ID`     | Newly generated storage access key                   |
-| `S3_SECRET_ACCESS_KEY` | Separately generated storage secret                  |
-| `RESEND_API_KEY`       | Your existing Resend API key                         |
-| `EMAIL_FROM`           | Your existing verified Resend sender                 |
-| `OWNER_EMAIL`          | Your real owner email                                |
+| Variable                     | Value                                                |
+| ---------------------------- | ---------------------------------------------------- |
+| `APP_DOMAIN`                 | App hostname, without `https://` or a path           |
+| `S3_DOMAIN`                  | Different storage hostname, without a scheme or path |
+| `ACME_EMAIL`                 | Your real email for certificate administration       |
+| `CADDY_EDITOR_DOMAIN`        | Separate editor hostname, without a scheme or path   |
+| `CADDY_EDITOR_PASSWORD_HASH` | Bcrypt hash of a separate administrator password     |
+| `POSTGRES_PASSWORD`          | Newly generated database password                    |
+| `BETTER_AUTH_SECRET`         | Newly generated, persistent auth secret              |
+| `S3_ACCESS_KEY_ID`           | Newly generated storage access key                   |
+| `S3_SECRET_ACCESS_KEY`       | Separately generated storage secret                  |
+| `RESEND_API_KEY`             | Your existing Resend API key                         |
+| `EMAIL_FROM`                 | Your existing verified Resend sender                 |
+| `OWNER_EMAIL`                | Your real owner email                                |
 
 A minimal production `.env` looks like this (replace every placeholder):
 
