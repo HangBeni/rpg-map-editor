@@ -18,12 +18,14 @@ export function SessionUnavailable({
 }) {
   const { t, i18n } = useLingui();
   const { trpc, queryClient } = useRouteContext({ from: '/_protected' });
-  const statusQuery = useQuery({
-    ...trpc.gameSession.status.queryOptions({ sessionId }),
-    staleTime: 0,
-    retry: false,
-    placeholderData: undefined,
-  });
+  const statusQuery = useQuery(
+    trpc.gameSession.status.queryOptions(
+      {
+        sessionId,
+      },
+      { placeholderData: undefined }
+    )
+  );
   const { mutate: clear } = useMutation({
     mutationFn: () => clearActiveSession({ data: { sessionId } }),
     onSuccess: async () => {

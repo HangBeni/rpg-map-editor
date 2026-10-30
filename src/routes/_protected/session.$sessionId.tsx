@@ -1,12 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   redirect,
   useRouter,
   type ErrorComponentProps,
 } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
@@ -21,16 +21,26 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
   ssr: false,
   validateSearch: sessionSearchSchema,
   loaderDeps: ({ search }) => ({ map: search.map }),
-  staleTime: 0,
   beforeLoad: async ({
     context: { auth, trpc, queryClient },
     params: { sessionId },
     search,
+    preload,
   }) => {
     if (!auth) throw redirect({ to: '/login' });
+    // Hover preloads must not join, renew activity, or change the active-session cookie.
+    if (!preload) {
+      await joinGameSession({ data: { sessionId } });
+      await queryClient.invalidateQueries({ queryKey: ['active-session'] });
+    }
     // Always recheck membership/expiry; a cached session or query parameter grants no access.
     const session = await queryClient.query(
-      trpc.gameSession.get.queryOptions({ sessionId }, { staleTime: 0 })
+      trpc.gameSession.get.queryOptions(
+        { sessionId },
+        {
+          staleTime: 0,
+        }
+      )
     );
     // Only the GM/owner can navigate freely; players and viewers always follow the shared map.
     const isGm = session.role === 'owner' || session.role === 'gm';
@@ -39,14 +49,12 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
       : session.currentMapId;
     if (!mapId || !session.maps.some((map) => map.id === mapId))
       throw new Error('Map does not belong to this session');
+
     await queryClient.query(
-      trpc.map.getMapById.queryOptions(
-        {
-          id: mapId,
-          includeChunks: false,
-        },
-        { staleTime: 0 }
-      )
+      trpc.map.getMapById.queryOptions({
+        id: mapId,
+        includeChunks: false,
+      })
     );
   },
   component: SessionPage,
@@ -78,31 +86,13 @@ function SessionContent({ sessionId }: { sessionId: string }) {
   const search = Route.useSearch();
   const [sessionToolbarOpen, setSessionToolbarOpen] = useState(false);
   const sessionQuery = useQuery(
-    trpc.gameSession.get.queryOptions({ sessionId }, {
-      retry: false,
-      refetchOnWindowFocus: 'always',
-    })
+    trpc.gameSession.get.queryOptions(
+      { sessionId },
+      {
+        refetchOnWindowFocus: 'always',
+      }
+    )
   );
-  const {
-    mutate: join,
-    isSuccess: joined,
-    error: joinError,
-  } = useMutation({
-    mutationFn: (input: { sessionId: string }) =>
-      joinGameSession({ data: input }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries(
-        trpc.gameSession.get.queryOptions({ sessionId })
-      );
-      await queryClient.invalidateQueries({ queryKey: ['active-session'] });
-    },
-  });
-  const joinStarted = useRef(false);
-  useEffect(() => {
-    if (joinStarted.current) return;
-    joinStarted.current = true;
-    join({ sessionId });
-  }, [join, sessionId]);
 
   const session = sessionQuery.data;
   const isGm = session?.role === 'owner' || session?.role === 'gm';
@@ -113,10 +103,7 @@ function SessionContent({ sessionId }: { sessionId: string }) {
     mapId: mapId ?? undefined,
     sessionId,
     enabled:
-      joined &&
-      !sessionQuery.isError &&
-      !joinError &&
-      !!session?.maps.some((map) => map.id === mapId),
+      !sessionQuery.isError && !!session?.maps.some((map) => map.id === mapId),
   });
 
   const expiresInMs = session?.expiresInMs;
@@ -135,24 +122,24 @@ function SessionContent({ sessionId }: { sessionId: string }) {
     return () => clearTimeout(timeout);
   }, [expiresInMs, sessionUpdatedAt, queryClient, sessionId, trpc]);
 
+  const accessDenied =
+    sessionQuery.error?.data?.code === 'FORBIDDEN' ||
+    sessionQuery.error?.data?.code === 'UNAUTHORIZED';
   useEffect(() => {
-    if (sessionQuery.isError || joinError)
-      void dbClient.cleanup().catch(console.error);
-  }, [dbClient, sessionQuery.isError, joinError]);
+    if (accessDenied) void dbClient.cleanup().catch(console.error);
+  }, [dbClient, accessDenied]);
 
-  if (sessionQuery.isError || joinError)
+  if (sessionQuery.isError)
     return (
       <SessionUnavailable
         sessionId={sessionId}
-        errorMessage={sessionQuery.error?.message ?? joinError?.message}
+        errorMessage={sessionQuery.error.message}
         onRetry={async () => {
-          const refresh = sessionQuery.refetch();
-          join({ sessionId });
-          await refresh;
+          await sessionQuery.refetch();
         }}
       />
     );
-  if (!joined || !session) return <Loader />;
+  if (!session) return <Loader />;
   if (!mapId || !session.maps.some((map) => map.id === mapId))
     return <p role='alert'>{t`Map does not belong to this session`}</p>;
 
