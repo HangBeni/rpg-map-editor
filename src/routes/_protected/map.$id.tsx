@@ -1,9 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { cleanupInactiveMapCollections } from '@/collections/map-editor';
 import { getMapNotesCollection } from '@/collections/notes';
 import { getMapTokenInstancesCollection } from '@/collections/token-instances';
-import { getMapTokenTemplateReferencesCollection } from '@/collections/token-template-references';
 import { getTokenTemplatesCollection } from '@/collections/token-templates';
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import MapEditor from '@/components/pages/map/editor';
@@ -13,7 +11,7 @@ import { useCollectionSync } from '@/hooks/use-collection-sync';
 export const Route = createFileRoute('/_protected/map/$id')({
   ssr: false,
   beforeLoad: async ({
-    context: { auth, queryClient, trpc, trpcClient },
+    context: { auth, queryClient, dbClient, trpc, trpcClient },
     params: { id },
     preload,
   }) => {
@@ -26,6 +24,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
         await getTokenTemplatesCollection({
           trpcClient,
           queryClient,
+          dbClient,
           userId: auth.user.id,
         }).preload();
       }
@@ -50,6 +49,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
     const tokenTemplatesCollection = getTokenTemplatesCollection({
       trpcClient,
       queryClient,
+      dbClient,
       userId: auth.user.id,
     });
 
@@ -57,6 +57,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
       mapId: id,
       trpcClient,
       queryClient,
+      dbClient,
       userId: auth.user.id,
     };
 
@@ -64,7 +65,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
     const tokenInstancesCollection =
       getMapTokenInstancesCollection(collectionOptions);
     const tokenTemplateReferencesCollection =
-      getMapTokenTemplateReferencesCollection(collectionOptions);
+      getTokenTemplatesCollection(collectionOptions);
 
     await Promise.all([
       tokenTemplatesCollection.preload(),
@@ -85,27 +86,12 @@ export const Route = createFileRoute('/_protected/map/$id')({
       }
     }
   },
-  loader: ({ params: { id } }) => ({ newMap: id === '_new', id }),
-  onEnter: async ({ context: { auth }, params: { id } }) => {
-    await cleanupInactiveMapCollections(
-      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined,
-      auth?.user.id
-    );
-  },
-  onStay: async ({ context: { auth }, params: { id } }) => {
-    await cleanupInactiveMapCollections(
-      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined,
-      auth?.user.id
-    );
-  },
-  onLeave: async () => {
-    await cleanupInactiveMapCollections(undefined);
-  },
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { id, newMap } = Route.useLoaderData();
+  const { id } = Route.useParams();
+  const newMap = id === '_new';
   const sync = useCollectionSync({ mapId: newMap ? undefined : id });
 
   return (

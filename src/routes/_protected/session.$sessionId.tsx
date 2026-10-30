@@ -8,7 +8,6 @@ import {
 } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 
-import { cleanupInactiveMapCollections } from '@/collections/map-editor';
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
 import { SessionToolbar } from '@/components/pages/map/session/session-toolbar';
@@ -50,7 +49,6 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
       )
     );
   },
-  onLeave: () => cleanupInactiveMapCollections(undefined),
   component: SessionPage,
   errorComponent: SessionRouteError,
 });
@@ -76,7 +74,7 @@ function SessionPage() {
 
 function SessionContent({ sessionId }: { sessionId: string }) {
   const { t } = useLingui();
-  const { trpc, queryClient, auth } = Route.useRouteContext();
+  const { trpc, queryClient, dbClient } = Route.useRouteContext();
   const search = Route.useSearch();
   const [sessionToolbarOpen, setSessionToolbarOpen] = useState(false);
   const sessionQuery = useQuery(
@@ -138,16 +136,9 @@ function SessionContent({ sessionId }: { sessionId: string }) {
   }, [expiresInMs, sessionUpdatedAt, queryClient, sessionId, trpc]);
 
   useEffect(() => {
-    if (sessionQuery.isError || joinError) {
-      void cleanupInactiveMapCollections(undefined);
-      return;
-    }
-    if (mapId && auth)
-      cleanupInactiveMapCollections(
-        { mapId, userId: auth.user.id },
-        auth.user.id
-      );
-  }, [mapId, auth, sessionQuery.isError, joinError]);
+    if (sessionQuery.isError || joinError)
+      void dbClient.cleanup().catch(console.error);
+  }, [dbClient, sessionQuery.isError, joinError]);
 
   if (sessionQuery.isError || joinError)
     return (

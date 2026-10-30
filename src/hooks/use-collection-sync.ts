@@ -3,7 +3,6 @@ import { useRouteContext } from '@tanstack/react-router';
 import { useSubscription } from '@trpc/tanstack-react-query';
 import { useState } from 'react';
 
-import { cleanupInactiveMapCollections } from '@/collections/map-editor';
 import { getMapNotesCollection } from '@/collections/notes';
 import { getMapTokenInstancesCollection } from '@/collections/token-instances';
 import { getAudioPeerId } from '@/utils/audio-peer';
@@ -18,7 +17,7 @@ export function useCollectionSync({
   sessionId?: string;
   enabled?: boolean;
 } = {}) {
-  const { auth, trpc, trpcClient, queryClient } = useRouteContext({
+  const { auth, trpc, trpcClient, queryClient, dbClient } = useRouteContext({
     from: '/_protected',
   });
   const active = enabled && !!auth;
@@ -45,8 +44,12 @@ export function useCollectionSync({
     const matches = (channel: string) =>
       event.channel === null || event.channel === channel;
     const pending: Promise<unknown>[] = [];
-    const invalidate = (queryKey: readonly unknown[]) => {
-      pending.push(queryClient.invalidateQueries({ queryKey }));
+    const invalidate = (...queryKeys: (readonly unknown[])[]) => {
+      pending.push(
+        ...queryKeys.map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey })
+        )
+      );
     };
     if (currentMapId) {
       const options = {
@@ -54,6 +57,7 @@ export function useCollectionSync({
         userId: auth.user.id,
         trpcClient,
         queryClient,
+        dbClient,
       };
       if (matches(RefetchChannel.mapTokens(currentMapId))) {
         pending.push(
@@ -72,8 +76,10 @@ export function useCollectionSync({
         invalidate(['collection', 'references', auth.user.id, currentMapId]);
       }
       if (matches(RefetchChannel.mapDetails(currentMapId))) {
-        invalidate(trpc.map.getMapById.pathKey());
-        invalidate(trpc.map.sharedWith.queryKey(currentMapId));
+        invalidate(
+          trpc.map.getMapById.pathKey(),
+          trpc.map.sharedWith.queryKey(currentMapId)
+        );
         if (sessionId) invalidate(trpc.gameSession.get.queryKey({ sessionId }));
       }
       if (matches(RefetchChannel.mapChunks(currentMapId)))
@@ -83,14 +89,13 @@ export function useCollectionSync({
           trpc.gmHelperNote.listForMap.queryKey({ mapId: currentMapId })
         );
       }
-      if (
-        sessionId &&
-        matches(RefetchChannel.mapGmPresentation(currentMapId))
-      ) {
-        invalidate(trpc.gmSessionCue.getState.queryKey({ sessionId }));
+      if (matches(RefetchChannel.mapGmPresentation(currentMapId))) {
+        invalidate(
+          sessionId
+            ? trpc.gmSessionCue.getState.queryKey({ sessionId })
+            : trpc.gmSessionCue.getState.pathKey()
+        );
       }
-      if (matches(RefetchChannel.mapGmPresentation(currentMapId)) && !sessionId)
-        invalidate(trpc.gmSessionCue.getState.pathKey());
       if (event.presence !== undefined) {
         queryClient.setQueryData(
           ['map-presence', auth.user.id, currentMapId],
@@ -99,8 +104,10 @@ export function useCollectionSync({
       }
     }
     if (matches(RefetchChannel.tileLibrary)) {
-      invalidate(trpc.tileDefinition.list.pathKey());
-      invalidate(trpc.tileDefinition.sharedWith.pathKey());
+      invalidate(
+        trpc.tileDefinition.list.pathKey(),
+        trpc.tileDefinition.sharedWith.pathKey()
+      );
     }
     try {
       await Promise.all(pending);
@@ -136,7 +143,7 @@ export function useCollectionSync({
         )
           return;
         void (async () => {
-          await cleanupInactiveMapCollections(undefined);
+          await dbClient.cleanup();
           if (mapId)
             queryClient.removeQueries({
               queryKey: ['map-presence', auth?.user.id, mapId],

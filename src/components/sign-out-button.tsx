@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 import { ArrowUpLeft } from 'lucide-react';
 
 import { authClient } from '@/auth-client';
@@ -11,6 +11,7 @@ import { cn } from '@/utils';
 export default function SignOutButton() {
   const { t } = useLingui();
   const navigate = useNavigate();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   return (
@@ -21,6 +22,7 @@ export default function SignOutButton() {
       onClick={async () => {
         await authClient.signOut(undefined, {
           onSuccess: async () => {
+            await router.options.context.dbClient.cleanup();
             await queryClient.setQueryData(['user'], null);
             await navigate({
               to: '/',

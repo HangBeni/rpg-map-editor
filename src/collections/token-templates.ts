@@ -1,77 +1,60 @@
 import { queryCollectionOptions } from '@tanstack/query-db-collection';
-import { createCollection } from '@tanstack/react-db';
+import { collectionOptions, type DbClient } from '@tanstack/react-db';
 import type { QueryClient } from '@tanstack/react-query';
 import type { TRPCClient } from '@trpc/client';
 
 import { tokenTemplateWithAssetSchema } from '@/db/schemas/token-template/validation';
 import type { AppRouter } from '@/trpc/routers';
 
-const collections = new Map<string, TokenTemplatesCollection>();
-
 /**
- * TanStack DB collection of token templates available to the editor (the
- * user's own plus shared ones). Mirrors `tokenTemplate.listForEditor` and
- * refreshes on the global `tokenTemplateList` channel. No local mutation
- * handlers: template edits go through the template management UI. Scoped per
- * user because the visible set depends on ownership.
+ * Without mapId, loads the user's available token library. With mapId, loads
+ * templates referenced by that map, including ones outside the user's library.
+ * Each source keeps its own collection and query cache key.
  */
-export function createTokenTemplatesCollection({
+export function getTokenTemplatesCollection({
   trpcClient,
   queryClient,
+  dbClient,
   userId,
+  mapId,
 }: {
   trpcClient: TRPCClient<AppRouter>;
   queryClient: QueryClient;
+  dbClient: DbClient;
   userId: string;
+  mapId?: string;
 }) {
-  return createCollection(
-    queryCollectionOptions({
-      queryKey: ['collection', 'templates', userId],
-      queryClient,
-      queryFn: ({ signal }) =>
-        trpcClient.tokenTemplate.listForEditor.query(undefined, { signal }),
-      gcTime: 0,
-      staleTime: Infinity,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
-      getKey: (row) => row.id,
-      schema: tokenTemplateWithAssetSchema,
-      compare: (first, second) =>
-        first.metadata.type.localeCompare(second.metadata.type) ||
-        first.name.localeCompare(second.name) ||
-        first.id.localeCompare(second.id),
-    })
+  const scope =
+    mapId === undefined ? ['templates', userId] : ['references', userId, mapId];
+  return dbClient.collection(
+    collectionOptions(JSON.stringify(scope), () =>
+      queryCollectionOptions({
+        queryKey: ['collection', ...scope],
+        queryClient,
+        queryFn: ({ signal }) =>
+          mapId === undefined
+            ? trpcClient.tokenTemplate.listForEditor.query(undefined, {
+                signal,
+              })
+            : trpcClient.tokenTemplate.listReferencedByMap.query(
+                { mapId },
+                { signal }
+              ),
+        gcTime: 0,
+        staleTime: Infinity,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        getKey: (row) => row.id,
+        schema: tokenTemplateWithAssetSchema,
+        compare: (first, second) =>
+          first.metadata.type.localeCompare(second.metadata.type) ||
+          first.name.localeCompare(second.name) ||
+          first.id.localeCompare(second.id),
+      })
+    )
   );
 }
 
 export type TokenTemplatesCollection = ReturnType<
-  typeof createTokenTemplatesCollection
+  typeof getTokenTemplatesCollection
 >;
-
-/**
- * Get (or create) the shared token templates collection for a user.
- * Memoized so the route loader and editor hooks share one live collection.
- */
-export function getTokenTemplatesCollection(options: {
-  trpcClient: TRPCClient<AppRouter>;
-  queryClient: QueryClient;
-  userId: string;
-}) {
-  const existing = collections.get(options.userId);
-  if (existing) return existing;
-  const collection = createTokenTemplatesCollection(options);
-  collections.set(options.userId, collection);
-  return collection;
-}
-
-/**
- * Destroy all token templates collections except `userId`. Called on editor
- * route enter/leave so abandoned users release their query observers and rows.
- */
-export async function cleanupTokenTemplatesCollectionsExcept(userId?: string) {
-  for (const [key, collection] of collections) {
-    if (key === userId) continue;
-    collections.delete(key);
-    await collection.cleanup({ dependents: true });
-  }
-}

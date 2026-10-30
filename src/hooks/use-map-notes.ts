@@ -20,7 +20,7 @@ export function useMapNotes({ mapId, accessRole }: UseMapNotesOptions): {
   notesByPosition: ReadonlyMap<string, Note[]>;
   notesCollection: MapNotesCollection | null;
 } {
-  const { auth, trpcClient, queryClient } = useRouteContext({
+  const { auth, trpcClient, queryClient, dbClient } = useRouteContext({
     from: '/_protected',
   });
   const userId = auth?.user.id;
@@ -32,9 +32,10 @@ export function useMapNotes({ mapId, accessRole }: UseMapNotesOptions): {
       mapId,
       trpcClient,
       queryClient,
+      dbClient,
       userId,
     });
-  }, [mapId, trpcClient, queryClient, userId]);
+  }, [mapId, trpcClient, queryClient, dbClient, userId]);
 
   const liveNotes = useLiveQuery({
     query: (query) => {

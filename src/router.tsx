@@ -1,6 +1,7 @@
 import type { I18n } from '@lingui/core';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
+import { DbClient } from '@tanstack/react-db';
 import type { QueryClient } from '@tanstack/react-query';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
@@ -50,6 +51,7 @@ export const getRequestHeaders = createIsomorphicFn()
 export type TRPCProxy = TRPCOptionsProxy<AppRouter>;
 export interface RouterAppContext {
   queryClient: QueryClient;
+  dbClient: DbClient;
   trpc: TRPCProxy;
   trpcClient: TRPCClient<AppRouter>;
   auth: AuthType | null;
@@ -65,6 +67,7 @@ const dehydrate = createServerOnlyFn(() => {
 
 export function getRouter() {
   const queryClient = makeQueryClient();
+  const dbClient = new DbClient();
 
   const trpcClient = createTRPCClient<AppRouter>({
     links: [
@@ -107,7 +110,7 @@ export function getRouter() {
 
   const router = createTanStackRouter({
     routeTree,
-    context: { queryClient, trpc, trpcClient, i18n, auth: null },
+    context: { queryClient, dbClient, trpc, trpcClient, i18n, auth: null },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: DefaultCatchBoundary,

@@ -6,7 +6,6 @@ import {
   getMapTokenInstancesCollection,
   type MapTokenInstancesCollection,
 } from '@/collections/token-instances';
-import { getMapTokenTemplateReferencesCollection } from '@/collections/token-template-references';
 import { getTokenTemplatesCollection } from '@/collections/token-templates';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
@@ -29,7 +28,7 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
   tokenTemplatesById: ReadonlyMap<string, TokenTemplateWithAsset>;
   tokens: PlacedToken[];
 } {
-  const { auth, trpcClient, queryClient } = useRouteContext({
+  const { auth, trpcClient, queryClient, dbClient } = useRouteContext({
     from: '/_protected',
   });
   const mapId = newMap ? undefined : map?.id;
@@ -45,20 +44,22 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
       mapId,
       trpcClient,
       queryClient,
+      dbClient,
       userId,
     });
-  }, [mapId, trpcClient, queryClient, userId]);
+  }, [mapId, trpcClient, queryClient, dbClient, userId]);
 
   const tokenTemplateReferencesCollection = useMemo(() => {
     if (!mapId || !userId) return null;
 
-    return getMapTokenTemplateReferencesCollection({
+    return getTokenTemplatesCollection({
       mapId,
       trpcClient,
       queryClient,
+      dbClient,
       userId,
     });
-  }, [mapId, trpcClient, queryClient, userId]);
+  }, [mapId, trpcClient, queryClient, dbClient, userId]);
 
   const tokenTemplatesCollection = useMemo(
     () =>
@@ -66,10 +67,11 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
         ? getTokenTemplatesCollection({
             trpcClient,
             queryClient,
+            dbClient,
             userId: userId ?? '',
           })
         : null,
-    [trpcClient, queryClient, userId, needsTokenLibrary]
+    [trpcClient, queryClient, dbClient, userId, needsTokenLibrary]
   );
 
   const liveTokenInstances = useLiveQuery({
