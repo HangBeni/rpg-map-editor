@@ -83,11 +83,15 @@ export function GmHelperNoteDialog({
   );
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  const mediaQuery = useQuery({
-    ...trpc.gmHelperNote.getMedia.queryOptions({ id: note?.id ?? '' }),
-    enabled: !!note && note.kind !== 'text',
-    retry: false,
-  });
+  const mediaQuery = useQuery(
+    trpc.gmHelperNote.getMedia.queryOptions(
+      { id: note?.id ?? '' },
+      {
+        enabled: !!note && note.kind !== 'text',
+        retry: false,
+      }
+    )
+  );
   const { selection, setSelection, setTextElement } = useGmNoteSelection(
     note,
     editing

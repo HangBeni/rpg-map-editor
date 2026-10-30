@@ -41,13 +41,17 @@ export function GmSessionPresentation({
   const { queryClient, trpc } = useRouteContext({
     from: '/_protected',
   });
-  const query = useQuery({
-    ...trpc.gmSessionCue.getState.queryOptions({ sessionId }),
-    retry: false,
-    // Driven by the session screen's subscription (which invalidates this query on
-    // `:gmPresentation` changes), so a window-focus refetch is redundant and made the
-    // GM panel reload on every refocus.
-  });
+  const query = useQuery(
+    trpc.gmSessionCue.getState.queryOptions(
+      { sessionId },
+      {
+        retry: false,
+        // Driven by the session screen's subscription (which invalidates this query on
+        // `:gmPresentation` changes), so a window-focus refetch is redundant and made the
+        // GM panel reload on every refocus.
+      }
+    )
+  );
   const refresh = async () =>
     await queryClient.invalidateQueries(
       trpc.gmSessionCue.getState.queryOptions({ sessionId })

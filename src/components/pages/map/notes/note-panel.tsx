@@ -260,13 +260,15 @@ export function NoteComposer({
     if (value !== 'custom') setSearchText('');
   };
 
-  const { data: users } = useQuery({
-    ...trpc.user.search.queryOptions(
-      debouncedSearch ? { search: debouncedSearch } : {}
-    ),
-    enabled: showUserPicker,
-    placeholderData: keepPreviousData,
-  });
+  const { data: users } = useQuery(
+    trpc.user.search.queryOptions(
+      debouncedSearch ? { search: debouncedSearch } : {},
+      {
+        enabled: showUserPicker,
+        placeholderData: keepPreviousData,
+      }
+    )
+  );
 
   const visibilityOptions = [
     { label: t`Public`, ownerGmOnly: false, value: 'players' as const },

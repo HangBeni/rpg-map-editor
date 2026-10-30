@@ -303,10 +303,11 @@ export function EditorSidebarContent({
   const { trpc } = useRouteContext({
     from: '/_protected',
   });
-  const { data: members } = useQuery({
-    ...trpc.map.sharedWith.queryOptions(map?.id ?? ''),
-    enabled: !!map,
-  });
+  const { data: members } = useQuery(
+    trpc.map.sharedWith.queryOptions(map?.id ?? '', {
+      enabled: !!map,
+    })
+  );
   const sharedCount = Math.max((members?.length ?? 1) - 1, 0);
 
   const [editingNote, setEditingNote] = useState<Note | null>(null);

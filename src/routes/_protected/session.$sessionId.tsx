@@ -30,10 +30,9 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
   }) => {
     if (!auth) throw redirect({ to: '/login' });
     // Always recheck membership/expiry; a cached session or query parameter grants no access.
-    const session = await queryClient.query({
-      ...trpc.gameSession.get.queryOptions({ sessionId }),
-      staleTime: 0,
-    });
+    const session = await queryClient.query(
+      trpc.gameSession.get.queryOptions({ sessionId }, { staleTime: 0 })
+    );
     // Only the GM/owner can navigate freely; players and viewers always follow the shared map.
     const isGm = session.role === 'owner' || session.role === 'gm';
     const mapId = isGm
@@ -41,13 +40,15 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
       : session.currentMapId;
     if (!mapId || !session.maps.some((map) => map.id === mapId))
       throw new Error('Map does not belong to this session');
-    await queryClient.query({
-      ...trpc.map.getMapById.queryOptions({
-        id: mapId,
-        includeChunks: false,
-      }),
-      staleTime: 0,
-    });
+    await queryClient.query(
+      trpc.map.getMapById.queryOptions(
+        {
+          id: mapId,
+          includeChunks: false,
+        },
+        { staleTime: 0 }
+      )
+    );
   },
   onLeave: () => cleanupInactiveMapCollections(undefined),
   component: SessionPage,
@@ -78,11 +79,12 @@ function SessionContent({ sessionId }: { sessionId: string }) {
   const { trpc, queryClient, auth } = Route.useRouteContext();
   const search = Route.useSearch();
   const [sessionToolbarOpen, setSessionToolbarOpen] = useState(false);
-  const sessionQuery = useQuery({
-    ...trpc.gameSession.get.queryOptions({ sessionId }),
-    retry: false,
-    refetchOnWindowFocus: 'always',
-  });
+  const sessionQuery = useQuery(
+    trpc.gameSession.get.queryOptions({ sessionId }, {
+      retry: false,
+      refetchOnWindowFocus: 'always',
+    })
+  );
   const {
     mutate: join,
     isSuccess: joined,

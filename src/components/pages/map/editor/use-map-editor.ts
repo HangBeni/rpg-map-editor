@@ -108,17 +108,15 @@ export function useMapEditor({
     ...(viewportRange ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 }),
   };
   const { data, isPending, isError, isSuccess, refetch, isFetching } = useQuery(
-    {
-      ...trpc.map.getChunks.queryOptions(chunkInput, {
-        trpc: { abortOnUnmount: true },
-      }),
+    trpc.map.getChunks.queryOptions(chunkInput, {
+      trpc: { abortOnUnmount: true },
       enabled: !!map && !!viewportRange && !newMap && loadTiles,
       placeholderData: keepPreviousData,
       staleTime: playMode ? 0 : Infinity,
       gcTime: 5 * 60 * 1000,
       refetchOnWindowFocus: 'always',
       refetchOnReconnect: 'always',
-    }
+    })
   );
   const [tool, setTool] = useState<EditorTool>('select');
   const changeTool = useCallback(
@@ -130,10 +128,11 @@ export function useMapEditor({
   );
   const fog = useMapFog(map, changeTool);
   const [activeTileId, setActiveTileId] = useState<string | null>(null);
-  const tileDefinitionsQuery = useQuery({
-    ...trpc.tileDefinition.list.queryOptions(),
-    enabled: !playMode,
-  });
+  const tileDefinitionsQuery = useQuery(
+    trpc.tileDefinition.list.queryOptions(undefined, {
+      enabled: !playMode,
+    })
+  );
   const tileDefinitions = tileDefinitionsQuery.data ?? [];
   const activeTile =
     tileDefinitions.find((tile) => tile.id === activeTileId) ?? null;

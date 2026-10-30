@@ -38,10 +38,14 @@ export function TileShareDialog({
   const shared = useQuery(
     trpc.tileDefinition.sharedWith.queryOptions({ tileId: tile.id })
   );
-  const users = useQuery({
-    ...trpc.user.search.queryOptions({ search: debouncedSearch }),
-    placeholderData: keepPreviousData,
-  });
+  const users = useQuery(
+    trpc.user.search.queryOptions(
+      { search: debouncedSearch },
+      {
+        placeholderData: keepPreviousData,
+      }
+    )
+  );
   const access = useMutation(
     trpc.tileDefinition.setAccess.mutationOptions({
       onSuccess: async () => {

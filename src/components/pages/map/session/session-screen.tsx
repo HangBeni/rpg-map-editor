@@ -118,10 +118,14 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
           const previousMapId = queryClient.getQueryData(options.queryKey)?.map
             .id;
           const updated = refreshState
-            ? await queryClient.query({
-                ...trpc.sessionScreen.getState.queryOptions({ sessionId }),
-                staleTime: 0,
-              })
+            ? await queryClient.query(
+                trpc.sessionScreen.getState.queryOptions(
+                  { sessionId },
+                  {
+                    staleTime: 0,
+                  }
+                )
+              )
             : undefined;
           if (updated && updated.map.id !== previousMapId) {
             refreshChunks = true;
@@ -204,16 +208,20 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   }, [map?.id, finishDrag]);
 
   const lastChunkMapId = useRef<string | null>(null);
-  const chunks = useQuery({
-    ...trpc.sessionScreen.getChunks.queryOptions({
-      sessionId,
-      mapId: map?.id ?? '',
-      ...(range ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 }),
-    }),
-    placeholderData: (previousData) =>
-      lastChunkMapId.current === map?.id ? previousData : undefined,
-    enabled: !!map && !!range && connected && !!state?.showTiles,
-  });
+  const chunks = useQuery(
+    trpc.sessionScreen.getChunks.queryOptions(
+      {
+        sessionId,
+        mapId: map?.id ?? '',
+        ...(range ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 }),
+      },
+      {
+        placeholderData: (previousData) =>
+          lastChunkMapId.current === map?.id ? previousData : undefined,
+        enabled: !!map && !!range && connected && !!state?.showTiles,
+      }
+    )
+  );
 
   useEffect(() => {
     if (chunks.isSuccess) lastChunkMapId.current = map?.id ?? null;

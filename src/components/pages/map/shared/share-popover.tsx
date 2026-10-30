@@ -48,11 +48,15 @@ export function SharePopover({
     }
   };
 
-  const { data: users } = useQuery({
-    ...trpc.user.search.queryOptions({ search: debouncedSearch }),
-    enabled: open,
-    placeholderData: keepPreviousData,
-  });
+  const { data: users } = useQuery(
+    trpc.user.search.queryOptions(
+      { search: debouncedSearch },
+      {
+        enabled: open,
+        placeholderData: keepPreviousData,
+      }
+    )
+  );
   const { mutateAsync: share, isPending: sharing } = useMutation(
     trpc.map.share.mutationOptions()
   );
@@ -65,14 +69,19 @@ export function SharePopover({
   const { mutateAsync: revokeMember, isPending: revoking } = useMutation(
     trpc.gameSession.revoke.mutationOptions()
   );
-  const { data: session } = useQuery({
-    ...trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' }),
-    enabled: open && !!sessionId,
-  });
-  const { data: sharedMembers } = useQuery({
-    ...trpc.map.sharedWith.queryOptions(mapId),
-    enabled: open && !sessionId,
-  });
+  const { data: session } = useQuery(
+    trpc.gameSession.get.queryOptions(
+      { sessionId: sessionId ?? '' },
+      {
+        enabled: open && !!sessionId,
+      }
+    )
+  );
+  const { data: sharedMembers } = useQuery(
+    trpc.map.sharedWith.queryOptions(mapId, {
+      enabled: open && !sessionId,
+    })
+  );
   const busy = sharing || inviting || changingRole || revoking;
   const roles = sessionId
     ? SHARE_ROLES.filter((role) => role !== 'gm')

@@ -41,15 +41,23 @@ export function SessionMembersDialog({
   const [userIds, setUserIds] = useState<string[]>([]);
   const debouncedSearch = useDebounce(searchText, 300);
 
-  const { data: session } = useQuery({
-    ...trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' }),
-    enabled: open && !!sessionId,
-  });
-  const { data: users } = useQuery({
-    ...trpc.user.search.queryOptions({ search: debouncedSearch }),
-    enabled: open,
-    placeholderData: keepPreviousData,
-  });
+  const { data: session } = useQuery(
+    trpc.gameSession.get.queryOptions(
+      { sessionId: sessionId ?? '' },
+      {
+        enabled: open && !!sessionId,
+      }
+    )
+  );
+  const { data: users } = useQuery(
+    trpc.user.search.queryOptions(
+      { search: debouncedSearch },
+      {
+        enabled: open,
+        placeholderData: keepPreviousData,
+      }
+    )
+  );
   const { mutateAsync: invite, isPending: inviting } = useMutation(
     trpc.gameSession.invite.mutationOptions()
   );

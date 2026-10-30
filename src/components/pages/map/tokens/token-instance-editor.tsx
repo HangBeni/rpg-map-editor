@@ -97,10 +97,14 @@ export function TokenInstanceEditor({
   );
   const navigate = useNavigate();
   const canManageOwnership = canManageVisibility && !!sessionId;
-  const { data: session, isError: membersError } = useQuery({
-    ...trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' }),
-    enabled: canManageOwnership,
-  });
+  const { data: session, isError: membersError } = useQuery(
+    trpc.gameSession.get.queryOptions(
+      { sessionId: sessionId ?? '' },
+      {
+        enabled: canManageOwnership,
+      }
+    )
+  );
   const tokenName = getPlacedTokenName(token);
   const userIds = useMemo(
     () => [

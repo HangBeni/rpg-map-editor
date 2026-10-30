@@ -52,11 +52,12 @@ export function SessionList() {
     isFetching,
     refetch,
     isError,
-  } = useQuery({
-    ...trpc.gameSession.list.queryOptions(),
-    refetchOnWindowFocus: 'always',
-    placeholderData: undefined,
-  });
+  } = useQuery(
+    trpc.gameSession.list.queryOptions(undefined, {
+      refetchOnWindowFocus: 'always',
+      placeholderData: undefined,
+    })
+  );
   const activeSessionQuery = useQuery({
     queryKey: ['active-session', auth?.user.id],
     queryFn: () => getActiveSession(),

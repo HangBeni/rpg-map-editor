@@ -25,11 +25,15 @@ export function useMapGmHelpers(
     note: GmHelperNote | null;
     position: DragPoint | null;
   } | null>(null);
-  const query = useQuery({
-    ...trpc.gmHelperNote.listForMap.queryOptions({ mapId: map?.id ?? '' }),
-    enabled: !!map && enabled,
-    retry: false,
-  });
+  const query = useQuery(
+    trpc.gmHelperNote.listForMap.queryOptions(
+      { mapId: map?.id ?? '' },
+      {
+        enabled: !!map && enabled,
+        retry: false,
+      }
+    )
+  );
   const { mutateAsync: moveNote, isPending: moving } = useMutation(
     trpc.gmHelperNote.update.mutationOptions()
   );
