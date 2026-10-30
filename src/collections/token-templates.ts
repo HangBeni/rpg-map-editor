@@ -25,7 +25,7 @@ export function getTokenTemplatesCollection({
   mapId?: string;
 }) {
   const scope =
-    mapId === undefined ? ['templates', userId] : ['references', userId, mapId];
+    mapId === undefined ? ['templates', userId] : ['templates', userId, mapId];
   return dbClient.collection(
     collectionOptions(JSON.stringify(scope), () =>
       queryCollectionOptions({

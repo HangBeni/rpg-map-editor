@@ -41,8 +41,6 @@ export function useCollectionSync({
     currentMapId?: string
   ) => {
     if (!auth || !active) return;
-    const matches = (channel: string) =>
-      event.channel === null || event.channel === channel;
     const pending: Promise<unknown>[] = [];
     const invalidate = (...queryKeys: (readonly unknown[])[]) => {
       pending.push(
@@ -59,42 +57,71 @@ export function useCollectionSync({
         queryClient,
         dbClient,
       };
-      if (matches(RefetchChannel.mapTokens(currentMapId))) {
-        pending.push(
-          getMapTokenInstancesCollection(options).refresh(event.key)
-        );
-      }
-      if (matches(RefetchChannel.mapNotes(currentMapId))) {
-        pending.push(getMapNotesCollection(options).refresh(event.key));
-      }
-      if (
-        matches(RefetchChannel.mapTokenReferences(currentMapId)) ||
-        (event.channel === RefetchChannel.mapTokens(currentMapId) &&
-          !event.key) ||
-        event.channel === RefetchChannel.tokenTemplateList
-      ) {
-        invalidate(['collection', 'references', auth.user.id, currentMapId]);
-      }
-      if (matches(RefetchChannel.mapDetails(currentMapId))) {
-        invalidate(
-          trpc.map.getMapById.pathKey(),
-          trpc.map.sharedWith.queryKey(currentMapId)
-        );
-        if (sessionId) invalidate(trpc.gameSession.get.queryKey({ sessionId }));
-      }
-      if (matches(RefetchChannel.mapChunks(currentMapId)))
-        invalidate(trpc.map.getChunks.pathKey());
-      if (matches(RefetchChannel.mapGmHelpers(currentMapId))) {
-        invalidate(
-          trpc.gmHelperNote.listForMap.queryKey({ mapId: currentMapId })
-        );
-      }
-      if (matches(RefetchChannel.mapGmPresentation(currentMapId))) {
-        invalidate(
-          sessionId
-            ? trpc.gmSessionCue.getState.queryKey({ sessionId })
-            : trpc.gmSessionCue.getState.pathKey()
-        );
+      const refreshReferences = () =>
+        invalidate(['collection', 'templates', auth.user.id, currentMapId]);
+
+      const dispatch = (channel: string) => {
+        switch (channel) {
+          case RefetchChannel.mapTokens(currentMapId):
+            pending.push(
+              getMapTokenInstancesCollection(options).refresh(event.key)
+            );
+            if (event.channel === null || !event.key) refreshReferences();
+            break;
+
+          case RefetchChannel.mapNotes(currentMapId):
+            pending.push(getMapNotesCollection(options).refresh(event.key));
+            break;
+
+          case RefetchChannel.mapTokenReferences(currentMapId):
+            refreshReferences();
+            break;
+
+          case RefetchChannel.tokenTemplateList:
+            invalidate(['collection', 'templates', auth.user.id]);
+            break;
+
+          case RefetchChannel.mapDetails(currentMapId):
+            invalidate(
+              trpc.map.getMapById.pathKey(),
+              trpc.map.sharedWith.queryKey(currentMapId)
+            );
+            if (sessionId)
+              invalidate(trpc.gameSession.get.queryKey({ sessionId }));
+            break;
+
+          case RefetchChannel.mapChunks(currentMapId):
+            invalidate(trpc.map.getChunks.pathKey());
+            break;
+
+          case RefetchChannel.mapGmHelpers(currentMapId):
+            invalidate(
+              trpc.gmHelperNote.listForMap.queryKey({ mapId: currentMapId })
+            );
+            break;
+
+          case RefetchChannel.mapGmPresentation(currentMapId):
+            invalidate(
+              sessionId
+                ? trpc.gmSessionCue.getState.queryKey({ sessionId })
+                : trpc.gmSessionCue.getState.pathKey()
+            );
+            break;
+        }
+      };
+
+      if (event.channel === null) {
+        // Token refresh also invalidates template references during a full refresh.
+        [
+          RefetchChannel.mapTokens(currentMapId),
+          RefetchChannel.mapNotes(currentMapId),
+          RefetchChannel.mapDetails(currentMapId),
+          RefetchChannel.mapChunks(currentMapId),
+          RefetchChannel.mapGmHelpers(currentMapId),
+          RefetchChannel.mapGmPresentation(currentMapId),
+        ].forEach(dispatch);
+      } else {
+        dispatch(event.channel);
       }
       if (event.presence !== undefined) {
         queryClient.setQueryData(
@@ -103,7 +130,10 @@ export function useCollectionSync({
         );
       }
     }
-    if (matches(RefetchChannel.tileLibrary)) {
+    if (
+      event.channel === null ||
+      event.channel === RefetchChannel.tileLibrary
+    ) {
       invalidate(
         trpc.tileDefinition.list.pathKey(),
         trpc.tileDefinition.sharedWith.pathKey()
