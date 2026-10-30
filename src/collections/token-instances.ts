@@ -64,7 +64,6 @@ function createMapTokenInstancesCollection({
           );
           await confirm(token.id);
         }
-        return { refetch: false };
       },
       onUpdate: async ({ transaction }) => {
         if (
@@ -89,7 +88,7 @@ function createMapTokenInstancesCollection({
           await Promise.all(
             transaction.mutations.map(({ original }) => confirm(original.id))
           );
-          return { refetch: false };
+          return;
         }
         for (const { original, changes } of transaction.mutations) {
           await trpcClient.token.update.mutate(
@@ -101,7 +100,6 @@ function createMapTokenInstancesCollection({
           );
           await confirm(original.id);
         }
-        return { refetch: false };
       },
       onDelete: async ({ transaction }) => {
         for (const { original } of transaction.mutations) {
@@ -111,7 +109,6 @@ function createMapTokenInstancesCollection({
           });
           await confirm(original.id);
         }
-        return { refetch: false };
       },
     })
   );
@@ -155,7 +152,7 @@ export async function cleanupMapTokenInstancesCollectionsExcept(
   for (const [key, collection] of collections) {
     if (key === keepKey) continue;
     collections.delete(key);
-    await collection.cleanup();
+    await collection.cleanup({ dependents: true });
   }
 }
 

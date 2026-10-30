@@ -36,16 +36,15 @@ export function useMapNotes({ mapId, accessRole }: UseMapNotesOptions): {
     });
   }, [mapId, trpcClient, queryClient, userId]);
 
-  const liveNotes = useLiveQuery(
-    (query) => {
+  const liveNotes = useLiveQuery({
+    query: (query) => {
       if (!notesCollection || !mapId) return null;
 
       return query
         .from({ note: notesCollection })
         .where(({ note }) => eq(note.mapId, mapId));
     },
-    [mapId, notesCollection]
-  );
+  });
 
   const notes = useMemo(() => {
     if (!accessRole || !userId) return [];

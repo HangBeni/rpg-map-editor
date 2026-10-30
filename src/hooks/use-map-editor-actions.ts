@@ -52,7 +52,7 @@ interface UseMapEditorActionsOptions {
 }
 
 type PersistableTransaction = {
-  isPersisted: { promise: Promise<unknown> };
+  when: (state: 'settled') => Promise<unknown>;
 };
 
 export function useMapEditorActions({
@@ -133,7 +133,7 @@ export function useMapEditorActions({
 
   const watchTransaction = useCallback(
     (transaction: PersistableTransaction) => {
-      void transaction.isPersisted.promise.catch(showActionError);
+      void transaction.when('settled').catch(showActionError);
     },
     [showActionError]
   );
@@ -349,7 +349,7 @@ export function useMapEditorActions({
             draft.updatedAt = new Date();
           }
         );
-        await transaction.isPersisted.promise;
+        await transaction.when('settled');
       } catch (error) {
         showActionError(error);
         throw error;
@@ -479,7 +479,7 @@ export function useMapEditorActions({
             }
           }
         );
-        await transaction.isPersisted.promise;
+        await transaction.when('settled');
       } catch (error) {
         showActionError(error);
         throw error;

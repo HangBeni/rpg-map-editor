@@ -72,6 +72,6 @@ export async function cleanupTokenTemplatesCollectionsExcept(userId?: string) {
   for (const [key, collection] of collections) {
     if (key === userId) continue;
     collections.delete(key);
-    await collection.cleanup();
+    await collection.cleanup({ dependents: true });
   }
 }

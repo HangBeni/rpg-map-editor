@@ -78,7 +78,7 @@ export async function cleanupMapTokenTemplateReferencesCollectionsExcept(
   for (const [key, collection] of collections) {
     if (key === keepKey) continue;
     collections.delete(key);
-    await collection.cleanup();
+    await collection.cleanup({ dependents: true });
   }
 }
 

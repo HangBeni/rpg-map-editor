@@ -60,7 +60,6 @@ function createMapNotesCollection({
           });
           await confirm(note.id);
         }
-        return { refetch: false };
       },
       onUpdate: async ({ transaction }) => {
         for (const { original, changes } of transaction.mutations) {
@@ -74,14 +73,12 @@ function createMapNotesCollection({
           });
           await confirm(original.id);
         }
-        return { refetch: false };
       },
       onDelete: async ({ transaction }) => {
         for (const { original } of transaction.mutations) {
           await trpcClient.note.delete.mutate({ id: original.id });
           await confirm(original.id);
         }
-        return { refetch: false };
       },
     })
   );
@@ -123,7 +120,7 @@ export async function cleanupMapNotesCollectionsExcept(
   for (const [key, collection] of collections) {
     if (key === keepKey) continue;
     collections.delete(key);
-    await collection.cleanup();
+    await collection.cleanup({ dependents: true });
   }
 }
 

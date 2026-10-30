@@ -72,8 +72,8 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
     [trpcClient, queryClient, userId, needsTokenLibrary]
   );
 
-  const liveTokenInstances = useLiveQuery(
-    (query) => {
+  const liveTokenInstances = useLiveQuery({
+    query: (query) => {
       if (!tokenInstancesCollection || !accessRole || !mapId) return null;
 
       return query
@@ -87,16 +87,11 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
           )
         );
     },
-    [accessRole, mapId, tokenInstancesCollection]
-  );
+  });
   const tokenTemplateReferences = useLiveQuery(
-    () => tokenTemplateReferencesCollection,
-    [tokenTemplateReferencesCollection]
+    () => tokenTemplateReferencesCollection
   );
-  const tokenTemplates = useLiveQuery(
-    () => tokenTemplatesCollection,
-    [tokenTemplatesCollection]
-  );
+  const tokenTemplates = useLiveQuery(() => tokenTemplatesCollection);
 
   const tokenTemplatesById = useMemo(() => {
     const templates = new Map<string, TokenTemplateWithAsset>();
@@ -129,10 +124,13 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
   );
 
   return {
-    isTokenDataError:
-      liveTokenInstances.isError ||
-      tokenTemplateReferences.isError ||
-      tokenTemplates.isError,
+    isTokenDataError: [
+      liveTokenInstances,
+      tokenTemplateReferences,
+      tokenTemplates,
+    ].some(
+      (query) => query.isLoadingError || query.isCrashed || query.isSyncError
+    ),
     isTokenDataLoading:
       liveTokenInstances.isLoading ||
       tokenTemplateReferences.isLoading ||
