@@ -1,7 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { getMapNotesCollection } from '@/collections/notes';
-import { getMapTokenInstancesCollection } from '@/collections/token-instances';
+import { preloadMapEditorCollections } from '@/collections/map-editor';
 import { getTokenTemplatesCollection } from '@/collections/token-templates';
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import MapEditor from '@/components/pages/map/editor';
@@ -9,7 +8,6 @@ import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
 import { useCollectionSync } from '@/hooks/use-collection-sync';
 
 export const Route = createFileRoute('/_protected/map/$id')({
-  ssr: false,
   beforeLoad: async ({
     context: { auth, queryClient, dbClient, trpc, trpcClient },
     params: { id },
@@ -46,33 +44,13 @@ export const Route = createFileRoute('/_protected/map/$id')({
       });
     }
 
-    const tokenTemplatesCollection = getTokenTemplatesCollection({
-      trpcClient,
-      queryClient,
-      dbClient,
-      userId: auth.user.id,
-    });
-
-    const collectionOptions = {
+    await preloadMapEditorCollections({
       mapId: id,
       trpcClient,
       queryClient,
       dbClient,
       userId: auth.user.id,
-    };
-
-    const notesCollection = getMapNotesCollection(collectionOptions);
-    const tokenInstancesCollection =
-      getMapTokenInstancesCollection(collectionOptions);
-    const tokenTemplateReferencesCollection =
-      getTokenTemplatesCollection(collectionOptions);
-
-    await Promise.all([
-      tokenTemplatesCollection.preload(),
-      notesCollection.preload(),
-      tokenInstancesCollection.preload(),
-      tokenTemplateReferencesCollection.preload(),
-    ]);
+    });
     if (
       selectedMap &&
       !selectedMap.public &&

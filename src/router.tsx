@@ -1,7 +1,7 @@
 import type { I18n } from '@lingui/core';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { DbClient } from '@tanstack/react-db';
+import { DbClient, DbProvider } from '@tanstack/react-db';
 import type { QueryClient } from '@tanstack/react-query';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
@@ -30,6 +30,7 @@ import { TRPCProvider } from '@/trpc/client';
 import { makeQueryClient } from '@/trpc/query-client';
 import type { AppRouter } from '@/trpc/routers';
 import type { AuthType } from '@/utils/auth-utils';
+import { clientEnv } from '@/utils/client-env';
 import { dynamicActivate } from '@/utils/lingui/i18n';
 import { getLocaleFromRequest } from '@/utils/lingui/i18n.server';
 
@@ -37,7 +38,7 @@ export const getBaseUrl = () => {
   if (typeof window !== 'undefined') {
     return '';
   }
-  return `http://localhost:${process.env.PORT ?? 3000}`;
+  return clientEnv.VITE_PUBLIC_AUTH_BASE_URL.replace(/\/$/, '');
 };
 
 export const getRequestHeaders = createIsomorphicFn()
@@ -58,10 +59,11 @@ export interface RouterAppContext {
   i18n: I18n;
 }
 
-const dehydrate = createServerOnlyFn(() => {
+const dehydrate = createServerOnlyFn((dbClient: DbClient) => {
   const request = getRequest();
   return {
     locale: getLocaleFromRequest(request),
+    dbState: superjson.serialize(dbClient.dehydrate()),
   };
 });
 
@@ -119,18 +121,31 @@ export function getRouter() {
     defaultViewTransition: true,
     scrollRestoration: true,
     defaultStructuralSharing: true,
-    dehydrate,
-    hydrate: (dehydrated) => dynamicActivate(dehydrated.locale),
+    dehydrate: () => dehydrate(dbClient),
+    hydrate: async (dehydrated) => {
+      dbClient.hydrate(superjson.deserialize(dehydrated.dbState));
+      await dynamicActivate(dehydrated.locale);
+    },
     Wrap: (props) => {
       return (
         <I18nProvider i18n={i18n}>
           <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
-            {props.children}
+            <DbProvider client={dbClient}>{props.children}</DbProvider>
           </TRPCProvider>
         </I18nProvider>
       );
     },
   });
+
+  router.serverSsrLifecycle = {
+    onServerSsrAttach: [
+      (serverSsr) => {
+        serverSsr.onCleanup(() => {
+          void dbClient.cleanup().catch(console.error);
+        });
+      },
+    ],
+  };
 
   setupRouterSsrQueryIntegration({
     router,

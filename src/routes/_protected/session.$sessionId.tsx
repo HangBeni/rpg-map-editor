@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 
+import { preloadMapEditorCollections } from '@/collections/map-editor';
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
 import { SessionToolbar } from '@/components/pages/map/session/session-toolbar';
@@ -18,11 +19,10 @@ import { useCollectionSync } from '@/hooks/use-collection-sync';
 import { joinGameSession } from '@/server/join-session';
 
 export const Route = createFileRoute('/_protected/session/$sessionId')({
-  ssr: false,
   validateSearch: sessionSearchSchema,
   loaderDeps: ({ search }) => ({ map: search.map }),
   beforeLoad: async ({
-    context: { auth, trpc, queryClient },
+    context: { auth, trpc, trpcClient, queryClient, dbClient },
     params: { sessionId },
     search,
     preload,
@@ -56,6 +56,12 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
         includeChunks: false,
       })
     );
+    if (!preload) {
+      await preloadMapEditorCollections(
+        { mapId, userId: auth.user.id, trpcClient, queryClient, dbClient },
+        isGm
+      );
+    }
   },
   component: SessionPage,
   errorComponent: SessionRouteError,
