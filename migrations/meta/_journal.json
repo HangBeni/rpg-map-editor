@@ -253,6 +253,13 @@
       "when": 1793002408401,
       "tag": "0035_majestic_queen_noir",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1793528904387,
+      "tag": "0036_complete_sunfire",
+      "breakpoints": true
     }
   ]
 }
