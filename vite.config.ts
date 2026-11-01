@@ -1,5 +1,4 @@
-import { lingui, linguiTransformerBabelPreset } from '@lingui/vite-plugin';
-import babel from '@rolldown/plugin-babel';
+import { lingui } from '@lingui/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { devtools } from '@tanstack/devtools-vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
@@ -19,7 +18,7 @@ export default defineConfig(() => {
     server: { port: env.PORT, host: true, strictPort: true },
     plugins: [
       devtools(),
-      lingui(),
+      lingui({ macroTransform: true }),
       tanstackStart(),
       tailwindcss(),
       nitro({
@@ -33,13 +32,9 @@ export default defineConfig(() => {
         ],
       }),
       viteReact({ compiler: true }),
-      babel({ presets: [linguiTransformerBabelPreset()] }),
     ],
     resolve: {
       tsconfigPaths: true,
-    },
-    ssr: {
-      external: ['better-auth'],
     },
   };
 });
