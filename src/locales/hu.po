@@ -97,6 +97,13 @@ msgstr "{days}n {hours}ó"
 msgid "{hours}h"
 msgstr "{hours}ó"
 
+#. placeholder {0}: describeField(field)
+msgid "{label} is editing {0}. Changes are locked."
+msgstr "{label} éppen szerkeszti: {0}. A módosítások zárolva vannak."
+
+msgid "{label} is editing. Changes are locked."
+msgstr "{label} éppen szerkeszti. A módosítások zárolva vannak."
+
 msgid "{minutes}m"
 msgstr "{minutes}p"
 
@@ -139,6 +146,9 @@ msgstr "Képességek"
 
 msgid "Ability name"
 msgstr "Képesség neve"
+
+msgid "Access"
+msgstr "Hozzáférés"
 
 msgid "Account created! Check your email before signing in."
 msgstr "Fiók létrehozva! Bejelentkezés előtt ellenőrizd az e-mailjeidet."
@@ -340,6 +350,9 @@ msgstr "Beszerzendő"
 msgid "Can edit"
 msgstr "Szerkesztheti"
 
+msgid "Can view"
+msgstr "Megtekintheti"
+
 msgid "Cancel"
 msgstr "Mégse"
 
@@ -537,6 +550,9 @@ msgstr "Nem sikerült menteni a tokensablont"
 msgid "Could not share map"
 msgstr "Nem sikerült megosztani a térképet"
 
+msgid "Could not share template"
+msgstr "Nem sikerült megosztani a sablont"
+
 msgid "Could not start session"
 msgstr "Nem sikerült elindítani a munkamenetet"
 
@@ -593,6 +609,9 @@ msgstr "Jelenlegi jelszó"
 
 msgid "Current password is required"
 msgstr "A jelenlegi jelszó megadása kötelező"
+
+msgid "Custom groups"
+msgstr "Egyedi csoportok"
 
 msgid "Danger zone"
 msgstr "Veszélyzóna"
@@ -746,6 +765,9 @@ msgstr "Token szerkesztése"
 
 msgid "Editing note"
 msgstr "Megjegyzés szerkesztése"
+
+msgid "Editing this sheet"
+msgstr "Szerkeszti ezt a karakterlapot"
 
 msgid "Editor side panel."
 msgstr "Szerkesztő oldalsáv."
@@ -970,6 +992,9 @@ msgstr "Vissza a kezdőlapra"
 msgid "Grid"
 msgstr "Rács"
 
+msgid "Grid size"
+msgstr "Rács mérete"
+
 #. placeholder {0}: dimension(step)
 msgid "Grid spacing: {0}"
 msgstr "Rácsköz: {0}"
@@ -1030,6 +1055,9 @@ msgstr "A ház a környező falcsempék alapján javasolt. Ellenőrizd a nyílá
 
 msgid "Hungarian"
 msgstr "Magyar"
+
+msgid "Icon"
+msgstr "Ikon"
 
 msgid "Icon image"
 msgstr "Ikonkép"
@@ -1452,6 +1480,9 @@ msgstr "A megjegyzés nem található"
 msgid "Notes"
 msgstr "Megjegyzések"
 
+msgid "Notes & tags"
+msgstr "Megjegyzések és címkék"
+
 msgid "Notes & traits"
 msgstr "Jegyzetek és jellemzők"
 
@@ -1523,6 +1554,12 @@ msgstr "Csak a sablon tulajdonosai törölhetik a sablonokat"
 
 msgid "Only template owners can edit templates"
 msgstr "Csak a sablon tulajdonosai szerkeszthetik a sablonokat"
+
+msgid "Only template owners can manage sharing"
+msgstr "Csak a sablon tulajdonosai kezelhetik a megosztást"
+
+msgid "Only template owners can share templates"
+msgstr "Csak a sablon tulajdonosai oszthatják meg a sablonokat"
 
 msgid "Only the note author, map owners, and GMs can modify notes"
 msgstr "Csak a megjegyzés szerzője, a térkép tulajdonosai és a GM-ek módosíthatják a megjegyzéseket"
@@ -1752,6 +1789,9 @@ msgstr "Mennyiség"
 
 msgid "Read only"
 msgstr "Csak olvasható"
+
+msgid "Read-only access"
+msgstr "Csak olvasható hozzáférés"
 
 msgid "Read-only details for this placed token."
 msgstr "A lehelyezett token csak olvasható adatai."
@@ -2070,6 +2110,9 @@ msgstr "Ikon kiválasztása"
 msgid "Select users to share this map with."
 msgstr "Válaszd ki, kivel osztod meg ezt a térképet."
 
+msgid "Select users to share this template with."
+msgstr "Válassz ki felhasználókat, akikkel megosztod ezt a sablont."
+
 msgid "Select visibility"
 msgstr "Válassz láthatóságot"
 
@@ -2159,6 +2202,9 @@ msgstr "{0} megosztása"
 msgid "Share map"
 msgstr "Térkép megosztása"
 
+msgid "Share template"
+msgstr "Sablon megosztása"
+
 msgid "Share this map with the session before presenting its notes."
 msgstr "A jegyzetek bemutatása előtt oszd meg ezt a térképet a munkamenettel."
 
@@ -2239,6 +2285,12 @@ msgstr "Méret mezőkben"
 
 msgid "Small region"
 msgstr "Kis régió"
+
+msgid "Someone"
+msgstr "Valaki"
+
+msgid "Someone is editing this sheet. Changes are locked."
+msgstr "Valaki éppen szerkeszti ezt a karakterlapot. A módosítások zárolva vannak."
 
 msgid "Something went wrong while loading."
 msgstr "Hiba történt a betöltés során."
@@ -2389,6 +2441,9 @@ msgstr "Ez a munkamenet {0}kor lejárt. A játéktérképei már nem érhetők e
 
 msgid "This session has expired or is no longer available to you."
 msgstr "Ez a munkamenet lejárt, vagy már nem érhető el számodra."
+
+msgid "This template is being edited by another user. Try again in a moment."
+msgstr "Ezt a sablont jelenleg egy másik felhasználó szerkeszti. Próbáld újra egy pillanat múlva."
 
 msgid "This token changed elsewhere. Retry your edit."
 msgstr "Ezt a tokent máshol módosították. Próbáld újra a szerkesztést."
@@ -2559,6 +2614,9 @@ msgstr "A felhasználó már létezik"
 msgid "User has been deactivated"
 msgstr "A felhasználó deaktiválva lett"
 
+msgid "User is not a member of this template"
+msgstr "A felhasználó nem tagja ennek a sablonnak"
+
 msgid "Username"
 msgstr "Felhasználónév"
 
@@ -2606,6 +2664,12 @@ msgstr "Karakterlap megtekintése"
 
 msgid "Viewer"
 msgstr "Megtekintő"
+
+msgid "Viewing this sheet"
+msgstr "Megnézi ezt a karakterlapot"
+
+msgid "Visibility"
+msgstr "Láthatóság"
 
 msgid "Visibility ( on the map )"
 msgstr "Láthatóság ( a térképen )"
@@ -2663,6 +2727,9 @@ msgstr "Nincs jogosaltságod a térkép módosításához"
 
 msgid "You have no profile picture to edit"
 msgstr "Nincs szerkeszthető profilképed"
+
+msgid "You have read-only access to this sheet. Clone it to make your own copy."
+msgstr "Csak olvasható hozzáférésed van ehhez a laphoz. Klónozd, hogy saját másolatot készíts."
 
 msgid "You must be signed in to export the parts list"
 msgstr "Az elemjegyzék exportálásához be kell jelentkezned"

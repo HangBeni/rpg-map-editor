@@ -113,6 +113,13 @@ msgstr "{days}d {hours}h"
 msgid "{hours}h"
 msgstr "{hours}h"
 
+#. placeholder {0}: describeField(field)
+msgid "{label} is editing {0}. Changes are locked."
+msgstr "{label} is editing {0}. Changes are locked."
+
+msgid "{label} is editing. Changes are locked."
+msgstr "{label} is editing. Changes are locked."
+
 msgid "{minutes}m"
 msgstr "{minutes}m"
 
@@ -155,6 +162,9 @@ msgstr "Abilities"
 
 msgid "Ability name"
 msgstr "Ability name"
+
+msgid "Access"
+msgstr "Access"
 
 msgid "Account created! Check your email before signing in."
 msgstr "Account created! Check your email before signing in."
@@ -356,6 +366,9 @@ msgstr "Buy"
 msgid "Can edit"
 msgstr "Can edit"
 
+msgid "Can view"
+msgstr "Can view"
+
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -553,6 +566,9 @@ msgstr "Could not save token template"
 msgid "Could not share map"
 msgstr "Could not share map"
 
+msgid "Could not share template"
+msgstr "Could not share template"
+
 msgid "Could not start session"
 msgstr "Could not start session"
 
@@ -609,6 +625,9 @@ msgstr "Current password"
 
 msgid "Current password is required"
 msgstr "Current password is required"
+
+msgid "Custom groups"
+msgstr "Custom groups"
 
 msgid "Danger zone"
 msgstr "Danger zone"
@@ -762,6 +781,9 @@ msgstr "Edit token"
 
 msgid "Editing note"
 msgstr "Editing note"
+
+msgid "Editing this sheet"
+msgstr "Editing this sheet"
 
 msgid "Editor side panel."
 msgstr "Editor side panel."
@@ -986,6 +1008,9 @@ msgstr "Go Home"
 msgid "Grid"
 msgstr "Grid"
 
+msgid "Grid size"
+msgstr "Grid size"
+
 #. placeholder {0}: dimension(step)
 msgid "Grid spacing: {0}"
 msgstr "Grid spacing: {0}"
@@ -1046,6 +1071,9 @@ msgstr "House inferred from surrounding wall tiles. Review openings and footprin
 
 msgid "Hungarian"
 msgstr "Hungarian"
+
+msgid "Icon"
+msgstr "Icon"
 
 msgid "Icon image"
 msgstr "Icon image"
@@ -1468,6 +1496,9 @@ msgstr "Note not found"
 msgid "Notes"
 msgstr "Notes"
 
+msgid "Notes & tags"
+msgstr "Notes & tags"
+
 msgid "Notes & traits"
 msgstr "Notes & traits"
 
@@ -1539,6 +1570,12 @@ msgstr "Only template owners can delete templates"
 
 msgid "Only template owners can edit templates"
 msgstr "Only template owners can edit templates"
+
+msgid "Only template owners can manage sharing"
+msgstr "Only template owners can manage sharing"
+
+msgid "Only template owners can share templates"
+msgstr "Only template owners can share templates"
 
 msgid "Only the note author, map owners, and GMs can modify notes"
 msgstr "Only the note author, map owners, and GMs can modify notes"
@@ -1768,6 +1805,9 @@ msgstr "Quantity"
 
 msgid "Read only"
 msgstr "Read only"
+
+msgid "Read-only access"
+msgstr "Read-only access"
 
 msgid "Read-only details for this placed token."
 msgstr "Read-only details for this placed token."
@@ -2086,6 +2126,9 @@ msgstr "Select icon preset"
 msgid "Select users to share this map with."
 msgstr "Select users to share this map with."
 
+msgid "Select users to share this template with."
+msgstr "Select users to share this template with."
+
 msgid "Select visibility"
 msgstr "Select visibility"
 
@@ -2175,6 +2218,9 @@ msgstr "Share {0}"
 msgid "Share map"
 msgstr "Share map"
 
+msgid "Share template"
+msgstr "Share template"
+
 msgid "Share this map with the session before presenting its notes."
 msgstr "Share this map with the session before presenting its notes."
 
@@ -2255,6 +2301,12 @@ msgstr "Size in cells"
 
 msgid "Small region"
 msgstr "Small region"
+
+msgid "Someone"
+msgstr "Someone"
+
+msgid "Someone is editing this sheet. Changes are locked."
+msgstr "Someone is editing this sheet. Changes are locked."
 
 msgid "Something went wrong while loading."
 msgstr "Something went wrong while loading."
@@ -2405,6 +2457,9 @@ msgstr "This session expired on {0}. Its play maps are no longer accessible."
 
 msgid "This session has expired or is no longer available to you."
 msgstr "This session has expired or is no longer available to you."
+
+msgid "This template is being edited by another user. Try again in a moment."
+msgstr "This template is being edited by another user. Try again in a moment."
 
 msgid "This token changed elsewhere. Retry your edit."
 msgstr "This token changed elsewhere. Retry your edit."
@@ -2575,6 +2630,9 @@ msgstr "User already exists"
 msgid "User has been deactivated"
 msgstr "User has been deactivated"
 
+msgid "User is not a member of this template"
+msgstr "User is not a member of this template"
+
 msgid "Username"
 msgstr "Username"
 
@@ -2622,6 +2680,12 @@ msgstr "View character sheet"
 
 msgid "Viewer"
 msgstr "Viewer"
+
+msgid "Viewing this sheet"
+msgstr "Viewing this sheet"
+
+msgid "Visibility"
+msgstr "Visibility"
 
 msgid "Visibility ( on the map )"
 msgstr "Visibility ( on the map )"
@@ -2679,6 +2743,9 @@ msgstr "You do not have permission to modify this map"
 
 msgid "You have no profile picture to edit"
 msgstr "You have no profile picture to edit"
+
+msgid "You have read-only access to this sheet. Clone it to make your own copy."
+msgstr "You have read-only access to this sheet. Clone it to make your own copy."
 
 msgid "You must be signed in to export the parts list"
 msgstr "You must be signed in to export the parts list"

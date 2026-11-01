@@ -165,7 +165,7 @@ export function TokenInstanceEditor({
       });
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: trpc.tokenTemplate.list.queryKey(),
+          queryKey: trpc.tokenTemplate.list.pathKey(),
         }),
         queryClient.invalidateQueries({
           queryKey: trpc.tokenTemplate.getById.queryKey(),

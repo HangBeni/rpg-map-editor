@@ -1,8 +1,15 @@
 import { and, eq, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { gameSession, map, mapMember, sessionMember } from '@/db/schema';
-import type { MapRole } from '@/db/schemas/enums/validation';
+import {
+  gameSession,
+  map,
+  mapMember,
+  sessionMember,
+  tokenTemplate,
+  tokenTemplateMember,
+} from '@/db/schema';
+import type { MapRole, TokenTemplateRole } from '@/db/schemas/enums/validation';
 
 interface MapAccess {
   kind: 'saved' | 'play';
@@ -98,4 +105,32 @@ export const hasMapWriteAccess = async (mapId: string, userId: string) => {
 
 export const isMapOwner = async (mapId: string, userId: string) => {
   return (await getMapAccessRole(mapId, userId)) === 'owner';
+};
+
+export const getTokenTemplateAccessRole = async (
+  templateId: string,
+  userId: string
+): Promise<TokenTemplateRole | null> => {
+  const [row] = await db
+    .select({
+      createdBy: tokenTemplate.createdBy,
+      public: tokenTemplate.public,
+      memberRole: tokenTemplateMember.role,
+    })
+    .from(tokenTemplate)
+    .leftJoin(
+      tokenTemplateMember,
+      and(
+        eq(tokenTemplateMember.templateId, tokenTemplate.id),
+        eq(tokenTemplateMember.userId, userId)
+      )
+    )
+    .where(eq(tokenTemplate.id, templateId))
+    .limit(1);
+
+  if (!row) return null;
+  if (row.createdBy === userId) return 'owner';
+  if (row.memberRole) return row.memberRole;
+  if (row.public) return 'viewer';
+  return null;
 };

@@ -135,7 +135,7 @@ export function AssetManipulator({
             }),
           }),
           queryClient.invalidateQueries({
-            queryKey: trpc.tokenTemplate.list.queryKey(),
+            queryKey: trpc.tokenTemplate.list.pathKey(),
           }),
         ]);
       } else {

@@ -9,6 +9,7 @@ import { note } from '@/db/schemas/note';
 import { tileDefinition } from '@/db/schemas/tile-definition';
 import { tokenInstance } from '@/db/schemas/token-instance';
 import { tokenTemplate } from '@/db/schemas/token-template';
+import { tokenTemplateMember } from '@/db/schemas/token-template-member';
 
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
@@ -19,6 +20,7 @@ export const userRelations = relations(user, ({ many }) => ({
   tokenInstances: many(tokenInstance),
   notes: many(note),
   tokenTemplates: many(tokenTemplate),
+  tokenTemplateMemberships: many(tokenTemplateMember),
   tileDefinitions: many(tileDefinition),
 }));
 
@@ -84,7 +86,22 @@ export const tokenTemplateRelations = relations(
       fields: [tokenTemplate.createdBy],
       references: [user.id],
     }),
+    members: many(tokenTemplateMember),
     tokenInstances: many(tokenInstance),
+  })
+);
+
+export const tokenTemplateMemberRelations = relations(
+  tokenTemplateMember,
+  ({ one }) => ({
+    template: one(tokenTemplate, {
+      fields: [tokenTemplateMember.templateId],
+      references: [tokenTemplate.id],
+    }),
+    user: one(user, {
+      fields: [tokenTemplateMember.userId],
+      references: [user.id],
+    }),
   })
 );
 

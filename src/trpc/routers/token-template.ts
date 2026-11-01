@@ -22,16 +22,22 @@ import {
   map,
   tokenInstance,
   tokenTemplate,
+  tokenTemplateMember,
   tokenTemplateWithAssetCols,
+  user,
 } from '@/db/schema';
+import type { TokenTemplateRole } from '@/db/schemas/enums/validation';
 import { tokenInstanceMapListSchema } from '@/db/schemas/token-instance/validation';
+import { tokenTemplateMemberDeleteSchema } from '@/db/schemas/token-template-member/validation';
 import {
   type TokenTemplate,
   type TokenTemplateWithAsset,
   tokenTemplateDeleteSchema,
   tokenTemplateGetByIdSchema,
+  tokenTemplateShareInputSchema,
   tokenTemplateUpsertSchema,
 } from '@/db/schemas/token-template/validation';
+import { getTemplateLock } from '@/server/presence';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import {
   type TokenTableSortColumn,
@@ -77,6 +83,33 @@ function getTokenTemplateTagFilter(tags: string[]) {
   `;
 }
 
+const templateMemberExists = (userId: string) =>
+  exists(
+    db
+      .select({ id: tokenTemplateMember.templateId })
+      .from(tokenTemplateMember)
+      .where(
+        and(
+          eq(tokenTemplateMember.templateId, tokenTemplate.id),
+          eq(tokenTemplateMember.userId, userId)
+        )
+      )
+  );
+
+const templateEditorExists = (userId: string) =>
+  exists(
+    db
+      .select({ id: tokenTemplateMember.templateId })
+      .from(tokenTemplateMember)
+      .where(
+        and(
+          eq(tokenTemplateMember.templateId, tokenTemplate.id),
+          eq(tokenTemplateMember.userId, userId),
+          eq(tokenTemplateMember.role, 'editor')
+        )
+      )
+  );
+
 export async function resolveIconUrl(
   template: TokenTemplateWithAsset
 ): Promise<TokenTemplateWithAsset> {
@@ -94,7 +127,11 @@ async function listEditorTemplates(userId: string) {
     .from(tokenTemplate)
     .leftJoin(asset, eq(tokenTemplate.iconAssetId, asset.id))
     .where(
-      or(eq(tokenTemplate.createdBy, userId), eq(tokenTemplate.public, true))
+      or(
+        eq(tokenTemplate.createdBy, userId),
+        eq(tokenTemplate.public, true),
+        templateMemberExists(userId)
+      )
     )
     .orderBy(asc(tokenTemplateTypeCategory), asc(tokenTemplate.name));
   return Promise.all(templates.map(resolveIconUrl));
@@ -109,7 +146,8 @@ export const tokenTemplateRouter = router({
       const searchPattern = `%${trimmedSearch}%`;
       const userTemplate = or(
         eq(tokenTemplate.createdBy, auth.user.id),
-        eq(tokenTemplate.public, true)
+        eq(tokenTemplate.public, true),
+        templateMemberExists(auth.user.id)
       );
       const visibilityFilter =
         input.visibility === 'all'
@@ -183,7 +221,8 @@ export const tokenTemplateRouter = router({
   listTags: protectedProcedure.query(async ({ ctx: { auth } }) => {
     const userTemplate = or(
       eq(tokenTemplate.createdBy, auth.user.id),
-      eq(tokenTemplate.public, true)
+      eq(tokenTemplate.public, true),
+      templateMemberExists(auth.user.id)
     );
     const tagValue = sql<string>`btrim(template_tag.value)`;
     const rows = await db
@@ -200,15 +239,26 @@ export const tokenTemplateRouter = router({
     .input(tokenTemplateGetByIdSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
       const [template] = await db
-        .select(tokenTemplateWithAssetCols)
+        .select({
+          ...tokenTemplateWithAssetCols,
+          memberRole: tokenTemplateMember.role,
+        })
         .from(tokenTemplate)
         .leftJoin(asset, eq(tokenTemplate.iconAssetId, asset.id))
+        .leftJoin(
+          tokenTemplateMember,
+          and(
+            eq(tokenTemplateMember.templateId, tokenTemplate.id),
+            eq(tokenTemplateMember.userId, auth.user.id)
+          )
+        )
         .where(
           and(
             eq(tokenTemplate.id, input.id),
             or(
               eq(tokenTemplate.createdBy, auth.user.id),
-              eq(tokenTemplate.public, true)
+              eq(tokenTemplate.public, true),
+              templateMemberExists(auth.user.id)
             )
           )
         )
@@ -221,7 +271,16 @@ export const tokenTemplateRouter = router({
         });
       }
 
-      return resolveIconUrl(template);
+      const { memberRole, ...rest } = template;
+      const accessRole: TokenTemplateRole =
+        template.createdBy === auth.user.id
+          ? 'owner'
+          : (memberRole ?? 'viewer');
+
+      return {
+        ...(await resolveIconUrl(rest)),
+        accessRole,
+      };
     }),
   listForEditor: protectedProcedure.query(({ ctx: { auth } }) =>
     listEditorTemplates(auth.user.id)
@@ -282,7 +341,8 @@ export const tokenTemplateRouter = router({
       .where(
         or(
           eq(tokenTemplate.createdBy, auth.user.id),
-          eq(tokenTemplate.public, true)
+          eq(tokenTemplate.public, true),
+          templateMemberExists(auth.user.id)
         )
       );
 
@@ -310,6 +370,15 @@ export const tokenTemplateRouter = router({
     .input(tokenTemplateUpsertSchema)
     .mutation(async ({ ctx, input }) => {
       const { auth } = ctx;
+      if (input.id) {
+        if (getTemplateLock(input.id, auth.user.id))
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: ctx.i18n.t(
+              msg`This template is being edited by another user. Try again in a moment.`
+            ),
+          });
+      }
       if (input.iconAssetId) {
         const [icon] = await db
           .select({ id: asset.id })
@@ -328,7 +397,8 @@ export const tokenTemplateRouter = router({
                         eq(tokenTemplate.iconAssetId, asset.id),
                         or(
                           eq(tokenTemplate.createdBy, auth.user.id),
-                          eq(tokenTemplate.public, true)
+                          eq(tokenTemplate.public, true),
+                          templateMemberExists(auth.user.id)
                         )
                       )
                     )
@@ -365,7 +435,10 @@ export const tokenTemplateRouter = router({
             metadata: input.metadata,
             modifiedBy: auth.user.id,
           },
-          setWhere: eq(tokenTemplate.createdBy, auth.user.id),
+          setWhere: or(
+            eq(tokenTemplate.createdBy, auth.user.id),
+            templateEditorExists(auth.user.id)
+          ),
         })
         .returning({ id: tokenTemplate.id });
 
@@ -382,6 +455,13 @@ export const tokenTemplateRouter = router({
     .input(tokenTemplateDeleteSchema)
     .mutation(async ({ ctx, input }) => {
       const { auth } = ctx;
+      if (getTemplateLock(input.id, auth.user.id))
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: ctx.i18n.t(
+            msg`This template is being edited by another user. Try again in a moment.`
+          ),
+        });
       const result = await db
         .delete(tokenTemplate)
         .where(
@@ -398,6 +478,121 @@ export const tokenTemplateRouter = router({
           message: ctx.i18n.t(msg`Only template owners can delete templates`),
         });
       }
+
+      return result[0];
+    }),
+  share: protectedProcedure
+    .input(tokenTemplateShareInputSchema)
+    .mutation(async ({ ctx: { auth, i18n }, input }) => {
+      const [template] = await db
+        .select({ createdBy: tokenTemplate.createdBy })
+        .from(tokenTemplate)
+        .where(eq(tokenTemplate.id, input.templateId))
+        .limit(1);
+      if (!template)
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: i18n.t(msg`Token template not found`),
+        });
+      if (template.createdBy !== auth.user.id)
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(msg`Only template owners can share templates`),
+        });
+
+      const targetUserIds = [
+        ...new Set(input.userIds.filter((id) => id !== template.createdBy)),
+      ];
+      if (targetUserIds.length === 0) return { sharedCount: 0 };
+
+      await db
+        .insert(tokenTemplateMember)
+        .values(
+          targetUserIds.map((userId) => ({
+            templateId: input.templateId,
+            role: input.role,
+            userId,
+          }))
+        )
+        .onConflictDoUpdate({
+          target: [tokenTemplateMember.templateId, tokenTemplateMember.userId],
+          set: { role: input.role },
+        });
+
+      return { sharedCount: targetUserIds.length };
+    }),
+  sharedWith: protectedProcedure
+    .input(tokenTemplateGetByIdSchema)
+    .query(async ({ ctx: { auth, i18n }, input }) => {
+      const [template] = await db
+        .select({ createdBy: tokenTemplate.createdBy })
+        .from(tokenTemplate)
+        .where(eq(tokenTemplate.id, input.id))
+        .limit(1);
+      if (!template)
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: i18n.t(msg`Token template not found`),
+        });
+      if (template.createdBy !== auth.user.id)
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(msg`Only template owners can manage sharing`),
+        });
+
+      return db
+        .select({
+          id: user.id,
+          name: user.name,
+          username: user.username,
+          displayUsername: user.displayUsername,
+          showName: user.showName,
+          role: tokenTemplateMember.role,
+        })
+        .from(tokenTemplateMember)
+        .innerJoin(user, eq(tokenTemplateMember.userId, user.id))
+        .where(
+          and(
+            eq(tokenTemplateMember.templateId, input.id),
+            ne(tokenTemplateMember.userId, template.createdBy)
+          )
+        )
+        .orderBy(asc(user.name));
+    }),
+  revokeShare: protectedProcedure
+    .input(tokenTemplateMemberDeleteSchema)
+    .mutation(async ({ ctx: { auth, i18n }, input }) => {
+      const [template] = await db
+        .select({ createdBy: tokenTemplate.createdBy })
+        .from(tokenTemplate)
+        .where(eq(tokenTemplate.id, input.templateId))
+        .limit(1);
+      if (!template)
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: i18n.t(msg`Token template not found`),
+        });
+      if (template.createdBy !== auth.user.id)
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: i18n.t(msg`Only template owners can manage sharing`),
+        });
+
+      const result = await db
+        .delete(tokenTemplateMember)
+        .where(
+          and(
+            eq(tokenTemplateMember.templateId, input.templateId),
+            eq(tokenTemplateMember.userId, input.userId)
+          )
+        )
+        .returning({ userId: tokenTemplateMember.userId });
+
+      if (result.length === 0)
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: i18n.t(msg`User is not a member of this template`),
+        });
 
       return result[0];
     }),

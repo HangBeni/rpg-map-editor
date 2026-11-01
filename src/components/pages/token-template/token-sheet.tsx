@@ -1,14 +1,22 @@
 import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
 import { useSelector } from '@tanstack/react-form';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   Link,
   useBlocker,
   useNavigate,
   useRouteContext,
 } from '@tanstack/react-router';
-import { ArrowLeft, CopyPlus, RotateCcw, Save, LibraryBig } from 'lucide-react';
+import {
+  ArrowLeft,
+  CopyPlus,
+  EyeOff,
+  LibraryBig,
+  Lock,
+  RotateCcw,
+  Save,
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -20,17 +28,26 @@ import {
 import { BasicInfoSection } from '@/components/pages/token-template/token-sheet-basic-info';
 import { Button } from '@/components/ui/button';
 import { useSidebar } from '@/components/ui/sidebar';
-import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
+import type { TokenTemplateWithAccess } from '@/db/schemas/token-template/validation';
 import {
   getTokenTemplateFormValues,
   tokenTemplateFormSchema,
 } from '@/db/schemas/token-template/validation';
 import { useObjectUrl } from '@/hooks/use-object-url';
+import { useTokenTemplatePresence } from '@/hooks/use-token-template-presence';
+import type { TemplatePresencePeer } from '@/server/presence';
 import { uploadAsset } from '@/server/upload-asset';
 import { cn } from '@/utils';
 import { useAppForm } from '@/utils/form';
 import { compressImage, trimTransparentImage } from '@/utils/image-upload';
+import { getUserDisplayLabel } from '@/utils/name';
 import { tokenTypeAccentClasses } from '@/utils/token-sheet-styles';
+
+import { TokenTemplateSharePopover } from './share-popover';
+import {
+  describeField,
+  TokenPresenceIndicator,
+} from './token-presence-indicator';
 
 export {
   IconPresetField,
@@ -38,13 +55,14 @@ export {
 } from '@/components/pages/token-template/token-sheet-basic-info';
 
 interface TokenSheetProps {
-  tokenTemplate?: TokenTemplateWithAsset;
+  tokenTemplate?: TokenTemplateWithAccess;
 }
 export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   const { t, i18n } = useLingui();
-  const { trpc, queryClient } = useRouteContext({
+  const { trpc, queryClient, auth } = useRouteContext({
     from: '/_protected/token/$id',
   });
+  const userId = auth?.user.id;
   const { isMobile, open, openMobile, toggleSidebar } = useSidebar();
   const navigate = useNavigate({
     from: '/token/$id',
@@ -99,7 +117,54 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       }
     },
   });
+
+  // TanStack Form ignores defaultValues changes; re-apply remote updates.
+  useEffect(() => {
+    if (form.state.isDefaultValue) form.reset(defaultValues);
+  }, [defaultValues, form]);
+
   const isDirty = useSelector(form.store, (state) => !state.isDefaultValue);
+  const templateId = useSelector(form.store, (state) => state.values.id);
+  const [activeField, setActiveField] = useState<string | null>(null);
+  const { peers } = useTokenTemplatePresence({
+    templateId,
+    editing: isDirty,
+    activeField: activeField ?? undefined,
+  });
+  const otherPeers = useMemo(
+    () => peers.filter((peer) => peer.userId !== userId),
+    [peers, userId]
+  );
+  const editors = otherPeers.filter((peer) => peer.editing);
+  const locked = editors.length > 0;
+  const readOnly = tokenTemplate?.accessRole === 'viewer';
+  const showNames = !!tokenTemplate && tokenTemplate.createdBy === userId;
+  const peerIds = useMemo(
+    () => otherPeers.map((peer) => peer.userId),
+    [otherPeers]
+  );
+  const { data: peerUsers } = useQuery(
+    trpc.user.getByIds.queryOptions(
+      { ids: peerIds },
+      { enabled: showNames && peerIds.length > 0 }
+    )
+  );
+  const peerLabel = (peer: TemplatePresencePeer) => {
+    if (!showNames) return t`Someone`;
+    const user = peerUsers?.find((candidate) => candidate.id === peer.userId);
+    return user ? getUserDisplayLabel(user) : t`Someone`;
+  };
+  const lockMessage = (() => {
+    if (!showNames)
+      return t`Someone is editing this sheet. Changes are locked.`;
+    const editor = editors[0];
+    if (!editor) return t`Someone is editing this sheet. Changes are locked.`;
+    const label = peerLabel(editor);
+    const field = editor.fields[0];
+    return field
+      ? t`${label} is editing ${describeField(field)}. Changes are locked.`
+      : t`${label} is editing. Changes are locked.`;
+  })();
   const { proceed, reset, status } = useBlocker({
     shouldBlockFn: () => !form.state.isDefaultValue,
     enableBeforeUnload: isDirty,
@@ -136,6 +201,14 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       <form.Form
         form={form}
         submitDisabled={uploading}
+        onFocusCapture={(event) => {
+          const target = event.target as HTMLElement | null;
+          setActiveField(
+            target
+              ?.closest('input, textarea, select, [role=combobox]')
+              ?.getAttribute('name') ?? null
+          );
+        }}
         className='pxl-folio @container flex min-h-[calc(100svh-3.5rem)] min-w-0 flex-col bg-muted font-folio-body text-folio-ink [--folio-accent:var(--foreground)]'
         noValidate>
         <form.Subscribe
@@ -143,10 +216,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
             [state.values.metadata.type, state.isSubmitting] as const
           }>
           {([tokenType, submitting]) => (
-            <fieldset
-              disabled={uploading || submitting}
-              className={cn('contents', tokenTypeAccentClasses)}
-              data-token-type={tokenType}>
+            <>
               <header className='flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background py-3 pr-4 text-foreground'>
                 <div className='flex min-w-0 items-center gap-2'>
                   <Button
@@ -160,10 +230,13 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                     className='pxl-sheet-toggle size-11 shrink-0'>
                     <LibraryBig />
                   </Button>
-                  <Button asChild variant='ghost'>
+                  <Button
+                    asChild
+                    variant='ghost'
+                    aria-label={t`Back to dashboard`}>
                     <Link to='/dashboard'>
                       <ArrowLeft />
-                      {t`Back to dashboard`}
+                      <span className='hidden sm:inline'>{t`Back to dashboard`}</span>
                     </Link>
                   </Button>
                 </div>
@@ -173,9 +246,20 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                   }>
                   {([id]) => (
                     <div className='flex flex-wrap items-center gap-2'>
+                      {otherPeers.length > 0 && (
+                        <TokenPresenceIndicator
+                          peers={otherPeers}
+                          showNames={showNames}
+                          showTooltip={!readOnly}
+                        />
+                      )}
+                      {id && tokenTemplate?.accessRole === 'owner' && (
+                        <TokenTemplateSharePopover templateId={id} />
+                      )}
                       <Button
                         type='button'
                         variant='ghost'
+                        aria-label={t`Clone sheet`}
                         disabled={!id}
                         onClick={() => {
                           form.setFieldValue('id', undefined);
@@ -185,99 +269,131 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                           );
                         }}>
                         <CopyPlus />
-                        {t`Clone sheet`}
+                        <span className='hidden sm:inline'>{t`Clone sheet`}</span>
                       </Button>
                     </div>
                   )}
                 </form.Subscribe>
               </header>
-              <main
-                className='mx-auto w-full max-w-360 flex-1 p-4 @min-[58rem]:p-6'
+              {locked && (
+                <div
+                  role='alert'
+                  className='flex items-center gap-2 border-b border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-700 dark:text-amber-400'>
+                  <Lock className='size-4 shrink-0' aria-hidden='true' />
+                  <span>{lockMessage}</span>
+                </div>
+              )}
+              {readOnly && (
+                <div
+                  role='status'
+                  className='flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2 text-sm text-muted-foreground'>
+                  <EyeOff className='size-4 shrink-0' aria-hidden='true' />
+                  <span>
+                    {t`You have read-only access to this sheet. Clone it to make your own copy.`}
+                  </span>
+                </div>
+              )}
+              <fieldset
+                disabled={uploading || submitting || locked || readOnly}
+                className={cn('contents', tokenTypeAccentClasses)}
                 data-token-type={tokenType}>
-                <form.Subscribe
-                  selector={(state) =>
-                    [state.values.iconAssetId, state.values.id] as const
-                  }>
-                  {([iconAssetId, templateId]) => (
-                    <BasicInfoSection
-                      assetPreview={
-                        uploadedIcon && iconAssetId === uploadedIcon.id
-                          ? (uploadedIconUrl ?? null)
-                          : iconAssetId === tokenTemplate?.iconAsset?.id
-                            ? (tokenTemplate?.iconAsset?.url ?? null)
-                            : null
-                      }
-                      form={form}
-                      onCrop={
-                        iconAssetId && templateId
-                          ? () =>
-                              navigate({
-                                to: '/asset/$id',
-                                params: { id: iconAssetId },
-                                search: {
-                                  template: templateId,
-                                },
-                              })
-                          : undefined
-                      }
-                      onUpload={handleIconUpload}
-                      uploading={uploading}
-                    />
-                  )}
-                </form.Subscribe>
-                <MetadataSectionTabs
-                  activeSection={activeSection}
-                  setActiveSection={setActiveSection}
-                  form={form}
-                />
-              </main>
-              <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
-                <form.Subscribe
-                  selector={(state) =>
-                    [
-                      state.values.id,
-                      state.isDefaultValue,
-                      state.isSubmitting,
-                      state.isValid,
-                    ] as const
-                  }>
-                  {([id, unchanged, saving, valid]) => (
-                    <>
-                      <p
-                        role='status'
-                        className='min-w-0 text-xs text-muted-foreground'>
-                        {uploading
-                          ? t`Uploading…`
-                          : saving
-                            ? t`Saving…`
-                            : !valid && form.state.submissionAttempts > 0
-                              ? t`Check the highlighted fields`
-                              : !id
-                                ? t`Unsaved sheet`
-                                : unchanged
-                                  ? t`All changes saved`
-                                  : t`Unsaved changes`}
-                      </p>
-                      <div className='flex flex-wrap items-center gap-2'>
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          disabled={unchanged || saving}
-                          onClick={() => form.reset()}>
-                          <RotateCcw />
-                          {t`Reset`}
-                        </Button>
-                        <form.SubmitButton
-                          disabled={(!!id && unchanged) || saving || uploading}>
-                          <Save />
-                          {t`Save sheet`}
-                        </form.SubmitButton>
-                      </div>
-                    </>
-                  )}
-                </form.Subscribe>
-              </footer>
-            </fieldset>
+                <main
+                  className='mx-auto w-full max-w-360 flex-1 p-4 @min-[58rem]:p-6'
+                  data-token-type={tokenType}>
+                  <form.Subscribe
+                    selector={(state) =>
+                      [state.values.iconAssetId, state.values.id] as const
+                    }>
+                    {([iconAssetId, templateId]) => (
+                      <BasicInfoSection
+                        assetPreview={
+                          uploadedIcon && iconAssetId === uploadedIcon.id
+                            ? (uploadedIconUrl ?? null)
+                            : iconAssetId === tokenTemplate?.iconAsset?.id
+                              ? (tokenTemplate?.iconAsset?.url ?? null)
+                              : null
+                        }
+                        form={form}
+                        onCrop={
+                          iconAssetId && templateId
+                            ? () =>
+                                navigate({
+                                  to: '/asset/$id',
+                                  params: { id: iconAssetId },
+                                  search: {
+                                    template: templateId,
+                                  },
+                                })
+                            : undefined
+                        }
+                        onUpload={handleIconUpload}
+                        uploading={uploading}
+                      />
+                    )}
+                  </form.Subscribe>
+                  <MetadataSectionTabs
+                    activeSection={activeSection}
+                    setActiveSection={setActiveSection}
+                    form={form}
+                  />
+                </main>
+                <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
+                  <form.Subscribe
+                    selector={(state) =>
+                      [
+                        state.values.id,
+                        state.isDefaultValue,
+                        state.isSubmitting,
+                        state.isValid,
+                      ] as const
+                    }>
+                    {([id, unchanged, saving, valid]) => (
+                      <>
+                        <p
+                          role='status'
+                          className='min-w-0 text-xs text-muted-foreground'>
+                          {readOnly
+                            ? t`Read-only access`
+                            : uploading
+                              ? t`Uploading…`
+                              : saving
+                                ? t`Saving…`
+                                : !valid && form.state.submissionAttempts > 0
+                                  ? t`Check the highlighted fields`
+                                  : !id
+                                    ? t`Unsaved sheet`
+                                    : unchanged
+                                      ? t`All changes saved`
+                                      : t`Unsaved changes`}
+                        </p>
+                        {!readOnly && (
+                          <div className='flex flex-wrap items-center gap-2'>
+                            <Button
+                              type='button'
+                              variant='ghost'
+                              disabled={unchanged || saving}
+                              onClick={() => form.reset()}>
+                              <RotateCcw />
+                              {t`Reset`}
+                            </Button>
+                            <form.SubmitButton
+                              disabled={
+                                (!!id && unchanged) ||
+                                saving ||
+                                uploading ||
+                                locked
+                              }>
+                              <Save />
+                              {t`Save sheet`}
+                            </form.SubmitButton>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </form.Subscribe>
+                </footer>
+              </fieldset>
+            </>
           )}
         </form.Subscribe>
       </form.Form>

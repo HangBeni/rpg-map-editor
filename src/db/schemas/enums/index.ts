@@ -26,3 +26,9 @@ export const assetTypeEnum = pgEnum('asset_type', [
   'video',
   'link',
 ]);
+
+export const tokenTemplateRoleEnum = pgEnum('token_template_role', [
+  'owner',
+  'editor',
+  'viewer',
+]);

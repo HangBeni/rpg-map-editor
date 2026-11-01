@@ -33,7 +33,7 @@ import {
   SidebarProvider,
 } from '@/components/ui/sidebar';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
-import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
+import type { TokenTemplateWithAccess } from '@/db/schemas/token-template/validation';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { TokenTableSortColumn } from '@/utils/schemas/browsing';
@@ -94,7 +94,7 @@ function TokenEditorShell({
 }: {
   activeId: string;
   isNew?: boolean;
-  tokenTemplate?: TokenTemplateWithAsset;
+  tokenTemplate?: TokenTemplateWithAccess;
 }) {
   const { t } = useLingui();
   const navigate = Route.useNavigate();
@@ -130,7 +130,7 @@ function TokenEditorShell({
   const navigateAfterDelete = async (deletedId: string) => {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: trpc.tokenTemplate.list.queryKey(),
+        queryKey: trpc.tokenTemplate.list.pathKey(),
       }),
       queryClient.invalidateQueries({
         queryKey: trpc.tokenTemplate.getById.queryKey(),
