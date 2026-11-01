@@ -49,10 +49,7 @@ export const syncRouter = router({
       }
       if (
         input.templateId &&
-        !(await getTokenTemplateAccessRole(
-          input.templateId,
-          ctx.auth.user.id
-        ))
+        !(await getTokenTemplateAccessRole(input.templateId, ctx.auth.user.id))
       ) {
         throw new TRPCError({ code: 'FORBIDDEN' });
       }
@@ -91,8 +88,7 @@ export const syncRouter = router({
             : undefined,
         };
         for await (const { channel, key } of events) {
-          const isPresenceChange =
-            !!input.mapId && channel === mapChannel;
+          const isPresenceChange = !!input.mapId && channel === mapChannel;
           const isTemplatePresenceChange =
             !!input.templateId && channel === templateChannel;
           const relevant =
@@ -133,9 +129,10 @@ export const syncRouter = router({
               isPresenceChange && input.mapId
                 ? listPresence(input.mapId)
                 : undefined,
-            templatePresence: isTemplatePresenceChange && input.templateId
-              ? listTemplatePresence(input.templateId)
-              : undefined,
+            templatePresence:
+              isTemplatePresenceChange && input.templateId
+                ? listTemplatePresence(input.templateId)
+                : undefined,
             key,
           };
         }
@@ -149,10 +146,7 @@ export const syncRouter = router({
     .input(syncSetTemplateEditingSchema)
     .mutation(async ({ ctx, input }) => {
       if (
-        !(await getTokenTemplateAccessRole(
-          input.templateId,
-          ctx.auth.user.id
-        ))
+        !(await getTokenTemplateAccessRole(input.templateId, ctx.auth.user.id))
       ) {
         throw new TRPCError({ code: 'FORBIDDEN' });
       }

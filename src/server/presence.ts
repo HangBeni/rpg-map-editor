@@ -105,7 +105,8 @@ export function listTemplatePresence(
   templateId: string
 ): TemplatePresencePeer[] {
   const byUser = new Map<string, TemplatePresencePeer>();
-  for (const peer of subscriptions.get(templateKey(templateId))?.values() ?? []) {
+  for (const peer of subscriptions.get(templateKey(templateId))?.values() ??
+    []) {
     const existing = byUser.get(peer.userId);
     if (!existing) {
       byUser.set(peer.userId, {

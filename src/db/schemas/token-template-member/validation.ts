@@ -5,9 +5,12 @@ import { tokenTemplateRoleSchema } from '@/db/schemas/enums/validation';
 
 import { tokenTemplateMember } from './index';
 
-export const tokenTemplateMemberSchema = createInsertSchema(tokenTemplateMember, {
-  role: tokenTemplateRoleSchema,
-});
+export const tokenTemplateMemberSchema = createInsertSchema(
+  tokenTemplateMember,
+  {
+    role: tokenTemplateRoleSchema,
+  }
+);
 
 export const tokenTemplateMemberUpsertSchema = z.object({
   templateId: z.string().min(1),
