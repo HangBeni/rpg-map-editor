@@ -129,6 +129,12 @@ msgstr "{missingHeightCount} part sizes need a height."
 msgid "{name} character sheet"
 msgstr "{name} character sheet"
 
+msgid "{pendingLabel} will change from {pendingFrom} to {pendingTo}."
+msgstr "{pendingLabel} will change from {pendingFrom} to {pendingTo}."
+
+msgid "{pendingLabel} will no longer have access to this map."
+msgstr "{pendingLabel} will no longer have access to this map."
+
 msgid "{reviewCount} regions awaiting review are not counted."
 msgstr "{reviewCount} regions awaiting review are not counted."
 
@@ -378,11 +384,17 @@ msgstr "Category"
 msgid "cells"
 msgstr "cells"
 
+msgid "Change {pendingLabel}'s role?"
+msgstr "Change {pendingLabel}'s role?"
+
 msgid "Change name"
 msgstr "Change name"
 
 msgid "Change password"
 msgstr "Change password"
+
+msgid "Change role"
+msgstr "Change role"
 
 #. placeholder {0}: getUserDisplayLabel(member)
 msgid "Change role for {0}"
@@ -1993,6 +2005,12 @@ msgstr "Review suggestions before including."
 #. placeholder {0}: getUserDisplayLabel(member)
 msgid "Revoke {0}"
 msgstr "Revoke {0}"
+
+msgid "Revoke {pendingLabel}?"
+msgstr "Revoke {pendingLabel}?"
+
+msgid "Revoke access"
+msgstr "Revoke access"
 
 msgid "Roads"
 msgstr "Roads"

@@ -113,6 +113,12 @@ msgstr "{missingHeightCount} elemmérethez hiányzik a magasság."
 msgid "{name} character sheet"
 msgstr "{name} karakterlapja"
 
+msgid "{pendingLabel} will change from {pendingFrom} to {pendingTo}."
+msgstr "{pendingLabel} {pendingFrom} szerepét {pendingTo} szerepre módosítjuk."
+
+msgid "{pendingLabel} will no longer have access to this map."
+msgstr "{pendingLabel} többé nem fér hozzá ehhez a térképhez."
+
 msgid "{reviewCount} regions awaiting review are not counted."
 msgstr "{reviewCount} ellenőrzésre váró terület nem számít bele."
 
@@ -362,11 +368,17 @@ msgstr "Kategória"
 msgid "cells"
 msgstr "cella"
 
+msgid "Change {pendingLabel}'s role?"
+msgstr "{pendingLabel} szerepének módosítása?"
+
 msgid "Change name"
 msgstr "Név módosítása"
 
 msgid "Change password"
 msgstr "Jelszó módosítása"
+
+msgid "Change role"
+msgstr "Szerep módosítása"
 
 #. placeholder {0}: getUserDisplayLabel(member)
 msgid "Change role for {0}"
@@ -1977,6 +1989,12 @@ msgstr "Bevonás előtt ellenőrizd a javaslatokat."
 #. placeholder {0}: getUserDisplayLabel(member)
 msgid "Revoke {0}"
 msgstr "{0} hozzáférésének visszavonása"
+
+msgid "Revoke {pendingLabel}?"
+msgstr "{pendingLabel} hozzáférésének visszavonása?"
+
+msgid "Revoke access"
+msgstr "Hozzáférés visszavonása"
 
 msgid "Roads"
 msgstr "Utak"
