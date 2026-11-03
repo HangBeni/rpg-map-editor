@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import {
   AlertTriangle,
+  Box,
   ChevronDown,
   Clipboard,
   Download,
@@ -17,13 +18,15 @@ import BlockerDialog from '@/components/blocker-dialog';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   saveBuildPlanSchema,
   type BuildRegion,
@@ -32,10 +35,13 @@ import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { exportBuildPlan } from '@/server/export-build-plan';
 import { getBuildRectangleCells } from '@/utils/bill-of-materials';
 import type { BomLine, Plan } from '@/utils/bill-of-materials';
+import { buildPlanStlBlob } from '@/utils/build-plan-stl';
+import { cn } from '@/utils/index';
 import { useAppForm } from '@/utils/form';
 
 import { BuildPlanParts } from './bill-of-materials-parts';
 import { BuildPlanRegions } from './bill-of-materials-regions';
+import { BuildPlan3DView } from './build-plan-3d-view';
 import { BuildRegionPreview, type BuildMode } from './build-region-preview';
 import { useBuildPlanPresentation } from './use-build-plan-presentation';
 
@@ -66,6 +72,7 @@ export function BuildPlanEditor({
     [hovered, setHovered] = useState<string[]>([]),
     [view, setView] = useState('parts'),
     [sparePercent, setSparePercent] = useState(0),
+    [baseplate, setBaseplate] = useState(true),
     [mode, setMode] = useState<BuildMode>('select'),
     [dirty, setDirty] = useState(false),
     [error, setError] = useState(''),
@@ -302,6 +309,24 @@ export function BuildPlanEditor({
     }
   };
 
+  const exportStl = () => {
+    setError('');
+    try {
+      const blob = buildPlanStlBlob(plan.regions, map, scale, { baseplate });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `${name || 'build-plan'}.stl`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setStatus('STL exported');
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : 'Could not export the STL file'
+      );
+    }
+  };
+
   return (
     <form.Form
       form={form}
@@ -312,11 +337,11 @@ export function BuildPlanEditor({
         if (
           save.isPending ||
           !event.altKey ||
-          (event.key !== '1' && event.key !== '2')
+          (event.key !== '1' && event.key !== '2' && event.key !== '3')
         )
           return;
         event.preventDefault();
-        setView(event.key === '1' ? 'regions' : 'parts');
+        setView(event.key === '1' ? 'regions' : event.key === '2' ? 'parts' : '3d');
         setHovered([]);
       }}
       className='flex min-h-168 shrink-0 flex-col gap-3 min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:shrink'>
@@ -356,22 +381,31 @@ export function BuildPlanEditor({
               className='hidden text-xs text-muted-foreground xl:block'>{t`Converts cells into real-world sizes.`}</p>
           </div>
         </div>
-        <div className='grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(130px,0.85fr)_minmax(0,1fr)] gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(360px,440px)] min-[900px]:grid-rows-[minmax(0,1fr)]'>
-          <BuildRegionPreview
-            map={map}
-            regions={allRegions}
-            regionNames={mapLabels}
-            highlighted={hovered}
-            onHover={setHovered}
-            scale={scale}
-            selected={selected}
-            mode={mode}
-            onModeChange={setMode}
-            onSelect={setSelected}
-            onUpdate={update}
-            onError={setError}
-            disabled={save.isPending}
-          />
+        <div
+          className={cn(
+            'grid min-h-0 flex-1 gap-3',
+            view === '3d'
+              ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]'
+              : 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(130px,0.85fr)_minmax(0,1fr)] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(360px,440px)] min-[900px]:grid-rows-[minmax(0,1fr)]'
+          )}
+        >
+          <div className={view === '3d' ? 'hidden' : 'contents'}>
+            <BuildRegionPreview
+              map={map}
+              regions={allRegions}
+              regionNames={mapLabels}
+              highlighted={hovered}
+              onHover={setHovered}
+              scale={scale}
+              selected={selected}
+              mode={mode}
+              onModeChange={setMode}
+              onSelect={setSelected}
+              onUpdate={update}
+              onError={setError}
+              disabled={save.isPending}
+            />
+          </div>
           <Tabs
             value={view}
             onValueChange={(value) => {
@@ -399,6 +433,13 @@ export function BuildPlanEditor({
                   {t`Parts list`}
                   <span className='text-xs tabular-nums'>{bom.parts}</span>
                 </TabsTrigger>
+                <TabsTrigger
+                  value='3d'
+                  aria-keyshortcuts='Alt+3'
+                  title='3D view (Alt+3)'>
+                  <Box className='size-3.5' />
+                  3D view
+                </TabsTrigger>
               </TabsList>
             </div>
             <BuildPlanRegions
@@ -415,6 +456,17 @@ export function BuildPlanEditor({
               setHovered={setHovered}
               setConfirmRemove={setConfirmRemove}
             />
+            <TabsContent value='3d' className='flex min-h-0 flex-col'>
+              <BuildPlan3DView
+                map={map}
+                regions={allRegions}
+                scale={scale}
+                baseplate={baseplate}
+                highlighted={hovered}
+                selected={selected}
+                regionNames={mapLabels}
+              />
+            </TabsContent>
             <BuildPlanParts
               presentation={presentation}
               selected={selected}
@@ -492,6 +544,16 @@ export function BuildPlanEditor({
               <DropdownMenuItem onClick={() => exportList('print')}>
                 <Printer />
                 {t`Print parts list`}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuCheckboxItem
+                checked={baseplate}
+                onCheckedChange={setBaseplate}>
+                Baseplate
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuItem onClick={exportStl}>
+                <Box />
+                Export 3D (STL)
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
