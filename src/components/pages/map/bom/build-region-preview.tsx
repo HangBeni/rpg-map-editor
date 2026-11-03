@@ -20,6 +20,21 @@ import { BuildRegionToolbar } from './build-region-toolbar';
 
 export type BuildMode = 'select' | 'draw' | 'remove';
 
+// Fields canvas editing can change; undo snapshots restore exactly these.
+type RegionSnapshot = Pick<
+  BuildRegion,
+  'x' | 'y' | 'width' | 'length' | 'cells' | 'shape' | 'disposition'
+>;
+const snapshotOf = (r: BuildRegion): RegionSnapshot => ({
+  x: r.x,
+  y: r.y,
+  width: r.width,
+  length: r.length,
+  cells: r.cells,
+  shape: r.shape,
+  disposition: r.disposition,
+});
+
 export function BuildRegionPreview({
   map,
   regions,
@@ -67,6 +82,14 @@ export function BuildRegionPreview({
   const centered = useRef(false);
   const lastSelected = useRef<string | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
+  const [undoStack, setUndoStack] = useState<RegionSnapshot[]>([]),
+    [redoStack, setRedoStack] = useState<RegionSnapshot[]>([]);
+  const [prevSelected, setPrevSelected] = useState(selected);
+  if (prevSelected !== selected) {
+    setPrevSelected(selected);
+    setUndoStack([]);
+    setRedoStack([]);
+  }
   const previewChunks = query.data?.chunks;
   const uncategorized = t`Uncategorized`;
   const cells = useMemo(
@@ -152,7 +175,7 @@ export function BuildRegionPreview({
     });
   }, [selected, regions, minX, minY, zoom]);
   const region = regions.find((r) => r.id === selected);
-  const canSwitchMode = (event: KeyboardEvent) => {
+  const canSwitchMode = (event: Event) => {
     if (disabled) return false;
     const target = event.target as HTMLElement | null;
     if (
@@ -189,6 +212,18 @@ export function BuildRegionPreview({
       callback: (event) => {
         if (region && canSwitchMode(event)) onModeChange('remove');
       },
+    },
+    {
+      hotkey: 'Mod+Z',
+      callback: (event) => undoRedo(event, false),
+    },
+    {
+      hotkey: 'Mod+Shift+Z',
+      callback: (event) => undoRedo(event, true),
+    },
+    {
+      hotkey: 'Mod+Y',
+      callback: (event) => undoRedo(event, true),
     },
   ]);
   const point = (e: PointerEvent<SVGSVGElement>) => {
@@ -230,6 +265,8 @@ export function BuildRegionPreview({
         onError(t`Select at most 10,000 cells.`);
         return;
       }
+      setUndoStack((s) => [...s, snapshotOf(region)]);
+      setRedoStack([]);
       const coords = Array.from(occupied).map((c) => c.split(':').map(Number));
       const xs = coords.map((c) => c[0]!),
         ys = coords.map((c) => c[1]!);
@@ -249,7 +286,21 @@ export function BuildRegionPreview({
             }
           : {}),
       });
-    } else onUpdate({ x, y, width: w, length: h, cells: [] });
+    } else {
+      setUndoStack((s) => [...s, snapshotOf(region)]);
+      setRedoStack([]);
+      onUpdate({ x, y, width: w, length: h, cells: [] });
+    }
+  };
+  const undoRedo = (event: Event, redo: boolean) => {
+    if (!canSwitchMode(event) || !region) return;
+    const stack = redo ? redoStack : undoStack,
+      other = redo ? undoStack : redoStack,
+      next = stack[stack.length - 1];
+    if (!next) return;
+    setUndoStack(redo ? [...other, snapshotOf(region)] : stack.slice(0, -1));
+    setRedoStack(redo ? stack.slice(0, -1) : [...other, snapshotOf(region)]);
+    onUpdate(next);
   };
   const regionAt = (x: number, y: number) =>
     [...regions]
@@ -276,6 +327,11 @@ export function BuildRegionPreview({
         setShowTiles={setShowTiles}
         zoom={zoom}
         setZoom={setZoom}
+        undoCount={undoStack.length}
+        redoCount={redoStack.length}
+        disabled={disabled}
+        onUndo={(event) => undoRedo(event, false)}
+        onRedo={(event) => undoRedo(event, true)}
       />
       {query.isPending && (
         <p
@@ -566,7 +622,7 @@ export function BuildRegionPreview({
           : !region
             ? t`Select a region to edit.`
             : mode === 'draw'
-              ? t`${region.name}: drag to draw; Shift to erase.`
+              ? t`${region.name}: drag to draw; Shift to erase. Undo/redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z.`
               : t`${region.name}: drag to erase.`}
       </p>
     </div>

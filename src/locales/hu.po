@@ -78,8 +78,8 @@ msgid "{0} Variant"
 msgstr "{0} másolata"
 
 #. placeholder {0}: region.name
-msgid "{0}: drag to draw; Shift to erase."
-msgstr "{0}: húzás a rajzoláshoz; Shift a törléshez."
+msgid "{0}: drag to draw; Shift to erase. Undo/redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z."
+msgstr ""
 
 #. placeholder {0}: region.name
 msgid "{0}: drag to erase."
@@ -1056,6 +1056,9 @@ msgstr "GM segédjegyzetek elrejtése"
 msgid "Hide session controls"
 msgstr "Vezérlők elrejtése"
 
+msgid "History"
+msgstr ""
+
 msgid "Hostile creatures"
 msgstr "Ellenséges lények"
 
@@ -1833,6 +1836,9 @@ msgstr "Újracsatlakozás"
 msgid "Redo"
 msgstr "Újra"
 
+msgid "Redo (Ctrl/Cmd+Shift+Z)"
+msgstr ""
+
 msgid "Refresh"
 msgstr "Frissítés"
 
@@ -2556,6 +2562,9 @@ msgstr "Kategorizálatlan"
 
 msgid "Undo"
 msgstr "Visszavonás"
+
+msgid "Undo (Ctrl/Cmd+Z)"
+msgstr ""
 
 msgid "Unexplored areas can be hidden under fog of war. During a session you reveal cells as the party moves, so players only see what their characters have discovered. The fog is part of the shared map view, so it applies to everyone at the table at once."
 msgstr "A felderítetlen területeket háború ködével takarhatod. A játék során a csapat haladásával fedheted fel a cellákat, így a játékosok csak azt látják, amit a karaktereik már felfedeztek. A köd a közös térképnézet része, ezért a táblánál ülőkre egyszerre érvényes."

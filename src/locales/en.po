@@ -94,8 +94,8 @@ msgid "{0} Variant"
 msgstr "{0} Variant"
 
 #. placeholder {0}: region.name
-msgid "{0}: drag to draw; Shift to erase."
-msgstr "{0}: drag to draw; Shift to erase."
+msgid "{0}: drag to draw; Shift to erase. Undo/redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z."
+msgstr "{0}: drag to draw; Shift to erase. Undo/redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z."
 
 #. placeholder {0}: region.name
 msgid "{0}: drag to erase."
@@ -1072,6 +1072,9 @@ msgstr "Hide GM notes"
 msgid "Hide session controls"
 msgstr "Hide session controls"
 
+msgid "History"
+msgstr "History"
+
 msgid "Hostile creatures"
 msgstr "Hostile creatures"
 
@@ -1849,6 +1852,9 @@ msgstr "Reconnect"
 msgid "Redo"
 msgstr "Redo"
 
+msgid "Redo (Ctrl/Cmd+Shift+Z)"
+msgstr "Redo (Ctrl/Cmd+Shift+Z)"
+
 msgid "Refresh"
 msgstr "Refresh"
 
@@ -2572,6 +2578,9 @@ msgstr "Uncategorized"
 
 msgid "Undo"
 msgstr "Undo"
+
+msgid "Undo (Ctrl/Cmd+Z)"
+msgstr "Undo (Ctrl/Cmd+Z)"
 
 msgid "Unexplored areas can be hidden under fog of war. During a session you reveal cells as the party moves, so players only see what their characters have discovered. The fog is part of the shared map view, so it applies to everyone at the table at once."
 msgstr "Unexplored areas can be hidden under fog of war. During a session you reveal cells as the party moves, so players only see what their characters have discovered. The fog is part of the shared map view, so it applies to everyone at the table at once."
