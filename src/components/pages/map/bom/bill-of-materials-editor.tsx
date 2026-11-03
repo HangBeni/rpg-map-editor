@@ -74,6 +74,12 @@ export function BuildPlanEditor({
     [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const savedPlan = useRef(initial);
   const currentPlan = useRef(initial);
+  const dirtyRef = useRef(false);
+  const setDirtyState = (next: boolean) => {
+    dirtyRef.current = next;
+    setDirty(next);
+    onDirtyChange(next);
+  };
   const save = useMutation(trpc.billOfMaterials.save.mutationOptions());
   const change = (next: Plan) => {
     const changed =
@@ -82,8 +88,9 @@ export function BuildPlanEditor({
         JSON.stringify(savedPlan.current.regions);
     setPlan(next);
     currentPlan.current = next;
-    setDirty(changed);
-    onDirtyChange(changed);
+    // Sticky: once dirty, stays dirty until save, so unsaved suggestion
+    // edits are not silently cleared by later plan edits.
+    setDirtyState(dirtyRef.current || changed);
     setStatus('');
   };
   const form = useAppForm({
@@ -112,8 +119,7 @@ export function BuildPlanEditor({
         savedPlan.current = saved;
         currentPlan.current = saved;
         setPlan(saved);
-        setDirty(false);
-        onDirtyChange(false);
+        setDirtyState(false);
         setStatus(t`Saved`);
         await queryClient.invalidateQueries(
           trpc.billOfMaterials.get.queryOptions({ mapId })
@@ -143,10 +149,13 @@ export function BuildPlanEditor({
       if (patch.disposition && patch.disposition !== 'review') {
         setSuggestions(suggestions.filter((item) => item.id !== id));
         change({ ...plan, regions: [...plan.regions, next] });
-      } else
+      } else {
         setSuggestions(
           suggestions.map((item) => (item.id === id ? next : item))
         );
+        // Editing a suggestion (e.g. drawing its cells) is unsaved work too.
+        setDirtyState(true);
+      }
     } else
       change({
         ...plan,
