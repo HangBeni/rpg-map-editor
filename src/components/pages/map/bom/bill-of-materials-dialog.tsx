@@ -45,7 +45,16 @@ export function BillOfMaterialsDialog({
       onOpenChange={(next) => {
         if (!next) requestClose();
       }}>
-      <DialogContent className='flex h-[96dvh] max-h-[96dvh] flex-col gap-3 overflow-y-auto p-3 min-[900px]:overflow-hidden sm:max-w-[96vw] sm:p-5 2xl:max-w-360'>
+      <DialogContent
+        onEscapeKeyDown={(event) => {
+          event.preventDefault();
+          requestClose();
+        }}
+        onPointerDownOutside={(event) => {
+          event.preventDefault();
+          requestClose();
+        }}
+        className='flex h-[96dvh] max-h-[96dvh] flex-col gap-3 overflow-y-auto p-3 min-[900px]:overflow-hidden sm:max-w-[96vw] sm:p-5 2xl:max-w-360'>
         <DialogHeader className='shrink-0 pr-6 text-left'>
           <DialogTitle className='flex flex-wrap items-center gap-2'>
             {name}

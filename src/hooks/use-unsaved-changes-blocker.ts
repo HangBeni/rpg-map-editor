@@ -29,13 +29,14 @@ export function useUnsavedChangesBlocker(
       // Call sites may be wired straight to onClick, which passes an event.
       const close =
         typeof action === 'function' ? (action as () => void) : onClose;
+      if (pendingAction) return;
       if (shouldBlock()) {
         setPendingAction(close);
         return;
       }
       close();
     },
-    [onClose, shouldBlock]
+    [onClose, pendingAction, shouldBlock]
   );
 
   const cancel = useCallback(() => {
