@@ -4,6 +4,7 @@ FROM node:24-bookworm-slim AS dependencies
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 COPY package.json bun.lock bunfig.toml ./
+COPY patches ./patches
 RUN bun install --frozen-lockfile
 
 FROM dependencies AS build

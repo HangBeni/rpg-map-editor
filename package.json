@@ -16,10 +16,10 @@
     "db:push": "bun --env-file=.env --env-file=.env.local run drizzle-kit push",
     "db:seed": "bun seed.ts",
     "db:studio": "bun --env-file=.env --env-file=.env.local run drizzle-kit studio",
-    "auth:generate": "bunx @better-auth/cli generate --output src/db/schemas/auth.ts",
-    "auth:secret": "bunx @better-auth/cli secret",
+    "auth:generate": "bunx auth@1.7.14 generate --output src/db/schemas/auth.ts",
+    "auth:secret": "bunx auth@1.7.14 secret",
     "i18n:generate": "lingui extract --overwrite --clean",
-    "add": "bunx --bun shadcn@latest add",
+    "add": "bunx shadcn@latest add",
     "clean": "rm -rf .output node_modules dist .nitro .tanstack bun.lock"
   },
   "dependencies": {
@@ -98,6 +98,9 @@
     "tailwindcss": "4.3.3",
     "typescript": "7.0.2",
     "vite": "8.3.5"
+  },
+  "patchedDependencies": {
+    "drizzle-kit@0.31.11": "patches/drizzle-kit@0.31.11.patch"
   },
   "trustedDependencies": [
     "@lingui/native-tools",

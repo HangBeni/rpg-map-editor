@@ -1,0 +1,85 @@
+diff --git a/bin.cjs b/bin.cjs
+index c28f3e4..7302c54 100755
+--- a/bin.cjs
++++ b/bin.cjs
+@@ -15857,7 +15857,7 @@ var init_utils3 = __esm({
+       }
+       if (!isExport) console.log(source_default.grey(`Reading config file '${path4}'`));
+       return safeRegister(async () => {
+-        const required = require(`${path4}`);
++        const required = typeof globalThis.Bun !== "undefined" ? await import(`${path4}`) : require(`${path4}`);
+         const content = required.default ?? required;
+         const res = configCommonSchema.safeParse(content);
+         if (!res.success) {
+@@ -15906,7 +15906,7 @@ var init_mysqlImports = __esm({
+       await safeRegister(async () => {
+         for (let i4 = 0; i4 < imports.length; i4++) {
+           const it = imports[i4];
+-          const i0 = require(`${it}`);
++          const i0 = typeof globalThis.Bun !== "undefined" ? await import(`${it}`) : require(`${it}`);
+           const prepared = prepareFromExports(i0);
+           tables.push(...prepared.tables);
+           views.push(...prepared.views);
+@@ -16780,7 +16780,7 @@ var init_pgImports = __esm({
+       await safeRegister(async () => {
+         for (let i4 = 0; i4 < imports.length; i4++) {
+           const it = imports[i4];
+-          const i0 = require(`${it}`);
++          const i0 = typeof globalThis.Bun !== "undefined" ? await import(`${it}`) : require(`${it}`);
+           const prepared = prepareFromExports2(i0);
+           tables.push(...prepared.tables);
+           enums.push(...prepared.enums);
+@@ -18475,7 +18475,7 @@ var init_sqliteImports = __esm({
+       await safeRegister(async () => {
+         for (let i4 = 0; i4 < imports.length; i4++) {
+           const it = imports[i4];
+-          const i0 = require(`${it}`);
++          const i0 = typeof globalThis.Bun !== "undefined" ? await import(`${it}`) : require(`${it}`);
+           const prepared = prepareFromExports3(i0);
+           tables.push(...prepared.tables);
+           views.push(...prepared.views);
+@@ -19202,7 +19202,7 @@ var init_singlestoreImports = __esm({
+       await safeRegister(async () => {
+         for (let i4 = 0; i4 < imports.length; i4++) {
+           const it = imports[i4];
+-          const i0 = require(`${it}`);
++          const i0 = typeof globalThis.Bun !== "undefined" ? await import(`${it}`) : require(`${it}`);
+           const prepared = prepareFromExports4(i0);
+           tables.push(...prepared.tables);
+         }
+@@ -89640,7 +89640,7 @@ var init_studio2 = __esm({
+       await safeRegister(async () => {
+         for (let i4 = 0; i4 < imports.length; i4++) {
+           const it = imports[i4];
+-          const i0 = require(`${it}`);
++          const i0 = typeof globalThis.Bun !== "undefined" ? await import(`${it}`) : require(`${it}`);
+           const i0values = Object.entries(i0);
+           i0values.forEach(([k3, t4]) => {
+             if ((0, import_drizzle_orm11.is)(t4, import_pg_core3.PgTable)) {
+@@ -89670,7 +89670,7 @@ var init_studio2 = __esm({
+       await safeRegister(async () => {
+         for (let i4 = 0; i4 < imports.length; i4++) {
+           const it = imports[i4];
+-          const i0 = require(`${it}`);
++          const i0 = typeof globalThis.Bun !== "undefined" ? await import(`${it}`) : require(`${it}`);
+           const i0values = Object.entries(i0);
+           i0values.forEach(([k3, t4]) => {
+             if ((0, import_drizzle_orm11.is)(t4, import_mysql_core3.MySqlTable)) {
+@@ -89699,7 +89699,7 @@ var init_studio2 = __esm({
+       await safeRegister(async () => {
+         for (let i4 = 0; i4 < imports.length; i4++) {
+           const it = imports[i4];
+-          const i0 = require(`${it}`);
++          const i0 = typeof globalThis.Bun !== "undefined" ? await import(`${it}`) : require(`${it}`);
+           const i0values = Object.entries(i0);
+           i0values.forEach(([k3, t4]) => {
+             if ((0, import_drizzle_orm11.is)(t4, import_sqlite_core3.SQLiteTable)) {
+@@ -89728,7 +89728,7 @@ var init_studio2 = __esm({
+       await safeRegister(async () => {
+         for (let i4 = 0; i4 < imports.length; i4++) {
+           const it = imports[i4];
+-          const i0 = require(`${it}`);
++          const i0 = typeof globalThis.Bun !== "undefined" ? await import(`${it}`) : require(`${it}`);
+           const i0values = Object.entries(i0);
+           i0values.forEach(([k3, t4]) => {
+             if ((0, import_drizzle_orm11.is)(t4, import_singlestore_core3.SingleStoreTable)) {
