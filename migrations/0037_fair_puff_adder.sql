@@ -1,0 +1,5 @@
+ALTER TYPE "public"."asset_type" ADD VALUE 'model' BEFORE 'link';--> statement-breakpoint
+ALTER TABLE "asset" ADD COLUMN "width" double precision;--> statement-breakpoint
+ALTER TABLE "asset" ADD COLUMN "depth" double precision;--> statement-breakpoint
+ALTER TABLE "asset" ADD COLUMN "height" double precision;--> statement-breakpoint
+ALTER TABLE "map_build_plan" ADD COLUMN "pieces" jsonb DEFAULT '[]'::jsonb NOT NULL;

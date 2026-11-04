@@ -1,5 +1,11 @@
 import { getTableColumns } from 'drizzle-orm';
-import { index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  doublePrecision,
+  index,
+  pgTable,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
 import { user } from '@/db/schemas/auth';
@@ -12,6 +18,10 @@ export const asset = pgTable(
     type: assetTypeEnum().default('link').notNull(),
     url: text().notNull(),
     mimeType: text(),
+    // Bounding box in the model's native units; only set for model assets.
+    width: doublePrecision(),
+    depth: doublePrecision(),
+    height: doublePrecision(),
     createdBy: text().references(() => user.id, {
       onDelete: 'set null',
     }),

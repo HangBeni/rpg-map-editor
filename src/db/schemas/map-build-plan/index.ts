@@ -8,7 +8,7 @@ import {
 
 import { map } from '@/db/schemas/map';
 
-import type { BuildRegion } from './validation';
+import type { BuildPiece, BuildRegion } from './validation';
 
 export const mapBuildPlan = pgTable('map_build_plan', {
   mapId: text()
@@ -17,4 +17,5 @@ export const mapBuildPlan = pgTable('map_build_plan', {
   version: integer().notNull().default(1),
   scale: doublePrecision(),
   regions: jsonb().$type<BuildRegion[]>().notNull().default([]),
+  pieces: jsonb().$type<BuildPiece[]>().notNull().default([]),
 });

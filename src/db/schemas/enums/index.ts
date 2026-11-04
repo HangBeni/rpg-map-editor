@@ -24,6 +24,7 @@ export const assetTypeEnum = pgEnum('asset_type', [
   'image',
   'audio',
   'video',
+  'model',
   'link',
 ]);
 
