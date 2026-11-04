@@ -1,9 +1,17 @@
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BoxGeometry, Mesh, MeshLambertMaterial } from 'three';
+import type { BufferGeometry } from 'three';
 
-import type { BuildRegion } from '@/db/schemas/map-build-plan/validation';
+import type { BuildPiece, BuildRegion } from '@/db/schemas/map-build-plan/validation';
 import { getBuildBoundary, getBuildRegionColor } from '@/utils/bill-of-materials';
+import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
+
+import {
+  loadModelGeometry,
+  pieceMatrix,
+  MAX_TOTAL_TRIANGLES,
+} from './build-plan-models';
 
 // D&D 5e standard grid: 1 cell = 1 inch = 25 mm
 export const DEFAULT_CELL_SIZE_MM = 25;
@@ -28,6 +36,17 @@ export type PlanGeometry = {
 };
 
 /**
+ * Computes the plan origin (min corner) from the map and included regions.
+ * Pieces are positioned relative to this origin but do not shift it.
+ */
+export function getPlanOrigin(regions: BuildRegion[], map: MapBounds) {
+  const included = regions.filter((r) => r.disposition === 'included');
+  const minX = Math.min(map.minX, ...included.map((r) => r.x));
+  const minY = Math.min(map.minY, ...included.map((r) => r.y));
+  return { minX, minY };
+}
+
+/**
  * Builds the printable geometry of the included build regions.
  * Map x -> x, map y -> z, height -> y (three.js is Y-up).
  * Overlapping regions are merged geometrically, not boolean-unioned.
@@ -39,9 +58,8 @@ export function buildPlanGeometry(
   { baseplate = true }: { baseplate?: boolean } = {}
 ): PlanGeometry {
   const cell = scale && scale > 0 ? scale : DEFAULT_CELL_SIZE_MM;
+  const { minX, minY } = getPlanOrigin(regions, map);
   const included = regions.filter((region) => region.disposition === 'included');
-  const minX = Math.min(map.minX, ...included.map((region) => region.x));
-  const minY = Math.min(map.minY, ...included.map((region) => region.y));
   const maxX = Math.max(
     map.minX + map.width,
     ...included.map((region) => region.x + region.width)
@@ -133,24 +151,52 @@ export function buildPlanGeometry(
   return { regionMeshes, baseplateMesh, dispose };
 }
 
-/** Builds a binary STL blob of the included build regions for 3D printing. */
-export function buildPlanStlBlob(
+/**
+ * Builds a binary STL blob of the included build regions and placed model
+ * pieces for 3D printing. Fetches and normalizes each referenced model.
+ */
+export async function buildPlanStlBlob(
   regions: BuildRegion[],
   map: MapBounds,
   scale: number | null,
-  { baseplate = true }: { baseplate?: boolean } = {}
-): Blob {
+  { baseplate = true }: { baseplate?: boolean } = {},
+  pieces: BuildPiece[] = [],
+  modelAssets: Record<string, ModelAssetInfo> = {}
+): Promise<Blob> {
+  const cell = scale && scale > 0 ? scale : DEFAULT_CELL_SIZE_MM;
+  const { minX, minY } = getPlanOrigin(regions, map);
   const geometry = buildPlanGeometry(regions, map, scale, { baseplate });
   const meshes = [
     ...geometry.regionMeshes.map(({ mesh }) => mesh),
     ...(geometry.baseplateMesh ? [geometry.baseplateMesh] : []),
   ];
+  const pieceGeometries: BufferGeometry[] = [];
+  let totalTriangles = 0;
+  for (const piece of pieces) {
+    const asset = modelAssets[piece.assetId];
+    if (!asset) continue;
+    const model = await loadModelGeometry(asset);
+    if (!model) continue;
+    if (totalTriangles + model.triangles > MAX_TOTAL_TRIANGLES) continue;
+    totalTriangles += model.triangles;
+    const pieceGeometry = model.geometry.clone();
+    pieceGeometry.applyMatrix4(pieceMatrix(piece, cell, { x: minX, y: minY }));
+    pieceGeometries.push(pieceGeometry);
+    model.dispose();
+  }
   let data: BlobPart;
-  if (meshes.length) {
-    const merged = mergeGeometries(meshes.map((mesh) => mesh.geometry))!;
-    data = new STLExporter().parse(new Mesh(merged), { binary: true }) as unknown as BlobPart;
+  const allGeometries = [
+    ...meshes.map((mesh) => mesh.geometry),
+    ...pieceGeometries,
+  ];
+  if (allGeometries.length) {
+    const merged = mergeGeometries(allGeometries)!;
+    data = new STLExporter().parse(new Mesh(merged), {
+      binary: true,
+    }) as unknown as BlobPart;
     merged.dispose();
   } else data = new ArrayBuffer(84);
+  pieceGeometries.forEach((g) => g.dispose());
   geometry.dispose();
   return new Blob([data], { type: 'model/stl' });
 }

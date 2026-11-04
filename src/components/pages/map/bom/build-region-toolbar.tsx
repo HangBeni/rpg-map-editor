@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import {
+  Box,
   Eraser,
   Map as MapIcon,
   Minus,
@@ -46,6 +47,7 @@ export function BuildRegionToolbar({
   disabled,
   onUndo,
   onRedo,
+  canPlace,
 }: {
   region: BuildRegion | undefined;
   regions: BuildRegion[];
@@ -62,6 +64,7 @@ export function BuildRegionToolbar({
   disabled: boolean;
   onUndo: (event: Event) => void;
   onRedo: (event: Event) => void;
+  canPlace?: boolean;
 }) {
   const { t } = useLingui();
   return (
@@ -104,6 +107,16 @@ export function BuildRegionToolbar({
               : t`Select a region first`
           }
         />
+        {canPlace && (
+          <ModeButton
+            icon={<Box className='size-3.5' />}
+            label={t`Place`}
+            shortcut='P'
+            active={mode === 'place'}
+            onClick={() => onModeChange('place')}
+            tooltip={t`Place the selected model (P)`}
+          />
+        )}
       </div>
       <div
         role='group'

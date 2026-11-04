@@ -88,6 +88,7 @@ export function BillOfMaterialsDialog({
             initial={query.data.plan}
             latestVersion={query.data.plan.version}
             map={map}
+            modelAssets={query.data.modelAssets}
             onDirtyChange={setDirty}
             onClose={requestClose}
           />

@@ -9,7 +9,10 @@ import {
   Download,
   Layers,
   ListChecks,
+  Package,
   Printer,
+  Trash2,
+  Upload,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { ulid } from 'ulidx';
@@ -29,13 +32,16 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   saveBuildPlanSchema,
+  type BuildPiece,
   type BuildRegion,
 } from '@/db/schemas/map-build-plan/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { exportBuildPlan } from '@/server/export-build-plan';
+import { uploadAsset } from '@/server/upload-asset';
 import { getBuildRectangleCells } from '@/utils/bill-of-materials';
 import type { BomLine, Plan } from '@/utils/bill-of-materials';
 import { buildPlanStlBlob } from '@/utils/build-plan-stl';
+import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
 import { cn } from '@/utils/index';
 import { useAppForm } from '@/utils/form';
 
@@ -51,6 +57,7 @@ export function BuildPlanEditor({
   initial,
   latestVersion,
   map,
+  modelAssets = {},
   onDirtyChange,
   onClose,
 }: {
@@ -59,6 +66,7 @@ export function BuildPlanEditor({
   initial: Plan;
   latestVersion: number;
   map: MapWithChunks;
+  modelAssets?: Record<string, ModelAssetInfo>;
   onDirtyChange: (dirty: boolean) => void;
   onClose: () => void;
 }) {
@@ -74,6 +82,7 @@ export function BuildPlanEditor({
     [sparePercent, setSparePercent] = useState(0),
     [baseplate, setBaseplate] = useState(true),
     [mode, setMode] = useState<BuildMode>('select'),
+    [selectedPieceId, setSelectedPieceId] = useState<string | null>(null),
     [dirty, setDirty] = useState(false),
     [error, setError] = useState(''),
     [status, setStatus] = useState(''),
@@ -311,10 +320,70 @@ export function BuildPlanEditor({
     }
   };
 
-  const exportStl = () => {
+  const placePiece = (pieceId: string, x: number, y: number) => {
+    change({
+      ...plan,
+      pieces: plan.pieces.map((piece) =>
+        piece.id === pieceId ? { ...piece, x, y } : piece
+      ),
+    });
+  };
+  const resizePiece = (
+    pieceId: string,
+    x: number,
+    y: number,
+    width: number,
+    length: number
+  ) => {
+    change({
+      ...plan,
+      pieces: plan.pieces.map((piece) =>
+        piece.id === pieceId ? { ...piece, x, y, width, length } : piece
+      ),
+    });
+  };
+  const addPiece = (assetId: string) => {
+    const piece: BuildPiece = {
+      id: ulid(),
+      name: assetId.slice(0, 8),
+      assetId,
+      x: Math.floor(map.minX + map.width / 2),
+      y: Math.floor(map.minY + map.height / 2),
+      width: 1,
+      length: 1,
+      rotation: 0,
+      scale: 1,
+    };
+    change({ ...plan, pieces: [...plan.pieces, piece] });
+    setSelectedPieceId(piece.id);
+    setMode('place');
+  };
+  const removePiece = (id: string) => {
+    change({
+      ...plan,
+      pieces: plan.pieces.filter((piece) => piece.id !== id),
+    });
+    if (selectedPieceId === id) setSelectedPieceId(null);
+  };
+  const rotatePiece = (id: string, rotation: number) => {
+    change({
+      ...plan,
+      pieces: plan.pieces.map((piece) =>
+        piece.id === id ? { ...piece, rotation } : piece
+      ),
+    });
+  };
+  const exportStl = async () => {
     setError('');
     try {
-      const blob = buildPlanStlBlob(plan.regions, map, scale, { baseplate });
+      const blob = await buildPlanStlBlob(
+        plan.regions,
+        map,
+        scale,
+        { baseplate },
+        plan.pieces,
+        modelAssets
+      );
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
@@ -339,11 +408,22 @@ export function BuildPlanEditor({
         if (
           save.isPending ||
           !event.altKey ||
-          (event.key !== '1' && event.key !== '2' && event.key !== '3')
+          (event.key !== '1' &&
+            event.key !== '2' &&
+            event.key !== '3' &&
+            event.key !== '4')
         )
           return;
         event.preventDefault();
-        setView(event.key === '1' ? 'regions' : event.key === '2' ? 'parts' : '3d');
+        setView(
+          event.key === '1'
+            ? 'regions'
+            : event.key === '2'
+              ? 'parts'
+              : event.key === '3'
+                ? '3d'
+                : 'models'
+        );
         setHovered([]);
       }}
       className='flex min-h-168 shrink-0 flex-col gap-3 min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:shrink'>
@@ -406,6 +486,10 @@ export function BuildPlanEditor({
               onUpdate={update}
               onError={setError}
               disabled={save.isPending}
+              pieces={plan.pieces}
+              selectedPieceId={selectedPieceId}
+              onPlacePiece={placePiece}
+              onResizePiece={resizePiece}
             />
           </div>
           <Tabs
@@ -442,6 +526,16 @@ export function BuildPlanEditor({
                   <Box className='size-3.5' />
                   3D view
                 </TabsTrigger>
+                <TabsTrigger
+                  value='models'
+                  aria-keyshortcuts='Alt+4'
+                  title={t`Models (Alt+4)`}>
+                  <Package className='size-3.5' />
+                  {t`Models`}
+                  <span className='text-xs tabular-nums'>
+                    {plan.pieces.length}
+                  </span>
+                </TabsTrigger>
               </TabsList>
             </div>
             <BuildPlanRegions
@@ -467,7 +561,139 @@ export function BuildPlanEditor({
                 highlighted={hovered}
                 selected={selected}
                 regionNames={mapLabels}
+                pieces={plan.pieces}
+                modelAssets={modelAssets}
               />
+            </TabsContent>
+            <TabsContent value='models' className='flex min-h-0 flex-col gap-3 overflow-y-auto p-3'>
+              <div className='flex items-center justify-between'>
+                <p className='text-sm font-medium'>{t`Model assets`}</p>
+                <Button
+                  type='button'
+                  size='sm'
+                  variant='outline'
+                  disabled={save.isPending}
+                  onClick={() => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = '.glb,.stl';
+                    input.onchange = async () => {
+                      const file = input.files?.[0];
+                      if (!file) return;
+                      try {
+                        const formData = new FormData();
+                        formData.append('file', file);
+                        formData.append('folder', 'models');
+                        formData.append('mapId', mapId);
+                        const uploaded = await uploadAsset({ data: formData });
+                        addPiece(uploaded.id);
+                        await queryClient.invalidateQueries(
+                          trpc.billOfMaterials.get.queryOptions({ mapId })
+                        );
+                      } catch (cause) {
+                        setError(
+                          cause instanceof Error
+                            ? cause.message
+                            : t`Upload failed`
+                        );
+                      }
+                    };
+                    input.click();
+                  }}>
+                  <Upload className='size-3.5' />
+                  {t`Import model`}
+                </Button>
+              </div>
+              <div className='space-y-1'>
+                {Object.values(modelAssets).map((asset) => (
+                  <div
+                    key={asset.id}
+                    className='flex items-center justify-between rounded-md border px-2 py-1.5'>
+                    <span className='truncate text-sm'>{asset.id.slice(0, 8)}</span>
+                    <Button
+                      type='button'
+                      size='sm'
+                      variant='ghost'
+                      className='h-7 px-2 text-xs'
+                      onClick={() => addPiece(asset.id)}>
+                      <Box className='size-3.5' />
+                      {t`Place`}
+                    </Button>
+                  </div>
+                ))}
+                {Object.keys(modelAssets).length === 0 && (
+                  <p className='text-sm text-muted-foreground'>
+                    {t`No models yet. Import a GLB or STL file.`}
+                  </p>
+                )}
+              </div>
+              <div>
+                <p className='mb-2 text-sm font-medium'>{t`Placed pieces`}</p>
+                <div className='space-y-1'>
+                  {plan.pieces.map((piece) => (
+                    <div
+                      key={piece.id}
+                      className={cn(
+                        'flex items-center justify-between rounded-md border px-2 py-1.5',
+                        piece.id === selectedPieceId && 'bg-accent'
+                      )}
+                      onClick={() => {
+                        setSelectedPieceId(piece.id);
+                        setMode('place');
+                      }}>
+                      <span className='truncate text-sm'>{piece.name}</span>
+                      <span className='flex items-center gap-1'>
+                        <span className='text-xs text-muted-foreground tabular-nums'>
+                          {piece.x}, {piece.y} ({piece.width}×{piece.length})
+                        </span>
+                        <Button
+                          type='button'
+                          size='sm'
+                          variant='ghost'
+                          className='h-7 w-7 p-0'
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removePiece(piece.id);
+                          }}>
+                          <Trash2 className='size-3.5' />
+                        </Button>
+                      </span>
+                    </div>
+                  ))}
+                  {plan.pieces.length === 0 && (
+                    <p className='text-sm text-muted-foreground'>
+                      {t`No pieces placed yet.`}
+                    </p>
+                  )}
+                  {selectedPieceId &&
+                    plan.pieces.some((p) => p.id === selectedPieceId) && (
+                      <div className='mt-2 rounded-md border p-2'>
+                        <label className='mb-1 block text-xs font-medium'>
+                          {t`Rotation (°)`}{' '}
+                          {plan.pieces.find((p) => p.id === selectedPieceId)
+                            ?.rotation ?? 0}
+                        </label>
+                        <input
+                          type='range'
+                          min={0}
+                          max={360}
+                          step={5}
+                          value={
+                            plan.pieces.find((p) => p.id === selectedPieceId)
+                              ?.rotation ?? 0
+                          }
+                          onChange={(e) =>
+                            rotatePiece(
+                              selectedPieceId,
+                              Number(e.target.value)
+                            )
+                          }
+                          className='w-full'
+                        />
+                      </div>
+                    )}
+                </div>
+              </div>
             </TabsContent>
             <BuildPlanParts
               presentation={presentation}

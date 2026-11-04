@@ -6,7 +6,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
-import type { BuildRegion } from '@/db/schemas/map-build-plan/validation';
+import type {
+  BuildPiece,
+  BuildRegion,
+} from '@/db/schemas/map-build-plan/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { getBuildRectangleCells } from '@/utils/bill-of-materials';
 import {
@@ -18,7 +21,7 @@ import { getTileCells } from '@/utils/tile-data';
 
 import { BuildRegionToolbar } from './build-region-toolbar';
 
-export type BuildMode = 'select' | 'draw' | 'remove';
+export type BuildMode = 'select' | 'draw' | 'remove' | 'place';
 
 // Fields canvas editing can change; undo snapshots restore exactly these.
 type RegionSnapshot = Pick<
@@ -49,6 +52,10 @@ export function BuildRegionPreview({
   onSelect,
   onUpdate,
   onError,
+  pieces = [],
+  selectedPieceId = null,
+  onPlacePiece,
+  onResizePiece,
 }: {
   map: MapWithChunks;
   regions: BuildRegion[];
@@ -63,6 +70,16 @@ export function BuildRegionPreview({
   onSelect: (id: string | null) => void;
   onUpdate: (patch: Partial<BuildRegion>) => void;
   onError: (message: string) => void;
+  pieces?: BuildPiece[];
+  selectedPieceId?: string | null;
+  onPlacePiece?: (pieceId: string, x: number, y: number) => void;
+  onResizePiece?: (
+    pieceId: string,
+    x: number,
+    y: number,
+    width: number,
+    length: number
+  ) => void;
 }) {
   const { t } = useLingui();
   const { trpc } = useRouteContext({ from: '/_protected' });
@@ -332,6 +349,7 @@ export function BuildRegionPreview({
         disabled={disabled}
         onUndo={(event) => undoRedo(event, false)}
         onRedo={(event) => undoRedo(event, true)}
+        canPlace={!!selectedPieceId}
       />
       {query.isPending && (
         <p
@@ -421,6 +439,14 @@ export function BuildRegionPreview({
               const p = point(e);
               if (!p) return;
               setCursor(p);
+              if (mode === 'place') {
+                if (selectedPieceId && (onPlacePiece || onResizePiece)) {
+                  start.current = p;
+                  setDrag({ ...p, w: 1, h: 1 });
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                }
+                return;
+              }
               if (mode === 'select') {
                 selectAt(p.x, p.y);
                 return;
@@ -456,14 +482,17 @@ export function BuildRegionPreview({
                 a = start.current;
               start.current = null;
               setDrag(null);
-              if (p)
-                apply(
-                  Math.min(a.x, p.x),
-                  Math.min(a.y, p.y),
-                  Math.abs(a.x - p.x) + 1,
-                  Math.abs(a.y - p.y) + 1,
-                  mode === 'remove' || e.shiftKey
-                );
+              if (!p) return;
+              const x = Math.min(a.x, p.x),
+                y = Math.min(a.y, p.y),
+                w = Math.abs(a.x - p.x) + 1,
+                h = Math.abs(a.y - p.y) + 1;
+              if (mode === 'place' && selectedPieceId) {
+                if (w === 1 && h === 1) onPlacePiece?.(selectedPieceId, x, y);
+                else onResizePiece?.(selectedPieceId, x, y, w, h);
+                return;
+              }
+              apply(x, y, w, h, mode === 'remove' || e.shiftKey);
             }}
             onPointerCancel={() => {
               start.current = null;
@@ -585,6 +614,22 @@ export function BuildRegionPreview({
                   {regionNames.get(r.id)}
                 </text>
               </g>
+            ))}
+            {pieces.map((piece) => (
+              <rect
+                key={piece.id}
+                x={piece.x}
+                y={piece.y}
+                width={piece.width}
+                height={piece.length}
+                fill={piece.id === selectedPieceId ? '#7c3aed' : '#a78bfa'}
+                fillOpacity={piece.id === selectedPieceId ? 0.5 : 0.3}
+                stroke={piece.id === selectedPieceId ? '#7c3aed' : 'none'}
+                strokeWidth={piece.id === selectedPieceId ? 0.1 : 0}
+                pointerEvents='none'
+              >
+                <title>{piece.name}</title>
+              </rect>
             ))}
             {drag && (
               <rect

@@ -47,6 +47,8 @@ export const buildPieceSchema = z.object({
   assetId: z.string().min(1),
   x: coordinate,
   y: coordinate,
+  width: z.number().int().positive().max(100).default(1),
+  length: z.number().int().positive().max(100).default(1),
   rotation: z.number().min(0).max(360).default(0),
   scale: z.number().min(0.01).max(100).default(1),
 });

@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
   AmbientLight,
   Box3,
+  BoxGeometry,
   CanvasTexture,
   SRGBColorSpace,
   Sprite,
@@ -10,15 +11,29 @@ import {
   Vector3,
   DirectionalLight,
   GridHelper,
-  type MeshLambertMaterial,
+  Mesh,
+  MeshLambertMaterial,
   PerspectiveCamera,
   Scene,
   WebGLRenderer,
+  type Material,
 } from 'three';
 
-import type { BuildRegion } from '@/db/schemas/map-build-plan/validation';
+import type { BuildPiece, BuildRegion } from '@/db/schemas/map-build-plan/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
-import { buildPlanGeometry, type PlanGeometry } from '@/utils/build-plan-stl';
+import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
+import {
+  buildPlanGeometry,
+  getPlanOrigin,
+  DEFAULT_CELL_SIZE_MM,
+  type PlanGeometry,
+} from '@/utils/build-plan-stl';
+import {
+  loadModelGeometry,
+  pieceMatrix,
+  MAX_TOTAL_TRIANGLES,
+  type ModelGeometry,
+} from '@/utils/build-plan-models';
 
 function makeLabelSprite(text: string, position: Vector3, width: number): Sprite {
   const canvas = document.createElement('canvas');
@@ -61,6 +76,8 @@ export function BuildPlan3DView({
   highlighted,
   selected,
   regionNames,
+  pieces = [],
+  modelAssets = {},
 }: {
   map: MapWithChunks;
   regions: BuildRegion[];
@@ -69,6 +86,8 @@ export function BuildPlan3DView({
   highlighted: string[];
   selected: string | null;
   regionNames?: Map<string, string>;
+  pieces?: BuildPiece[];
+  modelAssets?: Record<string, ModelAssetInfo>;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
@@ -78,6 +97,7 @@ export function BuildPlan3DView({
   const gridRef = useRef<GridHelper | null>(null);
   const geometryRef = useRef<PlanGeometry | null>(null);
   const needsRender = useRef(true);
+  const cameraInitialized = useRef(false);
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -183,15 +203,18 @@ export function BuildPlan3DView({
       const center = box.getCenter(new Vector3());
       const size = box.getSize(new Vector3());
       const radius = Math.max(size.x, size.y, size.z) / 2 || 1;
-      camera.position.set(
-        center.x + radius * 1.4,
-        center.y + radius * 1.2,
-        center.z + radius * 1.4
-      );
+      if (!cameraInitialized.current) {
+        camera.position.set(
+          center.x + radius * 1.4,
+          center.y + radius * 1.2,
+          center.z + radius * 1.4
+        );
+        controls.target.copy(center);
+        cameraInitialized.current = true;
+      }
       camera.near = radius / 100;
       camera.far = radius * 100;
       camera.updateProjectionMatrix();
-      controls.target.copy(center);
       controls.maxDistance = radius * 8;
       grid.scale.setScalar(Math.max(radius * 4, 1));
     }
@@ -220,6 +243,82 @@ export function BuildPlan3DView({
     }
     needsRender.current = true;
   }, [highlighted, selected]);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    const cell = scale && scale > 0 ? scale : DEFAULT_CELL_SIZE_MM;
+    const { minX, minY } = getPlanOrigin(regions, map);
+    const assetIds = new Set(pieces.map((p) => p.assetId));
+    const assets = [...assetIds]
+      .map((id) => modelAssets[id])
+      .filter((a): a is ModelAssetInfo => !!a);
+    let cancelled = false;
+    const meshes: Mesh[] = [];
+    const geometries: ModelGeometry[] = [];
+    (async () => {
+      const geometryMap = new Map<string, ModelGeometry>();
+      for (const asset of assets) {
+        if (cancelled) return;
+        if (!geometryMap.has(asset.id)) {
+          try {
+            const geometry = await loadModelGeometry(asset);
+            if (geometry) {
+              geometryMap.set(asset.id, geometry);
+              geometries.push(geometry);
+            }
+          } catch (err) {
+            console.error(`Failed to load model ${asset.id}:`, err);
+          }
+        }
+      }
+      if (cancelled) return;
+      let totalTriangles = 0;
+      for (const piece of pieces) {
+        const geometry = geometryMap.get(piece.assetId);
+        if (!geometry) {
+          // Fallback: show a placeholder box so the piece is visible.
+          const size = Math.min(piece.width, piece.length) * cell;
+          const box = new BoxGeometry(
+            piece.width * cell,
+            size,
+            piece.length * cell
+          );
+          box.translate(
+            (piece.x + piece.width / 2 - minX) * cell,
+            size / 2,
+            (piece.y + piece.length / 2 - minY) * cell
+          );
+          const mesh = new Mesh(
+            box,
+            new MeshLambertMaterial({ color: 0xa78bfa })
+          );
+          scene.add(mesh);
+          meshes.push(mesh);
+          continue;
+        }
+        if (totalTriangles + geometry.triangles > MAX_TOTAL_TRIANGLES) continue;
+        totalTriangles += geometry.triangles;
+        const material =
+          geometry.materials[0] ?? new MeshLambertMaterial({ color: 0x888888 });
+        const mesh = new Mesh(geometry.geometry, material);
+        mesh.matrixAutoUpdate = false;
+        mesh.matrix.copy(pieceMatrix(piece, cell, { x: minX, y: minY }));
+        scene.add(mesh);
+        meshes.push(mesh);
+      }
+      needsRender.current = true;
+    })();
+    return () => {
+      cancelled = true;
+      for (const mesh of meshes) {
+        scene.remove(mesh);
+        mesh.geometry.dispose();
+        (mesh.material as Material).dispose();
+      }
+      for (const geometry of geometries) geometry.dispose();
+    };
+  }, [pieces, modelAssets, regions, map, scale]);
 
   return (
     <div
