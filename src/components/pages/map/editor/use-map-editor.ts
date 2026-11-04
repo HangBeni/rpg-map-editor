@@ -28,6 +28,7 @@ import type { EditorTool } from '@/utils/editor-types';
 import { type DragPoint } from '@/utils/map-dnd';
 import { isTokenVisibleThroughFog } from '@/utils/map-fog';
 import { MIN_MAP_ZOOM, MAX_MAP_ZOOM, type GridBounds } from '@/utils/map-grid';
+import { nextTileRotation, type TileRotation } from '@/utils/tile-rotation';
 import { canActOnToken } from '@/utils/token-instance';
 
 import {
@@ -119,6 +120,8 @@ export function useMapEditor({
     })
   );
   const [tool, setTool] = useState<EditorTool>('select');
+  const [tileRotation, setTileRotation] = useState<TileRotation>(0);
+  const [showNavHints, setShowNavHints] = useState(false);
   const changeTool = useCallback(
     (next: Parameters<typeof setTool>[0]) => {
       cancelGmPlacement();
@@ -378,6 +381,13 @@ export function useMapEditor({
         redo();
       },
     },
+    {
+      hotkey: 'Shift+R',
+      callback: () => {
+        if (playMode) return;
+        setTileRotation((r) => nextTileRotation(r));
+      },
+    },
   ]);
 
   const handlePlaceToken = useCallback(
@@ -446,6 +456,10 @@ export function useMapEditor({
     canEditPlacedToken,
     showGrid,
     setShowGrid,
+    tileRotation,
+    setTileRotation,
+    showNavHints,
+    setShowNavHints,
     showHelperNotes,
     setShowHelperNotes,
     setShowTiles,

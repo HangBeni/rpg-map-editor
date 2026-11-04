@@ -8,6 +8,11 @@ import type {
 import type { ParsedCell, EditorTool } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
 import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
+import {
+  rotatedCellToOriginal,
+  rotatedFootprint,
+  type TileRotation,
+} from '@/utils/tile-rotation';
 
 export interface MapTileStroke {
   pointerId: number;
@@ -36,6 +41,7 @@ export function useMapTileStroke({
   setStrokeSaving,
   onTileStroke,
   tooLongMessage,
+  tileRotation = 0,
 }: {
   tileStroke: RefObject<MapTileStroke | null>;
   tileTool: EditorTool;
@@ -56,6 +62,7 @@ export function useMapTileStroke({
   setStrokeSaving: Dispatch<SetStateAction<boolean>>;
   onTileStroke: (changes: TileStrokeChange[]) => Promise<void>;
   tooLongMessage: string;
+  tileRotation?: TileRotation;
 }) {
   const addTileStrokeCell = (position: DragPoint) => {
     const stroke = tileStroke.current;
@@ -69,22 +76,35 @@ export function useMapTileStroke({
       if (stroke.changes.size) return;
       const width = activeTile.width ?? 1;
       const height = activeTile.height ?? 1;
+      const rotation = tileRotation;
+      const footprint = rotatedFootprint(width, height, rotation);
       if (
-        position.x + width - 1 > MAX_CELL_COORDINATE ||
-        position.y + height - 1 > MAX_CELL_COORDINATE
+        position.x + footprint.width - 1 > MAX_CELL_COORDINATE ||
+        position.y + footprint.height - 1 > MAX_CELL_COORDINATE
       ) {
         stroke.exceeded = true;
         return;
       }
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          const key = `${position.x + x}:${position.y + y}`;
+      for (let j = 0; j < footprint.height; j++) {
+        for (let i = 0; i < footprint.width; i++) {
+          const { col, row } = rotatedCellToOriginal(
+            width,
+            height,
+            rotation,
+            i,
+            j
+          );
+          const key = `${position.x + i}:${position.y + j}`;
           stroke.changes.set(key, {
-            x: position.x + x,
-            y: position.y + y,
+            x: position.x + i,
+            y: position.y + j,
             expected: (terrainCellByPosition.get(key)?.value ??
               null) as TileStrokeChange['expected'],
-            next: { ...activeTile, region: { x, y, width, height } },
+            next: {
+              ...activeTile,
+              region: { x: col, y: row, width, height },
+              ...(rotation ? { rotation } : {}),
+            },
           });
         }
       }

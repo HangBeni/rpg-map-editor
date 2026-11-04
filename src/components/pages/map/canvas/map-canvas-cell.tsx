@@ -8,11 +8,54 @@ import type { ParsedCell } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
 import { isTokenVisibleThroughFog } from '@/utils/map-fog';
 import { getTileTextColor } from '@/utils/tile-data';
+import { originalCellToRotated } from '@/utils/tile-rotation';
 
 import { GmHelperNoteMarker } from '../notes/gm-helper-note-marker';
 
 export const EMPTY_TOKENS: PlacedToken[] = [];
 export const EMPTY_GM_HELPERS: GmHelperNote[] = [];
+
+/**
+ * Position the texture inside a cell. Unrotated tiles use percentage offsets;
+ * rotated tiles are scaled to their natural size and rotated around the center.
+ */
+function getRegionStyle(cell: ParsedCell, cellSize: number): CSSProperties {
+  const region = cell.region;
+  const rotation = cell.rotation ?? 0;
+  if (!region) {
+    return { objectFit: 'cover' };
+  }
+  if (rotation === 0) {
+    return {
+      width: `${region.width * 100}%`,
+      height: `${region.height * 100}%`,
+      left: `${-region.x * 100}%`,
+      top: `${-region.y * 100}%`,
+      objectFit: 'fill',
+    };
+  }
+  const { i, j } = originalCellToRotated(
+    region.width,
+    region.height,
+    rotation,
+    region.x,
+    region.y
+  );
+  const iw = region.width * cellSize;
+  const ih = region.height * cellSize;
+  const swapped = rotation === 90 || rotation === 270;
+  const iwPrime = swapped ? region.height * cellSize : region.width * cellSize;
+  const ihPrime = swapped ? region.width * cellSize : region.height * cellSize;
+  return {
+    width: iw,
+    height: ih,
+    left: iwPrime / 2 - i * cellSize - iw / 2,
+    top: ihPrime / 2 - j * cellSize - ih / 2,
+    transform: `rotate(${rotation}deg)`,
+    transformOrigin: 'center center',
+    objectFit: 'fill',
+  };
+}
 
 export const MapCanvasCell = memo(function MapCanvasCell({
   blockCellSelection,
@@ -116,11 +159,7 @@ export const MapCanvasCell = memo(function MapCanvasCell({
             className='pointer-events-none absolute max-w-none object-fill'
             style={{
               opacity: dimTiles ? 0.3 : 1,
-              width: `${(cell.region?.width ?? 1) * 100}%`,
-              height: `${(cell.region?.height ?? 1) * 100}%`,
-              left: `${-(cell.region?.x ?? 0) * 100}%`,
-              top: `${-(cell.region?.y ?? 0) * 100}%`,
-              objectFit: cell.region ? 'fill' : 'cover',
+              ...getRegionStyle(cell, cellSize),
             }}
           />
         </div>

@@ -7,10 +7,12 @@ import {
   Eye,
   Grid3X3,
   Hand,
+  Info,
   Menu,
   MousePointer2,
   NotebookTabs,
   Paintbrush,
+  RotateCw,
   ScrollText,
   Undo2,
   ZoomIn,
@@ -60,6 +62,10 @@ export function EditorToolbar({
   showGrid,
   showTiles,
   tool,
+  tileRotation,
+  onRotateTile,
+  showNavHints,
+  onToggleNavHints,
   zoom,
 }: {
   playMode?: boolean;
@@ -92,6 +98,10 @@ export function EditorToolbar({
   showGrid?: boolean;
   showTiles?: boolean;
   tool?: EditorTool;
+  tileRotation?: 0 | 90 | 180 | 270;
+  onRotateTile?: () => void;
+  showNavHints?: boolean;
+  onToggleNavHints?: () => void;
   zoom?: number;
 }) {
   if (!mapId) return null;
@@ -221,6 +231,17 @@ export function EditorToolbar({
             onClick={() => onToolChange?.('brush')}>
             <Paintbrush />
           </IconButton>
+          {onRotateTile && (
+            <IconButton
+              active={!!tileRotation}
+              label={`${t`Rotate tile`} (Shift+R)`}
+              onClick={onRotateTile}>
+              <RotateCw />
+              <span className='ml-1 text-xs tabular-nums'>
+                {tileRotation ?? 0}°
+              </span>
+            </IconButton>
+          )}
           <IconButton
             active={tool === 'erase'}
             disabled={!canEditTiles}
@@ -276,6 +297,14 @@ export function EditorToolbar({
           label={showHelperNotes ? t`Hide GM notes` : t`Show GM notes`}
           onClick={onToggleShowHelperNotes}>
           <NotebookTabs />
+        </IconButton>
+      )}
+      {onToggleNavHints && (
+        <IconButton
+          active={showNavHints}
+          label={t`Navigation hints`}
+          onClick={onToggleNavHints}>
+          <Info />
         </IconButton>
       )}
     </>
@@ -348,6 +377,13 @@ export function EditorToolbar({
           </div>
         )}
       </div>
+      {showNavHints && (
+        <div className='pointer-events-none absolute inset-x-0 bottom-full mb-1 flex justify-center'>
+          <div className='pxl-panel rounded-lg border border-border bg-popover px-3 py-1.5 text-xs text-muted-foreground shadow-lg'>
+            {t`Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel`}
+          </div>
+        </div>
+      )}
     </footer>
   );
 }

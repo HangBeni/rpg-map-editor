@@ -1123,6 +1123,9 @@ msgstr "Images"
 msgid "Images used by maps, tiles and tokens are stored as assets in your account. An asset manipulator lets you adjust and prepare images before they go into the game, and the storage is shared, so the same image can back a tile, a token and a note without being uploaded three times."
 msgstr "Images used by maps, tiles and tokens are stored as assets in your account. An asset manipulator lets you adjust and prepare images before they go into the game, and the storage is shared, so the same image can back a tile, a token and a note without being uploaded three times."
 
+msgid "Import model"
+msgstr "Import model"
+
 msgid "Include"
 msgstr "Include"
 
@@ -1319,8 +1322,17 @@ msgstr "Missing someone? Invite them as a Player or change Viewer to Player in S
 msgid "mm / cell"
 msgstr "mm / cell"
 
+msgid "Model assets"
+msgstr "Model assets"
+
 msgid "Model file contents do not match the file type"
 msgstr "Model file contents do not match the file type"
+
+msgid "Models"
+msgstr "Models"
+
+msgid "Models (Alt+4)"
+msgstr "Models (Alt+4)"
 
 msgid "Modified by"
 msgstr "Modified by"
@@ -1378,6 +1390,9 @@ msgstr "Name updated"
 
 msgid "Nature"
 msgstr "Nature"
+
+msgid "Navigation hints"
+msgstr "Navigation hints"
 
 msgid "Neutral"
 msgstr "Neutral"
@@ -1454,6 +1469,9 @@ msgstr "No inventory items yet. Add one to get started."
 msgid "No maps found"
 msgstr "No maps found"
 
+msgid "No models yet. Import a GLB or STL file."
+msgstr "No models yet. Import a GLB or STL file."
+
 msgid "No more loadable maps"
 msgstr "No more loadable maps"
 
@@ -1465,6 +1483,9 @@ msgstr "No notes yet."
 
 msgid "No parts"
 msgstr "No parts"
+
+msgid "No pieces placed yet."
+msgstr "No pieces placed yet."
 
 msgid "No regions. Add a region to begin."
 msgstr "No regions. Add a region to begin."
@@ -1727,8 +1748,17 @@ msgstr "Piece code"
 msgid "Pixel map editor"
 msgstr "Pixel map editor"
 
+msgid "Place"
+msgstr "Place"
+
 msgid "Place GM note"
 msgstr "Place GM note"
+
+msgid "Place the selected model (P)"
+msgstr "Place the selected model (P)"
+
+msgid "Placed pieces"
+msgstr "Placed pieces"
 
 msgid "Placed token saved"
 msgstr "Placed token saved"
@@ -2038,6 +2068,12 @@ msgstr "Rotate left"
 
 msgid "Rotate right"
 msgstr "Rotate right"
+
+msgid "Rotate tile"
+msgstr "Rotate tile"
+
+msgid "Rotation (°)"
+msgstr "Rotation (°)"
 
 msgid "RPG map editor"
 msgstr "RPG map editor"
@@ -2350,6 +2386,9 @@ msgstr "Source map"
 msgid "Source map not found"
 msgstr "Source map not found"
 
+msgid "Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel"
+msgstr "Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel"
+
 msgid "Spare allowance"
 msgstr "Spare allowance"
 
@@ -2632,6 +2671,9 @@ msgstr "Updating fog…"
 
 msgid "Upload"
 msgstr "Upload"
+
+msgid "Upload failed"
+msgstr "Upload failed"
 
 msgid "Upload images to start building your tile."
 msgstr "Upload images to start building your tile."

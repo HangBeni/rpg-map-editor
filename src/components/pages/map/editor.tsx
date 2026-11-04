@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { isMapPlacementWithinBounds } from '@/utils/map-bounds';
 import { getClientPoint } from '@/utils/map-dnd';
 import { MAP_CELL_SIZE } from '@/utils/map-grid';
+import { nextTileRotation } from '@/utils/tile-rotation';
 
 import { BillOfMaterialsDialog } from './bom/bill-of-materials-dialog';
 import { MapCanvas } from './canvas/map-canvas';
@@ -105,6 +106,10 @@ export default function MapEditor(props: MapEditorProps) {
     viewToken,
     cells,
     tileAppearance,
+    tileRotation,
+    setTileRotation,
+    showNavHints,
+    setShowNavHints,
     tileAssetUrls,
     handleTileStroke,
     sidebarProps,
@@ -208,6 +213,7 @@ export default function MapEditor(props: MapEditorProps) {
                     : undefined
                 }
                 tileTool={gmHelpers.placing ? 'select' : tool}
+                tileRotation={tileRotation}
                 activeTile={tileAppearance}
                 canPaintTiles={
                   !playMode &&
@@ -412,6 +418,10 @@ export default function MapEditor(props: MapEditorProps) {
         showGrid={showGrid}
         showTiles={showTiles}
         tool={tool}
+        tileRotation={tileRotation}
+        onRotateTile={() => setTileRotation((r) => nextTileRotation(r))}
+        showNavHints={showNavHints}
+        onToggleNavHints={() => setShowNavHints((v) => !v)}
         zoom={zoom}
       />
 

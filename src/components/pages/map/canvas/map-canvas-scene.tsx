@@ -422,6 +422,8 @@ const MapCellLayer = memo(function MapCellLayer({
                 assetId:
                   preview.kind === 'texture' ? preview.assetId : undefined,
                 region: preview.kind === 'texture' ? preview.region : undefined,
+                rotation:
+                  preview.kind === 'texture' ? preview.rotation : undefined,
                 character:
                   preview.kind === 'character' ? preview.character : undefined,
                 value: preview,
