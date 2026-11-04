@@ -176,6 +176,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     try {
       const data = new FormData();
       data.set('file', await compressImage(await trimTransparentImage(file)));
+      data.set('folder', 'tokens');
       const uploaded = await uploadAsset({ data });
       setUploadedIcon({ id: uploaded.id, file });
       form.setFieldValue('iconAssetId', uploaded.id);

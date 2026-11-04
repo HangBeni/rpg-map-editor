@@ -1,10 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useRouteContext } from '@tanstack/react-router';
-import { Crop, Image as ImageIcon, Trash2 } from 'lucide-react';
+import { Crop, Image as ImageIcon, Library, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { AssetPickerDialog } from '@/components/asset-picker-dialog';
 import { FileField } from '@/components/fields/file-field';
 import { Button, buttonVariants } from '@/components/ui/button';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
@@ -27,6 +28,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
   const { data: storedTextures } = useQuery(trpc.asset.list.queryOptions());
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const invalidate = async () =>
     await Promise.all([
@@ -42,6 +44,7 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append('file', await compressImage(file));
+      formData.append('folder', 'backgrounds');
       const uploaded = await uploadAsset({ data: formData });
       await setBackground({ mapId: map.id, assetId: uploaded.id });
     },
@@ -124,15 +127,26 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
                 if (file) void uploadFile(file);
               }}
             />
-            <Button
-              type='button'
-              disabled={uploading}
-              onClick={handleRemove}
-              size='sm'
-              variant='outline'>
-              <Trash2 className='size-4' />
-              {t`Remove`}
-            </Button>
+            <div className='flex gap-2'>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                className='flex-1'
+                onClick={() => setPickerOpen(true)}>
+                <Library className='size-4' />
+                {t`Choose from library`}
+              </Button>
+              <Button
+                type='button'
+                disabled={uploading}
+                onClick={handleRemove}
+                size='sm'
+                variant='outline'>
+                <Trash2 className='size-4' />
+                {t`Remove`}
+              </Button>
+            </div>
           </div>
         </div>
       ) : (
@@ -237,6 +251,16 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
           </div>
         </div>
       )}
+
+      <AssetPickerDialog
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        folder='backgrounds'
+        title={t`Choose a background`}
+        onSelect={async ({ id }) => {
+          await handleSelect(id);
+        }}
+      />
     </div>
   );
 }

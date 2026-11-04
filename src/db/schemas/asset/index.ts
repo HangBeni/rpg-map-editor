@@ -19,6 +19,8 @@ export const asset = pgTable(
     type: assetTypeEnum().default('link').notNull(),
     url: text().notNull(),
     mimeType: text(),
+    // Human-friendly display name; null falls back to the file name in the UI.
+    name: text(),
     // Bounding box in the model's native units; only set for model assets.
     width: doublePrecision(),
     depth: doublePrecision(),

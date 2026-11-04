@@ -21,6 +21,7 @@ import { Route as ProtectedAssetIdRouteImport } from './routes/_protected/asset.
 import { Route as ProtectedMapIdRouteImport } from './routes/_protected/map.$id'
 import { Route as ProtectedSessionScreenSessionIdRouteImport } from './routes/_protected/session-screen.$sessionId'
 import { Route as ProtectedSessionSessionIdRouteImport } from './routes/_protected/session.$sessionId'
+import { Route as ProtectedSettingsAssetsRouteImport } from './routes/_protected/settings/assets'
 import { Route as ProtectedTokenIdRouteImport } from './routes/_protected/token.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
@@ -86,6 +87,11 @@ const ProtectedSessionSessionIdRoute =
     path: '/session/$sessionId',
     getParentRoute: () => ProtectedRoute,
   } as any)
+const ProtectedSettingsAssetsRoute = ProtectedSettingsAssetsRouteImport.update({
+  id: '/assets',
+  path: '/assets',
+  getParentRoute: () => ProtectedSettingsRoute,
+} as any)
 const ProtectedTokenIdRoute = ProtectedTokenIdRouteImport.update({
   id: '/token/$id',
   path: '/token/$id',
@@ -109,11 +115,12 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/avatar': typeof ProtectedAvatarRoute
   '/dashboard': typeof ProtectedDashboardRoute
-  '/settings': typeof ProtectedSettingsRoute
+  '/settings': typeof ProtectedSettingsRouteWithChildren
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
   '/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
   '/session/$sessionId': typeof ProtectedSessionSessionIdRoute
+  '/settings/assets': typeof ProtectedSettingsAssetsRoute
   '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -125,11 +132,12 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpRoute
   '/avatar': typeof ProtectedAvatarRoute
   '/dashboard': typeof ProtectedDashboardRoute
-  '/settings': typeof ProtectedSettingsRoute
+  '/settings': typeof ProtectedSettingsRouteWithChildren
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
   '/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
   '/session/$sessionId': typeof ProtectedSessionSessionIdRoute
+  '/settings/assets': typeof ProtectedSettingsAssetsRoute
   '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -143,11 +151,12 @@ export interface FileRoutesById {
   '/sign-up': typeof SignUpRoute
   '/_protected/avatar': typeof ProtectedAvatarRoute
   '/_protected/dashboard': typeof ProtectedDashboardRoute
-  '/_protected/settings': typeof ProtectedSettingsRoute
+  '/_protected/settings': typeof ProtectedSettingsRouteWithChildren
   '/_protected/asset/$id': typeof ProtectedAssetIdRoute
   '/_protected/map/$id': typeof ProtectedMapIdRoute
   '/_protected/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
   '/_protected/session/$sessionId': typeof ProtectedSessionSessionIdRoute
+  '/_protected/settings/assets': typeof ProtectedSettingsAssetsRoute
   '/_protected/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/map/$id'
     | '/session-screen/$sessionId'
     | '/session/$sessionId'
+    | '/settings/assets'
     | '/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/map/$id'
     | '/session-screen/$sessionId'
     | '/session/$sessionId'
+    | '/settings/assets'
     | '/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | '/_protected/map/$id'
     | '/_protected/session-screen/$sessionId'
     | '/_protected/session/$sessionId'
+    | '/_protected/settings/assets'
     | '/_protected/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
@@ -300,6 +312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedSessionSessionIdRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/settings/assets': {
+      id: '/_protected/settings/assets'
+      path: '/assets'
+      fullPath: '/settings/assets'
+      preLoaderRoute: typeof ProtectedSettingsAssetsRouteImport
+      parentRoute: typeof ProtectedSettingsRoute
+    }
     '/_protected/token/$id': {
       id: '/_protected/token/$id'
       path: '/token/$id'
@@ -324,10 +343,21 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ProtectedSettingsRouteChildren {
+  ProtectedSettingsAssetsRoute: typeof ProtectedSettingsAssetsRoute
+}
+
+const ProtectedSettingsRouteChildren: ProtectedSettingsRouteChildren = {
+  ProtectedSettingsAssetsRoute: ProtectedSettingsAssetsRoute,
+}
+
+const ProtectedSettingsRouteWithChildren =
+  ProtectedSettingsRoute._addFileChildren(ProtectedSettingsRouteChildren)
+
 interface ProtectedRouteChildren {
   ProtectedAvatarRoute: typeof ProtectedAvatarRoute
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
-  ProtectedSettingsRoute: typeof ProtectedSettingsRoute
+  ProtectedSettingsRoute: typeof ProtectedSettingsRouteWithChildren
   ProtectedAssetIdRoute: typeof ProtectedAssetIdRoute
   ProtectedMapIdRoute: typeof ProtectedMapIdRoute
   ProtectedSessionScreenSessionIdRoute: typeof ProtectedSessionScreenSessionIdRoute
@@ -338,7 +368,7 @@ interface ProtectedRouteChildren {
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedAvatarRoute: ProtectedAvatarRoute,
   ProtectedDashboardRoute: ProtectedDashboardRoute,
-  ProtectedSettingsRoute: ProtectedSettingsRoute,
+  ProtectedSettingsRoute: ProtectedSettingsRouteWithChildren,
   ProtectedAssetIdRoute: ProtectedAssetIdRoute,
   ProtectedMapIdRoute: ProtectedMapIdRoute,
   ProtectedSessionScreenSessionIdRoute: ProtectedSessionScreenSessionIdRoute,

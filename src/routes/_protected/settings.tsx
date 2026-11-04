@@ -6,6 +6,8 @@ import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
+  Outlet,
+  useLocation,
   useNavigate,
   useRouteContext,
 } from '@tanstack/react-router';
@@ -13,6 +15,7 @@ import {
   Crop,
   ImagePlus,
   KeyRound,
+  Library,
   Pencil,
   ShieldCheck,
   Trash2,
@@ -40,6 +43,7 @@ export const Route = createFileRoute('/_protected/settings')({
 
 function RouteComponent() {
   const { t } = useLingui();
+  const { pathname } = useLocation();
   const { auth, trpc, queryClient } = useRouteContext({ from: '/_protected' });
   const navigate = useNavigate({ from: '/settings' });
   const { data: me } = useQuery(
@@ -72,6 +76,10 @@ function RouteComponent() {
   const [showDeleteAccountDialog, setShowDeleteAccountDialog] = useState(false);
 
   if (!me) return null;
+
+  if (pathname === '/settings/assets') {
+    return <Outlet />;
+  }
 
   return (
     <div className='mx-auto flex w-full max-w-160 flex-1 flex-col gap-8 px-5 py-6 sm:p-8'>
@@ -167,6 +175,27 @@ function RouteComponent() {
                 disabled={updateShowName.isPending}
                 onCheckedChange={(value) => updateShowName.mutate(value)}
               />
+            }
+          />
+        </SettingsSection>
+
+        <SettingsSection
+          id='assets'
+          icon={Library}
+          title={t`Assets`}
+          description={t`Tiles, tokens, backgrounds, models, audio, and GM helpers you uploaded.`}>
+          <SettingsRow
+            title={t`Asset library`}
+            description={t`Browse, rename, and delete your uploaded media.`}
+            action={
+              <Button
+                type='button'
+                variant='outline'
+                className='w-full sm:w-auto'
+                onClick={() => navigate({ to: '/settings/assets' })}>
+                <Library className='size-4' />
+                {t`Manage assets`}
+              </Button>
             }
           />
         </SettingsSection>

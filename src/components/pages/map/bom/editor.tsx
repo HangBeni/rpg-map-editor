@@ -8,6 +8,7 @@ import {
   Clipboard,
   Download,
   Layers,
+  Library,
   ListChecks,
   Package,
   Printer,
@@ -18,6 +19,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ulid } from 'ulidx';
 
 import BlockerDialog from '@/components/blocker-dialog';
+import { AssetPickerDialog } from '@/components/asset-picker-dialog';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -90,6 +92,7 @@ export function BuildPlanEditor({
     [error, setError] = useState(''),
     [status, setStatus] = useState(''),
     [suggesting, setSuggesting] = useState(false),
+    [pickerOpen, setPickerOpen] = useState(false),
     [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const savedPlan = useRef(initial);
   const currentPlan = useRef(initial);
@@ -591,7 +594,17 @@ export function BuildPlanEditor({
               className='flex min-h-0 flex-col gap-3 overflow-y-auto p-3'>
               <div className='flex items-center justify-between'>
                 <p className='text-sm font-medium'>{t`Model assets`}</p>
-                <Button
+                <div className='flex gap-1'>
+                  <Button
+                    type='button'
+                    size='sm'
+                    variant='outline'
+                    disabled={save.isPending}
+                    onClick={() => setPickerOpen(true)}>
+                    <Library className='size-3.5' />
+                    {t`Library`}
+                  </Button>
+                  <Button
                   type='button'
                   size='sm'
                   variant='outline'
@@ -607,7 +620,6 @@ export function BuildPlanEditor({
                         const formData = new FormData();
                         formData.append('file', file);
                         formData.append('folder', 'models');
-                        formData.append('mapId', mapId);
                         const uploaded = await uploadAsset({ data: formData });
                         addPiece(uploaded.id);
                         await queryClient.invalidateQueries(
@@ -626,6 +638,7 @@ export function BuildPlanEditor({
                   <Upload className='size-3.5' />
                   {t`Import model`}
                 </Button>
+                </div>
               </div>
               <div className='space-y-1'>
                 {Object.values(modelAssets).map((asset) => (
@@ -915,6 +928,18 @@ export function BuildPlanEditor({
         onCancel={() => setConfirmRemove(null)}
         onProceed={() => {
           if (confirmRegion) removeRegion(confirmRegion.id);
+        }}
+      />
+      <AssetPickerDialog
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        folder='models'
+        title={t`Choose a model`}
+        onSelect={({ id }) => {
+          addPiece(id);
+          void queryClient.invalidateQueries(
+            trpc.billOfMaterials.get.queryOptions({ mapId })
+          );
         }}
       />
     </form.Form>

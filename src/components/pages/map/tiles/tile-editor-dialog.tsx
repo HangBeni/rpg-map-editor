@@ -1,8 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
+import { Library } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { AssetPickerDialog } from '@/components/asset-picker-dialog';
 import BlockerDialog from '@/components/blocker-dialog';
 import { FileField } from '@/components/fields/file-field';
 import { Button } from '@/components/ui/button';
@@ -39,6 +41,7 @@ export function TileEditorDialog({
   onCreateTile,
   onUpdateTile,
   onUploadTileAsset,
+  onSelectTileAsset,
   onCreated,
   onClose,
 }: {
@@ -49,11 +52,13 @@ export function TileEditorDialog({
     tile: TileDefinitionInsert & { id: string }
   ) => Promise<TileDefinition>;
   onUploadTileAsset?: (file: File) => Promise<{ id: string }>;
+  onSelectTileAsset?: (assetId: string) => void;
   onCreated: (tile: TileDefinition) => void;
   onClose: () => void;
 }) {
   const { t } = useLingui();
   const [uploading, setUploading] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const form = useAppForm({
     defaultValues: {
       name: tile?.name ?? '',
@@ -222,6 +227,16 @@ export function TileEditorDialog({
                     form.setFieldValue('previewFile', undefined);
                   }}
                 />
+                {onSelectTileAsset && (
+                  <Button
+                    size='sm'
+                    type='button'
+                    variant='outline'
+                    onClick={() => setPickerOpen(true)}>
+                    <Library className='size-4' />
+                    {t`Choose from library`}
+                  </Button>
+                )}
                 {formPreviewUrl && (
                   <img
                     alt=''
@@ -266,6 +281,19 @@ export function TileEditorDialog({
         confirmLabel={t`Discard changes`}
         destructive
       />
+      {onSelectTileAsset && (
+        <AssetPickerDialog
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          folder='tiles'
+          title={t`Choose a tile texture`}
+          onSelect={({ id }) => {
+            form.setFieldValue('assetId', id);
+            form.setFieldValue('previewFile', undefined);
+            onSelectTileAsset(id);
+          }}
+        />
+      )}
     </>
   );
 }

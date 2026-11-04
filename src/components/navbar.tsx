@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useRouteContext, useMatchRoute } from '@tanstack/react-router';
+import { Link, useRouteContext, useLocation } from '@tanstack/react-router';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
 import SignOutButton from '@/components/sign-out-button';
@@ -13,8 +13,8 @@ import { buttonVariants } from './ui/button';
 export function Navbar() {
   const { t } = useLingui();
   const { auth, trpc } = useRouteContext({ from: '/_protected' });
-  const matchRoute = useMatchRoute();
-  const isSettings = !!matchRoute({ from: '/settings' });
+  const { pathname } = useLocation();
+  const isSettings = pathname.startsWith('/settings');
   const { data: me } = useQuery(
     trpc.user.me.queryOptions(undefined, {
       initialData: auth

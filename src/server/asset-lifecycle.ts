@@ -49,7 +49,8 @@ export async function removeUnusedComplexTileAsset(assetId: string | null) {
 
 export async function removeUnusedGmHelperAsset(assetId: string | null) {
   await removeUnusedAsset(assetId, (key, id) =>
-    key.startsWith(`gm-helpers/${id}.`)
+    key.startsWith(`gm-helpers/${id}.`) ||
+    key.startsWith(`assets/gmhelper/${id}.`)
   );
 }
 

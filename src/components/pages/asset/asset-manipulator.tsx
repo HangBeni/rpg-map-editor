@@ -185,7 +185,13 @@ export function AssetManipulator({
     }
   }, [imageUrl]);
 
-  const goBack = () => window.history.back();
+  const goBack = () => {
+    if (window.history.length <= 2) {
+      window.location.href = '/settings/assets';
+    } else {
+      window.history.back();
+    }
+  };
 
   const rotW = natural
     ? rotation % 180 !== 0

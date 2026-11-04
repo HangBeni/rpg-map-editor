@@ -15,11 +15,29 @@ const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const MAX_DIMENSION = 4096;
 
 /**
- * Bucket folders uploads may land in. Backgrounds stay in `assets/`,
- * tile textures go to their own `tiles/` folder, and 3D models in `models/`.
+ * Bucket folders uploads may land in. Each maps to a per-category folder under
+ * `assets/` so the inventory can derive an asset's category from its key.
+ * Legacy keys (bare `assets/`, `tiles/`, `models/`, `gm-helpers/`) are never
+ * re-keyed; they keep resolving via getAssetCategory's dual-prefix mapping.
  */
-const UPLOAD_FOLDERS = ['assets', 'tiles', 'gmHelpers', 'models'] as const;
-type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
+const UPLOAD_FOLDERS = [
+  'tiles',
+  'tokens',
+  'backgrounds',
+  'models',
+  'audio',
+  'gmHelpers',
+] as const;
+export type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
+
+const FOLDER_KEYS: Record<UploadFolder, string> = {
+  tiles: 'assets/tiles',
+  tokens: 'assets/tokens',
+  backgrounds: 'assets/backgrounds',
+  models: 'assets/models',
+  audio: 'assets/audio',
+  gmHelpers: 'assets/gmhelper',
+};
 
 const IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -41,7 +59,7 @@ const MODEL_TYPES: Record<string, string> = {
 const MAX_AUDIO_SIZE = 16 * 1024 * 1024;
 
 /**
- * Upload an image, GM-helper audio, or a 3D model (GLB/STL) and record it as
+ * Upload an image, audio (MP3/WAV), or a 3D model (GLB/STL) and record it as
  * an `asset` row. The file travels as multipart FormData (never through tRPC
  * JSON) and is streamed to RustFS; the returned asset id is what callers link
  * to a map. Model bounding boxes are measured client-side and passed as
@@ -61,8 +79,9 @@ export const uploadAsset = createServerFn({ method: 'POST' })
       typeof rawFolder === 'string' &&
       (UPLOAD_FOLDERS as readonly string[]).includes(rawFolder)
         ? (rawFolder as UploadFolder)
-        : 'assets';
+        : 'backgrounds';
     const rawMapId = data.get('mapId');
+    const rawName = data.get('name');
     const parseDim = (value: FormDataEntryValue | null) => {
       if (typeof value !== 'string' || !value) return undefined;
       const n = Number(value);
@@ -74,6 +93,10 @@ export const uploadAsset = createServerFn({ method: 'POST' })
       file,
       folder,
       mapId: typeof rawMapId === 'string' ? rawMapId : undefined,
+      name:
+        typeof rawName === 'string' && rawName.trim()
+          ? rawName.trim().slice(0, 120)
+          : undefined,
       width: parseDim(data.get('width')),
       depth: parseDim(data.get('depth')),
       height: parseDim(data.get('height')),
@@ -90,7 +113,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
       throw new Error(i18n.t(msg`You must be signed in to upload assets`));
     }
 
-    const { file, folder, mapId, width, depth, height } = data;
+    const { file, folder, mapId, name, width, depth, height } = data;
     if (!file.size) throw new Error(i18n.t(msg`Choose a non-empty file`));
     if (folder === 'gmHelpers') {
       if (!mapId) throw new Error('GM helper uploads need a map');
@@ -100,14 +123,8 @@ export const uploadAsset = createServerFn({ method: 'POST' })
           i18n.t(msg`Only map owners and GMs can upload helper media`)
         );
     }
-    if (folder === 'models') {
-      if (!mapId) throw new Error('Model uploads need a map');
-      const role = await getMapAccessRole(mapId, session.user.id);
-      if (role !== 'owner' && role !== 'gm')
-        throw new Error(i18n.t(msg`Only map owners and GMs can upload models`));
-    }
     const audioExt =
-      folder === 'gmHelpers'
+      folder === 'gmHelpers' || folder === 'audio'
         ? (HELPER_AUDIO_TYPES[file.type] ??
           (!file.type
             ? /\.(mp3|wav)$/i.exec(file.name)?.[1]?.toLowerCase()
@@ -189,7 +206,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
             : modelExt === 'stl'
               ? 'model/stl'
               : file.type;
-    const key = `${folder === 'gmHelpers' ? 'gm-helpers' : folder}/${id}.${ext}`;
+    const key = `${FOLDER_KEYS[folder]}/${id}.${ext}`;
     await putObject(key, body, mimeType);
 
     try {
@@ -200,6 +217,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
           type: audioExt ? 'audio' : modelExt ? 'model' : 'image',
           url: formatS3Url(key),
           mimeType,
+          name,
           width: modelExt ? width : undefined,
           depth: modelExt ? depth : undefined,
           height: modelExt ? height : undefined,
