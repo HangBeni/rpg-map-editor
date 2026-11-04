@@ -26,6 +26,7 @@ import {
 } from '@/utils/token-instance';
 
 import { MapCanvas } from '../canvas/map-canvas';
+import { useMapCamera } from '../canvas/use-map-camera';
 import { useMapEditorTileData } from '../editor/use-map-editor-tile-data';
 import { MapBoundsDialog } from '../shared/map-bounds-dialog';
 import { GmSessionPresentation } from './gm-session-presentation';
@@ -54,10 +55,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   const [grid, setGrid] = useState(true);
   const [range, setRange] = useState<GridBounds | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [view, setView] = useState<{ nonce: number; kind: 'fit' }>({
-    nonce: 0,
-    kind: 'fit',
-  });
+  const { viewRequest: view, fit } = useMapCamera();
   const [expiredAt, setExpiredAt] = useState<number | null>(null);
   const refetch = query.refetch;
   const state = query.data;
@@ -304,10 +302,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   return (
     <div className='relative flex h-dvh flex-col'>
       <div className='z-50 flex flex-wrap items-center gap-2 p-2'>
-        <Button
-          onClick={() =>
-            setView({ nonce: Date.now(), kind: 'fit' })
-          }>{t`Fit map`}</Button>
+        <Button onClick={fit}>{t`Fit map`}</Button>
         <Button onClick={() => setGrid(!grid)}>{t`Grid`}</Button>
         <Button
           onClick={async () => {

@@ -59,7 +59,7 @@ export default function MapEditor(props: MapEditorProps) {
     zoom,
     setZoom,
     viewRequest,
-    setViewRequest,
+    fit,
     viewportRange,
     onViewportChange,
     isPending,
@@ -86,7 +86,7 @@ export default function MapEditor(props: MapEditorProps) {
     tokens,
     notesByPosition,
     focusRequest,
-    setFocusRequest,
+    focusAt,
     canRedo,
     canUndo,
     closeTokenEditor,
@@ -173,7 +173,7 @@ export default function MapEditor(props: MapEditorProps) {
             setTool={changeTool}
             onFocus={(point) => {
               selectCell(null);
-              setFocusRequest({ ...point, nonce: Date.now() });
+              focusAt(point.x, point.y);
             }}
           />
 
@@ -404,7 +404,7 @@ export default function MapEditor(props: MapEditorProps) {
         mapId={map?.id}
         onRedo={redo}
         onResetZoom={resetZoom}
-        onFit={() => setViewRequest({ nonce: Date.now(), kind: 'fit' })}
+        onFit={fit}
         onToolChange={changeTool}
         onToggleGrid={() => setShowGrid((value) => !value)}
         onToggleShowTiles={() =>

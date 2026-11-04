@@ -31,11 +31,8 @@ import { MIN_MAP_ZOOM, MAX_MAP_ZOOM, type GridBounds } from '@/utils/map-grid';
 import { nextTileRotation, type TileRotation } from '@/utils/tile-rotation';
 import { canActOnToken } from '@/utils/token-instance';
 
-import {
-  type MapFocusRequest,
-  type MapViewRequest,
-} from '../canvas/map-canvas';
 import type { MapAreaBounds } from '../canvas/map-canvas-area';
+import { useMapCamera } from '../canvas/use-map-camera';
 import { useMapFog } from '../fog/use-map-fog';
 import { useMapGmHelpers } from '../notes/use-map-gm-helpers';
 
@@ -88,10 +85,7 @@ export function useMapEditor({
   const showTiles = playMode ? sessionShowTiles : savedMapShowTiles;
   const loadTiles = !playMode || showTiles;
   const [zoom, setZoom] = useState(1);
-  const [viewRequest, setViewRequest] = useState<MapViewRequest | null>({
-    nonce: 0,
-    kind: 'fit',
-  });
+  const { focusRequest, viewRequest, focusAt, fit } = useMapCamera();
   const [viewportRange, setViewportRange] = useState<GridBounds | null>(null);
   const onViewportChange = useCallback((range: GridBounds) => {
     setViewportRange((previous) =>
@@ -186,10 +180,6 @@ export function useMapEditor({
     accessRole: map?.accessRole,
   });
 
-  const [focusRequest, setFocusRequest] = useState<MapFocusRequest | null>(
-    null
-  );
-
   const {
     applyTokenDrop,
     canRedo,
@@ -268,7 +258,7 @@ export function useMapEditor({
     notes,
     selectedCell,
     selectedTokenIds,
-    setFocusRequest,
+    focusAt,
     tokens,
     canEditPlacedToken,
     userId: auth?.user.id,
@@ -468,7 +458,7 @@ export function useMapEditor({
     zoom,
     setZoom,
     viewRequest,
-    setViewRequest,
+    fit,
     viewportRange,
     onViewportChange,
     data,
@@ -498,7 +488,7 @@ export function useMapEditor({
     notes,
     notesByPosition,
     focusRequest,
-    setFocusRequest,
+    focusAt,
     canRedo,
     canUndo,
     closeTokenEditor,
