@@ -85,8 +85,8 @@ export function BillOfMaterialsDialog({
           <BuildPlanEditor
             mapId={mapId}
             name={name}
-            initial={query.data}
-            latestVersion={query.data.version}
+            initial={query.data.plan}
+            latestVersion={query.data.plan.version}
             map={map}
             onDirtyChange={setDirty}
             onClose={requestClose}

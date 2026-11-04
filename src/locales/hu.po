@@ -138,6 +138,9 @@ msgstr "1 cellaél"
 msgid "10 × 10 workspace"
 msgstr "10 × 10-es munkaterület"
 
+msgid "A piece references a missing or invalid model asset"
+msgstr ""
+
 msgid "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
 msgstr "A munkamenet a térkép élő, közös nézete. A játékmester vezeti a játékot, a játékosok saját nézettel csatlakoznak, a nézők pedig beavatkozás nélkül követhetik az eseményeket. Mindenki ugyanazt a térképet, tokeneket és ködöt látja, a változások pedig azonnal, valós időben jelennek meg, így nincs frissítős gomb, és senki sem marad le a táblától."
 

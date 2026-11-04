@@ -154,6 +154,9 @@ msgstr "1 cell edge"
 msgid "10 × 10 workspace"
 msgstr "10 × 10 workspace"
 
+msgid "A piece references a missing or invalid model asset"
+msgstr "A piece references a missing or invalid model asset"
+
 msgid "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
 msgstr "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
 

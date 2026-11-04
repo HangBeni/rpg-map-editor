@@ -92,7 +92,8 @@ export function BuildPlanEditor({
     const changed =
       next.scale !== savedPlan.current.scale ||
       JSON.stringify(next.regions) !==
-        JSON.stringify(savedPlan.current.regions);
+        JSON.stringify(savedPlan.current.regions) ||
+      JSON.stringify(next.pieces) !== JSON.stringify(savedPlan.current.pieces);
     setPlan(next);
     currentPlan.current = next;
     // Sticky: once dirty, stays dirty until save, so unsaved suggestion
@@ -116,6 +117,7 @@ export function BuildPlanEditor({
         expectedVersion: plan.version,
         scale: plan.scale,
         regions: plan.regions,
+        pieces: plan.pieces,
       });
       if (!parsed.success) {
         setError(parsed.error.issues.map((issue) => issue.message).join('; '));

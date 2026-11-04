@@ -81,6 +81,7 @@ async function copyMapContent(
       mapId: playId,
       version: 1,
       regions: buildPlan.regions.map((region) => ({ ...region, id: ulid() })),
+      pieces: buildPlan.pieces.map((piece) => ({ ...piece, id: ulid() })),
     });
   const chunks = await tx
     .select()
