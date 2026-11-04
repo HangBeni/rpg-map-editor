@@ -181,6 +181,20 @@
           "primaryKey": false,
           "notNull": false
         },
+        "fills_x": {
+          "name": "fills_x",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "fills_y": {
+          "name": "fills_y",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "created_by": {
           "name": "created_by",
           "type": "text",

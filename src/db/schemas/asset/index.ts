@@ -1,5 +1,6 @@
 import { getTableColumns } from 'drizzle-orm';
 import {
+  boolean,
   doublePrecision,
   index,
   pgTable,
@@ -22,6 +23,11 @@ export const asset = pgTable(
     width: doublePrecision(),
     depth: doublePrecision(),
     height: doublePrecision(),
+    // When true the model is stretched to fill its cell edge-to-edge on that
+    // axis instead of keeping its native aspect ratio. Only meaningful for
+    // model assets. fillsX = map X (3D X), fillsY = map Y (3D Z).
+    fillsX: boolean().default(false).notNull(),
+    fillsY: boolean().default(false).notNull(),
     createdBy: text().references(() => user.id, {
       onDelete: 'set null',
     }),
