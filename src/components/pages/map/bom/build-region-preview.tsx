@@ -526,6 +526,11 @@ export function BuildRegionPreview({
                       width={c.region?.width ?? 1}
                       height={c.region?.height ?? 1}
                       preserveAspectRatio='none'
+                      transform={
+                        c.rotation
+                          ? `rotate(${c.rotation}, 0.5, 0.5)`
+                          : undefined
+                      }
                     />
                   ) : (
                     <>
@@ -626,8 +631,7 @@ export function BuildRegionPreview({
                 fillOpacity={piece.id === selectedPieceId ? 0.5 : 0.3}
                 stroke={piece.id === selectedPieceId ? '#7c3aed' : 'none'}
                 strokeWidth={piece.id === selectedPieceId ? 0.1 : 0}
-                pointerEvents='none'
-              >
+                pointerEvents='none'>
                 <title>{piece.name}</title>
               </rect>
             ))}

@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import {
   Box,
   Eraser,
-  Map as MapIcon,
+  Eye,
   Minus,
   MousePointer2,
   PenTool,
@@ -199,7 +199,7 @@ export function BuildRegionToolbar({
               aria-pressed={showTiles}
               variant={showTiles ? 'secondary' : 'ghost'}
               onClick={() => setShowTiles(!showTiles)}>
-              <MapIcon className='size-3.5' />
+              <Eye className='size-3.5' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>{t`Show or hide map tiles`}</TooltipContent>

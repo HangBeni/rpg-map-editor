@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
+import { z } from 'zod';
 
 import { db } from '@/db';
 import { hasMapWriteAccess } from '@/db/access';
@@ -24,6 +25,8 @@ export type ModelAssetInfo = {
   width: number | null;
   depth: number | null;
   height: number | null;
+  fillsX: boolean;
+  fillsY: boolean;
 };
 
 async function getModelAssets(
@@ -45,6 +48,8 @@ async function getModelAssets(
       width: a.width,
       depth: a.depth,
       height: a.height,
+      fillsX: a.fillsX,
+      fillsY: a.fillsY,
     };
   }
   return modelAssets;
@@ -63,7 +68,7 @@ export const billOfMaterialsRouter = router({
       const plan = row ?? {
         mapId: input.mapId,
         version: 0,
-        scale: null,
+        scale: 25,
         regions: [],
         pieces: [],
       };
@@ -159,6 +164,29 @@ export const billOfMaterialsRouter = router({
         return row!;
       });
       return saved;
+    }),
+  setFillsAxis: protectedProcedure
+    .input(
+      z.object({
+        assetId: z.string(),
+        axis: z.enum(['x', 'y']),
+        value: z.boolean(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const set =
+        input.axis === 'x' ? { fillsX: input.value } : { fillsY: input.value };
+      const [row] = await db
+        .update(asset)
+        .set(set)
+        .where(eq(asset.id, input.assetId))
+        .returning({
+          id: asset.id,
+          fillsX: asset.fillsX,
+          fillsY: asset.fillsY,
+        });
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
+      return row;
     }),
   suggest: protectedProcedure
     .input(suggestBuildPlanSchema)

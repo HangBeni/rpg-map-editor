@@ -16,7 +16,7 @@ import {
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { useUnsavedChangesBlocker } from '@/hooks/use-unsaved-changes-blocker';
 
-import { BuildPlanEditor } from './bill-of-materials-editor';
+import { BuildPlanEditor } from './editor';
 
 export function BillOfMaterialsDialog({
   mapId,

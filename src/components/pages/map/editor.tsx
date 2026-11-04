@@ -7,7 +7,7 @@ import { getClientPoint } from '@/utils/map-dnd';
 import { MAP_CELL_SIZE } from '@/utils/map-grid';
 import { nextTileRotation } from '@/utils/tile-rotation';
 
-import { BillOfMaterialsDialog } from './bom/bill-of-materials-dialog';
+import { BillOfMaterialsDialog } from './bom/dialog';
 import { MapCanvas } from './canvas/map-canvas';
 import { MapDragPreview } from './canvas/map-drag-preview';
 import { DraggablesSidebar } from './editor/draggables-library';

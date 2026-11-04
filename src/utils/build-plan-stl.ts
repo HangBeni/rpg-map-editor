@@ -1,17 +1,18 @@
+import { BoxGeometry, Mesh, MeshLambertMaterial } from 'three';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BoxGeometry, Mesh, MeshLambertMaterial } from 'three';
-import type { BufferGeometry } from 'three';
 
-import type { BuildPiece, BuildRegion } from '@/db/schemas/map-build-plan/validation';
-import { getBuildBoundary, getBuildRegionColor } from '@/utils/bill-of-materials';
+import type {
+  BuildPiece,
+  BuildRegion,
+} from '@/db/schemas/map-build-plan/validation';
 import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
-
 import {
-  loadModelGeometry,
-  pieceMatrix,
-  MAX_TOTAL_TRIANGLES,
-} from './build-plan-models';
+  getBuildBoundary,
+  getBuildRegionColor,
+} from '@/utils/bill-of-materials';
+
+import { loadModelGeometry } from './build-plan-models';
 
 // D&D 5e standard grid: 1 cell = 1 inch = 25 mm
 export const DEFAULT_CELL_SIZE_MM = 25;
@@ -59,7 +60,9 @@ export function buildPlanGeometry(
 ): PlanGeometry {
   const cell = scale && scale > 0 ? scale : DEFAULT_CELL_SIZE_MM;
   const { minX, minY } = getPlanOrigin(regions, map);
-  const included = regions.filter((region) => region.disposition === 'included');
+  const included = regions.filter(
+    (region) => region.disposition === 'included'
+  );
   const maxX = Math.max(
     map.minX + map.width,
     ...included.map((region) => region.x + region.width)
@@ -97,7 +100,14 @@ export function buildPlanGeometry(
         region.height ?? WALL_HEIGHT_MM
       );
     } else if (region.shape === 'flat') {
-      addBox(boxes, region.x, region.y, region.width, region.length, PANEL_HEIGHT_MM);
+      addBox(
+        boxes,
+        region.x,
+        region.y,
+        region.width,
+        region.length,
+        PANEL_HEIGHT_MM
+      );
     } else if (region.shape === 'area') {
       for (const key of new Set(region.cells)) {
         const [x, y] = key.split(':').map(Number);
@@ -126,7 +136,11 @@ export function buildPlanGeometry(
     const width = maxX - minX;
     const length = maxY - minY;
     if (width > 0 && length > 0) {
-      const geometry = new BoxGeometry(width * cell, BASEPLATE_HEIGHT_MM, length * cell);
+      const geometry = new BoxGeometry(
+        width * cell,
+        BASEPLATE_HEIGHT_MM,
+        length * cell
+      );
       geometry.translate(
         (width / 2) * cell,
         BASEPLATE_HEIGHT_MM / 2,
@@ -152,51 +166,26 @@ export function buildPlanGeometry(
 }
 
 /**
- * Builds a binary STL blob of the included build regions and placed model
- * pieces for 3D printing. Fetches and normalizes each referenced model.
+ * Builds a binary STL blob for a single piece, centered at the origin
+ * (no map position). Used for per-model 3D printing export.
  */
-export async function buildPlanStlBlob(
-  regions: BuildRegion[],
-  map: MapBounds,
-  scale: number | null,
-  { baseplate = true }: { baseplate?: boolean } = {},
-  pieces: BuildPiece[] = [],
-  modelAssets: Record<string, ModelAssetInfo> = {}
+export async function buildPieceStlBlob(
+  piece: BuildPiece,
+  asset: ModelAssetInfo,
+  scale: number | null
 ): Promise<Blob> {
   const cell = scale && scale > 0 ? scale : DEFAULT_CELL_SIZE_MM;
-  const { minX, minY } = getPlanOrigin(regions, map);
-  const geometry = buildPlanGeometry(regions, map, scale, { baseplate });
-  const meshes = [
-    ...geometry.regionMeshes.map(({ mesh }) => mesh),
-    ...(geometry.baseplateMesh ? [geometry.baseplateMesh] : []),
-  ];
-  const pieceGeometries: BufferGeometry[] = [];
-  let totalTriangles = 0;
-  for (const piece of pieces) {
-    const asset = modelAssets[piece.assetId];
-    if (!asset) continue;
-    const model = await loadModelGeometry(asset);
-    if (!model) continue;
-    if (totalTriangles + model.triangles > MAX_TOTAL_TRIANGLES) continue;
-    totalTriangles += model.triangles;
-    const pieceGeometry = model.geometry.clone();
-    pieceGeometry.applyMatrix4(pieceMatrix(piece, cell, { x: minX, y: minY }));
-    pieceGeometries.push(pieceGeometry);
+  const model = await loadModelGeometry(asset);
+  if (!model)
+    throw new Error('Model could not be loaded or exceeds the triangle limit');
+  try {
+    const s = Math.min(piece.width, piece.length) * cell * piece.scale;
+    model.geometry.scale(s, s, s);
+    const data = new STLExporter().parse(new Mesh(model.geometry), {
+      binary: true,
+    });
+    return new Blob([data], { type: 'model/stl' });
+  } finally {
     model.dispose();
   }
-  let data: BlobPart;
-  const allGeometries = [
-    ...meshes.map((mesh) => mesh.geometry),
-    ...pieceGeometries,
-  ];
-  if (allGeometries.length) {
-    const merged = mergeGeometries(allGeometries)!;
-    data = new STLExporter().parse(new Mesh(merged), {
-      binary: true,
-    }) as unknown as BlobPart;
-    merged.dispose();
-  } else data = new ArrayBuffer(84);
-  pieceGeometries.forEach((g) => g.dispose());
-  geometry.dispose();
-  return new Blob([data], { type: 'model/stl' });
 }

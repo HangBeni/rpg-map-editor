@@ -14,7 +14,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ulid } from 'ulidx';
 
 import BlockerDialog from '@/components/blocker-dialog';
@@ -24,6 +24,7 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -38,17 +39,18 @@ import {
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { exportBuildPlan } from '@/server/export-build-plan';
 import { uploadAsset } from '@/server/upload-asset';
+import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
 import { getBuildRectangleCells } from '@/utils/bill-of-materials';
 import type { BomLine, Plan } from '@/utils/bill-of-materials';
-import { buildPlanStlBlob } from '@/utils/build-plan-stl';
-import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
-import { cn } from '@/utils/index';
+import { groupBuildPieces } from '@/utils/build-plan-models';
+import { buildPieceStlBlob } from '@/utils/build-plan-stl';
 import { useAppForm } from '@/utils/form';
+import { cn } from '@/utils/index';
 
-import { BuildPlanParts } from './bill-of-materials-parts';
-import { BuildPlanRegions } from './bill-of-materials-regions';
 import { BuildPlan3DView } from './build-plan-3d-view';
 import { BuildRegionPreview, type BuildMode } from './build-region-preview';
+import { BuildPlanParts } from './parts';
+import { BuildPlanRegions } from './regions';
 import { useBuildPlanPresentation } from './use-build-plan-presentation';
 
 export function BuildPlanEditor({
@@ -79,8 +81,9 @@ export function BuildPlanEditor({
     [selected, setSelected] = useState<string | null>(null),
     [hovered, setHovered] = useState<string[]>([]),
     [view, setView] = useState('parts'),
-    [sparePercent, setSparePercent] = useState(0),
-    [baseplate, setBaseplate] = useState(true),
+    [focusPieceId, setFocusPieceId] = useState<string | null>(null),
+    [selectedModels, setSelectedModels] = useState<Set<string>>(new Set()),
+    [exporting, setExporting] = useState(false),
     [mode, setMode] = useState<BuildMode>('select'),
     [selectedPieceId, setSelectedPieceId] = useState<string | null>(null),
     [dirty, setDirty] = useState(false),
@@ -147,11 +150,7 @@ export function BuildPlanEditor({
       }
     },
   });
-  const presentation = useBuildPlanPresentation(
-    plan,
-    suggestions,
-    sparePercent
-  );
+  const presentation = useBuildPlanPresentation(plan, suggestions, 0);
   const { allRegions, mapLabels, scale, bom, warnings, attentionCount } =
     presentation;
   const region = allRegions.find((candidate) => candidate.id === selected);
@@ -299,7 +298,7 @@ export function BuildPlanEditor({
           name,
           scale,
           regions: allRegions,
-          sparePercent,
+          sparePercent: 0,
         },
       });
       if (kind === 'copy') {
@@ -373,28 +372,50 @@ export function BuildPlanEditor({
       ),
     });
   };
-  const exportStl = async () => {
+  const setFillsAxis = useMutation(
+    trpc.billOfMaterials.setFillsAxis.mutationOptions({
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: trpc.billOfMaterials.get.queryKey({ mapId }),
+        });
+      },
+    })
+  );
+  const modelGroups = useMemo(
+    () => groupBuildPieces(plan.pieces),
+    [plan.pieces]
+  );
+  const selectedGroups = modelGroups.filter((group) =>
+    selectedModels.has(group.key)
+  );
+
+  const exportModels = async () => {
+    if (!selectedGroups.length || exporting) return;
+    setExporting(true);
     setError('');
+    setStatus('');
+    let exported = 0;
     try {
-      const blob = await buildPlanStlBlob(
-        plan.regions,
-        map,
-        scale,
-        { baseplate },
-        plan.pieces,
-        modelAssets
-      );
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `${name || 'build-plan'}.stl`;
-      anchor.click();
-      URL.revokeObjectURL(url);
-      setStatus('STL exported');
+      for (const group of selectedGroups) {
+        const asset = modelAssets[group.piece.assetId];
+        if (!asset)
+          throw new Error(t`Save the plan before exporting new models`);
+        const blob = await buildPieceStlBlob(group.piece, asset, scale);
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `${group.piece.name}_${name || 'map'}_${asset.id}_${group.size}cells_x${group.count}.stl`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+        exported++;
+      }
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : 'Could not export the STL file'
+        cause instanceof Error ? cause.message : 'Could not export models'
       );
+    } finally {
+      if (exported) setStatus(t`${exported} model(s) exported`);
+      setExporting(false);
     }
   };
 
@@ -469,8 +490,7 @@ export function BuildPlanEditor({
             view === '3d'
               ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]'
               : 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(130px,0.85fr)_minmax(0,1fr)] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(360px,440px)] min-[900px]:grid-rows-[minmax(0,1fr)]'
-          )}
-        >
+          )}>
           <div className={view === '3d' ? 'hidden' : 'contents'}>
             <BuildRegionPreview
               map={map}
@@ -557,15 +577,18 @@ export function BuildPlanEditor({
                 map={map}
                 regions={allRegions}
                 scale={scale}
-                baseplate={baseplate}
+                baseplate
                 highlighted={hovered}
                 selected={selected}
                 regionNames={mapLabels}
                 pieces={plan.pieces}
                 modelAssets={modelAssets}
+                focusPieceId={focusPieceId}
               />
             </TabsContent>
-            <TabsContent value='models' className='flex min-h-0 flex-col gap-3 overflow-y-auto p-3'>
+            <TabsContent
+              value='models'
+              className='flex min-h-0 flex-col gap-3 overflow-y-auto p-3'>
               <div className='flex items-center justify-between'>
                 <p className='text-sm font-medium'>{t`Model assets`}</p>
                 <Button
@@ -609,7 +632,9 @@ export function BuildPlanEditor({
                   <div
                     key={asset.id}
                     className='flex items-center justify-between rounded-md border px-2 py-1.5'>
-                    <span className='truncate text-sm'>{asset.id.slice(0, 8)}</span>
+                    <span className='truncate text-sm'>
+                      {asset.id.slice(0, 8)}
+                    </span>
                     <Button
                       type='button'
                       size='sm'
@@ -643,9 +668,16 @@ export function BuildPlanEditor({
                       }}>
                       <span className='truncate text-sm'>{piece.name}</span>
                       <span className='flex items-center gap-1'>
-                        <span className='text-xs text-muted-foreground tabular-nums'>
+                        <button
+                          type='button'
+                          className='cursor-pointer text-xs text-muted-foreground tabular-nums hover:text-foreground hover:underline'
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setFocusPieceId(piece.id);
+                            setView('3d');
+                          }}>
                           {piece.x}, {piece.y} ({piece.width}×{piece.length})
-                        </span>
+                        </button>
                         <Button
                           type='button'
                           size='sm'
@@ -683,13 +715,51 @@ export function BuildPlanEditor({
                               ?.rotation ?? 0
                           }
                           onChange={(e) =>
-                            rotatePiece(
-                              selectedPieceId,
-                              Number(e.target.value)
-                            )
+                            rotatePiece(selectedPieceId, Number(e.target.value))
                           }
                           className='w-full'
                         />
+                        {(() => {
+                          const selPiece = plan.pieces.find(
+                            (p) => p.id === selectedPieceId
+                          );
+                          const selAsset = selPiece
+                            ? modelAssets[selPiece.assetId]
+                            : undefined;
+                          if (!selAsset) return null;
+                          return (
+                            <div className='mt-2 space-y-1'>
+                              <label className='flex items-center gap-2 text-xs'>
+                                <input
+                                  type='checkbox'
+                                  checked={selAsset.fillsX}
+                                  onChange={(e) =>
+                                    setFillsAxis.mutate({
+                                      assetId: selAsset.id,
+                                      axis: 'x',
+                                      value: e.target.checked,
+                                    })
+                                  }
+                                />
+                                {t`Fill X (stretch to edge)`}
+                              </label>
+                              <label className='flex items-center gap-2 text-xs'>
+                                <input
+                                  type='checkbox'
+                                  checked={selAsset.fillsY}
+                                  onChange={(e) =>
+                                    setFillsAxis.mutate({
+                                      assetId: selAsset.id,
+                                      axis: 'y',
+                                      value: e.target.checked,
+                                    })
+                                  }
+                                />
+                                {t`Fill Y (stretch to edge)`}
+                              </label>
+                            </div>
+                          );
+                        })()}
                       </div>
                     )}
                 </div>
@@ -699,8 +769,6 @@ export function BuildPlanEditor({
               presentation={presentation}
               selected={selected}
               hovered={hovered}
-              sparePercent={sparePercent}
-              setSparePercent={setSparePercent}
               setHovered={setHovered}
               selectForEditing={selectForEditing}
               setLineHeight={setLineHeight}
@@ -758,31 +826,63 @@ export function BuildPlanEditor({
                 type='button'
                 size='sm'
                 variant='outline'
-                disabled={!bom.parts || save.isPending}>
+                disabled={
+                  (!bom.parts && !modelGroups.length) || save.isPending
+                }>
                 <Download className='size-3.5' />
                 {t`Export`}
                 <ChevronDown className='size-3' />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align='end'>
-              <DropdownMenuItem onClick={() => exportList('copy')}>
+            <DropdownMenuContent
+              align='end'
+              className='max-h-80 overflow-y-auto'>
+              <DropdownMenuItem
+                disabled={!bom.parts}
+                onClick={() => exportList('copy')}>
                 <Clipboard />
                 {t`Copy as text`}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => exportList('print')}>
+              <DropdownMenuItem
+                disabled={!bom.parts}
+                onClick={() => exportList('print')}>
                 <Printer />
                 {t`Print parts list`}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuCheckboxItem
-                checked={baseplate}
-                onCheckedChange={setBaseplate}>
-                Baseplate
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuItem onClick={exportStl}>
-                <Box />
-                Export 3D (STL)
-              </DropdownMenuItem>
+              {modelGroups.length > 0 && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>{t`Models for 3D printing`}</DropdownMenuLabel>
+                  <p className='px-2 py-1 text-[10px] text-muted-foreground'>
+                    {t`Models are grouped by source and printed size`}
+                  </p>
+                  {modelGroups.map((group) => (
+                    <DropdownMenuCheckboxItem
+                      key={group.key}
+                      checked={selectedModels.has(group.key)}
+                      onSelect={(e) => e.preventDefault()}
+                      onCheckedChange={(checked) => {
+                        const next = new Set(selectedModels);
+                        if (checked) next.add(group.key);
+                        else next.delete(group.key);
+                        setSelectedModels(next);
+                      }}>
+                      {group.piece.name} · {t`${group.size} cells`} (
+                      {group.count})
+                    </DropdownMenuCheckboxItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={exportModels}
+                    disabled={!selectedGroups.length || exporting}>
+                    <Download className='size-3.5' />
+                    {exporting
+                      ? t`Exporting…`
+                      : t`Export selected (${selectedGroups.length})`}
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
           <Button

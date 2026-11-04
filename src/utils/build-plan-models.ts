@@ -1,6 +1,3 @@
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   BufferGeometry,
   Matrix4,
@@ -9,6 +6,9 @@ import {
   Vector3,
   type Material,
 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import type { BuildPiece } from '@/db/schemas/map-build-plan/validation';
 import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
@@ -40,9 +40,11 @@ export async function loadModelGeometry(
   if (asset.mimeType === 'model/gltf-binary' || asset.url.endsWith('.glb')) {
     const gltf = await new GLTFLoader().parseAsync(buffer, '');
     for (const scene of gltf.scenes) {
+      scene.updateMatrixWorld(true);
       scene.traverse((node) => {
         if (node instanceof Mesh && node.geometry) {
-          geometries.push(node.geometry);
+          // Nodes can share geometry, so bake each transform into its own copy.
+          geometries.push(node.geometry.clone().applyMatrix4(node.matrixWorld));
           if (node.material) {
             const mats = Array.isArray(node.material)
               ? node.material
@@ -77,7 +79,7 @@ export async function loadModelGeometry(
     materials.forEach((m) => m.dispose());
     return null;
   }
-  normalizeToCell(merged);
+  normalizeToCell(merged, asset.fillsX, asset.fillsY);
   return {
     geometry: merged,
     materials,
@@ -115,6 +117,21 @@ export function pieceMatrix(
   return new Matrix4().compose(position, quaternion, new Vector3(s, s, s));
 }
 
+export function groupBuildPieces(pieces: BuildPiece[]) {
+  const groups = new Map<
+    string,
+    { key: string; size: number; count: number; piece: BuildPiece }
+  >();
+  for (const piece of pieces) {
+    const size = Math.min(piece.width, piece.length) * piece.scale;
+    const key = `${piece.assetId}:${size}`;
+    const existing = groups.get(key);
+    if (existing) existing.count++;
+    else groups.set(key, { key, size, count: 1, piece });
+  }
+  return [...groups.values()];
+}
+
 function stripToPositionNormal(source: BufferGeometry): BufferGeometry {
   const nonIndexed = source.index ? source.toNonIndexed() : source;
   if (nonIndexed !== source) source.dispose();
@@ -126,12 +143,21 @@ function stripToPositionNormal(source: BufferGeometry): BufferGeometry {
   return nonIndexed;
 }
 
-function normalizeToCell(geometry: BufferGeometry) {
+function normalizeToCell(
+  geometry: BufferGeometry,
+  fillsX: boolean,
+  fillsY: boolean
+) {
   geometry.computeBoundingBox();
   const box = geometry.boundingBox!;
   const size = box.getSize(new Vector3());
   const footprint = Math.max(size.x, size.z) || 1;
-  geometry.scale(1 / footprint, 1 / footprint, 1 / footprint);
+  // X: stretch to 1 if fillsX, else uniform scale.
+  // Z (map Y): stretch to 1 if fillsY, else uniform scale.
+  // Y (height): always uniform to keep height proportional.
+  const sx = fillsX ? 1 / (size.x || 1) : 1 / footprint;
+  const sz = fillsY ? 1 / (size.z || 1) : 1 / footprint;
+  geometry.scale(sx, 1 / footprint, sz);
   geometry.computeBoundingBox();
   const box2 = geometry.boundingBox!;
   const center2 = box2.getCenter(new Vector3());
