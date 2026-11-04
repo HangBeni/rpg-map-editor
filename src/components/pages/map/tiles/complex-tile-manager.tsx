@@ -110,10 +110,10 @@ export function ComplexTileManager({
   );
   useEffect(() => {
     if (!tile) return;
-    let canceled = false;
+    const controller = new AbortController();
     void getComplexTile({ data: { id: tile.id } })
       .then((saved) => {
-        if (canceled) return;
+        if (controller.signal.aborted) return;
         const loaded = saved.layers.map((layer): Layer => {
           const bytes = Uint8Array.from(atob(layer.base64), (character) =>
             character.charCodeAt(0)
@@ -140,17 +140,17 @@ export function ComplexTileManager({
         setSelectedId(loaded[0]?.id ?? null);
       })
       .catch((error) => {
-        if (canceled) return;
+        if (controller.signal.aborted) return;
         setLoadError(true);
         toast.error(t`Failed to load the complex tile`, {
           description: Error.isError(error) ? error.message : undefined,
         });
       })
       .finally(() => {
-        if (!canceled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
     return () => {
-      canceled = true;
+      controller.abort();
     };
   }, [tile, t, form]);
   const busy = saving || loading || loadError;

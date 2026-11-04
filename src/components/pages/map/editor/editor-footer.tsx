@@ -237,9 +237,6 @@ export function EditorToolbar({
               label={`${t`Rotate tile`} (Shift+R)`}
               onClick={onRotateTile}>
               <RotateCw />
-              <span className='ml-1 text-xs tabular-nums'>
-                {tileRotation ?? 0}°
-              </span>
             </IconButton>
           )}
           <IconButton

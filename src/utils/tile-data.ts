@@ -92,6 +92,13 @@ function getTileRegion(value: unknown) {
   return parsed.success ? parsed.data : undefined;
 }
 
+function getTileRotation(value: unknown): 0 | 90 | 180 | 270 | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const rotation = (value as Record<string, unknown>).rotation;
+  if (rotation === 0 || rotation === 90 || rotation === 180 || rotation === 270)
+    return rotation;
+}
+
 export function getTileCells(
   map: MapWithChunks | undefined,
   uncategorized: string
@@ -113,6 +120,7 @@ export function getTileCells(
         color: getTileColor(value, getTileLabel(value, key)),
         assetId: getTileAssetId(value),
         region: getTileRegion(value),
+        rotation: getTileRotation(value),
         character: getTileCharacter(value),
         value,
       } satisfies ParsedCell;

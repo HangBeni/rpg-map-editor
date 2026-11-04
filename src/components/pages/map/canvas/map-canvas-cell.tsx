@@ -8,7 +8,7 @@ import type { ParsedCell } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
 import { isTokenVisibleThroughFog } from '@/utils/map-fog';
 import { getTileTextColor } from '@/utils/tile-data';
-import { originalCellToRotated } from '@/utils/tile-rotation';
+import { originalCellToRotated, rotatedFootprint } from '@/utils/tile-rotation';
 
 import { GmHelperNoteMarker } from '../notes/gm-helper-note-marker';
 
@@ -17,23 +17,29 @@ export const EMPTY_GM_HELPERS: GmHelperNote[] = [];
 
 /**
  * Position the texture inside a cell. Unrotated tiles use percentage offsets;
- * rotated tiles are scaled to their natural size and rotated around the center.
+ * rotated tiles rotate the full texture around the tile center and let the
+ * outer inset-0 overflow-hidden clip to the cell.
  */
-function getRegionStyle(cell: ParsedCell, cellSize: number): CSSProperties {
+function getRegionStyle(cell: ParsedCell): CSSProperties {
   const region = cell.region;
-  const rotation = cell.rotation ?? 0;
   if (!region) {
     return { objectFit: 'cover' };
   }
-  if (rotation === 0) {
-    return {
-      width: `${region.width * 100}%`,
-      height: `${region.height * 100}%`,
-      left: `${-region.x * 100}%`,
-      top: `${-region.y * 100}%`,
-      objectFit: 'fill',
-    };
-  }
+  return {
+    width: `${region.width * 100}%`,
+    height: `${region.height * 100}%`,
+    left: `${-region.x * 100}%`,
+    top: `${-region.y * 100}%`,
+    objectFit: 'fill',
+  };
+}
+
+function getRotatedImageStyle(
+  cell: ParsedCell,
+  cellSize: number
+): CSSProperties {
+  const region = cell.region!;
+  const rotation = cell.rotation!;
   const { i, j } = originalCellToRotated(
     region.width,
     region.height,
@@ -41,16 +47,14 @@ function getRegionStyle(cell: ParsedCell, cellSize: number): CSSProperties {
     region.x,
     region.y
   );
-  const iw = region.width * cellSize;
-  const ih = region.height * cellSize;
-  const swapped = rotation === 90 || rotation === 270;
-  const iwPrime = swapped ? region.height * cellSize : region.width * cellSize;
-  const ihPrime = swapped ? region.width * cellSize : region.height * cellSize;
+  const fp = rotatedFootprint(region.width, region.height, rotation);
+  const centerX = (fp.width / 2 - i) * cellSize;
+  const centerY = (fp.height / 2 - j) * cellSize;
   return {
-    width: iw,
-    height: ih,
-    left: iwPrime / 2 - i * cellSize - iw / 2,
-    top: ihPrime / 2 - j * cellSize - ih / 2,
+    left: centerX - (region.width / 2) * cellSize,
+    top: centerY - (region.height / 2) * cellSize,
+    width: region.width * cellSize,
+    height: region.height * cellSize,
     transform: `rotate(${rotation}deg)`,
     transformOrigin: 'center center',
     objectFit: 'fill',
@@ -153,15 +157,27 @@ export const MapCanvasCell = memo(function MapCanvasCell({
       tabIndex={selected ? 0 : -1}>
       {cell?.assetId && tileAssetUrls?.[cell.assetId] ? (
         <div className='pointer-events-none absolute inset-0 z-0 overflow-hidden'>
-          <img
-            alt=''
-            src={tileAssetUrls[cell.assetId]}
-            className='pointer-events-none absolute max-w-none object-fill'
-            style={{
-              opacity: dimTiles ? 0.3 : 1,
-              ...getRegionStyle(cell, cellSize),
-            }}
-          />
+          {cell.region && cell.rotation ? (
+            <img
+              alt=''
+              src={tileAssetUrls[cell.assetId]}
+              className='pointer-events-none absolute max-w-none'
+              style={{
+                opacity: dimTiles ? 0.3 : 1,
+                ...getRotatedImageStyle(cell, cellSize),
+              }}
+            />
+          ) : (
+            <img
+              alt=''
+              src={tileAssetUrls[cell.assetId]}
+              className='pointer-events-none absolute max-w-none object-fill'
+              style={{
+                opacity: dimTiles ? 0.3 : 1,
+                ...getRegionStyle(cell),
+              }}
+            />
+          )}
         </div>
       ) : cell?.character ? (
         <span
