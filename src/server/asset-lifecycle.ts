@@ -26,6 +26,9 @@ export async function isAssetReferenced(tx: DbTransaction, assetId: string) {
         (SELECT 1 FROM gm_helper_note WHERE asset_id = ${assetId} OR ${assetId} = ANY(image_asset_ids) LIMIT 1)
         UNION ALL
         (SELECT 1 FROM gm_session_cue WHERE asset_id = ${assetId} OR ${assetId} = ANY(image_asset_ids) LIMIT 1)
+        UNION ALL
+        (SELECT 1 FROM map_build_plan p, jsonb_array_elements(p.pieces) pc
+          WHERE pc->>'assetId' = ${assetId} LIMIT 1)
       ) AS refs`
     )
     .limit(1);
@@ -47,6 +50,12 @@ export async function removeUnusedComplexTileAsset(assetId: string | null) {
 export async function removeUnusedGmHelperAsset(assetId: string | null) {
   await removeUnusedAsset(assetId, (key, id) =>
     key.startsWith(`gm-helpers/${id}.`)
+  );
+}
+
+export async function removeUnusedModelAsset(assetId: string | null) {
+  await removeUnusedAsset(assetId, (key, id) =>
+    key.startsWith(`models/${id}.`)
   );
 }
 

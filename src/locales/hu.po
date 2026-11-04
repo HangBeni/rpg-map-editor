@@ -1300,6 +1300,9 @@ msgstr "Hiányzik valaki? Hívd meg Játékosként, vagy állítsd át a Néző 
 msgid "mm / cell"
 msgstr "mm / cella"
 
+msgid "Model file contents do not match the file type"
+msgstr ""
+
 msgid "Modified by"
 msgstr "Módosította"
 
@@ -1530,6 +1533,9 @@ msgstr "Csak a térkép tulajdonosa és a GM-ek rajzolhatnak lapkákat"
 
 msgid "Only map owners and GMs can upload helper media"
 msgstr "Csak a térkép tulajdonosai és a GM-ek tölthetnek fel segédjegyzethez médiafájlt"
+
+msgid "Only map owners and GMs can upload models"
+msgstr ""
 
 msgid "Only map owners can perform this action"
 msgstr "Ezt a műveletet csak a térkép tulajdonosai hajthatják végre"

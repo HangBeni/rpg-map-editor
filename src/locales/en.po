@@ -1316,6 +1316,9 @@ msgstr "Missing someone? Invite them as a Player or change Viewer to Player in S
 msgid "mm / cell"
 msgstr "mm / cell"
 
+msgid "Model file contents do not match the file type"
+msgstr "Model file contents do not match the file type"
+
 msgid "Modified by"
 msgstr "Modified by"
 
@@ -1546,6 +1549,9 @@ msgstr "Only map owners and GMs can paint tiles"
 
 msgid "Only map owners and GMs can upload helper media"
 msgstr "Only map owners and GMs can upload helper media"
+
+msgid "Only map owners and GMs can upload models"
+msgstr "Only map owners and GMs can upload models"
 
 msgid "Only map owners can perform this action"
 msgstr "Only map owners can perform this action"

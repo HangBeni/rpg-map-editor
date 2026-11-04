@@ -16,9 +16,9 @@ const MAX_DIMENSION = 4096;
 
 /**
  * Bucket folders uploads may land in. Backgrounds stay in `assets/`,
- * tile textures go to their own `tiles/` folder.
+ * tile textures go to their own `tiles/` folder, and 3D models in `models/`.
  */
-const UPLOAD_FOLDERS = ['assets', 'tiles', 'gmHelpers'] as const;
+const UPLOAD_FOLDERS = ['assets', 'tiles', 'gmHelpers', 'models'] as const;
 type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
 
 const IMAGE_TYPES: Record<string, string> = {
@@ -34,12 +34,18 @@ const HELPER_AUDIO_TYPES: Record<string, string> = {
   'audio/wave': 'wav',
   'audio/vnd.wave': 'wav',
 };
+const MODEL_TYPES: Record<string, string> = {
+  'model/gltf-binary': 'glb',
+  'model/stl': 'stl',
+};
 const MAX_AUDIO_SIZE = 16 * 1024 * 1024;
 
 /**
- * Upload an image or GM-helper audio file and record it as an `asset` row. The file
- * travels as multipart FormData (never through tRPC JSON) and is streamed to
- * RustFS; the returned asset id is what callers link to a map.
+ * Upload an image, GM-helper audio, or a 3D model (GLB/STL) and record it as
+ * an `asset` row. The file travels as multipart FormData (never through tRPC
+ * JSON) and is streamed to RustFS; the returned asset id is what callers link
+ * to a map. Model bounding boxes are measured client-side and passed as
+ * `width`/`depth`/`height` so placed pieces auto-fit to one map cell.
  */
 export const uploadAsset = createServerFn({ method: 'POST' })
   .validator((data: unknown) => {
@@ -57,10 +63,20 @@ export const uploadAsset = createServerFn({ method: 'POST' })
         ? (rawFolder as UploadFolder)
         : 'assets';
     const rawMapId = data.get('mapId');
+    const parseDim = (value: FormDataEntryValue | null) => {
+      if (typeof value !== 'string' || !value) return undefined;
+      const n = Number(value);
+      // Bounding boxes are model units; reject absurd values that would break
+      // auto-fit and 3D/STL export.
+      return Number.isFinite(n) && n > 0 && n <= 10000 ? n : undefined;
+    };
     return {
       file,
       folder,
       mapId: typeof rawMapId === 'string' ? rawMapId : undefined,
+      width: parseDim(data.get('width')),
+      depth: parseDim(data.get('depth')),
+      height: parseDim(data.get('height')),
     };
   })
   .handler(async ({ data }) => {
@@ -74,7 +90,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
       throw new Error(i18n.t(msg`You must be signed in to upload assets`));
     }
 
-    const { file, folder, mapId } = data;
+    const { file, folder, mapId, width, depth, height } = data;
     if (!file.size) throw new Error(i18n.t(msg`Choose a non-empty file`));
     if (folder === 'gmHelpers') {
       if (!mapId) throw new Error('GM helper uploads need a map');
@@ -84,6 +100,12 @@ export const uploadAsset = createServerFn({ method: 'POST' })
           i18n.t(msg`Only map owners and GMs can upload helper media`)
         );
     }
+    if (folder === 'models') {
+      if (!mapId) throw new Error('Model uploads need a map');
+      const role = await getMapAccessRole(mapId, session.user.id);
+      if (role !== 'owner' && role !== 'gm')
+        throw new Error(i18n.t(msg`Only map owners and GMs can upload models`));
+    }
     const audioExt =
       folder === 'gmHelpers'
         ? (HELPER_AUDIO_TYPES[file.type] ??
@@ -91,14 +113,22 @@ export const uploadAsset = createServerFn({ method: 'POST' })
             ? /\.(mp3|wav)$/i.exec(file.name)?.[1]?.toLowerCase()
             : undefined))
         : undefined;
-    const ext = audioExt ?? IMAGE_TYPES[file.type];
+    const modelExt =
+      folder === 'models'
+        ? (MODEL_TYPES[file.type] ??
+          (!file.type
+            ? /\.(glb|stl)$/i.exec(file.name)?.[1]?.toLowerCase()
+            : undefined))
+        : undefined;
+    const ext = audioExt ?? modelExt ?? IMAGE_TYPES[file.type];
     if (!ext) {
       throw new Error(i18n.t(msg`This file type is not supported`));
     }
     if (audioExt && file.size > MAX_AUDIO_SIZE) {
       throw new Error(i18n.t(msg`Audio must be smaller than 16 MB`));
     }
-    if (!audioExt && file.size > MAX_FILE_SIZE) {
+    // shortcut: no model size cap yet; add a 25 MB limit once upload behavior is settled.
+    if (!audioExt && !modelExt && file.size > MAX_FILE_SIZE) {
       throw new Error(i18n.t(msg`Image must be smaller than 8 MB`));
     }
 
@@ -115,21 +145,32 @@ export const uploadAsset = createServerFn({ method: 'POST' })
           i18n.t(msg`Audio file contents do not match the file type`)
         );
     }
-    if (!audioExt) {
-      let width: number | undefined;
-      let height: number | undefined;
+    if (modelExt) {
+      // GLB header: magic "glTF" at bytes 0-3, then version and length.
+      const isGlb = body.toString('ascii', 0, 4) === 'glTF';
+      const isStl =
+        body.toString('ascii', 0, 5) === 'solid' ||
+        (body.length >= 84 && (body.length - 84) % 50 === 0);
+      if ((modelExt === 'glb' && !isGlb) || (modelExt === 'stl' && !isStl))
+        throw new Error(
+          i18n.t(msg`Model file contents do not match the file type`)
+        );
+    }
+    if (!audioExt && !modelExt) {
+      let imgWidth: number | undefined;
+      let imgHeight: number | undefined;
       try {
         const metadata = await sharp(body).metadata();
-        width = metadata.width;
-        height = metadata.height;
+        imgWidth = metadata.width;
+        imgHeight = metadata.height;
       } catch {
         throw new Error(i18n.t(msg`File is not a valid image`));
       }
       if (
-        !width ||
-        !height ||
-        width > MAX_DIMENSION ||
-        height > MAX_DIMENSION
+        !imgWidth ||
+        !imgHeight ||
+        imgWidth > MAX_DIMENSION ||
+        imgHeight > MAX_DIMENSION
       ) {
         throw new Error(
           i18n.t(msg`Image must be at most 4096 pixels wide and tall`)
@@ -143,7 +184,11 @@ export const uploadAsset = createServerFn({ method: 'POST' })
         ? 'audio/mpeg'
         : audioExt === 'wav'
           ? 'audio/wav'
-          : file.type;
+          : modelExt === 'glb'
+            ? 'model/gltf-binary'
+            : modelExt === 'stl'
+              ? 'model/stl'
+              : file.type;
     const key = `${folder === 'gmHelpers' ? 'gm-helpers' : folder}/${id}.${ext}`;
     await putObject(key, body, mimeType);
 
@@ -152,9 +197,12 @@ export const uploadAsset = createServerFn({ method: 'POST' })
         .insert(asset)
         .values({
           id,
-          type: audioExt ? 'audio' : 'image',
+          type: audioExt ? 'audio' : modelExt ? 'model' : 'image',
           url: formatS3Url(key),
           mimeType,
+          width: modelExt ? width : undefined,
+          depth: modelExt ? depth : undefined,
+          height: modelExt ? height : undefined,
           createdBy: session.user.id,
         })
         .returning({ id: asset.id });
