@@ -31,6 +31,15 @@ const FOLDER_LABELS: Record<UploadFolder, string> = {
   gmHelpers: 'GM Helpers',
 };
 
+const FOLDER_EXTENSIONS: Record<UploadFolder, string[]> = {
+  tiles: ['.jpg', '.jpeg', '.png', '.webp'],
+  tokens: ['.jpg', '.jpeg', '.png', '.webp'],
+  backgrounds: ['.jpg', '.jpeg', '.png', '.webp'],
+  models: ['.glb', '.stl'],
+  audio: ['.mp3', '.wav'],
+  gmHelpers: ['.md', '.txt', '.jpg', '.jpeg', '.png', '.webp', '.mp3', '.wav'],
+};
+
 export function AssetUploadDialog({
   open,
   onOpenChange,
@@ -50,6 +59,16 @@ export function AssetUploadDialog({
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const handleOpenChange = (open: boolean) => {
+    if (open) {
+      setFolder(defaultFolder);
+      setName('');
+      setFile(null);
+      setError(null);
+    }
+    onOpenChange(open);
+  };
 
   const handleUpload = async () => {
     if (!file) return;
@@ -72,7 +91,7 @@ export function AssetUploadDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t`Upload asset`}</DialogTitle>
@@ -85,7 +104,10 @@ export function AssetUploadDialog({
             <label className='text-sm font-medium'>{t`Folder`}</label>
             <Select
               value={folder}
-              onValueChange={(v) => setFolder(v as UploadFolder)}>
+              onValueChange={(v) => {
+                setFolder(v as UploadFolder);
+                setFile(null);
+              }}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -111,6 +133,7 @@ export function AssetUploadDialog({
           <FileField
             value={file ? [file] : []}
             onChange={(files) => setFile(files[0] ?? null)}
+            allowed={FOLDER_EXTENSIONS[folder]}
           />
           {error && <p className='text-sm text-destructive'>{error}</p>}
         </div>

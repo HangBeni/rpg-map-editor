@@ -37,73 +37,78 @@ export function AssetImageGrid({
 
   if (items.length === 0) {
     return (
-      <p className='text-sm text-muted-foreground'>
-        {t`No assets yet. Use Upload to add some.`}
-      </p>
+      <p className='border-y py-8 text-center text-sm text-muted-foreground'>{t`No assets yet. Use Upload to add some.`}</p>
     );
   }
 
   return (
     <div className='flex flex-col gap-3'>
-      <div className='relative max-w-64'>
-        <Search className='absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+      <div className='relative w-full sm:max-w-80'>
+        <Search
+          aria-hidden
+          className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground'
+        />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t`Search by name`}
-          className='pl-9'
+          aria-label={t`Search by name`}
+          className='h-11 pl-9 sm:h-9 pointer-coarse:h-11'
         />
       </div>
 
       {filtered.length === 0 ? (
-        <p className='text-sm text-muted-foreground'>{t`No matches`}</p>
+        <p className='border-y py-8 text-center text-sm text-muted-foreground'>{t`No matches`}</p>
       ) : (
-        <div
-          className='grid w-full'
-          style={{
-            containerType: 'inline-size',
-            gridTemplateColumns: 'repeat(8, minmax(0, 1fr))',
-            gridAutoRows: '12.5cqw',
-            gap: '1px',
-            backgroundImage:
-              'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)',
-            backgroundSize: 'calc(12.5% - 1px) calc(12.5% - 1px)',
-          }}>
+        <div className='grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-6'>
           {filtered.map((item) => (
-            <div
-              key={item.id}
-              className='group/cell relative min-w-0 overflow-hidden'
-              style={{
-                gridColumn: 'span 1',
-                gridRow: 'span 1',
-                ...CHECKERBOARD,
-              }}>
-              {item.previewUrl ? (
-                <img
-                  src={item.previewUrl}
-                  alt=''
-                  className='size-full object-cover'
-                />
-              ) : null}
-              <div className='absolute inset-0 hidden items-center justify-center gap-1 bg-black/40 group-hover/cell:flex'>
+            <div key={item.id} className='min-w-0'>
+              <div
+                className='aspect-square overflow-hidden bg-card'
+                style={CHECKERBOARD}>
+                {item.previewUrl ? (
+                  <img
+                    src={item.previewUrl}
+                    alt=''
+                    loading='lazy'
+                    decoding='async'
+                    className='size-full object-contain'
+                  />
+                ) : null}
+              </div>
+              <p
+                className='truncate py-2 text-sm font-medium'
+                title={item.name ?? item.id}>
+                {item.name ?? item.id.slice(0, 8)}
+              </p>
+              <div className='flex items-center'>
                 <Button
+                  className='size-11 sm:size-9 pointer-coarse:size-11'
                   size='icon'
                   variant='ghost'
-                  className='size-7'
+                  aria-label={t`Rename asset`}
+                  title={t`Rename asset`}
+                  type='button'
                   onClick={() => onRename(item)}>
                   <Pencil className='size-3.5' />
                 </Button>
                 <Button
+                  className='size-11 sm:size-9 pointer-coarse:size-11'
                   size='icon'
                   variant='ghost'
-                  className='size-7'
+                  aria-label={t`Crop and rotate`}
+                  title={t`Crop and rotate`}
+                  type='button'
                   onClick={() => onOpenManipulator(item.id)}>
                   <Crop className='size-3.5' />
                 </Button>
                 <Button
                   size='icon'
                   variant='ghost'
-                  className='size-7'
+                  aria-label={t`Delete this asset?`}
+                  title={t`Delete this asset?`}
+                  type='button'
+                  className='size-11 text-destructive hover:text-destructive sm:size-9 pointer-coarse:size-11'
                   onClick={() => onDelete(item)}>
                   <Trash2 className='size-3.5' />
                 </Button>

@@ -1,57 +1,103 @@
 import { useLingui } from '@lingui/react/macro';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Play, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import type { InventoryItem } from '@/trpc/routers/asset';
+
+const TYPE_LABELS: Record<string, string> = {
+  text: 'Text',
+  image: 'Image',
+  audio: 'Audio',
+};
 
 export function AssetHelperList({
   items,
   onRename,
   onDelete,
+  onPreview,
 }: {
   items: InventoryItem[];
   onRename: (item: InventoryItem) => void;
   onDelete: (item: InventoryItem) => void;
+  onPreview: (item: InventoryItem) => void;
 }) {
   const { t } = useLingui();
 
   if (items.length === 0) {
     return (
-      <p className='text-sm text-muted-foreground'>
-        {t`No GM helpers yet. Upload them from a map's helper notes.`}
+      <p className='border-y py-8 text-center text-sm text-muted-foreground'>
+        {t`No GM helpers yet. Upload a note, picture, or audio file.`}
       </p>
     );
   }
 
   return (
-    <div className='flex flex-col gap-1'>
+    <div className='divide-y border-y'>
       {items.map((item) => (
-        <div
-          key={item.id}
-          className='flex items-center gap-3 rounded-md border p-3'>
+        <div key={item.id} className='flex items-center gap-3 py-3'>
           <div className='min-w-0 flex-1'>
-            <p className='truncate font-medium'>
-              {item.name ?? item.id.slice(0, 8)}
+            <p className='flex min-w-0 items-center gap-2'>
+              <span className='shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground'>
+                {t`${TYPE_LABELS[item.type] ?? item.type}`}
+              </span>
+              <span
+                className='truncate text-sm font-medium'
+                title={item.name ?? item.id}>
+                {item.name ?? item.id.slice(0, 8)}
+              </span>
             </p>
-            <p className='text-xs text-muted-foreground'>
-              {item.mapName ?? item.id.slice(0, 8)} ·{' '}
-              {new Date(item.createdAt).toLocaleDateString()}
+            <p className='flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground'>
+              <span className='min-w-0 wrap-anywhere'>
+                {item.mapName ?? t`Library`}
+              </span>
+              <span>{new Date(item.createdAt).toLocaleDateString()}</span>
             </p>
           </div>
-          <Button
-            variant='ghost'
-            size='icon'
-            className='size-9'
-            onClick={() => onRename(item)}>
-            <Pencil className='size-4' />
-          </Button>
-          <Button
-            variant='ghost'
-            size='icon'
-            className='size-9'
-            onClick={() => onDelete(item)}>
-            <Trash2 className='size-4' />
-          </Button>
+          <div className='flex shrink-0 items-center'>
+            {item.type === 'audio' ? (
+              <Button
+                className='size-11 sm:size-9 pointer-coarse:size-11'
+                variant='ghost'
+                size='icon'
+                aria-label={t`Play audio`}
+                title={t`Play audio`}
+                type='button'
+                onClick={() => onPreview(item)}>
+                <Play className='size-4' />
+              </Button>
+            ) : (
+              <Button
+                className='size-11 sm:size-9 pointer-coarse:size-11'
+                variant='ghost'
+                size='icon'
+                aria-label={t`View asset`}
+                title={t`View asset`}
+                type='button'
+                onClick={() => onPreview(item)}>
+                <Eye className='size-4' />
+              </Button>
+            )}
+            <Button
+              className='size-11 sm:size-9 pointer-coarse:size-11'
+              variant='ghost'
+              size='icon'
+              aria-label={t`Rename asset`}
+              title={t`Rename asset`}
+              type='button'
+              onClick={() => onRename(item)}>
+              <Pencil className='size-4' />
+            </Button>
+            <Button
+              variant='ghost'
+              size='icon'
+              className='size-11 text-destructive hover:text-destructive sm:size-9 pointer-coarse:size-11'
+              aria-label={t`Delete this asset?`}
+              title={t`Delete this asset?`}
+              type='button'
+              onClick={() => onDelete(item)}>
+              <Trash2 className='size-4' />
+            </Button>
+          </div>
         </div>
       ))}
     </div>

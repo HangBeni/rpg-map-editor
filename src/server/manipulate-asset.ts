@@ -72,7 +72,13 @@ export const manipulateAsset = createServerFn({ method: 'POST' })
           : 'png';
 
     const id = ulid();
-    const key = `assets/${source.id}_manipulation/${id}.${ext}`;
+    // Preserve the source's folder so the manipulated asset lands in the
+    // same category (e.g. assets/tokens/ → token, not the ambiguous assets/).
+    const folderMatch = sourceKey.match(
+      /^(assets\/(?:tiles|tokens|backgrounds|models|audio|gmhelper)\/)/
+    );
+    const folder = folderMatch ? folderMatch[1] : 'assets/';
+    const key = `${folder}${source.id}_manipulation/${id}.${ext}`;
     await putObject(key, output, mimeType);
 
     const [created] = await db

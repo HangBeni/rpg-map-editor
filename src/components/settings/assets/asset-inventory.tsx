@@ -1,7 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouteContext } from '@tanstack/react-router';
-import { Library, Upload } from 'lucide-react';
+import {
+  useNavigate,
+  useRouteContext,
+  useSearch,
+} from '@tanstack/react-router';
+import { Upload } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -20,13 +24,15 @@ import {
 import { Loader } from '@/components/ui/loader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { InventoryItem } from '@/trpc/routers/asset';
+import type { AssetCategory } from '@/utils/asset-category';
 import { useAppForm } from '@/utils/form';
 
-import { AssetAudioList } from './asset-audio-list';
 import { AssetHelperList } from './asset-helper-list';
+import { AssetHelperPreviewDialog } from './asset-helper-preview';
 import { AssetImageGrid } from './asset-image-grid';
 import { AssetModelList } from './asset-model-list';
 import { AssetModelPreview } from './asset-model-preview';
+import { AssetTileGrid } from './asset-tile-grid';
 import { AssetUploadDialog } from './asset-upload-dialog';
 
 type SectionKey =
@@ -34,26 +40,27 @@ type SectionKey =
   | 'tokens'
   | 'background'
   | 'models'
-  | 'audio'
   | 'gmHelpers';
 
-const SECTION_CATEGORIES: Record<SectionKey, string> = {
-  tiles: 'tile',
-  tokens: 'token',
-  background: 'background',
-  models: 'model',
-  audio: 'audio',
-  gmHelpers: 'gmHelper',
+const SECTION_CATEGORIES: Record<SectionKey, AssetCategory[]> = {
+  tiles: ['tile'],
+  tokens: ['token'],
+  background: ['background'],
+  models: ['model'],
+  gmHelpers: ['gmHelper', 'audio'],
 };
 
 const UPLOAD_FOLDER_BY_SECTION: Partial<
-  Record<SectionKey, 'tiles' | 'tokens' | 'backgrounds' | 'models' | 'audio'>
+  Record<
+    SectionKey,
+    'tiles' | 'tokens' | 'backgrounds' | 'models' | 'gmHelpers'
+  >
 > = {
   tiles: 'tiles',
   tokens: 'tokens',
   background: 'backgrounds',
   models: 'models',
-  audio: 'audio',
+  gmHelpers: 'gmHelpers',
 };
 
 const SECTION_ORDER: SectionKey[] = [
@@ -61,7 +68,6 @@ const SECTION_ORDER: SectionKey[] = [
   'tokens',
   'background',
   'models',
-  'audio',
   'gmHelpers',
 ];
 
@@ -69,12 +75,16 @@ export function AssetInventory() {
   const { t } = useLingui();
   const { trpc } = useRouteContext({ from: '/_protected' });
   const queryClient = useQueryClient();
-
-  const [activeSection, setActiveSection] = useState<SectionKey>('tiles');
+  const navigate = useNavigate();
+  const { tab } = useSearch({ from: '/_protected/settings/assets' });
+  const activeSection: SectionKey = tab ?? 'tiles';
   const [uploadOpen, setUploadOpen] = useState(false);
   const [renaming, setRenaming] = useState<InventoryItem | null>(null);
   const [deleting, setDeleting] = useState<InventoryItem | null>(null);
   const [previewing, setPreviewing] = useState<InventoryItem | null>(null);
+  const [previewingHelper, setPreviewingHelper] = useState<
+    InventoryItem | null
+  >(null);
 
   const inventory = useQuery(trpc.asset.inventory.queryOptions());
   const items = useMemo(() => inventory.data ?? [], [inventory.data]);
@@ -85,12 +95,11 @@ export function AssetInventory() {
       tokens: [],
       background: [],
       models: [],
-      audio: [],
       gmHelpers: [],
     };
     for (const item of items) {
       for (const key of SECTION_ORDER) {
-        if (item.category.includes(SECTION_CATEGORIES[key] as never)) {
+        if (SECTION_CATEGORIES[key].some((c) => item.category.includes(c))) {
           result[key].push(item);
         }
       }
@@ -138,7 +147,6 @@ export function AssetInventory() {
     tokens: t`Tokens`,
     background: t`Background`,
     models: t`Models`,
-    audio: t`Audio`,
     gmHelpers: t`GM helpers`,
   };
 
@@ -150,20 +158,20 @@ export function AssetInventory() {
   };
 
   return (
-    <div className='mx-auto flex w-full max-w-320 flex-col gap-6 p-6'>
-      <header className='flex items-center justify-between gap-4'>
-        <div className='flex items-center gap-3'>
-          <Library className='size-6 text-primary' />
-          <div>
-            <h1 className='text-lg font-semibold'>{t`Your assets`}</h1>
-            <p className='text-sm text-muted-foreground'>
-              {t`Media you uploaded, organized by type`}
-            </p>
-          </div>
+    <div className='settings-workspace mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-5 px-4 py-5 **:focus-visible:transition-none! **:data-[slot=button]:shadow-none! **:data-[slot=button]:transition-none! **:data-[slot=input]:shadow-none! motion-reduce:**:animate-none! motion-reduce:**:transition-none! motion-reduce:**:data-[slot=button]:transform-none! sm:px-6 sm:py-6 [&_[data-slot=button][data-variant=outline]]:border-border!'>
+      <header className='flex flex-wrap items-center justify-between gap-3'>
+        <div className='min-w-0 flex-1 basis-48 space-y-1'>
+          <h1 className='min-w-0 text-2xl font-semibold text-balance wrap-break-word'>{t`Your assets`}</h1>
+          <p className='text-sm text-muted-foreground'>
+            {t`Media you uploaded, organized by type`}
+          </p>
         </div>
-        {canUpload && (
-          <Button onClick={() => setUploadOpen(true)}>
-            <Upload className='size-4' />
+        {canUpload && activeSection !== 'tiles' && (
+          <Button
+            className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
+            type='button'
+            onClick={() => setUploadOpen(true)}>
+            <Upload aria-hidden className='size-4' />
             {t`Upload`}
           </Button>
         )}
@@ -173,24 +181,38 @@ export function AssetInventory() {
         <Loader />
       ) : (
         <Tabs
+          className='min-w-0 gap-4'
           value={activeSection}
-          onValueChange={(v) => setActiveSection(v as SectionKey)}>
-          <TabsList className='w-full justify-start overflow-x-auto'>
+          onValueChange={(v) =>
+            navigate({
+              to: '/settings/assets',
+              search: { tab: v as SectionKey },
+            })
+          }>
+          <TabsList
+            className='grid! h-auto! w-full grid-cols-2 gap-1 p-1 shadow-none! sm:grid-cols-3 lg:grid-cols-5'
+            aria-label={t`Your assets`}>
             {SECTION_ORDER.map((key) => (
-              <TabsTrigger key={key} value={key}>
-                {labels[key]} ({itemsBySection[key].length})
+              <TabsTrigger
+                key={key}
+                value={key}
+                className='h-11 min-w-0 justify-between gap-2 px-3 shadow-none! transition-none! sm:h-9 pointer-coarse:h-11'>
+                {labels[key]}
+                <span className='text-xs tabular-nums'>
+                  {itemsBySection[key].length}
+                </span>
               </TabsTrigger>
             ))}
           </TabsList>
-          <TabsContent value='tiles' className='mt-4'>
-            <AssetImageGrid
-              items={itemsBySection.tiles}
-              onRename={setRenaming}
-              onDelete={setDeleting}
-              onOpenManipulator={openManipulator}
+          <TabsContent value='tiles' className='min-w-0'>
+            <AssetTileGrid
+              assets={itemsBySection.tiles}
+              onRenameAsset={setRenaming}
+              onDeleteAsset={setDeleting}
+              onUploadAsset={() => setUploadOpen(true)}
             />
           </TabsContent>
-          <TabsContent value='tokens' className='mt-4'>
+          <TabsContent value='tokens' className='min-w-0'>
             <AssetImageGrid
               items={itemsBySection.tokens}
               onRename={setRenaming}
@@ -198,7 +220,7 @@ export function AssetInventory() {
               onOpenManipulator={openManipulator}
             />
           </TabsContent>
-          <TabsContent value='background' className='mt-4'>
+          <TabsContent value='background' className='min-w-0'>
             <AssetImageGrid
               items={itemsBySection.background}
               onRename={setRenaming}
@@ -206,7 +228,7 @@ export function AssetInventory() {
               onOpenManipulator={openManipulator}
             />
           </TabsContent>
-          <TabsContent value='models' className='mt-4'>
+          <TabsContent value='models' className='min-w-0'>
             <AssetModelList
               items={itemsBySection.models}
               onRename={setRenaming}
@@ -214,18 +236,12 @@ export function AssetInventory() {
               onPreview={setPreviewing}
             />
           </TabsContent>
-          <TabsContent value='audio' className='mt-4'>
-            <AssetAudioList
-              items={itemsBySection.audio}
-              onRename={setRenaming}
-              onDelete={setDeleting}
-            />
-          </TabsContent>
-          <TabsContent value='gmHelpers' className='mt-4'>
+          <TabsContent value='gmHelpers' className='min-w-0'>
             <AssetHelperList
               items={itemsBySection.gmHelpers}
               onRename={setRenaming}
               onDelete={setDeleting}
+              onPreview={setPreviewingHelper}
             />
           </TabsContent>
         </Tabs>
@@ -233,10 +249,17 @@ export function AssetInventory() {
 
       {uploadFolder && (
         <AssetUploadDialog
+          key={uploadFolder}
           open={uploadOpen}
           onOpenChange={setUploadOpen}
           defaultFolder={uploadFolder}
-          allowedFolders={['tiles', 'tokens', 'backgrounds', 'models', 'audio']}
+          allowedFolders={[
+            'tiles',
+            'tokens',
+            'backgrounds',
+            'models',
+            'gmHelpers',
+          ]}
           onUploaded={() => {
             void queryClient.invalidateQueries({
               queryKey: trpc.asset.inventory.queryKey(),
@@ -256,6 +279,10 @@ export function AssetInventory() {
       <AssetModelPreview
         item={previewing}
         onClose={() => setPreviewing(null)}
+      />
+      <AssetHelperPreviewDialog
+        item={previewingHelper}
+        onClose={() => setPreviewingHelper(null)}
       />
       <BlockerDialog
         open={!!deleting}
@@ -305,7 +332,11 @@ function AssetRenameDialog({
   }, [form, i18n.locale, form.validate, form.state.submissionAttempts]);
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}>
       <DialogContent className='sm:max-w-106.25'>
         <DialogHeader>
           <DialogTitle>{t`Rename asset`}</DialogTitle>
@@ -334,6 +365,7 @@ function AssetRenameDialog({
             <DialogFooter className='gap-2'>
               <DialogClose asChild>
                 <Button
+                  className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
                   type='button'
                   variant='secondary'
                   disabled={pending}>

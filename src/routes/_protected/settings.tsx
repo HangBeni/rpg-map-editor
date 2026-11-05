@@ -1,7 +1,3 @@
-/* Hallmark · v1.1.0 · pre-emit critique: P4 H4 E4 S5 R5 V4
- * macrostructure: sectioned settings ledger (profile · security · danger zone)
- * theme: house (pxl Realm Forge, dashboard pxl-page-heading) · nav: in-app navbar avatar · motion: none
- */
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
@@ -82,43 +78,43 @@ function RouteComponent() {
   }
 
   return (
-    <div className='mx-auto flex w-full max-w-160 flex-1 flex-col gap-8 px-5 py-6 sm:p-8'>
-      <header className='pxl-page-heading flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between'>
-        <div className='space-y-1'>
-          <h1 className='text-4xl tracking-tight sm:text-5xl'>{t`Settings`}</h1>
+    <div className='settings-workspace mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6 motion-reduce:[&_*]:animate-none! motion-reduce:[&_*]:transition-none! [&_:focus-visible]:transition-none! [&_[data-slot=button]]:shadow-none! [&_[data-slot=button]]:transition-none! motion-reduce:[&_[data-slot=button]]:transform-none! [&_[data-slot=button][data-variant=outline]]:border-border! [&_[data-slot=input]]:shadow-none!'>
+      <header>
+        <div className='min-w-0 space-y-1'>
+          <h1 className='min-w-0 text-2xl font-semibold text-balance wrap-break-word'>{t`Settings`}</h1>
           <p className='text-sm text-muted-foreground sm:text-base'>
             {t`Manage your profile, password and account.`}
           </p>
         </div>
       </header>
 
-      <div className='space-y-8'>
+      <div>
         <SettingsSection
           id='profile'
           icon={User}
           title={t`Profile`}
           description={t`Your identity across maps and sessions.`}>
-          <div className='flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6'>
-            <div className='flex min-w-0 items-center gap-4'>
+          <div className='flex flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between'>
+            <div className='flex min-w-0 items-center gap-3'>
               <Avatar
                 src={me.image}
                 name={me.name}
-                className='size-14 shrink-0 text-base'
+                className='size-11 shrink-0 text-base'
               />
               <div className='min-w-0 space-y-1'>
                 <p className='truncate text-sm font-medium sm:text-base'>
                   {me.name}
                 </p>
-                <p className='truncate text-sm text-muted-foreground'>
+                <p className='text-sm wrap-anywhere text-muted-foreground'>
                   {me.email}
                 </p>
               </div>
             </div>
-            <div className='flex w-full flex-col gap-2 sm:w-auto'>
+            <div className='flex flex-wrap gap-2 sm:shrink-0 sm:flex-col'>
               <Button
                 type='button'
                 variant='outline'
-                className='w-full sm:w-auto'
+                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
                 onClick={() => setShowUpdatePictureDialog(true)}>
                 <ImagePlus className='size-4' />
                 {t`Update picture`}
@@ -127,7 +123,7 @@ function RouteComponent() {
                 <Button
                   type='button'
                   variant='outline'
-                  className='w-full sm:w-auto'
+                  className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
                   onClick={() => navigate({ to: '/avatar' })}>
                   <Crop className='size-4' />
                   {t`Crop and rotate`}
@@ -139,11 +135,12 @@ function RouteComponent() {
           <SettingsRow
             title={t`Name`}
             description={t`Your display name, shown to other users.`}
+            value={me.name}
             action={
               <Button
                 type='button'
                 variant='outline'
-                className='w-full sm:w-auto'
+                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
                 onClick={() => setShowUpdateNameDialog(true)}>
                 <Pencil className='size-4' />
                 {t`Change name`}
@@ -154,11 +151,12 @@ function RouteComponent() {
           <SettingsRow
             title={t`Username`}
             description={t`The unique handle you sign in with.`}
+            value={me.displayUsername ?? me.username}
             action={
               <Button
                 type='button'
                 variant='outline'
-                className='w-full sm:w-auto'
+                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
                 onClick={() => setShowUpdateUsernameDialog(true)}>
                 <UserPen className='size-4' />
                 {t`Change username`}
@@ -169,8 +167,11 @@ function RouteComponent() {
           <SettingsRow
             title={t`Show name`}
             description={t`Display your name beside your username, like username (name).`}
+            actionClassName='min-h-11'
             action={
               <Switch
+                className='relative transition-none! before:absolute before:top-1/2 before:left-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[""]'
+                aria-label={t`Show name`}
                 checked={!!me.showName}
                 disabled={updateShowName.isPending}
                 onCheckedChange={(value) => updateShowName.mutate(value)}
@@ -191,7 +192,7 @@ function RouteComponent() {
               <Button
                 type='button'
                 variant='outline'
-                className='w-full sm:w-auto'
+                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
                 onClick={() => navigate({ to: '/settings/assets' })}>
                 <Library className='size-4' />
                 {t`Manage assets`}
@@ -212,7 +213,7 @@ function RouteComponent() {
               <Button
                 type='button'
                 variant='outline'
-                className='w-full sm:w-auto'
+                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
                 onClick={() => setShowChangePasswordDialog(true)}>
                 <KeyRound className='size-4' />
                 {t`Change password`}
@@ -233,7 +234,7 @@ function RouteComponent() {
               <Button
                 type='button'
                 variant='destructive'
-                className='w-full sm:w-auto'
+                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
                 onClick={() => setShowDeleteAccountDialog(true)}>
                 <Trash2 className='size-4' />
                 {t`Delete account`}

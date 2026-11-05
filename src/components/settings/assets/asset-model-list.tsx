@@ -34,59 +34,71 @@ export function AssetModelList({
 
   if (items.length === 0) {
     return (
-      <p className='text-sm text-muted-foreground'>
-        {t`No models yet. Use Upload to add some.`}
-      </p>
+      <p className='border-y py-8 text-center text-sm text-muted-foreground'>{t`No models yet. Use Upload to add some.`}</p>
     );
   }
 
   return (
-    <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+    <div className='divide-y border-y'>
       {items.map((item) => {
         const dims = formatDims(item);
         return (
           <div
             key={item.id}
-            className='flex flex-col gap-3 rounded-lg border p-4'>
-            <div className='flex items-start justify-between gap-2'>
-              <div className='min-w-0'>
-                <p className='truncate font-medium'>
-                  {item.name ?? item.id.slice(0, 8)}
-                </p>
-                <p className='text-xs text-muted-foreground'>
-                  {item.id.slice(0, 8)}
-                </p>
+            className='grid min-w-0 gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'>
+            <div className='min-w-0 space-y-1'>
+              <div className='flex min-w-0 items-center gap-2'>
+                <div className='min-w-0'>
+                  <p
+                    className='truncate text-sm font-medium'
+                    title={item.name ?? item.id}>
+                    {item.name ?? item.id.slice(0, 8)}
+                  </p>
+                  <p className='text-xs text-muted-foreground'>
+                    {item.id.slice(0, 8)}
+                  </p>
+                </div>
+                <Badge variant='secondary' className='shrink-0'>
+                  {formatFromMime(item.mimeType)}
+                </Badge>
               </div>
-              <Badge variant='secondary' className='shrink-0'>
-                {formatFromMime(item.mimeType)}
-              </Badge>
+              {dims && (
+                <p className='flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground'>
+                  <span className='tabular-nums'>
+                    {t`Size`}: {dims}
+                  </span>
+                  {item.fillsX && <span>{t`fills X`}</span>}
+                  {item.fillsY && <span>{t`fills Y`}</span>}
+                </p>
+              )}
             </div>
-            {dims && (
-              <p className='text-sm text-muted-foreground'>
-                {t`Size`}: {dims}
-                {item.fillsX && ` · ${t`fills X`}`}
-                {item.fillsY && ` · ${t`fills Y`}`}
-              </p>
-            )}
-            <div className='mt-auto flex items-center gap-2'>
+            <div className='flex items-center'>
               <Button
                 variant='outline'
                 size='sm'
+                type='button'
+                className='mr-auto min-h-11 sm:mr-1 sm:min-h-9 pointer-coarse:min-h-11'
                 onClick={() => onPreview(item)}>
                 <Eye className='size-4' />
                 {t`Preview`}
               </Button>
               <Button
+                className='size-11 sm:size-9 pointer-coarse:size-11'
                 variant='ghost'
                 size='icon'
-                className='size-9'
+                aria-label={t`Rename asset`}
+                title={t`Rename asset`}
+                type='button'
                 onClick={() => onRename(item)}>
                 <Pencil className='size-4' />
               </Button>
               <Button
                 variant='ghost'
                 size='icon'
-                className='size-9'
+                className='size-11 text-destructive hover:text-destructive sm:size-9 pointer-coarse:size-11'
+                aria-label={t`Delete this asset?`}
+                title={t`Delete this asset?`}
+                type='button'
                 onClick={() => onDelete(item)}>
                 <Trash2 className='size-4' />
               </Button>

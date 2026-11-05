@@ -14,6 +14,7 @@ interface SettingsSectionProps {
 interface SettingsRowProps {
   title: string;
   description: string;
+  value?: string;
   action: ReactNode;
   actionClassName?: string;
   children?: ReactNode;
@@ -27,17 +28,19 @@ export default function SettingsSection({
   children,
 }: SettingsSectionProps) {
   return (
-    <section id={id} className='scroll-mt-6 space-y-4'>
-      <div className='space-y-1'>
+    <section
+      id={id}
+      className='grid min-w-0 scroll-mt-6 gap-4 border-t py-5 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-8'>
+      <div className='min-w-0 space-y-1.5'>
         <div className='flex items-center gap-2'>
-          <Icon className='size-4 text-muted-foreground' />
-          <h2 className='text-base font-semibold'>{title}</h2>
+          <Icon aria-hidden className='size-4 shrink-0 text-muted-foreground' />
+          <h2 className='min-w-0 text-base font-semibold wrap-break-word'>
+            {title}
+          </h2>
         </div>
         <p className='text-sm text-muted-foreground'>{description}</p>
       </div>
-      <div className='overflow-hidden rounded-lg border border-border/60 bg-card/70 shadow-sm'>
-        {children}
-      </div>
+      <div className='min-w-0'>{children}</div>
     </section>
   );
 }
@@ -45,22 +48,31 @@ export default function SettingsSection({
 export function SettingsRow({
   title,
   description,
+  value,
   action,
   actionClassName,
   children,
 }: SettingsRowProps) {
   return (
-    <div className='px-5 py-4 sm:px-6 sm:py-5'>
-      <div className='grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'>
+    <div className='py-3 first:pt-0 last:pb-0'>
+      <div className='grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'>
         <div className='min-w-0 space-y-1'>
-          <p className='text-sm font-medium'>{title}</p>
+          <p className='min-w-0 text-sm font-medium wrap-break-word'>
+            {title}
+            {value && (
+              <span className='font-normal text-muted-foreground'>
+                {' '}
+                ({value})
+              </span>
+            )}
+          </p>
           <p className='text-sm wrap-break-word text-muted-foreground'>
             {description}
           </p>
         </div>
         <div
           className={cn(
-            'flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:justify-end',
+            'flex w-full flex-row flex-wrap items-center gap-2 sm:w-auto sm:justify-end',
             actionClassName
           )}>
           {action}

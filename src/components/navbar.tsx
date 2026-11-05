@@ -15,6 +15,8 @@ export function Navbar() {
   const { auth, trpc } = useRouteContext({ from: '/_protected' });
   const { pathname } = useLocation();
   const isSettings = pathname.startsWith('/settings');
+  const isDashboard = pathname === '/' || pathname.startsWith('/dashboard');
+  const isAssets = pathname.startsWith('/settings/assets');
   const { data: me } = useQuery(
     trpc.user.me.queryOptions(undefined, {
       initialData: auth
@@ -42,13 +44,26 @@ export function Navbar() {
         <Link to='/' className='pxl-brand hidden truncate sm:block'>
           Realm Forge
         </Link>
-        {isSettings && (
-          <Link
-            to='/dashboard'
-            className={cn('pxl-nav-link', buttonVariants({ variant: 'link' }))}>
-            {t`Dashboard`}
-          </Link>
-        )}
+        <Link
+          to='/dashboard'
+          aria-current={isDashboard ? 'page' : undefined}
+          className={cn(
+            'pxl-nav-link',
+            buttonVariants({ variant: 'link' }),
+            isDashboard && 'font-semibold underline'
+          )}>
+          {t`Dashboard`}
+        </Link>
+        <Link
+          to='/settings/assets'
+          aria-current={isAssets ? 'page' : undefined}
+          className={cn(
+            'pxl-nav-link',
+            buttonVariants({ variant: 'link' }),
+            isAssets && 'font-semibold underline'
+          )}>
+          {t`Assets`}
+        </Link>
       </div>
       <div className='flex shrink-0 items-center gap-3'>
         {isSettings ? (
