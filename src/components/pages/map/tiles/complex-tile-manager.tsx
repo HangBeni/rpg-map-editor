@@ -1,9 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
+import { useQuery } from '@tanstack/react-query';
+import { useRouteContext } from '@tanstack/react-router';
 import {
   ArrowDown,
   ArrowUp,
   Copy,
+  Library,
   RotateCcw,
   RotateCw,
   Trash2,
@@ -11,6 +14,7 @@ import {
 import { useEffect, useRef, useState, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 
+import { AssetPickerDialog } from '@/components/asset-picker-dialog';
 import BlockerDialog from '@/components/blocker-dialog';
 import { FileField } from '@/components/fields/file-field';
 import { Button } from '@/components/ui/button';
@@ -49,16 +53,57 @@ export function ComplexTileManager({
   onSaved: (tile: TileDefinition) => void | Promise<void>;
 }) {
   const { t } = useLingui();
+  const { trpc } = useRouteContext({ from: '/_protected' });
+  const categoryTiles = useQuery(
+    trpc.tileDefinition.list.queryOptions(undefined, {
+      staleTime: 0,
+      refetchOnMount: 'always',
+    })
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(!!tile);
   const [loadError, setLoadError] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
   const urls = useRef(new Set<string>());
+  const loadedValues = useRef<{
+    name: string;
+    category: string;
+    layers: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      rotation: number;
+    }[];
+  } | null>(null);
   const form = useAppForm({
-    defaultValues: { name: '', category: 'structures', layers: [] as Layer[] },
+    defaultValues: {
+      name: tile?.name ?? '',
+      category: tile?.category ?? 'structures',
+      layers: [] as Layer[],
+    },
     validators: { onSubmit: complexTileFormSchema },
     onSubmit: async ({ value: { name, category, layers } }) => {
       if (loading || loadError) return;
+      const current = {
+        name,
+        category,
+        layers: layers.map(({ x, y, width, height, rotation }) => ({
+          x,
+          y,
+          width,
+          height,
+          rotation,
+        })),
+      };
+      if (
+        loadedValues.current &&
+        JSON.stringify(current) === JSON.stringify(loadedValues.current)
+      ) {
+        onClose();
+        return;
+      }
       try {
         const data = new FormData();
         data.set(
@@ -67,13 +112,7 @@ export function ComplexTileManager({
             id: tile?.id,
             name,
             category,
-            layers: layers.map(({ x, y, width, height, rotation }) => ({
-              x,
-              y,
-              width,
-              height,
-              rotation,
-            })),
+            layers: current.layers,
           })
         );
         for (const layer of layers)
@@ -112,31 +151,44 @@ export function ComplexTileManager({
     if (!tile) return;
     const controller = new AbortController();
     void getComplexTile({ data: { id: tile.id } })
-      .then((saved) => {
+      .then(async (saved) => {
         if (controller.signal.aborted) return;
-        const loaded = saved.layers.map((layer): Layer => {
-          const bytes = Uint8Array.from(atob(layer.base64), (character) =>
-            character.charCodeAt(0)
-          );
-          const file = new File([bytes], layer.name, { type: layer.mimeType });
-          const url = URL.createObjectURL(file);
-          urls.current.add(url);
-          return {
-            id: crypto.randomUUID(),
-            file,
-            url,
-            x: layer.x,
-            y: layer.y,
-            width: layer.width,
-            height: layer.height,
-            rotation: layer.rotation,
-          };
-        });
-        form.reset({
+        const loaded = await Promise.all(
+          saved.layers.map(async (layer): Promise<Layer> => {
+            const response = await fetch(layer.url, {
+              signal: controller.signal,
+            });
+            const blob = await response.blob();
+            const file = new File([blob], layer.name, {
+              type: layer.mimeType,
+            });
+            return {
+              id: crypto.randomUUID(),
+              file,
+              url: layer.url,
+              x: layer.x,
+              y: layer.y,
+              width: layer.width,
+              height: layer.height,
+              rotation: layer.rotation,
+            };
+          })
+        );
+        if (controller.signal.aborted) return;
+        loadedValues.current = {
           name: saved.name,
           category: saved.category,
-          layers: loaded,
-        });
+          layers: loaded.map(({ x, y, width, height, rotation }) => ({
+            x,
+            y,
+            width,
+            height,
+            rotation,
+          })),
+        };
+        form.setFieldValue('name', saved.name);
+        form.setFieldValue('category', saved.category);
+        form.setFieldValue('layers', loaded);
         setSelectedId(loaded[0]?.id ?? null);
       })
       .catch((error) => {
@@ -157,6 +209,24 @@ export function ComplexTileManager({
   const bounds = getComplexTileBounds(layers);
   const width = bounds.width;
   const height = bounds.height;
+  const handlePickAsset = async (asset: {
+    id: string;
+    url: string;
+    name?: string | null;
+  }) => {
+    setPickerOpen(false);
+    if (!asset.url) return;
+    try {
+      const res = await fetch(asset.url);
+      const blob = await res.blob();
+      const file = new File([blob], asset.name || `tile-${asset.id}`, {
+        type: blob.type,
+      });
+      addFiles([file]);
+    } catch {
+      toast.error(t`Could not load the selected image`);
+    }
+  };
   const {
     addFiles,
     duplicateSelected,
@@ -251,7 +321,6 @@ export function ComplexTileManager({
                     <img
                       src={layer.url}
                       alt=''
-                      draggable={false}
                       className='pointer-events-none absolute top-1/2 left-1/2 max-w-none object-fill select-none'
                       style={{
                         width:
@@ -334,9 +403,29 @@ export function ComplexTileManager({
               </form.AppField>
               <form.AppField name='category'>
                 {({ TextField }) => (
-                  <TextField label={t`Category`} maxLength={32} />
+                  <TextField
+                    label={t`Category`}
+                    maxLength={32}
+                    list={`${form.formId}-categories`}
+                    autoComplete='off'
+                    placeholder={t`Category`}
+                  />
                 )}
               </form.AppField>
+              <datalist id={`${form.formId}-categories`}>
+                {[
+                  ...new Set(
+                    (categoryTiles.isSuccess && !categoryTiles.isFetching
+                      ? categoryTiles.data
+                      : []
+                    ).map((tile) => tile.category)
+                  ),
+                ]
+                  .sort()
+                  .map((category) => (
+                    <option key={category} value={category} />
+                  ))}
+              </datalist>
               <FileField
                 label={t`Images`}
                 allowed={imageFileExtensions}
@@ -346,6 +435,15 @@ export function ComplexTileManager({
                 value={[]}
                 onChange={addFiles}
               />
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                disabled={busy}
+                onClick={() => setPickerOpen(true)}>
+                <Library className='size-3.5' />
+                {t`Choose from library`}
+              </Button>
               <div className='space-y-2'>
                 <p className='text-sm font-medium'>{t`Layers (top first)`}</p>
                 <div className='max-h-40 space-y-1 overflow-y-auto'>
@@ -472,6 +570,13 @@ export function ComplexTileManager({
         title={t`Discard unsaved changes?`}
         confirmLabel={t`Discard changes`}
         destructive
+      />
+      <AssetPickerDialog
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        folder='tiles'
+        title={t`Choose a tile image`}
+        onSelect={handlePickAsset}
       />
     </>
   );

@@ -4,6 +4,8 @@ import { useRouteContext } from '@tanstack/react-router';
 import { Search, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import { AssetUploadDialog } from '@/components/settings/assets/asset-upload-dialog';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -12,13 +14,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { AssetCategory } from '@/utils/asset-category';
 import type { UploadFolder } from '@/server/upload-asset';
 import { cn } from '@/utils';
-
-import { AssetUploadDialog } from '@/components/settings/assets/asset-upload-dialog';
+import type { AssetCategory } from '@/utils/asset-category';
 
 const FOLDER_TO_CATEGORY: Record<UploadFolder, AssetCategory> = {
   tiles: 'tile',
@@ -37,12 +36,14 @@ export function AssetPickerDialog({
   folder,
   title,
   onSelect,
+  excludeIds,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   folder: UploadFolder;
   title?: string;
   onSelect: (asset: { id: string; url: string; name: string | null }) => void;
+  excludeIds?: Set<string>;
 }) {
   const { t } = useLingui();
   const { trpc } = useRouteContext({ from: '/_protected' });
@@ -57,13 +58,16 @@ export function AssetPickerDialog({
   const inventory = useQuery(trpc.asset.inventory.queryOptions());
   const items = useMemo(() => {
     const all = inventory.data ?? [];
-    const filtered = all.filter((item) => item.category.includes(category));
+    let filtered = all.filter((item) => item.category.includes(category));
+    if (excludeIds?.size) {
+      filtered = filtered.filter((item) => !excludeIds.has(item.id));
+    }
     if (!search.trim()) return filtered;
     const q = search.trim().toLowerCase();
     return filtered.filter((item) =>
       (item.name ?? '').toLowerCase().includes(q)
     );
-  }, [inventory.data, category, search]);
+  }, [inventory.data, category, search, excludeIds]);
 
   const handleConfirm = () => {
     if (!selectedId) return;
@@ -93,7 +97,7 @@ export function AssetPickerDialog({
           </DialogHeader>
           <div className='flex flex-col gap-4'>
             <div className='relative'>
-              <Search className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+              <Search className='absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
               <Input
                 className='pl-9'
                 value={search}
@@ -137,7 +141,7 @@ export function AssetPickerDialog({
                         />
                       )}
                       {item.name && (
-                        <span className='absolute bottom-0 left-0 right-0 truncate bg-black/60 px-1 py-0.5 text-[10px] text-white'>
+                        <span className='absolute right-0 bottom-0 left-0 truncate bg-black/60 px-1 py-0.5 text-[10px] text-white'>
                           {item.name}
                         </span>
                       )}

@@ -50,8 +50,9 @@ export const createComplexTile = createServerFn({ method: 'POST' })
     const session = await auth.api.getSession({ headers: request.headers });
     if (!session)
       throw new Error(i18n.t(msg`You must be signed in to upload assets`));
+    let existing: typeof tileDefinition.$inferSelect | undefined;
     if (data.id) {
-      const [existing] = await db
+      [existing] = await db
         .select()
         .from(tileDefinition)
         .where(
@@ -71,7 +72,12 @@ export const createComplexTile = createServerFn({ method: 'POST' })
     }
     const bounds = getComplexTileBounds(data.layers);
     const overlays: OverlayOptions[] = [];
-    const assetId = ulid();
+    let assetId: string;
+    if (data.id && existing?.assetId) {
+      assetId = existing.assetId;
+    } else {
+      assetId = ulid();
+    }
     const sources: Array<{ key: string; body: Buffer; mimeType: string }> = [];
     // Decode sequentially to bound peak memory for multi-file uploads.
     for (const [index, layer] of data.layers.entries()) {
@@ -196,13 +202,23 @@ export const createComplexTile = createServerFn({ method: 'POST' })
             previous.complexLayout?.map((layer) => layer.key) ?? [];
           previousAssetId = previous.assetId;
         }
-        await tx.insert(asset).values({
-          id: assetId,
-          type: 'image',
-          url: formatS3Url(key),
-          mimeType: 'image/webp',
-          createdBy: session.user.id,
-        });
+        if (data.id && previousAssetId) {
+          await tx
+            .update(asset)
+            .set({
+              url: formatS3Url(key),
+              mimeType: 'image/webp',
+            })
+            .where(eq(asset.id, assetId));
+        } else {
+          await tx.insert(asset).values({
+            id: assetId,
+            type: 'image',
+            url: formatS3Url(key),
+            mimeType: 'image/webp',
+            createdBy: session.user.id,
+          });
+        }
         const [tile] = data.id
           ? await tx
               .update(tileDefinition)
@@ -245,8 +261,14 @@ export const createComplexTile = createServerFn({ method: 'POST' })
       await Promise.all(uploadedKeys.map(removeStoredObject));
       throw error;
     }
-    await Promise.all(replacedLayerKeys.map(removeStoredObject));
-    await removeUnusedComplexTileAsset(replacedAssetId);
+    await Promise.all(
+      replacedLayerKeys
+        .filter((k) => !k.startsWith(`tiles/${assetId}/`))
+        .map(removeStoredObject)
+    );
+    if (replacedAssetId && replacedAssetId !== assetId) {
+      await removeUnusedComplexTileAsset(replacedAssetId);
+    }
     const { complexLayout: _layout, ...savedTile } = created;
     return { ...savedTile, previewUrl, isComplex: true };
   });
