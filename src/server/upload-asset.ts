@@ -57,13 +57,15 @@ const MODEL_TYPES: Record<string, string> = {
   'model/stl': 'stl',
 };
 const MAX_AUDIO_SIZE = 16 * 1024 * 1024;
+const MAX_TEXT_SIZE = 50 * 1024;
 
 /**
- * Upload an image, audio (MP3/WAV), or a 3D model (GLB/STL) and record it as
- * an `asset` row. The file travels as multipart FormData (never through tRPC
- * JSON) and is streamed to RustFS; the returned asset id is what callers link
- * to a map. Model bounding boxes are measured client-side and passed as
- * `width`/`depth`/`height` so placed pieces auto-fit to one map cell.
+ * Upload an image, audio (MP3/WAV), a 3D model (GLB/STL), or a text note
+ * (MD/TXT, GM helpers only) and record it as an `asset` row. The file travels
+ * as multipart FormData (never through tRPC JSON) and is streamed to RustFS;
+ * the returned asset id is what callers link to a map. Model bounding boxes
+ * are measured client-side and passed as `width`/`depth`/`height` so placed
+ * pieces auto-fit to one map cell.
  */
 export const uploadAsset = createServerFn({ method: 'POST' })
   .validator((data: unknown) => {
@@ -115,8 +117,9 @@ export const uploadAsset = createServerFn({ method: 'POST' })
 
     const { file, folder, mapId, name, width, depth, height } = data;
     if (!file.size) throw new Error(i18n.t(msg`Choose a non-empty file`));
-    if (folder === 'gmHelpers') {
-      if (!mapId) throw new Error('GM helper uploads need a map');
+    // A map is optional: uploads from a map keep their map tag and need GM
+    // access; uploads from the settings inventory are ungrouped.
+    if (folder === 'gmHelpers' && mapId) {
       const role = await getMapAccessRole(mapId, session.user.id);
       if (role !== 'owner' && role !== 'gm')
         throw new Error(
@@ -137,15 +140,26 @@ export const uploadAsset = createServerFn({ method: 'POST' })
             ? /\.(glb|stl)$/i.exec(file.name)?.[1]?.toLowerCase()
             : undefined))
         : undefined;
-    const ext = audioExt ?? modelExt ?? IMAGE_TYPES[file.type];
+    const textExt =
+      folder === 'gmHelpers'
+        ? file.type === 'text/markdown'
+          ? 'md'
+          : file.type === 'text/plain'
+            ? 'txt'
+            : /\.(md|txt)$/i.exec(file.name)?.[1]?.toLowerCase()
+        : undefined;
+    const ext = audioExt ?? modelExt ?? textExt ?? IMAGE_TYPES[file.type];
     if (!ext) {
       throw new Error(i18n.t(msg`This file type is not supported`));
     }
     if (audioExt && file.size > MAX_AUDIO_SIZE) {
       throw new Error(i18n.t(msg`Audio must be smaller than 16 MB`));
     }
+    if (textExt && file.size > MAX_TEXT_SIZE) {
+      throw new Error(i18n.t(msg`Text must be smaller than 50 KB`));
+    }
     // shortcut: no model size cap yet; add a 25 MB limit once upload behavior is settled.
-    if (!audioExt && !modelExt && file.size > MAX_FILE_SIZE) {
+    if (!audioExt && !modelExt && !textExt && file.size > MAX_FILE_SIZE) {
       throw new Error(i18n.t(msg`Image must be smaller than 8 MB`));
     }
 
@@ -173,7 +187,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
           i18n.t(msg`Model file contents do not match the file type`)
         );
     }
-    if (!audioExt && !modelExt) {
+    if (!audioExt && !modelExt && !textExt) {
       let imgWidth: number | undefined;
       let imgHeight: number | undefined;
       try {
@@ -205,7 +219,11 @@ export const uploadAsset = createServerFn({ method: 'POST' })
             ? 'model/gltf-binary'
             : modelExt === 'stl'
               ? 'model/stl'
-              : file.type;
+              : textExt === 'md'
+                ? 'text/markdown'
+                : textExt === 'txt'
+                  ? 'text/plain'
+                  : file.type;
     const key = `${FOLDER_KEYS[folder]}/${id}.${ext}`;
     await putObject(key, body, mimeType);
 
@@ -214,7 +232,13 @@ export const uploadAsset = createServerFn({ method: 'POST' })
         .insert(asset)
         .values({
           id,
-          type: audioExt ? 'audio' : modelExt ? 'model' : 'image',
+          type: audioExt
+            ? 'audio'
+            : modelExt
+              ? 'model'
+              : textExt
+                ? 'text'
+                : 'image',
           url: formatS3Url(key),
           mimeType,
           name,

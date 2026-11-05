@@ -9,6 +9,7 @@ export const assetTypeSchema = z.enum([
   'video',
   'model',
   'link',
+  'text',
 ]);
 export const tokenTemplateRoleSchema = z.enum(['owner', 'editor', 'viewer']);
 

@@ -2540,7 +2540,8 @@
         "audio",
         "video",
         "model",
-        "link"
+        "link",
+        "text"
       ]
     },
     "public.map_kind": {
