@@ -66,7 +66,7 @@ export async function duplicateAsPlayMap(
   return { playId, idMap };
 }
 
-async function copyMapContent(
+export async function copyMapContent(
   tx: DbTransaction,
   sourceMapId: string,
   playId: string

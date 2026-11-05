@@ -29,12 +29,14 @@ import {
 import { Separator } from '@/components/ui/separator';
 import type { EditorTool } from '@/utils/editor-types';
 
+import { CloneButton } from '../shared/clone-button';
 import { SharePopover } from '../shared/share-popover';
 
 export function EditorToolbar({
   playMode = false,
   onOpenBuildPlan,
   showMapShare = true,
+  showClone = true,
   showTileToggle = true,
   tileToggleDisabled = false,
   canEditTiles,
@@ -71,6 +73,7 @@ export function EditorToolbar({
   playMode?: boolean;
   onOpenBuildPlan?: () => void;
   showMapShare?: boolean;
+  showClone?: boolean;
   showTileToggle?: boolean;
   tileToggleDisabled?: boolean;
   canEditTiles?: boolean;
@@ -340,11 +343,12 @@ export function EditorToolbar({
               <div className='grid grid-cols-4 place-items-center gap-1'>
                 {viewButtons(false)}
               </div>
-              {showMapShare && (
+              {showMapShare || showClone && (
                 <>
                   <Separator className='bg-border' />
-                  <div className='flex justify-center'>
-                    <SharePopover mapId={mapId} />
+                  <div className='flex justify-center gap-1'>
+                    {showClone && <CloneButton mapId={mapId} />}
+                    {showMapShare && <SharePopover mapId={mapId} />}
                   </div>
                 </>
               )}
@@ -368,9 +372,10 @@ export function EditorToolbar({
           aria-label={t`Map view`}>
           {viewButtons(true)}
         </div>
-        {showMapShare && (
-          <div className='pxl-panel shrink-0 rounded-xl border border-border bg-popover p-1 shadow-lg'>
-            <SharePopover mapId={mapId} />
+        {showMapShare || showClone && (
+          <div className='pxl-panel flex shrink-0 items-center gap-1 rounded-xl border border-border bg-popover p-1 shadow-lg'>
+            {showClone && <CloneButton mapId={mapId} />}
+            {showMapShare && <SharePopover mapId={mapId} />}
           </div>
         )}
       </div>

@@ -396,6 +396,7 @@ export default function MapEditor(props: MapEditorProps) {
         onToggleFog={fog.toggle}
         playMode={playMode}
         showMapShare={!playMode && !!canWrite}
+        showClone={!playMode}
         canEditTiles={!!canWrite && loadTiles}
         showTileToggle={!playMode || canWrite}
         tileToggleDisabled={changingTileVisibility}
