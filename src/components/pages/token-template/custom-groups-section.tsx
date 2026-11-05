@@ -183,7 +183,6 @@ function CustomGroup({
                           <TextField
                             aria-label={t`Group name`}
                             className='dnd-input h-10 font-medium'
-                            errorClassName='absolute left-0 top-full mt-1'
                             placeholder={t`Group name`}
                           />
                         )}
@@ -320,7 +319,6 @@ function CustomGroupRow({
                 <TextField
                   aria-label={t`Attribute`}
                   className='dnd-input'
-                  errorClassName='absolute left-0 top-full mt-1'
                   placeholder={t`e.g. Strength`}
                 />
               )}
@@ -334,14 +332,12 @@ function CustomGroupRow({
                   <TextField
                     aria-label={t`Value`}
                     className='dnd-input'
-                    errorClassName='absolute left-0 top-full mt-1'
                     placeholder={t`Value`}
                   />
                 ) : (
                   <TextareaField
                     aria-label={t`Value`}
                     className='min-h-16 bg-transparent!'
-                    errorClassName='absolute left-0 top-full mt-1'
                     placeholder={t`Value`}
                   />
                 )

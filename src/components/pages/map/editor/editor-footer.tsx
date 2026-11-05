@@ -7,10 +7,12 @@ import {
   Eye,
   Grid3X3,
   Hand,
+  Info,
   Menu,
   MousePointer2,
   NotebookTabs,
   Paintbrush,
+  RotateCw,
   ScrollText,
   Undo2,
   ZoomIn,
@@ -27,12 +29,14 @@ import {
 import { Separator } from '@/components/ui/separator';
 import type { EditorTool } from '@/utils/editor-types';
 
+import { CloneButton } from '../shared/clone-button';
 import { SharePopover } from '../shared/share-popover';
 
 export function EditorToolbar({
   playMode = false,
   onOpenBuildPlan,
   showMapShare = true,
+  showClone = true,
   showTileToggle = true,
   tileToggleDisabled = false,
   canEditTiles,
@@ -60,11 +64,16 @@ export function EditorToolbar({
   showGrid,
   showTiles,
   tool,
+  tileRotation,
+  onRotateTile,
+  showNavHints,
+  onToggleNavHints,
   zoom,
 }: {
   playMode?: boolean;
   onOpenBuildPlan?: () => void;
   showMapShare?: boolean;
+  showClone?: boolean;
   showTileToggle?: boolean;
   tileToggleDisabled?: boolean;
   canEditTiles?: boolean;
@@ -92,6 +101,10 @@ export function EditorToolbar({
   showGrid?: boolean;
   showTiles?: boolean;
   tool?: EditorTool;
+  tileRotation?: 0 | 90 | 180 | 270;
+  onRotateTile?: () => void;
+  showNavHints?: boolean;
+  onToggleNavHints?: () => void;
   zoom?: number;
 }) {
   if (!mapId) return null;
@@ -221,6 +234,14 @@ export function EditorToolbar({
             onClick={() => onToolChange?.('brush')}>
             <Paintbrush />
           </IconButton>
+          {onRotateTile && (
+            <IconButton
+              active={!!tileRotation}
+              label={`${t`Rotate tile`} (Shift+R)`}
+              onClick={onRotateTile}>
+              <RotateCw />
+            </IconButton>
+          )}
           <IconButton
             active={tool === 'erase'}
             disabled={!canEditTiles}
@@ -278,6 +299,14 @@ export function EditorToolbar({
           <NotebookTabs />
         </IconButton>
       )}
+      {onToggleNavHints && (
+        <IconButton
+          active={showNavHints}
+          label={t`Navigation hints`}
+          onClick={onToggleNavHints}>
+          <Info />
+        </IconButton>
+      )}
     </>
   );
 
@@ -314,11 +343,12 @@ export function EditorToolbar({
               <div className='grid grid-cols-4 place-items-center gap-1'>
                 {viewButtons(false)}
               </div>
-              {showMapShare && (
+              {(showMapShare || showClone) && (
                 <>
                   <Separator className='bg-border' />
-                  <div className='flex justify-center'>
-                    <SharePopover mapId={mapId} />
+                  <div className='flex justify-center gap-1'>
+                    {showClone && <CloneButton mapId={mapId} />}
+                    {showMapShare && <SharePopover mapId={mapId} />}
                   </div>
                 </>
               )}
@@ -342,12 +372,20 @@ export function EditorToolbar({
           aria-label={t`Map view`}>
           {viewButtons(true)}
         </div>
-        {showMapShare && (
-          <div className='pxl-panel shrink-0 rounded-xl border border-border bg-popover p-1 shadow-lg'>
-            <SharePopover mapId={mapId} />
+        {(showMapShare || showClone) && (
+          <div className='pxl-panel flex shrink-0 items-center gap-1 rounded-xl border border-border bg-popover p-1 shadow-lg'>
+            {showClone && <CloneButton mapId={mapId} />}
+            {showMapShare && <SharePopover mapId={mapId} />}
           </div>
         )}
       </div>
+      {showNavHints && (
+        <div className='pointer-events-none absolute inset-x-0 bottom-full mb-1 flex justify-center'>
+          <div className='pxl-panel rounded-lg border border-border bg-popover px-3 py-1.5 text-xs text-muted-foreground shadow-lg'>
+            {t`Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel`}
+          </div>
+        </div>
+      )}
     </footer>
   );
 }

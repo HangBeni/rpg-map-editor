@@ -10,10 +10,10 @@ import type { BuildRegion } from '@/db/schemas/map-build-plan/validation';
 import { cn } from '@/utils';
 import { getBuildRegionColor, shapes } from '@/utils/bill-of-materials';
 
-import { HeightInput } from './bill-of-materials-height-input';
-import { RegionRow } from './bill-of-materials-region-row';
-import { ShapeIcon } from './bill-of-materials-shape-icon';
 import { BuildPieceIllustration } from './build-piece-illustration';
+import { HeightInput } from './height-input';
+import { RegionRow } from './region-row';
+import { ShapeIcon } from './shape-icon';
 import type { BuildPlanPresentation } from './use-build-plan-presentation';
 
 export function BuildPlanRegions({

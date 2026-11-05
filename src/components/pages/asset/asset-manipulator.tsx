@@ -1,7 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
-import { useBlocker, useRouteContext } from '@tanstack/react-router';
+import {
+  useBlocker,
+  useNavigate,
+  useRouteContext,
+} from '@tanstack/react-router';
 import { ArrowLeft, Crop, RotateCcw, RotateCw, Save } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -185,7 +189,14 @@ export function AssetManipulator({
     }
   }, [imageUrl]);
 
-  const goBack = () => window.history.back();
+  const navigate = useNavigate();
+  const goBack = () => {
+    if (window.history.length <= 2) {
+      navigate({ to: '/settings/assets' });
+    } else {
+      window.history.back();
+    }
+  };
 
   const rotW = natural
     ? rotation % 180 !== 0

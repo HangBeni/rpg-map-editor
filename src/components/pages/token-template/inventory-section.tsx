@@ -159,7 +159,6 @@ function InventoryItem({
                   {({ TextField }) => (
                     <TextField
                       className='dnd-input'
-                      errorClassName='absolute left-0 top-full mt-1'
                       label={t`Name`}
                       placeholder={t`Item name`}
                     />

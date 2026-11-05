@@ -1,11 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 import {
+  Box,
   Eraser,
-  Map as MapIcon,
+  Eye,
   Minus,
   MousePointer2,
   PenTool,
   Plus,
+  Redo2,
+  Undo2,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -39,6 +42,12 @@ export function BuildRegionToolbar({
   setShowTiles,
   zoom,
   setZoom,
+  undoCount,
+  redoCount,
+  disabled,
+  onUndo,
+  onRedo,
+  canPlace,
 }: {
   region: BuildRegion | undefined;
   regions: BuildRegion[];
@@ -50,6 +59,12 @@ export function BuildRegionToolbar({
   setShowTiles: (show: boolean) => void;
   zoom: number;
   setZoom: (zoom: number) => void;
+  undoCount: number;
+  redoCount: number;
+  disabled: boolean;
+  onUndo: (event: Event) => void;
+  onRedo: (event: Event) => void;
+  canPlace?: boolean;
 }) {
   const { t } = useLingui();
   return (
@@ -92,6 +107,57 @@ export function BuildRegionToolbar({
               : t`Select a region first`
           }
         />
+        {canPlace && (
+          <ModeButton
+            icon={<Box className='size-3.5' />}
+            label={t`Place`}
+            shortcut='P'
+            active={mode === 'place'}
+            onClick={() => onModeChange('place')}
+            tooltip={t`Place the selected model (P)`}
+          />
+        )}
+      </div>
+      <div
+        role='group'
+        aria-label={t`History`}
+        className='flex items-center gap-0.5 rounded-lg bg-muted p-0.5'>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type='button'
+              size='sm'
+              variant='ghost'
+              className='h-7 gap-1.5 px-2.5 text-xs'
+              aria-label={t`Undo`}
+              disabled={disabled || undoCount === 0}
+              onClick={(e) => onUndo(e.nativeEvent)}>
+              <Undo2 className='size-3.5' />
+              <kbd className='rounded-xs border border-border bg-background/60 px-1 font-sans text-[10px] text-muted-foreground'>
+                ⌘Z
+              </kbd>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t`Undo (Ctrl/Cmd+Z)`}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type='button'
+              size='sm'
+              variant='ghost'
+              className='h-7 gap-1.5 px-2.5 text-xs'
+              aria-label={t`Redo`}
+              disabled={disabled || redoCount === 0}
+              onClick={(e) => onRedo(e.nativeEvent)}>
+              <Redo2 className='size-3.5' />
+              <kbd className='rounded-xs border border-border bg-background/60 px-1 font-sans text-[10px] text-muted-foreground'>
+                ⇧⌘Z
+              </kbd>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t`Redo (Ctrl/Cmd+Shift+Z)`}</TooltipContent>
+        </Tooltip>
       </div>
       <Popover>
         <PopoverTrigger asChild>
@@ -133,7 +199,7 @@ export function BuildRegionToolbar({
               aria-pressed={showTiles}
               variant={showTiles ? 'secondary' : 'ghost'}
               onClick={() => setShowTiles(!showTiles)}>
-              <MapIcon className='size-3.5' />
+              <Eye className='size-3.5' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>{t`Show or hide map tiles`}</TooltipContent>

@@ -89,6 +89,9 @@ function RouteComponent() {
         </div>
       </header>
 
+      <div className='w-full bg-amber-600 text-center text-2xl text-amber-50 sm:text-2xl'>
+        {t`This site is under active development. Sorry for any inconvenience.`}
+      </div>
       <main className='landing mx-auto w-full max-w-6xl flex-1 px-4 pb-10 sm:px-6 sm:pb-16'>
         <section className='landing-hero' aria-labelledby='landing-title'>
           <div className='landing-hero-copy'>

@@ -24,7 +24,9 @@ export const assetTypeEnum = pgEnum('asset_type', [
   'image',
   'audio',
   'video',
+  'model',
   'link',
+  'text',
 ]);
 
 export const tokenTemplateRoleEnum = pgEnum('token_template_role', [

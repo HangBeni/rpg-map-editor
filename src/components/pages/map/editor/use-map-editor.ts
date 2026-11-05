@@ -28,13 +28,11 @@ import type { EditorTool } from '@/utils/editor-types';
 import { type DragPoint } from '@/utils/map-dnd';
 import { isTokenVisibleThroughFog } from '@/utils/map-fog';
 import { MIN_MAP_ZOOM, MAX_MAP_ZOOM, type GridBounds } from '@/utils/map-grid';
+import { nextTileRotation, type TileRotation } from '@/utils/tile-rotation';
 import { canActOnToken } from '@/utils/token-instance';
 
-import {
-  type MapFocusRequest,
-  type MapViewRequest,
-} from '../canvas/map-canvas';
 import type { MapAreaBounds } from '../canvas/map-canvas-area';
+import { useMapCamera } from '../canvas/use-map-camera';
 import { useMapFog } from '../fog/use-map-fog';
 import { useMapGmHelpers } from '../notes/use-map-gm-helpers';
 
@@ -87,10 +85,7 @@ export function useMapEditor({
   const showTiles = playMode ? sessionShowTiles : savedMapShowTiles;
   const loadTiles = !playMode || showTiles;
   const [zoom, setZoom] = useState(1);
-  const [viewRequest, setViewRequest] = useState<MapViewRequest | null>({
-    nonce: 0,
-    kind: 'fit',
-  });
+  const { focusRequest, viewRequest, focusAt, fit } = useMapCamera();
   const [viewportRange, setViewportRange] = useState<GridBounds | null>(null);
   const onViewportChange = useCallback((range: GridBounds) => {
     setViewportRange((previous) =>
@@ -119,10 +114,14 @@ export function useMapEditor({
     })
   );
   const [tool, setTool] = useState<EditorTool>('select');
+  const [tileRotation, setTileRotation] = useState<TileRotation>(0);
+  const [showNavHints, setShowNavHints] = useState(false);
+  const [tokenLibraryOpen, setTokenLibraryOpen] = useState(false);
   const changeTool = useCallback(
     (next: Parameters<typeof setTool>[0]) => {
       cancelGmPlacement();
       setTool(next);
+      if (next === 'brush') setTokenLibraryOpen(true);
     },
     [cancelGmPlacement]
   );
@@ -147,7 +146,6 @@ export function useMapEditor({
   const [pendingTokenTemplateId, setPendingTokenTemplateId] = useState<
     string | null
   >(null);
-  const [tokenLibraryOpen, setTokenLibraryOpen] = useState(false);
   const canceledDrag = useRef(false);
 
   const dragHover = useMapDragHover();
@@ -182,10 +180,6 @@ export function useMapEditor({
     mapId: newMap ? undefined : map?.id,
     accessRole: map?.accessRole,
   });
-
-  const [focusRequest, setFocusRequest] = useState<MapFocusRequest | null>(
-    null
-  );
 
   const {
     applyTokenDrop,
@@ -265,7 +259,7 @@ export function useMapEditor({
     notes,
     selectedCell,
     selectedTokenIds,
-    setFocusRequest,
+    focusAt,
     tokens,
     canEditPlacedToken,
     userId: auth?.user.id,
@@ -378,6 +372,13 @@ export function useMapEditor({
         redo();
       },
     },
+    {
+      hotkey: 'Shift+R',
+      callback: () => {
+        if (playMode) return;
+        setTileRotation((r) => nextTileRotation(r));
+      },
+    },
   ]);
 
   const handlePlaceToken = useCallback(
@@ -446,6 +447,10 @@ export function useMapEditor({
     canEditPlacedToken,
     showGrid,
     setShowGrid,
+    tileRotation,
+    setTileRotation,
+    showNavHints,
+    setShowNavHints,
     showHelperNotes,
     setShowHelperNotes,
     setShowTiles,
@@ -454,7 +459,7 @@ export function useMapEditor({
     zoom,
     setZoom,
     viewRequest,
-    setViewRequest,
+    fit,
     viewportRange,
     onViewportChange,
     data,
@@ -484,7 +489,7 @@ export function useMapEditor({
     notes,
     notesByPosition,
     focusRequest,
-    setFocusRequest,
+    focusAt,
     canRedo,
     canUndo,
     closeTokenEditor,

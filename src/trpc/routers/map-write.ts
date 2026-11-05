@@ -2,12 +2,14 @@ import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, exists, inArray, or, sql } from 'drizzle-orm';
 import { isDeepStrictEqual } from 'node:util';
+import { ulid } from 'ulidx';
 import { z } from 'zod';
 
 import { db } from '@/db';
 import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
 import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
 import { retrySerializationFailure } from '@/db/retry';
+import { copyMapContent } from '@/db/session-duplicate';
 import {
   asset,
   map,
@@ -23,6 +25,7 @@ import {
   mapShareInputSchema,
   setMapBackgroundInputSchema,
   setMapBoundsInputSchema,
+  setMapNameInputSchema,
 } from '@/db/schemas/map/validation';
 import {
   tileStrokeSchema,
@@ -333,6 +336,30 @@ export const mapWriteRouter = router({
       );
       return input.mapId;
     }),
+  rename: protectedProcedure
+    .input(setMapNameInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: ctx.i18n.t(
+            msg`You do not have permission to modify this map`
+          ),
+        });
+      }
+      const [renamed] = await db
+        .update(map)
+        .set({ name: input.name })
+        .where(eq(map.id, input.mapId))
+        .returning({ id: map.id, name: map.name });
+      if (!renamed) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: ctx.i18n.t(msg`Map not found`),
+        });
+      }
+      return renamed;
+    }),
   insert: protectedProcedure
     .input(mapInsertSchema)
     .mutation(async ({ input, ctx }) => {
@@ -504,5 +531,44 @@ export const mapWriteRouter = router({
           );
       }
       return { revokedCount: removed.length };
+    }),
+  clone: protectedProcedure
+    .input(z.object({ mapId: z.string().min(1) }))
+    .mutation(async ({ ctx: { auth, i18n }, input }) => {
+      // Any user with access (owner/gm/player/viewer) can clone a saved map
+      // into their own private copy.
+      const role = await getMapAccessRole(input.mapId, auth.user.id);
+      if (!role) throw new TRPCError({ code: 'NOT_FOUND' });
+      return retrySerializationFailure(() =>
+        db.transaction(async (tx) => {
+          const [source] = await tx
+            .select()
+            .from(map)
+            .where(eq(map.id, input.mapId))
+            .for('update');
+          if (!source) throw new TRPCError({ code: 'NOT_FOUND' });
+          if (source.kind !== 'saved')
+            throw new TRPCError({
+              code: 'BAD_REQUEST',
+              message: i18n.t(msg`Play maps cannot be cloned`),
+            });
+          const cloneId = ulid();
+          await tx.insert(map).values({
+            ...source,
+            id: cloneId,
+            kind: 'saved',
+            sessionId: null,
+            sourceMapId: null,
+            sessionOrder: null,
+            ownerId: auth.user.id,
+            name: `${source.name} (copy)`,
+            public: false,
+            createdAt: undefined,
+            updatedAt: undefined,
+          });
+          await copyMapContent(tx, input.mapId, cloneId);
+          return cloneId;
+        })
+      );
     }),
 });

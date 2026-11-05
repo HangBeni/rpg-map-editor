@@ -7,7 +7,7 @@ import type { BuildRegion } from '@/db/schemas/map-build-plan/validation';
 import { cn } from '@/utils';
 import { getBuildRegionColor } from '@/utils/bill-of-materials';
 
-import { ShapeIcon } from './bill-of-materials-shape-icon';
+import { ShapeIcon } from './shape-icon';
 
 export function RegionRow({
   region,

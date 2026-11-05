@@ -1,20 +1,12 @@
 import { t } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useRouteContext } from '@tanstack/react-router';
-import { addDays, isBefore } from 'date-fns';
-import { RefreshCw, Trash2, Users } from 'lucide-react';
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { useSubscription } from '@trpc/tanstack-react-query';
+import { Copy, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -23,25 +15,23 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Loader } from '@/components/ui/loader';
-import { Separator } from '@/components/ui/separator';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { getActiveSession } from '@/server/active-session';
-import { cn } from '@/utils';
+import { getNameInitial, getUserDisplayLabel } from '@/utils/name';
+import { RefetchChannel } from '@/utils/refetch-channels';
 
+import { SessionMembersDialog } from './session-members-dialog';
 import { MapPreview } from './tables/map/preview';
 
-const today = new Date();
+function formatElapsed(ms: number) {
+  const days = Math.floor(ms / 86_400_000);
+  const hours = Math.floor((ms % 86_400_000) / 3_600_000);
+  const minutes = Math.max(1, Math.round((ms % 3_600_000) / 60_000));
+  if (days > 0) return t`${days}d ${hours}h`;
+  if (hours > 0) return t`${hours}h`;
+  return t`${minutes}m`;
+}
+
 export function SessionList() {
-  const { i18n } = useLingui();
-  const isMobile = useIsMobile();
   const { auth, trpc, queryClient } = useRouteContext({
     from: '/_protected',
   });
@@ -49,7 +39,6 @@ export function SessionList() {
     data: sessions,
     dataUpdatedAt: updatedAt,
     isPending,
-    isFetching,
     refetch,
     isError,
   } = useQuery(
@@ -64,8 +53,31 @@ export function SessionList() {
     refetchOnWindowFocus: 'always',
     placeholderData: undefined,
   });
+  // Presence changes on any map publish to the session discovery channel;
+  // refetching here keeps the connected-player counts live instead of only
+  // updating on window focus.
+  useSubscription(
+    trpc.sync.listen.subscriptionOptions(
+      {},
+      {
+        enabled: !!auth,
+        onData: (event) => {
+          if (
+            event.channel === null ||
+            event.channel === RefetchChannel.sessionDiscovery
+          )
+            void refetch();
+        },
+      }
+    )
+  );
   const [now, setNow] = useState(Date.now);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [inviteTarget, setInviteTarget] = useState<{
     id: string;
     name: string;
   } | null>(null);
@@ -95,6 +107,20 @@ export function SessionList() {
     },
     [deleteSession, refreshSessions, setDeleteTarget]
   );
+  const handleCopyInvite = useCallback(
+    async (sessionId: string) => {
+      const url = `${window.location.origin}/session/${sessionId}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        setCopiedId(sessionId);
+        toast.success(t`Invite link copied`);
+        setTimeout(() => setCopiedId(null), 2000);
+      } catch {
+        toast.error(t`Could not copy invite link`);
+      }
+    },
+    []
+  );
   useEffect(() => {
     if (!sessions?.length) return;
     // This timer only updates displayed countdowns; it does not poll the server.
@@ -120,134 +146,140 @@ export function SessionList() {
     (session) => session.expiresInMs > elapsed
   );
 
-  const content = (
-    <>
-      <Card className='min-w-0 lg:sticky lg:top-16'>
-        <CardHeader>
-          <div className='flex items-center gap-2'>
-            <span className='relative flex size-2.5' aria-hidden='true'>
-              <span className='absolute inline-flex h-full w-full bg-success opacity-30' />
-              <span className='relative inline-flex size-2.5 bg-success' />
-            </span>
-            <CardTitle className='text-base'>{t`Active sessions`}</CardTitle>
-          </div>
-          <CardAction>
-            <Button
-              type='button'
-              variant='ghost'
-              size='icon'
-              onClick={() => void refreshSessions()}
-              disabled={isFetching}
-              aria-label={t`Refresh active sessions`}>
-              <RefreshCw
-                className={cn('size-4', isFetching && 'animate-spin')}
-              />
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent className='grid gap-3'>
-          {isPending ? (
-            <Loader />
-          ) : isError ? (
-            <div role='alert' className='grid gap-2'>
-              <p>{t`Could not load sessions`}</p>
-              <Button variant='outline' onClick={() => void refetch()}>
-                {t`Retry`}
-              </Button>
+  const content = isPending ? null : isError ? (
+    <div
+      role='alert'
+      className='flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-card p-4 text-sm'>
+      <span>{t`Could not load sessions`}</span>
+      <Button variant='outline' size='sm' onClick={() => void refetch()}>
+        {t`Retry`}
+      </Button>
+    </div>
+  ) : !liveSessions?.length ? null : (
+    <div className='grid gap-3'>
+      {liveSessions.map((session) => {
+        const elapsedMs = Math.max(0, now - session.createdAt.getTime());
+        const presentMembers = session.members.filter((member) =>
+          session.presentUserIds.includes(member.id)
+        );
+        const shownMembers = presentMembers.slice(0, 3);
+        const extraMembers = presentMembers.length - shownMembers.length;
+        const canManage =
+          session.role === 'owner' || session.role === 'gm';
+        return (
+          <div
+            key={session.id}
+            className='flex flex-col gap-4 rounded-lg border border-border/60 bg-card p-4 sm:flex-row sm:items-center'>
+            {session.currentMapId && (
+              <div className='relative size-20 shrink-0 sm:size-24'>
+                <MapPreview
+                  map={{
+                    id: session.currentMapId,
+                    name: session.currentMapName ?? session.name,
+                    updatedAt: session.lastActivityAt,
+                  }}
+                  width={120}
+                  height={120}
+                  className='mb-0'
+                />
+                {session.presenceCount > 0 && (
+                  <span className='absolute top-1 left-1 flex items-center gap-1 rounded-full bg-background/80 px-1.5 py-0.5 text-[10px] font-medium'>
+                    <span className='size-1.5 rounded-full bg-success' />
+                    {session.presenceCount}
+                  </span>
+                )}
+              </div>
+            )}
+            <div className='min-w-0 flex-1'>
+              <div className='flex items-center gap-2'>
+                <span className='relative flex size-2.5' aria-hidden='true'>
+                  <span className='absolute inline-flex h-full w-full bg-success opacity-30' />
+                  <span className='relative inline-flex size-2.5 rounded-full bg-success' />
+                </span>
+                <span className='text-xs font-medium text-success'>
+                  {t`Live now`}
+                </span>
+                <span className='text-xs text-muted-foreground'>
+                  · {formatElapsed(elapsedMs)}
+                </span>
+              </div>
+              <h3 className='mt-1 truncate text-xl font-semibold tracking-tight'>
+                {session.name}
+              </h3>
+              <p className='truncate text-sm text-muted-foreground'>
+                {session.currentMapName ? t`on ${session.currentMapName}` : null}
+                {session.currentMapName ? ' · ' : null}
+                {t`${session.presenceCount} players connected`}
+              </p>
             </div>
-          ) : !liveSessions?.length ? (
-            <p className='text-sm text-muted-foreground'>
-              {t`No active sessions`}
-            </p>
-          ) : (
-            liveSessions.map((session, index) => {
-              const remaining = Math.max(0, session.expiresInMs - elapsed);
-              const days = Math.floor(remaining / 86_400_000);
-              const hours = Math.floor((remaining % 86_400_000) / 3_600_000);
-              const minutes = Math.ceil((remaining % 3_600_000) / 60_000);
-              const countdown =
-                days > 0
-                  ? t`${days}d ${hours}h`
-                  : hours > 0
-                    ? t`${hours}h`
-                    : t`${minutes}m`;
-              const present = session.presenceCount;
-              return (
-                <Fragment key={session.id}>
-                  <div className='relative grid grid-cols-2 items-center gap-2'>
-                    {session.currentMapId && (
-                      <div className='relative hidden size-24 shrink-0 sm:block'>
-                        <MapPreview
-                          map={{
-                            id: session.currentMapId,
-                            name: session.currentMapName ?? session.name,
-                            updatedAt: session.lastActivityAt,
-                          }}
-                        />
-                        {present > 0 && (
-                          <span className='absolute top-0 left-0 ml-2 flex items-center gap-1'>
-                            <span className='size-1.5 rounded-full bg-success' />
-                            {present}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    <div className='grid gap-2'>
-                      <p className='truncate text-sm font-medium'>
-                        {session.name}
-                      </p>
-                      <p className='truncate text-xs text-muted-foreground'>
-                        {session.currentMapName}
-                      </p>
-                      <p className='text-xs text-muted-foreground'>
-                        {isBefore(session.expiresAt, addDays(today, 1)) && (
-                          <time
-                            dateTime={session.expiresAt.toISOString()}
-                            title={session.expiresAt.toLocaleString(
-                              i18n.locale
-                            )}>
-                            {t`Expires in ${countdown}`}
-                          </time>
-                        )}
-                      </p>
-                      {(session.role === 'owner' || session.role === 'gm') && (
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          size='icon'
-                          className='absolute top-0 right-0'
-                          aria-label={t`Delete session`}
-                          disabled={isDeleting || session.gmOrOwnerPresent}
-                          onClick={async () =>
-                            session.otherPresenceCount > 0
-                              ? setDeleteTarget({
-                                  id: session.id,
-                                  name: session.name,
-                                })
-                              : await confirmDelete(session)
-                          }>
-                          <Trash2 className='size-4 text-destructive' />
-                        </Button>
-                      )}
-                      <Button asChild size='sm' variant='outline'>
-                        <Link
-                          to='/session/$sessionId'
-                          params={{ sessionId: session.id }}
-                          search={{}}>
-                          {activeSessionQuery.data === session.id
-                            ? t`Resume`
-                            : t`Join`}
-                        </Link>
-                      </Button>
-                    </div>
-                  </div>
-                  {index + 1 !== liveSessions.length && <Separator />}
-                </Fragment>
-              );
-            })
-          )}
-        </CardContent>
-      </Card>
+            <div className='flex shrink-0 flex-wrap items-center gap-2'>
+              {shownMembers.length > 0 && (
+                <div className='flex -space-x-2'>
+                  {shownMembers.map((member) => (
+                    <span
+                      key={member.id}
+                      className='flex size-7 items-center justify-center rounded-full border border-background bg-muted text-xs font-medium'>
+                      {getNameInitial(getUserDisplayLabel(member))}
+                    </span>
+                  ))}
+                  {extraMembers > 0 && (
+                    <span className='flex size-7 items-center justify-center rounded-full border border-background bg-muted text-[10px]'>
+                      +{extraMembers}
+                    </span>
+                  )}
+                </div>
+              )}
+              {canManage && (
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  onClick={() => {
+                    void handleCopyInvite(session.id);
+                    setInviteTarget({ id: session.id, name: session.name });
+                  }}>
+                  <Copy className='size-4' />
+                  {copiedId === session.id ? t`Copied` : t`Invite`}
+                </Button>
+              )}
+              <Button asChild size='sm'>
+                <Link
+                  to='/session/$sessionId'
+                  params={{ sessionId: session.id }}
+                  search={{}}>
+                  {activeSessionQuery.data === session.id
+                    ? t`Resume`
+                    : t`Rejoin`}
+                </Link>
+              </Button>
+              {canManage && (
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='icon'
+                  aria-label={t`Delete session`}
+                  disabled={isDeleting || session.gmOrOwnerPresent}
+                  onClick={() =>
+                    session.otherPresenceCount > 0
+                      ? setDeleteTarget({
+                          id: session.id,
+                          name: session.name,
+                        })
+                      : void confirmDelete(session)
+                  }>
+                  <Trash2 className='size-4 text-destructive' />
+                </Button>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <>
+      {content}
       <Dialog
         open={!!deleteTarget}
         onOpenChange={(nextOpen) => !nextOpen && setDeleteTarget(null)}>
@@ -277,28 +309,11 @@ export function SessionList() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <SessionMembersDialog
+        open={!!inviteTarget}
+        onOpenChange={(nextOpen) => !nextOpen && setInviteTarget(null)}
+        sessionId={inviteTarget?.id ?? null}
+      />
     </>
-  );
-
-  if (!isMobile) return content;
-
-  return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button className='fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 h-11 max-w-[calc(100%-2rem)]'>
-          <Users className='size-4' />
-          {t`Active sessions`}
-          {!!liveSessions?.length && <span>({liveSessions.length})</span>}
-        </Button>
-      </SheetTrigger>
-      <SheetContent
-        aria-describedby={undefined}
-        className='w-[calc(100%-1rem)] overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md'>
-        <SheetHeader className='px-0 pr-10'>
-          <SheetTitle>{t`Active sessions`}</SheetTitle>
-        </SheetHeader>
-        {content}
-      </SheetContent>
-    </Sheet>
   );
 }

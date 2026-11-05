@@ -3,7 +3,14 @@ import z from 'zod';
 export const mapRoleSchema = z.enum(['owner', 'gm', 'player', 'viewer']);
 export const noteVisibilitySchema = z.enum(['gm_only', 'players', 'custom']);
 export const tokenVisibilitySchema = z.enum(['public', 'hidden']);
-export const assetTypeSchema = z.enum(['image', 'audio', 'video', 'link']);
+export const assetTypeSchema = z.enum([
+  'image',
+  'audio',
+  'video',
+  'model',
+  'link',
+  'text',
+]);
 export const tokenTemplateRoleSchema = z.enum(['owner', 'editor', 'viewer']);
 
 export type MapRole = z.infer<typeof mapRoleSchema>;

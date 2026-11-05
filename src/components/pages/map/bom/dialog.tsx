@@ -16,7 +16,7 @@ import {
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { useUnsavedChangesBlocker } from '@/hooks/use-unsaved-changes-blocker';
 
-import { BuildPlanEditor } from './bill-of-materials-editor';
+import { BuildPlanEditor } from './editor';
 
 export function BillOfMaterialsDialog({
   mapId,
@@ -45,7 +45,16 @@ export function BillOfMaterialsDialog({
       onOpenChange={(next) => {
         if (!next) requestClose();
       }}>
-      <DialogContent className='flex h-[96dvh] max-h-[96dvh] flex-col gap-3 overflow-y-auto p-3 min-[900px]:overflow-hidden sm:max-w-[96vw] sm:p-5 2xl:max-w-360'>
+      <DialogContent
+        onEscapeKeyDown={(event) => {
+          event.preventDefault();
+          requestClose();
+        }}
+        onPointerDownOutside={(event) => {
+          event.preventDefault();
+          requestClose();
+        }}
+        className='flex h-[96dvh] max-h-[96dvh] flex-col gap-3 overflow-y-auto p-2! min-[900px]:overflow-hidden sm:max-w-[96vw] sm:p-5 2xl:max-w-[96vw]'>
         <DialogHeader className='shrink-0 pr-6 text-left'>
           <DialogTitle className='flex flex-wrap items-center gap-2'>
             {name}
@@ -76,9 +85,10 @@ export function BillOfMaterialsDialog({
           <BuildPlanEditor
             mapId={mapId}
             name={name}
-            initial={query.data}
-            latestVersion={query.data.version}
+            initial={query.data.plan}
+            latestVersion={query.data.plan.version}
             map={map}
+            modelAssets={query.data.modelAssets}
             onDirtyChange={setDirty}
             onClose={requestClose}
           />

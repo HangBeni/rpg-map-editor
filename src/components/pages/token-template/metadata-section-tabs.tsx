@@ -38,12 +38,6 @@ export function MetadataSectionTabs({
       selector={(state) => [state.values.metadata, state.errors[0]] as const}>
       {([metadata, error]) => {
         const errors = error as FormErrorMap | undefined;
-        const counts = {
-          inventory: metadata.inventory.length,
-          abilities: metadata.abilities.length,
-          customGroups: metadata.customGroups.length,
-          extras: metadata.extras.tags.length,
-        };
         const section = (value: SheetSection) => {
           switch (value) {
             case 'inventory':
@@ -80,9 +74,6 @@ export function MetadataSectionTabs({
                   aria-invalid={hasSectionError(errors, value) || undefined}>
                   <Icon />
                   <span>{labels[value]}</span>
-                  <span className='text-[0.6875rem] tabular-nums max-[39.999rem]:hidden'>
-                    {counts[value]}
-                  </span>
                   {hasSectionError(errors, value) && (
                     <span
                       className='text-destructive'

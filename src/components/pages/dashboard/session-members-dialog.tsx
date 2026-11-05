@@ -31,7 +31,7 @@ export function SessionMembersDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   sessionId: string | null;
-  onDone: () => void;
+  onDone?: () => void;
 }) {
   const { trpc, queryClient } = useRouteContext({
     from: '/_protected',
@@ -67,9 +67,12 @@ export function SessionMembersDialog({
   const busy = inviting || revoking;
 
   const refresh = () =>
-    queryClient.invalidateQueries(
-      trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' })
-    );
+    Promise.all([
+      queryClient.invalidateQueries(
+        trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' })
+      ),
+      queryClient.invalidateQueries(trpc.gameSession.list.queryOptions()),
+    ]);
 
   const excludedIds = new Set(
     (session?.members ?? []).map((member) => member.id)
@@ -199,9 +202,11 @@ export function SessionMembersDialog({
             onClick={() => onOpenChange(false)}>
             {t`Cancel`}
           </Button>
-          <Button type='button' disabled={busy} onClick={onDone}>
-            {t`Start session`}
-          </Button>
+          {onDone && (
+            <Button type='button' disabled={busy} onClick={onDone}>
+              {t`Start session`}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

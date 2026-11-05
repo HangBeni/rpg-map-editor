@@ -3,19 +3,10 @@ import { AlertTriangle, ListChecks } from 'lucide-react';
 import { Fragment } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   Table,
   TableHeader,
   TableBody,
-  TableFooter,
   TableRow,
   TableHead,
   TableCell,
@@ -29,17 +20,15 @@ import {
   type BomLine,
 } from '@/utils/bill-of-materials';
 
-import { HeightInput } from './bill-of-materials-height-input';
-import { ShapeIcon } from './bill-of-materials-shape-icon';
 import { BuildPieceIllustration } from './build-piece-illustration';
+import { HeightInput } from './height-input';
+import { ShapeIcon } from './shape-icon';
 import type { BuildPlanPresentation } from './use-build-plan-presentation';
 
 export function BuildPlanParts({
   presentation,
   selected,
   hovered,
-  sparePercent,
-  setSparePercent,
   setHovered,
   selectForEditing,
   setLineHeight,
@@ -49,8 +38,6 @@ export function BuildPlanParts({
   presentation: BuildPlanPresentation;
   selected: string | null;
   hovered: string[];
-  sparePercent: number;
-  setSparePercent: (percent: number) => void;
   setHovered: (ids: string[]) => void;
   selectForEditing: (id: string) => void;
   setLineHeight: (
@@ -93,26 +80,6 @@ export function BuildPlanParts({
         )}
         <div className='flex items-center justify-between gap-2'>
           <p className='text-xs text-muted-foreground'>{t`${bom.regionCount} regions included`}</p>
-          <Label className='flex items-center gap-2 text-xs'>
-            {t`Spare allowance`}
-            <Select
-              value={String(sparePercent)}
-              onValueChange={(value) => setSparePercent(Number(value))}>
-              <SelectTrigger
-                size='sm'
-                className='w-20'
-                aria-label={t`Spare allowance`}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {[0, 5, 10, 15].map((percent) => (
-                  <SelectItem key={percent} value={String(percent)}>
-                    {percent}%
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Label>
         </div>
         {scale === null && (
           <button
@@ -161,11 +128,6 @@ export function BuildPlanParts({
                 <TableHead
                   scope='col'
                   className='px-2 py-2 text-right font-medium'>{t`Qty`}</TableHead>
-                {sparePercent > 0 && (
-                  <TableHead
-                    scope='col'
-                    className='px-3 py-2 text-right font-medium'>{t`Buy`}</TableHead>
-                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -187,7 +149,7 @@ export function BuildPlanParts({
                             <TableRow className='border-b bg-muted/30'>
                               <TableHead
                                 scope='rowgroup'
-                                colSpan={sparePercent > 0 ? 3 : 2}
+                                colSpan={2}
                                 className='px-3 py-2 font-medium'>
                                 <span className='flex items-center gap-2'>
                                   <ShapeIcon
@@ -312,11 +274,6 @@ export function BuildPlanParts({
                             <TableCell className='px-2 py-3 text-right text-base font-semibold whitespace-nowrap tabular-nums'>
                               × {format(line.quantity)}
                             </TableCell>
-                            {sparePercent > 0 && (
-                              <TableCell className='px-3 py-3 text-right tabular-nums'>
-                                {format(line.recommended)}
-                              </TableCell>
-                            )}
                           </TableRow>
                         </Fragment>
                       );
@@ -324,21 +281,6 @@ export function BuildPlanParts({
                 </Fragment>
               ))}
             </TableBody>
-            <TableFooter>
-              <TableRow className='border-t bg-muted/60 font-semibold'>
-                <TableHead
-                  scope='row'
-                  className='px-3 py-3'>{t`Total parts`}</TableHead>
-                <TableCell className='px-2 py-3 text-right tabular-nums'>
-                  {format(bom.parts)}
-                </TableCell>
-                {sparePercent > 0 && (
-                  <TableCell className='px-3 py-3 text-right tabular-nums'>
-                    {format(bom.recommended)}
-                  </TableCell>
-                )}
-              </TableRow>
-            </TableFooter>
           </Table>
           <div className='space-y-2 p-3 text-xs text-muted-foreground'>
             <p>{t`Region area: ${areaLabel}`}</p>

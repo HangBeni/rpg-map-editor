@@ -1,10 +1,10 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { eq, and } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { hasMapWriteAccess } from '@/db/access';
-import { map, mapChunk, mapBuildPlan } from '@/db/schema';
+import { asset, map, mapChunk, mapBuildPlan } from '@/db/schema';
 import {
   buildPlanInputSchema,
   saveBuildPlanSchema,
@@ -12,9 +12,47 @@ import {
 } from '@/db/schemas/map-build-plan/validation';
 import { withMapSessionActivity } from '@/db/session-cleanup';
 import { suggestBuildRegions } from '@/server/suggest-build-regions';
+import { getPresignedUrl, getS3Key } from '@/storage/minio';
 
 import { protectedProcedure, router } from '../init';
 import { getTileAssetUrls } from './map-read';
+
+export type ModelAssetInfo = {
+  id: string;
+  url: string;
+  mimeType: string | null;
+  width: number | null;
+  depth: number | null;
+  height: number | null;
+  fillsX: boolean;
+  fillsY: boolean;
+};
+
+async function getModelAssets(
+  assetIds: string[]
+): Promise<Record<string, ModelAssetInfo>> {
+  const modelAssets: Record<string, ModelAssetInfo> = {};
+  if (!assetIds.length) return modelAssets;
+  const assets = await db
+    .select()
+    .from(asset)
+    .where(inArray(asset.id, assetIds));
+  for (const a of assets) {
+    const key = getS3Key(a.url);
+    if (!key) continue;
+    modelAssets[a.id] = {
+      id: a.id,
+      url: await getPresignedUrl(key),
+      mimeType: a.mimeType,
+      width: a.width,
+      depth: a.depth,
+      height: a.height,
+      fillsX: a.fillsX,
+      fillsY: a.fillsY,
+    };
+  }
+  return modelAssets;
+}
 
 export const billOfMaterialsRouter = router({
   get: protectedProcedure
@@ -22,18 +60,23 @@ export const billOfMaterialsRouter = router({
     .query(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id)))
         throw new TRPCError({ code: 'FORBIDDEN' });
-      const [plan] = await db
+      const [row] = await db
         .select()
         .from(mapBuildPlan)
         .where(eq(mapBuildPlan.mapId, input.mapId));
-      return (
-        plan ?? {
-          mapId: input.mapId,
-          version: 0,
-          scale: null,
-          regions: [],
-        }
-      );
+      const plan = row ?? {
+        mapId: input.mapId,
+        version: 0,
+        scale: 25,
+        regions: [],
+        pieces: [],
+      };
+      return {
+        plan,
+        modelAssets: await getModelAssets([
+          ...new Set(plan.pieces.map((p) => p.assetId)),
+        ]),
+      };
     }),
   preview: protectedProcedure
     .input(buildPlanInputSchema)
@@ -66,6 +109,42 @@ export const billOfMaterialsRouter = router({
           .for('update');
         if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id)))
           throw new TRPCError({ code: 'FORBIDDEN' });
+        const [existingPlan] = await tx
+          .select()
+          .from(mapBuildPlan)
+          .where(eq(mapBuildPlan.mapId, input.mapId));
+        const previousIds = new Set(
+          existingPlan?.pieces.map((piece) => piece.assetId) ?? []
+        );
+        const assetIds = [
+          ...new Set((input.pieces ?? []).map((p) => p.assetId)),
+        ];
+        if (assetIds.length) {
+          const assets = await tx
+            .select({
+              id: asset.id,
+              type: asset.type,
+              createdBy: asset.createdBy,
+            })
+            .from(asset)
+            .where(inArray(asset.id, assetIds));
+          const valid = new Set(
+            assets
+              .filter(
+                (a) =>
+                  a.type === 'model' &&
+                  (a.createdBy === ctx.auth.user.id || previousIds.has(a.id))
+              )
+              .map((a) => a.id)
+          );
+          if (assetIds.some((id) => !valid.has(id)))
+            throw new TRPCError({
+              code: 'BAD_REQUEST',
+              message: ctx.i18n.t(
+                msg`A piece references a missing or invalid model asset`
+              ),
+            });
+        }
         const [previous] = await tx
           .select()
           .from(mapBuildPlan)
@@ -80,6 +159,7 @@ export const billOfMaterialsRouter = router({
         const values = {
           scale: input.scale,
           regions: input.regions,
+          pieces: input.pieces ?? [],
           version: input.expectedVersion + 1,
         };
         const [row] = previous

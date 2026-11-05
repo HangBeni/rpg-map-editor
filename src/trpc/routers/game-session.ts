@@ -226,8 +226,13 @@ export const gameSessionRouter = router({
         sessionId: sessionMember.sessionId,
         userId: sessionMember.userId,
         role: sessionMember.role,
+        name: user.name,
+        username: user.username,
+        displayUsername: user.displayUsername,
+        showName: user.showName,
       })
       .from(sessionMember)
+      .innerJoin(user, eq(user.id, sessionMember.userId))
       .where(
         inArray(
           sessionMember.sessionId,
@@ -240,6 +245,16 @@ export const gameSessionRouter = router({
           .filter((playMap) => playMap.sessionId === session.id)
           .flatMap((playMap) => listPresence(playMap.id))
       );
+      const sessionMembers = members
+        .filter((member) => member.sessionId === session.id)
+        .map((member) => ({
+          id: member.userId,
+          name: member.name,
+          username: member.username,
+          displayUsername: member.displayUsername,
+          showName: member.showName,
+          role: member.role,
+        }));
       return {
         ...session,
         presenceCount: present.size,
@@ -254,6 +269,8 @@ export const gameSessionRouter = router({
             present.has(member.userId) &&
             (member.role === 'owner' || member.role === 'gm')
         ),
+        presentUserIds: Array.from(present),
+        members: sessionMembers,
       };
     });
   }),

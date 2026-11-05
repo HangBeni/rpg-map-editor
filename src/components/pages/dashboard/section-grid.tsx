@@ -2,17 +2,14 @@ import { t } from '@lingui/core/macro';
 import type { InfiniteData } from '@tanstack/react-query';
 import { RefreshCw, Search, TriangleAlert } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Loader } from '@/components/ui/loader';
 import { cn } from '@/utils';
 import type { ItemVisibility } from '@/utils/schemas/browsing';
 
 import { VisibilityFilter } from './visibility-filter';
-
-const LOAD_MORE_THRESHOLD = 800;
 
 export type SectionGridSortOption = { value: string; label: string };
 
@@ -24,6 +21,7 @@ type InfiniteQueryLike<TData> = {
   isError: boolean;
   error: { message?: string } | null;
   isFetching: boolean;
+  isFetchingNextPage: boolean;
   hasNextPage?: boolean;
   fetchNextPage: () => Promise<unknown>;
   refetch: () => Promise<unknown>;
@@ -73,24 +71,10 @@ export function SectionGrid<TData>({
   const scrollRef = useRef<HTMLDivElement>(null);
   const prevPagesLengthRef = useRef(pagesLength);
 
-  const fetchMoreOnBottomReached = useCallback(() => {
-    const container = scrollRef.current;
-    if (!container) return;
-    const { scrollHeight, scrollTop, clientHeight } = container;
-    const distanceToBottom = scrollHeight - scrollTop - clientHeight;
-    if (
-      distanceToBottom < LOAD_MORE_THRESHOLD &&
-      !query.isFetching &&
-      query.hasNextPage
-    ) {
-      void query.fetchNextPage();
-    }
-  }, [query]);
-
-  // When the query key changes, keepPreviousData briefly shows the old pages,
-  // then the new first page replaces them and the count drops. Reset scroll to
-  // the top so the distance-to-bottom measurement starts clean, not from a
-  // stale scrollTop left over from the previous ordering.
+  // When the query key changes (search/sort/visibility), keepPreviousData
+  // briefly shows the old pages, then the new first page replaces them and the
+  // count drops. Reset scroll to the top so the new results start from the
+  // beginning, not a stale scrollTop left over from the previous ordering.
   useEffect(() => {
     if (pagesLength < prevPagesLengthRef.current) {
       const container = scrollRef.current;
@@ -98,14 +82,6 @@ export function SectionGrid<TData>({
     }
     prevPagesLengthRef.current = pagesLength;
   }, [pagesLength]);
-
-  // Auto-fill on initial load and after each page loads. Deferred a frame so
-  // the container's dimensions are settled before measuring.
-  useEffect(() => {
-    if (query.isPending || rows.length === 0) return;
-    const frame = requestAnimationFrame(() => fetchMoreOnBottomReached());
-    return () => cancelAnimationFrame(frame);
-  }, [fetchMoreOnBottomReached, query.isPending, rows.length]);
 
   return (
     <section
@@ -202,13 +178,18 @@ export function SectionGrid<TData>({
           </div>
         ) : (
           <div
-            onScroll={fetchMoreOnBottomReached}
             ref={scrollRef}
             className='grid max-h-[70vh] grid-cols-1 gap-4 overflow-y-auto p-1 sm:grid-cols-2 xl:grid-cols-3'>
             {rows.map((item) => renderCard(item))}
             {query.hasNextPage ? (
-              <div className='flex items-center justify-center py-4'>
-                <Loader />
+              <div className='col-span-full flex items-center justify-center py-4'>
+                <Button
+                  type='button'
+                  variant='outline'
+                  loading={query.isFetchingNextPage}
+                  onClick={() => void query.fetchNextPage()}>
+                  {t`Load more`}
+                </Button>
               </div>
             ) : (
               <div className='col-span-full flex items-center justify-center py-4'>

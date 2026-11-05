@@ -1,7 +1,10 @@
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 
-import type { BuildRegion } from '@/db/schemas/map-build-plan/validation';
+import type {
+  BuildPiece,
+  BuildRegion,
+} from '@/db/schemas/map-build-plan/validation';
 
 export const shapes = ['box', 'flat', 'area', 'outline'] as const;
 
@@ -9,6 +12,7 @@ export type Plan = {
   version: number;
   scale: number | null;
   regions: BuildRegion[];
+  pieces: BuildPiece[];
 };
 
 export type BuildRegionMeasurements = {

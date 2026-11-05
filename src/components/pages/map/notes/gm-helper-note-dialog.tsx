@@ -152,12 +152,21 @@ export function GmHelperNoteDialog({
     defaultValues: getGmHelperNoteFormDefaults(note),
     validators: { onSubmit: gmHelperNoteFormSchema },
     onSubmit: async ({
-      value: { name, description, kind, textBody, altText, files },
+      value: {
+        name,
+        description,
+        kind,
+        textBody,
+        altText,
+        assetId: pickedAssetId,
+        imageAssetIds: pickedImageIds,
+        files,
+      },
     }) => {
       await runAction(
         async () => {
-          let assetId = note?.assetId ?? null;
-          let imageAssetIds = note?.imageAssetIds ?? [];
+          let assetId = pickedAssetId;
+          let imageAssetIds = pickedImageIds;
           if (kind === 'image' && files && files.length > 0) {
             const newIds: string[] = [];
             for (const f of files) {

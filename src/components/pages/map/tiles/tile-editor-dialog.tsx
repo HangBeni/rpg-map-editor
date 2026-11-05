@@ -1,10 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
-import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useRouteContext } from '@tanstack/react-router';
+import { Library } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { AssetPickerDialog } from '@/components/asset-picker-dialog';
 import BlockerDialog from '@/components/blocker-dialog';
-import { FileField } from '@/components/fields/file-field';
+import Dropzone from '@/components/dropzone';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -39,6 +43,7 @@ export function TileEditorDialog({
   onCreateTile,
   onUpdateTile,
   onUploadTileAsset,
+  onSelectTileAsset,
   onCreated,
   onClose,
 }: {
@@ -49,11 +54,20 @@ export function TileEditorDialog({
     tile: TileDefinitionInsert & { id: string }
   ) => Promise<TileDefinition>;
   onUploadTileAsset?: (file: File) => Promise<{ id: string }>;
+  onSelectTileAsset?: (assetId: string) => void;
   onCreated: (tile: TileDefinition) => void;
   onClose: () => void;
 }) {
   const { t } = useLingui();
+  const { trpc } = useRouteContext({ from: '/_protected' });
+  const categoryTiles = useQuery(
+    trpc.tileDefinition.list.queryOptions(undefined, {
+      staleTime: 0,
+      refetchOnMount: 'always',
+    })
+  );
   const [uploading, setUploading] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const form = useAppForm({
     defaultValues: {
       name: tile?.name ?? '',
@@ -97,6 +111,15 @@ export function TileEditorDialog({
   const formPreviewUrl = values.previewFile
     ? uploadedPreviewUrl
     : values.previewUrl;
+  const complexAssetIds = useMemo(
+    () =>
+      new Set(
+        tiles
+          .filter((t) => t.isComplex && t.assetId)
+          .map((t) => t.assetId as string)
+      ),
+    [tiles]
+  );
   const canSave =
     !!values.name.trim() &&
     !!values.category.trim() &&
@@ -129,7 +152,7 @@ export function TileEditorDialog({
           if (!open) requestClose();
         }}>
         <DialogContent
-          className='max-h-[90dvh] overflow-y-auto'
+          className='max-h-[90svh]'
           showCloseButton={!saving && !uploading}>
           <DialogHeader>
             <DialogTitle>{tile ? t`Edit tile` : t`Create tile`}</DialogTitle>
@@ -157,12 +180,13 @@ export function TileEditorDialog({
                     maxLength={32}
                     label={t`Category`}
                     list={`${form.formId}-categories`}
+                    autoComplete='off'
                     placeholder={t`Category`}
                     aria-label={t`Category`}
                   />
                 )}
               </form.AppField>
-              <div className='grid grid-cols-2 gap-3'>
+              <div className='grid gap-3 sm:grid-cols-2'>
                 <form.AppField name='character'>
                   {(field) => (
                     <field.TextField
@@ -192,55 +216,68 @@ export function TileEditorDialog({
                 </form.AppField>
               </div>
               <datalist id={`${form.formId}-categories`}>
-                {[...new Set(tiles.map((tile) => tile.category))]
+                {[
+                  ...new Set(
+                    (categoryTiles.isSuccess && !categoryTiles.isFetching
+                      ? categoryTiles.data
+                      : []
+                    ).map((tile) => tile.category)
+                  ),
+                ]
                   .sort()
                   .map((category) => (
                     <option key={category} value={category} />
                   ))}
               </datalist>
-              <div className='flex flex-wrap items-center gap-2'>
-                {uploading && (
-                  <span className='text-sm text-muted-foreground'>
-                    {t`Uploading…`}
-                  </span>
-                )}
-                <FileField
-                  label={t`Texture`}
-                  allowed={imageFileExtensions}
-                  className='min-w-0 flex-1'
-                  disabled={uploading || !onUploadTileAsset}
-                  optional
-                  value={values.previewFile ? [values.previewFile] : []}
-                  onChange={(files) => {
-                    const file = files[0];
-                    if (file) {
-                      void handleFileChange(file);
-                      return;
-                    }
-                    form.setFieldValue('assetId', null);
-                    form.setFieldValue('previewUrl', null);
-                    form.setFieldValue('previewFile', undefined);
-                  }}
-                />
-                {formPreviewUrl && (
-                  <img
-                    alt=''
-                    src={formPreviewUrl}
-                    className='size-12 border border-input object-contain'
+              <div className='grid gap-4'>
+                <div className='grid gap-1.5'>
+                  <span className='text-sm font-medium'>{t`Texture`}</span>
+                  {formPreviewUrl && (
+                    <img
+                      src={formPreviewUrl}
+                      alt=''
+                      className='size-16 rounded-md border object-contain'
+                    />
+                  )}
+                  <Dropzone
+                    compact
+                    allowed={imageFileExtensions}
+                    disabled={uploading || !onUploadTileAsset}
+                    handleOnDrop={(files) => {
+                      if (!files) return;
+                      const file = Array.from(files)[0];
+                      if (file) void handleFileChange(file);
+                    }}
                   />
+                </div>
+                {onSelectTileAsset && (
+                  <Button
+                    size='sm'
+                    type='button'
+                    variant='outline'
+                    onClick={() => setPickerOpen(true)}>
+                    <Library className='size-4' />
+                    {t`Choose from library`}
+                  </Button>
                 )}
                 {values.assetId && (
                   <Button
                     size='sm'
                     type='button'
                     variant='ghost'
+                    className='text-destructive hover:text-destructive'
                     onClick={() => {
                       form.setFieldValue('assetId', null);
                       form.setFieldValue('previewUrl', null);
                       form.setFieldValue('previewFile', undefined);
                     }}>
-                    {t`Remove`}
+                    {t`Remove texture`}
                   </Button>
+                )}
+                {uploading && (
+                  <span className='text-sm text-muted-foreground'>
+                    {t`Uploading…`}
+                  </span>
                 )}
               </div>
               <div className='flex justify-end gap-2'>
@@ -266,6 +303,21 @@ export function TileEditorDialog({
         confirmLabel={t`Discard changes`}
         destructive
       />
+      {onSelectTileAsset && (
+        <AssetPickerDialog
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          folder='tiles'
+          title={t`Choose a tile texture`}
+          excludeIds={complexAssetIds}
+          onSelect={({ id, url }) => {
+            form.setFieldValue('assetId', id);
+            form.setFieldValue('previewUrl', url || null);
+            form.setFieldValue('previewFile', undefined);
+            onSelectTileAsset(id);
+          }}
+        />
+      )}
     </>
   );
 }

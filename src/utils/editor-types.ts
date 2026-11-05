@@ -16,6 +16,7 @@ export type ParsedCell = {
   color: string;
   assetId?: string;
   region?: { x: number; y: number; width: number; height: number };
+  rotation?: 0 | 90 | 180 | 270;
   character?: string;
   value?: unknown;
 };

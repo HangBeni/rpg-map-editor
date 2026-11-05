@@ -49,6 +49,11 @@ msgid ""
 "      "
 msgstr "Húzd a képet a vágási terület kiválasztásához. Az eredeti kép megmarad; az eredmény új képként lesz mentve."
 
+#. placeholder {0}: TYPE_LABELS[item.type] ?? item.type
+msgid "{0}"
+msgstr "{0}"
+
+#. placeholder {0}: group.size
 #. placeholder {0}: group.tiles.length
 msgid "{0} cells"
 msgstr "{0} mező"
@@ -56,6 +61,10 @@ msgstr "{0} mező"
 #. placeholder {0}: notes.length
 msgid "{0} GM notes"
 msgstr "{0} GM jegyzet"
+
+#. placeholder {0}: session.presenceCount
+msgid "{0} players connected"
+msgstr "{0} játékos csatlakozott"
 
 #. placeholder {0}: reviewList.length
 msgid "{0} regions awaiting review are not counted."
@@ -78,8 +87,8 @@ msgid "{0} Variant"
 msgstr "{0} másolata"
 
 #. placeholder {0}: region.name
-msgid "{0}: drag to draw; Shift to erase."
-msgstr "{0}: húzás a rajzoláshoz; Shift a törléshez."
+msgid "{0}: drag to draw; Shift to erase. Undo/redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z."
+msgstr "{0}: húzással rajzolhatsz, Shift nyomva tartásával törölhetsz. Visszavonás/ismétlés: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z."
 
 #. placeholder {0}: region.name
 msgid "{0}: drag to erase."
@@ -93,6 +102,9 @@ msgstr "{count} mező"
 
 msgid "{days}d {hours}h"
 msgstr "{days}n {hours}ó"
+
+msgid "{exported} model(s) exported"
+msgstr "{exported} modell exportálva"
 
 msgid "{hours}h"
 msgstr "{hours}ó"
@@ -138,6 +150,9 @@ msgstr "1 cellaél"
 msgid "10 × 10 workspace"
 msgstr "10 × 10-es munkaterület"
 
+msgid "A piece references a missing or invalid model asset"
+msgstr "Egy elem hiányzó vagy érvénytelen modellre hivatkozik"
+
 msgid "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
 msgstr "A munkamenet a térkép élő, közös nézete. A játékmester vezeti a játékot, a játékosok saját nézettel csatlakoznak, a nézők pedig beavatkozás nélkül követhetik az eseményeket. Mindenki ugyanazt a térképet, tokeneket és ködöt látja, a változások pedig azonnal, valós időben jelennek meg, így nincs frissítős gomb, és senki sem marad le a táblától."
 
@@ -167,9 +182,6 @@ msgstr "A fiók törölve"
 
 msgid "Active area updated"
 msgstr "Aktív terület frissítve"
-
-msgid "Active sessions"
-msgstr "Aktív játékok"
 
 msgid "Add Ability"
 msgstr "Képesség hozzáadása"
@@ -257,8 +269,17 @@ msgstr "A terület határának hossza: {0} cm"
 msgid "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset."
 msgstr "Rendezd el a képeket egy 10 × 10-es rácson. Húzással mozgathatod, a sarokfogantyúval vagy a méretmezőkkel átméretezheted őket. A körvonalazott terület egyetlen csempeképként lesz mentve."
 
+msgid "Asset deleted"
+msgstr "Eszköz törölve"
+
+msgid "Asset library"
+msgstr "Eszköztár"
+
 msgid "Asset not found"
 msgstr "Az eszköz nem található"
+
+msgid "Assets"
+msgstr "Eszközök"
 
 msgid "At least one token field must be changed"
 msgstr "Legalább egy token mezőt módosítani kell"
@@ -338,6 +359,9 @@ msgstr "Karakterlapok böngészése"
 msgid "Browse your maps and tokens, then jump into a session."
 msgstr "Böngéssz a térképeid és tokeneid között, majd ugorj be egy játékba."
 
+msgid "Browse, rename, and delete your uploaded media."
+msgstr "Böngészd, nevezd át és töröld a feltöltött fájljaidat."
+
 msgid "Build plan changed. Reopen the dialog to review the latest version."
 msgstr "Az építési terv megváltozott. Nyisd újra a párbeszédablakot a legfrissebb változat ellenőrzéséhez."
 
@@ -349,9 +373,6 @@ msgstr "Építési területek körvonalai"
 
 msgid "Build regions"
 msgstr "Építési területek"
-
-msgid "Buy"
-msgstr "Beszerzendő"
 
 msgid "Can edit"
 msgstr "Szerkesztheti"
@@ -408,6 +429,9 @@ msgstr "Ellenőrizd ezt a részt"
 msgid "Checking availability…"
 msgstr "Elérhetőség ellenőrzése…"
 
+msgid "Choose a background"
+msgstr "Válassz hátteret"
+
 msgid "Choose a cell inside the map boundary."
 msgstr "Válassz egy cellát a térkép határain belül."
 
@@ -421,8 +445,14 @@ msgstr "Válassz egy cellát a GM jegyzet elhelyezéséhez"
 msgid "Choose a cell to place the token"
 msgstr "Válassz egy mezőt a token elhelyezéséhez"
 
+msgid "Choose a folder and a file to upload."
+msgstr "Válassz egy mappát és egy feltöltendő fájlt."
+
 msgid "Choose a map cell for this note."
 msgstr "Válassz egy térképcellát ehhez a segédjegyzethez."
+
+msgid "Choose a model"
+msgstr "Válassz modellt"
 
 msgid "Choose a new password"
 msgstr "Válassz egy új jelszót"
@@ -430,20 +460,41 @@ msgstr "Válassz egy új jelszót"
 msgid "Choose a non-empty file"
 msgstr "Válassz egy nem üres fájlt"
 
+msgid "Choose a saved audio"
+msgstr "Válassz egy mentett hangfájlt"
+
 msgid "Choose a texture or character and a category for your tile."
 msgstr "Válassz textúrát vagy karaktert és kategóriát a csempéhez."
+
+msgid "Choose a tile image"
+msgstr "Válassz csempeképet"
+
+msgid "Choose a tile texture"
+msgstr "Válassz csempetextúrát"
 
 msgid "Choose Add or Remove to paint"
 msgstr "Válaszd a hozzáadást vagy a törlést"
 
+msgid "Choose an asset"
+msgstr "Válassz egy eszközt"
+
 msgid "Choose an audio file first."
 msgstr "Először válassz egy hangfájlt."
+
+msgid "Choose an icon"
+msgstr "Válassz egy ikont"
 
 msgid "Choose at least one picture first."
 msgstr "Először válassz legalább egy képet."
 
 msgid "Choose at least one picture."
 msgstr "Válassz legalább egy képet."
+
+msgid "Choose from library"
+msgstr "Választás az eszköztárból"
+
+msgid "Choose saved pictures"
+msgstr "Válassz mentett képeket"
 
 msgid "Choose your preferred sign-in method"
 msgstr "Válassza ki a kívánt bejelentkezési módot"
@@ -462,6 +513,12 @@ msgstr "Kattints a térképre a teljes csempe elhelyezéséhez."
 
 msgid "Click or drag on the map to paint."
 msgstr "Kattints vagy húzd az egeret a térképen a festéshez."
+
+msgid "Clone"
+msgstr "Másolás"
+
+msgid "Clone map"
+msgstr "Térkép másolása"
 
 msgid "Clone sheet"
 msgstr "Lap másolása"
@@ -496,6 +553,9 @@ msgstr "Tartalom típusa"
 msgid "Converts cells into real-world sizes."
 msgstr "A cellákat valós méretekre váltja át."
 
+msgid "Copied"
+msgstr "Másolva"
+
 msgid "Copy as text"
 msgstr "Másolás szövegként"
 
@@ -505,6 +565,12 @@ msgstr "Nem sikerült hozzáadni a térképet"
 msgid "Could not change role"
 msgstr "Nem sikerült megváltoztatni a szerepet"
 
+msgid "Could not clone map"
+msgstr "A térképet nem lehet másolni"
+
+msgid "Could not copy invite link"
+msgstr "Nem sikerült másolni a meghívólinket"
+
 msgid "Could not delete GM note"
 msgstr "A GM egyzetet nem sikerült törölni"
 
@@ -513,6 +579,12 @@ msgstr "Nem sikerült törölni a térképet"
 
 msgid "Could not delete session"
 msgstr "Nem sikerült törölni a munkamenetet"
+
+msgid "Could not delete the asset"
+msgstr "Nem sikerült törölni az eszközt"
+
+msgid "Could not delete the tile"
+msgstr "Nem sikerült törölni a csempét"
 
 msgid "Could not export parts list"
 msgstr "Az elemjegyzék exportálása sikertelen"
@@ -526,6 +598,18 @@ msgstr "Nem sikerült betölteni a játékmenet résztvevőit"
 msgid "Could not load sessions"
 msgstr "Nem sikerült betölteni a munkameneteket"
 
+msgid "Could not load that note."
+msgstr "Nem sikerült betölteni a jegyzetet."
+
+msgid "Could not load the selected image"
+msgstr "Nem sikerült betölteni a kiválasztott képet"
+
+msgid "Could not load the text"
+msgstr "Nem sikerült betölteni a szöveget"
+
+msgid "Could not load this model"
+msgstr "Nem sikerült betölteni a modellt"
+
 msgid "Could not load users"
 msgstr "Nem sikerült betölteni a felhasználókat"
 
@@ -538,8 +622,14 @@ msgstr "Nem sikerült megnyitni a munkamenetet"
 msgid "Could not present this note"
 msgstr "A jegyzet tartalmát nem sikerült bemutatni"
 
+msgid "Could not read that file."
+msgstr "Nem sikerült beolvasni a fájlt."
+
 msgid "Could not remove user"
 msgstr "Nem sikerült eltávolítani a felhasználót"
+
+msgid "Could not rename the asset"
+msgstr "Nem sikerült átnevezni az eszközt"
 
 msgid "Could not reset password"
 msgstr "Nem sikerült visszaállítani a jelszót"
@@ -673,6 +763,9 @@ msgstr "Jegyzet törlése"
 msgid "Delete session"
 msgstr "Munkamenet törlése"
 
+msgid "Delete this asset?"
+msgstr "Törlöd ezt az eszközt?"
+
 msgid "Delete this note?"
 msgstr "Törlöd ezt a jegyzetet?"
 
@@ -715,6 +808,9 @@ msgstr "Letöltés"
 
 msgid "Drag {name}"
 msgstr "Húzd {name}"
+
+msgid "Drag to rotate · Scroll to zoom · Right-drag to pan"
+msgstr "Húzás: forgatás · Görgetés: nagyítás · Jobb gombbal húzás: eltolás"
 
 msgid "Draw"
 msgstr "Rajzolás"
@@ -860,11 +956,15 @@ msgstr "Érték kibővítése szövegdobozba"
 msgid "Expires {0}"
 msgstr "Lejár {0}"
 
-msgid "Expires in {countdown}"
-msgstr "Lejár {countdown}"
-
 msgid "Export"
 msgstr "Exportálás"
+
+#. placeholder {0}: selectedGroups.length
+msgid "Export selected ({0})"
+msgstr "Kijelöltek exportálása ({0})"
+
+msgid "Exporting…"
+msgstr "Exportálás…"
 
 msgid "Facing"
 msgstr "Irány"
@@ -900,6 +1000,18 @@ msgstr "A fájl nem érvényes kép"
 msgid "file(s)"
 msgstr "fájl"
 
+msgid "Fill X (stretch to edge)"
+msgstr "X kitöltése (nyújtás a széléig)"
+
+msgid "Fill Y (stretch to edge)"
+msgstr "Y kitöltése (nyújtás a széléig)"
+
+msgid "fills X"
+msgstr "kitölti az X tengelyt"
+
+msgid "fills Y"
+msgstr "kitölti az Y tengelyt"
+
 msgid "Filter by tags"
 msgstr "Szűrés címkék szerint"
 
@@ -933,6 +1045,9 @@ msgstr "Ködcsoport mentve"
 msgid "Fog of war"
 msgstr "Háború köde"
 
+msgid "Folder"
+msgstr "Mappa"
+
 msgid "Footprint: {width} × {height} cells"
 msgstr "Elfoglalt terület: {width} × {height} mező"
 
@@ -959,11 +1074,17 @@ msgstr "A teljes képernyő nem érhető el"
 msgid "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
 msgstr "A játékmester privát jegyzeteket tűzhet közvetlenül a térképre. Minden jegyzet egy rácspontban lévő jelölő, saját szöveggel és opcionális médiafájlokkal, amelyet csak a játékmester lát. Olyan, mint a mesélői paravánra ragasztott cetli: emlékeztethet az őrségváltásra, egy rejtett ajtóra, vagy egy történetszálra, ami akkor indul, amikor a csapat belép a szobába."
 
+msgid "Give this media a name you can find later"
+msgstr "Adj a fájlnak egy könnyen megtalálható nevet"
+
 msgid "GM"
 msgstr "GM"
 
 msgid "GM description (optional)"
 msgstr "GM-leírás (opcionális)"
+
+msgid "GM helpers"
+msgstr "GM-segédletek"
 
 msgid "GM note · private"
 msgstr "GM jegyzet · privát"
@@ -1056,6 +1177,9 @@ msgstr "GM segédjegyzetek elrejtése"
 msgid "Hide session controls"
 msgstr "Vezérlők elrejtése"
 
+msgid "History"
+msgstr "Előzmények"
+
 msgid "Hostile creatures"
 msgstr "Ellenséges lények"
 
@@ -1101,6 +1225,12 @@ msgstr "Képek"
 msgid "Images used by maps, tiles and tokens are stored as assets in your account. An asset manipulator lets you adjust and prepare images before they go into the game, and the storage is shared, so the same image can back a tile, a token and a note without being uploaded three times."
 msgstr "A térképekhez, csempékhez és tokenekhez használt képeket a fiókod tárolja. A képszerkesztővel előkészítheted és igazíthatod őket, mielőtt bekerülnének a játékba. A tárhely közös, így ugyanaz a kép csempének, tokennek és jegyzetnek is szolgálhat, három külön feltöltés nélkül."
 
+msgid "Import file"
+msgstr "Fájl importálása"
+
+msgid "Import model"
+msgstr "Modell importálása"
+
 msgid "Include"
 msgstr "Beszámítás"
 
@@ -1131,6 +1261,9 @@ msgstr "Felszerelés"
 msgid "Invite"
 msgstr "Meghívás"
 
+msgid "Invite link copied"
+msgstr "Meghívólink másolva"
+
 msgid "Invite to session"
 msgstr "Meghívás"
 
@@ -1139,9 +1272,6 @@ msgstr "Felhasználók meghívása minden térképre ebben a munkamenetben."
 
 msgid "Item name"
 msgstr "Tárgy neve"
-
-msgid "Join"
-msgstr "Csatlakozás"
 
 msgid "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 msgstr "JPEG, PNG vagy WebP · darabonként legfeljebb 8 MB · legfeljebb 50 kép"
@@ -1179,6 +1309,9 @@ msgstr "hallgató készen áll"
 msgid "Live game sessions"
 msgstr "Élő munkamenetek"
 
+msgid "Live now"
+msgstr "Most aktív"
+
 msgid "Live presence is unavailable."
 msgstr "Az élő jelenlét nem érhető el."
 
@@ -1212,6 +1345,9 @@ msgstr "Lapkák betöltése…"
 msgid "Loading..."
 msgstr "Betöltés..."
 
+msgid "Loading…"
+msgstr "Betöltés…"
+
 msgid "Log in"
 msgstr "Bejelentkezés"
 
@@ -1223,6 +1359,9 @@ msgstr "Varázsló token"
 
 msgid "Manage access to your account."
 msgstr "Kezeld a fiókodhoz való hozzáférést."
+
+msgid "Manage assets"
+msgstr "Eszközök kezelése"
 
 msgid "Manage regions"
 msgstr "Területek kezelése"
@@ -1257,6 +1396,9 @@ msgstr "A térkép túllépi az előnézet korlátját."
 msgid "Map ID"
 msgstr "Térképazonosító"
 
+msgid "Map name"
+msgstr "Térkép neve"
+
 msgid "Map not found"
 msgstr "A térkép nem található"
 
@@ -1288,6 +1430,9 @@ msgstr "A térképek négyzetrácson készülnek, cellánként. Ecsettel festhet
 msgid "Media could not be loaded."
 msgstr "A médiát nem sikerült betölteni."
 
+msgid "Media you uploaded, organized by type"
+msgstr "Feltöltött fájljaid típus szerint rendezve"
+
 msgid "Mine"
 msgstr "Saját"
 
@@ -1296,6 +1441,24 @@ msgstr "Hiányzik valaki? Hívd meg Játékosként, vagy állítsd át a Néző 
 
 msgid "mm / cell"
 msgstr "mm / cella"
+
+msgid "Model assets"
+msgstr "Modellek"
+
+msgid "Model file contents do not match the file type"
+msgstr "A modellfájl tartalma nem egyezik a fájltípussal"
+
+msgid "Models"
+msgstr "Modellek"
+
+msgid "Models (Alt+4)"
+msgstr "Modellek (Alt+4)"
+
+msgid "Models are grouped by source and printed size"
+msgstr "A modellek forrás és nyomtatási méret szerint vannak csoportosítva"
+
+msgid "Models for 3D printing"
+msgstr "Modellek 3D nyomtatáshoz"
 
 msgid "Modified by"
 msgstr "Módosította"
@@ -1339,6 +1502,9 @@ msgstr "Kötelező megadni a csoport nevét"
 msgid "Name is required"
 msgstr "Név kötelező"
 
+msgid "Name must be at most 120 characters"
+msgstr "A név legfeljebb 120 karakter lehet"
+
 msgid "Name must be at most 50 characters"
 msgstr "A név legfeljebb 50 karakter lehet"
 
@@ -1348,11 +1514,17 @@ msgstr "Egyedi név"
 msgid "Name required"
 msgstr "Név szükséges"
 
+msgid "Name saved"
+msgstr "Név mentve"
+
 msgid "Name updated"
 msgstr "A név frissítve"
 
 msgid "Nature"
 msgstr "Természet"
+
+msgid "Navigation hints"
+msgstr "Navigációs súgó"
 
 msgid "Neutral"
 msgstr "Semleges"
@@ -1399,11 +1571,17 @@ msgstr "Még nincsenek képességek. Adj hozzá támadást, varázslatot vagy m�
 msgid "No abilities yet. Add one to get started."
 msgstr "Még nincsenek képességek. Adj hozzá egyet a kezdéshez."
 
-msgid "No active sessions"
-msgstr "Nincs aktív munkamenet"
+msgid "No assets found"
+msgstr "Nem található eszköz"
+
+msgid "No assets yet. Use Upload to add some."
+msgstr "Még nincsenek eszközök. Adj hozzá fájlokat a Feltöltés gombbal."
 
 msgid "No attributes yet."
 msgstr "Még nincsenek tulajdonságok."
+
+msgid "No audio available"
+msgstr "Nincs elérhető hangfájl"
 
 msgid "No background available"
 msgstr "Nincs elérhető háttér"
@@ -1423,11 +1601,23 @@ msgstr "Még nincs felszerelés."
 msgid "No fog groups yet. Add one to cover part of this map."
 msgstr "Még nincsenek ködcsoportok. Adj hozzá egyet a térkép egy részének eltakarásához."
 
+msgid "No GM helpers yet. Upload a note, picture, or audio file."
+msgstr "Még nincsenek GM-segédletek. Tölts fel egy jegyzetet, képet vagy hangfájlt."
+
 msgid "No inventory items yet. Add one to get started."
 msgstr "Még nincsenek felszerelési tárgyak. Adj hozzá egyet a kezdéshez."
 
 msgid "No maps found"
 msgstr "Nincs térkép található"
+
+msgid "No matches"
+msgstr "Nincs találat"
+
+msgid "No models yet. Import a GLB or STL file."
+msgstr "Még nincsenek modellek. Importálj egy GLB- vagy STL-fájlt."
+
+msgid "No models yet. Use Upload to add some."
+msgstr "Még nincsenek modellek. Adj hozzá egyet a Feltöltés gombbal."
 
 msgid "No more loadable maps"
 msgstr "Nincs több betölthető térkép"
@@ -1441,14 +1631,29 @@ msgstr "Még nincs megjegyzés."
 msgid "No parts"
 msgstr "Nincs alkatrész"
 
+msgid "No pieces placed yet."
+msgstr "Még nincsenek elhelyezett elemek."
+
+msgid "No preview available"
+msgstr "Nem érhető el előnézet"
+
 msgid "No regions. Add a region to begin."
 msgstr "Nincs régió. Adj hozzá egyet."
 
 msgid "No results found."
 msgstr "Nincs találat."
 
+msgid "No saved audio yet. Upload one from Settings → Assets."
+msgstr "Még nincsenek mentett hangfájlok. Tölts fel egyet a Beállítások → Eszközök menüpontban."
+
 msgid "No saved maps you own or manage."
 msgstr "Nincsenek mentett térképek, amelyeket birtokolsz vagy kezelsz."
+
+msgid "No saved notes yet. Upload one from Settings → Assets → GM helpers."
+msgstr "Még nincsenek mentett jegyzetek. Tölts fel egyet a Beállítások → Eszközök → GM-segédletek menüpontban."
+
+msgid "No saved pictures yet. Upload one from Settings → Assets."
+msgstr "Még nincsenek mentett képek. Tölts fel egyet a Beállítások → Eszközök menüpontban."
 
 msgid "No scale. Dimensions in cells."
 msgstr "Nincs lépték. A méretek cellában."
@@ -1461,6 +1666,9 @@ msgstr "Még nincsenek címkék. Adj hozzá egyet a kezdéshez."
 
 msgid "No tiles match your search."
 msgstr "Nincs a keresésnek megfelelő csempe."
+
+msgid "No tiles yet."
+msgstr "Még nincsenek csempék."
 
 msgid "No tokens found"
 msgstr "Nincs token található"
@@ -1509,6 +1717,10 @@ msgstr "Objektumok, veszélyek és hatások"
 
 msgid "Oldest"
 msgstr "Legrégebbi"
+
+#. placeholder {0}: session.currentMapName
+msgid "on {0}"
+msgstr "itt: {0}"
 
 msgid "One or more users no longer exist"
 msgstr "Egy vagy több felhasználó már nem létezik"
@@ -1559,7 +1771,7 @@ msgid "Only session owners and GMs can manage sessions"
 msgstr "Csak a munkamenet-tulajdonosok és a GM-ek kezelhetik a munkameneteket"
 
 msgid "Only session players and GMs can own tokens"
-msgstr "Csak a játékmenet játékosai és KM-jei lehetnek tokentulajdonosok"
+msgstr "Csak a játékmenet játékosai és GM-jei lehetnek tokentulajdonosok"
 
 msgid "Only template owners can delete templates"
 msgstr "Csak a sablon tulajdonosai törölhetik a sablonokat"
@@ -1588,6 +1800,9 @@ msgstr "Térkép megnyitása"
 
 msgid "Open token"
 msgstr "Token megnyitása"
+
+msgid "Optional name"
+msgstr "Opcionális név"
 
 msgid "Outline"
 msgstr "Körvonal"
@@ -1699,8 +1914,17 @@ msgstr "Elemkód"
 msgid "Pixel map editor"
 msgstr "Pixeles térképszerkesztő"
 
+msgid "Place"
+msgstr "Elhelyezés"
+
 msgid "Place GM note"
 msgstr "GM jegyzet elhelyezése"
+
+msgid "Place the selected model (P)"
+msgstr "A kiválasztott modell elhelyezése (P)"
+
+msgid "Placed pieces"
+msgstr "Elhelyezett elemek"
 
 msgid "Placed token saved"
 msgstr "Lehelyezett token mentve"
@@ -1711,8 +1935,14 @@ msgstr "Elhelyezési útmutató: 2. oldal."
 msgid "Plan changed. Reopen before saving."
 msgstr "A terv módosult. Mentés előtt nyisd meg újra."
 
+msgid "Play audio"
+msgstr "Hang lejátszása"
+
 msgid "Play for players"
 msgstr "Lejátszás a játékosoknál"
+
+msgid "Play maps cannot be cloned"
+msgstr "Játszott térképet nem lehet másolni"
 
 msgid "Play maps use session membership and cannot be shared individually"
 msgstr "A játéktérképek a munkamenet-tagságot használják, és nem oszthatók meg egyénileg"
@@ -1743,6 +1973,9 @@ msgstr "Játékosoknak megjeleníthető képleírás"
 
 msgid "Players will see this excerpt:"
 msgstr "A játékosok ezt a részletet fogják látni:"
+
+msgid "Portrait zoom"
+msgstr "Portré nagyítása"
 
 msgid "Position"
 msgstr "Pozíció"
@@ -1833,14 +2066,14 @@ msgstr "Újracsatlakozás"
 msgid "Redo"
 msgstr "Újra"
 
+msgid "Redo (Ctrl/Cmd+Shift+Z)"
+msgstr "Ismétlés (Ctrl/Cmd+Shift+Z)"
+
 msgid "Refresh"
 msgstr "Frissítés"
 
 msgid "Refresh {title}"
 msgstr "{title} frissítése"
-
-msgid "Refresh active sessions"
-msgstr "Aktív munkamenetek frissítése"
 
 #. placeholder {0}: plan.regions.length + 1
 msgid "Region {0}"
@@ -1863,6 +2096,9 @@ msgstr "Területek (Alt+1)"
 
 msgid "Regions, dimensions and quantities."
 msgstr "Régiók, méretek és mennyiségek."
+
+msgid "Rejoin"
+msgstr "Újracsatlakozás"
 
 msgid "Remembered it after all?"
 msgstr "Végül is emlékeztél rá?"
@@ -1916,6 +2152,9 @@ msgstr "Sor eltávolítása"
 msgid "Remove tag"
 msgstr "Címke eltávolítása"
 
+msgid "Remove texture"
+msgstr "Textúra eltávolítása"
+
 msgid "Remove this tile from the library? This cannot be undone."
 msgstr "Eltávolítod ezt a csempét a könyvtárból? Ez nem vonható vissza."
 
@@ -1924,6 +2163,12 @@ msgstr "Token eltávolítása"
 
 msgid "Remove token?"
 msgstr "Token eltávolítása?"
+
+msgid "Rename asset"
+msgstr "Eszköz átnevezése"
+
+msgid "Rename map"
+msgstr "Térkép átnevezése"
 
 msgid "Reorder ability"
 msgstr "Képesség átrendezése"
@@ -2008,6 +2253,12 @@ msgstr "Forgatás balra"
 msgid "Rotate right"
 msgstr "Forgatás jobbra"
 
+msgid "Rotate tile"
+msgstr "Csempe forgatása"
+
+msgid "Rotation (°)"
+msgstr "Forgatás (°)"
+
 msgid "RPG map editor"
 msgstr "TTRPG térképszerkesztő"
 
@@ -2035,6 +2286,9 @@ msgstr "Másik csoport kiválasztása előtt mentsd vagy vesd el a módosítása
 msgid "Save sheet"
 msgstr "Lap mentése"
 
+msgid "Save the plan before exporting new models"
+msgstr "Új modellek exportálása előtt mentsd a tervet"
+
 msgid "Save tile"
 msgstr "Lapka mentése"
 
@@ -2043,6 +2297,15 @@ msgstr "Token mentése a sablonba"
 
 msgid "Saved"
 msgstr "Mentve"
+
+msgid "Saved audio selected"
+msgstr "Mentett hangfájl kiválasztva"
+
+msgid "saved picture"
+msgstr "mentett kép"
+
+msgid "saved pictures"
+msgstr "mentett kép"
 
 msgid "Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint."
 msgstr "Mentéskor a rétegek egyetlen képpé egyesülnek. Válaszd ki a csempetárban, majd kattints a térképre az elhelyezéshez. A visszavonás a teljes elfoglalt területet helyreállítja."
@@ -2055,6 +2318,9 @@ msgstr "Méretarány"
 
 msgid "Scanning…"
 msgstr "Keresés…"
+
+msgid "Search by name"
+msgstr "Keresés név alapján"
 
 msgid "Search by name or ID"
 msgstr "Keresés név vagy ID alapján"
@@ -2116,6 +2382,9 @@ msgstr "Válassz lapkát a tárból a rajzoláshoz"
 msgid "Select a value"
 msgstr "Válassz értéket"
 
+msgid "Select an asset from your library"
+msgstr "Válassz egy eszközt az eszköztárból"
+
 msgid "Select an image"
 msgstr "Válassz ki egy képet"
 
@@ -2136,6 +2405,9 @@ msgstr "Válassz láthatóságot"
 
 msgid "Select: click or arrows + Enter. Deselect: Escape."
 msgstr "Kijelölés: kattintás vagy nyilak + Enter. Megszüntetés: Escape."
+
+msgid "selected"
+msgstr "kiválasztva"
 
 msgid "Selected text:"
 msgstr "Kijelölt szöveg:"
@@ -2298,6 +2570,9 @@ msgstr "Regisztráció"
 msgid "Sign up to start building your maps"
 msgstr "Regisztrálj, hogy elkezdd a térképeid készítését"
 
+msgid "Size"
+msgstr "Méret"
+
 msgid "Size in cells"
 msgstr "Méret mezőkben"
 
@@ -2319,8 +2594,8 @@ msgstr "Forrástérkép"
 msgid "Source map not found"
 msgstr "A forrástérkép nem található"
 
-msgid "Spare allowance"
-msgstr "Tartalék"
+msgid "Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel"
+msgstr "Szóköz+húzás: eltolás · Görgetés: nagyítás · Shift+R: csempe forgatása · Esc: mégse"
 
 #. placeholder {0}: data.sparePercent
 msgid "Spare allowance: {0}%"
@@ -2381,6 +2656,9 @@ msgstr "Terep"
 msgid "Text"
 msgstr "Szöveg"
 
+msgid "Text must be smaller than 50 KB"
+msgstr "A szövegnek 50 KB-nál kisebbnek kell lennie"
+
 msgid "Text shared with players"
 msgstr "Szöveg megosztva a játékosokkal"
 
@@ -2389,6 +2667,15 @@ msgstr "Textúra"
 
 msgid "Texture deleted"
 msgstr "Textúra törölve"
+
+msgid "That file is too large (max 1 MB)."
+msgstr "A fájl túl nagy (legfeljebb 1 MB)."
+
+msgid "That file is too long (max 50,000 characters)."
+msgstr "A fájl túl hosszú (legfeljebb 50 000 karakter)."
+
+msgid "That note is too long (max 50,000 characters)."
+msgstr "A jegyzet túl hosszú (legfeljebb 50 000 karakter)."
 
 msgid "That username is already taken"
 msgstr "Ezt a felhasználónevet már foglalták"
@@ -2426,6 +2713,9 @@ msgstr "Vastag: kijelölt. Szaggatott: ellenőrzendő vagy kihagyott. Halvány: 
 msgid "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
 msgstr "Ez a művelet a térkép határain kívülre esik. A játékmenet térképének határai rögzítettek. A teljes tokennek vagy elemnek a térképen belül kell maradnia."
 
+msgid "This asset is not a text note"
+msgstr "Ez az eszköz nem szöveges jegyzet"
+
 msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
 
@@ -2453,12 +2743,18 @@ msgstr "Ez a média még használatban van"
 msgid "This profile picture cannot be edited"
 msgstr "Ezt a profilképet nem lehet szerkeszteni"
 
+msgid "This removes the file from your library. Assets still in use cannot be deleted."
+msgstr "Ez eltávolítja a fájlt az eszköztárból. A használatban lévő eszközök nem törölhetők."
+
 #. placeholder {0}: status.expiresAt.toLocaleString(i18n.locale)
 msgid "This session expired on {0}. Its play maps are no longer accessible."
 msgstr "Ez a munkamenet {0}kor lejárt. A játéktérképei már nem érhetők el."
 
 msgid "This session has expired or is no longer available to you."
 msgstr "Ez a munkamenet lejárt, vagy már nem érhető el számodra."
+
+msgid "This site is under active development. Sorry for any inconvenience."
+msgstr "Az oldal fejlesztés alatt áll. Elnézést kérünk az esetleges kellemetlenségekért."
 
 msgid "This template is being edited by another user. Try again in a moment."
 msgstr "Ezt a sablont jelenleg egy másik felhasználó szerkeszti. Próbáld újra egy pillanat múlva."
@@ -2471,6 +2767,9 @@ msgstr "Lapka karaktere"
 
 msgid "Tile color"
 msgstr "Lapka színe"
+
+msgid "Tile deleted"
+msgstr "Csempe törölve"
 
 msgid "Tile letters: map content. Labels: regions."
 msgstr "Csempebetűk: térképtartalom. Feliratok: régiók."
@@ -2487,11 +2786,17 @@ msgstr "Lapka neve"
 msgid "Tile stroke is too long; try a shorter drag"
 msgstr "A lapkahúzás túl hosszú; próbálj rövidebbet"
 
+msgid "Tiles"
+msgstr "Csempék"
+
 msgid "Tiles can be edited in a dedicated dialog, shared between maps, and reused across your account. A map background sits under the grid, so you can set a base texture or image for the whole canvas before any tiles are painted."
 msgstr "A csempéket egy külön ablakban szerkesztheted, térképek között megoszthatod, és a fiókodban újra felhasználhatod. A térkép háttere a rács alatt fekszik, így még az első csempe megfestése előtt beállíthatsz egy alaptextúrát vagy képet az egész vászonra."
 
 msgid "Tiles could not be loaded. This area may contain content."
 msgstr "Nem sikerült betölteni a lapkákat. Ez a terület tartalmazhat tartalmat."
+
+msgid "Tiles, tokens, backgrounds, models, audio, and GM helpers you uploaded."
+msgstr "A feltöltött csempék, tokenek, hátterek, modellek, hangfájlok és GM-segédletek."
 
 msgid "Toggle grid"
 msgstr "Rács be/ki"
@@ -2517,6 +2822,9 @@ msgstr "Token tulajdonosa"
 msgid "Token ownership can only be changed in sessions"
 msgstr "A token tulajdonosa csak játékmenetben módosítható"
 
+msgid "Token portrait"
+msgstr "Token portréja"
+
 msgid "Token template created"
 msgstr "Tokensablon létrehozva"
 
@@ -2538,9 +2846,6 @@ msgstr "A tokenek a térképen karaktereket, szörnyeket és tárgyakat jelölne
 msgid "Too long context to show players"
 msgstr "Túl hosszú szöveg a játékosoknak való megjelenítéshez"
 
-msgid "Total parts"
-msgstr "Összes elem"
-
 #. placeholder {0}: bom.parts
 msgid "Total parts: {0}"
 msgstr "Összes elem: {0}"
@@ -2556,6 +2861,9 @@ msgstr "Kategorizálatlan"
 
 msgid "Undo"
 msgstr "Visszavonás"
+
+msgid "Undo (Ctrl/Cmd+Z)"
+msgstr "Visszavonás (Ctrl/Cmd+Z)"
 
 msgid "Unexplored areas can be hidden under fog of war. During a session you reveal cells as the party moves, so players only see what their characters have discovered. The fog is part of the shared map view, so it applies to everyone at the table at once."
 msgstr "A felderítetlen területeket háború ködével takarhatod. A játék során a csapat haladásával fedheted fel a cellákat, így a játékosok csak azt látják, amit a karaktereik már felfedeztek. A köd a közös térképnézet része, ezért a táblánál ülőkre egyszerre érvényes."
@@ -2599,11 +2907,23 @@ msgstr "Köd frissítése…"
 msgid "Upload"
 msgstr "Feltöltés"
 
+msgid "Upload asset"
+msgstr "Eszköz feltöltése"
+
+msgid "Upload failed"
+msgstr "A feltöltés sikertelen"
+
 msgid "Upload images to start building your tile."
 msgstr "Tölts fel képeket a csempe összeállításához."
 
 msgid "Upload texture"
 msgstr "Textúra feltöltése"
+
+msgid "Uploaded images"
+msgstr "Feltöltött képek"
+
+msgid "Uploading..."
+msgstr "Feltöltés..."
 
 msgid "Uploading…"
 msgstr "Feltöltés…"
@@ -2614,11 +2934,17 @@ msgstr "Feltöltés mentéskor"
 msgid "Use a JPEG, PNG or WebP image"
 msgstr "Használj JPEG, PNG vagy WebP képet"
 
+msgid "Use a saved note"
+msgstr "Mentett jegyzet használata"
+
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Legfeljebb 4096 × 4096 képpontos, álló JPEG-, PNG- vagy WebP-képet használj"
 
 msgid "Use only letters, numbers, dots and underscores"
 msgstr "Csak betűket, számokat, pontokat és alvonaleket használj"
+
+msgid "Use saved"
+msgstr "Mentett használata"
 
 msgid "Use up to 30 JPEG, PNG, or WebP images, at most 8 MB each and 32 MB in total"
 msgstr "Legfeljebb 30 JPEG-, PNG- vagy WebP-képet használj, képenként legfeljebb 8 MB, összesen legfeljebb 32 MB méretben"
@@ -2677,6 +3003,9 @@ msgstr "Megtekintés"
 msgid "View {name} character sheet"
 msgstr "{name} karakterlapjának megtekintése"
 
+msgid "View asset"
+msgstr "Eszköz megtekintése"
+
 msgid "View character sheet"
 msgstr "Karakterlap megtekintése"
 
@@ -2725,6 +3054,9 @@ msgstr "Szélesség"
 msgid "Write a note for this cell..."
 msgstr "Írj egy megjegyzést ehhez a mezőhöz..."
 
+msgid "Write markdown, import a file, or use a saved note."
+msgstr "Írj Markdown szöveget, importálj egy fájlt, vagy használj egy mentett jegyzetet."
+
 msgid "You"
 msgstr "Te"
 
@@ -2760,6 +3092,9 @@ msgstr "A profilkép frissítéséhez be kell jelentkezned"
 
 msgid "You must be signed in to upload assets"
 msgstr "A feltöltéshez be kell jelentkezned"
+
+msgid "Your assets"
+msgstr "Eszközeid"
 
 msgid "Your display name, shown to other users."
 msgstr "A megjelenített neved, amit a többi felhasználó lát."
@@ -2797,8 +3132,17 @@ msgstr "your_username"
 msgid "Yours"
 msgstr "Saját"
 
+msgid "Zoom"
+msgstr "Nagyítás"
+
 msgid "Zoom in"
 msgstr "Nagyítás"
 
+msgid "Zoom in to inspect the portrait before it is used on the grid."
+msgstr "Nagyíts rá a portréra, hogy megvizsgáld, mielőtt a rácson használnád."
+
 msgid "Zoom out"
 msgstr "Kicsinyítés"
+
+msgid "Zoom portrait"
+msgstr "Portré nagyítása"

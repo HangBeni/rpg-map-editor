@@ -9,6 +9,7 @@ import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import type { EditorTool, ParsedCell } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
 import { type GridBounds } from '@/utils/map-grid';
+import type { TileRotation } from '@/utils/tile-rotation';
 import type { TokenMovementPreview } from '@/utils/token-movement';
 
 import { type MapAreaBounds } from './map-canvas-area';
@@ -40,6 +41,7 @@ export interface MapCanvasProps {
   canWrite: boolean;
   cells: ParsedCell[];
   tileTool: EditorTool;
+  tileRotation?: TileRotation;
   activeTile: TileAppearance | null;
   canPaintTiles: boolean;
   dimTiles: boolean;

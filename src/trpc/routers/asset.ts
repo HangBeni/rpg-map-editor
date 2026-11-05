@@ -1,17 +1,40 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { asset } from '@/db/schema';
-import { assetDeleteSchema } from '@/db/schemas/asset/validation';
+import {
+  assetDeleteSchema,
+  assetRenameSchema,
+} from '@/db/schemas/asset/validation';
+import { gmHelperNote } from '@/db/schemas/gm-helper-note';
+import { map } from '@/db/schemas/map';
 import {
   isAssetReferenced,
   removeStoredObject,
 } from '@/server/asset-lifecycle';
-import { getPresignedUrl, getS3Key } from '@/storage/minio';
+import { getPresignedUrl, getObject, getS3Key } from '@/storage/minio';
+import { getAssetCategory, type AssetCategory } from '@/utils/asset-category';
 
 import { protectedProcedure, router } from '../init';
+
+export type InventoryItem = {
+  id: string;
+  name: string | null;
+  fileName: string;
+  type: string;
+  mimeType: string | null;
+  category: AssetCategory[];
+  previewUrl: string | null;
+  createdAt: Date;
+  mapName: string | null;
+  width: number | null;
+  depth: number | null;
+  height: number | null;
+  fillsX: boolean;
+  fillsY: boolean;
+};
 
 export const assetRouter = router({
   list: protectedProcedure.query(async ({ ctx }) => {
@@ -25,7 +48,7 @@ export const assetRouter = router({
 
     return Promise.all(
       rows
-        .filter((row) => !getS3Key(row.url)?.startsWith('gm-helpers/'))
+        .filter((row) => !getAssetCategory(row.url).includes('gmHelper'))
         .map(async (row) => {
           const key = getS3Key(row.url);
           return {
@@ -37,6 +60,96 @@ export const assetRouter = router({
         })
     );
   }),
+  inventory: protectedProcedure.query(
+    async ({ ctx }): Promise<InventoryItem[]> => {
+      const rows = await db
+        .select()
+        .from(asset)
+        .where(eq(asset.createdBy, ctx.auth.user.id))
+        .orderBy(desc(asset.createdAt));
+
+      // GM helper assets are map-scoped; resolve which map each belongs to so the
+      // inventory can show it next to the row.
+      const gmHelperIds = rows
+        .filter((r) => getAssetCategory(r.url).includes('gmHelper'))
+        .map((r) => r.id);
+      const mapNameByAsset = new Map<string, string>();
+      if (gmHelperIds.length) {
+        const notes = await db
+          .select({
+            assetId: gmHelperNote.assetId,
+            imageAssetIds: gmHelperNote.imageAssetIds,
+            mapId: gmHelperNote.mapId,
+          })
+          .from(gmHelperNote)
+          .where(
+            or(
+              inArray(gmHelperNote.assetId, gmHelperIds),
+              sql`${gmHelperNote.imageAssetIds} && ARRAY[${sql.join(
+                gmHelperIds.map((id) => sql`${id}`),
+                sql`, `
+              )}]::text[]`
+            )
+          );
+        const mapIds = [...new Set(notes.map((n) => n.mapId))];
+        const maps = await db
+          .select({ id: map.id, name: map.name })
+          .from(map)
+          .where(inArray(map.id, mapIds));
+        const nameByMap = new Map(maps.map((m) => [m.id, m.name]));
+        for (const note of notes) {
+          const name = nameByMap.get(note.mapId);
+          if (!name) continue;
+          if (note.assetId && !mapNameByAsset.has(note.assetId))
+            mapNameByAsset.set(note.assetId, name);
+          for (const aid of note.imageAssetIds)
+            if (!mapNameByAsset.has(aid)) mapNameByAsset.set(aid, name);
+        }
+      }
+
+      return Promise.all(
+        rows.map(async (row) => {
+          const key = getS3Key(row.url);
+          return {
+            id: row.id,
+            name: row.name,
+            fileName: key?.split('/').pop() ?? row.id,
+            type: row.type,
+            mimeType: row.mimeType,
+            category: getAssetCategory(row.url),
+            previewUrl: key ? await getPresignedUrl(key) : null,
+            createdAt: row.createdAt,
+            mapName: mapNameByAsset.get(row.id) ?? null,
+            width: row.width,
+            depth: row.depth,
+            height: row.height,
+            fillsX: row.fillsX,
+            fillsY: row.fillsY,
+          };
+        })
+      );
+    }
+  ),
+  rename: protectedProcedure
+    .input(assetRenameSchema)
+    .mutation(async ({ ctx, input }) => {
+      const [row] = await db
+        .select()
+        .from(asset)
+        .where(eq(asset.id, input.id))
+        .for('update');
+      if (!row || row.createdBy !== ctx.auth.user.id) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: ctx.i18n.t(msg`Asset not found`),
+        });
+      }
+      await db
+        .update(asset)
+        .set({ name: input.name })
+        .where(eq(asset.id, input.id));
+      return input.id;
+    }),
   remove: protectedProcedure
     .input(assetDeleteSchema)
     .mutation(async ({ ctx, input }) => {
@@ -86,5 +199,36 @@ export const assetRouter = router({
         });
       }
       return { url: await getPresignedUrl(key) };
+    }),
+  // Return the raw text of one of the caller's own text assets so the GM note
+  // form can load a saved note into its body without a CORS-bound browser fetch.
+  getTextContent: protectedProcedure
+    .input(assetDeleteSchema)
+    .query(async ({ ctx, input }) => {
+      const [row] = await db
+        .select()
+        .from(asset)
+        .where(eq(asset.id, input.id))
+        .limit(1);
+      if (!row || row.createdBy !== ctx.auth.user.id) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: ctx.i18n.t(msg`Asset not found`),
+        });
+      }
+      if (row.type !== 'text') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: ctx.i18n.t(msg`This asset is not a text note`),
+        });
+      }
+      const key = getS3Key(row.url);
+      if (!key) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: ctx.i18n.t(msg`This asset is not stored in object storage`),
+        });
+      }
+      return (await getObject(key)).toString('utf-8');
     }),
 });

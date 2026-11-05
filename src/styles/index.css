@@ -1,3 +1,6 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Realm Forge brand · redesign: full (settings and assets) · signature: compact asset catalog · nav: existing shell · posture: restrained · v2.0.0 */
+/* Critique: compact rows, responsive previews and visible actions; existing palette and controls retained. */
+/* Review: source only; browser rendering and application tests excluded by user instruction. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./pixel-rpg.css";
@@ -6,6 +9,11 @@
 /* Imagery: the existing MapTeaser sample; product capture is excluded by the user's browser instructions. */
 /* Hallmark · waive 47c · existing fantasy frame system · brass corner rules match the project's material */
 /* Hallmark · waive 26b · shared .pxl button styles supply active and disabled states · preserve the existing Button component */
+
+html:has(.settings-workspace),
+body:has(.settings-workspace) {
+  overflow-x: clip;
+}
 
 :root {
   --map-floor: #c6b48a;
