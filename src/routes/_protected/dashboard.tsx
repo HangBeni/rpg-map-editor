@@ -120,15 +120,11 @@ function RouteComponent() {
           </div>
         </header>
 
-        <div className='grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]'>
-          <div className='min-w-0 space-y-6'>
-            <ItemBrowser />
-          </div>
-          <aside className='relative h-full space-y-4'>
-            <ClientOnly fallback={<Loader />}>
-              <SessionList />
-            </ClientOnly>
-          </aside>
+        <div className='min-w-0 space-y-6'>
+          <ClientOnly fallback={<Loader />}>
+            <SessionList />
+          </ClientOnly>
+          <ItemBrowser />
         </div>
       </div>
 
