@@ -145,6 +145,7 @@ export default function MapEditor(props: MapEditorProps) {
         mapId={map?.id}
         expiresAt={sessionExpiresAt}
         sessionId={sessionId}
+        canWrite={canWrite}
       />
 
       {map?.accessRole !== 'player' && sessionControls}

@@ -25,6 +25,7 @@ import {
   mapShareInputSchema,
   setMapBackgroundInputSchema,
   setMapBoundsInputSchema,
+  setMapNameInputSchema,
 } from '@/db/schemas/map/validation';
 import {
   tileStrokeSchema,
@@ -334,6 +335,30 @@ export const mapWriteRouter = router({
         )
       );
       return input.mapId;
+    }),
+  rename: protectedProcedure
+    .input(setMapNameInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: ctx.i18n.t(
+            msg`You do not have permission to modify this map`
+          ),
+        });
+      }
+      const [renamed] = await db
+        .update(map)
+        .set({ name: input.name })
+        .where(eq(map.id, input.mapId))
+        .returning({ id: map.id, name: map.name });
+      if (!renamed) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: ctx.i18n.t(msg`Map not found`),
+        });
+      }
+      return renamed;
     }),
   insert: protectedProcedure
     .input(mapInsertSchema)
