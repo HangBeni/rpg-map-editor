@@ -125,6 +125,14 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
 
   const isDirty = useSelector(form.store, (state) => !state.isDefaultValue);
   const templateId = useSelector(form.store, (state) => state.values.id);
+  const iconAssetId = useSelector(
+    form.store,
+    (state) => state.values.iconAssetId
+  );
+  const { data: iconAssetUrl } = useQuery({
+    ...trpc.asset.getUrl.queryOptions({ id: iconAssetId ?? '' }),
+    enabled: !!iconAssetId && iconAssetId !== tokenTemplate?.iconAsset?.id,
+  });
   const [activeField, setActiveField] = useState<string | null>(null);
   const { peers } = useTokenTemplatePresence({
     templateId,
@@ -312,7 +320,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                             ? (uploadedIconUrl ?? null)
                             : iconAssetId === tokenTemplate?.iconAsset?.id
                               ? (tokenTemplate?.iconAsset?.url ?? null)
-                              : null
+                              : (iconAssetUrl?.url ?? null)
                         }
                         form={form}
                         onCrop={

@@ -1,8 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
-import { Crop, Globe2, Images } from 'lucide-react';
+import { Crop, FolderOpen, Globe2, Images } from 'lucide-react';
+import { useState } from 'react';
 
+import { AssetPickerDialog } from '@/components/asset-picker-dialog';
 import { FileField } from '@/components/fields/file-field';
 import type { TokenMetadataFormApi } from '@/components/pages/token-template/metadata-section-tabs';
+import { PortraitDialog } from '@/components/pages/token-template/portrait-dialog';
 import { TypeSelect } from '@/components/pages/token-template/type-select';
 import { Button } from '@/components/ui/button';
 import {
@@ -36,71 +39,85 @@ export function BasicInfoSection({
   uploading: boolean;
 }) {
   const { t } = useLingui();
+  const [portraitOpen, setPortraitOpen] = useState(false);
   return (
-    <form.Subscribe selector={(state) => state.values.metadata.type}>
-      {(tokenType) => (
-        <section
-          className='grid grid-cols-[minmax(0,1fr)] gap-6 rounded-folio-panel border border-t-[3px] border-folio-rule border-t-(--folio-accent) bg-folio-paper p-4 text-folio-ink @lg:grid-cols-[10rem_minmax(0,1fr)] @lg:p-6 @min-[58rem]:grid-cols-[11rem_minmax(0,1fr)]'
-          aria-label={t`Identity`}>
-          <div className='grid w-full max-w-52 min-w-0 gap-3 justify-self-center'>
-            <IconPresetField
-              assetPreview={assetPreview}
-              form={form}
-              onCrop={onCrop}
-              onUpload={onUpload}
-              uploading={uploading}
-              tokenType={tokenType}
-            />
-            <TokenSizeField form={form} assetPreview={assetPreview} />
-          </div>
-          <div className='grid min-w-0 content-start gap-4'>
-            <h1 className='sr-only'>{t`Character sheet`}</h1>
-            <div className='grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 @lg:grid-cols-3'>
-              <form.AppField name='name'>
-                {({ TextField }) => (
-                  <TextField
-                    aria-label={t`Name`}
-                    label={t`Name`}
-                    placeholder={t`New Template`}
-                  />
-                )}
-              </form.AppField>
-              <div className='grid content-start gap-2'>
-                <Label>{t`Type`}</Label>
-                <form.AppField name='metadata.type'>
-                  {(field) => (
-                    <TypeSelect
-                      type={field.state.value}
-                      onChange={field.handleChange}
+    <form.Subscribe
+      selector={(state) => ({
+        type: state.values.metadata.type,
+        iconPreset: state.values.metadata.iconPreset,
+      })}>
+      {({ type: tokenType, iconPreset }) => (
+        <>
+          <section
+            className='grid grid-cols-[minmax(0,1fr)] gap-6 rounded-folio-panel border border-t-[3px] border-folio-rule border-t-(--folio-accent) bg-folio-paper p-4 text-folio-ink @lg:grid-cols-[10rem_minmax(0,1fr)] @lg:p-6 @min-[58rem]:grid-cols-[11rem_minmax(0,1fr)]'
+            aria-label={t`Identity`}>
+            <div className='grid w-full max-w-52 min-w-0 gap-3 justify-self-center'>
+              <IconPresetField
+                assetPreview={assetPreview}
+                form={form}
+                onCrop={onCrop}
+                onUpload={onUpload}
+                onZoom={() => setPortraitOpen(true)}
+                uploading={uploading}
+                tokenType={tokenType}
+              />
+              <TokenSizeField form={form} assetPreview={assetPreview} />
+            </div>
+            <div className='grid min-w-0 content-start gap-4'>
+              <h1 className='sr-only'>{t`Character sheet`}</h1>
+              <div className='grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 @lg:grid-cols-3'>
+                <form.AppField name='name'>
+                  {({ TextField }) => (
+                    <TextField
+                      aria-label={t`Name`}
+                      label={t`Name`}
+                      placeholder={t`New Template`}
+                    />
+                  )}
+                </form.AppField>
+                <div className='grid content-start gap-2'>
+                  <Label>{t`Type`}</Label>
+                  <form.AppField name='metadata.type'>
+                    {(field) => (
+                      <TypeSelect
+                        type={field.state.value}
+                        onChange={field.handleChange}
+                      />
+                    )}
+                  </form.AppField>
+                </div>
+                <form.AppField name='metadata.stepCount'>
+                  {({ NumberField }) => (
+                    <NumberField
+                      aria-label={t`Movement`}
+                      label={t`Movement`}
+                      placeholder='—'
+                      optional
                     />
                   )}
                 </form.AppField>
               </div>
-              <form.AppField name='metadata.stepCount'>
-                {({ NumberField }) => (
-                  <NumberField
-                    aria-label={t`Movement`}
-                    label={t`Movement`}
-                    placeholder='—'
+              <form.AppField name='description'>
+                {({ TextareaField }) => (
+                  <TextareaField
+                    aria-label={t`Description`}
+                    label={t`Description`}
+                    className='min-h-20'
                     optional
+                    placeholder={t`Appearance, role, and background…`}
                   />
                 )}
               </form.AppField>
+              <PublicField form={form} tokenType={tokenType} />
             </div>
-            <form.AppField name='description'>
-              {({ TextareaField }) => (
-                <TextareaField
-                  aria-label={t`Description`}
-                  label={t`Description`}
-                  className='min-h-20'
-                  optional
-                  placeholder={t`Appearance, role, and background…`}
-                />
-              )}
-            </form.AppField>
-            <PublicField form={form} tokenType={tokenType} />
-          </div>
-        </section>
+          </section>
+          <PortraitDialog
+            open={portraitOpen}
+            onOpenChange={setPortraitOpen}
+            assetPreview={assetPreview}
+            iconPreset={iconPreset}
+          />
+        </>
       )}
     </form.Subscribe>
   );
@@ -183,6 +200,7 @@ export function IconPresetField({
   form,
   onCrop,
   onUpload,
+  onZoom,
   uploading,
   tokenType,
 }: {
@@ -190,18 +208,23 @@ export function IconPresetField({
   form: TokenTemplateFormApi;
   onCrop?: () => void;
   onUpload: (file: File) => Promise<void>;
+  onZoom?: () => void;
   uploading: boolean;
   tokenType: TokenTemplateFormApi['state']['values']['metadata']['type'];
 }) {
   const { t } = useLingui();
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const clearAssetPreview = () => {
     form.setFieldValue('iconAssetId', null);
   };
   return (
     <div className='relative grid gap-3'>
-      <div
+      <button
+        type='button'
         data-token-type={tokenType}
+        onClick={onZoom}
+        aria-label={t`Zoom portrait`}
         className='flex aspect-square h-auto w-full flex-col items-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft p-0'>
         {assetPreview ? (
           <img alt='' className='size-full object-cover' src={assetPreview} />
@@ -218,7 +241,7 @@ export function IconPresetField({
             </form.Subscribe>
           </div>
         )}
-      </div>
+      </button>
       <FileField
         label={t`Icon image`}
         allowed={imageFileExtensions}
@@ -231,6 +254,15 @@ export function IconPresetField({
           if (file) void onUpload(file);
         }}
       />
+      <Button
+        type='button'
+        variant='outline'
+        size='sm'
+        disabled={uploading}
+        onClick={() => setPickerOpen(true)}>
+        <FolderOpen className='size-4' />
+        {t`Choose from library`}
+      </Button>
       <form.AppField name='metadata.iconPreset'>
         {(iconPresetField) => (
           <>
@@ -278,6 +310,15 @@ export function IconPresetField({
           </>
         )}
       </form.AppField>
+      <AssetPickerDialog
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        folder='tokens'
+        title={t`Choose an icon`}
+        onSelect={({ id }) => {
+          form.setFieldValue('iconAssetId', id);
+        }}
+      />
     </div>
   );
 }
