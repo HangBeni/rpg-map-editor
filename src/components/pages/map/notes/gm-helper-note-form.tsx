@@ -1,6 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
-import type * as React from 'react';
+import { FileUp } from 'lucide-react';
+import * as React from 'react';
+import { toast } from 'sonner';
 
 import { FileField } from '@/components/fields/file-field';
 import { Button } from '@/components/ui/button';
@@ -13,6 +15,9 @@ import { useObjectUrl } from '@/hooks/use-object-url';
 import { withForm } from '@/utils/form';
 import { getGmHelperNoteFormDefaults } from '@/utils/gm-helper-note';
 import { imageFileExtensions } from '@/utils/image-upload';
+
+import { GmHelperAssetPicker } from './gm-helper-asset-picker';
+import { GmHelperTextPicker } from './gm-helper-text-picker';
 
 export const GmHelperNoteForm = withForm({
   defaultValues: getGmHelperNoteFormDefaults(),
@@ -35,7 +40,32 @@ export const GmHelperNoteForm = withForm({
     images,
   }) {
     const { t } = useLingui();
-    const { kind, files } = useSelector(form.store, (state) => state.values);
+    const { kind, files, assetId, imageAssetIds } = useSelector(
+      form.store,
+      (state) => state.values
+    );
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
+    const [pickerOpen, setPickerOpen] = React.useState(false);
+    const [assetPickerOpen, setAssetPickerOpen] = React.useState(false);
+    const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      if (file.size > 1024 * 1024) {
+        toast.error(t`That file is too large (max 1 MB).`);
+        return;
+      }
+      try {
+        const content = await file.text();
+        if (content.length > 50000) {
+          toast.error(t`That file is too long (max 50,000 characters).`);
+          return;
+        }
+        form.setFieldValue('textBody', content);
+      } catch {
+        toast.error(t`Could not read that file.`);
+      }
+    };
     return (
       <form.Form
         form={form}
@@ -79,18 +109,68 @@ export const GmHelperNoteForm = withForm({
             </form.AppField>
           )}
           {kind === 'text' ? (
-            <form.AppField name='textBody'>
-              {({ MarkdownField }) => (
-                <MarkdownField
-                  label={t`Text`}
-                  maxLength={50000}
-                  className='min-h-48'
+            <div className='grid gap-2'>
+              <div className='flex items-center justify-between gap-2'>
+                <p className='text-xs text-folio-muted'>
+                  {t`Write markdown, import a file, or use a saved note.`}
+                </p>
+                <div className='flex gap-2'>
+                  <Button
+                    type='button'
+                    variant='outline'
+                    size='sm'
+                    onClick={() => setPickerOpen(true)}>
+                    {t`Use saved`}
+                  </Button>
+                  <Button
+                    type='button'
+                    variant='outline'
+                    size='sm'
+                    onClick={() => fileInputRef.current?.click()}>
+                    <FileUp />
+                    {t`Import file`}
+                  </Button>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type='file'
+                  accept='.md,.markdown,.txt,text/markdown,text/plain'
+                  className='hidden'
+                  onChange={handleImportFile}
                 />
-              )}
-            </form.AppField>
+              </div>
+              <form.AppField name='textBody'>
+                {({ MarkdownField }) => (
+                  <MarkdownField
+                    label={t`Text`}
+                    maxLength={50000}
+                    className='min-h-48'
+                  />
+                )}
+              </form.AppField>
+              <GmHelperTextPicker
+                open={pickerOpen}
+                onOpenChange={setPickerOpen}
+                onSelect={(text) => form.setFieldValue('textBody', text)}
+              />
+            </div>
           ) : (
             <div className='grid gap-3'>
               <div className='grid gap-2'>
+                <div className='flex items-center justify-between gap-2'>
+                  <p className='text-xs text-folio-muted'>
+                    {kind === 'image'
+                      ? t`JPEG, PNG or WebP · up to 8 MB each · max 50 pictures`
+                      : t`MP3 or WAV · up to 16 MB`}
+                  </p>
+                  <Button
+                    type='button'
+                    variant='outline'
+                    size='sm'
+                    onClick={() => setAssetPickerOpen(true)}>
+                    {t`Use saved`}
+                  </Button>
+                </div>
                 <form.AppField name='files'>
                   {(field) => (
                     <FileField
@@ -111,14 +191,21 @@ export const GmHelperNoteForm = withForm({
                     />
                   )}
                 </form.AppField>
-                <p className='text-xs text-folio-muted'>
-                  {kind === 'image'
-                    ? t`JPEG, PNG or WebP · up to 8 MB each · max 50 pictures`
-                    : t`MP3 or WAV · up to 16 MB`}
-                </p>
                 {files && files.length > 0 ? (
                   <p className='text-xs text-folio-muted'>
                     {files.length} {t`file(s)`} · {t`Uploads when saved`}
+                  </p>
+                ) : kind === 'image' && imageAssetIds.length > 0 ? (
+                  <p className='text-xs text-folio-muted'>
+                    {imageAssetIds.length}{' '}
+                    {imageAssetIds.length === 1
+                      ? t`saved picture`
+                      : t`saved pictures`}
+                    {t`selected`}
+                  </p>
+                ) : kind === 'audio' && assetId ? (
+                  <p className='text-xs text-folio-muted'>
+                    {t`Saved audio selected`}
                   </p>
                 ) : (
                   note && (
@@ -179,6 +266,25 @@ export const GmHelperNoteForm = withForm({
                   src={mediaSource}
                 />
               ) : null}
+              <GmHelperAssetPicker
+                type={kind === 'image' ? 'image' : 'audio'}
+                open={assetPickerOpen}
+                onOpenChange={setAssetPickerOpen}
+                selectedIds={
+                  kind === 'image'
+                    ? imageAssetIds
+                    : assetId
+                      ? [assetId]
+                      : []
+                }
+                onSelect={(ids) => {
+                  if (kind === 'image') {
+                    form.setFieldValue('imageAssetIds', ids);
+                  } else {
+                    form.setFieldValue('assetId', ids[0] ?? null);
+                  }
+                }}
+              />
             </div>
           )}
         </fieldset>
