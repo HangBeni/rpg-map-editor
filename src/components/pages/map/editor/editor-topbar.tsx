@@ -24,16 +24,32 @@ function EditableMapName({
   onRename,
 }: {
   value: string;
-  onRename: (name: string) => void;
+  onRename: (name: string) => Promise<void>;
 }) {
   const { t } = useLingui();
   const [editing, setEditing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const saving = useRef(false);
+  const [pending, setPending] = useState(false);
 
-  const commit = () => {
-    setEditing(false);
+  const commit = async () => {
+    if (saving.current) return;
     const trimmed = (inputRef.current?.value ?? '').trim();
-    if (trimmed && trimmed !== value) onRename(trimmed);
+    if (!trimmed || trimmed === value) {
+      setEditing(false);
+      return;
+    }
+    saving.current = true;
+    setPending(true);
+    try {
+      await onRename(trimmed);
+      setEditing(false);
+    } catch {
+      // Keep the input mounted so the draft can be retried.
+    } finally {
+      saving.current = false;
+      setPending(false);
+    }
   };
 
   if (!editing) {
@@ -42,8 +58,7 @@ function EditableMapName({
         type='button'
         onClick={() => setEditing(true)}
         aria-label={t`Rename map`}
-        className='min-w-0 flex-1 cursor-text truncate rounded-sm border-b border-transparent px-0.5 text-left text-sm font-medium transition-colors hover:border-border'
-      >
+        className='min-w-0 flex-1 cursor-text truncate rounded-sm border-b border-transparent px-0.5 text-left text-sm font-medium transition-colors hover:border-border'>
         {value}
       </button>
     );
@@ -54,7 +69,9 @@ function EditableMapName({
       ref={inputRef}
       autoFocus
       defaultValue={value}
-      onBlur={commit}
+      onBlur={() => void commit()}
+      disabled={pending}
+      maxLength={200}
       onKeyDown={(e) => {
         if (e.key === 'Enter') e.currentTarget.blur();
         else if (e.key === 'Escape') setEditing(false);
@@ -98,7 +115,10 @@ export function EditorTopbar({
       onSuccess: async () => {
         if (mapId) {
           await queryClient.invalidateQueries(
-            trpc.map.getMapById.queryOptions({ id: mapId, includeChunks: false })
+            trpc.map.getMapById.queryOptions({
+              id: mapId,
+              includeChunks: false,
+            })
           );
         }
       },
@@ -130,7 +150,9 @@ export function EditorTopbar({
       {canRename ? (
         <EditableMapName
           value={mapName}
-          onRename={(name) => rename.mutate({ mapId: mapId!, name })}
+          onRename={async (name) => {
+            await rename.mutateAsync({ mapId: mapId!, name });
+          }}
         />
       ) : (
         <span className='min-w-0 flex-1 truncate text-sm font-medium'>
