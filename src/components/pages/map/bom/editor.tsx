@@ -492,7 +492,7 @@ export function BuildPlanEditor({
             'grid min-h-0 flex-1 gap-3',
             view === '3d'
               ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]'
-              : 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(130px,0.85fr)_minmax(0,1fr)] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(360px,440px)] min-[900px]:grid-rows-[minmax(0,1fr)]'
+              : 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(130px,0.85fr)_minmax(0,1fr)] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(360px,480px)] min-[900px]:grid-rows-[minmax(0,1fr)]'
           )}>
           <div className={view === '3d' ? 'hidden' : 'contents'}>
             <BuildRegionPreview
@@ -523,11 +523,12 @@ export function BuildPlanEditor({
             }}
             className='min-h-0 gap-0 overflow-hidden rounded-lg border bg-card'>
             <div className='flex shrink-0 items-center gap-2 border-b p-2'>
-              <TabsList className='w-full'>
+              <TabsList className='w-full flex-wrap gap-0.75 group-data-[orientation=horizontal]/tabs:h-auto'>
                 <TabsTrigger
                   value='regions'
                   aria-keyshortcuts='Alt+1'
-                  title={t`Regions (Alt+1)`}>
+                  title={t`Regions (Alt+1)`}
+                  className='h-auto'>
                   <Layers className='size-3.5' />
                   {t`Regions`}
                   <span className='text-xs tabular-nums'>
@@ -537,7 +538,8 @@ export function BuildPlanEditor({
                 <TabsTrigger
                   value='parts'
                   aria-keyshortcuts='Alt+2'
-                  title={t`Parts list (Alt+2)`}>
+                  title={t`Parts list (Alt+2)`}
+                  className='h-auto'>
                   <ListChecks className='size-3.5' />
                   {t`Parts list`}
                   <span className='text-xs tabular-nums'>{bom.parts}</span>
@@ -545,14 +547,16 @@ export function BuildPlanEditor({
                 <TabsTrigger
                   value='3d'
                   aria-keyshortcuts='Alt+3'
-                  title='3D view (Alt+3)'>
+                  title='3D view (Alt+3)'
+                  className='h-auto'>
                   <Box className='size-3.5' />
                   3D view
                 </TabsTrigger>
                 <TabsTrigger
                   value='models'
                   aria-keyshortcuts='Alt+4'
-                  title={t`Models (Alt+4)`}>
+                  title={t`Models (Alt+4)`}
+                  className='h-auto'>
                   <Package className='size-3.5' />
                   {t`Models`}
                   <span className='text-xs tabular-nums'>
