@@ -165,6 +165,12 @@
     background-color: var(--accent);
     color: var(--accent-foreground);
   }
+  & [data-footprint-picker='true'] [data-slot='button'][data-variant='ghost'],
+  &
+    [data-footprint-picker='true']
+    [data-slot='button'][data-variant='ghost']:hover:not(:disabled) {
+    box-shadow: none;
+  }
   & [data-slot='button'][data-variant='link'] {
     box-shadow: none;
   }

@@ -28,35 +28,33 @@ export function QuantityStepper({
   stretch = true,
 }: QuantityStepperProps) {
   const { t } = useLingui();
-  const [draft, setDraft] = useState(value.toString());
+  // A draft only exists while the user is typing; otherwise the display
+  // follows `value`, so external changes (e.g. quick actions) show up here.
+  const [draft, setDraft] = useState<string | null>(null);
 
   const clamp = (next: number) =>
     Math.min(Math.max(min, next), max ?? Number.POSITIVE_INFINITY);
 
   const commit = () => {
-    const parsed = Number(draft);
+    const parsed = Number(draft ?? value);
     const next = Number.isFinite(parsed) ? clamp(Math.trunc(parsed)) : value;
-    if (next !== value) {
-      onChange(next);
-      setDraft(next.toString());
-    }
+    if (next !== value) onChange(next);
+    setDraft(null);
     onBlur?.();
   };
 
   return (
     <div
       className={cn(
-        'inline-flex items-stretch overflow-hidden rounded-md border bg-folio-paper font-folio-body text-sm text-folio-ink',
+        'items-stretch overflow-hidden rounded-md border bg-folio-paper font-folio-body text-sm text-folio-ink',
+        stretch ? 'flex w-full' : 'inline-flex',
         invalid && 'border-destructive'
       )}>
       <Button
         aria-label={t`Decrease`}
         className='h-auto w-8 shrink-0 rounded-none border-0 border-r border-folio-rule bg-transparent px-0 py-1.5 shadow-none hover:bg-folio-paper/70 hover:text-folio-ink'
         disabled={disabled || value <= min}
-        onClick={() => {
-          onChange(clamp(value - 1));
-          setDraft(clamp(value - 1).toString());
-        }}
+        onClick={() => onChange(clamp(value - 1))}
         type='button'
         variant='ghost'>
         <Minus className='size-4' aria-hidden='true' />
@@ -80,17 +78,14 @@ export function QuantityStepper({
           }
         }}
         type='number'
-        value={draft}
+        value={draft ?? value.toString()}
       />
 
       <Button
         aria-label={t`Increase`}
         className='h-auto w-8 shrink-0 rounded-none border-0 border-l border-folio-rule bg-transparent px-0 py-1.5 shadow-none hover:bg-folio-paper/70 hover:text-folio-ink'
         disabled={disabled || (max !== undefined && value >= max)}
-        onClick={() => {
-          onChange(clamp(value + 1));
-          setDraft(clamp(value + 1).toString());
-        }}
+        onClick={() => onChange(clamp(value + 1))}
         type='button'
         variant='ghost'>
         <Plus className='size-4' aria-hidden='true' />

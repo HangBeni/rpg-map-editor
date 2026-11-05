@@ -49,9 +49,9 @@ export function BasicInfoSection({
       {({ type: tokenType, iconPreset }) => (
         <>
           <section
-            className='grid grid-cols-[minmax(0,1fr)] gap-6 rounded-folio-panel border border-t-[3px] border-folio-rule border-t-(--folio-accent) bg-folio-paper p-4 text-folio-ink @lg:grid-cols-[10rem_minmax(0,1fr)] @lg:p-6 @min-[58rem]:grid-cols-[11rem_minmax(0,1fr)]'
+            className='grid grid-cols-[minmax(0,1fr)] gap-6 rounded-folio-panel border border-t-[3px] border-folio-rule border-t-(--folio-accent) bg-folio-paper p-4 text-folio-ink @lg:grid-cols-[17rem_minmax(0,1fr)] @lg:p-6'
             aria-label={t`Identity`}>
-            <div className='grid w-full max-w-52 min-w-0 gap-3 justify-self-center'>
+            <div className='grid w-full min-w-0 gap-3 justify-self-center'>
               <IconPresetField
                 assetPreview={assetPreview}
                 form={form}
@@ -61,9 +61,8 @@ export function BasicInfoSection({
                 uploading={uploading}
                 tokenType={tokenType}
               />
-              <TokenSizeField form={form} assetPreview={assetPreview} />
             </div>
-            <div className='grid min-w-0 content-start gap-4'>
+            <div className='order-2 grid min-w-0 content-start gap-4 @lg:order-1'>
               <h1 className='sr-only'>{t`Character sheet`}</h1>
               <div className='grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 @lg:grid-cols-3'>
                 <form.AppField name='name'>
@@ -110,6 +109,11 @@ export function BasicInfoSection({
               </form.AppField>
               <PublicField form={form} tokenType={tokenType} />
             </div>
+            <TokenSizeField
+              form={form}
+              assetPreview={assetPreview}
+              className='order-1 @lg:order-2 @lg:col-span-2 @lg:max-w-xl'
+            />
           </section>
           <PortraitDialog
             open={portraitOpen}
@@ -122,12 +126,29 @@ export function BasicInfoSection({
     </form.Subscribe>
   );
 }
+const QUICK_SIZES = [1, 2, 3, 4] as const;
+
+function SizeGlyph({ n }: { n: number }) {
+  return (
+    <span
+      aria-hidden='true'
+      className='grid shrink-0 gap-px'
+      style={{ gridTemplateColumns: `repeat(${n}, 4px)` }}>
+      {Array.from({ length: n * n }, (_, i) => (
+        <span key={i} className='size-1 rounded-[1px] bg-current' />
+      ))}
+    </span>
+  );
+}
+
 export function TokenSizeField({
   form,
   assetPreview,
+  className,
 }: {
   form: TokenTemplateFormApi;
   assetPreview: string | null;
+  className?: string;
 }) {
   const { t } = useLingui();
   return (
@@ -135,13 +156,39 @@ export function TokenSizeField({
       {(field) => {
         const size = field.state.value;
         // Both samples share a cell scale, even at the maximum 10x10 size.
-        const cellSize = 128 / (size + 2);
+        const cellSize = 192 / (size + 2);
         return (
-          <div className='grid justify-center space-y-3'>
+          <div className={cn('grid gap-3 @sm:grid-cols-2', className)}>
+            <div
+              role='group'
+              aria-label={t`Footprint on the grid`}
+              data-footprint-picker='true'
+              className='grid grid-cols-2 gap-2'>
+              {QUICK_SIZES.map((n) => (
+                <Button
+                  key={n}
+                  type='button'
+                  size='sm'
+                  variant='ghost'
+                  aria-pressed={size === n}
+                  onClick={() => field.setValue(n)}
+                  className={cn(
+                    'h-9 w-full justify-start gap-2.5 px-3',
+                    size === n && 'bg-(--folio-accent)/15 text-(--folio-accent)'
+                  )}>
+                  <span className='flex w-5 shrink-0 items-center justify-center'>
+                    <SizeGlyph n={n} />
+                  </span>
+                  <span className='text-xs'>
+                    {n} × {n}
+                  </span>
+                </Button>
+              ))}
+            </div>
             <form.Subscribe
               selector={(state) => state.values.metadata.iconPreset}>
               {(iconPreset) => (
-                <div className='rounded-md border bg-folio-paper p-3'>
+                <div className='flex h-full flex-col justify-center gap-2 rounded-md @sm:row-span-2'>
                   <div
                     className='flex items-end justify-center'
                     style={{ gap: cellSize }}>
@@ -183,7 +230,7 @@ export function TokenSizeField({
                       </div>
                     ))}
                   </div>
-                  <p className='mt-2 text-center text-xs text-muted-foreground'>{t`Compered to 1 x 1`}</p>
+                  <p className='text-center text-xs text-muted-foreground'>{t`Compered to 1 x 1`}</p>
                 </div>
               )}
             </form.Subscribe>

@@ -407,36 +407,39 @@ export function TokenInstanceEditor({
                       const appearanceForm =
                         form as unknown as TokenMetadataFormApi;
                       return (
-                        <div className='grid w-full max-w-52 min-w-0 content-start gap-3 justify-self-center'>
-                          <IconPresetField
-                            form={appearanceForm}
-                            assetPreview={assetPreview}
-                            onCrop={
-                              iconAssetId
-                                ? () =>
-                                    navigate({
-                                      to: '/asset/$id',
-                                      params: { id: iconAssetId },
-                                      search: {
-                                        map: token.mapId,
-                                        token: token.id,
-                                      },
-                                    })
-                                : undefined
-                            }
-                            onUpload={handleIconUpload}
-                            uploading={uploading}
-                            tokenType={tokenType}
-                          />
+                        <>
+                          <div className='grid w-full max-w-52 min-w-0 content-start gap-3 justify-self-center'>
+                            <IconPresetField
+                              form={appearanceForm}
+                              assetPreview={assetPreview}
+                              onCrop={
+                                iconAssetId
+                                  ? () =>
+                                      navigate({
+                                        to: '/asset/$id',
+                                        params: { id: iconAssetId },
+                                        search: {
+                                          map: token.mapId,
+                                          token: token.id,
+                                        },
+                                      })
+                                  : undefined
+                              }
+                              onUpload={handleIconUpload}
+                              uploading={uploading}
+                              tokenType={tokenType}
+                            />
+                          </div>
                           <TokenSizeField
                             form={appearanceForm}
                             assetPreview={assetPreview}
+                            className='order-1 @lg:order-2 @lg:col-span-2 @lg:max-w-xl'
                           />
-                        </div>
+                        </>
                       );
                     }}
                   </form.Subscribe>
-                  <div className='min-w-0'>
+                  <div className='min-w-0 order-2 @lg:order-1'>
                     <div className='grid gap-4 sm:grid-cols-2'>
                       <form.AppField name='nameOverride'>
                         {({ TextField }) => (
