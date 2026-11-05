@@ -145,7 +145,9 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   );
   const editors = otherPeers.filter((peer) => peer.editing);
   const locked = editors.length > 0;
-  const readOnly = tokenTemplate?.accessRole === 'viewer';
+  // A cloned sheet (no id yet) will be owned by the current user, so it is
+  // editable even when the source template is read-only for them.
+  const readOnly = tokenTemplate?.accessRole === 'viewer' && !!templateId;
   const showNames = !!tokenTemplate && tokenTemplate.createdBy === userId;
   const peerIds = useMemo(
     () => otherPeers.map((peer) => peer.userId),
@@ -222,7 +224,11 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
         noValidate>
         <form.Subscribe
           selector={(state) =>
-            [state.values.metadata.type, state.isSubmitting] as const
+            [
+              state.values.metadata.type,
+              state.isSubmitting,
+              state.values.id,
+            ] as const
           }>
           {([tokenType, submitting]) => (
             <>
@@ -276,6 +282,10 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                             'name',
                             t`${form.state.values.name} Variant`
                           );
+                          // A clone starts private and unshared; the owner
+                          // decides later whether to share or publish it.
+                          form.setFieldValue('public', false);
+                          void form.handleSubmit();
                         }}>
                         <CopyPlus />
                         <span className='hidden sm:inline'>{t`Clone sheet`}</span>
