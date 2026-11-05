@@ -5,7 +5,7 @@ import {
   useRouteContext,
   useSearch,
 } from '@tanstack/react-router';
-import { Upload } from 'lucide-react';
+import { Layers, Plus, Upload } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -35,12 +35,7 @@ import { AssetModelPreview } from './asset-model-preview';
 import { AssetTileGrid } from './asset-tile-grid';
 import { AssetUploadDialog } from './asset-upload-dialog';
 
-type SectionKey =
-  | 'tiles'
-  | 'tokens'
-  | 'background'
-  | 'models'
-  | 'gmHelpers';
+type SectionKey = 'tiles' | 'tokens' | 'background' | 'models' | 'gmHelpers';
 
 const SECTION_CATEGORIES: Record<SectionKey, AssetCategory[]> = {
   tiles: ['tile'],
@@ -79,12 +74,13 @@ export function AssetInventory() {
   const { tab } = useSearch({ from: '/_protected/settings/assets' });
   const activeSection: SectionKey = tab ?? 'tiles';
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [complexOpen, setComplexOpen] = useState(false);
   const [renaming, setRenaming] = useState<InventoryItem | null>(null);
   const [deleting, setDeleting] = useState<InventoryItem | null>(null);
   const [previewing, setPreviewing] = useState<InventoryItem | null>(null);
-  const [previewingHelper, setPreviewingHelper] = useState<
-    InventoryItem | null
-  >(null);
+  const [previewingHelper, setPreviewingHelper] =
+    useState<InventoryItem | null>(null);
 
   const inventory = useQuery(trpc.asset.inventory.queryOptions());
   const items = useMemo(() => inventory.data ?? [], [inventory.data]);
@@ -166,6 +162,38 @@ export function AssetInventory() {
             {t`Media you uploaded, organized by type`}
           </p>
         </div>
+        {activeSection === 'tiles' && !inventory.isLoading && (
+          <div className='flex flex-wrap gap-2'>
+            <Button
+              className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
+              size='sm'
+              type='button'
+              disabled={formOpen}
+              onClick={() => setFormOpen(true)}>
+              <Plus className='size-3.5' />
+              {t`Create tile`}
+            </Button>
+            <Button
+              className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
+              size='sm'
+              type='button'
+              variant='outline'
+              disabled={complexOpen}
+              onClick={() => setComplexOpen(true)}>
+              <Layers className='size-3.5' />
+              {t`Create complex tile`}
+            </Button>
+            <Button
+              className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
+              size='sm'
+              type='button'
+              variant='outline'
+              onClick={() => setUploadOpen(true)}>
+              <Upload aria-hidden className='size-3.5' />
+              {t`Upload asset`}
+            </Button>
+          </div>
+        )}
         {canUpload && activeSection !== 'tiles' && (
           <Button
             className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
@@ -209,7 +237,10 @@ export function AssetInventory() {
               assets={itemsBySection.tiles}
               onRenameAsset={setRenaming}
               onDeleteAsset={setDeleting}
-              onUploadAsset={() => setUploadOpen(true)}
+              formOpen={formOpen}
+              setFormOpen={setFormOpen}
+              complexOpen={complexOpen}
+              setComplexOpen={setComplexOpen}
             />
           </TabsContent>
           <TabsContent value='tokens' className='min-w-0'>

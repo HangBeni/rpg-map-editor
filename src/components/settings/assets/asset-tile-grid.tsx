@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
-import { Layers, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react';
+import { Pencil, Search, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -55,18 +55,22 @@ export function AssetTileGrid({
   assets = [],
   onRenameAsset,
   onDeleteAsset,
-  onUploadAsset,
+  formOpen,
+  setFormOpen,
+  complexOpen,
+  setComplexOpen,
 }: {
   assets?: InventoryItem[];
   onRenameAsset?: (item: InventoryItem) => void;
   onDeleteAsset?: (item: InventoryItem) => void;
-  onUploadAsset: () => void;
+  formOpen: boolean;
+  setFormOpen: (open: boolean) => void;
+  complexOpen: boolean;
+  setComplexOpen: (open: boolean) => void;
 }) {
   const { t, i18n } = useLingui();
   const { trpc, queryClient } = useRouteContext({ from: '/_protected' });
   const [search, setSearch] = useState('');
-  const [formOpen, setFormOpen] = useState(false);
-  const [complexOpen, setComplexOpen] = useState(false);
   const [editingTile, setEditingTile] = useState<TileDefinition | null>(null);
   const [editingComplexTile, setEditingComplexTile] =
     useState<TileDefinition | null>(null);
@@ -228,40 +232,6 @@ export function AssetTileGrid({
             </Button>
           )}
         </div>
-        <Button
-          className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
-          size='sm'
-          onClick={() => {
-            setEditingTile(null);
-            setFormOpen(true);
-          }}
-          type='button'
-          disabled={formOpen}>
-          <Plus className='size-3.5' />
-          {t`Create tile`}
-        </Button>
-        <Button
-          className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
-          size='sm'
-          type='button'
-          variant='outline'
-          disabled={complexOpen}
-          onClick={() => {
-            setEditingComplexTile(null);
-            setComplexOpen(true);
-          }}>
-          <Layers className='size-3.5' />
-          {t`Create complex tile`}
-        </Button>
-        <Button
-          className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
-          size='sm'
-          type='button'
-          variant='outline'
-          onClick={onUploadAsset}>
-          <Upload aria-hidden className='size-3.5' />
-          {t`Upload asset`}
-        </Button>
         <span className='ml-auto text-sm text-muted-foreground tabular-nums'>
           {normalizedSearch
             ? `${filtered.length} / ${tiles.length}`
@@ -270,7 +240,7 @@ export function AssetTileGrid({
       </div>
 
       {tiles.length === 0 && looseAssets.length === 0 ? (
-        <p className='border-y py-8 text-center text-sm text-muted-foreground'>{t`No tiles yet. Create one below.`}</p>
+        <p className='border-y py-8 text-center text-sm text-muted-foreground'>{t`No tiles yet.`}</p>
       ) : (
         <div className='space-y-5'>
           {categories.map(([category, options]) => (
