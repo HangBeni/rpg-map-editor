@@ -121,5 +121,6 @@ export function createCustomGroupItem(
     key: '',
     value: '',
     order,
+    exclude: false,
   };
 }

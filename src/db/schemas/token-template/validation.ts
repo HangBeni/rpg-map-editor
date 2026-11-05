@@ -86,6 +86,7 @@ export const tokenTemplateCustomGroupItemFormSchema = z.object({
     .trim()
     .min(1, { error: () => t`Value is required` }),
   order: z.number().int().nonnegative(),
+  exclude: z.boolean(),
 });
 
 export const tokenTemplateCustomGroupFormSchema = z.object({
