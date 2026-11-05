@@ -419,7 +419,11 @@ export default function MapEditor(props: MapEditorProps) {
         showTiles={showTiles}
         tool={tool}
         tileRotation={tileRotation}
-        onRotateTile={() => setTileRotation((r) => nextTileRotation(r))}
+        onRotateTile={
+          activeTile
+            ? () => setTileRotation((r) => nextTileRotation(r))
+            : undefined
+        }
         showNavHints={showNavHints}
         onToggleNavHints={() => setShowNavHints((v) => !v)}
         zoom={zoom}

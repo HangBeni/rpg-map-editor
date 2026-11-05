@@ -9,7 +9,14 @@ import { useLingui } from '@lingui/react/macro';
 import { useHotkeys } from '@tanstack/react-hotkeys';
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { toast } from 'sonner';
 
 import { useMapEditorNotesPanel } from '@/components/pages/map/editor/use-map-editor-notes-panel';
@@ -145,6 +152,9 @@ export function useMapEditor({
     string | null
   >(null);
   const [tokenLibraryOpen, setTokenLibraryOpen] = useState(false);
+  useEffect(() => {
+    if (tool === 'brush') setTokenLibraryOpen(true);
+  }, [tool]);
   const canceledDrag = useRef(false);
 
   const dragHover = useMapDragHover();
