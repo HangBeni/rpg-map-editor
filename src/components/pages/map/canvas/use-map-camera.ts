@@ -8,7 +8,9 @@ import type { MapFocusRequest, MapViewRequest } from './map-canvas-types';
  * these instead of hand-building a `{ nonce, ... }` request.
  */
 export function useMapCamera() {
-  const [focusRequest, setFocusRequest] = useState<MapFocusRequest | null>(null);
+  const [focusRequest, setFocusRequest] = useState<MapFocusRequest | null>(
+    null
+  );
   const [viewRequest, setViewRequest] = useState<MapViewRequest | null>({
     nonce: 0,
     kind: 'fit',

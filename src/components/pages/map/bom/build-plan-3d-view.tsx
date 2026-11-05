@@ -1,6 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  AmbientLight,
   Box3,
   BoxGeometry,
   CanvasTexture,
@@ -8,22 +7,18 @@ import {
   Sprite,
   SpriteMaterial,
   Vector3,
-  DirectionalLight,
-  GridHelper,
   Mesh,
   MeshLambertMaterial,
-  PerspectiveCamera,
-  Scene,
-  WebGLRenderer,
+  type PerspectiveCamera,
   type Material,
 } from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import type {
   BuildPiece,
   BuildRegion,
 } from '@/db/schemas/map-build-plan/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
+import { useThreeScene } from '@/hooks/use-three-scene';
 import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
 import {
   loadModelGeometry,
@@ -98,126 +93,23 @@ export function BuildPlan3DView({
   modelAssets?: Record<string, ModelAssetInfo>;
   focusPieceId?: string | null;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<Scene | null>(null);
-  const cameraRef = useRef<PerspectiveCamera | null>(null);
-  const rendererRef = useRef<WebGLRenderer | null>(null);
-  const controlsRef = useRef<OrbitControls | null>(null);
-  const gridRef = useRef<GridHelper | null>(null);
   const geometryRef = useRef<PlanGeometry | null>(null);
-  const needsRender = useRef(true);
-  const cameraInitialized = useRef(false);
-  const [contextLost, setContextLost] = useState(false);
+  const cameraInitialized = useRef<PerspectiveCamera | null>(null);
   const [resetKey, setResetKey] = useState(0);
-
-  useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(container.clientWidth || 1, container.clientHeight || 1);
-    container.appendChild(renderer.domElement);
-    console.log('[3D] renderer created', performance.now().toFixed(0));
-    const scene = new Scene();
-    scene.add(new AmbientLight(0xffffff, 0.7));
-    const sun = new DirectionalLight(0xffffff, 0.9);
-    sun.position.set(1, 2, 0.5);
-    scene.add(sun);
-    const grid = new GridHelper(1000, 10, 0x888888, 0xb0b0b0);
-    scene.add(grid);
-    const camera = new PerspectiveCamera(
-      50,
-      (container.clientWidth || 1) / (container.clientHeight || 1),
-      1,
-      100000
-    );
-    // A fresh camera starts unpositioned. Reset the flag so the geometry effect
-    // positions it. Without this, StrictMode's remount reuses the flag set by the
-    // discarded first camera, leaving the live camera at the origin (blank view).
-    cameraInitialized.current = false;
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    rendererRef.current = renderer;
-    sceneRef.current = scene;
-    cameraRef.current = camera;
-    controlsRef.current = controls;
-    gridRef.current = grid;
-    let interacting = false;
-    controls.addEventListener('start', () => {
-      interacting = true;
+  const { containerRef, getView, invalidate, contextLost, setContextLost } =
+    useThreeScene({
+      ambient: 0.7,
+      gridSize: 1000,
+      near: 1,
+      far: 100000,
+      resetKey,
     });
-    controls.addEventListener('end', () => {
-      interacting = false;
-    });
-    controls.addEventListener('change', () => {
-      needsRender.current = true;
-    });
-    let frame = 0;
-    const loop = () => {
-      frame = requestAnimationFrame(loop);
-      if (interacting || needsRender.current) {
-        controls.update();
-        renderer.render(scene, camera);
-        needsRender.current = false;
-      }
-    };
-    loop();
-    const observer = new ResizeObserver(() => {
-      const width = container.clientWidth || 1;
-      const height = container.clientHeight || 1;
-      renderer.setSize(width, height);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      needsRender.current = true;
-    });
-    observer.observe(container);
-    const onContextLost = (event: Event) => {
-      event.preventDefault();
-      console.log('[3D] context LOST', performance.now().toFixed(0));
-      setContextLost(true);
-    };
-    const onContextRestored = () => {
-      setContextLost(false);
-      needsRender.current = true;
-    };
-    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
-    renderer.domElement.addEventListener(
-      'webglcontextrestored',
-      onContextRestored
-    );
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      renderer.domElement.removeEventListener(
-        'webglcontextlost',
-        onContextLost
-      );
-      renderer.domElement.removeEventListener(
-        'webglcontextrestored',
-        onContextRestored
-      );
-      controls.dispose();
-      renderer.dispose();
-      // In dev, StrictMode double-invokes this effect (mount → cleanup → remount).
-      // Calling forceContextLoss() there makes the GPU lose the freshly re-created
-      // context, leaving the view blank. Skip it in dev; the tab-switch leak is
-      // recoverable with a hard refresh. In production StrictMode is off, so we
-      // force the loss to release the context immediately on tab switch.
-      if (!import.meta.env.DEV) renderer.forceContextLoss();
-      container.removeChild(renderer.domElement);
-      sceneRef.current = null;
-      cameraRef.current = null;
-      rendererRef.current = null;
-      controlsRef.current = null;
-      gridRef.current = null;
-    };
-  }, [resetKey]);
 
   useEffect(() => {
-    const scene = sceneRef.current;
-    const camera = cameraRef.current;
-    const grid = gridRef.current;
-    const controls = controlsRef.current;
+    const scene = getView()?.scene;
+    const camera = getView()?.camera;
+    const grid = getView()?.grid;
+    const controls = getView()?.controls;
     if (!scene || !camera || !grid || !controls) return;
     geometryRef.current?.dispose();
     const geometry = buildPlanGeometry(regions, map, scale, { baseplate });
@@ -248,14 +140,14 @@ export function BuildPlan3DView({
       const center = box.getCenter(new Vector3());
       const size = box.getSize(new Vector3());
       const radius = Math.max(size.x, size.y, size.z) / 2 || 1;
-      if (!cameraInitialized.current) {
+      if (cameraInitialized.current !== camera) {
         camera.position.set(
           center.x + radius * 1.4,
           center.y + radius * 1.2,
           center.z + radius * 1.4
         );
         controls.target.copy(center);
-        cameraInitialized.current = true;
+        cameraInitialized.current = camera;
       }
       camera.near = radius / 200;
       camera.far = radius * 100;
@@ -264,7 +156,7 @@ export function BuildPlan3DView({
       controls.maxDistance = radius * 8;
       grid.scale.setScalar(Math.max(radius * 4, 1));
     }
-    needsRender.current = true;
+    invalidate();
     return () => {
       for (const { mesh } of geometry.regionMeshes) scene.remove(mesh);
       if (geometry.baseplateMesh) scene.remove(geometry.baseplateMesh);
@@ -276,7 +168,16 @@ export function BuildPlan3DView({
       geometry.dispose();
       if (geometryRef.current === geometry) geometryRef.current = null;
     };
-  }, [regions, map, scale, baseplate, regionNames, resetKey]);
+  }, [
+    regions,
+    map,
+    scale,
+    baseplate,
+    regionNames,
+    resetKey,
+    getView,
+    invalidate,
+  ]);
 
   useEffect(() => {
     const geometry = geometryRef.current;
@@ -287,11 +188,11 @@ export function BuildPlan3DView({
       else if (selected === region.id) material.emissive.set('#1f1f1f');
       else material.emissive.set('#000000');
     }
-    needsRender.current = true;
-  }, [highlighted, selected]);
+    invalidate();
+  }, [highlighted, selected, invalidate]);
 
   useEffect(() => {
-    const scene = sceneRef.current;
+    const scene = getView()?.scene;
     if (!scene) return;
     const cell = scale && scale > 0 ? scale : DEFAULT_CELL_SIZE_MM;
     const { minX, minY } = getPlanOrigin(regions, map);
@@ -355,7 +256,7 @@ export function BuildPlan3DView({
         scene.add(mesh);
         meshes.push(mesh);
       }
-      needsRender.current = true;
+      invalidate();
     })();
     return () => {
       controller.abort();
@@ -366,12 +267,12 @@ export function BuildPlan3DView({
       }
       for (const geometry of geometries) geometry.dispose();
     };
-  }, [pieces, modelAssets, regions, map, scale, resetKey]);
+  }, [pieces, modelAssets, regions, map, scale, resetKey, getView, invalidate]);
 
   useEffect(() => {
     if (!focusPieceId) return;
-    const camera = cameraRef.current;
-    const controls = controlsRef.current;
+    const camera = getView()?.camera;
+    const controls = getView()?.controls;
     if (!camera || !controls) return;
     const piece = pieces.find((p) => p.id === focusPieceId);
     if (!piece) return;
@@ -386,8 +287,8 @@ export function BuildPlan3DView({
     const newDist = Math.min(dist, cell * 3);
     offset.normalize().multiplyScalar(newDist);
     camera.position.copy(center).add(offset);
-    needsRender.current = true;
-  }, [focusPieceId, pieces, regions, map, scale]);
+    invalidate();
+  }, [focusPieceId, pieces, regions, map, scale, getView, invalidate]);
 
   return (
     <div

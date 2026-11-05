@@ -18,8 +18,8 @@ import {
 import { useMemo, useRef, useState } from 'react';
 import { ulid } from 'ulidx';
 
-import BlockerDialog from '@/components/blocker-dialog';
 import { AssetPickerDialog } from '@/components/asset-picker-dialog';
+import BlockerDialog from '@/components/blocker-dialog';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -605,39 +605,41 @@ export function BuildPlanEditor({
                     {t`Library`}
                   </Button>
                   <Button
-                  type='button'
-                  size='sm'
-                  variant='outline'
-                  disabled={save.isPending}
-                  onClick={() => {
-                    const input = document.createElement('input');
-                    input.type = 'file';
-                    input.accept = '.glb,.stl';
-                    input.onchange = async () => {
-                      const file = input.files?.[0];
-                      if (!file) return;
-                      try {
-                        const formData = new FormData();
-                        formData.append('file', file);
-                        formData.append('folder', 'models');
-                        const uploaded = await uploadAsset({ data: formData });
-                        addPiece(uploaded.id);
-                        await queryClient.invalidateQueries(
-                          trpc.billOfMaterials.get.queryOptions({ mapId })
-                        );
-                      } catch (cause) {
-                        setError(
-                          cause instanceof Error
-                            ? cause.message
-                            : t`Upload failed`
-                        );
-                      }
-                    };
-                    input.click();
-                  }}>
-                  <Upload className='size-3.5' />
-                  {t`Import model`}
-                </Button>
+                    type='button'
+                    size='sm'
+                    variant='outline'
+                    disabled={save.isPending}
+                    onClick={() => {
+                      const input = document.createElement('input');
+                      input.type = 'file';
+                      input.accept = '.glb,.stl';
+                      input.onchange = async () => {
+                        const file = input.files?.[0];
+                        if (!file) return;
+                        try {
+                          const formData = new FormData();
+                          formData.append('file', file);
+                          formData.append('folder', 'models');
+                          const uploaded = await uploadAsset({
+                            data: formData,
+                          });
+                          addPiece(uploaded.id);
+                          await queryClient.invalidateQueries(
+                            trpc.billOfMaterials.get.queryOptions({ mapId })
+                          );
+                        } catch (cause) {
+                          setError(
+                            cause instanceof Error
+                              ? cause.message
+                              : t`Upload failed`
+                          );
+                        }
+                      };
+                      input.click();
+                    }}>
+                    <Upload className='size-3.5' />
+                    {t`Import model`}
+                  </Button>
                 </div>
               </div>
               <div className='space-y-1'>
