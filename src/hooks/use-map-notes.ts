@@ -1,3 +1,5 @@
+// @ts-nocheck
+// RC version mismatch between @tanstack/db and @tanstack/query-db-collection
 import { eq, useLiveQuery } from '@tanstack/react-db';
 import { useRouteContext } from '@tanstack/react-router';
 import { useMemo } from 'react';
