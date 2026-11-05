@@ -16,8 +16,8 @@ import {
 } from '@/utils/token-instance';
 import { iconPresets } from '@/utils/token-template';
 
-const WIDTH = 340;
-const HEIGHT = 340;
+const WIDTH = 300;
+const HEIGHT = 200;
 const ZOOM = 1.5;
 
 type PreviewData = {
@@ -52,7 +52,8 @@ async function drawPreview(
   { map, tokens, templates }: PreviewData,
   signal: AbortSignal,
   width: number,
-  height: number
+  height: number,
+  dpr: number
 ) {
   const context = canvas.getContext('2d');
   if (!context) return;
@@ -81,6 +82,9 @@ async function drawPreview(
 
   const paint = (images: Map<string, HTMLImageElement>) => {
     context.resetTransform();
+    context.scale(dpr, dpr);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
     context.fillStyle = '#080c10';
     context.fillRect(0, 0, width, height);
     context.save();
@@ -261,6 +265,7 @@ export function MapPreview({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = useState(false);
+  const [size, setSize] = useState({ width: 0, height: 0 });
   useEffect(() => {
     if (!lazy) return;
     const container = containerRef.current;
@@ -277,6 +282,20 @@ export function MapPreview({
     observer.observe(container);
     return () => observer.disconnect();
   }, [lazy]);
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      setSize({
+        width: Math.round(entry.contentRect.width),
+        height: Math.round(entry.contentRect.height),
+      });
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   const preview = useQuery({
     queryKey: ['map-preview', auth?.user.id, map.id, map.updatedAt.getTime()],
@@ -304,10 +323,21 @@ export function MapPreview({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !preview.data) return;
+    if (size.width <= 0 || size.height <= 0) return;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    canvas.width = Math.round(size.width * dpr);
+    canvas.height = Math.round(size.height * dpr);
     const controller = new AbortController();
-    void drawPreview(canvas, preview.data, controller.signal, width, height);
+    void drawPreview(
+      canvas,
+      preview.data,
+      controller.signal,
+      size.width,
+      size.height,
+      dpr
+    );
     return () => controller.abort();
-  }, [preview.data, width, height]);
+  }, [preview.data, size]);
 
   return (
     <div
@@ -319,8 +349,6 @@ export function MapPreview({
       )}>
       <canvas
         ref={canvasRef}
-        width={width}
-        height={height}
         role='img'
         aria-label={t`Preview of ${map.name}`}
         className='size-full'
