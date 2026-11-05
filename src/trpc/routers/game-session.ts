@@ -269,6 +269,7 @@ export const gameSessionRouter = router({
             present.has(member.userId) &&
             (member.role === 'owner' || member.role === 'gm')
         ),
+        presentUserIds: Array.from(present),
         members: sessionMembers,
       };
     });
