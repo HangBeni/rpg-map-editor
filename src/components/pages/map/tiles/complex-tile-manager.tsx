@@ -66,17 +66,6 @@ export function ComplexTileManager({
   const [pickerOpen, setPickerOpen] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
   const urls = useRef(new Set<string>());
-  const loadedValues = useRef<{
-    name: string;
-    category: string;
-    layers: {
-      x: number;
-      y: number;
-      width: number;
-      height: number;
-      rotation: number;
-    }[];
-  } | null>(null);
   const form = useAppForm({
     defaultValues: {
       name: tile?.name ?? '',
@@ -97,13 +86,6 @@ export function ComplexTileManager({
           rotation,
         })),
       };
-      if (
-        loadedValues.current &&
-        JSON.stringify(current) === JSON.stringify(loadedValues.current)
-      ) {
-        onClose();
-        return;
-      }
       try {
         const data = new FormData();
         data.set(
@@ -175,17 +157,6 @@ export function ComplexTileManager({
           })
         );
         if (controller.signal.aborted) return;
-        loadedValues.current = {
-          name: saved.name,
-          category: saved.category,
-          layers: loaded.map(({ x, y, width, height, rotation }) => ({
-            x,
-            y,
-            width,
-            height,
-            rotation,
-          })),
-        };
         form.setFieldValue('name', saved.name);
         form.setFieldValue('category', saved.category);
         form.setFieldValue('layers', loaded);

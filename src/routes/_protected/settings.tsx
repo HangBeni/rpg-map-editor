@@ -151,7 +151,7 @@ function RouteComponent() {
           <SettingsRow
             title={t`Username`}
             description={t`The unique handle you sign in with.`}
-            value={me.displayUsername ?? me.username}
+            value={me.displayUsername ?? me.username ?? undefined}
             action={
               <Button
                 type='button'

@@ -110,16 +110,33 @@ export const billOfMaterialsRouter = router({
           .for('update');
         if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id)))
           throw new TRPCError({ code: 'FORBIDDEN' });
+        const [existingPlan] = await tx
+          .select()
+          .from(mapBuildPlan)
+          .where(eq(mapBuildPlan.mapId, input.mapId));
+        const previousIds = new Set(
+          existingPlan?.pieces.map((piece) => piece.assetId) ?? []
+        );
         const assetIds = [
           ...new Set((input.pieces ?? []).map((p) => p.assetId)),
         ];
         if (assetIds.length) {
           const assets = await tx
-            .select({ id: asset.id, type: asset.type })
+            .select({
+              id: asset.id,
+              type: asset.type,
+              createdBy: asset.createdBy,
+            })
             .from(asset)
             .where(inArray(asset.id, assetIds));
           const valid = new Set(
-            assets.filter((a) => a.type === 'model').map((a) => a.id)
+            assets
+              .filter(
+                (a) =>
+                  a.type === 'model' &&
+                  (a.createdBy === ctx.auth.user.id || previousIds.has(a.id))
+              )
+              .map((a) => a.id)
           );
           if (assetIds.some((id) => !valid.has(id)))
             throw new TRPCError({
@@ -173,13 +190,19 @@ export const billOfMaterialsRouter = router({
         value: z.boolean(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       const set =
         input.axis === 'x' ? { fillsX: input.value } : { fillsY: input.value };
       const [row] = await db
         .update(asset)
         .set(set)
-        .where(eq(asset.id, input.assetId))
+        .where(
+          and(
+            eq(asset.id, input.assetId),
+            eq(asset.createdBy, ctx.auth.user.id),
+            eq(asset.type, 'model')
+          )
+        )
         .returning({
           id: asset.id,
           fillsX: asset.fillsX,

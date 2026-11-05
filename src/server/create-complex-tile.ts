@@ -14,7 +14,12 @@ import {
   removeStoredObject,
   removeUnusedComplexTileAsset,
 } from '@/server/asset-lifecycle';
-import { formatS3Url, getPresignedUrl, putObject } from '@/storage/minio';
+import {
+  formatS3Url,
+  getPresignedUrl,
+  getS3Key,
+  putObject,
+} from '@/storage/minio';
 import { getComplexTileBounds } from '@/utils/complex-tile';
 import { getI18n } from '@/utils/lingui/i18n.server';
 
@@ -78,6 +83,7 @@ export const createComplexTile = createServerFn({ method: 'POST' })
     } else {
       assetId = ulid();
     }
+    const revision = ulid();
     const sources: Array<{ key: string; body: Buffer; mimeType: string }> = [];
     // Decode sequentially to bound peak memory for multi-file uploads.
     for (const [index, layer] of data.layers.entries()) {
@@ -89,7 +95,7 @@ export const createComplexTile = createServerFn({ method: 'POST' })
       }
       const body = Buffer.from(await file.arrayBuffer());
       sources.push({
-        key: `tiles/${assetId}/layers/${index}`,
+        key: `tiles/${assetId}/${revision}/layers/${index}`,
         body,
         mimeType: file.type,
       });
@@ -135,7 +141,7 @@ export const createComplexTile = createServerFn({ method: 'POST' })
       .composite(overlays)
       .webp({ quality: 90 })
       .toBuffer();
-    const key = `tiles/${assetId}.webp`;
+    const key = `tiles/${assetId}/${revision}/preview.webp`;
     const uploadedKeys: string[] = [];
     let created: {
       width: number;
@@ -165,6 +171,7 @@ export const createComplexTile = createServerFn({ method: 'POST' })
     let previewUrl;
     let replacedLayerKeys: string[] = [];
     let replacedAssetId: string | null = null;
+    let replacedPreviewKey: string | null = null;
     try {
       // Resolve the preview before committing so URL failures cannot report a saved tile as failed.
       previewUrl = await getPresignedUrl(key);
@@ -202,7 +209,15 @@ export const createComplexTile = createServerFn({ method: 'POST' })
             previous.complexLayout?.map((layer) => layer.key) ?? [];
           previousAssetId = previous.assetId;
         }
+        let previousPreviewKey: string | null = null;
         if (data.id && previousAssetId) {
+          const [previousAsset] = await tx
+            .select({ url: asset.url })
+            .from(asset)
+            .where(eq(asset.id, previousAssetId));
+          previousPreviewKey = previousAsset
+            ? getS3Key(previousAsset.url)
+            : null;
           await tx
             .update(asset)
             .set({
@@ -252,19 +267,21 @@ export const createComplexTile = createServerFn({ method: 'POST' })
               .returning();
         if (!tile)
           throw new Error(i18n.t(msg`Failed to save the complex tile`));
-        return { tile, previousLayerKeys, previousAssetId };
+        return { tile, previousLayerKeys, previousAssetId, previousPreviewKey };
       });
       created = saved.tile;
       replacedLayerKeys = saved.previousLayerKeys;
       replacedAssetId = saved.previousAssetId;
+      replacedPreviewKey = saved.previousPreviewKey;
     } catch (error) {
       await Promise.all(uploadedKeys.map(removeStoredObject));
       throw error;
     }
     await Promise.all(
-      replacedLayerKeys
-        .filter((k) => !k.startsWith(`tiles/${assetId}/`))
-        .map(removeStoredObject)
+      [
+        ...replacedLayerKeys,
+        ...(replacedPreviewKey ? [replacedPreviewKey] : []),
+      ].map(removeStoredObject)
     );
     if (replacedAssetId && replacedAssetId !== assetId) {
       await removeUnusedComplexTileAsset(replacedAssetId);

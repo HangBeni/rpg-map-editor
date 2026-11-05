@@ -44,15 +44,16 @@ export async function removeStoredObject(key: string) {
 }
 
 export async function removeUnusedComplexTileAsset(assetId: string | null) {
-  await removeUnusedAsset(assetId, (key, id) => key.startsWith(`tiles/${id}.`));
-}
-
-export async function removeUnusedGmHelperAsset(assetId: string | null) {
   await removeUnusedAsset(
     assetId,
     (key, id) =>
-      key.startsWith(`gm-helpers/${id}.`) ||
-      key.startsWith(`assets/gmhelper/${id}.`)
+      key.startsWith(`tiles/${id}.`) || key.startsWith(`tiles/${id}/`)
+  );
+}
+
+export async function removeUnusedGmHelperAsset(assetId: string | null) {
+  await removeUnusedAsset(assetId, (key, id) =>
+    key.startsWith(`gm-helpers/${id}.`)
   );
 }
 

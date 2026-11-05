@@ -140,6 +140,10 @@ function stripToPositionNormal(source: BufferGeometry): BufferGeometry {
     return new BufferGeometry();
   }
   if (!nonIndexed.getAttribute('normal')) nonIndexed.computeVertexNormals();
+  for (const name of Object.keys(nonIndexed.attributes)) {
+    if (name !== 'position' && name !== 'normal')
+      nonIndexed.deleteAttribute(name);
+  }
   return nonIndexed;
 }
 

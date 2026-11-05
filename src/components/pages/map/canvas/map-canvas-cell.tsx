@@ -23,7 +23,13 @@ export const EMPTY_GM_HELPERS: GmHelperNote[] = [];
 function getRegionStyle(cell: ParsedCell): CSSProperties {
   const region = cell.region;
   if (!region) {
-    return { objectFit: 'cover' };
+    return {
+      width: '100%',
+      height: '100%',
+      left: 0,
+      top: 0,
+      objectFit: 'cover',
+    };
   }
   return {
     width: `${region.width * 100}%`,
