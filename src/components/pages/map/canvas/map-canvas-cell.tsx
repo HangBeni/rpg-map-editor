@@ -29,6 +29,7 @@ function getRegionStyle(cell: ParsedCell): CSSProperties {
       left: 0,
       top: 0,
       objectFit: 'cover',
+      transform: cell.rotation ? `rotate(${cell.rotation}deg)` : undefined,
     };
   }
   return {

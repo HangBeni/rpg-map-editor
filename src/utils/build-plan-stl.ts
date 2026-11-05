@@ -175,7 +175,11 @@ export async function buildPieceStlBlob(
   scale: number | null
 ): Promise<Blob> {
   const cell = scale && scale > 0 ? scale : DEFAULT_CELL_SIZE_MM;
-  const model = await loadModelGeometry(asset);
+  const model = await loadModelGeometry({
+    ...asset,
+    fillsX: piece.fillsX ?? asset.fillsX,
+    fillsY: piece.fillsY ?? asset.fillsY,
+  });
   if (!model)
     throw new Error('Model could not be loaded or exceeds the triangle limit');
   try {

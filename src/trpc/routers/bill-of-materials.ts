@@ -1,7 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
-import { z } from 'zod';
 
 import { db } from '@/db';
 import { hasMapWriteAccess } from '@/db/access';
@@ -181,35 +180,6 @@ export const billOfMaterialsRouter = router({
         return row!;
       });
       return saved;
-    }),
-  setFillsAxis: protectedProcedure
-    .input(
-      z.object({
-        assetId: z.string(),
-        axis: z.enum(['x', 'y']),
-        value: z.boolean(),
-      })
-    )
-    .mutation(async ({ input, ctx }) => {
-      const set =
-        input.axis === 'x' ? { fillsX: input.value } : { fillsY: input.value };
-      const [row] = await db
-        .update(asset)
-        .set(set)
-        .where(
-          and(
-            eq(asset.id, input.assetId),
-            eq(asset.createdBy, ctx.auth.user.id),
-            eq(asset.type, 'model')
-          )
-        )
-        .returning({
-          id: asset.id,
-          fillsX: asset.fillsX,
-          fillsY: asset.fillsY,
-        });
-      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
-      return row;
     }),
   suggest: protectedProcedure
     .input(suggestBuildPlanSchema)

@@ -514,6 +514,12 @@ msgstr "Kattints a térképre a teljes csempe elhelyezéséhez."
 msgid "Click or drag on the map to paint."
 msgstr "Kattints vagy húzd az egeret a térképen a festéshez."
 
+msgid "Clone"
+msgstr "Másolás"
+
+msgid "Clone map"
+msgstr "Térkép másolása"
+
 msgid "Clone sheet"
 msgstr "Lap másolása"
 
@@ -558,6 +564,9 @@ msgstr "Nem sikerült hozzáadni a térképet"
 
 msgid "Could not change role"
 msgstr "Nem sikerült megváltoztatni a szerepet"
+
+msgid "Could not clone map"
+msgstr "A térképet nem lehet másolni"
 
 msgid "Could not copy invite link"
 msgstr "Nem sikerült másolni a meghívólinket"
@@ -940,9 +949,6 @@ msgstr "Kizárás"
 msgid "Excluded"
 msgstr "Kizárva"
 
-msgid "Excluded from sheet"
-msgstr "Kihagyva a lapból"
-
 msgid "Expand value to textarea"
 msgstr "Érték kibővítése szövegdobozba"
 
@@ -1234,9 +1240,6 @@ msgstr "{name} beszámítása az elemjegyzékbe"
 msgid "Included"
 msgstr "Beleszámít"
 
-msgid "Included in sheet"
-msgstr "Szerepel a lapon"
-
 msgid "Included regions"
 msgstr "Beszámított területek"
 
@@ -1392,6 +1395,9 @@ msgstr "A térkép túllépi az előnézet korlátját."
 
 msgid "Map ID"
 msgstr "Térképazonosító"
+
+msgid "Map name"
+msgstr "Térkép neve"
 
 msgid "Map not found"
 msgstr "A térkép nem található"
@@ -1935,6 +1941,9 @@ msgstr "Hang lejátszása"
 msgid "Play for players"
 msgstr "Lejátszás a játékosoknál"
 
+msgid "Play maps cannot be cloned"
+msgstr "Játszott térképet nem lehet másolni"
+
 msgid "Play maps use session membership and cannot be shared individually"
 msgstr "A játéktérképek a munkamenet-tagságot használják, és nem oszthatók meg egyénileg"
 
@@ -2157,6 +2166,9 @@ msgstr "Token eltávolítása?"
 
 msgid "Rename asset"
 msgstr "Eszköz átnevezése"
+
+msgid "Rename map"
+msgstr "Térkép átnevezése"
 
 msgid "Reorder ability"
 msgstr "Képesség átrendezése"

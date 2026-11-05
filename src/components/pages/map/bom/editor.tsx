@@ -375,15 +375,16 @@ export function BuildPlanEditor({
       ),
     });
   };
-  const setFillsAxis = useMutation(
-    trpc.billOfMaterials.setFillsAxis.mutationOptions({
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: trpc.billOfMaterials.get.queryKey({ mapId }),
-        });
-      },
-    })
-  );
+  const setFillsAxis = (id: string, axis: 'x' | 'y', value: boolean) => {
+    change({
+      ...plan,
+      pieces: plan.pieces.map((piece) =>
+        piece.id === id
+          ? { ...piece, [axis === 'x' ? 'fillsX' : 'fillsY']: value }
+          : piece
+      ),
+    });
+  };
   const modelGroups = useMemo(
     () => groupBuildPieces(plan.pieces),
     [plan.pieces]
@@ -745,19 +746,19 @@ export function BuildPlanEditor({
                           const selAsset = selPiece
                             ? modelAssets[selPiece.assetId]
                             : undefined;
-                          if (!selAsset) return null;
+                          if (!selPiece || !selAsset) return null;
                           return (
                             <div className='mt-2 space-y-1'>
                               <label className='flex items-center gap-2 text-xs'>
                                 <input
                                   type='checkbox'
-                                  checked={selAsset.fillsX}
+                                  checked={selPiece.fillsX ?? selAsset.fillsX}
                                   onChange={(e) =>
-                                    setFillsAxis.mutate({
-                                      assetId: selAsset.id,
-                                      axis: 'x',
-                                      value: e.target.checked,
-                                    })
+                                    setFillsAxis(
+                                      selPiece.id,
+                                      'x',
+                                      e.target.checked
+                                    )
                                   }
                                 />
                                 {t`Fill X (stretch to edge)`}
@@ -765,13 +766,13 @@ export function BuildPlanEditor({
                               <label className='flex items-center gap-2 text-xs'>
                                 <input
                                   type='checkbox'
-                                  checked={selAsset.fillsY}
+                                  checked={selPiece.fillsY ?? selAsset.fillsY}
                                   onChange={(e) =>
-                                    setFillsAxis.mutate({
-                                      assetId: selAsset.id,
-                                      axis: 'y',
-                                      value: e.target.checked,
-                                    })
+                                    setFillsAxis(
+                                      selPiece.id,
+                                      'y',
+                                      e.target.checked
+                                    )
                                   }
                                 />
                                 {t`Fill Y (stretch to edge)`}

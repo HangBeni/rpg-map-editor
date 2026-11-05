@@ -530,6 +530,12 @@ msgstr "Click on the map to place the full tile."
 msgid "Click or drag on the map to paint."
 msgstr "Click or drag on the map to paint."
 
+msgid "Clone"
+msgstr "Clone"
+
+msgid "Clone map"
+msgstr "Clone map"
+
 msgid "Clone sheet"
 msgstr "Clone sheet"
 
@@ -574,6 +580,9 @@ msgstr "Could not add map"
 
 msgid "Could not change role"
 msgstr "Could not change role"
+
+msgid "Could not clone map"
+msgstr "Could not clone map"
 
 msgid "Could not copy invite link"
 msgstr "Could not copy invite link"
@@ -956,9 +965,6 @@ msgstr "Exclude"
 msgid "Excluded"
 msgstr "Excluded"
 
-msgid "Excluded from sheet"
-msgstr "Excluded from sheet"
-
 msgid "Expand value to textarea"
 msgstr "Expand value to textarea"
 
@@ -1250,9 +1256,6 @@ msgstr "Include {name} in parts list"
 msgid "Included"
 msgstr "Included"
 
-msgid "Included in sheet"
-msgstr "Included in sheet"
-
 msgid "Included regions"
 msgstr "Included regions"
 
@@ -1408,6 +1411,9 @@ msgstr "Map exceeds the preview limit."
 
 msgid "Map ID"
 msgstr "Map ID"
+
+msgid "Map name"
+msgstr "Map name"
 
 msgid "Map not found"
 msgstr "Map not found"
@@ -1951,6 +1957,9 @@ msgstr "Play audio"
 msgid "Play for players"
 msgstr "Play for players"
 
+msgid "Play maps cannot be cloned"
+msgstr "Play maps cannot be cloned"
+
 msgid "Play maps use session membership and cannot be shared individually"
 msgstr "Play maps use session membership and cannot be shared individually"
 
@@ -2173,6 +2182,9 @@ msgstr "Remove token?"
 
 msgid "Rename asset"
 msgstr "Rename asset"
+
+msgid "Rename map"
+msgstr "Rename map"
 
 msgid "Reorder ability"
 msgstr "Reorder ability"

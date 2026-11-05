@@ -196,16 +196,31 @@ export function BuildPlan3DView({
     if (!scene) return;
     const cell = scale && scale > 0 ? scale : DEFAULT_CELL_SIZE_MM;
     const { minX, minY } = getPlanOrigin(regions, map);
-    const assetIds = new Set(pieces.map((p) => p.assetId));
-    const assets = [...assetIds]
-      .map((id) => modelAssets[id])
-      .filter((a): a is ModelAssetInfo => !!a);
+    const modelKey = (piece: BuildPiece) =>
+      `${piece.assetId}:${piece.fillsX}:${piece.fillsY}`;
+    const assets = new Map(
+      pieces.flatMap((piece) => {
+        const asset = modelAssets[piece.assetId];
+        return asset
+          ? [
+              [
+                modelKey(piece),
+                {
+                  ...asset,
+                  fillsX: piece.fillsX ?? asset.fillsX,
+                  fillsY: piece.fillsY ?? asset.fillsY,
+                },
+              ] as const,
+            ]
+          : [];
+      })
+    );
     const controller = new AbortController();
     const meshes: Mesh[] = [];
     const geometries: ModelGeometry[] = [];
     (async () => {
       const geometryMap = new Map<string, ModelGeometry>();
-      for (const asset of assets) {
+      for (const [key, asset] of assets) {
         if (controller.signal.aborted) return;
         try {
           const geometry = await loadModelGeometry(asset);
@@ -214,7 +229,7 @@ export function BuildPlan3DView({
             return;
           }
           if (geometry) {
-            geometryMap.set(asset.id, geometry);
+            geometryMap.set(key, geometry);
             geometries.push(geometry);
           }
         } catch (err) {
@@ -224,7 +239,7 @@ export function BuildPlan3DView({
       if (controller.signal.aborted) return;
       let totalTriangles = 0;
       for (const piece of pieces) {
-        const geometry = geometryMap.get(piece.assetId);
+        const geometry = geometryMap.get(modelKey(piece));
         if (!geometry) {
           // Fallback: show a placeholder box so the piece is visible.
           const size = Math.min(piece.width, piece.length) * cell;

@@ -31,7 +31,6 @@ export const tokenTemplateCustomGroupItemSchema = z.object({
   key: z.string().default(''),
   value: z.string().default(''),
   order: z.number().int().nonnegative().default(0),
-  exclude: z.boolean().default(false),
 });
 
 export const tokenTemplateCustomGroupSchema = z.object({

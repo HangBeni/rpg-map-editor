@@ -126,6 +126,9 @@ async function drawPreview(
       if (image) {
         const region = cell.region;
         const cropSize = Math.min(image.naturalWidth, image.naturalHeight);
+        context.save();
+        context.translate(cell.x + 0.5, cell.y + 0.5);
+        context.rotate(((cell.rotation ?? 0) * Math.PI) / 180);
         context.drawImage(
           image,
           region
@@ -136,11 +139,12 @@ async function drawPreview(
             : (image.naturalHeight - cropSize) / 2,
           region ? image.naturalWidth / region.width : cropSize,
           region ? image.naturalHeight / region.height : cropSize,
-          cell.x,
-          cell.y,
+          -0.5,
+          -0.5,
           1,
           1
         );
+        context.restore();
       } else if (cell.character || cell.assetId) {
         context.fillStyle = cell.color;
         context.fillRect(cell.x, cell.y, 1, 1);

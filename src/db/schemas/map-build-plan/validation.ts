@@ -51,6 +51,8 @@ export const buildPieceSchema = z.object({
   length: z.number().int().positive().max(100).default(1),
   rotation: z.number().min(0).max(360).default(0),
   scale: z.number().min(0.01).max(100).default(1),
+  fillsX: z.boolean().optional(),
+  fillsY: z.boolean().optional(),
 });
 export type BuildPiece = z.infer<typeof buildPieceSchema>;
 

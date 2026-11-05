@@ -4,20 +4,8 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { useLingui } from '@lingui/react/macro';
-import {
-  Boxes,
-  Eye,
-  EyeOff,
-  ListPlus,
-  Maximize2,
-  Minimize2,
-  Plus,
-} from 'lucide-react';
-import {
-  type ButtonHTMLAttributes,
-  type ReactNode,
-  useState,
-} from 'react';
+import { Boxes, ListPlus, Maximize2, Minimize2, Plus } from 'lucide-react';
+import { type ButtonHTMLAttributes, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import type {
@@ -27,7 +15,6 @@ import type {
 } from '@/db/schemas/token-template/validation';
 import { tokenTemplateFormSchema } from '@/db/schemas/token-template/validation';
 import { cn } from '@/utils';
-import { useFieldContext } from '@/utils/form-context';
 import { withForm } from '@/utils/form';
 import {
   tokenTypeAccentClasses,
@@ -324,7 +311,7 @@ function CustomGroupRow({
           onMoveDown={onMoveDown}
           onMoveUp={onMoveUp}
         />
-        <div className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-1.5 gap-x-2 @lg:col-span-3 @lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto_auto]'>
+        <div className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-1.5 gap-x-2 @lg:col-span-3 @lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]'>
           <div className='relative col-span-full min-w-0 @lg:col-span-1'>
             <form.AppField
               name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].key`}>
@@ -372,50 +359,9 @@ function CustomGroupRow({
               <Minimize2 className='size-3.5' />
             )}
           </Button>
-          <form.AppField
-            name={`metadata.customGroups[${groupIndex}].items[${itemIndex}].exclude`}>
-            {() => (
-              <BooleanIconField
-                activeIcon={<EyeOff className='size-3.5' />}
-                activeLabel={t`Excluded from sheet`}
-                inactiveIcon={<Eye className='size-3.5' />}
-                inactiveLabel={t`Included in sheet`}
-              />
-            )}
-          </form.AppField>
         </div>
         <IconButton label={t`Remove row`} onClick={onRemove} />
       </div>
     </div>
-  );
-}
-
-function BooleanIconField({
-  activeIcon,
-  activeLabel,
-  inactiveIcon,
-  inactiveLabel,
-}: {
-  activeIcon: ReactNode;
-  activeLabel: string;
-  inactiveIcon: ReactNode;
-  inactiveLabel: string;
-}) {
-  const field = useFieldContext<boolean>();
-  const active = !!field.state.value;
-  const label = active ? activeLabel : inactiveLabel;
-
-  return (
-    <Button
-      aria-label={label}
-      aria-pressed={active}
-      title={label}
-      type='button'
-      variant='ghost'
-      size='icon'
-      onClick={() => field.handleChange(!active)}
-      className='size-8 shrink-0 text-muted-foreground hover:bg-accent hover:text-accent-foreground'>
-      {active ? activeIcon : inactiveIcon}
-    </Button>
   );
 }

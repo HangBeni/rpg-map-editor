@@ -124,7 +124,7 @@ export function groupBuildPieces(pieces: BuildPiece[]) {
   >();
   for (const piece of pieces) {
     const size = Math.min(piece.width, piece.length) * piece.scale;
-    const key = `${piece.assetId}:${size}`;
+    const key = `${piece.assetId}:${size}:${piece.fillsX}:${piece.fillsY}`;
     const existing = groups.get(key);
     if (existing) existing.count++;
     else groups.set(key, { key, size, count: 1, piece });

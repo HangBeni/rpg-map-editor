@@ -118,7 +118,12 @@ export function useMapTileStroke({
     }
     const current = terrainCellByPosition.get(key);
     if (tileTool === 'erase' && !current) return;
-    const next = tileTool === 'erase' ? null : activeTile;
+    const next =
+      tileTool === 'erase'
+        ? null
+        : activeTile?.kind === 'texture'
+          ? { ...activeTile, rotation: tileRotation }
+          : activeTile;
     if (!next && tileTool !== 'erase') return;
     const change: TileStrokeChange = {
       x: position.x,

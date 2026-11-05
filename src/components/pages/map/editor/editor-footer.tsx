@@ -343,7 +343,7 @@ export function EditorToolbar({
               <div className='grid grid-cols-4 place-items-center gap-1'>
                 {viewButtons(false)}
               </div>
-              {showMapShare || showClone && (
+              {(showMapShare || showClone) && (
                 <>
                   <Separator className='bg-border' />
                   <div className='flex justify-center gap-1'>
@@ -372,7 +372,7 @@ export function EditorToolbar({
           aria-label={t`Map view`}>
           {viewButtons(true)}
         </div>
-        {showMapShare || showClone && (
+        {(showMapShare || showClone) && (
           <div className='pxl-panel flex shrink-0 items-center gap-1 rounded-xl border border-border bg-popover p-1 shadow-lg'>
             {showClone && <CloneButton mapId={mapId} />}
             {showMapShare && <SharePopover mapId={mapId} />}
