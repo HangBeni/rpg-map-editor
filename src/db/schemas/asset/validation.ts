@@ -8,6 +8,12 @@ export const assetSchema = createSelectSchema(asset);
 
 export type Asset = z.infer<typeof assetSchema>;
 
+/** Model metadata for previews/exports; `url` is a temporary signed URL. */
+export type ModelAssetInfo = Pick<
+  Asset,
+  'id' | 'url' | 'mimeType' | 'width' | 'depth' | 'height' | 'fillsX' | 'fillsY'
+>;
+
 export const assetUpsertSchema = z.object({
   id: z.string().min(1).optional(),
   type: assetTypeSchema.default('link'),

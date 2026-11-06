@@ -16,12 +16,11 @@ import {
   getBuildBoundary,
   getBuildRegionColor,
 } from '@/utils/bill-of-materials';
+import type { BuildMode } from '@/utils/editor-types';
 import { MAP_CELL_SIZE } from '@/utils/map-grid';
 import { getTileCells } from '@/utils/tile-data';
 
 import { BuildRegionToolbar } from './build-region-toolbar';
-
-export type BuildMode = 'select' | 'draw' | 'remove' | 'place';
 
 // Fields canvas editing can change; undo snapshots restore exactly these.
 type RegionSnapshot = Pick<

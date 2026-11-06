@@ -21,7 +21,6 @@ import {
 } from '@/components/ui/popover';
 import { cn } from '@/utils';
 
-/** Multi-select badge variants via cva. */
 const multiSelectVariants = cva('m-1 rounded-sm', {
   variants: {
     variant: {
@@ -42,14 +41,12 @@ interface MultiSelectProps
   extends
     React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof multiSelectVariants> {
-  /** Options to display: label, value, optional icon. */
   options: {
     label: string;
     value: string;
     icon?: React.ComponentType<{ className?: string }>;
   }[];
 
-  /** Called with the new selected values. */
   onValueChange: (value: string[]) => void;
 
   /** Default selected values (uncontrolled mode). */
@@ -58,7 +55,6 @@ interface MultiSelectProps
   /** Selected values (controlled mode); `onValueChange` must update this. */
   value?: string[];
 
-  /** Placeholder when nothing is selected. */
   placeholder?: string;
 
   /** Max items to show before summarizing the rest. */
@@ -67,16 +63,13 @@ interface MultiSelectProps
   /** Make the popover modal (blocks outside interaction). */
   modalPopover?: boolean;
 
-  /** Render as a child of the trigger. */
   asChild?: boolean;
 
-  /** Extra class names. */
   className?: string;
 
-  /** Show a search input to filter options. */
   enableSearch?: boolean;
 
-  /** Search text for server-side filtering; disables client-side filtering. */
+  /** When provided, the caller filters options; built-in filtering is disabled. */
   onSearchChange?: (value: string) => void;
 }
 

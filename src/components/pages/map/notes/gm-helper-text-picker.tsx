@@ -12,10 +12,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
-/**
- * Lets the GM note form load the body of a previously uploaded text asset
- * (Settings → Assets → GM helpers) instead of retyping it.
- */
 export function GmHelperTextPicker({
   open,
   onOpenChange,

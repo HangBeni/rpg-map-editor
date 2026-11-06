@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { updateNameSchema } from '@/db/schemas/auth/validation';
+import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import { useAppForm } from '@/utils/form';
 
 interface UpdateNameDialogProps {
@@ -59,13 +60,7 @@ export function UpdateNameDialog({
     },
   });
 
-  useEffect(() => {
-    // Re-validate on language change so error messages are shown in the
-    // correct language (TanStack Form doesn't re-render on language change).
-    if (form.state.submissionAttempts) {
-      form.validate('submit');
-    }
-  }, [form, i18n.locale, form.validate, form.state.submissionAttempts]);
+  useFormLocaleValidation(form, i18n.locale);
 
   useEffect(() => {
     if (!open) form.reset();

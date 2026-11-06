@@ -10,9 +10,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Loader } from '@/components/ui/loader';
+import type { ModelAssetInfo } from '@/db/schemas/asset/validation';
 import { useThreeScene, type ThreeScene } from '@/hooks/use-three-scene';
 import type { InventoryItem } from '@/trpc/routers/asset';
-import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
 import {
   loadModelGeometry,
   type ModelGeometry,

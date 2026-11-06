@@ -18,7 +18,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { uploadAsset, type UploadFolder } from '@/server/upload-asset';
+import { uploadAsset } from '@/server/upload-asset';
+import type { UploadFolder } from '@/utils/asset-category';
 
 type UploadResult = { id: string; mimeType: string; ext: string };
 

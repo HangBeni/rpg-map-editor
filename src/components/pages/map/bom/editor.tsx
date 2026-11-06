@@ -33,6 +33,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { ModelAssetInfo } from '@/db/schemas/asset/validation';
 import {
   saveBuildPlanSchema,
   type BuildPiece,
@@ -41,16 +42,16 @@ import {
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { exportBuildPlan } from '@/server/export-build-plan';
 import { uploadAsset } from '@/server/upload-asset';
-import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
 import { getBuildRectangleCells } from '@/utils/bill-of-materials';
 import type { BomLine, Plan } from '@/utils/bill-of-materials';
 import { groupBuildPieces } from '@/utils/build-plan-models';
 import { buildPieceStlBlob } from '@/utils/build-plan-stl';
+import type { BuildMode } from '@/utils/editor-types';
 import { useAppForm } from '@/utils/form';
 import { cn } from '@/utils/index';
 
 import { BuildPlan3DView } from './build-plan-3d-view';
-import { BuildRegionPreview, type BuildMode } from './build-region-preview';
+import { BuildRegionPreview } from './build-region-preview';
 import { BuildPlanParts } from './parts';
 import { BuildPlanRegions } from './regions';
 import { useBuildPlanPresentation } from './use-build-plan-presentation';
@@ -153,7 +154,7 @@ export function BuildPlanEditor({
       }
     },
   });
-  const presentation = useBuildPlanPresentation(plan, suggestions, 0);
+  const presentation = useBuildPlanPresentation(plan, suggestions);
   const { allRegions, mapLabels, scale, bom, warnings, attentionCount } =
     presentation;
   const region = allRegions.find((candidate) => candidate.id === selected);

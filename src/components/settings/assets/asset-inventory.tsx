@@ -6,7 +6,7 @@ import {
   useSearch,
 } from '@tanstack/react-router';
 import { Layers, Plus, Upload } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { Loader } from '@/components/ui/loader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import type { InventoryItem } from '@/trpc/routers/asset';
 import type { AssetCategory } from '@/utils/asset-category';
 import { useAppForm } from '@/utils/form';
@@ -356,11 +357,7 @@ function AssetRenameDialog({
     },
   });
 
-  useEffect(() => {
-    if (form.state.submissionAttempts) {
-      form.validate('submit');
-    }
-  }, [form, i18n.locale, form.validate, form.state.submissionAttempts]);
+  useFormLocaleValidation(form, i18n.locale);
 
   return (
     <Dialog

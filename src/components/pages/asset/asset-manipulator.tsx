@@ -22,9 +22,8 @@ type Rotation = 0 | 90 | 180 | 270;
 type CropRect = { h: number; w: number; x: number; y: number };
 
 /**
- * What the manipulated image is applied to. `asset` keeps the existing
- * behavior (new asset row only); the other targets re-point the avatar or
- * token icon at the new asset.
+ * Asset/token/template targets create a new asset, optionally attaching it
+ * as an icon. Avatar edits replace the user's image URL without an asset row.
  */
 export type ManipulatorTarget =
   | { assetId: string; type: 'asset' }

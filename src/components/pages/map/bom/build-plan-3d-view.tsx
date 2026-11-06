@@ -13,13 +13,13 @@ import {
   type Material,
 } from 'three';
 
+import type { ModelAssetInfo } from '@/db/schemas/asset/validation';
 import type {
   BuildPiece,
   BuildRegion,
 } from '@/db/schemas/map-build-plan/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { useThreeScene } from '@/hooks/use-three-scene';
-import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
 import {
   loadModelGeometry,
   pieceMatrix,
@@ -241,7 +241,6 @@ export function BuildPlan3DView({
       for (const piece of pieces) {
         const geometry = geometryMap.get(modelKey(piece));
         if (!geometry) {
-          // Fallback: show a placeholder box so the piece is visible.
           const size = Math.min(piece.width, piece.length) * cell;
           const box = new BoxGeometry(
             piece.width * cell,

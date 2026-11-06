@@ -57,12 +57,6 @@ export async function removeUnusedGmHelperAsset(assetId: string | null) {
   );
 }
 
-export async function removeUnusedModelAsset(assetId: string | null) {
-  await removeUnusedAsset(assetId, (key, id) =>
-    key.startsWith(`models/${id}.`)
-  );
-}
-
 async function removeUnusedAsset(
   assetId: string | null,
   removable: (key: string, id: string) => boolean

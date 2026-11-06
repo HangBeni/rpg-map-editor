@@ -38,7 +38,6 @@ type DropzoneCommonProps = Omit<
   handleOnDrop: (acceptedFiles: FileList | null) => void;
 };
 
-// Allow preview and remove button props only when multiple is false
 type DropzoneProps = DropzoneCommonProps &
   (
     | {

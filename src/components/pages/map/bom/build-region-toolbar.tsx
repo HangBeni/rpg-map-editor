@@ -27,9 +27,8 @@ import {
 import type { BuildRegion } from '@/db/schemas/map-build-plan/validation';
 import { cn } from '@/utils';
 import { getBuildRegionColor } from '@/utils/bill-of-materials';
+import type { BuildMode } from '@/utils/editor-types';
 import { MAP_CELL_SIZE } from '@/utils/map-grid';
-
-import type { BuildMode } from './build-region-preview';
 
 export function BuildRegionToolbar({
   region,

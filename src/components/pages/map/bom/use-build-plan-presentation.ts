@@ -19,8 +19,7 @@ import {
 
 export function useBuildPlanPresentation(
   plan: Plan,
-  suggestions: BuildRegion[],
-  sparePercent: number
+  suggestions: BuildRegion[]
 ) {
   const { i18n } = useLingui();
   const allRegions = useMemo(
@@ -45,10 +44,7 @@ export function useBuildPlanPresentation(
       ),
     [allRegions, plan.scale]
   );
-  const bom = useMemo(
-    () => computeBom(plan.regions, { sparePercent }),
-    [plan.regions, sparePercent]
-  );
+  const bom = useMemo(() => computeBom(plan.regions), [plan.regions]);
   const regionsById = useMemo(
     () => new Map(allRegions.map((item) => [item.id, item])),
     [allRegions]

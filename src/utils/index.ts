@@ -63,14 +63,6 @@ export const formatMaskedNumber = (value: number | null | undefined) => {
   return value.toLocaleString(i18n.locale, { maximumFractionDigits: 0 });
 };
 
-export function isSameDate(date1: Date, date2: Date) {
-  return (
-    date1.getFullYear() === date2.getFullYear() &&
-    date1.getMonth() === date2.getMonth() &&
-    date1.getDate() === date2.getDate()
-  );
-}
-
 export function isInReadonlyArray<T>(values: readonly T[], item: T) {
   return values.includes(item);
 }

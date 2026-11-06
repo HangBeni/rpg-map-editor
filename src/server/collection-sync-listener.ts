@@ -26,7 +26,6 @@ const state: SyncState = (globalForSync.collectionSync ??= {
   stopped: false,
 });
 
-// Waiters blocked on the listener becoming live (see waitForCollectionSyncReady).
 const readyWaiters = new Set<() => void>();
 
 function setReady(ready: boolean) {
@@ -38,11 +37,9 @@ function setReady(ready: boolean) {
 }
 
 /**
- * Resolve once this instance's LISTEN connection is live, so a caller can take an
- * initial snapshot that no subsequent change can outrun. Resolves `false`
- * without waiting when the listener is in a failed/backoff state (no active
- * connect), so a broken connection never blocks a subscription; times out if a
- * connect hangs.
+ * Wait for an in-flight LISTEN connection before taking the initial snapshot.
+ * Returns false when no connection attempt is running or the timeout elapses;
+ * subscriptions can still start and receive a reset after reconnection.
  */
 export function waitForCollectionSyncReady(
   timeoutMs = 5_000

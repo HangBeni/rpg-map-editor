@@ -14,11 +14,8 @@ import { cn } from '@/utils';
 type PickerType = 'image' | 'audio';
 
 /**
- * Lets the GM note form reuse a previously uploaded picture or audio asset
- * (Settings → Assets) instead of re-uploading it.
- *
- * Images are multi-select (a note can hold several pictures); audio is
- * single-select (a note holds one track).
+ * Notes accept several pictures but one audio track. Selecting audio commits
+ * immediately; image selection stays open for additional choices.
  */
 export function GmHelperAssetPicker({
   type,

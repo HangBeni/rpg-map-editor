@@ -22,8 +22,8 @@ interface MapNotesCollectionOptions {
  * TanStack DB collection of notes on a map. Mirrors `note.listForMap` and
  * refreshes on `map:{id}:notes`. Mutations are optimistic: transaction rows are
  * pushed to the tRPC mutation; other clients pick it up via the channel.
- * Visibility filtering happens client-side, so the collection holds all notes
- * the user may read.
+ * Server queries enforce visibility; the UI additionally filters cached rows
+ * for the current role.
  */
 function createMapNotesCollection({
   mapId,

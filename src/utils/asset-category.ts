@@ -1,28 +1,28 @@
-import { getS3Key } from '@/storage/minio';
+import { getS3Key } from '@/storage/object-key';
 
+export const ASSET_UPLOAD_FOLDERS = {
+  tiles: { prefix: 'assets/tiles/', category: 'tile' },
+  tokens: { prefix: 'assets/tokens/', category: 'token' },
+  backgrounds: { prefix: 'assets/backgrounds/', category: 'background' },
+  models: { prefix: 'assets/models/', category: 'model' },
+  audio: { prefix: 'assets/audio/', category: 'audio' },
+  gmHelpers: { prefix: 'assets/gmhelper/', category: 'gmHelper' },
+} as const;
+
+export type UploadFolder = keyof typeof ASSET_UPLOAD_FOLDERS;
 export type AssetCategory =
-  | 'tile'
-  | 'token'
-  | 'background'
-  | 'model'
-  | 'audio'
-  | 'gmHelper';
+  (typeof ASSET_UPLOAD_FOLDERS)[UploadFolder]['category'];
 
 /**
- * Derive the inventory category(ies) an asset belongs to from its storage key.
- * New uploads land in per-category folders under `assets/`; legacy keys keep
- * resolving via the dual-prefix mapping so nothing breaks. A bare `assets/`
- * key is ambiguous (tokens and backgrounds both used it) so it maps to both.
+ * Classify a stored S3 URI, including legacy keys that have not been moved.
+ * Bare `assets/` keys predate separate token/background folders and match both.
  */
 export function getAssetCategory(url: string): AssetCategory[] {
   const key = getS3Key(url) ?? '';
-  if (key.startsWith('assets/tiles/')) return ['tile'];
-  if (key.startsWith('assets/tokens/')) return ['token'];
-  if (key.startsWith('assets/backgrounds/')) return ['background'];
-  if (key.startsWith('assets/models/')) return ['model'];
-  if (key.startsWith('assets/audio/')) return ['audio'];
-  if (key.startsWith('assets/gmhelper/')) return ['gmHelper'];
-  // Legacy prefixes (pre-restructure keys that were never re-keyed).
+  const folder = Object.values(ASSET_UPLOAD_FOLDERS).find(({ prefix }) =>
+    key.startsWith(prefix)
+  );
+  if (folder) return [folder.category];
   if (key.startsWith('tiles/')) return ['tile'];
   if (key.startsWith('models/')) return ['model'];
   if (key.startsWith('gm-helpers/')) return ['gmHelper'];

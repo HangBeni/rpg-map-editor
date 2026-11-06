@@ -218,10 +218,7 @@ export const sessionScreenRouter = router({
         ? joinPresence(currentMapId, ctx.auth.user.id, signal, input.clientId)
         : undefined;
       try {
-        // Wait until this instance is LISTENing before the first snapshot, so a
-        // change committed during the connection window can't be missed. Skips
-        // the wait (no added latency) when the listener is already live or is in
-        // a failed/backoff state.
+        // Close the initial LISTEN race when possible; reconnection also sends a reset.
         await waitForCollectionSyncReady();
         yield { kind: 'refresh' as const, channel: null as string | null };
         for await (const { channel } of events) {

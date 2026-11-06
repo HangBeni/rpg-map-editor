@@ -420,9 +420,7 @@ export const tokenRouter = router({
         }
       }
 
-      // Controls the write path: position/gridSize changes go through
-      // withMapSessionActivity (which triggers the notification trigger),
-      // other changes go through withMapBounds.
+      // Position/footprint edits need bounds checks; other edits only refresh session activity.
       const positionChanged =
         (input.posX !== undefined && input.posX !== existingToken.posX) ||
         (input.posY !== undefined && input.posY !== existingToken.posY) ||

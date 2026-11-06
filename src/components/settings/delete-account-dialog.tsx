@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { type Dispatch, type SetStateAction, useEffect } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
 
 import { authClient } from '@/auth-client';
@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { currentUserDeleteSchema } from '@/db/schemas/auth/validation';
+import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import { getAuthClientErrorMessage } from '@/utils/auth-client-utils';
 import { useAppForm } from '@/utils/form';
 
@@ -62,13 +63,7 @@ export function DeleteAccountDialog({
     },
   });
 
-  useEffect(() => {
-    // Re-validate on language change so error messages are shown in the
-    // correct language (TanStack Form doesn't re-render on language change).
-    if (form.state.submissionAttempts) {
-      form.validate('submit');
-    }
-  }, [form, i18n.locale, form.validate, form.state.submissionAttempts]);
+  useFormLocaleValidation(form, i18n.locale);
 
   return (
     <Dialog

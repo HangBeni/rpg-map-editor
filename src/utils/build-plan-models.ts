@@ -10,8 +10,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+import type { ModelAssetInfo } from '@/db/schemas/asset/validation';
 import type { BuildPiece } from '@/db/schemas/map-build-plan/validation';
-import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
 
 export const MAX_TRIANGLES_PER_MODEL = 100_000;
 export const MAX_TOTAL_TRIANGLES = 500_000;
@@ -24,10 +24,10 @@ export type ModelGeometry = {
 };
 
 /**
- * Fetch and parse a GLB or STL model, then normalize it: centered at the
- * origin, sitting on y=0, scaled so its max footprint is 1 (unit cell).
- * Keeps only position and normal (triangulated); drops the model if it
- * exceeds the per-model triangle cap.
+ * Load a GLB/STL centered on X/Z with its base at Y=0. The longest footprint
+ * axis becomes one cell; fill flags stretch their axes to one cell independently.
+ * Returns null for unsupported/empty/over-budget geometry or HTTP failures;
+ * network and parser errors propagate. Callers must dispose a returned model.
  */
 export async function loadModelGeometry(
   asset: ModelAssetInfo
@@ -92,10 +92,8 @@ export async function loadModelGeometry(
 }
 
 /**
- * Computes the transform matrix for a placed piece: positioned at the center
- * of its width×length footprint, rotated around Y, and scaled to fit the
- * footprint while keeping the model's aspect ratio. Map x -> three.js x,
- * map y -> three.js z, Y-up.
+ * Place normalized geometry at the footprint center using its shorter side
+ * and the piece scale. Map X/Y become Three.js X/Z; height is Y-up.
  */
 export function pieceMatrix(
   piece: BuildPiece,
@@ -111,8 +109,6 @@ export function pieceMatrix(
     new Vector3(0, 1, 0),
     (piece.rotation * Math.PI) / 180
   );
-  // The model is normalized to 1×1 footprint, so scale by the limiting
-  // dimension of the target footprint to keep the aspect ratio.
   const s = Math.min(piece.width, piece.length) * cellSize * piece.scale;
   return new Matrix4().compose(position, quaternion, new Vector3(s, s, s));
 }
@@ -156,9 +152,7 @@ function normalizeToCell(
   const box = geometry.boundingBox!;
   const size = box.getSize(new Vector3());
   const footprint = Math.max(size.x, size.z) || 1;
-  // X: stretch to 1 if fillsX, else uniform scale.
-  // Z (map Y): stretch to 1 if fillsY, else uniform scale.
-  // Y (height): always uniform to keep height proportional.
+  // Fill flags affect the footprint only; height keeps the uniform scale.
   const sx = fillsX ? 1 / (size.x || 1) : 1 / footprint;
   const sz = fillsY ? 1 / (size.z || 1) : 1 / footprint;
   geometry.scale(sx, 1 / footprint, sz);

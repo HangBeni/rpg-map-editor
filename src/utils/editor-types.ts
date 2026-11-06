@@ -1,3 +1,5 @@
+export type BuildMode = 'select' | 'draw' | 'remove' | 'place';
+
 export type EditorTool =
   | 'brush'
   | 'erase'

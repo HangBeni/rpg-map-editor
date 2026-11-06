@@ -15,18 +15,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import type { UploadFolder } from '@/server/upload-asset';
 import { cn } from '@/utils';
-import type { AssetCategory } from '@/utils/asset-category';
-
-const FOLDER_TO_CATEGORY: Record<UploadFolder, AssetCategory> = {
-  tiles: 'tile',
-  tokens: 'token',
-  backgrounds: 'background',
-  models: 'model',
-  audio: 'audio',
-  gmHelpers: 'gmHelper',
-};
+import {
+  ASSET_UPLOAD_FOLDERS,
+  type UploadFolder,
+} from '@/utils/asset-category';
 
 const IMAGE_FOLDERS: UploadFolder[] = ['tiles', 'tokens', 'backgrounds'];
 
@@ -52,7 +45,7 @@ export function AssetPickerDialog({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
 
-  const category = FOLDER_TO_CATEGORY[folder];
+  const category = ASSET_UPLOAD_FOLDERS[folder].category;
   const isImage = IMAGE_FOLDERS.includes(folder);
 
   const inventory = useQuery(trpc.asset.inventory.queryOptions());

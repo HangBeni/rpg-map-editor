@@ -5,6 +5,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
 import { hasMapWriteAccess } from '@/db/access';
 import { asset, map, mapChunk, mapBuildPlan } from '@/db/schema';
+import type { ModelAssetInfo } from '@/db/schemas/asset/validation';
 import {
   buildPlanInputSchema,
   saveBuildPlanSchema,
@@ -16,17 +17,6 @@ import { getPresignedUrl, getS3Key } from '@/storage/minio';
 
 import { protectedProcedure, router } from '../init';
 import { getTileAssetUrls } from './map-read';
-
-export type ModelAssetInfo = {
-  id: string;
-  url: string;
-  mimeType: string | null;
-  width: number | null;
-  depth: number | null;
-  height: number | null;
-  fillsX: boolean;
-  fillsY: boolean;
-};
 
 async function getModelAssets(
   assetIds: string[]
@@ -145,11 +135,7 @@ export const billOfMaterialsRouter = router({
               ),
             });
         }
-        const [previous] = await tx
-          .select()
-          .from(mapBuildPlan)
-          .where(eq(mapBuildPlan.mapId, input.mapId));
-        if ((previous?.version ?? 0) !== input.expectedVersion)
+        if ((existingPlan?.version ?? 0) !== input.expectedVersion)
           throw new TRPCError({
             code: 'CONFLICT',
             message: ctx.i18n.t(
@@ -162,7 +148,7 @@ export const billOfMaterialsRouter = router({
           pieces: input.pieces ?? [],
           version: input.expectedVersion + 1,
         };
-        const [row] = previous
+        const [row] = existingPlan
           ? await tx
               .update(mapBuildPlan)
               .set(values)

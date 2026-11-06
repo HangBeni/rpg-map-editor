@@ -9,35 +9,14 @@ import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
 import { asset } from '@/db/schema';
 import { formatS3Url, putObject, removeObject } from '@/storage/minio';
+import {
+  ASSET_UPLOAD_FOLDERS,
+  type UploadFolder,
+} from '@/utils/asset-category';
 import { getI18n } from '@/utils/lingui/i18n.server';
 
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const MAX_DIMENSION = 4096;
-
-/**
- * Bucket folders uploads may land in. Each maps to a per-category folder under
- * `assets/` so the inventory can derive an asset's category from its key.
- * Legacy keys (bare `assets/`, `tiles/`, `models/`, `gm-helpers/`) are never
- * re-keyed; they keep resolving via getAssetCategory's dual-prefix mapping.
- */
-const UPLOAD_FOLDERS = [
-  'tiles',
-  'tokens',
-  'backgrounds',
-  'models',
-  'audio',
-  'gmHelpers',
-] as const;
-export type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
-
-const FOLDER_KEYS: Record<UploadFolder, string> = {
-  tiles: 'assets/tiles',
-  tokens: 'assets/tokens',
-  backgrounds: 'assets/backgrounds',
-  models: 'assets/models',
-  audio: 'assets/audio',
-  gmHelpers: 'assets/gmhelper',
-};
 
 const IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -60,12 +39,9 @@ const MAX_AUDIO_SIZE = 16 * 1024 * 1024;
 const MAX_TEXT_SIZE = 50 * 1024;
 
 /**
- * Upload an image, audio (MP3/WAV), a 3D model (GLB/STL), or a text note
- * (MD/TXT, GM helpers only) and record it as an `asset` row. The file travels
- * as multipart FormData (never through tRPC JSON) and is streamed to RustFS;
- * the returned asset id is what callers link to a map. Model bounding boxes
- * are measured client-side and passed as `width`/`depth`/`height` so placed
- * pieces auto-fit to one map cell.
+ * Accept multipart media and return the asset ID callers attach to content.
+ * File contents are buffered for signature/image checks before storage. Model dimensions are
+ * client-supplied native units; a map ID only gates GM-helper uploads.
  */
 export const uploadAsset = createServerFn({ method: 'POST' })
   .validator((data: unknown) => {
@@ -79,7 +55,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
     const rawFolder = data.get('folder');
     const folder: UploadFolder =
       typeof rawFolder === 'string' &&
-      (UPLOAD_FOLDERS as readonly string[]).includes(rawFolder)
+      Object.hasOwn(ASSET_UPLOAD_FOLDERS, rawFolder)
         ? (rawFolder as UploadFolder)
         : 'backgrounds';
     const rawMapId = data.get('mapId');
@@ -117,8 +93,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
 
     const { file, folder, mapId, name, width, depth, height } = data;
     if (!file.size) throw new Error(i18n.t(msg`Choose a non-empty file`));
-    // A map is optional: uploads from a map keep their map tag and need GM
-    // access; uploads from the settings inventory are ungrouped.
+    // A helper's map ID authorizes the upload; the asset itself remains user-owned.
     if (folder === 'gmHelpers' && mapId) {
       const role = await getMapAccessRole(mapId, session.user.id);
       if (role !== 'owner' && role !== 'gm')
@@ -177,7 +152,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
         );
     }
     if (modelExt) {
-      // GLB header: magic "glTF" at bytes 0-3, then version and length.
+      // This is a signature check; model parsing happens in the preview/export loader.
       const isGlb = body.toString('ascii', 0, 4) === 'glTF';
       const isStl =
         body.toString('ascii', 0, 5) === 'solid' ||
@@ -224,7 +199,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
                 : textExt === 'txt'
                   ? 'text/plain'
                   : file.type;
-    const key = `${FOLDER_KEYS[folder]}/${id}.${ext}`;
+    const key = `${ASSET_UPLOAD_FOLDERS[folder].prefix}${id}.${ext}`;
     await putObject(key, body, mimeType);
 
     try {

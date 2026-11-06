@@ -33,6 +33,7 @@ import {
   getTokenTemplateFormValues,
   tokenTemplateFormSchema,
 } from '@/db/schemas/token-template/validation';
+import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { useTokenTemplatePresence } from '@/hooks/use-token-template-presence';
 import type { TemplatePresencePeer } from '@/server/presence';
@@ -199,14 +200,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     }
   };
 
-  const submissionAttempts = form.state.submissionAttempts;
-  // Revalidate the form after a locale change if it was already submitted,
-  // so the error messages update to the new language.
-  useEffect(() => {
-    if (submissionAttempts) {
-      form.validate('submit');
-    }
-  }, [form, i18n.locale, submissionAttempts]);
+  useFormLocaleValidation(form, i18n.locale);
   return (
     <>
       <form.Form

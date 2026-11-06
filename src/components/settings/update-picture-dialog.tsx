@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import { updateAvatar } from '@/server/update-avatar';
 import { useAppForm } from '@/utils/form';
 
@@ -72,13 +73,7 @@ export function UpdatePictureDialog({
     },
   });
 
-  useEffect(() => {
-    // Re-validate on language change so error messages are shown in the
-    // correct language (TanStack Form doesn't re-render on language change).
-    if (form.state.submissionAttempts) {
-      form.validate('submit');
-    }
-  }, [form, i18n.locale, form.validate, form.state.submissionAttempts]);
+  useFormLocaleValidation(form, i18n.locale);
 
   useEffect(() => {
     if (!open) form.reset();

@@ -2,10 +2,7 @@ import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { publishCollectionChange } from './collection-sync';
 
-// In-process presence state. Assumes a single server instance; multi-instance
-// deployments would need a shared store (e.g. Redis) for presence.
-// Stored on globalThis so HMR re-evaluation doesn't
-// wipe active sessions.
+// shortcut: presence is process-local; use a shared store before running multiple instances.
 type PresencePeer = {
   userId: string;
   clientId?: string;
@@ -17,6 +14,7 @@ const globalForPresence = globalThis as typeof globalThis & {
   presenceSubscriptions?: Map<string, Map<symbol, PresencePeer>>;
 };
 
+// Preserve active subscriptions across development HMR.
 const subscriptions = (globalForPresence.presenceSubscriptions ??= new Map());
 
 const channel = (key: string) => `presence:${key}`;
@@ -100,7 +98,7 @@ export function joinTemplatePresence(
   );
 }
 
-/** One entry per user; multiple tabs merge, keeping the strongest signal. */
+/** Merge tabs by user: any editing tab marks the user editing; field names are unioned. */
 export function listTemplatePresence(
   templateId: string
 ): TemplatePresencePeer[] {

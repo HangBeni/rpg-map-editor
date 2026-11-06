@@ -79,7 +79,6 @@ export function AssetTileGrid({
   const tilesQuery = useQuery(trpc.tileDefinition.list.queryOptions());
   const tiles = useMemo(() => tilesQuery.data ?? [], [tilesQuery.data]);
 
-  // Assets that are not referenced by any tile definition
   const tileAssetIds = useMemo(
     () => new Set(tiles.map((t) => t.assetId).filter(Boolean)),
     [tiles]

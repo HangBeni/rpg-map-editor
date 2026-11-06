@@ -25,12 +25,11 @@ interface DateFieldProps extends ComponentProps<typeof Popover> {
   disabled?: boolean;
   calendarProps?: Omit<
     Partial<ComponentProps<typeof Calendar>>,
-    'mode' | 'selected' | 'onSelect' // These fields cannot be overridden
+    'mode' | 'selected' | 'onSelect'
   >;
   optional?: boolean;
 }
 
-// Computed once at module load; the 15-year window won't change during a session.
 const END_MONTH = new Date(new Date().getFullYear() + 15, 11, 31);
 
 export function DateField(props: DateFieldProps) {
@@ -82,9 +81,7 @@ export function DateField(props: DateFieldProps) {
             }}
             locale={calendarLocale}
             captionLayout='dropdown'
-            // End month must be set because caption layout is set to dropdown
-            // See: https://daypicker.dev/api/interfaces/PropsBase#captionlayout
-            // As a workaround, it is set to the end of the year 15 years from the current date
+            // Let the year dropdown offer future dates rather than stopping at this year.
             endMonth={END_MONTH}
             defaultMonth={field.state.value}
             autoFocus

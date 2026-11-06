@@ -2,11 +2,11 @@ import { BoxGeometry, Mesh, MeshLambertMaterial } from 'three';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+import type { ModelAssetInfo } from '@/db/schemas/asset/validation';
 import type {
   BuildPiece,
   BuildRegion,
 } from '@/db/schemas/map-build-plan/validation';
-import type { ModelAssetInfo } from '@/trpc/routers/bill-of-materials';
 import {
   getBuildBoundary,
   getBuildRegionColor,
@@ -14,7 +14,7 @@ import {
 
 import { loadModelGeometry } from './build-plan-models';
 
-// D&D 5e standard grid: 1 cell = 1 inch = 25 mm
+// Physical print scale defaults to 25 mm per map cell.
 export const DEFAULT_CELL_SIZE_MM = 25;
 const WALL_HEIGHT_MM = 5;
 const PANEL_HEIGHT_MM = 3;
@@ -48,9 +48,8 @@ export function getPlanOrigin(regions: BuildRegion[], map: MapBounds) {
 }
 
 /**
- * Builds the printable geometry of the included build regions.
- * Map x -> x, map y -> z, height -> y (three.js is Y-up).
- * Overlapping regions are merged geometrically, not boolean-unioned.
+ * Build region meshes in millimetres: map X/Y become Three.js X/Z, height is Y.
+ * Joined boxes keep internal faces; overlapping regions are not boolean-unioned.
  */
 export function buildPlanGeometry(
   regions: BuildRegion[],

@@ -24,19 +24,11 @@ import { protectedProcedure, router } from '../init';
 
 export const syncRouter = router({
   /**
-   * Subscription that streams refetch-channel change notifications to
-   * the client. Row changes include a key so collections can fetch one row
-   * through an authorized query. Other changes reload the authorized list.
-   * The first event has a null channel and triggers a fresh list after
-   * connect or reconnect. Map subscriptions also receive presence snapshots.
-   *
-   * @input mapId Optional map to subscribe to. When set, only events for
-   *        that map (plus global channels) are forwarded and access is
-   *        checked. When omitted, global channels are forwarded.
-   * @input templateId Optional token template to subscribe to for editing
-   *        presence. The subscriber receives templatePresence snapshots.
-   * @yields An event with the channel name and, for presence changes on a
-   *        subscribed map or template, the current presence list.
+   * Send invalidations, never row contents: clients re-read through authorized
+   * queries; an optional key identifies one row. A null channel requests a full
+   * refresh on connect or listener reset.
+   * Optional map/template IDs require access and register presence; map events
+   * are scoped to the selected map and GM-only channels require owner/GM access.
    */
   listen: protectedProcedure
     .input(syncListenInputSchema)
@@ -76,9 +68,7 @@ export const syncRouter = router({
         ? `presence:${templateKey(input.templateId)}`
         : undefined;
       try {
-        // Wait until this instance is LISTENing before the first snapshot, so a
-        // change committed during the connection window can't be missed. Skips
-        // the wait when the listener is already live or in a failed/backoff state.
+        // Close the initial LISTEN race when possible; reconnection also sends a reset.
         await waitForCollectionSyncReady();
         yield {
           channel: null,

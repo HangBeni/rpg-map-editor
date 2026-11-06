@@ -56,7 +56,3 @@ export function getTokenTemplatesCollection({
     )
   );
 }
-
-export type TokenTemplatesCollection = ReturnType<
-  typeof getTokenTemplatesCollection
->;
