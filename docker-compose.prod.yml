@@ -55,6 +55,8 @@ services:
       RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:?Set S3_ACCESS_KEY_ID}
       RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY}
       RUSTFS_CONSOLE_ENABLE: 'false'
+      # Browser fetches presigned S3 URLs cross-origin; allow the app origin.
+      RUSTFS_CORS_ALLOWED_ORIGINS: https://${APP_DOMAIN:?Set APP_DOMAIN}
     volumes:
       - rustfs_data:/data/rustfs0
     healthcheck:
