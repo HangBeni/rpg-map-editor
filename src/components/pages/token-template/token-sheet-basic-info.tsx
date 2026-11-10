@@ -266,7 +266,7 @@ export function IconPresetField({
     form.setFieldValue('iconAssetId', null);
   };
   return (
-    <div className='relative grid gap-3'>
+    <div className='relative grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3'>
       <button
         type='button'
         data-token-type={tokenType}
@@ -306,6 +306,7 @@ export function IconPresetField({
         variant='outline'
         size='sm'
         disabled={uploading}
+        className='w-full'
         onClick={() => setPickerOpen(true)}>
         <FolderOpen className='size-4' />
         {t`Choose from library`}

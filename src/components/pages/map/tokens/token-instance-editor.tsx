@@ -394,7 +394,7 @@ export function TokenInstanceEditor({
               <section
                 className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-6 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'
                 aria-label={t`Identity`}>
-                <div className='grid min-w-0 gap-6 @lg:grid-cols-[10rem_minmax(0,1fr)]'>
+                <div className='grid min-w-0 gap-6 @lg:grid-cols-[12rem_minmax(0,1fr)]'>
                   <form.Subscribe
                     selector={(state) => state.values.iconAssetId}>
                     {(iconAssetId) => {
@@ -439,7 +439,7 @@ export function TokenInstanceEditor({
                       );
                     }}
                   </form.Subscribe>
-                  <div className='min-w-0 order-2 @lg:order-1'>
+                  <div className='order-2 min-w-0 @lg:order-1'>
                     <div className='grid gap-4 sm:grid-cols-2'>
                       <form.AppField name='nameOverride'>
                         {({ TextField }) => (
