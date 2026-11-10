@@ -1635,6 +1635,9 @@ msgstr "No abilities yet. Add attacks, spells, or features."
 msgid "No abilities yet. Add one to get started."
 msgstr "No abilities yet. Add one to get started."
 
+msgid "No active session available or you are not invited"
+msgstr "No active session available or you are not invited"
+
 msgid "No assets found"
 msgstr "No assets found"
 
@@ -2967,6 +2970,12 @@ msgstr "Updated {updated}"
 
 msgid "Updating fog…"
 msgstr "Updating fog…"
+
+msgid "Upgrade"
+msgstr "Upgrade"
+
+msgid "Upgrade to a full account"
+msgstr "Upgrade to a full account"
 
 msgid "Upload"
 msgstr "Upload"

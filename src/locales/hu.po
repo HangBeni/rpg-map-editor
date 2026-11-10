@@ -1619,6 +1619,9 @@ msgstr "Még nincsenek képességek. Adj hozzá támadást, varázslatot vagy m�
 msgid "No abilities yet. Add one to get started."
 msgstr "Még nincsenek képességek. Adj hozzá egyet a kezdéshez."
 
+msgid "No active session available or you are not invited"
+msgstr "Nincs elérhető aktív munkamenet, vagy nem hívtak meg"
+
 msgid "No assets found"
 msgstr "Nem található eszköz"
 
@@ -2951,6 +2954,12 @@ msgstr "Frissítve: {updated}"
 
 msgid "Updating fog…"
 msgstr "Köd frissítése…"
+
+msgid "Upgrade"
+msgstr "Teljes fiók"
+
+msgid "Upgrade to a full account"
+msgstr "Frissítés teljes értékű fiókra"
 
 msgid "Upload"
 msgstr "Feltöltés"
