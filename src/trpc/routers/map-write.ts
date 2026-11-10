@@ -9,7 +9,6 @@ import { db } from '@/db';
 import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
 import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
 import { retrySerializationFailure } from '@/db/retry';
-import { copyMapContent } from '@/db/session-duplicate';
 import {
   asset,
   map,
@@ -31,6 +30,7 @@ import {
   tileStrokeSchema,
   type TileStrokeChange,
 } from '@/db/schemas/tile-definition/validation';
+import { copyMapContent } from '@/db/session-duplicate';
 import { MAP_BOUNDS_ERROR } from '@/utils/map-bounds';
 import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
 
