@@ -26,11 +26,7 @@ import {
   startSessionInputSchema,
   switchSessionMapInputSchema,
 } from '@/db/schemas/game-session/validation';
-import {
-  joinSession,
-  lockSession,
-  requireSessionAccess,
-} from '@/db/session-access';
+import { lockSession, requireSessionAccess } from '@/db/session-access';
 import { deleteGameSession } from '@/db/session-cleanup';
 import { duplicateAsPlayMap } from '@/db/session-duplicate';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
@@ -419,11 +415,6 @@ export const gameSessionRouter = router({
     .input(sessionInputSchema)
     .mutation(({ ctx, input }) =>
       deleteGameSession(input.sessionId, ctx.auth.user.id)
-    ),
-  join: protectedProcedure
-    .input(sessionInputSchema)
-    .mutation(({ ctx, input }) =>
-      joinSession(input.sessionId, ctx.auth.user.id)
     ),
   invite: protectedProcedure
     .input(inviteSessionInputSchema)

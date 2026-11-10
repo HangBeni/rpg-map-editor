@@ -39,7 +39,12 @@ export async function withMapSessionActivity<T>(
   });
 }
 
-/** Call within the activity transaction, before locking any maps; reads and presence must never call it. A missing result denies the write. */
+/**
+ * Call inside a transaction, before locking any maps: locks the session row
+ * and, if it is not expired, refreshes lastActivityAt/expiresAt. Returns the
+ * updated row, or null when the session is missing or expired (deny the write).
+ * Reads and presence must never call it.
+ */
 export async function touchSession(tx: DbTransaction, sessionId: string) {
   const [locked] = await tx
     .select({ id: gameSession.id })
