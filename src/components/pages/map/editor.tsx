@@ -1,5 +1,6 @@
 import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
+import { useRouteContext } from '@tanstack/react-router';
 
 import { Button } from '@/components/ui/button';
 import { isMapPlacementWithinBounds } from '@/utils/map-bounds';
@@ -38,6 +39,7 @@ export default function MapEditor(props: MapEditorProps) {
     onSessionTileVisibilityChange,
   } = props;
   const { t } = useLingui();
+  const { auth } = useRouteContext({ from: '/_protected' });
   const {
     boundsErrorOpen,
     closeBoundsError,
@@ -336,7 +338,7 @@ export default function MapEditor(props: MapEditorProps) {
             )}
           </main>
 
-          {map?.accessRole !== 'player' && (
+          {map?.accessRole !== 'player' && !auth?.user.isAnonymous && (
             <DraggablesSidebar {...tileLibraryProps} playMode={playMode} />
           )}
         </div>

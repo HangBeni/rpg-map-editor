@@ -17,6 +17,7 @@ export default function SignOutButton() {
   return (
     <Button
       type='button'
+      aria-label={t`Sign out`}
       variant='outline'
       size={isMobile ? 'icon' : 'default'}
       onClick={async () => {

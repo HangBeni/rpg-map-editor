@@ -254,6 +254,9 @@ msgstr "All types"
 msgid "All your changes will be lost if you proceed."
 msgstr "All your changes will be lost if you proceed."
 
+msgid "Allow guests"
+msgstr "Allow guests"
+
 msgid "Allow pop-ups to print the parts list."
 msgstr "Allow pop-ups to print the parts list."
 
@@ -461,6 +464,9 @@ msgstr "Choose a cell to place a GM note"
 msgid "Choose a cell to place the token"
 msgstr "Choose a cell to place the token"
 
+msgid "Choose a display name to join this session."
+msgstr "Choose a display name to join this session."
+
 msgid "Choose a folder and a file to upload."
 msgstr "Choose a folder and a file to upload."
 
@@ -575,14 +581,29 @@ msgstr "Copied"
 msgid "Copy as text"
 msgstr "Copy as text"
 
+msgid "Copy guest link"
+msgstr "Copy guest link"
+
+msgid "Copy link"
+msgstr "Copy link"
+
 msgid "Could not add map"
 msgstr "Could not add map"
+
+msgid "Could not change guest access"
+msgstr "Could not change guest access"
 
 msgid "Could not change role"
 msgstr "Could not change role"
 
+msgid "Could not check guest access. Please try again."
+msgstr "Could not check guest access. Please try again."
+
 msgid "Could not clone map"
 msgstr "Could not clone map"
+
+msgid "Could not copy guest link"
+msgstr "Could not copy guest link"
 
 msgid "Could not copy invite link"
 msgstr "Could not copy invite link"
@@ -607,6 +628,9 @@ msgstr "Could not export parts list"
 
 msgid "Could not invite users"
 msgstr "Could not invite users"
+
+msgid "Could not join session. Please try again."
+msgstr "Could not join session. Please try again."
 
 msgid "Could not load session members"
 msgstr "Could not load session members"
@@ -1064,6 +1088,9 @@ msgstr "Fog of war"
 msgid "Folder"
 msgstr "Folder"
 
+msgid "Footprint on the grid"
+msgstr "Footprint on the grid"
+
 msgid "Footprint: {width} × {height} cells"
 msgstr "Footprint: {width} × {height} cells"
 
@@ -1159,6 +1186,12 @@ msgstr "Group revealed"
 
 msgid "Group your stats, skills, and traits."
 msgstr "Group your stats, skills, and traits."
+
+msgid "Guest"
+msgstr "Guest"
+
+msgid "Guest link copied"
+msgstr "Guest link copied"
 
 msgid "Height"
 msgstr "Height"
@@ -1289,6 +1322,15 @@ msgstr "Invite users to every map in this session."
 msgid "Item name"
 msgstr "Item name"
 
+msgid "Join as a guest"
+msgstr "Join as a guest"
+
+msgid "Join session"
+msgstr "Join session"
+
+msgid "Joined session successfully!"
+msgstr "Joined session successfully!"
+
 msgid "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 msgstr "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 
@@ -1318,6 +1360,9 @@ msgstr "Light"
 
 msgid "Limit: {MAX_FOG_TILES}"
 msgstr "Limit: {MAX_FOG_TILES}"
+
+msgid "Link"
+msgstr "Link"
 
 msgid "listeners ready"
 msgstr "listeners ready"
@@ -1378,6 +1423,9 @@ msgstr "Manage access to your account."
 
 msgid "Manage assets"
 msgstr "Manage assets"
+
+msgid "Manage members"
+msgstr "Manage members"
 
 msgid "Manage regions"
 msgstr "Manage regions"
@@ -1755,9 +1803,6 @@ msgstr "Only map owners and GMs can paint tiles"
 
 msgid "Only map owners and GMs can upload helper media"
 msgstr "Only map owners and GMs can upload helper media"
-
-msgid "Only map owners can perform this action"
-msgstr "Only map owners can perform this action"
 
 msgid "Only map owners, GMs, and players can add notes"
 msgstr "Only map owners, GMs, and players can add notes"
@@ -2586,6 +2631,9 @@ msgstr "Sign Up"
 msgid "Sign up to start building your maps"
 msgstr "Sign up to start building your maps"
 
+msgid "Signing out and rejoining creates a new guest identity."
+msgstr "Signing out and rejoining creates a new guest identity."
+
 msgid "Size"
 msgstr "Size"
 
@@ -2769,6 +2817,9 @@ msgstr "This session expired on {0}. Its play maps are no longer accessible."
 msgid "This session has expired or is no longer available to you."
 msgstr "This session has expired or is no longer available to you."
 
+msgid "This session is unavailable or does not allow guests."
+msgstr "This session is unavailable or does not allow guests."
+
 msgid "This site is under active development. Sorry for any inconvenience."
 msgstr "This site is under active development. Sorry for any inconvenience."
 
@@ -2865,9 +2916,6 @@ msgstr "Too long context to show players"
 #. placeholder {0}: bom.parts
 msgid "Total parts: {0}"
 msgstr "Total parts: {0}"
-
-msgid "Twenty-sided die drawn with typographic characters"
-msgstr "Twenty-sided die drawn with typographic characters"
 
 msgid "Type"
 msgstr "Type"

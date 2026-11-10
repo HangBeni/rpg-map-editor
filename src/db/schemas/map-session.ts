@@ -25,6 +25,7 @@ export const gameSession = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text().notNull(),
     showTiles: boolean().notNull().default(false),
+    allowGuests: boolean().notNull().default(false),
     createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
     lastActivityAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),

@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
+import SignOutButton from '@/components/sign-out-button';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { buttonVariants } from '@/components/ui/button';
 import { usePresence } from '@/hooks/use-presence-hook';
@@ -100,7 +101,7 @@ export function EditorTopbar({
   const { t, i18n } = useLingui();
   const { presence } = usePresence({ mapId });
   const navigate = useNavigate();
-  const { queryClient, trpc } = useRouteContext({ from: '/_protected' });
+  const { auth, queryClient, trpc } = useRouteContext({ from: '/_protected' });
   const leave = useMutation({
     mutationFn: (id: string) => clearActiveSession({ data: { sessionId: id } }),
     onSuccess: async () => {
@@ -132,21 +133,25 @@ export function EditorTopbar({
     <header
       data-token-drag-cancel-zone='true'
       className='pxl-panel absolute top-3 left-1/2 z-40 flex h-11 w-[calc(100%-7rem)] min-w-0 -translate-x-1/2 items-center gap-1 rounded-xl border border-border bg-popover px-1 text-foreground shadow-lg sm:w-auto sm:max-w-[calc(100%-9rem)] sm:gap-2 sm:px-3'>
-      <Link
-        to='/dashboard'
-        onClick={(e) => {
-          if (sessionId) {
-            e.preventDefault();
-            leave.mutate(sessionId);
-          }
-        }}
-        aria-label={t`Go back`}
-        className={cn(
-          buttonVariants({ variant: 'ghost', size: 'icon' }),
-          'bg-transparent'
-        )}>
-        <ArrowLeft className='size-5' />
-      </Link>
+      {auth?.user.isAnonymous ? (
+        <SignOutButton />
+      ) : (
+        <Link
+          to='/dashboard'
+          onClick={(e) => {
+            if (sessionId) {
+              e.preventDefault();
+              leave.mutate(sessionId);
+            }
+          }}
+          aria-label={t`Go back`}
+          className={cn(
+            buttonVariants({ variant: 'ghost', size: 'icon' }),
+            'bg-transparent'
+          )}>
+          <ArrowLeft className='size-5' />
+        </Link>
+      )}
       {canRename ? (
         <EditableMapName
           value={mapName}

@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { ulid } from 'ulidx';
 
 import { db } from '@/db';
@@ -17,8 +17,10 @@ import {
 import {
   addSessionMapInputSchema,
   inviteSessionInputSchema,
+  joinGuestInputSchema,
   revokeSessionInputSchema,
   sessionInputSchema,
+  sessionGuestAccessInputSchema,
   sessionTileVisibilityInputSchema,
   setSessionRoleInputSchema,
   startSessionInputSchema,
@@ -34,9 +36,87 @@ import { duplicateAsPlayMap } from '@/db/session-duplicate';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
 import { listPresence } from '@/server/presence';
 
-import { protectedProcedure, router } from '../init';
+import { procedure, protectedProcedure, router } from '../init';
 
 export const gameSessionRouter = router({
+  guestAvailability: procedure
+    .input(sessionInputSchema)
+    .query(async ({ input }) => {
+      const [session] = await db
+        .select({ id: gameSession.id })
+        .from(gameSession)
+        .where(
+          and(
+            eq(gameSession.id, input.sessionId),
+            eq(gameSession.allowGuests, true),
+            sql`${gameSession.expiresAt} > statement_timestamp()`
+          )
+        );
+      return !!session;
+    }),
+  setGuestAccess: protectedProcedure
+    .input(sessionGuestAccessInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      await db.transaction(async (tx) => {
+        await lockSession(tx, input.sessionId, ctx.auth.user.id, true);
+        await tx
+          .update(gameSession)
+          .set({ allowGuests: input.allowGuests })
+          .where(eq(gameSession.id, input.sessionId));
+      });
+    }),
+  joinAsGuest: protectedProcedure
+    .input(joinGuestInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      if (!ctx.auth.user.isAnonymous)
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      await db.transaction(async (tx) => {
+        await tx
+          .select({ id: user.id })
+          .from(user)
+          .where(eq(user.id, ctx.auth.user.id))
+          .for('update');
+        const [otherMembership] = await tx
+          .select({ sessionId: sessionMember.sessionId })
+          .from(sessionMember)
+          .where(
+            and(
+              eq(sessionMember.userId, ctx.auth.user.id),
+              ne(sessionMember.sessionId, input.sessionId)
+            )
+          )
+          .limit(1);
+        if (otherMembership) throw new TRPCError({ code: 'FORBIDDEN' });
+        const [session] = await tx
+          .select({ id: gameSession.id })
+          .from(gameSession)
+          .where(
+            and(
+              eq(gameSession.id, input.sessionId),
+              eq(gameSession.allowGuests, true),
+              sql`${gameSession.expiresAt} > statement_timestamp()`
+            )
+          )
+          .for('update');
+        if (!session)
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: ctx.i18n.t(msg`Session not available`),
+          });
+        await tx
+          .update(user)
+          .set({ name: input.name })
+          .where(eq(user.id, ctx.auth.user.id));
+        await tx
+          .insert(sessionMember)
+          .values({
+            sessionId: input.sessionId,
+            userId: ctx.auth.user.id,
+            role: 'player',
+          })
+          .onConflictDoNothing();
+      });
+    }),
   setTileVisibility: protectedProcedure
     .input(sessionTileVisibilityInputSchema)
     .mutation(async ({ ctx, input }) => {
@@ -59,6 +139,7 @@ export const gameSessionRouter = router({
               id: sessionId,
               ownerId: ctx.auth.user.id,
               name: input.name,
+              allowGuests: input.allowGuests,
               lastActivityAt: sql`statement_timestamp()`,
               expiresAt: sql`statement_timestamp() + interval '168 hours'`,
             });
@@ -316,6 +397,7 @@ export const gameSessionRouter = router({
               username: user.username,
               displayUsername: user.displayUsername,
               showName: user.showName,
+              isAnonymous: user.isAnonymous,
               role: sessionMember.role,
             })
             .from(sessionMember)
@@ -439,4 +521,5 @@ const gameSessionColumns = {
   lastActivityAt: gameSession.lastActivityAt,
   expiresAt: gameSession.expiresAt,
   currentMapId: gameSession.currentMapId,
+  allowGuests: gameSession.allowGuests,
 };

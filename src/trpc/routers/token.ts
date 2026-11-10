@@ -172,6 +172,7 @@ export const tokenRouter = router({
   create: protectedProcedure
     .input(tokenPlaceSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
+      if (auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
       await getEditableMap(
         input.mapId,
         auth.user.id,

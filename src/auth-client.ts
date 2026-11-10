@@ -1,4 +1,5 @@
 import {
+  anonymousClient,
   inferAdditionalFields,
   usernameClient,
 } from 'better-auth/client/plugins';
@@ -9,5 +10,9 @@ import { clientEnv } from '@/utils/client-env';
 
 export const authClient = createAuthClient({
   baseURL: clientEnv.VITE_PUBLIC_AUTH_BASE_URL,
-  plugins: [usernameClient(), inferAdditionalFields<typeof auth>()],
+  plugins: [
+    anonymousClient(),
+    usernameClient(),
+    inferAdditionalFields<typeof auth>(),
+  ],
 });

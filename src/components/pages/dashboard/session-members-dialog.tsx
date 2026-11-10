@@ -169,6 +169,7 @@ export function SessionMembersDialog({
                 className='flex items-center justify-between gap-2 text-sm'>
                 <span className='min-w-0 wrap-break-word'>
                   {getUserDisplayLabel(member)}
+                  {member.isAnonymous && ` (${t`Guest`})`}
                 </span>
                 {member.role === 'owner' || member.role === 'gm' ? (
                   <span className='text-xs text-muted-foreground'>

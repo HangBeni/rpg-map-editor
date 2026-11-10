@@ -5,6 +5,7 @@ import { Sparkle, Swords } from 'lucide-react';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { MapTeaser } from '@/components/map-teaser';
+import SignOutButton from '@/components/sign-out-button';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
 import { clientEnv } from '@/utils/client-env';
@@ -86,6 +87,7 @@ function RouteComponent() {
         <div className='flex shrink-0 items-center gap-1'>
           <LanguageSwitcher />
           <ThemeSwitcher />
+          {auth?.user.isAnonymous && <SignOutButton />}
         </div>
       </header>
 

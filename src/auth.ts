@@ -3,7 +3,7 @@ import { sendResetPasswordEmail } from '@emails/reset-password-email';
 import { sendVerificationEmail } from '@emails/verification-email';
 import { hash, verify } from 'argon2';
 import { betterAuth } from 'better-auth';
-import { openAPI, username } from 'better-auth/plugins';
+import { anonymous, openAPI, username } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { ulid } from 'ulidx';
 
@@ -37,7 +37,12 @@ export const auth = betterAuth({
       enabled: true,
     },
   },
-  plugins: [username(), openAPI(), tanstackStartCookies()],
+  plugins: [
+    anonymous({ disableDeleteAnonymousUser: true }),
+    username(),
+    openAPI(),
+    tanstackStartCookies(),
+  ],
   databaseHooks: {
     session: usernameSessionHooks,
     user: {
