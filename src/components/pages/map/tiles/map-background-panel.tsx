@@ -122,9 +122,9 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
               disabled={uploading}
               optional
               value={[]}
-              onChange={(files) => {
+              onChange={async (files) => {
                 const file = files[0];
-                if (file) void uploadFile(file);
+                if (file) await uploadFile(file);
               }}
             />
             <div className='flex gap-2'>
@@ -160,9 +160,9 @@ export function MapBackgroundPanel({ map }: { map: MapWithChunks }) {
             disabled={uploading}
             optional
             value={[]}
-            onChange={(files) => {
+            onChange={async (files) => {
               const file = files[0];
-              if (file) void uploadFile(file);
+              if (file) await uploadFile(file);
             }}
           />
           <p className='text-xs text-muted-foreground'>

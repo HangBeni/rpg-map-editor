@@ -141,10 +141,10 @@ export function GmHelperNoteDialog({
     }
   };
 
-  const close = () => {
+  const close = async () => {
     if (busy.current) return;
     audioRef.current?.pause();
-    void discardUpload();
+    await discardUpload();
     onClose();
   };
 
@@ -251,20 +251,20 @@ export function GmHelperNoteDialog({
     undefined;
 
   const cancelEdit = () => {
-    requestClose(() => {
+    requestClose(async () => {
       if (!note) {
         close();
         return;
       }
-      void discardUpload();
+      await discardUpload();
       form.reset();
       setEditing(false);
     });
   };
 
-  const present = () => {
+  const present = async () => {
     if (!note || !sessionId || !canPresent) return;
-    void runAction(
+    await runAction(
       async () => {
         const input = {
           sessionId,
@@ -300,9 +300,9 @@ export function GmHelperNoteDialog({
     );
   };
 
-  const deleteNote = () => {
+  const deleteNote = async () => {
     if (!note) return;
-    void runAction(
+    await runAction(
       async () => {
         await trpcClient.gmHelperNote.delete.mutate({
           id: note.id,

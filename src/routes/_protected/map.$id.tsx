@@ -58,7 +58,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
     ) {
       const firstView = await trpcClient.map.markViewed.mutate(id);
       if (firstView) {
-        void queryClient.invalidateQueries({
+        await queryClient.invalidateQueries({
           queryKey: trpc.map.list.pathKey(),
         });
       }

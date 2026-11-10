@@ -148,8 +148,8 @@ function SessionContent({ sessionId }: { sessionId: string }) {
     if (expiresInMs === undefined) return;
     // Every successful fetch rearms the check, even if expiresAt did not change.
     const timeout = setTimeout(
-      () => {
-        void queryClient.invalidateQueries(
+      async () => {
+        await queryClient.invalidateQueries(
           trpc.gameSession.get.queryOptions({ sessionId })
         );
       },

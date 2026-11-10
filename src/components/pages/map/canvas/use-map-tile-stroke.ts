@@ -213,7 +213,7 @@ export function useMapTileStroke({
     event.stopPropagation();
     return true;
   };
-  const finishTileStroke = (
+  const finishTileStroke = async (
     event: PointerEvent<HTMLDivElement>,
     canceled = false
   ) => {
@@ -226,12 +226,14 @@ export function useMapTileStroke({
       return;
     }
     setStrokeSaving(true);
-    void onTileStroke([...stroke.changes.values()])
-      .catch(() => undefined)
-      .finally(() => {
-        setStrokePreview(new Map());
-        setStrokeSaving(false);
-      });
+    try {
+      await onTileStroke([...stroke.changes.values()]);
+    } catch {
+      // A failed stroke is already reported by the paint mutation.
+    } finally {
+      setStrokePreview(new Map());
+      setStrokeSaving(false);
+    }
   };
 
   return { addTileStrokeSegment, startTileStroke, finishTileStroke };

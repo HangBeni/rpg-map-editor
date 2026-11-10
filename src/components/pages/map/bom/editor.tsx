@@ -943,9 +943,9 @@ export function BuildPlanEditor({
         onOpenChange={setPickerOpen}
         folder='models'
         title={t`Choose a model`}
-        onSelect={({ id }) => {
+        onSelect={async ({ id }) => {
           addPiece(id);
-          void queryClient.invalidateQueries(
+          await queryClient.invalidateQueries(
             trpc.billOfMaterials.get.queryOptions({ mapId })
           );
         }}

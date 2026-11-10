@@ -292,8 +292,8 @@ export function AssetInventory() {
             'models',
             'gmHelpers',
           ]}
-          onUploaded={() => {
-            void queryClient.invalidateQueries({
+          onUploaded={async () => {
+            await queryClient.invalidateQueries({
               queryKey: trpc.asset.inventory.queryKey(),
             });
           }}

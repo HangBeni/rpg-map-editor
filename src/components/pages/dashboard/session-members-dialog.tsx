@@ -157,7 +157,9 @@ export function SessionMembersDialog({
               size='sm'
               variant='outline'
               disabled={busy || !userIds.length}
-              onClick={() => void handleInvite()}>
+              onClick={async () => {
+                await handleInvite();
+              }}>
               <UserPlus className='size-4' />
               {t`Invite`}
             </Button>
@@ -186,7 +188,9 @@ export function SessionMembersDialog({
                       variant='ghost'
                       aria-label={t`Remove ${getUserDisplayLabel(member)}`}
                       disabled={busy}
-                      onClick={() => void handleRevoke(member.id)}>
+                      onClick={async () => {
+                        await handleRevoke(member.id);
+                      }}>
                       <X className='size-4' />
                     </Button>
                   </div>

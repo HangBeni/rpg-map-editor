@@ -47,7 +47,9 @@ export const GmHelperNoteForm = withForm({
     const fileInputRef = React.useRef<HTMLInputElement>(null);
     const [pickerOpen, setPickerOpen] = React.useState(false);
     const [assetPickerOpen, setAssetPickerOpen] = React.useState(false);
-    const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleImportFile = async (
+      event: React.ChangeEvent<HTMLInputElement>
+    ) => {
       const file = event.target.files?.[0];
       event.target.value = '';
       if (!file) return;
@@ -100,8 +102,8 @@ export const GmHelperNoteForm = withForm({
                     { value: 'image', label: t`Picture` },
                     { value: 'audio', label: t`Audio` },
                   ]}
-                  onValueChange={() => {
-                    void discardUpload();
+                  onValueChange={async () => {
+                    await discardUpload();
                     form.setFieldValue('files', null);
                   }}
                 />
@@ -184,8 +186,8 @@ export const GmHelperNoteForm = withForm({
                       }
                       multiple={kind === 'image'}
                       value={field.state.value ?? []}
-                      onChange={(files) => {
-                        void discardUpload();
+                      onChange={async (files) => {
+                        await discardUpload();
                         field.handleChange(files.length ? files : null);
                       }}
                     />
@@ -271,11 +273,7 @@ export const GmHelperNoteForm = withForm({
                 open={assetPickerOpen}
                 onOpenChange={setAssetPickerOpen}
                 selectedIds={
-                  kind === 'image'
-                    ? imageAssetIds
-                    : assetId
-                      ? [assetId]
-                      : []
+                  kind === 'image' ? imageAssetIds : assetId ? [assetId] : []
                 }
                 onSelect={(ids) => {
                   if (kind === 'image') {

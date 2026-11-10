@@ -30,9 +30,9 @@ export function useMapTilePainting({
         result = await paintTiles({ mapId: map.id, changes });
       } catch (error) {
         if (!handleBoundsError(error)) showTileError(error);
-        void queryClient.invalidateQueries({
-          queryKey: trpc.map.getChunks.pathKey(),
-        });
+        await queryClient
+          .invalidateQueries({ queryKey: trpc.map.getChunks.pathKey() })
+          .catch(() => undefined);
         throw error;
       }
 
@@ -40,9 +40,9 @@ export function useMapTilePainting({
         .invalidateQueries({ queryKey: trpc.map.getChunks.pathKey() })
         .catch(() => undefined);
       if (result.expandsBounds)
-        void queryClient.invalidateQueries({
-          queryKey: trpc.map.getMapById.pathKey(),
-        });
+        await queryClient
+          .invalidateQueries({ queryKey: trpc.map.getMapById.pathKey() })
+          .catch(() => undefined);
       return result;
     },
     [

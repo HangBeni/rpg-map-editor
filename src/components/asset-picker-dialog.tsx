@@ -71,8 +71,8 @@ export function AssetPickerDialog({
     }
   };
 
-  const handleUploaded = () => {
-    void queryClient.invalidateQueries({
+  const handleUploaded = async () => {
+    await queryClient.invalidateQueries({
       queryKey: trpc.asset.inventory.queryKey(),
     });
     setUploadOpen(false);

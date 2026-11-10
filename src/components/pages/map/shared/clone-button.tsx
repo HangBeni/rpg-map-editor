@@ -11,8 +11,8 @@ export function CloneButton({ mapId }: { mapId: string }) {
   const navigate = useNavigate();
   const { mutateAsync, isPending } = useMutation(
     trpc.map.clone.mutationOptions({
-      onSuccess: () => {
-        void queryClient.invalidateQueries({
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
           queryKey: trpc.map.list.pathKey(),
         });
       },

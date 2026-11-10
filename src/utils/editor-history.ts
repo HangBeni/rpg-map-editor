@@ -62,41 +62,29 @@ export function useEditorHistory() {
     [syncFlags]
   );
 
-  const undo = useCallback(() => {
+  const undo = useCallback(async () => {
     if (busyRef.current) return;
     const command = pastRef.current.at(-1);
     if (!command) return;
     try {
       const result = command.undo();
-      if (result instanceof Promise) {
-        busyRef.current = true;
-        void result.then(
-          () => finishAsync('undo', command, true),
-          () => finishAsync('undo', command, false)
-        );
-      } else {
-        finishAsync('undo', command, true);
-      }
+      if (result instanceof Promise) busyRef.current = true;
+      await result;
+      finishAsync('undo', command, true);
     } catch {
       finishAsync('undo', command, false);
     }
   }, [finishAsync]);
 
-  const redo = useCallback(() => {
+  const redo = useCallback(async () => {
     if (busyRef.current) return;
     const command = futureRef.current.at(-1);
     if (!command) return;
     try {
       const result = command.redo();
-      if (result instanceof Promise) {
-        busyRef.current = true;
-        void result.then(
-          () => finishAsync('redo', command, true),
-          () => finishAsync('redo', command, false)
-        );
-      } else {
-        finishAsync('redo', command, true);
-      }
+      if (result instanceof Promise) busyRef.current = true;
+      await result;
+      finishAsync('redo', command, true);
     } catch {
       finishAsync('redo', command, false);
     }

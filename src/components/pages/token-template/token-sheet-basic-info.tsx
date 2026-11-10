@@ -296,9 +296,9 @@ export function IconPresetField({
         disabled={uploading}
         optional
         value={[]}
-        onChange={(files) => {
+        onChange={async (files) => {
           const file = files[0];
-          if (file) void onUpload(file);
+          if (file) await onUpload(file);
         }}
       />
       <Button

@@ -589,17 +589,17 @@ export function TokenInstanceEditor({
             type='button'
             variant='outline'
             disabled={savingTemplate || isDirty || uploading}
-            onClick={() =>
-              void copyToTemplate(false)
-            }>{t`Create template from token`}</Button>
+            onClick={async () => {
+              await copyToTemplate(false);
+            }}>{t`Create template from token`}</Button>
           {sourceTemplate?.createdBy === auth?.user.id && (
             <Button
               type='button'
               variant='outline'
               disabled={savingTemplate || isDirty || uploading}
-              onClick={() =>
-                void copyToTemplate(true)
-              }>{t`Save token to template`}</Button>
+              onClick={async () => {
+                await copyToTemplate(true);
+              }}>{t`Save token to template`}</Button>
           )}
         </div>
         <form.Subscribe

@@ -128,10 +128,10 @@ export default function GameSessionDialog({
         open={!!createdSessionId}
         onOpenChange={(nextOpen) => !nextOpen && setCreatedSessionId(null)}
         sessionId={createdSessionId}
-        onDone={() => {
+        onDone={async () => {
           if (!createdSessionId) return;
           setCreatedSessionId(null);
-          void navigate({
+          await navigate({
             to: '/session/$sessionId',
             params: { sessionId: createdSessionId },
           });

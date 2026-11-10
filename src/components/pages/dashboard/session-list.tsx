@@ -68,12 +68,12 @@ export function SessionList() {
       {},
       {
         enabled: !!auth,
-        onData: (event) => {
+        onData: async (event) => {
           if (
             event.channel === null ||
             event.channel === RefetchChannel.sessionDiscovery
           )
-            void refetch();
+            await refetch();
         },
       }
     )
@@ -158,7 +158,12 @@ export function SessionList() {
       role='alert'
       className='flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-card p-4 text-sm'>
       <span>{t`Could not load sessions`}</span>
-      <Button variant='outline' size='sm' onClick={() => void refetch()}>
+      <Button
+        variant='outline'
+        size='sm'
+        onClick={async () => {
+          await refetch();
+        }}>
         {t`Retry`}
       </Button>
     </div>
@@ -171,8 +176,7 @@ export function SessionList() {
         );
         const shownMembers = presentMembers.slice(0, 3);
         const extraMembers = presentMembers.length - shownMembers.length;
-        const canManage =
-          session.role === 'owner' || session.role === 'gm';
+        const canManage = session.role === 'owner' || session.role === 'gm';
         return (
           <div
             key={session.id}
@@ -214,7 +218,9 @@ export function SessionList() {
                 {session.name}
               </h3>
               <p className='truncate text-sm text-muted-foreground'>
-                {session.currentMapName ? t`on ${session.currentMapName}` : null}
+                {session.currentMapName
+                  ? t`on ${session.currentMapName}`
+                  : null}
                 {session.currentMapName ? ' · ' : null}
                 {t`${session.presenceCount} players connected`}
               </p>
@@ -282,14 +288,14 @@ export function SessionList() {
                   size='icon'
                   aria-label={t`Delete session`}
                   disabled={isDeleting || session.gmOrOwnerPresent}
-                  onClick={() =>
-                    session.otherPresenceCount > 0
-                      ? setDeleteTarget({
-                          id: session.id,
-                          name: session.name,
-                        })
-                      : void confirmDelete(session)
-                  }>
+                  onClick={async () => {
+                    if (session.otherPresenceCount > 0)
+                      setDeleteTarget({
+                        id: session.id,
+                        name: session.name,
+                      });
+                    else await confirmDelete(session);
+                  }}>
                   <Trash2 className='size-4 text-destructive' />
                 </Button>
               )}
@@ -326,7 +332,9 @@ export function SessionList() {
               type='button'
               variant='destructive'
               disabled={isDeleting}
-              onClick={() => deleteTarget && void confirmDelete(deleteTarget)}>
+              onClick={async () => {
+                if (deleteTarget) await confirmDelete(deleteTarget);
+              }}>
               {t`Delete session`}
             </Button>
           </DialogFooter>

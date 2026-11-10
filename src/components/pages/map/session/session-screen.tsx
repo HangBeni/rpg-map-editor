@@ -191,10 +191,10 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     if (!state) return;
     const timer = setTimeout(
-      () => {
+      async () => {
         setExpiredAt(query.dataUpdatedAt);
         setConnected(false);
-        void refetch();
+        await refetch();
       },
       Math.max(0, state.expiresInMs - (Date.now() - query.dataUpdatedAt))
     );
