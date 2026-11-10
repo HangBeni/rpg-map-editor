@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { TRPCClientError } from '@trpc/client';
 import { useQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -38,31 +39,29 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
       if (search.guest === 1) return { guestOnboarding: true };
       throw redirect({ to: '/login' });
     }
-    if (auth.user.isAnonymous && search.guest === 1) {
-      const status = await queryClient.query(
-        trpc.gameSession.status.queryOptions({ sessionId }, { staleTime: 0 })
-      );
-      if (status.status !== 'active') {
-        const sessions = await queryClient.query(
-          trpc.gameSession.list.queryOptions(undefined, { staleTime: 0 })
-        );
-        if (!sessions.length) return { guestOnboarding: true };
-      }
-    }
+    // Always recheck membership/expiry; a cached session or query parameter grants no access.
+    // A guest on a guest link who is not a member of this session sees the onboarding screen.
+    const session = await queryClient
+      .query(
+        trpc.gameSession.get.queryOptions({ sessionId }, { staleTime: 0 })
+      )
+      .catch((error: unknown) => {
+        const code =
+          error instanceof TRPCClientError ? error.data?.code : undefined;
+        if (
+          auth.user.isAnonymous &&
+          search.guest === 1 &&
+          (code === 'FORBIDDEN' || code === 'UNAUTHORIZED')
+        )
+          return undefined;
+        throw error;
+      });
+    if (session === undefined) return { guestOnboarding: true };
     // Hover preloads must not join, renew activity, or change the active-session cookie.
     if (!preload) {
       await joinGameSession({ data: { sessionId } });
       await queryClient.invalidateQueries({ queryKey: ['active-session'] });
     }
-    // Always recheck membership/expiry; a cached session or query parameter grants no access.
-    const session = await queryClient.query(
-      trpc.gameSession.get.queryOptions(
-        { sessionId },
-        {
-          staleTime: 0,
-        }
-      )
-    );
     // Only the GM/owner can navigate freely; players and viewers always follow the shared map.
     const isGm = session.role === 'owner' || session.role === 'gm';
     const mapId = isGm

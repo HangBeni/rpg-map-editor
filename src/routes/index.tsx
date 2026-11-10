@@ -1,17 +1,27 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, redirect } from '@tanstack/react-router';
+import { useEffect } from 'react';
 import { Sparkle, Swords } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { MapTeaser } from '@/components/map-teaser';
 import SignOutButton from '@/components/sign-out-button';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
+import { getActiveSession } from '@/server/active-session';
 import { clientEnv } from '@/utils/client-env';
 import { mapBrowsingSearchDefaults } from '@/utils/schemas/browsing';
 
 export const Route = createFileRoute('/')({
+  beforeLoad: async ({ context: { auth } }) => {
+    if (!auth?.user.isAnonymous) return { noActiveSession: false };
+    const sessionId = await getActiveSession();
+    if (sessionId)
+      throw redirect({ to: '/session/$sessionId', params: { sessionId } });
+    return { noActiveSession: true };
+  },
   loader: ({ context: { i18n } }) => ({
     title: `Realm Forge — ${i18n._(msg`RPG map editor & live tabletop sessions`)}`,
     description: i18n._(
@@ -73,7 +83,13 @@ export const Route = createFileRoute('/')({
 
 function RouteComponent() {
   const { t } = useLingui();
-  const { auth } = Route.useRouteContext();
+  const { auth, noActiveSession } = Route.useRouteContext();
+  useEffect(() => {
+    if (noActiveSession)
+      toast(t`No active session available or you are not invited`, {
+        id: 'no-active-session',
+      });
+  }, [noActiveSession, t]);
 
   return (
     <div className='flex min-h-svh flex-col'>

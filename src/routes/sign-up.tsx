@@ -14,7 +14,9 @@ import { mapBrowsingSearchDefaults } from '@/utils/schemas/browsing';
 export const Route = createFileRoute('/sign-up')({
   component: RouteComponent,
   beforeLoad: ({ context: { auth } }) => {
-    if (auth) {
+    // Allow anonymous guests through so they can upgrade to a full account;
+    // only redirect already-signed-in real users to the dashboard.
+    if (auth && !auth.user.isAnonymous) {
       throw redirect({
         search: mapBrowsingSearchDefaults,
         to: '/dashboard',
