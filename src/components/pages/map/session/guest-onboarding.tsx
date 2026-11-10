@@ -53,8 +53,6 @@ export function GuestOnboarding({
           if (result.error) throw new Error(result.error.message);
           setSignedIn(true);
         }
-        const result = await authClient.updateUser({ name });
-        if (result.error) throw new Error(result.error.message);
         await join({ sessionId, name });
         await joinGameSession({ data: { sessionId } });
         window.location.assign(`/session/${encodeURIComponent(sessionId)}`);

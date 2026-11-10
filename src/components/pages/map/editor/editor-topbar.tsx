@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate, useRouteContext } from '@tanstack/react-router';
 import { addDays, isAfter } from 'date-fns';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowUpCircle } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -11,6 +11,7 @@ import SignOutButton from '@/components/sign-out-button';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { buttonVariants } from '@/components/ui/button';
 import { usePresence } from '@/hooks/use-presence-hook';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { clearActiveSession } from '@/server/active-session';
 import { cn } from '@/utils';
 
@@ -101,6 +102,7 @@ export function EditorTopbar({
   const { t, i18n } = useLingui();
   const { presence } = usePresence({ mapId });
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const { auth, queryClient, trpc } = useRouteContext({ from: '/_protected' });
   const leave = useMutation({
     mutationFn: (id: string) => clearActiveSession({ data: { sessionId: id } }),
@@ -134,7 +136,22 @@ export function EditorTopbar({
       data-token-drag-cancel-zone='true'
       className='pxl-panel absolute top-3 left-1/2 z-40 flex h-11 w-[calc(100%-7rem)] min-w-0 -translate-x-1/2 items-center gap-1 rounded-xl border border-border bg-popover px-1 text-foreground shadow-lg sm:w-auto sm:max-w-[calc(100%-9rem)] sm:gap-2 sm:px-3'>
       {auth?.user.isAnonymous ? (
-        <SignOutButton />
+        <>
+          <Link
+            to='/sign-up'
+            aria-label={t`Upgrade to a full account`}
+            className={cn(
+              buttonVariants({
+                variant: 'ghost',
+                size: isMobile ? 'icon' : 'default',
+              }),
+              'bg-transparent'
+            )}>
+            <ArrowUpCircle className='size-5' />
+            <span className={cn(isMobile && 'hidden')}>{t`Upgrade`}</span>
+          </Link>
+          <SignOutButton />
+        </>
       ) : (
         <Link
           to='/dashboard'
