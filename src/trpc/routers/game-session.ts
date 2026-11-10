@@ -127,6 +127,7 @@ export const gameSessionRouter = router({
   start: protectedProcedure
     .input(startSessionInputSchema)
     .mutation(async ({ ctx, input }) => {
+      if (ctx.auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
       const result = await retrySerializationFailure(() =>
         db.transaction(
           async (tx) => {

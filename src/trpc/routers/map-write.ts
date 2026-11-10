@@ -363,6 +363,7 @@ export const mapWriteRouter = router({
   insert: protectedProcedure
     .input(mapInsertSchema)
     .mutation(async ({ input, ctx }) => {
+      if (ctx.auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
       const { chunkSize, width, height } = {
         chunkSize: DEFAULT_CHUNK_SIZE,
         width: 64,
