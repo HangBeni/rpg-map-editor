@@ -20,6 +20,7 @@ import {
 } from '@/utils/map-bounds';
 import { getHiddenFogTiles, isTokenVisibleThroughFog } from '@/utils/map-fog';
 import type { GridBounds } from '@/utils/map-grid';
+import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
 import {
   getTokenGridSize,
   materializePlacedToken,
@@ -91,18 +92,15 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
     let stateRequested = false;
     let chunksRequested = false;
     let presentationRequested = false;
-    // Coalesces overlapping change events: each event may enqueue more work
-    // (e.g. a snapshot refetch after a failed row read), so the loop keeps
-    // draining until the queue is empty. The `refreshing` flag serializes
-    // work across events; reportError(null) clears any stale error state.
     const refresh = async (channel: string | null) => {
+      const mapId = channel && getRefetchMapId(channel);
+      const isChunks = !!mapId && channel === RefetchChannel.mapChunks(mapId);
+      const isPresentation =
+        !!mapId && channel === RefetchChannel.mapGmPresentation(mapId);
       refreshRequested = true;
-      stateRequested ||=
-        channel === null ||
-        (!channel.endsWith(':chunks') && !channel.endsWith(':gmPresentation'));
-      chunksRequested ||= channel === null || channel.endsWith(':chunks');
-      presentationRequested ||=
-        channel === null || channel.endsWith(':gmPresentation');
+      stateRequested ||= channel === null || (!isChunks && !isPresentation);
+      chunksRequested ||= channel === null || isChunks;
+      presentationRequested ||= channel === null || isPresentation;
       if (refreshing) return;
       refreshing = true;
       while (active && refreshRequested) {
@@ -191,10 +189,10 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     if (!state) return;
     const timer = setTimeout(
-      () => {
+      async () => {
         setExpiredAt(query.dataUpdatedAt);
         setConnected(false);
-        void refetch();
+        await refetch();
       },
       Math.max(0, state.expiresInMs - (Date.now() - query.dataUpdatedAt))
     );

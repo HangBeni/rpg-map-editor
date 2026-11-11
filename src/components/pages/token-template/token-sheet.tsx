@@ -270,7 +270,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                         variant='ghost'
                         aria-label={t`Clone sheet`}
                         disabled={!id}
-                        onClick={() => {
+                        onClick={async () => {
                           form.setFieldValue('id', undefined);
                           form.setFieldValue(
                             'name',
@@ -279,7 +279,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                           // A clone starts private and unshared; the owner
                           // decides later whether to share or publish it.
                           form.setFieldValue('public', false);
-                          void form.handleSubmit();
+                          await form.handleSubmit();
                         }}>
                         <CopyPlus />
                         <span className='hidden sm:inline'>{t`Clone sheet`}</span>

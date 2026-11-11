@@ -17,6 +17,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { cn } from '@/utils';
 import { imageFileExtensions } from '@/utils/image-upload';
+import { MAX_TOKEN_GRID_SIZE } from '@/utils/map-grid';
 import {
   tokenTypeBadgeClasses,
   tokenTypeSelectedClasses,
@@ -234,7 +235,7 @@ export function TokenSizeField({
                 </div>
               )}
             </form.Subscribe>
-            <field.QuantityStepperField min={1} max={10} />
+            <field.QuantityStepperField min={1} max={MAX_TOKEN_GRID_SIZE} />
           </div>
         );
       }}
@@ -266,7 +267,7 @@ export function IconPresetField({
     form.setFieldValue('iconAssetId', null);
   };
   return (
-    <div className='relative grid gap-3'>
+    <div className='relative grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3'>
       <button
         type='button'
         data-token-type={tokenType}
@@ -296,9 +297,9 @@ export function IconPresetField({
         disabled={uploading}
         optional
         value={[]}
-        onChange={(files) => {
+        onChange={async (files) => {
           const file = files[0];
-          if (file) void onUpload(file);
+          if (file) await onUpload(file);
         }}
       />
       <Button
@@ -306,6 +307,7 @@ export function IconPresetField({
         variant='outline'
         size='sm'
         disabled={uploading}
+        className='w-full'
         onClick={() => setPickerOpen(true)}>
         <FolderOpen className='size-4' />
         {t`Choose from library`}

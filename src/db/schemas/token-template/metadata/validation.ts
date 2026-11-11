@@ -1,5 +1,7 @@
 import z from 'zod';
 
+import { MAX_TOKEN_GRID_SIZE } from '@/utils/map-grid';
+
 export const tokenTemplateTypes = [
   'character',
   'npc',
@@ -8,7 +10,11 @@ export const tokenTemplateTypes = [
 ] as const;
 
 export const tokenTemplateTypeSchema = z.enum(tokenTemplateTypes);
-export const tokenGridSizeSchema = z.number().int().min(1).max(10);
+export const tokenGridSizeSchema = z
+  .number()
+  .int()
+  .min(1)
+  .max(MAX_TOKEN_GRID_SIZE);
 
 export const tokenTemplateInventoryItemSchema = z.object({
   id: z.string().min(1),

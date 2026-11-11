@@ -8,6 +8,8 @@ import type { TRPCClient } from '@trpc/client';
 import { tokenTemplateWithAssetSchema } from '@/db/schemas/token-template/validation';
 import type { AppRouter } from '@/trpc/routers';
 
+import { templateCollectionKey } from './query-keys';
+
 /**
  * Without mapId, loads the user's available token library. With mapId, loads
  * templates referenced by that map, including ones outside the user's library.
@@ -26,12 +28,11 @@ export function getTokenTemplatesCollection({
   userId: string;
   mapId?: string;
 }) {
-  const scope =
-    mapId === undefined ? ['templates', userId] : ['templates', userId, mapId];
+  const queryKey = templateCollectionKey(userId, mapId);
   return dbClient.collection(
-    collectionOptions(JSON.stringify(scope), () =>
+    collectionOptions(JSON.stringify(queryKey.slice(1)), () =>
       queryCollectionOptions({
-        queryKey: ['collection', ...scope],
+        queryKey,
         queryClient,
         queryFn: ({ signal }) =>
           mapId === undefined

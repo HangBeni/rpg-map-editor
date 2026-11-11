@@ -6,6 +6,16 @@ interface NoteVisibilityInput {
   visibilityRules: { userIds: string[] };
 }
 
+export const noteVisibilityByRole = {
+  owner: { all: true, own: true, players: true },
+  gm: { all: true, own: true, players: true },
+  player: { all: false, own: true, players: true },
+  viewer: { all: false, own: false, players: false },
+} as const satisfies Record<
+  MapRole,
+  { all: boolean; own: boolean; players: boolean }
+>;
+
 /**
  * Client-side mirror of the server-side visibility filter for live-query
  * re-filtering (defense in depth, and covers role changes mid-session).
@@ -15,17 +25,12 @@ export function canSeeNote(
   role: MapRole,
   userId: string
 ) {
-  if (role === 'owner' || role === 'gm') return true;
-  if (role === 'player') {
-    if (note.visibility === 'players') return true;
-    if (note.ownerId === userId) return true;
-    return (
-      note.visibility === 'custom' &&
-      note.visibilityRules.userIds.includes(userId)
-    );
-  }
+  const policy = noteVisibilityByRole[role];
   return (
-    note.visibility === 'custom' &&
-    note.visibilityRules.userIds.includes(userId)
+    policy.all ||
+    (policy.own && note.ownerId === userId) ||
+    (policy.players && note.visibility === 'players') ||
+    (note.visibility === 'custom' &&
+      note.visibilityRules.userIds.includes(userId))
   );
 }

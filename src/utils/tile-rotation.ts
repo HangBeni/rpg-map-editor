@@ -7,9 +7,6 @@ export function nextTileRotation(rotation: TileRotation): TileRotation {
   return TILE_ROTATIONS[(index + 1) % TILE_ROTATIONS.length] ?? 0;
 }
 
-/**
- * Footprint (in cells) a tile occupies after rotation. 90/270 swap the axes.
- */
 export function rotatedFootprint(
   width: number,
   height: number,

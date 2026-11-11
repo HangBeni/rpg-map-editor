@@ -11,7 +11,6 @@ const controlActions: Record<GmAudioStatus, 'force' | 'resume' | 'pause'> = {
   playing: 'pause',
 };
 
-/** The control action that moves the cue out of its current status. */
 export function audioControlAction(status: GmAudioStatus) {
   return controlActions[status];
 }

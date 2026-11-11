@@ -17,10 +17,10 @@ const globalForPresence = globalThis as typeof globalThis & {
 // Preserve active subscriptions across development HMR.
 const subscriptions = (globalForPresence.presenceSubscriptions ??= new Map());
 
-const channel = (key: string) => `presence:${key}`;
+export const presenceChannel = (key: string) => `presence:${key}`;
 
 function notifyPresence(key: string) {
-  publishCollectionChange(channel(key));
+  publishCollectionChange(presenceChannel(key));
 }
 
 function notifyMapPresence(mapId: string) {
@@ -98,7 +98,6 @@ export function joinTemplatePresence(
   );
 }
 
-/** Merge tabs by user: any editing tab marks the user editing; field names are unioned. */
 export function listTemplatePresence(
   templateId: string
 ): TemplatePresencePeer[] {
@@ -121,7 +120,6 @@ export function listTemplatePresence(
   return [...byUser.values()];
 }
 
-/** Id of a user holding the editing lock, excluding the given user. */
 export function getTemplateLock(
   templateId: string,
   excludeUserId: string

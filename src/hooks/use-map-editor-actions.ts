@@ -497,7 +497,7 @@ export function useMapEditorActions({
   );
 
   const applyTokenDrop = useCallback(
-    (drop: MapEditorTokenDrop) => {
+    async (drop: MapEditorTokenDrop) => {
       if (!mapId || !drop || !tokenInstancesCollection) return;
       const { cell, dragData } = drop;
       if (dragData.kind === 'token-template') {
@@ -522,16 +522,17 @@ export function useMapEditorActions({
       const before = tokens
         .filter((token) => ids.has(token.id))
         .map(({ id, posX, posY }) => ({ id, posX, posY }));
-      void moveTokens(positions).then(
-        () => {
-          record({
-            id: dragData.tokenId,
-            redo: () => moveTokens(positions),
-            undo: () => moveTokens(before),
-          });
-        },
-        () => {}
-      );
+      try {
+        await moveTokens(positions);
+      } catch {
+        // moveTokens already reports the failure; skip the history entry.
+        return;
+      }
+      record({
+        id: dragData.tokenId,
+        redo: () => moveTokens(positions),
+        undo: () => moveTokens(before),
+      });
     },
     [
       mapId,

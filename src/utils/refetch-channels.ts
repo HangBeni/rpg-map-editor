@@ -19,14 +19,18 @@ export const RefetchChannel = {
   mapGmPresentation: (mapId: string) => `map:${mapId}:gmPresentation`,
 } as const;
 
+const mapChannels = Object.values(RefetchChannel).filter(
+  (value): value is (mapId: string) => string => typeof value === 'function'
+);
+
 /**
  * Extract the map id from a per-map refetch channel name, or null if the
  * channel is not per-map. Used by `sync.listen` to filter relevant events.
  */
 export function getRefetchMapId(channel: string): string | null {
-  const match =
-    /^map:([^:]+):(details|chunks|tokens|tokenReferences|notes|gmHelpers|gmPresentation|buildPlan)$/.exec(
-      channel
-    );
-  return match?.[1] ?? null;
+  const mapId = /^map:([^:]+):[^:]+$/.exec(channel)?.[1];
+  return mapId &&
+    mapChannels.some((makeChannel) => makeChannel(mapId) === channel)
+    ? mapId
+    : null;
 }

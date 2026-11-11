@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import { db } from '@/db';
 import {
@@ -10,6 +10,7 @@ import {
   tokenTemplateMember,
 } from '@/db/schema';
 import type { MapRole, TokenTemplateRole } from '@/db/schemas/enums/validation';
+import { sessionRemainingMsSql } from '@/db/session-time';
 
 interface MapAccess {
   kind: 'saved' | 'play';
@@ -43,7 +44,7 @@ export async function resolveSessionAccess(
     .select({
       session: gameSession,
       role: sessionMember.role,
-      expiresInMs: sql<number>`greatest(0, extract(epoch from (${gameSession.expiresAt} - statement_timestamp())) * 1000)::double precision`,
+      expiresInMs: sessionRemainingMsSql,
     })
     .from(gameSession)
     .innerJoin(

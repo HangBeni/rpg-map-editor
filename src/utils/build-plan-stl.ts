@@ -14,7 +14,6 @@ import {
 
 import { loadModelGeometry } from './build-plan-models';
 
-// Physical print scale defaults to 25 mm per map cell.
 export const DEFAULT_CELL_SIZE_MM = 25;
 const WALL_HEIGHT_MM = 5;
 const PANEL_HEIGHT_MM = 3;
@@ -30,7 +29,6 @@ type MapBounds = {
 };
 
 export type PlanGeometry = {
-  /** One mesh per included region, colored with the region's BOM color. */
   regionMeshes: { region: BuildRegion; mesh: Mesh }[];
   baseplateMesh: Mesh | null;
   dispose(): void;

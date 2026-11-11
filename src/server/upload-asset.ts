@@ -8,12 +8,14 @@ import { auth } from '@/auth';
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
 import { asset } from '@/db/schema';
-import { formatS3Url, putObject, removeObject } from '@/storage/minio';
+import { formatS3Url, putObject } from '@/storage/minio';
 import {
   ASSET_UPLOAD_FOLDERS,
   type UploadFolder,
 } from '@/utils/asset-category';
 import { getI18n } from '@/utils/lingui/i18n.server';
+
+import { removeStoredObject } from './asset-lifecycle';
 
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const MAX_DIMENSION = 4096;
@@ -227,7 +229,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
         throw new Error(i18n.t(msg`Failed to save the uploaded media`));
       return { id: created.id, mimeType, ext };
     } catch (error) {
-      await removeObject(key).catch(() => undefined);
+      await removeStoredObject(key);
       throw error;
     }
   });

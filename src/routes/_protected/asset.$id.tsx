@@ -15,11 +15,7 @@ const assetSearchSchema = z.object({
 
 export const Route = createFileRoute('/_protected/asset/$id')({
   validateSearch: (search) => assetSearchSchema.parse(search),
-  loaderDeps: ({ search }) => ({
-    map: search.map,
-    template: search.template,
-    token: search.token,
-  }),
+  loaderDeps: ({ search }) => search,
   loader: async ({
     context: { auth, queryClient, trpc },
     params: { id },

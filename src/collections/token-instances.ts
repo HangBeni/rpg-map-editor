@@ -13,6 +13,7 @@ import {
 } from '@/db/schemas/token-instance/validation';
 import type { AppRouter } from '@/trpc/routers';
 
+import { collectionSyncErrorKey } from './query-keys';
 import { createRowRefresh } from './utils/refresh-rows';
 
 interface MapTokenInstancesCollectionOptions {
@@ -37,10 +38,11 @@ function createMapTokenInstancesCollection({
   userId,
 }: MapTokenInstancesCollectionOptions) {
   let confirm: (key: string) => Promise<void>;
+  const scope = ['tokens', userId, mapId];
   const collection = dbClient.collection(
-    collectionOptions(JSON.stringify(['tokens', userId, mapId]), () =>
+    collectionOptions(JSON.stringify(scope), () =>
       queryCollectionOptions({
-        queryKey: ['collection', 'tokens', userId, mapId],
+        queryKey: ['collection', ...scope],
         queryClient,
         queryFn: ({ signal }) =>
           trpcClient.token.listForMap.query({ mapId }, { signal }),
@@ -124,7 +126,7 @@ function createMapTokenInstancesCollection({
     (id) => trpcClient.token.getForMap.query({ mapId, id }),
     (error) =>
       queryClient.setQueryData<Record<string, unknown>>(
-        ['collection-sync-error', userId, mapId],
+        collectionSyncErrorKey(userId, mapId),
         (previous) => ({ ...previous, tokens: error })
       )
   );

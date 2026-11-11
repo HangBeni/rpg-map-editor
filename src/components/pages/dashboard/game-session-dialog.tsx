@@ -41,14 +41,19 @@ export default function GameSessionDialog({
     defaultValues: {
       name: '',
       sourceMapId: '',
+      allowGuests: false,
     },
     validators: {
       onSubmit: startSessionInputSchema,
     },
-    onSubmit: async ({ value: { name, sourceMapId } }) => {
+    onSubmit: async ({ value: { name, sourceMapId, allowGuests } }) => {
       if (isPending) return;
       try {
-        const session = await start({ name: name.trim(), sourceMapId });
+        const session = await start({
+          name: name.trim(),
+          sourceMapId,
+          allowGuests,
+        });
         await queryClient.invalidateQueries({
           queryKey: trpc.gameSession.list.queryKey(),
         });
@@ -108,6 +113,11 @@ export default function GameSessionDialog({
                 )
               }
             </form.AppField>
+            <form.AppField name='allowGuests'>
+              {({ CheckboxField }) => (
+                <CheckboxField label={t`Allow guests`} optional />
+              )}
+            </form.AppField>
             <form.SubmitButton disabled={isPending || form.state.isSubmitting}>
               {t`Start session`}
             </form.SubmitButton>
@@ -118,10 +128,10 @@ export default function GameSessionDialog({
         open={!!createdSessionId}
         onOpenChange={(nextOpen) => !nextOpen && setCreatedSessionId(null)}
         sessionId={createdSessionId}
-        onDone={() => {
+        onDone={async () => {
           if (!createdSessionId) return;
           setCreatedSessionId(null);
-          void navigate({
+          await navigate({
             to: '/session/$sessionId',
             params: { sessionId: createdSessionId },
           });

@@ -6,9 +6,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
-import type {
-  BuildPiece,
-  BuildRegion,
+import {
+  MAX_BUILD_REGION_CELLS,
+  type BuildPiece,
+  type BuildRegion,
 } from '@/db/schemas/map-build-plan/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { getBuildRectangleCells } from '@/utils/bill-of-materials';
@@ -259,12 +260,15 @@ export function BuildRegionPreview({
     remove: boolean
   ) => {
     if (!region || disabled) return;
-    if (w * h > 10000) {
+    if (w * h > MAX_BUILD_REGION_CELLS) {
       onError(t`Select at most 10,000 cells.`);
       return;
     }
     if (region.shape === 'outline' || region.shape === 'area' || remove) {
-      if (!region.cells.length && region.width * region.length > 10000) {
+      if (
+        !region.cells.length &&
+        region.width * region.length > MAX_BUILD_REGION_CELLS
+      ) {
         onError(t`Select at most 10,000 cells.`);
         return;
       }
@@ -277,7 +281,7 @@ export function BuildRegionPreview({
           if (remove) occupied.delete(key);
           else occupied.add(key);
         }
-      if (occupied.size > 10000) {
+      if (occupied.size > MAX_BUILD_REGION_CELLS) {
         onError(t`Select at most 10,000 cells.`);
         return;
       }

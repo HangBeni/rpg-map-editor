@@ -11,6 +11,7 @@ import {
   joinTemplatePresence,
   listPresence,
   listTemplatePresence,
+  presenceChannel,
   setTemplateEditingState,
   templateKey,
 } from '@/server/presence';
@@ -63,9 +64,9 @@ export const syncRouter = router({
             input.clientId
           )
         );
-      const mapChannel = input.mapId ? `presence:${input.mapId}` : undefined;
+      const mapChannel = input.mapId ? presenceChannel(input.mapId) : undefined;
       const templateChannel = input.templateId
-        ? `presence:${templateKey(input.templateId)}`
+        ? presenceChannel(templateKey(input.templateId))
         : undefined;
       try {
         // Close the initial LISTEN race when possible; reconnection also sends a reset.

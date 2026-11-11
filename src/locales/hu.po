@@ -238,6 +238,9 @@ msgstr "Minden típus"
 msgid "All your changes will be lost if you proceed."
 msgstr "Az összes módosításod elvész, ha folytatod."
 
+msgid "Allow guests"
+msgstr "Vendégek engedélyezése"
+
 msgid "Allow pop-ups to print the parts list."
 msgstr "Az elemjegyzék nyomtatásához engedélyezd a felugró ablakokat."
 
@@ -445,6 +448,9 @@ msgstr "Válassz egy cellát a GM jegyzet elhelyezéséhez"
 msgid "Choose a cell to place the token"
 msgstr "Válassz egy mezőt a token elhelyezéséhez"
 
+msgid "Choose a display name to join this session."
+msgstr "Válassz egy megjelenített nevet a csatlakozáshoz."
+
 msgid "Choose a folder and a file to upload."
 msgstr "Válassz egy mappát és egy feltöltendő fájlt."
 
@@ -491,7 +497,7 @@ msgid "Choose at least one picture."
 msgstr "Válassz legalább egy képet."
 
 msgid "Choose from library"
-msgstr "Választás az eszköztárból"
+msgstr "Válassz eszköztárból"
 
 msgid "Choose saved pictures"
 msgstr "Válassz mentett képeket"
@@ -559,14 +565,29 @@ msgstr "Másolva"
 msgid "Copy as text"
 msgstr "Másolás szövegként"
 
+msgid "Copy guest link"
+msgstr "Vendéghivatkozás másolása"
+
+msgid "Copy link"
+msgstr "Link másolása"
+
 msgid "Could not add map"
 msgstr "Nem sikerült hozzáadni a térképet"
+
+msgid "Could not change guest access"
+msgstr "Nem sikerült módosítani a vendégek hozzáférését"
 
 msgid "Could not change role"
 msgstr "Nem sikerült megváltoztatni a szerepet"
 
+msgid "Could not check guest access. Please try again."
+msgstr "Nem sikerült ellenőrizni a vendéghozzáférést. Próbáld újra."
+
 msgid "Could not clone map"
 msgstr "A térképet nem lehet másolni"
+
+msgid "Could not copy guest link"
+msgstr "Nem sikerült másolni a vendéghivatkozást"
 
 msgid "Could not copy invite link"
 msgstr "Nem sikerült másolni a meghívólinket"
@@ -591,6 +612,9 @@ msgstr "Az elemjegyzék exportálása sikertelen"
 
 msgid "Could not invite users"
 msgstr "Nem sikerült meghívni a felhasználókat"
+
+msgid "Could not join session. Please try again."
+msgstr "Nem sikerült csatlakozni a munkamenethez. Kérlek, próbáld újra."
 
 msgid "Could not load session members"
 msgstr "Nem sikerült betölteni a játékmenet résztvevőit"
@@ -1048,6 +1072,9 @@ msgstr "Háború köde"
 msgid "Folder"
 msgstr "Mappa"
 
+msgid "Footprint on the grid"
+msgstr "A térképen elfoglalt terület"
+
 msgid "Footprint: {width} × {height} cells"
 msgstr "Elfoglalt terület: {width} × {height} mező"
 
@@ -1143,6 +1170,12 @@ msgstr "Csoport felfedve"
 
 msgid "Group your stats, skills, and traits."
 msgstr "Rendezd csoportokba az értékeket, készségeket és jellemzőket."
+
+msgid "Guest"
+msgstr "Vendég"
+
+msgid "Guest link copied"
+msgstr "Vendéghivatkozás másolva"
 
 msgid "Height"
 msgstr "Magasság"
@@ -1273,6 +1306,15 @@ msgstr "Felhasználók meghívása minden térképre ebben a munkamenetben."
 msgid "Item name"
 msgstr "Tárgy neve"
 
+msgid "Join as a guest"
+msgstr "Csatlakozás vendégként"
+
+msgid "Join session"
+msgstr "Csatlakozás a játékmenethez"
+
+msgid "Joined session successfully!"
+msgstr "Sikeresen csatlakozott a játékmenethez!"
+
 msgid "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 msgstr "JPEG, PNG vagy WebP · darabonként legfeljebb 8 MB · legfeljebb 50 kép"
 
@@ -1302,6 +1344,9 @@ msgstr "Világos"
 
 msgid "Limit: {MAX_FOG_TILES}"
 msgstr "Korlát: {MAX_FOG_TILES}"
+
+msgid "Link"
+msgstr "Link"
 
 msgid "listeners ready"
 msgstr "hallgató készen áll"
@@ -1362,6 +1407,9 @@ msgstr "Kezeld a fiókodhoz való hozzáférést."
 
 msgid "Manage assets"
 msgstr "Eszközök kezelése"
+
+msgid "Manage members"
+msgstr "Résztvevők kezelése"
 
 msgid "Manage regions"
 msgstr "Területek kezelése"
@@ -1571,6 +1619,9 @@ msgstr "Még nincsenek képességek. Adj hozzá támadást, varázslatot vagy m�
 msgid "No abilities yet. Add one to get started."
 msgstr "Még nincsenek képességek. Adj hozzá egyet a kezdéshez."
 
+msgid "No active session available or you are not invited"
+msgstr "Nincs elérhető aktív munkamenet, vagy nem hívtak meg"
+
 msgid "No assets found"
 msgstr "Nem található eszköz"
 
@@ -1739,9 +1790,6 @@ msgstr "Csak a térkép tulajdonosa és a GM-ek rajzolhatnak lapkákat"
 
 msgid "Only map owners and GMs can upload helper media"
 msgstr "Csak a térkép tulajdonosai és a GM-ek tölthetnek fel segédjegyzethez médiafájlt"
-
-msgid "Only map owners can perform this action"
-msgstr "Ezt a műveletet csak a térkép tulajdonosai hajthatják végre"
 
 msgid "Only map owners, GMs, and players can add notes"
 msgstr "Csak a térkép tulajdonosai, GM-jei és játékosai adhatnak hozzá megjegyzéseket"
@@ -2570,6 +2618,9 @@ msgstr "Regisztráció"
 msgid "Sign up to start building your maps"
 msgstr "Regisztrálj, hogy elkezdd a térképeid készítését"
 
+msgid "Signing out and rejoining creates a new guest identity."
+msgstr "Kijelentkezés után az újracsatlakozás új vendégazonosságot hoz létre."
+
 msgid "Size"
 msgstr "Méret"
 
@@ -2753,6 +2804,9 @@ msgstr "Ez a munkamenet {0}kor lejárt. A játéktérképei már nem érhetők e
 msgid "This session has expired or is no longer available to you."
 msgstr "Ez a munkamenet lejárt, vagy már nem érhető el számodra."
 
+msgid "This session is unavailable or does not allow guests."
+msgstr "Ez a játékmenet nem érhető el, vagy nem enged vendégeket."
+
 msgid "This site is under active development. Sorry for any inconvenience."
 msgstr "Az oldal fejlesztés alatt áll. Elnézést kérünk az esetleges kellemetlenségekért."
 
@@ -2850,9 +2904,6 @@ msgstr "Túl hosszú szöveg a játékosoknak való megjelenítéshez"
 msgid "Total parts: {0}"
 msgstr "Összes elem: {0}"
 
-msgid "Twenty-sided die drawn with typographic characters"
-msgstr "Tipográfiai karakterekből rajzolt húszoldalú dobókocka"
-
 msgid "Type"
 msgstr "Típus"
 
@@ -2903,6 +2954,12 @@ msgstr "Frissítve: {updated}"
 
 msgid "Updating fog…"
 msgstr "Köd frissítése…"
+
+msgid "Upgrade"
+msgstr "Teljes fiók"
+
+msgid "Upgrade to a full account"
+msgstr "Frissítés teljes értékű fiókra"
 
 msgid "Upload"
 msgstr "Feltöltés"

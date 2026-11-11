@@ -40,10 +40,10 @@ export function DeleteAccountDialog({
       });
       if (error) throw new Error(error.code ?? error.message);
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success(t`Account deleted`);
       queryClient.removeQueries();
-      void navigate({ to: '/' });
+      await navigate({ to: '/' });
       setOpen(false);
     },
   });

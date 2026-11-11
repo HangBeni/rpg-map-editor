@@ -103,7 +103,9 @@ export function SectionGrid<TData>({
             type='button'
             variant='ghost'
             size='sm'
-            onClick={() => void query.refetch()}
+            onClick={async () => {
+              await query.refetch();
+            }}
             disabled={query.isFetching}
             aria-label={t`Refresh ${title}`}>
             <RefreshCw
@@ -166,7 +168,11 @@ export function SectionGrid<TData>({
             <p className='text-sm text-muted-foreground'>
               {query.error?.message}
             </p>
-            <Button variant='outline' onClick={() => void query.refetch()}>
+            <Button
+              variant='outline'
+              onClick={async () => {
+                await query.refetch();
+              }}>
               {t`Retry`}
             </Button>
           </div>
@@ -187,7 +193,9 @@ export function SectionGrid<TData>({
                   type='button'
                   variant='outline'
                   loading={query.isFetchingNextPage}
-                  onClick={() => void query.fetchNextPage()}>
+                  onClick={async () => {
+                    await query.fetchNextPage();
+                  }}>
                   {t`Load more`}
                 </Button>
               </div>

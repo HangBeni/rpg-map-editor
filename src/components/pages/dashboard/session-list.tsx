@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useRouteContext } from '@tanstack/react-router';
 import { useSubscription } from '@trpc/tanstack-react-query';
-import { Copy, Trash2 } from 'lucide-react';
+import { Link as LinkIcon, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -15,6 +15,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { getActiveSession } from '@/server/active-session';
 import { getNameInitial, getUserDisplayLabel } from '@/utils/name';
 import { RefetchChannel } from '@/utils/refetch-channels';
@@ -61,12 +68,12 @@ export function SessionList() {
       {},
       {
         enabled: !!auth,
-        onData: (event) => {
+        onData: async (event) => {
           if (
             event.channel === null ||
             event.channel === RefetchChannel.sessionDiscovery
           )
-            void refetch();
+            await refetch();
         },
       }
     )
@@ -107,13 +114,13 @@ export function SessionList() {
     },
     [deleteSession, refreshSessions, setDeleteTarget]
   );
-  const handleCopyInvite = useCallback(
-    async (sessionId: string) => {
-      const url = `${window.location.origin}/session/${sessionId}`;
+  const handleCopyLink = useCallback(
+    async (sessionId: string, guest: boolean) => {
+      const url = `${window.location.origin}/session/${encodeURIComponent(sessionId)}${guest ? '?guest=1' : ''}`;
       try {
         await navigator.clipboard.writeText(url);
         setCopiedId(sessionId);
-        toast.success(t`Invite link copied`);
+        toast.success(guest ? t`Guest link copied` : t`Invite link copied`);
         setTimeout(() => setCopiedId(null), 2000);
       } catch {
         toast.error(t`Could not copy invite link`);
@@ -151,7 +158,12 @@ export function SessionList() {
       role='alert'
       className='flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-card p-4 text-sm'>
       <span>{t`Could not load sessions`}</span>
-      <Button variant='outline' size='sm' onClick={() => void refetch()}>
+      <Button
+        variant='outline'
+        size='sm'
+        onClick={async () => {
+          await refetch();
+        }}>
         {t`Retry`}
       </Button>
     </div>
@@ -164,8 +176,7 @@ export function SessionList() {
         );
         const shownMembers = presentMembers.slice(0, 3);
         const extraMembers = presentMembers.length - shownMembers.length;
-        const canManage =
-          session.role === 'owner' || session.role === 'gm';
+        const canManage = session.role === 'owner' || session.role === 'gm';
         return (
           <div
             key={session.id}
@@ -207,7 +218,9 @@ export function SessionList() {
                 {session.name}
               </h3>
               <p className='truncate text-sm text-muted-foreground'>
-                {session.currentMapName ? t`on ${session.currentMapName}` : null}
+                {session.currentMapName
+                  ? t`on ${session.currentMapName}`
+                  : null}
                 {session.currentMapName ? ' · ' : null}
                 {t`${session.presenceCount} players connected`}
               </p>
@@ -230,17 +243,33 @@ export function SessionList() {
                 </div>
               )}
               {canManage && (
-                <Button
-                  type='button'
-                  variant='outline'
-                  size='sm'
-                  onClick={() => {
-                    void handleCopyInvite(session.id);
-                    setInviteTarget({ id: session.id, name: session.name });
-                  }}>
-                  <Copy className='size-4' />
-                  {copiedId === session.id ? t`Copied` : t`Invite`}
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button type='button' variant='outline' size='sm'>
+                      <LinkIcon className='size-4' />
+                      {copiedId === session.id ? t`Copied` : t`Link`}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align='end'>
+                    <DropdownMenuItem
+                      onClick={() => handleCopyLink(session.id, false)}>
+                      {t`Copy link`}
+                    </DropdownMenuItem>
+                    {session.allowGuests && (
+                      <DropdownMenuItem
+                        onClick={() => handleCopyLink(session.id, true)}>
+                        {t`Copy guest link`}
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() =>
+                        setInviteTarget({ id: session.id, name: session.name })
+                      }>
+                      {t`Manage members`}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
               <Button asChild size='sm'>
                 <Link
@@ -259,14 +288,14 @@ export function SessionList() {
                   size='icon'
                   aria-label={t`Delete session`}
                   disabled={isDeleting || session.gmOrOwnerPresent}
-                  onClick={() =>
-                    session.otherPresenceCount > 0
-                      ? setDeleteTarget({
-                          id: session.id,
-                          name: session.name,
-                        })
-                      : void confirmDelete(session)
-                  }>
+                  onClick={async () => {
+                    if (session.otherPresenceCount > 0)
+                      setDeleteTarget({
+                        id: session.id,
+                        name: session.name,
+                      });
+                    else await confirmDelete(session);
+                  }}>
                   <Trash2 className='size-4 text-destructive' />
                 </Button>
               )}
@@ -303,7 +332,9 @@ export function SessionList() {
               type='button'
               variant='destructive'
               disabled={isDeleting}
-              onClick={() => deleteTarget && void confirmDelete(deleteTarget)}>
+              onClick={async () => {
+                if (deleteTarget) await confirmDelete(deleteTarget);
+              }}>
               {t`Delete session`}
             </Button>
           </DialogFooter>

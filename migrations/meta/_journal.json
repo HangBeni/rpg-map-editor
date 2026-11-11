@@ -267,6 +267,13 @@
       "when": 1793778300839,
       "tag": "0037_fair_puff_adder",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794216169386,
+      "tag": "0038_closed_iceman",
+      "breakpoints": true
     }
   ]
 }

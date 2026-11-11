@@ -5,7 +5,7 @@ import { and, asc, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { account, session, user } from '@/db/schema';
+import { account, session, tokenInstance, user } from '@/db/schema';
 import {
   updateNameSchema,
   updateUsernameSchema,
@@ -43,6 +43,27 @@ export const userRouter = router({
       showName: row.showName,
       image: key ? await getPresignedUrl(key) : null,
     };
+  }),
+  signOutGuest: protectedProcedure.mutation(async ({ ctx }) => {
+    const guestId = ctx.auth.user.id;
+    if (!ctx.auth.user.isAnonymous) {
+      throw new TRPCError({ code: 'FORBIDDEN' });
+    }
+    const mapOwner = sql`(
+      SELECT m.owner_id FROM map m WHERE m.id = ${tokenInstance.mapId}
+    )`;
+    await db.transaction(async (tx) => {
+      await tx
+        .update(tokenInstance)
+        .set({ ownerId: mapOwner })
+        .where(eq(tokenInstance.ownerId, guestId));
+      await tx
+        .update(tokenInstance)
+        .set({ modifiedBy: mapOwner })
+        .where(eq(tokenInstance.modifiedBy, guestId));
+      await tx.delete(user).where(eq(user.id, guestId));
+    });
+    return { ok: true };
   }),
   updateUsername: protectedProcedure
     .input(updateUsernameSchema)
@@ -183,7 +204,6 @@ export const userRouter = router({
               eq(account.providerId, 'credential')
             )
           );
-        // Sign out existing sessions so they cannot outlive the reset.
         await tx.delete(session).where(eq(session.userId, found.id));
       });
       return { ok: true };

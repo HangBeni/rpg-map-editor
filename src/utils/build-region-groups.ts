@@ -16,7 +16,6 @@ export type BuildRegionGroup = {
   regions: BuildRegion[];
 };
 
-/** Positions and names do not affect whether two regions need the same build. */
 export function groupBuildRegions(regions: BuildRegion[]): BuildRegionGroup[] {
   const byId = new Map(regions.map((region) => [region.id, region]));
   return computeBom(regions)

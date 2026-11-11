@@ -4,7 +4,11 @@ import { TRPCError } from '@trpc/server';
 import { createHash } from 'node:crypto';
 
 import type { mapChunk } from '@/db/schema';
-import type { BuildRegion } from '@/db/schemas/map-build-plan/validation';
+import {
+  MAX_BUILD_REGION_CELLS,
+  MAX_BUILD_REGIONS,
+  type BuildRegion,
+} from '@/db/schemas/map-build-plan/validation';
 
 export function suggestBuildRegions(
   chunks: (typeof mapChunk.$inferSelect)[],
@@ -93,7 +97,10 @@ export function suggestBuildRegions(
           if (group.has(next)) queue.push(next);
         }
       }
-      if (cells.length > 10000 || regions.length >= 2000)
+      if (
+        cells.length > MAX_BUILD_REGION_CELLS ||
+        regions.length >= MAX_BUILD_REGIONS
+      )
         throw new TRPCError({
           code: 'BAD_REQUEST',
           message: i18n.t(

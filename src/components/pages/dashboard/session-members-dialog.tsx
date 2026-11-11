@@ -157,7 +157,9 @@ export function SessionMembersDialog({
               size='sm'
               variant='outline'
               disabled={busy || !userIds.length}
-              onClick={() => void handleInvite()}>
+              onClick={async () => {
+                await handleInvite();
+              }}>
               <UserPlus className='size-4' />
               {t`Invite`}
             </Button>
@@ -169,6 +171,7 @@ export function SessionMembersDialog({
                 className='flex items-center justify-between gap-2 text-sm'>
                 <span className='min-w-0 wrap-break-word'>
                   {getUserDisplayLabel(member)}
+                  {member.isAnonymous && ` (${t`Guest`})`}
                 </span>
                 {member.role === 'owner' || member.role === 'gm' ? (
                   <span className='text-xs text-muted-foreground'>
@@ -185,7 +188,9 @@ export function SessionMembersDialog({
                       variant='ghost'
                       aria-label={t`Remove ${getUserDisplayLabel(member)}`}
                       disabled={busy}
-                      onClick={() => void handleRevoke(member.id)}>
+                      onClick={async () => {
+                        await handleRevoke(member.id);
+                      }}>
                       <X className='size-4' />
                     </Button>
                   </div>

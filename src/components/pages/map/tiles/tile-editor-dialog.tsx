@@ -243,10 +243,10 @@ export function TileEditorDialog({
                     compact
                     allowed={imageFileExtensions}
                     disabled={uploading || !onUploadTileAsset}
-                    handleOnDrop={(files) => {
+                    handleOnDrop={async (files) => {
                       if (!files) return;
                       const file = Array.from(files)[0];
-                      if (file) void handleFileChange(file);
+                      if (file) await handleFileChange(file);
                     }}
                   />
                 </div>

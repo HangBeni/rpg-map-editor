@@ -3,8 +3,9 @@ import { sendResetPasswordEmail } from '@emails/reset-password-email';
 import { sendVerificationEmail } from '@emails/verification-email';
 import { hash, verify } from 'argon2';
 import { betterAuth } from 'better-auth';
-import { openAPI, username } from 'better-auth/plugins';
+import { anonymous, openAPI, username } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
+import { sql } from 'drizzle-orm';
 import { ulid } from 'ulidx';
 
 import { usernameSessionHooks } from '@/auth-username';
@@ -37,7 +38,35 @@ export const auth = betterAuth({
       enabled: true,
     },
   },
-  plugins: [username(), openAPI(), tanstackStartCookies()],
+  plugins: [
+    anonymous({
+      // Transfer the guest's data to the new account when they upgrade, then
+      // let the plugin delete the now-empty anonymous user.
+      disableDeleteAnonymousUser: false,
+      onLinkAccount: async ({ anonymousUser, newUser }) => {
+        const from = anonymousUser.user.id;
+        const to = newUser.user.id;
+        if (from === to) return;
+        await db.transaction(async (tx) => {
+          await tx.execute(
+            sql`UPDATE token_instance SET owner_id = ${to} WHERE owner_id = ${from}`
+          );
+          await tx.execute(
+            sql`UPDATE token_instance SET modified_by = ${to} WHERE modified_by = ${from}`
+          );
+          await tx.execute(
+            sql`UPDATE note SET owner_id = ${to} WHERE owner_id = ${from}`
+          );
+          await tx.execute(
+            sql`UPDATE session_member SET user_id = ${to} WHERE user_id = ${from} ON CONFLICT (session_id, user_id) DO NOTHING`
+          );
+        });
+      },
+    }),
+    username(),
+    openAPI(),
+    tanstackStartCookies(),
+  ],
   databaseHooks: {
     session: usernameSessionHooks,
     user: {

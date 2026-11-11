@@ -21,8 +21,8 @@ function TextPreview({ itemId }: { itemId: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    trpcClient.asset
-      .getTextContent.query({ id: itemId })
+    trpcClient.asset.getTextContent
+      .query({ id: itemId })
       .then((content) => {
         if (!cancelled) setText(content);
       })
@@ -43,7 +43,7 @@ function TextPreview({ itemId }: { itemId: string }) {
   if (loading) return <Loader />;
   if (error) return <p className='text-sm text-destructive'>{error}</p>;
   return (
-    <pre className='w-full whitespace-pre-wrap break-words text-sm text-foreground'>
+    <pre className='w-full text-sm break-words whitespace-pre-wrap text-foreground'>
       {text}
     </pre>
   );

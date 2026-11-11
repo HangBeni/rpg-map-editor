@@ -59,8 +59,8 @@ function RouteComponent() {
   );
   const updateShowName = useMutation({
     ...trpc.user.updateShowName.mutationOptions(),
-    onSuccess: () => {
-      void queryClient.invalidateQueries(trpc.user.me.queryOptions());
+    onSuccess: async () => {
+      await queryClient.invalidateQueries(trpc.user.me.queryOptions());
     },
   });
   const [showUpdatePictureDialog, setShowUpdatePictureDialog] = useState(false);

@@ -6,11 +6,13 @@ import {
   useRouter,
   type ErrorComponentProps,
 } from '@tanstack/react-router';
+import { TRPCClientError } from '@trpc/client';
 import { useEffect, useState } from 'react';
 
 import { preloadMapEditorCollections } from '@/collections/map-editor';
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
+import { GuestOnboarding } from '@/components/pages/map/session/guest-onboarding';
 import { SessionToolbar } from '@/components/pages/map/session/session-toolbar';
 import { SessionUnavailable } from '@/components/pages/map/session/session-unavailable';
 import { Loader } from '@/components/ui/loader';
@@ -20,28 +22,44 @@ import { joinGameSession } from '@/server/join-session';
 
 export const Route = createFileRoute('/_protected/session/$sessionId')({
   validateSearch: sessionSearchSchema,
-  loaderDeps: ({ search }) => ({ map: search.map }),
   beforeLoad: async ({
     context: { auth, trpc, trpcClient, queryClient, dbClient },
     params: { sessionId },
     search,
     preload,
   }) => {
-    if (!auth) throw redirect({ to: '/login' });
+    // Signed-in users are never guests; drop the param so the shared URL stays clean.
+    if (auth && !auth.user.isAnonymous && search.guest === 1)
+      throw redirect({
+        to: '/session/$sessionId',
+        params: { sessionId },
+        search: { map: search.map },
+      });
+    if (!auth) {
+      if (search.guest === 1) return { guestOnboarding: true };
+      throw redirect({ to: '/login' });
+    }
+    // Always recheck membership/expiry; a cached session or query parameter grants no access.
+    // A guest on a guest link who is not a member of this session sees the onboarding screen.
+    const session = await queryClient
+      .query(trpc.gameSession.get.queryOptions({ sessionId }, { staleTime: 0 }))
+      .catch((error: unknown) => {
+        const code =
+          error instanceof TRPCClientError ? error.data?.code : undefined;
+        if (
+          auth.user.isAnonymous &&
+          search.guest === 1 &&
+          (code === 'FORBIDDEN' || code === 'UNAUTHORIZED')
+        )
+          return undefined;
+        throw error;
+      });
+    if (session === undefined) return { guestOnboarding: true };
     // Hover preloads must not join, renew activity, or change the active-session cookie.
     if (!preload) {
       await joinGameSession({ data: { sessionId } });
       await queryClient.invalidateQueries({ queryKey: ['active-session'] });
     }
-    // Always recheck membership/expiry; a cached session or query parameter grants no access.
-    const session = await queryClient.query(
-      trpc.gameSession.get.queryOptions(
-        { sessionId },
-        {
-          staleTime: 0,
-        }
-      )
-    );
     // Only the GM/owner can navigate freely; players and viewers always follow the shared map.
     const isGm = session.role === 'owner' || session.role === 'gm';
     const mapId = isGm
@@ -62,6 +80,7 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
         isGm
       );
     }
+    return { guestOnboarding: false };
   },
   component: SessionPage,
   errorComponent: SessionRouteError,
@@ -83,6 +102,14 @@ function SessionRouteError({ error }: ErrorComponentProps) {
 
 function SessionPage() {
   const { sessionId } = Route.useParams();
+  const { guestOnboarding, auth } = Route.useRouteContext();
+  if (guestOnboarding)
+    return (
+      <GuestOnboarding
+        sessionId={sessionId}
+        hasGuestSession={!!auth?.user.isAnonymous}
+      />
+    );
   return <SessionContent key={sessionId} sessionId={sessionId} />;
 }
 
@@ -118,8 +145,8 @@ function SessionContent({ sessionId }: { sessionId: string }) {
     if (expiresInMs === undefined) return;
     // Every successful fetch rearms the check, even if expiresAt did not change.
     const timeout = setTimeout(
-      () => {
-        void queryClient.invalidateQueries(
+      async () => {
+        await queryClient.invalidateQueries(
           trpc.gameSession.get.queryOptions({ sessionId })
         );
       },

@@ -67,7 +67,8 @@ export function useMapEditor({
     useMapBoundsError();
   const [buildPlanOpen, setBuildPlanOpen] = useState(false);
   const canWrite = map?.accessRole === 'owner' || map?.accessRole === 'gm';
-  const canPlaceToken = canWrite || map?.accessRole === 'player';
+  const canPlaceToken =
+    !auth?.user.isAnonymous && (canWrite || map?.accessRole === 'player');
   const canCreateNote = canWrite || map?.accessRole === 'player';
   const canEditToken = canWrite || map?.accessRole === 'player';
   const gmHelpers = useMapGmHelpers(map, canWrite, handleBoundsError);

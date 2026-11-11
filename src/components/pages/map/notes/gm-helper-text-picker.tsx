@@ -72,7 +72,9 @@ export function GmHelperTextPicker({
                 variant='ghost'
                 className='w-full justify-start'
                 disabled={loadingId !== null}
-                onClick={() => void handlePick(item.id)}>
+                onClick={async () => {
+                  await handlePick(item.id);
+                }}>
                 <span className='truncate'>
                   {item.name ?? item.id.slice(0, 8)}
                 </span>

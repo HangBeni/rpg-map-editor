@@ -90,8 +90,8 @@ export function AssetTileGrid({
 
   const createTile = useMutation(
     trpc.tileDefinition.create.mutationOptions({
-      onSuccess: () => {
-        void queryClient.invalidateQueries({
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
           queryKey: trpc.tileDefinition.list.pathKey(),
         });
       },
@@ -104,8 +104,8 @@ export function AssetTileGrid({
   );
   const updateTile = useMutation(
     trpc.tileDefinition.update.mutationOptions({
-      onSuccess: () => {
-        void queryClient.invalidateQueries({
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
           queryKey: trpc.tileDefinition.list.pathKey(),
         });
       },
@@ -118,9 +118,9 @@ export function AssetTileGrid({
   );
   const deleteTile = useMutation(
     trpc.tileDefinition.delete.mutationOptions({
-      onSuccess: () => {
+      onSuccess: async () => {
         toast.success(t`Tile deleted`);
-        void queryClient.invalidateQueries({
+        await queryClient.invalidateQueries({
           queryKey: trpc.tileDefinition.list.pathKey(),
         });
         setDeletingId(null);
@@ -186,8 +186,8 @@ export function AssetTileGrid({
     return uploadAsset({ data: formData });
   };
 
-  const handleSelectTileAsset = () => {
-    void queryClient.invalidateQueries({
+  const handleSelectTileAsset = async () => {
+    await queryClient.invalidateQueries({
       queryKey: trpc.asset.inventory.queryKey(),
     });
   };

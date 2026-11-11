@@ -1,3 +1,4 @@
+import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, exists, inArray, or, sql } from 'drizzle-orm';
@@ -9,7 +10,6 @@ import { db } from '@/db';
 import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
 import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
 import { retrySerializationFailure } from '@/db/retry';
-import { copyMapContent } from '@/db/session-duplicate';
 import {
   asset,
   map,
@@ -31,10 +31,23 @@ import {
   tileStrokeSchema,
   type TileStrokeChange,
 } from '@/db/schemas/tile-definition/validation';
+import { copyMapContent } from '@/db/session-duplicate';
 import { MAP_BOUNDS_ERROR } from '@/utils/map-bounds';
 import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
 
 import { protectedProcedure, router } from '../init';
+
+async function requireMapWriteAccess(
+  mapId: string,
+  userId: string,
+  i18n: I18n
+) {
+  if (!(await hasMapWriteAccess(mapId, userId)))
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: i18n.t(msg`You do not have permission to modify this map`),
+    });
+}
 
 export const mapWriteRouter = router({
   delete: protectedProcedure
@@ -236,14 +249,7 @@ export const mapWriteRouter = router({
   setBackground: protectedProcedure
     .input(setMapBackgroundInputSchema)
     .mutation(async ({ ctx, input }) => {
-      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: ctx.i18n.t(
-            msg`You do not have permission to modify this map`
-          ),
-        });
-      }
+      await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
 
       if (input.assetId) {
         const [imageAsset] = await db
@@ -294,14 +300,7 @@ export const mapWriteRouter = router({
   setBounds: protectedProcedure
     .input(setMapBoundsInputSchema)
     .mutation(async ({ ctx, input }) => {
-      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: ctx.i18n.t(
-            msg`You do not have permission to modify this map`
-          ),
-        });
-      }
+      await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
       // Manual override sets the active area exactly; it is not recomputed
       // from content and is not bound to the 1:1 growth rule.
       await retrySerializationFailure(() =>
@@ -339,14 +338,7 @@ export const mapWriteRouter = router({
   rename: protectedProcedure
     .input(setMapNameInputSchema)
     .mutation(async ({ ctx, input }) => {
-      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: ctx.i18n.t(
-            msg`You do not have permission to modify this map`
-          ),
-        });
-      }
+      await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
       const [renamed] = await db
         .update(map)
         .set({ name: input.name })
@@ -363,6 +355,7 @@ export const mapWriteRouter = router({
   insert: protectedProcedure
     .input(mapInsertSchema)
     .mutation(async ({ input, ctx }) => {
+      if (ctx.auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
       const { chunkSize, width, height } = {
         chunkSize: DEFAULT_CHUNK_SIZE,
         width: 64,
@@ -394,14 +387,7 @@ export const mapWriteRouter = router({
   share: protectedProcedure
     .input(mapShareInputSchema)
     .mutation(async ({ ctx, input }) => {
-      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: ctx.i18n.t(
-            msg`You do not have permission to modify this map`
-          ),
-        });
-      }
+      await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
 
       const [selectedMap] = await db
         .select({
@@ -479,14 +465,7 @@ export const mapWriteRouter = router({
   revokeShare: protectedProcedure
     .input(mapMemberDeleteSchema)
     .mutation(async ({ ctx, input }) => {
-      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: ctx.i18n.t(
-            msg`You do not have permission to modify this map`
-          ),
-        });
-      }
+      await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
 
       const [selectedMap] = await db
         .select({ id: map.id, kind: map.kind })

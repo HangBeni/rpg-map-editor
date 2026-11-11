@@ -11,6 +11,7 @@ import { Save, Swords } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { templateCollectionKey } from '@/collections/query-keys';
 import BlockerDialog from '@/components/blocker-dialog';
 import { SharePopover } from '@/components/pages/map/shared/share-popover';
 import {
@@ -171,10 +172,7 @@ export function TokenInstanceEditor({
           queryKey: trpc.tokenTemplate.getById.queryKey(),
         }),
         queryClient.invalidateQueries({
-          queryKey: ['collection', 'templates'],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ['collection', 'references'],
+          queryKey: templateCollectionKey(),
         }),
       ]);
       toast.success(
@@ -394,7 +392,7 @@ export function TokenInstanceEditor({
               <section
                 className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-6 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'
                 aria-label={t`Identity`}>
-                <div className='grid min-w-0 gap-6 @lg:grid-cols-[10rem_minmax(0,1fr)]'>
+                <div className='grid min-w-0 gap-6 @lg:grid-cols-[12rem_minmax(0,1fr)]'>
                   <form.Subscribe
                     selector={(state) => state.values.iconAssetId}>
                     {(iconAssetId) => {
@@ -439,7 +437,7 @@ export function TokenInstanceEditor({
                       );
                     }}
                   </form.Subscribe>
-                  <div className='min-w-0 order-2 @lg:order-1'>
+                  <div className='order-2 min-w-0 @lg:order-1'>
                     <div className='grid gap-4 sm:grid-cols-2'>
                       <form.AppField name='nameOverride'>
                         {({ TextField }) => (
@@ -589,17 +587,17 @@ export function TokenInstanceEditor({
             type='button'
             variant='outline'
             disabled={savingTemplate || isDirty || uploading}
-            onClick={() =>
-              void copyToTemplate(false)
-            }>{t`Create template from token`}</Button>
+            onClick={async () => {
+              await copyToTemplate(false);
+            }}>{t`Create template from token`}</Button>
           {sourceTemplate?.createdBy === auth?.user.id && (
             <Button
               type='button'
               variant='outline'
               disabled={savingTemplate || isDirty || uploading}
-              onClick={() =>
-                void copyToTemplate(true)
-              }>{t`Save token to template`}</Button>
+              onClick={async () => {
+                await copyToTemplate(true);
+              }}>{t`Save token to template`}</Button>
           )}
         </div>
         <form.Subscribe
