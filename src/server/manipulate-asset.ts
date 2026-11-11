@@ -8,16 +8,11 @@ import { z } from 'zod';
 import { auth } from '@/auth';
 import { db } from '@/db';
 import { asset } from '@/db/schema';
-import {
-  formatS3Url,
-  getObject,
-  getS3Key,
-  putObject,
-  removeObject,
-} from '@/storage/minio';
+import { formatS3Url, getObject, getS3Key, putObject } from '@/storage/minio';
 import { ASSET_UPLOAD_FOLDERS } from '@/utils/asset-category';
 import { getI18n } from '@/utils/lingui/i18n.server';
 
+import { removeStoredObject } from './asset-lifecycle';
 import { imageManipulationSchema, manipulateImage } from './image-manipulation';
 
 const inputSchema = imageManipulationSchema.extend({
@@ -93,7 +88,7 @@ export const manipulateAsset = createServerFn({ method: 'POST' })
       .returning({ id: asset.id });
 
     if (!created) {
-      await removeObject(key).catch(() => undefined);
+      await removeStoredObject(key);
       throw new Error(i18n.t(msg`Failed to save the manipulated image`));
     }
 
