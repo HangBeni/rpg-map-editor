@@ -17,6 +17,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { cn } from '@/utils';
 import { imageFileExtensions } from '@/utils/image-upload';
+import { MAX_TOKEN_GRID_SIZE } from '@/utils/map-grid';
 import {
   tokenTypeBadgeClasses,
   tokenTypeSelectedClasses,
@@ -234,7 +235,7 @@ export function TokenSizeField({
                 </div>
               )}
             </form.Subscribe>
-            <field.QuantityStepperField min={1} max={10} />
+            <field.QuantityStepperField min={1} max={MAX_TOKEN_GRID_SIZE} />
           </div>
         );
       }}

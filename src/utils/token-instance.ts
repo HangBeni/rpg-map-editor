@@ -5,6 +5,7 @@ import type {
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
+import { MAX_TOKEN_GRID_SIZE } from '@/utils/map-grid';
 
 const readableTokenVisibilities = {
   owner: ['public', 'hidden'],
@@ -75,7 +76,7 @@ export function getTokenGridSize(metadata: Record<string, unknown>) {
   return typeof size === 'number' &&
     Number.isInteger(size) &&
     size >= 1 &&
-    size <= 10
+    size <= MAX_TOKEN_GRID_SIZE
     ? size
     : 1;
 }

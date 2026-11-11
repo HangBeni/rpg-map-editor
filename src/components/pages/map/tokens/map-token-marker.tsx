@@ -15,6 +15,7 @@ import {
   getTokenInstanceDragId,
   type TokenInstanceDragData,
 } from '@/utils/map-dnd';
+import { MAX_TOKEN_GRID_SIZE } from '@/utils/map-grid';
 import {
   getPlacedTokenName,
   getPlacedTokenType,
@@ -113,7 +114,7 @@ export function MapTokenMarker({
         top: (token.posY + gridSize / 2) * cellSize,
         width: markerSize,
         height: markerSize,
-        zIndex: 10 + (10 - gridSize) * 2 + (selected ? 1 : 0),
+        zIndex: 10 + (MAX_TOKEN_GRID_SIZE - gridSize) * 2 + (selected ? 1 : 0),
       }}>
       <Tooltip>
         <TooltipTrigger asChild>
