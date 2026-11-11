@@ -99,6 +99,12 @@ export function useCollectionSync({
             invalidate(trpc.map.getChunks.pathKey());
             break;
 
+          case RefetchChannel.mapBuildPlan(currentMapId):
+            invalidate(
+              trpc.billOfMaterials.get.queryKey({ mapId: currentMapId })
+            );
+            break;
+
           case RefetchChannel.mapGmHelpers(currentMapId):
             invalidate(
               trpc.gmHelperNote.listForMap.queryKey({ mapId: currentMapId })
@@ -122,6 +128,7 @@ export function useCollectionSync({
           RefetchChannel.mapNotes(currentMapId),
           RefetchChannel.mapDetails(currentMapId),
           RefetchChannel.mapChunks(currentMapId),
+          RefetchChannel.mapBuildPlan(currentMapId),
           RefetchChannel.mapGmHelpers(currentMapId),
           RefetchChannel.mapGmPresentation(currentMapId),
         ].forEach(dispatch);

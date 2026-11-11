@@ -29,6 +29,14 @@ The SQL check captures hints and rolls back its fixtures and function changes.
 - **Dependent views:** Edit tiles, templates, chunks, bounds/background, fog, build
   plans and GM helpers/cues. Check remote views, map bounds and template references.
   Movement should refresh references only when hidden fog affects visibility.
+- **Bill of materials concurrency:** This is the physical build plan for a map,
+  not a token template. Open the same session map as two GMs and select **Bill of
+  materials** in each map editor's toolbar. In the first editor, change the scale
+  (mm / cell) and leave it unsaved. In the second editor, change the scale to a
+  different value and save. The first editor must keep its unsaved value, show
+  **Plan changed. Reopen before saving.**, and disable **Save changes**. Close it,
+  discard the draft, and reopen it to see the second editor's saved value. Repeat
+  with the first editor disconnected before the second saves, then reconnect it.
 - **Permissions:** Change visibility, sharing and session roles; revoke access.
   Unreadable rows must disappear, further reads/writes must fail, and revoked
   subscriptions must close. Switching maps/accounts must not retain old data.
