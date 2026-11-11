@@ -8,7 +8,7 @@ import { getMapAccessRole } from '@/db/access';
 import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
 import { retrySerializationFailure } from '@/db/retry';
 import { note } from '@/db/schema';
-import type { MapRole } from '@/db/schemas/enums/validation';
+import type { MapRole, NoteVisibility } from '@/db/schemas/enums/validation';
 import {
   noteDeleteSchema,
   noteGetForMapSchema,
@@ -18,10 +18,15 @@ import {
   noteUpdateInputSchema,
 } from '@/db/schemas/note/validation';
 import { withMapSessionActivity } from '@/db/session-activity';
+import { noteVisibilityByRole } from '@/utils/note-visibility';
 
 import { protectedProcedure, router } from '../init';
 
-function extractUserIds(rules: { userIds?: unknown }): string[] {
+function getVisibilityUserIds(
+  visibility: NoteVisibility,
+  rules: { userIds?: unknown }
+): string[] {
+  if (visibility !== 'custom') return [];
   const raw = rules.userIds;
   if (!Array.isArray(raw)) return [];
   return raw.filter((value): value is string => typeof value === 'string');
@@ -92,35 +97,23 @@ function listNotesForMap(
     eq(note.mapId, mapId),
     noteId ? eq(note.id, noteId) : undefined
   );
-  if (role === 'owner' || role === 'gm') {
-    return db.select(noteFields).from(note).where(base);
-  }
-  if (role === 'player') {
-    return db
-      .select(noteFields)
-      .from(note)
-      .where(
-        and(
-          base,
-          or(
-            eq(note.visibility, 'players'),
-            eq(note.ownerId, userId),
-            and(
-              eq(note.visibility, 'custom'),
-              sql`${userId} = ANY(${note.visibilityUserIds})`
-            )
-          )
-        )
-      );
-  }
+  const policy = noteVisibilityByRole[role];
   return db
     .select(noteFields)
     .from(note)
     .where(
       and(
         base,
-        eq(note.visibility, 'custom'),
-        sql`${userId} = ANY(${note.visibilityUserIds})`
+        policy.all
+          ? undefined
+          : or(
+              policy.players ? eq(note.visibility, 'players') : undefined,
+              policy.own ? eq(note.ownerId, userId) : undefined,
+              and(
+                eq(note.visibility, 'custom'),
+                sql`${userId} = ANY(${note.visibilityUserIds})`
+              )
+            )
       )
     );
 }
@@ -180,10 +173,10 @@ export const noteRouter = router({
               ownerId: auth.user.id,
               visibility: input.visibility,
               visibilityRules: input.visibilityRules,
-              visibilityUserIds:
-                input.visibility === 'custom'
-                  ? extractUserIds(input.visibilityRules)
-                  : [],
+              visibilityUserIds: getVisibilityUserIds(
+                input.visibility,
+                input.visibilityRules
+              ),
               content: input.content,
               posX: input.posX,
               posY: input.posY,
@@ -225,12 +218,12 @@ export const noteRouter = router({
         input.visibilityRules !== undefined ||
         input.content !== undefined;
 
-      // Keep the denormalized array in sync with the final visibility state:
-      // only `custom` notes carry named users; switching away clears them.
       const finalVisibility = input.visibility ?? existingNote.visibility;
       const finalRules = input.visibilityRules ?? existingNote.visibilityRules;
-      const visibilityUserIds =
-        finalVisibility === 'custom' ? extractUserIds(finalRules) : [];
+      const visibilityUserIds = getVisibilityUserIds(
+        finalVisibility,
+        finalRules
+      );
 
       if (hasChanges) {
         const [updated] = await withMapSessionActivity(
