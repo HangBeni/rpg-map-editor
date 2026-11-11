@@ -35,6 +35,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { ModelAssetInfo } from '@/db/schemas/asset/validation';
 import {
+  MAX_BUILD_REGION_CELLS,
   saveBuildPlanSchema,
   type BuildPiece,
   type BuildRegion,
@@ -174,7 +175,6 @@ export function BuildPlanEditor({
         setSuggestions(
           suggestions.map((item) => (item.id === id ? next : item))
         );
-        // Editing a suggestion (e.g. drawing its cells) is unsaved work too.
         setDirtyState(true);
       }
     } else
@@ -223,7 +223,7 @@ export function BuildPlanEditor({
     if (
       needsCells &&
       !region.cells.length &&
-      region.width * region.length > 10000
+      region.width * region.length > MAX_BUILD_REGION_CELLS
     ) {
       setError(t`Select at most 10,000 cells.`);
       return;

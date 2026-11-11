@@ -1,8 +1,14 @@
 import { t } from '@lingui/core/macro';
 import { z } from 'zod';
 
-import { fogTilesSchema } from '@/db/schemas/map-fog-group/validation';
+import {
+  fogTilesSchema,
+  MAX_FOG_TILES,
+} from '@/db/schemas/map-fog-group/validation';
 import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
+
+export const MAX_BUILD_REGION_CELLS = MAX_FOG_TILES;
+export const MAX_BUILD_REGIONS = 2000;
 
 const coordinate = z
   .number()
@@ -62,7 +68,7 @@ export const saveBuildPlanSchema = buildPlanInputSchema
   .extend({
     expectedVersion: z.number().int().nonnegative(),
     scale: z.number().positive().max(10000).nullable(),
-    regions: z.array(buildRegionSchema).max(2000),
+    regions: z.array(buildRegionSchema).max(MAX_BUILD_REGIONS),
     pieces: z.array(buildPieceSchema).max(100).default([]),
   })
   .refine((v) => new Set(v.regions.map((r) => r.id)).size === v.regions.length)
