@@ -22,10 +22,12 @@ export function SessionMapPicker({
   value,
   onChange,
   disabled = false,
+  error,
 }: {
   value: string;
   onChange: (id: string) => void;
   disabled?: boolean;
+  error?: string;
 }) {
   const { t } = useLingui();
   const { trpc } = useRouteContext({ from: '/_protected' });
@@ -43,7 +45,9 @@ export function SessionMapPicker({
 
   return (
     <div className='grid gap-2'>
-      <Label>{t`Source map`}</Label>
+      <Label className={cn(error && 'text-destructive')}>
+        {t`Source map`}
+      </Label>
       <Command shouldFilter={false}>
         <CommandInput
           className='h-9'
@@ -95,6 +99,9 @@ export function SessionMapPicker({
           )}
         </CommandList>
       </Command>
+      {error && (
+        <p className='text-sm font-medium text-destructive'>{error}</p>
+      )}
     </div>
   );
 }

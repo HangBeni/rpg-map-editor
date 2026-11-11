@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { z } from 'zod';
 
 const sessionId = z.string().min(1);
-const sourceMapId = z.string().min(1);
+const sourceMapId = z.string().min(1, { error: () => t`Select a source map` });
 export const sessionMemberRoleSchema = z.enum(['player', 'viewer']);
 export const sessionInputSchema = z.object({ sessionId });
 export const sessionTileVisibilityInputSchema = sessionInputSchema.extend({

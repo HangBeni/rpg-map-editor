@@ -2424,6 +2424,9 @@ msgstr "Válassz egy szerkesztendő régiót."
 msgid "Select a single image"
 msgstr "Válassz ki csak egy képet"
 
+msgid "Select a source map"
+msgstr "Válassz egy forrástérképet"
+
 msgid "Select a tile from the library to paint"
 msgstr "Válassz lapkát a tárból a rajzoláshoz"
 

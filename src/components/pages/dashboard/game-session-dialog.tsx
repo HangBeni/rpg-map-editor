@@ -19,6 +19,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { startSessionInputSchema } from '@/db/schemas/game-session/validation';
+import { getFieldErrorMessage } from '@/utils/form-errors';
 import { useAppForm } from '@/utils/form';
 
 import { SessionMapPicker } from './session-map-picker';
@@ -103,12 +104,13 @@ export default function GameSessionDialog({
               {({ TextField }) => <TextField label={t`Session name`} />}
             </form.AppField>
             <form.AppField name='sourceMapId'>
-              {({ state, setValue }) =>
+              {(field) =>
                 open && (
                   <SessionMapPicker
-                    value={state.value}
-                    onChange={setValue}
+                    value={field.state.value}
+                    onChange={field.setValue}
                     disabled={isPending}
+                    error={getFieldErrorMessage(field)}
                   />
                 )
               }

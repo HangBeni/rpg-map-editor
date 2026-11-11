@@ -2440,6 +2440,9 @@ msgstr "Select a region to edit."
 msgid "Select a single image"
 msgstr "Select a single image"
 
+msgid "Select a source map"
+msgstr "Select a source map"
+
 msgid "Select a tile from the library to paint"
 msgstr "Select a tile from the library to paint"
 
