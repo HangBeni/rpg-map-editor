@@ -29,6 +29,7 @@ import {
 import { lockSession, requireSessionAccess } from '@/db/session-access';
 import { deleteGameSession } from '@/db/session-cleanup';
 import { duplicateAsPlayMap } from '@/db/session-duplicate';
+import { sessionExpirySql, sessionRemainingMsSql } from '@/db/session-time';
 import { removeUnusedGmHelperAsset } from '@/server/asset-lifecycle';
 import { listPresence } from '@/server/presence';
 
@@ -138,7 +139,7 @@ export const gameSessionRouter = router({
               name: input.name,
               allowGuests: input.allowGuests,
               lastActivityAt: sql`statement_timestamp()`,
-              expiresAt: sql`statement_timestamp() + interval '168 hours'`,
+              expiresAt: sessionExpirySql,
             });
             const { playId } = await duplicateAsPlayMap(
               tx,
@@ -276,7 +277,7 @@ export const gameSessionRouter = router({
         ...gameSessionColumns,
         role: sessionMember.role,
         currentMapName: map.name,
-        expiresInMs: sql<number>`greatest(0, extract(epoch from (${gameSession.expiresAt} - statement_timestamp())) * 1000)::double precision`,
+        expiresInMs: sessionRemainingMsSql,
       })
       .from(gameSession)
       .innerJoin(

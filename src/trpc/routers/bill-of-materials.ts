@@ -11,7 +11,7 @@ import {
   saveBuildPlanSchema,
   suggestBuildPlanSchema,
 } from '@/db/schemas/map-build-plan/validation';
-import { withMapSessionActivity } from '@/db/session-cleanup';
+import { withMapSessionActivity } from '@/db/session-activity';
 import { suggestBuildRegions } from '@/server/suggest-build-regions';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
 

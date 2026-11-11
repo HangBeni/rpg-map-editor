@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm';
 import { type db, type DbTransaction } from '@/db';
 import { resolveSessionAccess } from '@/db/access';
 import { gameSession } from '@/db/schema';
-import { touchSession } from '@/db/session-cleanup';
+import { touchSession } from '@/db/session-activity';
 
 /**
  * Read-only access check: owner, GM, or player of the session.

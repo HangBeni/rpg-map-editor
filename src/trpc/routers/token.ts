@@ -26,7 +26,7 @@ import {
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import { requireSessionAccess } from '@/db/session-access';
-import { withMapSessionActivity } from '@/db/session-cleanup';
+import { withMapSessionActivity } from '@/db/session-activity';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import {
   canActOnToken,

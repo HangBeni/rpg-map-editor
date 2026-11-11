@@ -17,7 +17,7 @@ import {
   noteSchema,
   noteUpdateInputSchema,
 } from '@/db/schemas/note/validation';
-import { withMapSessionActivity } from '@/db/session-cleanup';
+import { withMapSessionActivity } from '@/db/session-activity';
 
 import { protectedProcedure, router } from '../init';
 
