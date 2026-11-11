@@ -14,7 +14,6 @@ import type { TemplatePresencePeer } from '@/server/presence';
 import { cn } from '@/utils';
 import { getUserDisplayLabel } from '@/utils/name';
 
-/** Maps a form field name to a human label, e.g. `metadata.type` -> "Type". */
 export function describeField(name: string): string {
   const key = name.split('.').slice(0, 2).join('.');
   switch (key) {

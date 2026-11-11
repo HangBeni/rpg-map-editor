@@ -49,7 +49,6 @@ type Context = Awaited<ReturnType<typeof createWsContext>>;
 // prevented it (mirrors the official adapter's createCtxPromise).
 type CtxResult = { ok: true; value: Context } | { ok: false; error: TRPCError };
 
-// Per-connection state, stored on the crossws peer's `context`.
 type PeerData = {
   ctx: Promise<CtxResult> | undefined;
   abortControllers: Map<string | number, AbortController>;
@@ -91,7 +90,6 @@ export default defineWebSocketHandler({
         if (!value.auth) {
           throw new TRPCError({ code: 'UNAUTHORIZED' });
         }
-        // Close the socket when the session expires mid-connection.
         const ms = value.auth.session.expiresAt.getTime() - Date.now();
         if (ms > 0) {
           const data = getPeerData(peer);
@@ -124,7 +122,6 @@ export default defineWebSocketHandler({
 
   async message(peer, event) {
     const text = event.text();
-    // Protocol-level keep-alive.
     if (text === 'PING') {
       peer.send('PONG');
       return;

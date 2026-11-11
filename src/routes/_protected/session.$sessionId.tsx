@@ -1,5 +1,4 @@
 import { useLingui } from '@lingui/react/macro';
-import { TRPCClientError } from '@trpc/client';
 import { useQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -7,6 +6,7 @@ import {
   useRouter,
   type ErrorComponentProps,
 } from '@tanstack/react-router';
+import { TRPCClientError } from '@trpc/client';
 import { useEffect, useState } from 'react';
 
 import { preloadMapEditorCollections } from '@/collections/map-editor';
@@ -42,9 +42,7 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
     // Always recheck membership/expiry; a cached session or query parameter grants no access.
     // A guest on a guest link who is not a member of this session sees the onboarding screen.
     const session = await queryClient
-      .query(
-        trpc.gameSession.get.queryOptions({ sessionId }, { staleTime: 0 })
-      )
+      .query(trpc.gameSession.get.queryOptions({ sessionId }, { staleTime: 0 }))
       .catch((error: unknown) => {
         const code =
           error instanceof TRPCClientError ? error.data?.code : undefined;

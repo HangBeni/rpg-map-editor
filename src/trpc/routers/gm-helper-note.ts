@@ -141,7 +141,6 @@ export const gmHelperNoteRouter = router({
       const existing = await findNote(input.id);
       await requireGm(existing.mapId, ctx.auth.user.id);
       if (input.expectedRevision !== existing.revision) noteConflict();
-      // Validate the complete content with the same rules as creation.
       const content = gmHelperNoteCreateSchema.safeParse({
         ...existing,
         ...input.data,
@@ -197,7 +196,6 @@ export const gmHelperNoteRouter = router({
           () => false
         )
       );
-      // Retire assets that were removed from the note.
       const before = [
         ...(existing.assetId ? [existing.assetId] : []),
         ...existing.imageAssetIds,

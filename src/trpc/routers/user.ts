@@ -204,7 +204,6 @@ export const userRouter = router({
               eq(account.providerId, 'credential')
             )
           );
-        // Sign out existing sessions so they cannot outlive the reset.
         await tx.delete(session).where(eq(session.userId, found.id));
       });
       return { ok: true };

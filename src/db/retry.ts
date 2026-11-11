@@ -1,6 +1,5 @@
 import { DrizzleQueryError } from 'drizzle-orm';
 
-/** Retries up to 2 times on PostgreSQL serialization failures (error 40001). */
 export async function retrySerializationFailure<T>(
   operation: () => Promise<T>
 ) {

@@ -10,8 +10,8 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import SignOutButton from '@/components/sign-out-button';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { buttonVariants } from '@/components/ui/button';
-import { usePresence } from '@/hooks/use-presence-hook';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { usePresence } from '@/hooks/use-presence-hook';
 import { clearActiveSession } from '@/server/active-session';
 import { cn } from '@/utils';
 

@@ -2,11 +2,6 @@ import { useCallback, useState } from 'react';
 
 import type { MapFocusRequest, MapViewRequest } from './map-canvas-types';
 
-/**
- * Owns the camera request state the canvas animates toward. Every "jump to
- * focus / fit" trigger (sidebar note, token, fog group, toolbar) calls one of
- * these instead of hand-building a `{ nonce, ... }` request.
- */
 export function useMapCamera() {
   const [focusRequest, setFocusRequest] = useState<MapFocusRequest | null>(
     null

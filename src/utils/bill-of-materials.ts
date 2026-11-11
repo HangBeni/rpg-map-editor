@@ -67,7 +67,6 @@ export type BomLine = {
   sources: { regionId: string; quantity: number }[];
 };
 
-/** Names and map positions do not change a region's physical parameters. */
 export function getBuildRegionGroupKey(region: BuildRegion) {
   const footprint =
     region.shape === 'area' || region.shape === 'outline'
@@ -88,7 +87,7 @@ export function getBuildRegionGroupKey(region: BuildRegion) {
   ]);
 }
 
-/** Each included region contributes one piece. Heights are stored in millimetres. */
+/** Heights are stored in millimetres. */
 export function computeBom(
   regions: BuildRegion[],
   { sparePercent = 0 }: { sparePercent?: number } = {}
@@ -157,7 +156,6 @@ export function getBuildRegionColor(id: string) {
   return colors[(hash >>> 0) % colors.length]!;
 }
 
-/** Detect real occupied-cell overlaps without expanding large rectangles. */
 export function getOverlappingBuildRegions(regions: BuildRegion[]) {
   const included = regions
     .filter((region) => region.disposition === 'included')

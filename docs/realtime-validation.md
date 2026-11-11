@@ -16,8 +16,6 @@ This checklist does not record passing results.
 3. Restart your existing development server to load the listener and WebSocket changes.
 4. Run `bun run check:type` and `bun run lint`.
 
-The SQL check captures hints and rolls back its fixtures and function changes.
-
 ## Two-account checks
 
 - **Collections:** As GM and player, create/edit/move/resize/lend/delete tokens and
@@ -78,4 +76,4 @@ activity themselves. Row triggers do not cover `TRUNCATE`.
 - Switch maps, revoke access, reconnect and replace a waiting cue. Stale readiness
   must not start a replacement cue. Check the session screen as well.
 - Readiness shares presence's process-local scope; use one server process for this
-  gate. Run `bun docs/audio-readiness-check.ts` for the optional state self-check.
+  gate.

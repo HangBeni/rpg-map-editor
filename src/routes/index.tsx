@@ -1,8 +1,8 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { createFileRoute, Link, redirect } from '@tanstack/react-router';
-import { useEffect } from 'react';
 import { Sparkle, Swords } from 'lucide-react';
+import { useEffect } from 'react';
 import { toast } from 'sonner';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
