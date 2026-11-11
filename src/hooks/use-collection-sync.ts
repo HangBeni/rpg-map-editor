@@ -4,6 +4,11 @@ import { useSubscription } from '@trpc/tanstack-react-query';
 import { useState } from 'react';
 
 import { getMapNotesCollection } from '@/collections/notes';
+import {
+  collectionSyncErrorKey,
+  mapPresenceKey,
+  templateCollectionKey,
+} from '@/collections/query-keys';
 import { getMapTokenInstancesCollection } from '@/collections/token-instances';
 import { getAudioPeerId } from '@/utils/audio-peer';
 import { RefetchChannel } from '@/utils/refetch-channels';
@@ -22,7 +27,7 @@ export function useCollectionSync({
   });
   const active = enabled && !!auth;
   const { data: confirmationErrors } = useQuery<Record<string, unknown>>({
-    queryKey: ['collection-sync-error', auth?.user.id, mapId],
+    queryKey: collectionSyncErrorKey(auth?.user.id, mapId),
     queryFn: () => ({}),
     enabled: false,
     placeholderData: undefined,
@@ -58,7 +63,7 @@ export function useCollectionSync({
         dbClient,
       };
       const refreshReferences = () =>
-        invalidate(['collection', 'templates', auth.user.id, currentMapId]);
+        invalidate(templateCollectionKey(auth.user.id, currentMapId));
 
       const dispatch = (channel: string) => {
         switch (channel) {
@@ -78,7 +83,7 @@ export function useCollectionSync({
             break;
 
           case RefetchChannel.tokenTemplateList:
-            invalidate(['collection', 'templates', auth.user.id]);
+            invalidate(templateCollectionKey(auth.user.id));
             break;
 
           case RefetchChannel.mapDetails(currentMapId):
@@ -125,7 +130,7 @@ export function useCollectionSync({
       }
       if (event.presence !== undefined) {
         queryClient.setQueryData(
-          ['map-presence', auth.user.id, currentMapId],
+          mapPresenceKey(auth.user.id, currentMapId),
           event.presence
         );
       }
@@ -176,7 +181,7 @@ export function useCollectionSync({
           await dbClient.cleanup();
           if (mapId)
             queryClient.removeQueries({
-              queryKey: ['map-presence', auth?.user.id, mapId],
+              queryKey: mapPresenceKey(auth?.user.id, mapId),
             });
           if (sessionId)
             await queryClient.invalidateQueries({

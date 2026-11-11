@@ -11,6 +11,7 @@ import { Save, Swords } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { templateCollectionKey } from '@/collections/query-keys';
 import BlockerDialog from '@/components/blocker-dialog';
 import { SharePopover } from '@/components/pages/map/shared/share-popover';
 import {
@@ -171,10 +172,7 @@ export function TokenInstanceEditor({
           queryKey: trpc.tokenTemplate.getById.queryKey(),
         }),
         queryClient.invalidateQueries({
-          queryKey: ['collection', 'templates'],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ['collection', 'references'],
+          queryKey: templateCollectionKey(),
         }),
       ]);
       toast.success(

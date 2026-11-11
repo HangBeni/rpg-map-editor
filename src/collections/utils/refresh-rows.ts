@@ -44,32 +44,34 @@ export function createRowRefresh<Row extends { id: string }>(
     if (collection.status === 'cleaned-up') return Promise.resolve();
     if (key === undefined) snapshot = true;
     else keys.add(key);
-    running ??= Promise.resolve()
-      .then(async () => {
+    running ??= Promise.resolve().then(async () => {
+      try {
         if (collection.status === 'idle' || collection.status === 'loading')
           await collection.preload();
-        while (snapshot || keys.size) {
-          if (collection.status === 'cleaned-up') return;
-          if (snapshot) {
-            snapshot = false;
-            keys.clear();
-            await collection.utils.refetch({ throwOnError: true });
-          } else {
-            const nextKey = keys.values().next().value!;
-            keys.delete(nextKey);
-            try {
-              await readRow(nextKey);
-            } catch {
-              snapshot = true;
-              continue;
+        do {
+          while (snapshot || keys.size) {
+            if (collection.status === 'cleaned-up') return;
+            if (snapshot) {
+              snapshot = false;
+              keys.clear();
+              await collection.utils.refetch({ throwOnError: true });
+            } else {
+              const nextKey = keys.values().next().value!;
+              keys.delete(nextKey);
+              try {
+                await readRow(nextKey);
+              } catch {
+                snapshot = true;
+                continue;
+              }
             }
           }
-        }
-        reportError(null);
-      })
-      .finally(() => {
+          reportError(null);
+        } while (snapshot || keys.size);
+      } finally {
         running = undefined;
-      });
+      }
+    });
     return running;
   }
   return {

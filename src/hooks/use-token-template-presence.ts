@@ -22,9 +22,10 @@ export function useTokenTemplatePresence({
   const userId = auth?.user.id;
   const clientId = getAudioPeerId();
   const active = !!userId && !!templateId;
+  const presenceKey = ['token-presence', userId, templateId];
 
   const { data: peers = [] } = useQuery<TemplatePresencePeer[]>({
-    queryKey: ['token-presence', userId, templateId],
+    queryKey: presenceKey,
     queryFn: () => [],
     enabled: false,
     placeholderData: undefined,
@@ -42,10 +43,7 @@ export function useTokenTemplatePresence({
         onData: (event) => {
           if (!active || !userId || !templateId) return;
           if (event.templatePresence)
-            queryClient.setQueryData(
-              ['token-presence', userId, templateId],
-              event.templatePresence
-            );
+            queryClient.setQueryData(presenceKey, event.templatePresence);
           if (event.channel === RefetchChannel.tokenTemplateList) {
             queryClient.invalidateQueries({
               queryKey: trpc.tokenTemplate.list.pathKey(),
@@ -64,7 +62,7 @@ export function useTokenTemplatePresence({
           )
             return;
           queryClient.removeQueries({
-            queryKey: ['token-presence', userId, templateId],
+            queryKey: presenceKey,
           });
         },
       }

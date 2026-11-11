@@ -8,6 +8,7 @@ import type { TRPCClient } from '@trpc/client';
 import { noteSchema } from '@/db/schemas/note/validation';
 import type { AppRouter } from '@/trpc/routers';
 
+import { collectionSyncErrorKey } from './query-keys';
 import { createRowRefresh } from './utils/refresh-rows';
 
 interface MapNotesCollectionOptions {
@@ -33,10 +34,11 @@ function createMapNotesCollection({
   userId,
 }: MapNotesCollectionOptions) {
   let confirm: (key: string) => Promise<void>;
+  const scope = ['notes', userId, mapId];
   const collection = dbClient.collection(
-    collectionOptions(JSON.stringify(['notes', userId, mapId]), () =>
+    collectionOptions(JSON.stringify(scope), () =>
       queryCollectionOptions({
-        queryKey: ['collection', 'notes', userId, mapId],
+        queryKey: ['collection', ...scope],
         queryClient,
         queryFn: ({ signal }) =>
           trpcClient.note.listForMap.query({ mapId }, { signal }),
@@ -94,7 +96,7 @@ function createMapNotesCollection({
     (id) => trpcClient.note.getForMap.query({ mapId, id }),
     (error) =>
       queryClient.setQueryData<Record<string, unknown>>(
-        ['collection-sync-error', userId, mapId],
+        collectionSyncErrorKey(userId, mapId),
         (previous) => ({ ...previous, notes: error })
       )
   );
