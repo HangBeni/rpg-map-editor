@@ -45,9 +45,7 @@ export function SessionMapPicker({
 
   return (
     <div className='grid gap-2'>
-      <Label className={cn(error && 'text-destructive')}>
-        {t`Source map`}
-      </Label>
+      <Label className={cn(error && 'text-destructive')}>{t`Source map`}</Label>
       <Command shouldFilter={false}>
         <CommandInput
           className='h-9'
@@ -99,9 +97,7 @@ export function SessionMapPicker({
           )}
         </CommandList>
       </Command>
-      {error && (
-        <p className='text-sm font-medium text-destructive'>{error}</p>
-      )}
+      {error && <p className='text-sm font-medium text-destructive'>{error}</p>}
     </div>
   );
 }

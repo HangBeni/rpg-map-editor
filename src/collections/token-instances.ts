@@ -1,5 +1,3 @@
-// @ts-nocheck
-// RC version mismatch between @tanstack/db and @tanstack/query-db-collection
 import { queryCollectionOptions } from '@tanstack/query-db-collection';
 import { collectionOptions, type DbClient } from '@tanstack/react-db';
 import type { QueryClient } from '@tanstack/react-query';
