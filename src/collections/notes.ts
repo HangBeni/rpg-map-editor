@@ -91,12 +91,7 @@ function createMapNotesCollection({
     };
   const refresh = createRowRefresh(
     collection,
-    async (ids) => {
-      const rows = await Promise.all(
-        ids.map((id) => trpcClient.note.getForMap.query({ mapId, id }))
-      );
-      return rows.filter((row) => row !== null);
-    },
+    (ids) => trpcClient.note.listForMap.query({ mapId, ids }),
     (error) =>
       queryClient.setQueryData<Record<string, unknown>>(
         collectionSyncErrorKey(userId, mapId),

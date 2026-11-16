@@ -1,7 +1,7 @@
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, eq, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
@@ -91,11 +91,11 @@ function listNotesForMap(
   mapId: string,
   userId: string,
   role: MapRole,
-  noteId?: string
+  id?: string | string[]
 ) {
   const base = and(
     eq(note.mapId, mapId),
-    noteId ? eq(note.id, noteId) : undefined
+    id ? inArray(note.id, Array.isArray(id) ? id : [id]) : undefined
   );
   const policy = noteVisibilityByRole[role];
   return db
@@ -127,7 +127,7 @@ export const noteRouter = router({
       const accessRole = await getMapAccessRole(input.mapId, userId);
       if (!accessRole) return [];
 
-      return listNotesForMap(input.mapId, userId, accessRole);
+      return listNotesForMap(input.mapId, userId, accessRole, input.ids);
     }),
   getForMap: protectedProcedure
     .input(noteGetForMapSchema)

@@ -107,6 +107,7 @@ describe('collection reconciliation', () => {
     state.collection.utils.refetch = async () => {
       throw error;
     };
+    // oxlint-disable-next-line typescript/await-thenable -- bun's matcher is a thenable, not a Promise.
     await expect(state.confirm('a')).rejects.toThrow('Server unavailable');
     expect(state.errors.at(-1)).toBe(error);
   });
@@ -136,6 +137,7 @@ describe('collection reconciliation', () => {
     state.collection.utils.refetch = async () => {
       throw new Error('snapshot failed');
     };
+    // oxlint-disable-next-line typescript/await-thenable -- bun's matcher is a thenable, not a Promise.
     await expect(state.refresh('a')).rejects.toThrow('snapshot failed');
     fail = false;
     await state.refresh('a');

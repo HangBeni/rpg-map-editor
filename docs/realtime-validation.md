@@ -24,8 +24,8 @@ If an earlier version of 0039 was already applied, Drizzle will not rerun it.
 
 - **Collections:** As GM and player, create/edit/move/resize/lend/delete tokens and
   create/edit/delete notes. Both views must converge. Ordinary edits should fetch
-  affected token IDs through `token.listForMap` with `ids`, and note IDs through
-  `note.getForMap`, without a full collection reload.
+  affected token and note IDs through their `listForMap` with `ids`, without a
+  full collection reload.
 - **Optimistic writes:** Delay WebSocket delivery; successful edits must still settle.
   Reject a write or submit a stale token version; the optimistic change must roll back.
   Delay row/snapshot reads and confirm neither client settles on stale data.

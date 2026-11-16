@@ -33,6 +33,7 @@ export type Note = z.infer<typeof noteSchema>;
 
 export const noteListSchema = z.object({
   mapId: z.string().min(1),
+  ids: z.array(z.string().min(1)).min(1).max(1000).optional(),
 });
 
 export const noteGetForMapSchema = noteListSchema.extend({
