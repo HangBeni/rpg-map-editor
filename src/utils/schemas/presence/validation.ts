@@ -8,7 +8,7 @@ export const syncListenInputSchema = z.object({
 
 export const syncSetTemplateEditingSchema = z.object({
   templateId: z.string().min(1),
-  clientId: z.string().uuid().optional(),
+  clientId: z.uuid().optional(),
   editing: z.boolean(),
   fields: z.array(z.string().min(1).max(64)).max(8).default([]),
 });
