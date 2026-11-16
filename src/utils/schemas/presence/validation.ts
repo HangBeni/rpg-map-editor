@@ -3,7 +3,7 @@ import z from 'zod';
 export const syncListenInputSchema = z.object({
   mapId: z.string().min(1).optional(),
   templateId: z.string().min(1).optional(),
-  clientId: z.string().uuid().optional(),
+  clientId: z.uuid().optional(),
 });
 
 export const syncSetTemplateEditingSchema = z.object({

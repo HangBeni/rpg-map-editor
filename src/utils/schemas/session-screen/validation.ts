@@ -16,7 +16,7 @@ export const screenSessionSchema = z.strictObject({
   sessionId: z.string().min(1),
 });
 export const screenListenSchema = screenSessionSchema.extend({
-  clientId: z.string().uuid().optional(),
+  clientId: z.uuid().optional(),
 });
 export const screenMoveSchema = tokenMoveManySchema.shape.tokens.element
   .extend({ sessionId: z.string().min(1), expectedMapId: z.string().min(1) })
