@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useRouteContext } from '@tanstack/react-router';
-import { useSubscription } from '@trpc/tanstack-react-query';
 import { Link as LinkIcon, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -24,7 +23,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { getActiveSession } from '@/server/active-session';
 import { getNameInitial, getUserDisplayLabel } from '@/utils/name';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 import { SessionMembersDialog } from './session-members-dialog';
 import { MapPreview } from './tables/map/preview';
@@ -60,24 +58,6 @@ export function SessionList() {
     refetchOnWindowFocus: 'always',
     placeholderData: undefined,
   });
-  // Presence changes on any map publish to the session discovery channel;
-  // refetching here keeps the connected-player counts live instead of only
-  // updating on window focus.
-  useSubscription(
-    trpc.sync.listen.subscriptionOptions(
-      {},
-      {
-        enabled: !!auth,
-        onData: async (event) => {
-          if (
-            event.channel === null ||
-            event.channel === RefetchChannel.sessionDiscovery
-          )
-            await refetch();
-        },
-      }
-    )
-  );
   const [now, setNow] = useState(Date.now);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{

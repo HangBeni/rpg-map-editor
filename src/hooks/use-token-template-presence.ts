@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { useSubscription } from '@trpc/tanstack-react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
+import { templateCollectionKey } from '@/collections/query-keys';
 import type { TemplatePresencePeer } from '@/server/presence';
 import { getAudioPeerId } from '@/utils/audio-peer';
 import { RefetchChannel } from '@/utils/refetch-channels';
@@ -21,8 +22,12 @@ export function useTokenTemplatePresence({
   });
   const userId = auth?.user.id;
   const clientId = getAudioPeerId();
-  const active = !!userId && !!templateId;
+  const active = !!userId;
   const presenceKey = ['token-presence', userId, templateId];
+  const [refreshError, setRefreshError] = useState<{
+    templateId?: string;
+    error: unknown;
+  }>();
 
   const { data: peers = [] } = useQuery<TemplatePresencePeer[]>({
     queryKey: presenceKey,
@@ -40,19 +45,57 @@ export function useTokenTemplatePresence({
       { templateId, clientId },
       {
         enabled: active,
-        onData: (event) => {
-          if (!active || !userId || !templateId) return;
+        onData: async (event) => {
+          if (!active || !userId) return;
           if (event.templatePresence)
             queryClient.setQueryData(presenceKey, event.templatePresence);
-          if (event.channel === RefetchChannel.tokenTemplateList) {
-            queryClient.invalidateQueries({
-              queryKey: trpc.tokenTemplate.list.pathKey(),
+          // Reconnection creates a new presence registration without editing state.
+          if (event.channel === null && templateId)
+            reportEditing({
+              templateId,
+              clientId,
+              editing,
+              fields: activeField ? [activeField] : [],
             });
-            queryClient.invalidateQueries({
-              queryKey: trpc.tokenTemplate.getById.queryKey({
-                id: templateId,
-              }),
-            });
+          if (
+            event.channel !== null &&
+            event.channel !== RefetchChannel.tokenTemplateList
+          )
+            return;
+          try {
+            await Promise.all([
+              queryClient.invalidateQueries(
+                { queryKey: trpc.tokenTemplate.list.pathKey() },
+                { throwOnError: true }
+              ),
+              queryClient.invalidateQueries(
+                { queryKey: templateCollectionKey(userId) },
+                { throwOnError: true }
+              ),
+              ...(templateId
+                ? [
+                    queryClient.invalidateQueries(
+                      {
+                        queryKey: trpc.tokenTemplate.getById.queryKey({
+                          id: templateId,
+                        }),
+                      },
+                      { throwOnError: true }
+                    ),
+                    queryClient.invalidateQueries(
+                      {
+                        queryKey: trpc.tokenTemplate.sharedWith.queryKey({
+                          id: templateId,
+                        }),
+                      },
+                      { throwOnError: true }
+                    ),
+                  ]
+                : []),
+            ]);
+            if (event.channel === null) setRefreshError(undefined);
+          } catch (error) {
+            setRefreshError({ templateId, error });
           }
         },
         onError: (error) => {
@@ -63,6 +106,17 @@ export function useTokenTemplatePresence({
             return;
           queryClient.removeQueries({
             queryKey: presenceKey,
+          });
+          if (templateId)
+            void queryClient
+              .resetQueries({
+                queryKey: trpc.tokenTemplate.getById.queryKey({
+                  id: templateId,
+                }),
+              })
+              .catch(console.error);
+          void queryClient.invalidateQueries({
+            queryKey: trpc.tokenTemplate.list.pathKey(),
           });
         },
       }
@@ -90,5 +144,11 @@ export function useTokenTemplatePresence({
   return {
     peers,
     connecting: active && subscription.status === 'connecting',
+    error: active
+      ? ((refreshError?.templateId === templateId
+          ? refreshError?.error
+          : null) ?? subscription.error)
+      : null,
+    retry: () => subscription.reset(),
   };
 }

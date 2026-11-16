@@ -43,20 +43,18 @@ export function useMapNotes({ mapId, accessRole }: UseMapNotesOptions): {
 
       return query
         .from({ note: notesCollection })
-        .where(({ note }) => eq(note.mapId, mapId));
+        .where(({ note }) => eq(note.mapId, mapId))
+        .orderBy(({ note }) => note.createdAt, 'asc')
+        .orderBy(({ note }) => note.id, 'asc');
     },
   });
 
   const notes = useMemo(() => {
     if (!accessRole || !userId) return [];
 
-    return (liveNotes.data ?? [])
-      .filter((note) => canSeeNote(note, accessRole, userId))
-      .sort(
-        (first, second) =>
-          first.createdAt.getTime() - second.createdAt.getTime() ||
-          first.id.localeCompare(second.id)
-      );
+    return (liveNotes.data ?? []).filter((note) =>
+      canSeeNote(note, accessRole, userId)
+    );
   }, [accessRole, liveNotes.data, userId]);
 
   const notesByPosition = useMemo(() => {

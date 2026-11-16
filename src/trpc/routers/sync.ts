@@ -71,6 +71,17 @@ export const syncRouter = router({
       try {
         // Close the initial LISTEN race when possible; reconnection also sends a reset.
         await waitForCollectionSyncReady();
+        // Access may have changed while waiting for LISTEN to become ready.
+        if (
+          (input.mapId &&
+            !(await getMapAccessRole(input.mapId, ctx.auth.user.id))) ||
+          (input.templateId &&
+            !(await getTokenTemplateAccessRole(
+              input.templateId,
+              ctx.auth.user.id
+            )))
+        )
+          throw new TRPCError({ code: 'FORBIDDEN' });
         yield {
           channel: null,
           presence: input.mapId ? listPresence(input.mapId) : undefined,
@@ -85,6 +96,7 @@ export const syncRouter = router({
           const relevant =
             channel === COLLECTION_RESET_CHANNEL ||
             channel === RefetchChannel.mapList ||
+            channel === RefetchChannel.mapSharedWith ||
             channel === RefetchChannel.tokenTemplateList ||
             channel === RefetchChannel.tileLibrary ||
             (!input.mapId && channel === RefetchChannel.sessionDiscovery) ||
@@ -96,6 +108,21 @@ export const syncRouter = router({
             ? await getMapAccessRole(input.mapId, ctx.auth.user.id)
             : null;
           if (input.mapId && !role) throw new TRPCError({ code: 'FORBIDDEN' });
+          if (input.templateId) {
+            const templateRole = await getTokenTemplateAccessRole(
+              input.templateId,
+              ctx.auth.user.id
+            );
+            if (!templateRole) throw new TRPCError({ code: 'FORBIDDEN' });
+            if (templateRole === 'viewer')
+              setTemplateEditingState(
+                input.templateId,
+                ctx.auth.user.id,
+                input.clientId,
+                false,
+                []
+              );
+          }
           if (channel === COLLECTION_RESET_CHANNEL) {
             yield {
               channel: null,
@@ -124,21 +151,24 @@ export const syncRouter = router({
               isTemplatePresenceChange && input.templateId
                 ? listTemplatePresence(input.templateId)
                 : undefined,
-            key,
+            key: channel === RefetchChannel.tokenTemplateList ? undefined : key,
           };
         }
       } catch (error) {
         if (!signal?.aborted) throw error;
       } finally {
+        await events.close();
         for (const leave of leaves) leave();
       }
     }),
   setTemplateEditing: protectedProcedure
     .input(syncSetTemplateEditingSchema)
     .mutation(async ({ ctx, input }) => {
-      if (
-        !(await getTokenTemplateAccessRole(input.templateId, ctx.auth.user.id))
-      ) {
+      const role = await getTokenTemplateAccessRole(
+        input.templateId,
+        ctx.auth.user.id
+      );
+      if (!role || (input.editing && role === 'viewer')) {
         throw new TRPCError({ code: 'FORBIDDEN' });
       }
       setTemplateEditingState(

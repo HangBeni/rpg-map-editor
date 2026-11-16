@@ -21,6 +21,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import BlockerDialog from '@/components/blocker-dialog';
+import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import {
   MetadataSectionTabs,
   type TokenSheetView,
@@ -135,11 +136,12 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     enabled: !!iconAssetId && iconAssetId !== tokenTemplate?.iconAsset?.id,
   });
   const [activeField, setActiveField] = useState<string | null>(null);
-  const { peers } = useTokenTemplatePresence({
+  const sync = useTokenTemplatePresence({
     templateId,
-    editing: isDirty,
+    editing: isDirty && tokenTemplate?.accessRole !== 'viewer',
     activeField: activeField ?? undefined,
   });
+  const { peers } = sync;
   const otherPeers = useMemo(
     () => peers.filter((peer) => peer.userId !== userId),
     [peers, userId]
@@ -216,6 +218,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
         }}
         className='pxl-folio @container flex min-h-[calc(100svh-3.5rem)] min-w-0 flex-col bg-muted font-folio-body text-folio-ink [--folio-accent:var(--foreground)]'
         noValidate>
+        <CollectionSyncStatus state={sync} />
         <form.Subscribe
           selector={(state) =>
             [

@@ -35,7 +35,7 @@ function createMapTokenInstancesCollection({
   dbClient,
   userId,
 }: MapTokenInstancesCollectionOptions) {
-  let confirm: (key: string) => Promise<void>;
+  let confirm: (keyOrKeys: string | string[]) => Promise<void>;
   const scope = ['tokens', userId, mapId];
   const collection = dbClient.collection(
     collectionOptions(JSON.stringify(scope), () =>
@@ -87,8 +87,8 @@ function createMapTokenInstancesCollection({
                 })),
               })
             );
-            await Promise.all(
-              transaction.mutations.map(({ original }) => confirm(original.id))
+            await confirm(
+              transaction.mutations.map(({ original }) => original.id)
             );
             return;
           }
@@ -121,7 +121,7 @@ function createMapTokenInstancesCollection({
     };
   const refresh = createRowRefresh(
     collection,
-    (id) => trpcClient.token.getForMap.query({ mapId, id }),
+    (ids) => trpcClient.token.listForMap.query({ mapId, ids }),
     (error) =>
       queryClient.setQueryData<Record<string, unknown>>(
         collectionSyncErrorKey(userId, mapId),

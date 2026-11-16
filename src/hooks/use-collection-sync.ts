@@ -50,7 +50,7 @@ export function useCollectionSync({
     const invalidate = (...queryKeys: (readonly unknown[])[]) => {
       pending.push(
         ...queryKeys.map((queryKey) =>
-          queryClient.invalidateQueries({ queryKey })
+          queryClient.invalidateQueries({ queryKey }, { throwOnError: true })
         )
       );
     };
@@ -71,7 +71,7 @@ export function useCollectionSync({
             pending.push(
               getMapTokenInstancesCollection(options).refresh(event.key)
             );
-            if (event.channel === null || !event.key) refreshReferences();
+            if (event.channel !== null && !event.key) refreshReferences();
             break;
 
           case RefetchChannel.mapNotes(currentMapId):
@@ -80,10 +80,6 @@ export function useCollectionSync({
 
           case RefetchChannel.mapTokenReferences(currentMapId):
             refreshReferences();
-            break;
-
-          case RefetchChannel.tokenTemplateList:
-            invalidate(templateCollectionKey(auth.user.id));
             break;
 
           case RefetchChannel.mapDetails(currentMapId):
@@ -122,7 +118,7 @@ export function useCollectionSync({
       };
 
       if (event.channel === null) {
-        // Token refresh also invalidates template references during a full refresh.
+        // The global template invalidation below also refreshes map references.
         [
           RefetchChannel.mapTokens(currentMapId),
           RefetchChannel.mapNotes(currentMapId),
@@ -144,11 +140,40 @@ export function useCollectionSync({
     }
     if (
       event.channel === null ||
+      event.channel === RefetchChannel.tokenTemplateList
+    ) {
+      invalidate(
+        templateCollectionKey(auth.user.id),
+        trpc.tokenTemplate.list.pathKey()
+      );
+    }
+    if (event.channel === null || event.channel === RefetchChannel.mapList) {
+      invalidate(trpc.map.list.pathKey());
+    }
+    if (
+      event.channel === null ||
+      event.channel === RefetchChannel.mapSharedWith
+    ) {
+      invalidate(trpc.map.sharedWith.pathKey());
+    }
+    if (
+      event.channel === null ||
+      event.channel === RefetchChannel.sessionDiscovery
+    ) {
+      invalidate(trpc.gameSession.list.pathKey(), ['active-session']);
+      if (sessionId && event.channel === RefetchChannel.sessionDiscovery)
+        invalidate(trpc.gameSession.get.queryKey({ sessionId }));
+    }
+    if (
+      event.channel === null ||
       event.channel === RefetchChannel.tileLibrary
     ) {
       invalidate(
         trpc.tileDefinition.list.pathKey(),
-        trpc.tileDefinition.sharedWith.pathKey()
+        trpc.tileDefinition.sharedWith.pathKey(),
+        ...(event.channel === RefetchChannel.tileLibrary
+          ? [trpc.map.getChunks.pathKey(), trpc.map.getMapById.pathKey()]
+          : [])
       );
     }
     try {
@@ -174,7 +199,7 @@ export function useCollectionSync({
   const mapOptions = trpc.sync.listen.subscriptionOptions(
     { mapId, clientId: getAudioPeerId() },
     {
-      enabled: active && !!mapId,
+      enabled: active,
       onData: (event) => {
         void handleEvent(event, mapId);
       },
@@ -209,9 +234,9 @@ export function useCollectionSync({
         (refreshError?.scope === scope ? refreshError.error : null) ??
         mapSubscription.error)
       : null,
-    connecting: active && !!mapId && mapSubscription.status === 'connecting',
+    connecting: active && mapSubscription.status === 'connecting',
     retry: () => {
-      if (active && mapId) mapSubscription.reset();
+      if (active) mapSubscription.reset();
     },
   };
 }

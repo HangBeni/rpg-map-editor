@@ -87,7 +87,9 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
               ...getReadableTokenVisibilities(accessRole),
             ])
           )
-        );
+        )
+        .orderBy(({ token }) => token.createdAt, 'asc')
+        .orderBy(({ token }) => token.id, 'asc');
     },
   });
   const tokenTemplateReferences = useLiveQuery(
@@ -110,18 +112,9 @@ export function useMapEditorData({ map, newMap }: UseMapEditorDataOptions): {
 
   const tokens = useMemo(
     () =>
-      (liveTokenInstances.data ?? [])
-        .map((token) =>
-          materializePlacedToken(
-            token,
-            tokenTemplatesById.get(token.templateId)
-          )
-        )
-        .sort(
-          (first, second) =>
-            first.createdAt.getTime() - second.createdAt.getTime() ||
-            first.id.localeCompare(second.id)
-        ),
+      (liveTokenInstances.data ?? []).map((token) =>
+        materializePlacedToken(token, tokenTemplatesById.get(token.templateId))
+      ),
     [liveTokenInstances.data, tokenTemplatesById]
   );
 

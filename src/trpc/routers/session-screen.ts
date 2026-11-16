@@ -249,6 +249,7 @@ export const sessionScreenRouter = router({
             channel === COLLECTION_RESET_CHANNEL ||
             channel === RefetchChannel.sessionDiscovery ||
             channel === RefetchChannel.tokenTemplateList ||
+            channel === RefetchChannel.tileLibrary ||
             (currentMapId &&
               [
                 RefetchChannel.mapDetails(currentMapId),
@@ -264,6 +265,7 @@ export const sessionScreenRouter = router({
             };
         }
       } finally {
+        await events.close();
         leave?.();
       }
     }),

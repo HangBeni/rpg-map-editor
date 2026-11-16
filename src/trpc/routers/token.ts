@@ -1,9 +1,9 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, eq, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { getMapAccessRole } from '@/db/access';
+import { getMapAccessRole, getTokenTemplateAccessRole } from '@/db/access';
 import { tokenVisibleThroughFog } from '@/db/fog-access';
 import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
 import { retrySerializationFailure } from '@/db/retry';
@@ -117,7 +117,11 @@ export async function resolveTokenIcons(tokens: TokenInstance[]) {
 
 export const tokenRouter = router({
   listForMap: protectedProcedure
-    .input(tokenInstanceMapListSchema)
+    .input(
+      tokenInstanceMapListSchema.extend({
+        ids: tokenInstanceSchema.shape.id.array().min(1).max(1000).optional(),
+      })
+    )
     .output(tokenInstanceSchema.array())
     .query(async ({ ctx: { auth }, input }) => {
       const userId = auth.user.id;
@@ -131,6 +135,7 @@ export const tokenRouter = router({
         .where(
           and(
             eq(tokenInstance.mapId, input.mapId),
+            input.ids ? inArray(tokenInstance.id, input.ids) : undefined,
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
@@ -180,6 +185,12 @@ export const tokenRouter = router({
         true
       );
 
+      if (!(await getTokenTemplateAccessRole(input.templateId, auth.user.id))) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: i18n.t(msg`Token template not found`),
+        });
+      }
       const [template] = await db
         .select({
           id: tokenTemplate.id,
@@ -187,15 +198,7 @@ export const tokenRouter = router({
           description: tokenTemplate.description,
         })
         .from(tokenTemplate)
-        .where(
-          and(
-            eq(tokenTemplate.id, input.templateId),
-            or(
-              eq(tokenTemplate.public, true),
-              eq(tokenTemplate.createdBy, auth.user.id)
-            )
-          )
-        )
+        .where(eq(tokenTemplate.id, input.templateId))
         .limit(1);
 
       if (!template) {
@@ -365,21 +368,9 @@ export const tokenRouter = router({
       }
 
       if (input.templateId && input.templateId !== existingToken.templateId) {
-        const [template] = await db
-          .select({ id: tokenTemplate.id })
-          .from(tokenTemplate)
-          .where(
-            and(
-              eq(tokenTemplate.id, input.templateId),
-              or(
-                eq(tokenTemplate.public, true),
-                eq(tokenTemplate.createdBy, auth.user.id)
-              )
-            )
-          )
-          .limit(1);
-
-        if (!template) {
+        if (
+          !(await getTokenTemplateAccessRole(input.templateId, auth.user.id))
+        ) {
           throw new TRPCError({
             code: 'NOT_FOUND',
             message: i18n.t(msg`Token template not found`),

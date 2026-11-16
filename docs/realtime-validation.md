@@ -3,6 +3,10 @@
 Manual checks for PostgreSQL notifications, collection sync and subscription presence.
 This checklist does not record passing results.
 
+Run the focused regression checks with `bun test src/tests`.
+Migration `0039_template_notifications` includes the keyless notification function.
+If an earlier version of 0039 was already applied, Drizzle will not rerun it.
+
 ## Setup
 
 1. Run `bun install --frozen-lockfile`, then `bun run db:migrate` against your local database.
@@ -20,7 +24,8 @@ This checklist does not record passing results.
 
 - **Collections:** As GM and player, create/edit/move/resize/lend/delete tokens and
   create/edit/delete notes. Both views must converge. Ordinary edits should fetch
-  the affected ID through `getForMap`, without a full `listForMap` reload.
+  affected token IDs through `token.listForMap` with `ids`, and note IDs through
+  `note.getForMap`, without a full collection reload.
 - **Optimistic writes:** Delay WebSocket delivery; successful edits must still settle.
   Reject a write or submit a stale token version; the optimistic change must roll back.
   Delay row/snapshot reads and confirm neither client settles on stale data.
@@ -55,6 +60,10 @@ This checklist does not record passing results.
 - **Database delivery:** With `LISTEN collection_changed` in another SQL session,
   verify hints arrive only after commit, never after rollback, and contain only
   channel/key. With two application processes, verify persisted changes reach both.
+- **Template notifications:** Update multiple templates or template members in one
+  transaction and check that only one keyless `tokenTemplateList` hint is delivered.
+  After a failed template refresh, an unrelated update must not clear the warning;
+  reconnect and confirm that a successful full refresh clears it.
 
 ## Limits
 

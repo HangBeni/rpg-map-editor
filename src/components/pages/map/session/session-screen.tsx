@@ -99,7 +99,8 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
         !!mapId && channel === RefetchChannel.mapGmPresentation(mapId);
       refreshRequested = true;
       stateRequested ||= channel === null || (!isChunks && !isPresentation);
-      chunksRequested ||= channel === null || isChunks;
+      chunksRequested ||=
+        channel === null || isChunks || channel === RefetchChannel.tileLibrary;
       presentationRequested ||= channel === null || isPresentation;
       if (refreshing) return;
       refreshing = true;
