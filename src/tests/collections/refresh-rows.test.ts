@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { createRowRefresh } from '@/collections/utils/refresh-rows';
+import { MAX_KEYED_REFRESH_IDS } from '@/utils/refetch-channels';
 
 type Row = { id: string; value: number };
 
@@ -66,6 +67,59 @@ describe('collection reconciliation', () => {
     expect(state.rows.has('b')).toBe(false);
     expect(state.rows.has('unrelated')).toBe(true);
     expect(state.batches()).toBe(1);
+  });
+
+  test('uses a snapshot when a burst exceeds the keyed endpoint limit', async () => {
+    const requests: string[][] = [];
+    const state = fixture(async (keys) => {
+      requests.push(keys);
+      return [];
+    });
+    await Promise.all(
+      Array.from({ length: MAX_KEYED_REFRESH_IDS + 1 }, (_, index) =>
+        state.refresh(`key-${index}`)
+      )
+    );
+    expect(state.snapshots()).toBe(1);
+    expect(requests).toEqual([]);
+  });
+
+  test('keeps a batch at the keyed endpoint limit as a row refresh', async () => {
+    const requests: string[][] = [];
+    const state = fixture(async (keys) => {
+      requests.push(keys);
+      return [];
+    });
+    await Promise.all(
+      Array.from({ length: MAX_KEYED_REFRESH_IDS }, (_, index) =>
+        state.refresh(`key-${index}`)
+      )
+    );
+    expect(state.snapshots()).toBe(0);
+    expect(requests[0]).toHaveLength(MAX_KEYED_REFRESH_IDS);
+  });
+
+  test('refreshes keys that arrive while a snapshot is in flight', async () => {
+    const started = Promise.withResolvers<void>();
+    const finishSnapshot = Promise.withResolvers<void>();
+    const requests: string[][] = [];
+    const state = fixture(async (keys) => {
+      requests.push(keys);
+      return [{ id: 'a', value: 3 }];
+    });
+    state.collection.utils.refetch = async () => {
+      started.resolve();
+      await finishSnapshot.promise;
+      state.rows.set('a', { id: 'a', value: 2 });
+      return [];
+    };
+    const snapshot = state.refresh();
+    await started.promise;
+    const update = state.refresh('a');
+    finishSnapshot.resolve();
+    await Promise.all([snapshot, update]);
+    expect(requests).toEqual([['a']]);
+    expect(state.rows.get('a')?.value).toBe(3);
   });
 
   test('confirms a group with one read and applies a later snapshot last', async () => {
