@@ -81,7 +81,7 @@ bun db:migrate
 bun auth:secret
 ```
 
-- `BETTER_AUTH_URL`: URL of the better-auth server, which is usually the same as the host url of the application.
+- `BETTER_AUTH_URL`: Public URL of the app and Better Auth server. Its origin must match the browser's app origin for WebSocket connections.
 
 - `S3_ENDPOINT`: Object storage (RustFS) host. Local development uses `localhost`.
 
@@ -105,18 +105,19 @@ bun auth:secret
 
 The `sync.listen` tRPC subscription delivers map-scoped change notifications.
 Collections use official `@tanstack/query-db-collection` options with user/map
-query keys. Version `1.3.4` matches the installed TanStack DB `0.11.3`.
+query keys.
 No forked or custom collection sync adapter is required.
 React's `useCollectionSync` hook owns connections through `useSubscription`:
-map/session pages mount map and global streams, while the dashboard mounts its
-global discovery stream. All subscriptions share one lazy WebSocket per router/tab
+map/session pages receive map and global events, while the dashboard receives
+global discovery events. All subscriptions share one lazy WebSocket per router/tab
 at `/api/trpc/ws`, following the JSI starter's Nitro transport approach. Leaving
 the page unsubscribes its streams; the socket closes after one idle second when
 none remain. Collection
 preloading only loads snapshots; the ready event refreshes them after mounting.
 Call `useCollectionSync({ mapId })` for map and global changes, or
-`useCollectionSync()` for global changes only. Set `enableGlobalChanges: false` to
-disable the global stream, or `enabled: false` to pause both streams.
+`useCollectionSync()` for global changes only. Set `enabled: false` to pause it.
+The token sheet and session screen mount their own subscriptions through
+`useSubscription`.
 
 Persisted-data inserts, updates and deletes use PostgreSQL triggers consolidated
 in migration `0032_token_instance_notifications`: tokens, notes, maps/chunks,
@@ -139,21 +140,27 @@ client sends PING every 15 seconds).
 The persisted-data flow is PostgreSQL notifications → server event bus
 → authorized tRPC subscriptions → shared WebSocket → React `onData` handlers
 → authorized row/snapshot queries. Queries and mutations still use HTTP.
-There is no browser event registry. The hook explicitly refreshes collections,
-invalidates page queries, and stores presence in the Query cache.
+`src/collections/sync.ts` maps events to collection refreshes and query
+invalidations, and stores map presence in the Query cache.
 Token and note events carry the changed row key; the client re-reads that row or
 refetches the snapshot when no key is present. Reconnects and keyless
 events refetch snapshots. Mutation confirmation independently reads the persisted
 row and awaits its direct write, so it does not wait for WebSocket delivery or a
-snapshot queued behind the optimistic transaction. Successful mutations disable
-the adapter's automatic full-list refetch. Template-reference invalidation remains
+snapshot queued behind the optimistic transaction. Template-reference invalidation remains
 limited to membership/visibility changes and movement under hidden fog.
 Session activity timestamps publish discovery changes without resetting map
 collections; session roles, map switches and settings still refresh affected maps.
-The Nitro route adapts JSI's tRPC protocol handling for async-generator subscriptions
-only. It validates same-origin upgrades, checks the session for each subscription,
-closes expired sessions, and aborts pending work on unsubscribe/disconnect.
+The Nitro route adapts JSI's tRPC protocol handling. The app uses it for
+subscriptions, although the adapter also accepts queries and mutations. It
+accepts the browser origin configured by `BETTER_AUTH_URL`, authenticates when
+the socket opens, and rechecks the session every 15 seconds without the cookie
+cache. Revocation or a failed check closes the socket and aborts pending work;
+the captured session expiry also closes it. Each connected tab therefore adds a
+database-backed authentication check every 15 seconds.
 Review this adapter against `@trpc/server/src/adapters/ws.ts` when upgrading tRPC.
+Template editing locks are process-local. Template versions, added by migration
+`0040`, reject stale drafts from current clients; older clients that omit the
+expected version remain compatible without that protection.
 Reconnects reload snapshots; there is no durable event replay. PostgreSQL fans out
 persisted changes across application processes; presence is still process-local.
 
