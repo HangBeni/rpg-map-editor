@@ -13,7 +13,7 @@
  * On top of the official adapter this adds:
  * - an inactivity timeout (the client's wsLink keepAlive PINGs every 15s;
  *   silent peers are closed after 45s), and
- *   a session-expiry timer that closes the socket when the auth session dies.
+ *   periodic session checks and a session-expiry timer.
  */
 
 import {
@@ -38,6 +38,7 @@ import { defineWebSocketHandler } from 'nitro/h3';
 
 import { createWsContext } from '@/trpc/init';
 import { appRouter } from '@/trpc/routers';
+import { serverEnv } from '@/utils/server-env';
 
 // The transport is router-agnostic at runtime, so we drop the specific router
 // type here (the client still uses the full `AppRouter` for type safety).
@@ -52,8 +53,10 @@ type CtxResult = { ok: true; value: Context } | { ok: false; error: TRPCError };
 type PeerData = {
   ctx: Promise<CtxResult> | undefined;
   abortControllers: Map<string | number, AbortController>;
+  closed?: boolean;
   inactivity?: ReturnType<typeof setTimeout>;
   sessionExpiry?: ReturnType<typeof setTimeout>;
+  sessionCheck?: ReturnType<typeof setInterval>;
 };
 
 const getPeerData = (peer: { context: Record<string, unknown> }) => {
@@ -62,6 +65,27 @@ const getPeerData = (peer: { context: Record<string, unknown> }) => {
   }
   return peer.context.trpc as PeerData;
 };
+
+function resetInactivity(
+  peer: { close: (code: number, reason: string) => void },
+  data: PeerData
+) {
+  clearTimeout(data.inactivity);
+  data.inactivity = setTimeout(
+    () => peer.close(1001, 'Heartbeat timed out'),
+    45_000
+  );
+  data.inactivity.unref?.();
+}
+
+function cleanupPeer(data: PeerData) {
+  data.closed = true;
+  clearTimeout(data.inactivity);
+  clearTimeout(data.sessionExpiry);
+  clearInterval(data.sessionCheck);
+  data.abortControllers.forEach((controller) => controller.abort());
+  data.abortControllers.clear();
+}
 
 const send = (
   peer: { send: (msg: string) => void },
@@ -80,41 +104,92 @@ const isAsyncIterable = (v: unknown): v is AsyncIterable<unknown> =>
 
 export default defineWebSocketHandler({
   async open(peer) {
+    if (
+      peer.request.headers.get('origin') !==
+      new URL(serverEnv.BETTER_AUTH_URL).origin
+    ) {
+      peer.close(1008, 'Invalid origin');
+      return;
+    }
     // Mirror the official adapter's createCtxPromise: if building the context
     // fails (e.g. a DB error, or no valid session), send an error and close
     // the socket so the client reconnects (wsLink retries with backoff)
     // instead of sitting on a dead connection.
-    getPeerData(peer).ctx = (async () => {
+    const data = getPeerData(peer);
+    resetInactivity(peer, data);
+    data.ctx = (async () => {
       try {
         const value = await createWsContext(peer.request);
+        if (data.closed)
+          return {
+            ok: false as const,
+            error: new TRPCError({ code: 'UNAUTHORIZED' }),
+          };
         if (!value.auth) {
           throw new TRPCError({ code: 'UNAUTHORIZED' });
         }
         const ms = value.auth.session.expiresAt.getTime() - Date.now();
-        if (ms > 0) {
-          const data = getPeerData(peer);
-          data.sessionExpiry = setTimeout(
-            () => peer.close(1008, 'Session expired'),
-            Math.min(ms, 2_147_483_647)
-          );
-          data.sessionExpiry.unref?.();
-        }
+        if (!Number.isFinite(ms) || ms <= 0)
+          throw new TRPCError({ code: 'UNAUTHORIZED' });
+        data.sessionExpiry = setTimeout(
+          () => peer.close(1008, 'Session expired'),
+          Math.min(ms, 2_147_483_647)
+        );
+        data.sessionExpiry.unref?.();
+        let checking = false;
+        const originalAuth = value.auth;
+        data.sessionCheck = setInterval(() => {
+          if (data.closed) return;
+          if (checking) {
+            cleanupPeer(data);
+            peer.close(1011, 'Session validation timed out');
+            return;
+          }
+          checking = true;
+          void (async () => {
+            try {
+              const current = await createWsContext(peer.request);
+              const expiresAt = current.auth?.session.expiresAt.getTime();
+              const valid =
+                current.auth?.session.id === originalAuth.session.id &&
+                current.auth?.user.id === originalAuth.user.id &&
+                expiresAt !== undefined &&
+                Number.isFinite(expiresAt) &&
+                expiresAt > Date.now();
+              if (!valid && !data.closed) {
+                cleanupPeer(data);
+                peer.close(1008, 'Session invalid');
+              }
+            } catch (error) {
+              if (!data.closed) {
+                console.error('WebSocket session validation failed', error);
+                cleanupPeer(data);
+                peer.close(1011, 'Session validation failed');
+              }
+            } finally {
+              checking = false;
+            }
+          })();
+        }, 15_000);
+        data.sessionCheck.unref?.();
         return { ok: true as const, value };
       } catch (cause) {
         const error = getTRPCErrorFromUnknown(cause);
-        send(peer, {
-          id: null,
-          jsonrpc: '2.0',
-          error: getErrorShape({
-            config: router._def._config,
-            error,
-            type: 'unknown',
-            path: undefined,
-            input: undefined,
-            ctx: undefined,
-          }),
-        });
-        queueMicrotask(() => peer.close());
+        if (!data.closed) {
+          send(peer, {
+            id: null,
+            jsonrpc: '2.0',
+            error: getErrorShape({
+              config: router._def._config,
+              error,
+              type: 'unknown',
+              path: undefined,
+              input: undefined,
+              ctx: undefined,
+            }),
+          });
+          queueMicrotask(() => peer.close());
+        }
         return { ok: false as const, error };
       }
     })();
@@ -122,18 +197,14 @@ export default defineWebSocketHandler({
 
   async message(peer, event) {
     const text = event.text();
+    // The client PINGs every 15s; expire silent peers even without a close frame.
+    const data = getPeerData(peer);
+    if (data.closed) return;
+    resetInactivity(peer, data);
     if (text === 'PING') {
       peer.send('PONG');
       return;
     }
-    // The client PINGs every 15s; expire silent peers even without a close frame.
-    const data = getPeerData(peer);
-    clearTimeout(data.inactivity);
-    data.inactivity = setTimeout(
-      () => peer.close(1001, 'Heartbeat timed out'),
-      45_000
-    );
-    data.inactivity.unref?.();
 
     let raw: unknown;
     try {
@@ -143,7 +214,7 @@ export default defineWebSocketHandler({
     }
 
     const ctxResult = await data.ctx;
-    if (!ctxResult?.ok) {
+    if (data.closed || !ctxResult?.ok) {
       // The context failed to build; the error was already sent and the socket
       // is closing (see open). Nothing more to do with this message.
       return;
@@ -199,6 +270,32 @@ export default defineWebSocketHandler({
         return;
       }
 
+      if (data.abortControllers.has(id)) {
+        const error = new TRPCError({
+          code: 'BAD_REQUEST',
+          message: `Duplicate id ${id}`,
+        });
+        send(peer, {
+          id,
+          jsonrpc,
+          error: getErrorShape({
+            config: router._def._config,
+            error,
+            type: method,
+            path: msg.params.path,
+            input: msg.params.input,
+            ctx,
+          }),
+        });
+        return;
+      }
+      const abortController = new AbortController();
+      data.abortControllers.set(id, abortController);
+      const release = () => {
+        if (data.abortControllers.get(id) === abortController)
+          data.abortControllers.delete(id);
+      };
+
       let { input } = msg.params;
       const { path, lastEventId } = msg.params;
       if (lastEventId !== undefined) {
@@ -207,8 +304,6 @@ export default defineWebSocketHandler({
       }
 
       void (async () => {
-        const abortController = new AbortController();
-
         const result = await callTRPCProcedure({
           router,
           path,
@@ -218,6 +313,10 @@ export default defineWebSocketHandler({
           signal: abortController.signal,
           batchIndex,
         });
+        if (abortController.signal.aborted) {
+          release();
+          return;
+        }
 
         const isIterableResult =
           isAsyncIterable(result) || isObservable(result);
@@ -230,6 +329,7 @@ export default defineWebSocketHandler({
             });
           }
           send(peer, { id, jsonrpc, result: { type: 'data', data: result } });
+          release();
           return;
         }
 
@@ -239,15 +339,6 @@ export default defineWebSocketHandler({
             code: 'INTERNAL_SERVER_ERROR',
           });
         }
-
-        if (data.abortControllers.has(id)) {
-          throw new TRPCError({
-            message: `Duplicate id ${id}`,
-            code: 'BAD_REQUEST',
-          });
-        }
-
-        data.abortControllers.set(id, abortController);
 
         const iterable = isObservable(result)
           ? observableToAsyncIterable(result, abortController.signal)
@@ -300,8 +391,9 @@ export default defineWebSocketHandler({
           }
         } finally {
           await iterator.return?.();
-          send(peer, { id, jsonrpc, result: { type: 'stopped' } });
-          data.abortControllers.delete(id);
+          if (!data.closed)
+            send(peer, { id, jsonrpc, result: { type: 'stopped' } });
+          release();
         }
       })().catch((cause) => {
         // Last-resort safety net (mirrors the stock adapter's catch): any error
@@ -309,29 +401,26 @@ export default defineWebSocketHandler({
         // INTERNAL_SERVER_ERROR, BAD_REQUEST, or an unexpected throw — is
         // reported to the client instead of becoming an unhandled rejection.
         const error = getTRPCErrorFromUnknown(cause);
-        send(peer, {
-          id,
-          jsonrpc,
-          error: getErrorShape({
-            config: router._def._config,
-            error,
-            type: method,
-            path,
-            input,
-            ctx,
-          }),
-        });
-        data.abortControllers.get(id)?.abort();
-        data.abortControllers.delete(id);
+        if (!data.closed && !abortController.signal.aborted)
+          send(peer, {
+            id,
+            jsonrpc,
+            error: getErrorShape({
+              config: router._def._config,
+              error,
+              type: method,
+              path,
+              input,
+              ctx,
+            }),
+          });
+        abortController.abort();
+        release();
       });
     });
   },
 
   async close(peer) {
-    const data = getPeerData(peer);
-    clearTimeout(data.inactivity);
-    clearTimeout(data.sessionExpiry);
-    data.abortControllers.forEach((ac) => ac.abort());
-    data.abortControllers.clear();
+    cleanupPeer(getPeerData(peer));
   },
 });

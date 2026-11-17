@@ -16,7 +16,7 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
 export const createWsContext = async (request: Request) => {
   const session = await auth.api.getSession({
     headers: request.headers,
-    query: { disableCookieCache: true },
+    query: { disableCookieCache: true, disableRefresh: true },
   });
   return { auth: session, i18n: getI18n(request) };
 };
