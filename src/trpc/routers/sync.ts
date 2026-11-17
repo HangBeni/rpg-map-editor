@@ -1,12 +1,17 @@
 import { TRPCError } from '@trpc/server';
 
-import { getMapAccessRole, getTokenTemplateAccessRole } from '@/db/access';
+import {
+  getMapAccessRole,
+  getTokenTemplateAccess,
+  getTokenTemplateAccessRole,
+} from '@/db/access';
 import {
   COLLECTION_RESET_CHANNEL,
   collectionChanges,
 } from '@/server/collection-sync';
 import { waitForCollectionSyncReady } from '@/server/collection-sync-listener';
 import {
+  getTemplateLock,
   joinPresence,
   joinTemplatePresence,
   listPresence,
@@ -15,7 +20,11 @@ import {
   setTemplateEditingState,
   templateKey,
 } from '@/server/presence';
-import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
+import {
+  getRefetchMapId,
+  isGlobalRefetchChannel,
+  RefetchChannel,
+} from '@/utils/refetch-channels';
 import {
   syncListenInputSchema,
   syncSetTemplateEditingSchema,
@@ -95,11 +104,8 @@ export const syncRouter = router({
             !!input.templateId && channel === templateChannel;
           const relevant =
             channel === COLLECTION_RESET_CHANNEL ||
-            channel === RefetchChannel.mapList ||
-            channel === RefetchChannel.mapSharedWith ||
-            channel === RefetchChannel.tokenTemplateList ||
-            channel === RefetchChannel.tileLibrary ||
-            (!input.mapId && channel === RefetchChannel.sessionDiscovery) ||
+            (isGlobalRefetchChannel(channel) &&
+              (!input.mapId || channel !== RefetchChannel.sessionDiscovery)) ||
             isPresenceChange ||
             isTemplatePresenceChange ||
             (input.mapId && getRefetchMapId(channel) === input.mapId);
@@ -164,12 +170,20 @@ export const syncRouter = router({
   setTemplateEditing: protectedProcedure
     .input(syncSetTemplateEditingSchema)
     .mutation(async ({ ctx, input }) => {
-      const role = await getTokenTemplateAccessRole(
+      const access = await getTokenTemplateAccess(
         input.templateId,
         ctx.auth.user.id
       );
-      if (!role || (input.editing && role === 'viewer')) {
+      if (!access || (input.editing && access.role === 'viewer')) {
         throw new TRPCError({ code: 'FORBIDDEN' });
+      }
+      if (
+        input.editing &&
+        ((input.expectedVersion !== undefined &&
+          input.expectedVersion !== access.version) ||
+          getTemplateLock(input.templateId, ctx.auth.user.id))
+      ) {
+        throw new TRPCError({ code: 'CONFLICT' });
       }
       setTemplateEditingState(
         input.templateId,

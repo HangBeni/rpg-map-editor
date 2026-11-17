@@ -15,7 +15,7 @@ import {
 } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { getMapAccessRole } from '@/db/access';
+import { getMapAccessRole, getTokenTemplateAccessRole } from '@/db/access';
 import { tokenVisibleThroughFog } from '@/db/fog-access';
 import {
   asset,
@@ -37,8 +37,10 @@ import {
   tokenTemplateShareInputSchema,
   tokenTemplateUpsertSchema,
 } from '@/db/schemas/token-template/validation';
+import { publishCollectionChange } from '@/server/collection-sync';
 import { getTemplateLock } from '@/server/presence';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
+import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   type TokenTableSortColumn,
   tokenTemplateListInputSchema,
@@ -413,36 +415,67 @@ export const tokenTemplateRouter = router({
             message: ctx.i18n.t(msg`Asset not found`),
           });
       }
-      const [template] = await db
-        .insert(tokenTemplate)
-        .values({
-          id: input.id,
-          name: input.name,
-          description: input.description ?? null,
-          iconAssetId: input.iconAssetId ?? null,
-          public: input.public,
-          metadata: input.metadata,
-          createdBy: auth.user.id,
-          modifiedBy: auth.user.id,
-        })
-        .onConflictDoUpdate({
-          target: tokenTemplate.id,
-          set: {
-            name: input.name,
-            description: input.description ?? null,
-            iconAssetId: input.iconAssetId,
-            public: input.public,
-            metadata: input.metadata,
-            modifiedBy: auth.user.id,
-          },
-          setWhere: or(
-            eq(tokenTemplate.createdBy, auth.user.id),
-            templateEditorExists(auth.user.id)
-          ),
-        })
-        .returning({ id: tokenTemplate.id });
+      const changes = {
+        name: input.name,
+        description: input.description ?? null,
+        iconAssetId: input.iconAssetId,
+        public: input.public,
+        metadata: input.metadata,
+        modifiedBy: auth.user.id,
+      };
+      const canEdit = or(
+        eq(tokenTemplate.createdBy, auth.user.id),
+        templateEditorExists(auth.user.id)
+      );
+      const [template] =
+        input.id && input.expectedVersion !== undefined
+          ? await db
+              .update(tokenTemplate)
+              .set(changes)
+              .where(
+                and(
+                  eq(tokenTemplate.id, input.id),
+                  eq(tokenTemplate.version, input.expectedVersion),
+                  canEdit
+                )
+              )
+              .returning({
+                id: tokenTemplate.id,
+                version: tokenTemplate.version,
+              })
+          : await db
+              .insert(tokenTemplate)
+              .values({
+                id: input.id,
+                name: input.name,
+                description: input.description ?? null,
+                iconAssetId: input.iconAssetId ?? null,
+                public: input.public,
+                metadata: input.metadata,
+                createdBy: auth.user.id,
+                modifiedBy: auth.user.id,
+              })
+              .onConflictDoUpdate({
+                target: tokenTemplate.id,
+                set: changes,
+                setWhere: canEdit,
+              })
+              .returning({
+                id: tokenTemplate.id,
+                version: tokenTemplate.version,
+              });
 
       if (!template) {
+        if (input.id && input.expectedVersion !== undefined) {
+          const role = await getTokenTemplateAccessRole(input.id, auth.user.id);
+          if (role === 'owner' || role === 'editor')
+            throw new TRPCError({
+              code: 'CONFLICT',
+              message: ctx.i18n.t(
+                msg`This template has changed. Reload before saving.`
+              ),
+            });
+        }
         throw new TRPCError({
           code: 'FORBIDDEN',
           message: ctx.i18n.t(msg`Only template owners can edit templates`),
@@ -518,6 +551,8 @@ export const tokenTemplateRouter = router({
           target: [tokenTemplateMember.templateId, tokenTemplateMember.userId],
           set: { role: input.role },
         });
+      // A role change may release an editing lock; subscribers re-check access.
+      publishCollectionChange(RefetchChannel.tokenTemplateList);
 
       return { sharedCount: targetUserIds.length };
     }),
@@ -593,6 +628,8 @@ export const tokenTemplateRouter = router({
           code: 'NOT_FOUND',
           message: i18n.t(msg`User is not a member of this template`),
         });
+      // Losing access may release an editing lock; subscribers re-check access.
+      publishCollectionChange(RefetchChannel.tokenTemplateList);
 
       return result[0];
     }),

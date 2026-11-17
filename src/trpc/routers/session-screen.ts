@@ -217,33 +217,31 @@ export const sessionScreenRouter = router({
       let leave = currentMapId
         ? joinPresence(currentMapId, ctx.auth.user.id, signal, input.clientId)
         : undefined;
+      const refreshAccess = async () => {
+        const access = await requireSessionAccess(
+          db,
+          input.sessionId,
+          ctx.auth.user.id,
+          true
+        );
+        if (currentMapId === access.session.currentMapId) return;
+        leave?.();
+        currentMapId = access.session.currentMapId;
+        leave = currentMapId
+          ? joinPresence(currentMapId, ctx.auth.user.id, signal, input.clientId)
+          : undefined;
+      };
       try {
         // Close the initial LISTEN race when possible; reconnection also sends a reset.
         await waitForCollectionSyncReady();
+        await refreshAccess();
         yield { kind: 'refresh' as const, channel: null as string | null };
         for await (const { channel } of events) {
           if (
             channel === COLLECTION_RESET_CHANNEL ||
             channel === RefetchChannel.sessionDiscovery
           ) {
-            const access = await requireSessionAccess(
-              db,
-              input.sessionId,
-              ctx.auth.user.id,
-              true
-            );
-            if (currentMapId !== access.session.currentMapId) {
-              leave?.();
-              currentMapId = access.session.currentMapId;
-              leave = currentMapId
-                ? joinPresence(
-                    currentMapId,
-                    ctx.auth.user.id,
-                    signal,
-                    input.clientId
-                  )
-                : undefined;
-            }
+            await refreshAccess();
           }
           if (
             channel === COLLECTION_RESET_CHANNEL ||

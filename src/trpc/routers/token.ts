@@ -28,6 +28,7 @@ import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/meta
 import { requireSessionAccess } from '@/db/session-access';
 import { withMapSessionActivity } from '@/db/session-activity';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
+import { MAX_KEYED_REFRESH_IDS } from '@/utils/refetch-channels';
 import {
   canActOnToken,
   getTokenGridSize,
@@ -119,7 +120,11 @@ export const tokenRouter = router({
   listForMap: protectedProcedure
     .input(
       tokenInstanceMapListSchema.extend({
-        ids: tokenInstanceSchema.shape.id.array().min(1).max(1000).optional(),
+        ids: tokenInstanceSchema.shape.id
+          .array()
+          .min(1)
+          .max(MAX_KEYED_REFRESH_IDS)
+          .optional(),
       })
     )
     .output(tokenInstanceSchema.array())

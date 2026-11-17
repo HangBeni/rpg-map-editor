@@ -2,7 +2,7 @@ import { Client } from 'pg';
 import { z } from 'zod';
 
 import { dbEnv } from '@/utils/db-env';
-import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
+import { isRefetchChannel } from '@/utils/refetch-channels';
 
 import {
   COLLECTION_RESET_CHANNEL,
@@ -66,14 +66,7 @@ export function waitForCollectionSyncReady(
   });
 }
 const collectionChangeSchema = z.object({
-  channel: z
-    .string()
-    .refine(
-      (channel) =>
-        !!getRefetchMapId(channel) ||
-        Object.values(RefetchChannel).some((value) => value === channel),
-      'Unknown collection channel'
-    ),
+  channel: z.string().refine(isRefetchChannel, 'Unknown collection channel'),
   key: z.string().min(1).optional(),
 });
 
@@ -149,6 +142,7 @@ function connectListener() {
 
 export async function stopCollectionSync() {
   state.stopped = true;
+  setReady(false);
   clearTimeout(state.retry);
   state.retry = undefined;
   const client = state.client;

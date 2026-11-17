@@ -1,3 +1,5 @@
+export const MAX_KEYED_REFRESH_IDS = 1000;
+
 /**
  * Channel names for tRPC subscription change notifications. A channel groups
  * clients that reload after a server-side change; the notification carries no
@@ -22,6 +24,17 @@ export const RefetchChannel = {
 const mapChannels = Object.values(RefetchChannel).filter(
   (value): value is (mapId: string) => string => typeof value === 'function'
 );
+const globalChannels: readonly string[] = Object.values(RefetchChannel).filter(
+  (value) => typeof value === 'string'
+);
+
+export function isGlobalRefetchChannel(channel: string): boolean {
+  return globalChannels.includes(channel);
+}
+
+export function isRefetchChannel(channel: string): boolean {
+  return isGlobalRefetchChannel(channel) || !!getRefetchMapId(channel);
+}
 
 /**
  * Extract the map id from a per-map refetch channel name, or null if the
@@ -33,4 +46,16 @@ export function getRefetchMapId(channel: string): string | null {
     mapChannels.some((makeChannel) => makeChannel(mapId) === channel)
     ? mapId
     : null;
+}
+
+/** A null channel is the initial or reconnect snapshot: refresh every target. */
+export function dispatchRefetch(
+  channel: string | null,
+  handlers: Record<string, () => void>
+) {
+  if (channel === null) {
+    Object.values(handlers).forEach((handler) => handler());
+  } else if (Object.hasOwn(handlers, channel)) {
+    handlers[channel]?.();
+  }
 }
