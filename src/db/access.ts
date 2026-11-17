@@ -108,15 +108,16 @@ export const isMapOwner = async (mapId: string, userId: string) => {
   return (await getMapAccessRole(mapId, userId)) === 'owner';
 };
 
-export const getTokenTemplateAccessRole = async (
+export const getTokenTemplateAccess = async (
   templateId: string,
   userId: string
-): Promise<TokenTemplateRole | null> => {
+): Promise<{ role: TokenTemplateRole; version: number } | null> => {
   const [row] = await db
     .select({
       createdBy: tokenTemplate.createdBy,
       public: tokenTemplate.public,
       memberRole: tokenTemplateMember.role,
+      version: tokenTemplate.version,
     })
     .from(tokenTemplate)
     .leftJoin(
@@ -130,8 +131,15 @@ export const getTokenTemplateAccessRole = async (
     .limit(1);
 
   if (!row) return null;
-  if (row.createdBy === userId) return 'owner';
-  if (row.memberRole) return row.memberRole;
-  if (row.public) return 'viewer';
-  return null;
+  const role =
+    row.createdBy === userId
+      ? 'owner'
+      : (row.memberRole ?? (row.public ? 'viewer' : null));
+  return role ? { role, version: row.version } : null;
 };
+
+export const getTokenTemplateAccessRole = async (
+  templateId: string,
+  userId: string
+): Promise<TokenTemplateRole | null> =>
+  (await getTokenTemplateAccess(templateId, userId))?.role ?? null;

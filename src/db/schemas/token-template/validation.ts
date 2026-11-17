@@ -44,14 +44,20 @@ export type TokenTemplateShareInput = z.infer<
   typeof tokenTemplateShareInputSchema
 >;
 
-export const tokenTemplateUpsertSchema = z.object({
-  id: z.string().min(1).optional(),
-  name: z.string().min(1),
-  description: z.string().nullable().optional(),
-  iconAssetId: z.string().nullable().optional(),
-  public: z.boolean().default(false),
-  metadata: tokenTemplateMetadataSchema.optional(),
-});
+export const tokenTemplateUpsertSchema = z
+  .object({
+    id: z.string().min(1).optional(),
+    expectedVersion: z.number().int().positive().optional(),
+    name: z.string().min(1),
+    description: z.string().nullable().optional(),
+    iconAssetId: z.string().nullable().optional(),
+    public: z.boolean().default(false),
+    metadata: tokenTemplateMetadataSchema.optional(),
+  })
+  .refine((input) => input.expectedVersion === undefined || !!input.id, {
+    error: 'A template ID is required when an expected version is provided',
+    path: ['id'],
+  });
 
 export const tokenTemplateInventoryItemFormSchema = z.object({
   id: z.string().trim().min(1),
@@ -121,6 +127,7 @@ export function parseTokenTemplateMetadata(value: string) {
 
 export const tokenTemplateFormSchema = z.object({
   id: z.string().min(1).optional(),
+  version: z.number().int().positive().optional(),
   iconAssetId: z.string().min(1).nullable().optional(),
   name: z
     .string()
@@ -158,6 +165,7 @@ export function getTokenTemplateFormValues(
   if (!template) return getDefaultTokenTemplateValues();
   return {
     id: template.id,
+    version: template.version,
     iconAssetId: template.iconAsset?.id ?? null,
     name: template.name,
     description: template.description,

@@ -1,5 +1,12 @@
 import { getTableColumns } from 'drizzle-orm';
-import { boolean, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
 import { asset, assetCols } from '@/db/schemas/asset';
@@ -18,6 +25,7 @@ export const tokenTemplate = pgTable('token_template', {
     onDelete: 'set null',
   }),
   public: boolean().notNull().default(false),
+  version: integer().notNull().default(1),
   metadata: jsonb()
     .$type<TokenTemplateMetadata>()
     .default(createDefaultTokenTemplateMetadata())
