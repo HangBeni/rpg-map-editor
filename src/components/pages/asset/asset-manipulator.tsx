@@ -102,6 +102,7 @@ export function AssetManipulator({
       if (target.type === 'template') {
         await trpcClient.tokenTemplate.upsert.mutate({
           ...target.template,
+          expectedVersion: target.template.version,
           iconAssetId: newAssetId,
         });
       }

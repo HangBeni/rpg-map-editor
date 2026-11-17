@@ -2148,6 +2148,9 @@ msgstr "Régiók, méretek és mennyiségek."
 msgid "Rejoin"
 msgstr "Újracsatlakozás"
 
+msgid "Reload sheet"
+msgstr "Lap újratöltése"
+
 msgid "Remembered it after all?"
 msgstr "Végül is emlékeztél rá?"
 
@@ -2399,6 +2402,9 @@ msgstr "Keresés..."
 
 msgid "Secret"
 msgstr "Titkos"
+
+msgid "Securing editing access…"
+msgstr "Szerkesztési hozzáférés biztosítása…"
 
 msgid "Security"
 msgstr "Biztonság"
@@ -2810,8 +2816,14 @@ msgstr "Ez a munkamenet lejárt, vagy már nem érhető el számodra."
 msgid "This session is unavailable or does not allow guests."
 msgstr "Ez a játékmenet nem érhető el, vagy nem enged vendégeket."
 
+msgid "This sheet changed or another user is editing it. Reload it to discard your unsaved changes before editing again."
+msgstr "A lap időközben megváltozott, vagy egy másik felhasználó szerkeszti. A folytatáshoz töltsd újra; a nem mentett módosításaid elvesznek."
+
 msgid "This site is under active development. Sorry for any inconvenience."
 msgstr "Az oldal fejlesztés alatt áll. Elnézést kérünk az esetleges kellemetlenségekért."
+
+msgid "This template has changed. Reload before saving."
+msgstr "A sablon időközben megváltozott. Mentés előtt töltsd újra."
 
 msgid "This template is being edited by another user. Try again in a moment."
 msgstr "Ezt a sablont jelenleg egy másik felhasználó szerkeszti. Próbáld újra egy pillanat múlva."

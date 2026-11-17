@@ -7,6 +7,7 @@ import {
 import { useLingui } from '@lingui/react/macro';
 import { useQuery, useMutation, CancelledError } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
+import { useSubscription } from '@trpc/tanstack-react-query';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
@@ -31,17 +32,20 @@ import { useMapCamera } from '../canvas/use-map-camera';
 import { useMapEditorTileData } from '../editor/use-map-editor-tile-data';
 import { MapBoundsDialog } from '../shared/map-bounds-dialog';
 import { GmSessionPresentation } from './gm-session-presentation';
+import { sessionStreamHandlers } from './session-stream';
 
 const disableFeature = () => {};
 export function SessionScreen({ sessionId }: { sessionId: string }) {
   const { t } = useLingui();
   const { boundsErrorOpen, handleBoundsError, closeBoundsError } =
     useMapBoundsError();
-  const { trpc, trpcClient, queryClient } = useRouteContext({
+  const { trpc, queryClient } = useRouteContext({
     from: '/_protected',
   });
   const options = trpc.sessionScreen.getState.queryOptions({ sessionId });
   const streamReady = useRef(false);
+  const refreshStream = useRef<(channel: string | null) => void>(() => {});
+  const disconnectStream = useRef<() => void>(() => {});
   const query = useQuery({
     ...options,
     retry: false,
@@ -86,6 +90,8 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   );
   useEffect(() => {
     let active = true;
+    streamReady.current = false;
+    setConnected(false);
     let generation = 0;
     let refreshing = false;
     let refreshRequested = false;
@@ -146,42 +152,37 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
       }
       refreshing = false;
     };
-    const subscription = trpcClient.sessionScreen.listen.subscribe(
-      { sessionId, clientId: getAudioPeerId() },
-      {
-        onData: (event) => {
-          void refresh(event.channel);
-        },
-        onConnectionStateChange: (connection) => {
-          streamReady.current = connection.state === 'pending';
-          if (!streamReady.current) {
-            generation++;
-            setConnected(false);
-          }
-        },
-        onError: () => {
-          generation++;
-          streamReady.current = false;
-          setConnected(false);
-        },
-      }
-    );
-    const offline = () => {
+    refreshStream.current = (channel) => void refresh(channel);
+    const disconnect = () => {
       generation++;
       setConnected(false);
     };
-    window.addEventListener('offline', offline);
+    disconnectStream.current = disconnect;
+    window.addEventListener('offline', disconnect);
     return () => {
       active = false;
-      subscription.unsubscribe();
-      window.removeEventListener('offline', offline);
+      streamReady.current = false;
+      refreshStream.current = () => {};
+      disconnectStream.current = () => {};
+      window.removeEventListener('offline', disconnect);
       queryClient.removeQueries({
         queryKey: trpc.sessionScreen.getState.queryKey({ sessionId }),
       });
     };
     // options.queryKey is derived from sessionId, which is already a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId, trpcClient, queryClient, trpc]);
+  }, [sessionId, queryClient, trpc]);
+
+  const subscription = useSubscription(
+    trpc.sessionScreen.listen.subscriptionOptions(
+      { sessionId, clientId: getAudioPeerId() },
+      sessionStreamHandlers(
+        streamReady,
+        (channel) => refreshStream.current(channel),
+        () => disconnectStream.current()
+      )
+    )
+  );
 
   useEffect(() => {
     if (query.isSuccess) setConnected(streamReady.current && navigator.onLine);
@@ -284,7 +285,13 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
 
   if (!state || !map || !connected)
     return (
-      <div className='grid min-h-dvh place-content-center'>{t`Connecting to table screen…`}</div>
+      <div className='grid min-h-dvh place-content-center gap-4'>
+        <p>{t`Connecting to table screen…`}</p>
+        {(subscription.status === 'error' ||
+          subscription.status === 'idle') && (
+          <Button onClick={subscription.reset}>{t`Reconnect`}</Button>
+        )}
+      </div>
     );
 
   const preview = drag.movementPreview;

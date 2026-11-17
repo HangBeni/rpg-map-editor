@@ -2164,6 +2164,9 @@ msgstr "Regions, dimensions and quantities."
 msgid "Rejoin"
 msgstr "Rejoin"
 
+msgid "Reload sheet"
+msgstr "Reload sheet"
+
 msgid "Remembered it after all?"
 msgstr "Remembered it after all?"
 
@@ -2415,6 +2418,9 @@ msgstr "Search..."
 
 msgid "Secret"
 msgstr "Secret"
+
+msgid "Securing editing access…"
+msgstr "Securing editing access…"
 
 msgid "Security"
 msgstr "Security"
@@ -2826,8 +2832,14 @@ msgstr "This session has expired or is no longer available to you."
 msgid "This session is unavailable or does not allow guests."
 msgstr "This session is unavailable or does not allow guests."
 
+msgid "This sheet changed or another user is editing it. Reload it to discard your unsaved changes before editing again."
+msgstr "This sheet changed or another user is editing it. Reload it to discard your unsaved changes before editing again."
+
 msgid "This site is under active development. Sorry for any inconvenience."
 msgstr "This site is under active development. Sorry for any inconvenience."
+
+msgid "This template has changed. Reload before saving."
+msgstr "This template has changed. Reload before saving."
 
 msgid "This template is being edited by another user. Try again in a moment."
 msgstr "This template is being edited by another user. Try again in a moment."

@@ -155,6 +155,7 @@ export function TokenInstanceEditor({
     try {
       await saveTemplate({
         ...(update ? { id: token.templateId } : {}),
+        expectedVersion: update ? sourceTemplate?.version : undefined,
         name: tokenName,
         description:
           tokenMetadata.description === undefined

@@ -1,5 +1,7 @@
 import type { QueryCollectionUtils } from '@tanstack/query-db-collection';
 
+import { MAX_KEYED_REFRESH_IDS } from '@/utils/refetch-channels';
+
 /**
  * Reconcile optimistic rows with authorized server reads, including bumped
  * versions and rows that are no longer readable.
@@ -59,7 +61,7 @@ export function createRowRefresh<Row extends { id: string }>(
         do {
           while (snapshot || keys.size) {
             if (collection.status === 'cleaned-up') return;
-            if (snapshot) {
+            if (snapshot || keys.size > MAX_KEYED_REFRESH_IDS) {
               snapshot = false;
               keys.clear();
               await readRows();

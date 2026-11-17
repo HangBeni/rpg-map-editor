@@ -8,6 +8,7 @@ import {
   useNavigate,
   useRouteContext,
 } from '@tanstack/react-router';
+import { TRPCClientError } from '@trpc/client';
 import {
   ArrowLeft,
   CopyPlus,
@@ -94,10 +95,14 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       onDynamic: tokenTemplateFormSchema,
     },
     onSubmit: async ({ value }) => {
-      if ((value.id && form.state.isDefaultValue) || uploading) return;
+      if ((value.id && (form.state.isDefaultValue || locked)) || uploading)
+        return;
       try {
-        const saved = await upsertTemplate(value);
-        form.reset({ ...value, id: saved.id });
+        const saved = await upsertTemplate({
+          ...value,
+          expectedVersion: value.id ? value.version : undefined,
+        });
+        form.reset({ ...value, id: saved.id, version: saved.version });
         await Promise.all([
           queryClient.invalidateQueries({
             queryKey: trpc.tokenTemplate.getById.queryKey({ id: saved.id }),
@@ -113,6 +118,8 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
         });
         toast.success(t`Token template saved`);
       } catch (error) {
+        if (error instanceof TRPCClientError && error.data?.code === 'CONFLICT')
+          sync.requireReload();
         toast.error(t`Error during action`, {
           description: Error.isError(error) ? error.message : undefined,
         });
@@ -127,6 +134,10 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
 
   const isDirty = useSelector(form.store, (state) => !state.isDefaultValue);
   const templateId = useSelector(form.store, (state) => state.values.id);
+  const templateVersion = useSelector(
+    form.store,
+    (state) => state.values.version
+  );
   const iconAssetId = useSelector(
     form.store,
     (state) => state.values.iconAssetId
@@ -138,6 +149,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   const [activeField, setActiveField] = useState<string | null>(null);
   const sync = useTokenTemplatePresence({
     templateId,
+    expectedVersion: templateVersion,
     editing: isDirty && tokenTemplate?.accessRole !== 'viewer',
     activeField: activeField ?? undefined,
   });
@@ -147,7 +159,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     [peers, userId]
   );
   const editors = otherPeers.filter((peer) => peer.editing);
-  const locked = editors.length > 0;
+  const locked = editors.length > 0 || sync.conflicted || sync.acquiringLock;
   // A cloned sheet (no id yet) will be owned by the current user, so it is
   // editable even when the source template is read-only for them.
   const readOnly = tokenTemplate?.accessRole === 'viewer' && !!templateId;
@@ -168,6 +180,10 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     return user ? getUserDisplayLabel(user) : t`Someone`;
   };
   const lockMessage = (() => {
+    if (sync.conflicted)
+      return t`This sheet changed or another user is editing it. Reload it to discard your unsaved changes before editing again.`;
+    if (sync.acquiringLock && !editors.length)
+      return t`Securing editing access…`;
     if (!showNames)
       return t`Someone is editing this sheet. Changes are locked.`;
     const editor = editors[0];
@@ -297,6 +313,14 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                   className='flex items-center gap-2 border-b border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-700 dark:text-amber-400'>
                   <Lock className='size-4 shrink-0' aria-hidden='true' />
                   <span>{lockMessage}</span>
+                  {sync.conflicted && (
+                    <Button
+                      type='button'
+                      variant='outline'
+                      onClick={() => window.location.reload()}>
+                      {t`Reload sheet`}
+                    </Button>
+                  )}
                 </div>
               )}
               {readOnly && (
