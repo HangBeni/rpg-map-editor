@@ -202,6 +202,9 @@ msgstr "Active area updated"
 msgid "Add Ability"
 msgstr "Add Ability"
 
+msgid "Add API key"
+msgstr "Add API key"
+
 msgid "Add cells"
 msgstr "Add cells"
 
@@ -263,11 +266,29 @@ msgstr "Allow pop-ups to print the parts list."
 msgid "Already have an account?"
 msgstr "Already have an account?"
 
+msgid "An error occurred while loading the data."
+msgstr "An error occurred while loading the data."
+
 msgid "An outline needs occupied cells"
 msgstr "An outline needs occupied cells"
 
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
+
+msgid "API key copied to clipboard"
+msgstr "API key copied to clipboard"
+
+msgid "API key created"
+msgstr "API key created"
+
+msgid "API key deleted"
+msgstr "API key deleted"
+
+msgid "API keys"
+msgstr "API keys"
+
+msgid "API keys let the ocli command line tool call the API on your behalf. They are only available in development."
+msgstr "API keys let the ocli command line tool call the API on your behalf. They are only available in development."
 
 msgid "Appearance, role, and background…"
 msgstr "Appearance, role, and background…"
@@ -578,6 +599,12 @@ msgstr "Converts cells into real-world sizes."
 msgid "Copied"
 msgstr "Copied"
 
+msgid "Copy"
+msgstr "Copy"
+
+msgid "Copy and save your API key now. You won't be able to see it again."
+msgstr "Copy and save your API key now. You won't be able to see it again."
+
 msgid "Copy as text"
 msgstr "Copy as text"
 
@@ -704,6 +731,9 @@ msgstr "Could not update fog"
 msgid "Could not update tile access"
 msgstr "Could not update tile access"
 
+msgid "Create"
+msgstr "Create"
+
 msgid "Create a map or change filters"
 msgstr "Create a map or change filters"
 
@@ -712,6 +742,9 @@ msgstr "Create a tile to start painting this map."
 
 msgid "Create a token template or change filters"
 msgstr "Create a token template or change filters"
+
+msgid "Create and manage the API keys the ocli command line tool uses to call the API. They only work in development."
+msgstr "Create and manage the API keys the ocli command line tool uses to call the API. They only work in development."
 
 msgid "Create complex tile"
 msgstr "Create complex tile"
@@ -731,8 +764,14 @@ msgstr "Create tile"
 msgid "Create your account"
 msgstr "Create your account"
 
+msgid "Create, list, and revoke the keys the CLI uses to call the API on your behalf."
+msgstr "Create, list, and revoke the keys the CLI uses to call the API on your behalf."
+
 msgid "Created"
 msgstr "Created"
+
+msgid "Created {createdLabel}"
+msgstr "Created {createdLabel}"
 
 msgid "Crop and rotate"
 msgstr "Crop and rotate"
@@ -791,6 +830,9 @@ msgstr "Delete account"
 msgid "Delete all"
 msgstr "Delete all"
 
+msgid "Delete API key"
+msgstr "Delete API key"
+
 msgid "Delete image"
 msgstr "Delete image"
 
@@ -821,6 +863,9 @@ msgstr "Description"
 
 msgid "Details"
 msgstr "Details"
+
+msgid "dev only"
+msgstr "dev only"
 
 msgid "Dimensions"
 msgstr "Dimensions"
@@ -866,6 +911,9 @@ msgstr "Drop files here or click to upload"
 
 msgid "Duplicate"
 msgstr "Duplicate"
+
+msgid "e.g. ocli"
+msgstr "e.g. ocli"
 
 msgid "e.g. Strength"
 msgstr "e.g. Strength"
@@ -965,8 +1013,14 @@ msgstr "Error during action"
 msgid "Error during changing the password"
 msgstr "Error during changing the password"
 
+msgid "Error during creating the API key"
+msgstr "Error during creating the API key"
+
 msgid "Error during deleting the account"
 msgstr "Error during deleting the account"
+
+msgid "Error during deleting the API key"
+msgstr "Error during deleting the API key"
 
 msgid "Error during updating the name"
 msgstr "Error during updating the name"
@@ -992,9 +1046,18 @@ msgstr "Excluded"
 msgid "Expand value to textarea"
 msgstr "Expand value to textarea"
 
+msgid "Expiration date"
+msgstr "Expiration date"
+
+msgid "Expiration date must be between 1 and 365 days from now"
+msgstr "Expiration date must be between 1 and 365 days from now"
+
 #. placeholder {0}: expiresAt.toLocaleString(i18n.locale)
 msgid "Expires {0}"
 msgstr "Expires {0}"
+
+msgid "Expires {expiresLabel}"
+msgstr "Expires {expiresLabel}"
 
 msgid "Export"
 msgstr "Export"
@@ -1337,6 +1400,9 @@ msgstr "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 msgid "Key is required"
 msgstr "Key is required"
 
+msgid "Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production."
+msgstr "Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production."
+
 msgid "Language"
 msgstr "Language"
 
@@ -1418,8 +1484,14 @@ msgstr "Looking for something specific?"
 msgid "Mage token"
 msgstr "Mage token"
 
+msgid "Manage"
+msgstr "Manage"
+
 msgid "Manage access to your account."
 msgstr "Manage access to your account."
+
+msgid "Manage API keys"
+msgstr "Manage API keys"
 
 msgid "Manage assets"
 msgstr "Manage assets"
@@ -1569,6 +1641,9 @@ msgstr "Name is required"
 msgid "Name must be at most 120 characters"
 msgstr "Name must be at most 120 characters"
 
+msgid "Name must be at most 32 characters"
+msgstr "Name must be at most 32 characters"
+
 msgid "Name must be at most 50 characters"
 msgstr "Name must be at most 50 characters"
 
@@ -1592,6 +1667,9 @@ msgstr "Navigation hints"
 
 msgid "Neutral"
 msgstr "Neutral"
+
+msgid "Never expires"
+msgstr "Never expires"
 
 msgid "New"
 msgstr "New"
@@ -1637,6 +1715,9 @@ msgstr "No abilities yet. Add one to get started."
 
 msgid "No active session available or you are not invited"
 msgstr "No active session available or you are not invited"
+
+msgid "No API keys yet."
+msgstr "No API keys yet."
 
 msgid "No assets found"
 msgstr "No assets found"
@@ -2785,6 +2866,9 @@ msgstr "Theme"
 
 msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
 msgstr "Thick: selected. Dashed: review or excluded. Faded: excluded."
+
+msgid "This action cannot be undone. The key will stop working immediately."
+msgstr "This action cannot be undone. The key will stop working immediately."
 
 msgid "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
 msgstr "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."

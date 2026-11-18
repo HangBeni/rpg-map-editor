@@ -186,6 +186,9 @@ msgstr "Aktív terület frissítve"
 msgid "Add Ability"
 msgstr "Képesség hozzáadása"
 
+msgid "Add API key"
+msgstr "API kulcs hozzáadása"
+
 msgid "Add cells"
 msgstr "Mezők hozzáadása"
 
@@ -247,11 +250,29 @@ msgstr "Az elemjegyzék nyomtatásához engedélyezd a felugró ablakokat."
 msgid "Already have an account?"
 msgstr "Már van fiókod?"
 
+msgid "An error occurred while loading the data."
+msgstr "Hiba történt az adatok betöltése közben."
+
 msgid "An outline needs occupied cells"
 msgstr "A körvonalnak cellákat kell tartalmaznia"
 
 msgid "An unexpected error occurred"
 msgstr "Váratlan hiba történt"
+
+msgid "API key copied to clipboard"
+msgstr "API kulcs a vágólapra másolva"
+
+msgid "API key created"
+msgstr "API kulcs létrehozva"
+
+msgid "API key deleted"
+msgstr "API kulcs törölve"
+
+msgid "API keys"
+msgstr "API kulcsok"
+
+msgid "API keys let the ocli command line tool call the API on your behalf. They are only available in development."
+msgstr "Az API kulcsok révén az ocli parancssori eszköz a nevedben hívhatja meg az API-t. Csak fejlesztés közben érhetők el."
 
 msgid "Appearance, role, and background…"
 msgstr "Megjelenés, szerep és háttértörténet…"
@@ -562,6 +583,12 @@ msgstr "A cellákat valós méretekre váltja át."
 msgid "Copied"
 msgstr "Másolva"
 
+msgid "Copy"
+msgstr "Másolás"
+
+msgid "Copy and save your API key now. You won't be able to see it again."
+msgstr "Másold el és mentsd meg most API kulcsod! Utána már nem lesz látható."
+
 msgid "Copy as text"
 msgstr "Másolás szövegként"
 
@@ -688,6 +715,9 @@ msgstr "Nem sikerült módosítani a ködöt"
 msgid "Could not update tile access"
 msgstr "Nem sikerült módosítani a csempe hozzáférését"
 
+msgid "Create"
+msgstr "Létrehozás"
+
 msgid "Create a map or change filters"
 msgstr "Hozz létre egy térképet vagy módosítsd a szűrőket."
 
@@ -696,6 +726,9 @@ msgstr "Hozz létre egy lapkát, hogy rajzolhass erre a térképre."
 
 msgid "Create a token template or change filters"
 msgstr "Hozz létre egy token sablont vagy módosítsd a szűrőket"
+
+msgid "Create and manage the API keys the ocli command line tool uses to call the API. They only work in development."
+msgstr "Készíts és kezeld az API kulcsokat, amelyeket az ocli parancssori eszköz az API hívásához használ. Csak fejlesztés közben működnek."
 
 msgid "Create complex tile"
 msgstr "Összetett csempe létrehozása"
@@ -715,8 +748,14 @@ msgstr "Csempe létrehozása"
 msgid "Create your account"
 msgstr "Készítsd el a fiókodat"
 
+msgid "Create, list, and revoke the keys the CLI uses to call the API on your behalf."
+msgstr "Készíts, listázz és vonj vissza a kulcsokat, amelyeket a parancssori eszköz a nevedben használ az API hívásához."
+
 msgid "Created"
 msgstr "Létrehozva"
+
+msgid "Created {createdLabel}"
+msgstr "Létrehozva: {createdLabel}"
 
 msgid "Crop and rotate"
 msgstr "Vágás és forgatás"
@@ -775,6 +814,9 @@ msgstr "Fiók törlése"
 msgid "Delete all"
 msgstr "Összes törlése"
 
+msgid "Delete API key"
+msgstr "API kulcs törlése"
+
 msgid "Delete image"
 msgstr "Kép törlése"
 
@@ -805,6 +847,9 @@ msgstr "Leírás"
 
 msgid "Details"
 msgstr "Részletek"
+
+msgid "dev only"
+msgstr "csak fejlesztéshez"
 
 msgid "Dimensions"
 msgstr "Méretek"
@@ -850,6 +895,9 @@ msgstr "Húzd ide a fájlokat, vagy kattints a feltöltéshez"
 
 msgid "Duplicate"
 msgstr "Másolás"
+
+msgid "e.g. ocli"
+msgstr "pl. ocli"
 
 msgid "e.g. Strength"
 msgstr "pl. Erő"
@@ -949,8 +997,14 @@ msgstr "Hiba történt a művelet során"
 msgid "Error during changing the password"
 msgstr "Hiba a jelszó módosítása közben"
 
+msgid "Error during creating the API key"
+msgstr "Hiba az API kulcs létrehozása közben"
+
 msgid "Error during deleting the account"
 msgstr "Hiba a fiók törlése közben"
+
+msgid "Error during deleting the API key"
+msgstr "Hiba az API kulcs törlése közben"
 
 msgid "Error during updating the name"
 msgstr "Hiba a név frissítése közben"
@@ -976,9 +1030,18 @@ msgstr "Kizárva"
 msgid "Expand value to textarea"
 msgstr "Érték kibővítése szövegdobozba"
 
+msgid "Expiration date"
+msgstr "Lejárási dátum"
+
+msgid "Expiration date must be between 1 and 365 days from now"
+msgstr "A lejárási dátumnak a jelenlegi időponttól 1 és 365 nap közötti időpontnak kell lennie."
+
 #. placeholder {0}: expiresAt.toLocaleString(i18n.locale)
 msgid "Expires {0}"
 msgstr "Lejár {0}"
+
+msgid "Expires {expiresLabel}"
+msgstr "Lejárat: {expiresLabel}"
 
 msgid "Export"
 msgstr "Exportálás"
@@ -1321,6 +1384,9 @@ msgstr "JPEG, PNG vagy WebP · darabonként legfeljebb 8 MB · legfeljebb 50 ké
 msgid "Key is required"
 msgstr "Szükséges megadni a kulcsot"
 
+msgid "Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production."
+msgstr "Kulcsok az ocli parancssori eszköz és a OpenAPI végpontok számára. Csak fejlesztéshez, soha ne használd őket éles környezetben."
+
 msgid "Language"
 msgstr "Nyelv"
 
@@ -1402,8 +1468,14 @@ msgstr "Valami konkrétat keres?"
 msgid "Mage token"
 msgstr "Varázsló token"
 
+msgid "Manage"
+msgstr "Kezelés"
+
 msgid "Manage access to your account."
 msgstr "Kezeld a fiókodhoz való hozzáférést."
+
+msgid "Manage API keys"
+msgstr "API kulcsok kezelése"
 
 msgid "Manage assets"
 msgstr "Eszközök kezelése"
@@ -1553,6 +1625,9 @@ msgstr "Név kötelező"
 msgid "Name must be at most 120 characters"
 msgstr "A név legfeljebb 120 karakter lehet"
 
+msgid "Name must be at most 32 characters"
+msgstr "A név legfeljebb 32 karakter lehet"
+
 msgid "Name must be at most 50 characters"
 msgstr "A név legfeljebb 50 karakter lehet"
 
@@ -1576,6 +1651,9 @@ msgstr "Navigációs súgó"
 
 msgid "Neutral"
 msgstr "Semleges"
+
+msgid "Never expires"
+msgstr "Soha nem jár le"
 
 msgid "New"
 msgstr "Új"
@@ -1621,6 +1699,9 @@ msgstr "Még nincsenek képességek. Adj hozzá egyet a kezdéshez."
 
 msgid "No active session available or you are not invited"
 msgstr "Nincs elérhető aktív munkamenet, vagy nem hívtak meg"
+
+msgid "No API keys yet."
+msgstr "Még nincs API kulcs."
 
 msgid "No assets found"
 msgstr "Nem található eszköz"
@@ -2769,6 +2850,9 @@ msgstr "Téma"
 
 msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
 msgstr "Vastag: kijelölt. Szaggatott: ellenőrzendő vagy kihagyott. Halvány: kihagyott."
+
+msgid "This action cannot be undone. The key will stop working immediately."
+msgstr "Ez a művelet nem vonható vissza. A kulcs azonnal le fog állni."
 
 msgid "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
 msgstr "Ez a művelet a térkép határain kívülre esik. A játékmenet térképének határai rögzítettek. A teljes tokennek vagy elemnek a térképen belül kell maradnia."
