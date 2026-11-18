@@ -74,6 +74,13 @@ function noteConflict(): never {
 
 export const gmHelperNoteRouter = router({
   listForMap: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Helper Note'],
+        method: 'GET',
+        path: '/gm-helper-note/list-for-map',
+      },
+    })
     .input(gmHelperNoteListSchema)
     .output(gmHelperNoteSchema.array())
     .query(async ({ ctx, input }) => {
@@ -86,6 +93,13 @@ export const gmHelperNoteRouter = router({
         .orderBy(gmHelperNote.createdAt, gmHelperNote.id);
     }),
   create: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Helper Note'],
+        method: 'POST',
+        path: '/gm-helper-note/create',
+      },
+    })
     .input(gmHelperNoteCreateSchema)
     .output(gmHelperNoteSchema)
     .mutation(async ({ ctx, input }) => {
@@ -135,6 +149,13 @@ export const gmHelperNoteRouter = router({
       return created;
     }),
   update: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Helper Note'],
+        method: 'POST',
+        path: '/gm-helper-note/update',
+      },
+    })
     .input(gmHelperNoteUpdateSchema)
     .output(gmHelperNoteSchema)
     .mutation(async ({ ctx, input }) => {
@@ -209,6 +230,13 @@ export const gmHelperNoteRouter = router({
       return updated;
     }),
   delete: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Helper Note'],
+        method: 'POST',
+        path: '/gm-helper-note/delete',
+      },
+    })
     .input(gmHelperNoteDeleteSchema)
     .mutation(async ({ ctx, input }) => {
       const existing = await findNote(input.id);
@@ -273,6 +301,13 @@ export const gmHelperNoteRouter = router({
       return input.id;
     }),
   getMedia: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Helper Note'],
+        method: 'GET',
+        path: '/gm-helper-note/get-media',
+      },
+    })
     .input(gmHelperNoteMediaSchema)
     .query(async ({ ctx, input }) => {
       const note = await findNote(input.id);

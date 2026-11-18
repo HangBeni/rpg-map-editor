@@ -41,6 +41,13 @@ import { resolveIconUrl } from './token-template';
 
 export const sessionScreenRouter = router({
   getState: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Session Screen'],
+        method: 'GET',
+        path: '/session-screen/get-state',
+      },
+    })
     .input(screenSessionSchema)
     .query(async ({ ctx, input }) => {
       const snapshot = await db.transaction(
@@ -114,6 +121,13 @@ export const sessionScreenRouter = router({
       });
     }),
   getChunks: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Session Screen'],
+        method: 'GET',
+        path: '/session-screen/get-chunks',
+      },
+    })
     .input(screenChunksSchema)
     .query(async ({ ctx, input }) => {
       const access = await requireSessionAccess(
@@ -143,6 +157,13 @@ export const sessionScreenRouter = router({
       return { chunks, tileAssetUrls: await getTileAssetUrls(chunks) };
     }),
   moveToken: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Session Screen'],
+        method: 'POST',
+        path: '/session-screen/move-token',
+      },
+    })
     .input(screenMoveSchema)
     .mutation(async ({ ctx, input }) => {
       await retrySerializationFailure(() =>

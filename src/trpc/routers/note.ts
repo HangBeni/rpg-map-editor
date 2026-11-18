@@ -120,6 +120,9 @@ function listNotesForMap(
 
 export const noteRouter = router({
   listForMap: protectedProcedure
+    .meta({
+      openapi: { tags: ['Note'], method: 'GET', path: '/note/list-for-map' },
+    })
     .input(noteListSchema)
     .output(noteSchema.array())
     .query(async ({ ctx: { auth }, input }) => {
@@ -130,6 +133,9 @@ export const noteRouter = router({
       return listNotesForMap(input.mapId, userId, accessRole, input.ids);
     }),
   getForMap: protectedProcedure
+    .meta({
+      openapi: { tags: ['Note'], method: 'GET', path: '/note/get-for-map' },
+    })
     .input(noteGetForMapSchema)
     .output(noteSchema.nullable())
     .query(async ({ ctx: { auth }, input }) => {
@@ -144,6 +150,7 @@ export const noteRouter = router({
       return item ?? null;
     }),
   create: protectedProcedure
+    .meta({ openapi: { tags: ['Note'], method: 'POST', path: '/note/create' } })
     .input(noteInsertSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const accessRole = await getMapAccessRole(input.mapId, auth.user.id);
@@ -196,6 +203,7 @@ export const noteRouter = router({
       return item;
     }),
   update: protectedProcedure
+    .meta({ openapi: { tags: ['Note'], method: 'POST', path: '/note/update' } })
     .input(noteUpdateInputSchema)
     .mutation(async ({ ctx: { auth, i18n }, input: request }) => {
       const input = { id: request.id, ...request.data };
@@ -264,6 +272,7 @@ export const noteRouter = router({
       return parsedItem;
     }),
   delete: protectedProcedure
+    .meta({ openapi: { tags: ['Note'], method: 'POST', path: '/note/delete' } })
     .input(noteDeleteSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const { note: existingNote } = await getModifiableNote(

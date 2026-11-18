@@ -106,6 +106,7 @@ const sortableMapColumns = {
 
 export const mapReadRouter = router({
   list: protectedProcedure
+    .meta({ openapi: { tags: ['Map'], method: 'GET', path: '/map/list' } })
     .input(mapListInputSchema)
     .query(async ({ ctx: { auth }, input }) => {
       const cursor = input.cursor ?? 0;
@@ -190,6 +191,9 @@ export const mapReadRouter = router({
       };
     }),
   markViewed: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/mark-viewed' },
+    })
     .input(mapIdInputSchema)
     .mutation(async ({ ctx: { auth }, input }) => {
       if (!(await getMapAccessRole(input, auth.user.id))) {
@@ -202,6 +206,9 @@ export const mapReadRouter = router({
       return removed.length > 0;
     }),
   getChunks: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'GET', path: '/map/get-chunks' },
+    })
     .input(mapChunksInputSchema)
     .query(async ({ ctx: { auth }, input }) => {
       if (!(await getMapAccessRole(input.mapId, auth.user.id))) {
@@ -228,6 +235,9 @@ export const mapReadRouter = router({
       };
     }),
   getMapById: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'GET', path: '/map/get-map-by-id' },
+    })
     .input(getMapByIdInputSchema)
     .query(async ({ input, ctx: { auth, i18n } }) => {
       if (!input.id) {
@@ -304,6 +314,9 @@ export const mapReadRouter = router({
       };
     }),
   sharedWith: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'GET', path: '/map/shared-with' },
+    })
     .input(mapIdInputSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
       const accessRole = await getMapAccessRole(input, auth.user.id);

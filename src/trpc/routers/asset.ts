@@ -37,31 +37,36 @@ export type InventoryItem = {
 };
 
 export const assetRouter = router({
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const rows = await db
-      .select()
-      .from(asset)
-      .where(
-        and(eq(asset.type, 'image'), eq(asset.createdBy, ctx.auth.user.id))
-      )
-      .orderBy(desc(asset.createdAt));
+  list: protectedProcedure
+    .meta({ openapi: { tags: ['Asset'], method: 'GET', path: '/asset/list' } })
+    .query(async ({ ctx }) => {
+      const rows = await db
+        .select()
+        .from(asset)
+        .where(
+          and(eq(asset.type, 'image'), eq(asset.createdBy, ctx.auth.user.id))
+        )
+        .orderBy(desc(asset.createdAt));
 
-    return Promise.all(
-      rows
-        .filter((row) => !getAssetCategory(row.url).includes('gmHelper'))
-        .map(async (row) => {
-          const key = getS3Key(row.url);
-          return {
-            id: row.id,
-            isDerived: key?.includes('_manipulation/') ?? false,
-            mimeType: row.mimeType,
-            previewUrl: key ? await getPresignedUrl(key) : null,
-          };
-        })
-    );
-  }),
-  inventory: protectedProcedure.query(
-    async ({ ctx }): Promise<InventoryItem[]> => {
+      return Promise.all(
+        rows
+          .filter((row) => !getAssetCategory(row.url).includes('gmHelper'))
+          .map(async (row) => {
+            const key = getS3Key(row.url);
+            return {
+              id: row.id,
+              isDerived: key?.includes('_manipulation/') ?? false,
+              mimeType: row.mimeType,
+              previewUrl: key ? await getPresignedUrl(key) : null,
+            };
+          })
+      );
+    }),
+  inventory: protectedProcedure
+    .meta({
+      openapi: { tags: ['Asset'], method: 'GET', path: '/asset/inventory' },
+    })
+    .query(async ({ ctx }): Promise<InventoryItem[]> => {
       const rows = await db
         .select()
         .from(asset)
@@ -128,9 +133,11 @@ export const assetRouter = router({
           };
         })
       );
-    }
-  ),
+    }),
   rename: protectedProcedure
+    .meta({
+      openapi: { tags: ['Asset'], method: 'POST', path: '/asset/rename' },
+    })
     .input(assetRenameSchema)
     .mutation(async ({ ctx, input }) => {
       const [row] = await db
@@ -151,6 +158,9 @@ export const assetRouter = router({
       return input.id;
     }),
   remove: protectedProcedure
+    .meta({
+      openapi: { tags: ['Asset'], method: 'POST', path: '/asset/remove' },
+    })
     .input(assetDeleteSchema)
     .mutation(async ({ ctx, input }) => {
       const key = await db.transaction(async (tx) => {
@@ -178,6 +188,9 @@ export const assetRouter = router({
       return input.id;
     }),
   getUrl: protectedProcedure
+    .meta({
+      openapi: { tags: ['Asset'], method: 'GET', path: '/asset/get-url' },
+    })
     .input(assetDeleteSchema)
     .query(async ({ ctx, input }) => {
       const [row] = await db
@@ -203,6 +216,13 @@ export const assetRouter = router({
   // Return the raw text of one of the caller's own text assets so the GM note
   // form can load a saved note into its body without a CORS-bound browser fetch.
   getTextContent: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Asset'],
+        method: 'GET',
+        path: '/asset/get-text-content',
+      },
+    })
     .input(assetDeleteSchema)
     .query(async ({ ctx, input }) => {
       const [row] = await db

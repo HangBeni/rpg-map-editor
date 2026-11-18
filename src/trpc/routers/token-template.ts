@@ -141,6 +141,13 @@ async function listEditorTemplates(userId: string) {
 
 export const tokenTemplateRouter = router({
   list: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'GET',
+        path: '/token-template/list',
+      },
+    })
     .input(tokenTemplateListInputSchema)
     .query(async ({ ctx: { auth }, input }) => {
       const cursor = input.cursor ?? 0;
@@ -220,24 +227,39 @@ export const tokenTemplateRouter = router({
         },
       };
     }),
-  listTags: protectedProcedure.query(async ({ ctx: { auth } }) => {
-    const userTemplate = or(
-      eq(tokenTemplate.createdBy, auth.user.id),
-      eq(tokenTemplate.public, true),
-      templateMemberExists(auth.user.id)
-    );
-    const tagValue = sql<string>`btrim(template_tag.value)`;
-    const rows = await db
-      .selectDistinct({ tag: tagValue })
-      .from(tokenTemplate)
-      .crossJoinLateral(
-        sql`jsonb_array_elements_text(${tokenTemplateTagsJson}) as template_tag(value)`
-      )
-      .where(and(userTemplate, sql`${tagValue} <> ''`))
-      .orderBy(asc(tagValue));
-    return rows.map(({ tag }) => tag);
-  }),
+  listTags: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'GET',
+        path: '/token-template/list-tags',
+      },
+    })
+    .query(async ({ ctx: { auth } }) => {
+      const userTemplate = or(
+        eq(tokenTemplate.createdBy, auth.user.id),
+        eq(tokenTemplate.public, true),
+        templateMemberExists(auth.user.id)
+      );
+      const tagValue = sql<string>`btrim(template_tag.value)`;
+      const rows = await db
+        .selectDistinct({ tag: tagValue })
+        .from(tokenTemplate)
+        .crossJoinLateral(
+          sql`jsonb_array_elements_text(${tokenTemplateTagsJson}) as template_tag(value)`
+        )
+        .where(and(userTemplate, sql`${tagValue} <> ''`))
+        .orderBy(asc(tagValue));
+      return rows.map(({ tag }) => tag);
+    }),
   getById: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'GET',
+        path: '/token-template/get-by-id',
+      },
+    })
     .input(tokenTemplateGetByIdSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
       const [template] = await db
@@ -284,10 +306,23 @@ export const tokenTemplateRouter = router({
         accessRole,
       };
     }),
-  listForEditor: protectedProcedure.query(({ ctx: { auth } }) =>
-    listEditorTemplates(auth.user.id)
-  ),
+  listForEditor: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'GET',
+        path: '/token-template/list-for-editor',
+      },
+    })
+    .query(({ ctx: { auth } }) => listEditorTemplates(auth.user.id)),
   listReferencedByMap: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'GET',
+        path: '/token-template/list-referenced-by-map',
+      },
+    })
     .input(tokenInstanceMapListSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
       const accessRole = await getMapAccessRole(input.mapId, auth.user.id);
@@ -319,12 +354,20 @@ export const tokenTemplateRouter = router({
         );
       return Promise.all(templates.map(resolveIconUrl));
     }),
-  getAllWithCategories: protectedProcedure.query(async ({ ctx: { auth } }) => {
-    const category = tokenTemplateTypeCategory;
-    const templates = await db
-      .select({
-        category,
-        templates: sql<TokenTemplate[]>`jsonb_agg(jsonb_build_object(
+  getAllWithCategories: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'GET',
+        path: '/token-template/get-all-with-categories',
+      },
+    })
+    .query(async ({ ctx: { auth } }) => {
+      const category = tokenTemplateTypeCategory;
+      const templates = await db
+        .select({
+          category,
+          templates: sql<TokenTemplate[]>`jsonb_agg(jsonb_build_object(
           'id', ${tokenTemplate.id},
           'name', ${tokenTemplate.name},
           'description', ${tokenTemplate.description},
@@ -336,39 +379,46 @@ export const tokenTemplateRouter = router({
           'createdAt', ${tokenTemplate.createdAt},
           'updatedAt', ${tokenTemplate.updatedAt}
         ))`,
-        count: count(),
-      })
-      .from(tokenTemplate)
-      .groupBy(category)
-      .where(
-        or(
-          eq(tokenTemplate.createdBy, auth.user.id),
-          eq(tokenTemplate.public, true),
-          templateMemberExists(auth.user.id)
-        )
-      );
+          count: count(),
+        })
+        .from(tokenTemplate)
+        .groupBy(category)
+        .where(
+          or(
+            eq(tokenTemplate.createdBy, auth.user.id),
+            eq(tokenTemplate.public, true),
+            templateMemberExists(auth.user.id)
+          )
+        );
 
-    const categorizedTemplates: Record<string, typeof templates> = {};
-    const uncategorizedTemplates: typeof templates = [];
+      const categorizedTemplates: Record<string, typeof templates> = {};
+      const uncategorizedTemplates: typeof templates = [];
 
-    for (const row of templates) {
-      const category = row.category || 'Uncategorized';
-      if (category === 'Uncategorized') {
-        uncategorizedTemplates.push(row);
-      } else {
-        if (!categorizedTemplates[category]) {
-          categorizedTemplates[category] = [];
+      for (const row of templates) {
+        const category = row.category || 'Uncategorized';
+        if (category === 'Uncategorized') {
+          uncategorizedTemplates.push(row);
+        } else {
+          if (!categorizedTemplates[category]) {
+            categorizedTemplates[category] = [];
+          }
+          categorizedTemplates[category].push(row);
         }
-        categorizedTemplates[category].push(row);
       }
-    }
 
-    return {
-      categorized: categorizedTemplates,
-      uncategorized: uncategorizedTemplates,
-    };
-  }),
+      return {
+        categorized: categorizedTemplates,
+        uncategorized: uncategorizedTemplates,
+      };
+    }),
   upsert: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'POST',
+        path: '/token-template/upsert',
+      },
+    })
     .input(tokenTemplateUpsertSchema)
     .mutation(async ({ ctx, input }) => {
       const { auth } = ctx;
@@ -485,6 +535,13 @@ export const tokenTemplateRouter = router({
       return template;
     }),
   delete: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'POST',
+        path: '/token-template/delete',
+      },
+    })
     .input(tokenTemplateDeleteSchema)
     .mutation(async ({ ctx, input }) => {
       const { auth } = ctx;
@@ -515,6 +572,13 @@ export const tokenTemplateRouter = router({
       return result[0];
     }),
   share: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'POST',
+        path: '/token-template/share',
+      },
+    })
     .input(tokenTemplateShareInputSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const [template] = await db
@@ -557,6 +621,13 @@ export const tokenTemplateRouter = router({
       return { sharedCount: targetUserIds.length };
     }),
   sharedWith: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'GET',
+        path: '/token-template/shared-with',
+      },
+    })
     .input(tokenTemplateGetByIdSchema)
     .query(async ({ ctx: { auth, i18n }, input }) => {
       const [template] = await db
@@ -595,6 +666,13 @@ export const tokenTemplateRouter = router({
         .orderBy(asc(user.name));
     }),
   revokeShare: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'POST',
+        path: '/token-template/revoke-share',
+      },
+    })
     .input(tokenTemplateMemberDeleteSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const [template] = await db

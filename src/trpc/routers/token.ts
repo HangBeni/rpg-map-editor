@@ -118,6 +118,9 @@ export async function resolveTokenIcons(tokens: TokenInstance[]) {
 
 export const tokenRouter = router({
   listForMap: protectedProcedure
+    .meta({
+      openapi: { tags: ['Token'], method: 'GET', path: '/token/list-for-map' },
+    })
     .input(
       tokenInstanceMapListSchema.extend({
         ids: tokenInstanceSchema.shape.id
@@ -151,6 +154,9 @@ export const tokenRouter = router({
       return resolveTokenIcons(tokens);
     }),
   getForMap: protectedProcedure
+    .meta({
+      openapi: { tags: ['Token'], method: 'GET', path: '/token/get-for-map' },
+    })
     .input(
       tokenInstanceListSchema.extend({ id: tokenInstanceDeleteSchema.shape.id })
     )
@@ -180,6 +186,9 @@ export const tokenRouter = router({
       return resolved ?? null;
     }),
   create: protectedProcedure
+    .meta({
+      openapi: { tags: ['Token'], method: 'POST', path: '/token/create' },
+    })
     .input(tokenPlaceSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       if (auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
@@ -251,6 +260,9 @@ export const tokenRouter = router({
       return created;
     }),
   moveMany: protectedProcedure
+    .meta({
+      openapi: { tags: ['Token'], method: 'POST', path: '/token/move-many' },
+    })
     .input(tokenMoveManySchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const selectedMap = await getEditableMap(
@@ -328,6 +340,9 @@ export const tokenRouter = router({
       );
     }),
   update: protectedProcedure
+    .meta({
+      openapi: { tags: ['Token'], method: 'POST', path: '/token/update' },
+    })
     .input(tokenPatchSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const [existingToken] = await db
@@ -509,6 +524,9 @@ export const tokenRouter = router({
       return updated;
     }),
   delete: protectedProcedure
+    .meta({
+      openapi: { tags: ['Token'], method: 'POST', path: '/token/delete' },
+    })
     .input(tokenInstanceDeleteSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const [existingToken] = await db

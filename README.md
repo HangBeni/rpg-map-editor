@@ -182,6 +182,50 @@ Stop local services without deleting volumes:
 docker compose --env-file .env.local -f docker-compose.dev.yml down
 ```
 
+## API and ocli (OpenAPI)
+
+The tRPC API is exposed as an OpenAPI 3 spec, a Scalar docs page, and a
+REST-style catch-all, so the ocli command-line tool can discover and call
+every endpoint from the spec alone. `src/trpc/openapi.ts` builds the spec
+from a patched copy of the router at request time; the real `appRouter` is
+never modified, and the catch-all in `src/routes/api/$.ts` routes REST calls
+to that copy through `trpc-to-openapi`.
+
+Endpoints:
+
+- `GET /api/docs` — Scalar docs page. Requires a logged-in session (cookies
+  or API key in dev).
+- `GET /api/trpc/openapi/json` — the app spec. Requires a session in
+  production; open without auth in development so ocli can fetch it.
+- `GET /api/auth/openapi/json` — the Better Auth spec. Same access rules.
+- `GET|POST|... /api/<trpc-path>` — REST-style invocation of any procedure,
+  e.g. `GET /api/user/me` or `POST /api/map/create`. Auth is the same as the
+  tRPC call itself.
+
+Procedures whose input cannot be expressed in OpenAPI (bare scalars, unions)
+are omitted from the spec and listed in its `x-excluded-routes` field.
+Subscriptions are not part of the spec.
+
+### API keys (development only)
+
+In development the `@better-auth/api-key` plugin is registered (it is
+excluded from production builds). The Settings page shows an "API keys"
+section, labelled _dev only_, where you can create named keys with an
+optional expiry of 1–365 days, list them, and delete them. The table behind
+them is `apikey` in `src/db/schemas/auth/index.ts`.
+
+Use a key in any of the endpoints above with either
+`Authorization: Bearer <key>` or `x-api-key: <key>`. With
+`enableSessionForAPIKeys`, a valid key is treated as the creating user's
+session for the whole request, so ocli calls work as that user.
+
+Quick check from the shell:
+
+```bash
+curl -s http://localhost:3000/api/trpc/openapi/json | head -c 200
+curl -s -H "Authorization: Bearer $KEY" http://localhost:3000/api/user/me
+```
+
 ## Map notes
 
 Notes are short, cell-anchored comments on a map. A note stores a text body,

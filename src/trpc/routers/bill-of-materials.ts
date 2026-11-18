@@ -46,6 +46,13 @@ async function getModelAssets(
 
 export const billOfMaterialsRouter = router({
   get: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Bill of Materials'],
+        method: 'GET',
+        path: '/bill-of-materials/get',
+      },
+    })
     .input(buildPlanInputSchema)
     .query(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id)))
@@ -69,6 +76,13 @@ export const billOfMaterialsRouter = router({
       };
     }),
   preview: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Bill of Materials'],
+        method: 'GET',
+        path: '/bill-of-materials/preview',
+      },
+    })
     .input(buildPlanInputSchema)
     .query(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id)))
@@ -87,6 +101,13 @@ export const billOfMaterialsRouter = router({
       return { chunks, tileAssetUrls: await getTileAssetUrls(chunks) };
     }),
   save: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Bill of Materials'],
+        method: 'POST',
+        path: '/bill-of-materials/save',
+      },
+    })
     .input(saveBuildPlanSchema)
     .mutation(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id)))
@@ -168,6 +189,13 @@ export const billOfMaterialsRouter = router({
       return saved;
     }),
   suggest: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Bill of Materials'],
+        method: 'GET',
+        path: '/bill-of-materials/suggest',
+      },
+    })
     .input(suggestBuildPlanSchema)
     .query(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id)))

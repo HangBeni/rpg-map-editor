@@ -168,6 +168,13 @@ export const syncRouter = router({
       }
     }),
   setTemplateEditing: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Sync'],
+        method: 'POST',
+        path: '/sync/set-template-editing',
+      },
+    })
     .input(syncSetTemplateEditingSchema)
     .mutation(async ({ ctx, input }) => {
       const access = await getTokenTemplateAccess(

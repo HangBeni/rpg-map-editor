@@ -37,6 +37,13 @@ import { procedure, protectedProcedure, router } from '../init';
 
 export const gameSessionRouter = router({
   guestAvailability: procedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'GET',
+        path: '/game-session/guest-availability',
+      },
+    })
     .input(sessionInputSchema)
     .query(async ({ input }) => {
       const [session] = await db
@@ -52,6 +59,13 @@ export const gameSessionRouter = router({
       return !!session;
     }),
   setGuestAccess: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'POST',
+        path: '/game-session/set-guest-access',
+      },
+    })
     .input(sessionGuestAccessInputSchema)
     .mutation(async ({ ctx, input }) => {
       await db.transaction(async (tx) => {
@@ -63,6 +77,13 @@ export const gameSessionRouter = router({
       });
     }),
   joinAsGuest: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'POST',
+        path: '/game-session/join-as-guest',
+      },
+    })
     .input(joinGuestInputSchema)
     .mutation(async ({ ctx, input }) => {
       if (!ctx.auth.user.isAnonymous)
@@ -115,6 +136,13 @@ export const gameSessionRouter = router({
       });
     }),
   setTileVisibility: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'POST',
+        path: '/game-session/set-tile-visibility',
+      },
+    })
     .input(sessionTileVisibilityInputSchema)
     .mutation(async ({ ctx, input }) => {
       await db.transaction(async (tx) => {
@@ -126,6 +154,13 @@ export const gameSessionRouter = router({
       });
     }),
   start: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'POST',
+        path: '/game-session/start',
+      },
+    })
     .input(startSessionInputSchema)
     .mutation(async ({ ctx, input }) => {
       if (ctx.auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
@@ -186,6 +221,13 @@ export const gameSessionRouter = router({
       return result;
     }),
   addMap: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'POST',
+        path: '/game-session/add-map',
+      },
+    })
     .input(addSessionMapInputSchema)
     .mutation(async ({ ctx, input }) => {
       const result = await retrySerializationFailure(() =>
@@ -213,6 +255,13 @@ export const gameSessionRouter = router({
       return result;
     }),
   switchMap: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'POST',
+        path: '/game-session/switch-map',
+      },
+    })
     .input(switchSessionMapInputSchema)
     .mutation(async ({ ctx, input }) => {
       const result = await db.transaction(async (tx) => {
@@ -271,89 +320,104 @@ export const gameSessionRouter = router({
       await Promise.all(result.assets.map(removeUnusedGmHelperAsset));
       return { mapId: result.mapId };
     }),
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const sessions = await db
-      .select({
-        ...gameSessionColumns,
-        role: sessionMember.role,
-        currentMapName: map.name,
-        expiresInMs: sessionRemainingMsSql,
-      })
-      .from(gameSession)
-      .innerJoin(
-        sessionMember,
-        and(
-          eq(sessionMember.sessionId, gameSession.id),
-          eq(sessionMember.userId, ctx.auth.user.id)
+  list: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'GET',
+        path: '/game-session/list',
+      },
+    })
+    .query(async ({ ctx }) => {
+      const sessions = await db
+        .select({
+          ...gameSessionColumns,
+          role: sessionMember.role,
+          currentMapName: map.name,
+          expiresInMs: sessionRemainingMsSql,
+        })
+        .from(gameSession)
+        .innerJoin(
+          sessionMember,
+          and(
+            eq(sessionMember.sessionId, gameSession.id),
+            eq(sessionMember.userId, ctx.auth.user.id)
+          )
         )
-      )
-      .leftJoin(map, eq(map.id, gameSession.currentMapId))
-      .where(sql`${gameSession.expiresAt} > statement_timestamp()`)
-      .orderBy(desc(gameSession.lastActivityAt), asc(gameSession.id));
-    if (!sessions.length) return [];
-    const maps = await db
-      .select({ id: map.id, sessionId: map.sessionId })
-      .from(map)
-      .where(
-        inArray(
-          map.sessionId,
-          sessions.map((session) => session.id)
-        )
-      );
-    const members = await db
-      .select({
-        sessionId: sessionMember.sessionId,
-        userId: sessionMember.userId,
-        role: sessionMember.role,
-        name: user.name,
-        username: user.username,
-        displayUsername: user.displayUsername,
-        showName: user.showName,
-      })
-      .from(sessionMember)
-      .innerJoin(user, eq(user.id, sessionMember.userId))
-      .where(
-        inArray(
-          sessionMember.sessionId,
-          sessions.map((session) => session.id)
-        )
-      );
-    return sessions.map((session) => {
-      const present = new Set(
-        maps
-          .filter((playMap) => playMap.sessionId === session.id)
-          .flatMap((playMap) => listPresence(playMap.id))
-      );
-      const sessionMembers = members
-        .filter((member) => member.sessionId === session.id)
-        .map((member) => ({
-          id: member.userId,
-          name: member.name,
-          username: member.username,
-          displayUsername: member.displayUsername,
-          showName: member.showName,
-          role: member.role,
-        }));
-      return {
-        ...session,
-        presenceCount: present.size,
-        otherPresenceCount: present.has(ctx.auth.user.id)
-          ? present.size - 1
-          : present.size,
-        // Presence-based: the owner is always a member, so membership would disable deletion forever.
-        gmOrOwnerPresent: members.some(
-          (member) =>
-            member.sessionId === session.id &&
-            member.userId !== ctx.auth.user.id &&
-            present.has(member.userId) &&
-            (member.role === 'owner' || member.role === 'gm')
-        ),
-        presentUserIds: Array.from(present),
-        members: sessionMembers,
-      };
-    });
-  }),
+        .leftJoin(map, eq(map.id, gameSession.currentMapId))
+        .where(sql`${gameSession.expiresAt} > statement_timestamp()`)
+        .orderBy(desc(gameSession.lastActivityAt), asc(gameSession.id));
+      if (!sessions.length) return [];
+      const maps = await db
+        .select({ id: map.id, sessionId: map.sessionId })
+        .from(map)
+        .where(
+          inArray(
+            map.sessionId,
+            sessions.map((session) => session.id)
+          )
+        );
+      const members = await db
+        .select({
+          sessionId: sessionMember.sessionId,
+          userId: sessionMember.userId,
+          role: sessionMember.role,
+          name: user.name,
+          username: user.username,
+          displayUsername: user.displayUsername,
+          showName: user.showName,
+        })
+        .from(sessionMember)
+        .innerJoin(user, eq(user.id, sessionMember.userId))
+        .where(
+          inArray(
+            sessionMember.sessionId,
+            sessions.map((session) => session.id)
+          )
+        );
+      return sessions.map((session) => {
+        const present = new Set(
+          maps
+            .filter((playMap) => playMap.sessionId === session.id)
+            .flatMap((playMap) => listPresence(playMap.id))
+        );
+        const sessionMembers = members
+          .filter((member) => member.sessionId === session.id)
+          .map((member) => ({
+            id: member.userId,
+            name: member.name,
+            username: member.username,
+            displayUsername: member.displayUsername,
+            showName: member.showName,
+            role: member.role,
+          }));
+        return {
+          ...session,
+          presenceCount: present.size,
+          otherPresenceCount: present.has(ctx.auth.user.id)
+            ? present.size - 1
+            : present.size,
+          // Presence-based: the owner is always a member, so membership would disable deletion forever.
+          gmOrOwnerPresent: members.some(
+            (member) =>
+              member.sessionId === session.id &&
+              member.userId !== ctx.auth.user.id &&
+              present.has(member.userId) &&
+              (member.role === 'owner' || member.role === 'gm')
+          ),
+          presentUserIds: Array.from(present),
+          members: sessionMembers,
+        };
+      });
+    }),
   status: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'GET',
+        path: '/game-session/status',
+      },
+    })
     .input(sessionInputSchema)
     .query(async ({ ctx, input }) => {
       const access = await resolveSessionAccess(ctx.auth.user.id, {
@@ -367,6 +431,13 @@ export const gameSessionRouter = router({
       return { status: 'unavailable' } as const;
     }),
   get: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'GET',
+        path: '/game-session/get',
+      },
+    })
     .input(sessionInputSchema)
     .query(async ({ ctx, input }) => {
       return db.transaction(
@@ -414,11 +485,25 @@ export const gameSessionRouter = router({
       );
     }),
   delete: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'POST',
+        path: '/game-session/delete',
+      },
+    })
     .input(sessionInputSchema)
     .mutation(({ ctx, input }) =>
       deleteGameSession(input.sessionId, ctx.auth.user.id)
     ),
   invite: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'POST',
+        path: '/game-session/invite',
+      },
+    })
     .input(inviteSessionInputSchema)
     .mutation(async ({ ctx, input }) => {
       const invited = await db.transaction(async (tx) => {
@@ -448,6 +533,13 @@ export const gameSessionRouter = router({
       return { sharedCount: invited.length };
     }),
   setRole: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'POST',
+        path: '/game-session/set-role',
+      },
+    })
     .input(setSessionRoleInputSchema)
     .mutation(async ({ ctx, input }) => {
       await db.transaction(async (tx) => {
@@ -473,6 +565,13 @@ export const gameSessionRouter = router({
       });
     }),
   revoke: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'POST',
+        path: '/game-session/revoke',
+      },
+    })
     .input(revokeSessionInputSchema)
     .mutation(async ({ ctx, input }) => {
       const { userId } = await db.transaction(async (tx) => {

@@ -51,6 +51,7 @@ async function requireMapWriteAccess(
 
 export const mapWriteRouter = router({
   delete: protectedProcedure
+    .meta({ openapi: { tags: ['Map'], method: 'POST', path: '/map/delete' } })
     .input(z.object({ id: z.string().min(1) }))
     .mutation(async ({ ctx: { auth }, input }) => {
       await db.transaction(async (tx) => {
@@ -74,6 +75,9 @@ export const mapWriteRouter = router({
       });
     }),
   paintTiles: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/paint-tiles' },
+    })
     .input(tileStrokeSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const role = await getMapAccessRole(input.mapId, auth.user.id);
@@ -247,6 +251,9 @@ export const mapWriteRouter = router({
       return result;
     }),
   setBackground: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/set-background' },
+    })
     .input(setMapBackgroundInputSchema)
     .mutation(async ({ ctx, input }) => {
       await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
@@ -298,6 +305,9 @@ export const mapWriteRouter = router({
       return updated.id;
     }),
   setBounds: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/set-bounds' },
+    })
     .input(setMapBoundsInputSchema)
     .mutation(async ({ ctx, input }) => {
       await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
@@ -336,6 +346,7 @@ export const mapWriteRouter = router({
       return input.mapId;
     }),
   rename: protectedProcedure
+    .meta({ openapi: { tags: ['Map'], method: 'POST', path: '/map/rename' } })
     .input(setMapNameInputSchema)
     .mutation(async ({ ctx, input }) => {
       await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
@@ -353,6 +364,7 @@ export const mapWriteRouter = router({
       return renamed;
     }),
   insert: protectedProcedure
+    .meta({ openapi: { tags: ['Map'], method: 'POST', path: '/map/insert' } })
     .input(mapInsertSchema)
     .mutation(async ({ input, ctx }) => {
       if (ctx.auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
@@ -385,6 +397,7 @@ export const mapWriteRouter = router({
       return created.id;
     }),
   share: protectedProcedure
+    .meta({ openapi: { tags: ['Map'], method: 'POST', path: '/map/share' } })
     .input(mapShareInputSchema)
     .mutation(async ({ ctx, input }) => {
       await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
@@ -463,6 +476,9 @@ export const mapWriteRouter = router({
       return { sharedCount: targetUserIds.length };
     }),
   revokeShare: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/revoke-share' },
+    })
     .input(mapMemberDeleteSchema)
     .mutation(async ({ ctx, input }) => {
       await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
@@ -512,6 +528,7 @@ export const mapWriteRouter = router({
       return { revokedCount: removed.length };
     }),
   clone: protectedProcedure
+    .meta({ openapi: { tags: ['Map'], method: 'POST', path: '/map/clone' } })
     .input(z.object({ mapId: z.string().min(1) }))
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       // Any user with access (owner/gm/player/viewer) can clone a saved map
