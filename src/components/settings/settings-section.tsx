@@ -6,7 +6,7 @@ import { cn } from '@/utils';
 interface SettingsSectionProps {
   id: string;
   icon: LucideIcon;
-  title: string;
+  title: ReactNode;
   description: string;
   children: ReactNode;
 }
@@ -34,7 +34,7 @@ export default function SettingsSection({
       <div className='min-w-0 space-y-1.5'>
         <div className='flex items-center gap-2'>
           <Icon aria-hidden className='size-4 shrink-0 text-muted-foreground' />
-          <h2 className='min-w-0 text-base font-semibold wrap-break-word'>
+          <h2 className='flex min-w-0 items-center gap-2 text-base font-semibold wrap-break-word'>
             {title}
           </h2>
         </div>

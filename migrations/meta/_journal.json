@@ -288,6 +288,13 @@
       "when": 1794866239614,
       "tag": "0040_template_version",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794947969152,
+      "tag": "0041_gifted_toxin",
+      "breakpoints": true
     }
   ]
 }

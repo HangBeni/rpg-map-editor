@@ -1,3 +1,4 @@
+import { apiKey } from '@better-auth/api-key';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { sendResetPasswordEmail } from '@emails/reset-password-email';
 import { sendVerificationEmail } from '@emails/verification-email';
@@ -37,6 +38,10 @@ export const auth = betterAuth({
     deleteUser: {
       enabled: true,
     },
+    additionalFields: {
+      // Not settable through the API; the anonymous plugin owns this column.
+      isAnonymous: { type: 'boolean', input: false },
+    },
   },
   plugins: [
     anonymous({
@@ -66,6 +71,28 @@ export const auth = betterAuth({
     username(),
     openAPI(),
     tanstackStartCookies(),
+    // Dev-only: the ocli CLI authenticates with the API keys this plugin
+    // manages. Production builds register it away, so the endpoints and the
+    // api_key table are never reachable there.
+    ...(import.meta.env.DEV
+      ? [
+          apiKey({
+            enableSessionForAPIKeys: true,
+            requireName: true,
+            rateLimit: { enabled: false },
+            // ocli sends `Authorization: Bearer <key>`; the plugin only reads
+            // `x-api-key` by default.
+            customAPIKeyGetter: (ctx) => {
+              const authorization = ctx.headers?.get('authorization');
+              return (
+                authorization?.replace(/^Bearer /, '') ||
+                ctx.headers?.get('x-api-key') ||
+                null
+              );
+            },
+          }),
+        ]
+      : []),
   ],
   databaseHooks: {
     session: usernameSessionHooks,

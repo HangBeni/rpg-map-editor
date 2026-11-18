@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+import { ApiKeysDialog } from '@/components/settings/api-keys-dialog';
 import { ChangePasswordDialog } from '@/components/settings/change-password-dialog';
 import { DeleteAccountDialog } from '@/components/settings/delete-account-dialog';
 import SettingsSection, {
@@ -29,6 +30,7 @@ import { UpdateNameDialog } from '@/components/settings/update-name-dialog';
 import { UpdatePictureDialog } from '@/components/settings/update-picture-dialog';
 import { UpdateUsernameDialog } from '@/components/settings/update-username-dialog';
 import { Avatar } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
@@ -70,6 +72,7 @@ function RouteComponent() {
   const [showChangePasswordDialog, setShowChangePasswordDialog] =
     useState(false);
   const [showDeleteAccountDialog, setShowDeleteAccountDialog] = useState(false);
+  const [showApiKeysDialog, setShowApiKeysDialog] = useState(false);
 
   if (!me) return null;
 
@@ -78,7 +81,7 @@ function RouteComponent() {
   }
 
   return (
-    <div className='settings-workspace mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6 motion-reduce:[&_*]:animate-none! motion-reduce:[&_*]:transition-none! [&_:focus-visible]:transition-none! [&_[data-slot=button]]:shadow-none! [&_[data-slot=button]]:transition-none! motion-reduce:[&_[data-slot=button]]:transform-none! [&_[data-slot=button][data-variant=outline]]:border-border! [&_[data-slot=input]]:shadow-none!'>
+    <div className='settings-workspace mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-5 px-4 py-5 **:focus-visible:transition-none! **:data-[slot=button]:shadow-none! **:data-[slot=button]:transition-none! **:data-[slot=input]:shadow-none! motion-reduce:**:animate-none! motion-reduce:**:transition-none! motion-reduce:**:data-[slot=button]:transform-none! sm:px-6 sm:py-6 [&_[data-slot=button][data-variant=outline]]:border-border!'>
       <header>
         <div className='min-w-0 space-y-1'>
           <h1 className='min-w-0 text-2xl font-semibold text-balance wrap-break-word'>{t`Settings`}</h1>
@@ -222,6 +225,38 @@ function RouteComponent() {
           />
         </SettingsSection>
 
+        {import.meta.env.DEV && (
+          <SettingsSection
+            id='api-keys'
+            icon={KeyRound}
+            title={
+              <>
+                {t`API keys`}
+                <Badge
+                  variant='outline'
+                  className='border-amber-600/40 bg-amber-500/10 text-amber-700 dark:border-amber-400/40 dark:bg-amber-400/10 dark:text-amber-300'>
+                  {t`dev only`}
+                </Badge>
+              </>
+            }
+            description={t`Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production.`}>
+            <SettingsRow
+              title={t`Manage API keys`}
+              description={t`Create, list, and revoke the keys the CLI uses to call the API on your behalf.`}
+              action={
+                <Button
+                  type='button'
+                  variant='outline'
+                  className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
+                  onClick={() => setShowApiKeysDialog((o) => !o)}>
+                  <KeyRound className='size-4' />
+                  {t`Manage`}
+                </Button>
+              }
+            />
+          </SettingsSection>
+        )}
+
         <SettingsSection
           id='danger-zone'
           icon={Trash2}
@@ -266,6 +301,12 @@ function RouteComponent() {
         open={showDeleteAccountDialog}
         setOpen={setShowDeleteAccountDialog}
       />
+      {import.meta.env.DEV && (
+        <ApiKeysDialog
+          open={showApiKeysDialog}
+          setOpen={setShowApiKeysDialog}
+        />
+      )}
     </div>
   );
 }
