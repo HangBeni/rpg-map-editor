@@ -23,7 +23,6 @@ import {
 } from '@/components/ui/dialog';
 import { Loader } from '@/components/ui/loader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import type { InventoryItem } from '@/trpc/routers/asset';
 import type { AssetCategory } from '@/utils/asset-category';
 import { useAppForm } from '@/utils/form';
@@ -343,7 +342,7 @@ function AssetRenameDialog({
   onClose: () => void;
   pending: boolean;
 }) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
 
   const form = useAppForm({
     defaultValues: { name: item.name ?? '' },
@@ -356,8 +355,6 @@ function AssetRenameDialog({
       onRename(item.id, value.name.trim() || null);
     },
   });
-
-  useFormLocaleValidation(form, i18n.locale);
 
   return (
     <Dialog

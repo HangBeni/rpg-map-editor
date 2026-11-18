@@ -35,7 +35,6 @@ import {
   getTokenTemplateFormValues,
   tokenTemplateFormSchema,
 } from '@/db/schemas/token-template/validation';
-import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { useTokenTemplatePresence } from '@/hooks/use-token-template-presence';
 import type { TemplatePresencePeer } from '@/server/presence';
@@ -61,7 +60,7 @@ interface TokenSheetProps {
   tokenTemplate?: TokenTemplateWithAccess;
 }
 export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const { trpc, queryClient, auth } = useRouteContext({
     from: '/_protected/token/$id',
   });
@@ -218,7 +217,6 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     }
   };
 
-  useFormLocaleValidation(form, i18n.locale);
   return (
     <>
       <form.Form

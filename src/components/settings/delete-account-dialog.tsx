@@ -16,7 +16,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { currentUserDeleteSchema } from '@/db/schemas/auth/validation';
-import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import { getAuthClientErrorMessage } from '@/utils/auth-client-utils';
 import { useAppForm } from '@/utils/form';
 
@@ -29,7 +28,7 @@ export function DeleteAccountDialog({
   open,
   setOpen,
 }: DeleteAccountDialogProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -62,8 +61,6 @@ export function DeleteAccountDialog({
       }
     },
   });
-
-  useFormLocaleValidation(form, i18n.locale);
 
   return (
     <Dialog

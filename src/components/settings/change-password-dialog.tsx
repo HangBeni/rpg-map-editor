@@ -19,7 +19,6 @@ import {
   createDefaultChangeCurrentUserPassword,
   type ChangeCurrentUserPassword,
 } from '@/db/schemas/auth/validation';
-import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import { getAuthClientErrorMessage } from '@/utils/auth-client-utils';
 import { useAppForm } from '@/utils/form';
 
@@ -32,7 +31,7 @@ export function ChangePasswordDialog({
   open,
   setOpen,
 }: ChangePasswordDialogProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
 
   const changePassword = useMutation({
     mutationFn: async (values: ChangeCurrentUserPassword) => {
@@ -63,8 +62,6 @@ export function ChangePasswordDialog({
       }
     },
   });
-
-  useFormLocaleValidation(form, i18n.locale);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

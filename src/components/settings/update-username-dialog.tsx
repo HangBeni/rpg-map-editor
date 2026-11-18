@@ -23,7 +23,6 @@ import {
   updateUsernameSchema,
   usernameSchema,
 } from '@/db/schemas/auth/validation';
-import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import { useAppForm } from '@/utils/form';
 
 interface UpdateUsernameDialogProps {
@@ -37,7 +36,7 @@ export function UpdateUsernameDialog({
   open,
   setOpen,
 }: UpdateUsernameDialogProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const { trpc } = useRouteContext({ from: '/_protected' });
 
@@ -69,8 +68,6 @@ export function UpdateUsernameDialog({
       }
     },
   });
-
-  useFormLocaleValidation(form, i18n.locale);
 
   useEffect(() => {
     if (!open) form.reset({ username: username ?? '' });

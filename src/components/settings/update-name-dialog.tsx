@@ -15,7 +15,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { updateNameSchema } from '@/db/schemas/auth/validation';
-import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import { useAppForm } from '@/utils/form';
 
 interface UpdateNameDialogProps {
@@ -29,7 +28,7 @@ export function UpdateNameDialog({
   open,
   setOpen,
 }: UpdateNameDialogProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const { trpc } = useRouteContext({ from: '/_protected' });
 
@@ -59,8 +58,6 @@ export function UpdateNameDialog({
       }
     },
   });
-
-  useFormLocaleValidation(form, i18n.locale);
 
   useEffect(() => {
     if (!open) form.reset();

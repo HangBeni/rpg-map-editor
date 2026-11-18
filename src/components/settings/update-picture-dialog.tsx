@@ -16,7 +16,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import { updateAvatar } from '@/server/update-avatar';
 import { useAppForm } from '@/utils/form';
 
@@ -29,7 +28,7 @@ export function UpdatePictureDialog({
   open,
   setOpen,
 }: UpdatePictureDialogProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const { trpc } = useRouteContext({ from: '/_protected' });
 
@@ -72,8 +71,6 @@ export function UpdatePictureDialog({
       }
     },
   });
-
-  useFormLocaleValidation(form, i18n.locale);
 
   useEffect(() => {
     if (!open) form.reset();
