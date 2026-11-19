@@ -140,7 +140,7 @@ export function buildPlanGeometry(
       );
       geometry.translate(
         (width / 2) * cell,
-        BASEPLATE_HEIGHT_MM / 2,
+        -BASEPLATE_HEIGHT_MM / 2,
         (length / 2) * cell
       );
       baseplateMesh = new Mesh(
@@ -182,9 +182,12 @@ export async function buildPieceStlBlob(
   try {
     const s = Math.min(piece.width, piece.length) * cell * piece.scale;
     model.geometry.scale(s, s, s);
-    const data = new STLExporter().parse(new Mesh(model.geometry), {
-      binary: true,
-    });
+    const data = new STLExporter().parse(
+      new Mesh(model.geometry, model.material),
+      {
+        binary: true,
+      }
+    );
     return new Blob([data], { type: 'model/stl' });
   } finally {
     model.dispose();

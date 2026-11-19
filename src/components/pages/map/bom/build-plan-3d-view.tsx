@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 import {
   Box3,
@@ -10,7 +11,6 @@ import {
   Mesh,
   MeshLambertMaterial,
   type PerspectiveCamera,
-  type Material,
 } from 'three';
 
 import type { ModelAssetInfo } from '@/db/schemas/asset/validation';
@@ -78,8 +78,8 @@ export function BuildPlan3DView({
   highlighted,
   selected,
   regionNames,
-  pieces = [],
-  modelAssets = {},
+  pieces,
+  modelAssets,
   focusPieceId = null,
 }: {
   map: MapWithChunks;
@@ -89,32 +89,29 @@ export function BuildPlan3DView({
   highlighted: string[];
   selected: string | null;
   regionNames?: Map<string, string>;
-  pieces?: BuildPiece[];
-  modelAssets?: Record<string, ModelAssetInfo>;
+  pieces: BuildPiece[];
+  modelAssets: Record<string, ModelAssetInfo>;
   focusPieceId?: string | null;
 }) {
+  const { t } = useLingui();
+  const [hasPlaceholders, setHasPlaceholders] = useState(false);
   const geometryRef = useRef<PlanGeometry | null>(null);
   const cameraInitialized = useRef<PerspectiveCamera | null>(null);
   const [resetKey, setResetKey] = useState(0);
   const { containerRef, getView, invalidate, contextLost, setContextLost } =
     useThreeScene({
       ambient: 0.7,
-      gridSize: 1000,
       near: 1,
       far: 100000,
       resetKey,
     });
 
   useEffect(() => {
-    const scene = getView()?.scene;
-    const camera = getView()?.camera;
-    const grid = getView()?.grid;
-    const controls = getView()?.controls;
-    if (!scene || !camera || !grid || !controls) return;
-    geometryRef.current?.dispose();
+    const view = getView();
+    if (!view) return;
+    const { scene, camera, grid, controls } = view;
     const geometry = buildPlanGeometry(regions, map, scale, { baseplate });
     geometryRef.current = geometry;
-    console.log('[3D] geometry added', performance.now().toFixed(0));
     for (const { mesh } of geometry.regionMeshes) scene.add(mesh);
     if (geometry.baseplateMesh) scene.add(geometry.baseplateMesh);
     const labels: Sprite[] = [];
@@ -154,6 +151,7 @@ export function BuildPlan3DView({
       camera.updateProjectionMatrix();
       controls.minDistance = radius / 200;
       controls.maxDistance = radius * 8;
+      grid.position.set(center.x, box.min.y, center.z);
       grid.scale.setScalar(Math.max(radius * 4, 1));
     }
     invalidate();
@@ -189,120 +187,116 @@ export function BuildPlan3DView({
       else material.emissive.set('#000000');
     }
     invalidate();
-  }, [highlighted, selected, invalidate]);
+  }, [
+    highlighted,
+    selected,
+    regions,
+    map,
+    scale,
+    baseplate,
+    regionNames,
+    resetKey,
+    invalidate,
+  ]);
 
   useEffect(() => {
     const scene = getView()?.scene;
     if (!scene) return;
     const cell = scale && scale > 0 ? scale : DEFAULT_CELL_SIZE_MM;
     const { minX, minY } = getPlanOrigin(regions, map);
-    const modelKey = (piece: BuildPiece) =>
-      `${piece.assetId}:${piece.fillsX}:${piece.fillsY}`;
-    const assets = new Map(
-      pieces.flatMap((piece) => {
-        const asset = modelAssets[piece.assetId];
-        return asset
-          ? [
-              [
-                modelKey(piece),
-                {
-                  ...asset,
-                  fillsX: piece.fillsX ?? asset.fillsX,
-                  fillsY: piece.fillsY ?? asset.fillsY,
-                },
-              ] as const,
-            ]
-          : [];
-      })
-    );
     const controller = new AbortController();
+    const models = new Map<string, ModelGeometry | null>();
     const meshes: Mesh[] = [];
-    const geometries: ModelGeometry[] = [];
-    (async () => {
-      const geometryMap = new Map<string, ModelGeometry>();
-      for (const [key, asset] of assets) {
-        if (controller.signal.aborted) return;
-        try {
-          const geometry = await loadModelGeometry(asset);
+    const box = new BoxGeometry();
+    const boxMaterial = new MeshLambertMaterial({ color: 0xa78bfa });
+    const renderPieces = async () => {
+      let totalTriangles = 0;
+      setHasPlaceholders(false);
+      for (const piece of pieces) {
+        const asset = modelAssets[piece.assetId];
+        const fillsX = piece.fillsX ?? asset?.fillsX ?? false;
+        const fillsY = piece.fillsY ?? asset?.fillsY ?? false;
+        const key = `${piece.assetId}:${fillsX}:${fillsY}`;
+        let model = models.get(key);
+        if (asset && model === undefined) {
+          try {
+            model = await loadModelGeometry(
+              { ...asset, fillsX, fillsY },
+              controller.signal
+            );
+          } catch (err) {
+            if (controller.signal.aborted) return;
+            console.error(`Failed to load model ${asset.id}:`, err);
+            model = null;
+          }
           if (controller.signal.aborted) {
-            geometry?.dispose();
+            model?.dispose();
             return;
           }
-          if (geometry) {
-            geometryMap.set(key, geometry);
-            geometries.push(geometry);
-          }
-        } catch (err) {
-          console.error(`Failed to load model ${asset.id}:`, err);
+          models.set(key, model);
         }
-      }
-      if (controller.signal.aborted) return;
-      let totalTriangles = 0;
-      for (const piece of pieces) {
-        const geometry = geometryMap.get(modelKey(piece));
-        if (!geometry) {
-          const size = Math.min(piece.width, piece.length) * cell;
-          const box = new BoxGeometry(
-            piece.width * cell,
-            size,
-            piece.length * cell
-          );
-          box.translate(
+
+        let mesh: Mesh;
+        if (model && totalTriangles + model.triangles <= MAX_TOTAL_TRIANGLES) {
+          totalTriangles += model.triangles;
+          mesh = new Mesh(model.geometry, model.material);
+          mesh.matrixAutoUpdate = false;
+          mesh.matrix.copy(pieceMatrix(piece, cell, { x: minX, y: minY }));
+        } else {
+          const height = Math.min(piece.width, piece.length) * cell;
+          mesh = new Mesh(box, boxMaterial);
+          mesh.scale.set(piece.width * cell, height, piece.length * cell);
+          mesh.position.set(
             (piece.x + piece.width / 2 - minX) * cell,
-            size / 2,
+            height / 2,
             (piece.y + piece.length / 2 - minY) * cell
           );
-          const mesh = new Mesh(
-            box,
-            new MeshLambertMaterial({ color: 0xa78bfa })
-          );
-          scene.add(mesh);
-          meshes.push(mesh);
-          continue;
+          setHasPlaceholders(true);
         }
-        if (totalTriangles + geometry.triangles > MAX_TOTAL_TRIANGLES) continue;
-        totalTriangles += geometry.triangles;
-        const material =
-          geometry.materials[0] ?? new MeshLambertMaterial({ color: 0x888888 });
-        const mesh = new Mesh(geometry.geometry, material);
-        mesh.matrixAutoUpdate = false;
-        mesh.matrix.copy(pieceMatrix(piece, cell, { x: minX, y: minY }));
         scene.add(mesh);
         meshes.push(mesh);
+        invalidate();
       }
-      invalidate();
-    })();
+    };
+    void renderPieces();
     return () => {
       controller.abort();
-      for (const mesh of meshes) {
-        scene.remove(mesh);
-        mesh.geometry.dispose();
-        (mesh.material as Material).dispose();
-      }
-      for (const geometry of geometries) geometry.dispose();
+      for (const mesh of meshes) scene.remove(mesh);
+      for (const model of models.values()) model?.dispose();
+      box.dispose();
+      boxMaterial.dispose();
+      invalidate();
     };
   }, [pieces, modelAssets, regions, map, scale, resetKey, getView, invalidate]);
 
   useEffect(() => {
     if (!focusPieceId) return;
-    const camera = getView()?.camera;
-    const controls = getView()?.controls;
-    if (!camera || !controls) return;
+    const view = getView();
+    if (!view) return;
+    const { camera, controls } = view;
     const piece = pieces.find((p) => p.id === focusPieceId);
     if (!piece) return;
     const cell = scale && scale > 0 ? scale : DEFAULT_CELL_SIZE_MM;
     const { minX, minY } = getPlanOrigin(regions, map);
     const matrix = pieceMatrix(piece, cell, { x: minX, y: minY });
-    const center = new Vector3();
-    center.setFromMatrixPosition(matrix);
-    controls.target.copy(center);
+    const center = new Vector3().setFromMatrixPosition(matrix);
     const offset = camera.position.clone().sub(controls.target);
+    controls.target.copy(center);
     const dist = offset.length();
     const newDist = Math.min(dist, cell * 3);
     offset.normalize().multiplyScalar(newDist);
     camera.position.copy(center).add(offset);
     invalidate();
-  }, [focusPieceId, pieces, regions, map, scale, getView, invalidate]);
+  }, [
+    focusPieceId,
+    pieces,
+    regions,
+    map,
+    scale,
+    resetKey,
+    getView,
+    invalidate,
+  ]);
 
   return (
     <div
@@ -321,6 +315,13 @@ export function BuildPlan3DView({
             Retry 3D view
           </button>
         </div>
+      )}
+      {hasPlaceholders && (
+        <p
+          role='status'
+          className='absolute top-2 left-2 rounded bg-background/90 px-2 py-1 text-xs'>
+          {t`Boxes mark models that could not load or exceed the preview limit.`}
+        </p>
       )}
       <p className='pointer-events-none absolute bottom-2 left-2 text-xs text-muted-foreground'>
         Drag to rotate · Scroll to zoom · Right-drag to pan

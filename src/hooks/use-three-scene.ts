@@ -22,7 +22,6 @@ export function useThreeScene({
   waitForSize = false,
   resetKey = 0,
   ambient,
-  gridSize,
   near,
   far,
   onReady,
@@ -31,7 +30,6 @@ export function useThreeScene({
   waitForSize?: boolean;
   resetKey?: number;
   ambient: number;
-  gridSize: number;
   near: number;
   far: number;
   onReady?: (view: ThreeScene) => void | (() => void);
@@ -65,7 +63,7 @@ export function useThreeScene({
       const sun = new DirectionalLight(0xffffff, 0.9);
       sun.position.set(1, 2, 0.5);
       scene.add(sun);
-      const grid = new GridHelper(gridSize, 10, 0x888888, 0xb0b0b0);
+      const grid = new GridHelper(1, 10, 0x888888, 0xb0b0b0);
       scene.add(grid);
       const camera = new PerspectiveCamera(50, width / height, near, far);
       const controls = new OrbitControls(camera, renderer.domElement);
@@ -95,9 +93,9 @@ export function useThreeScene({
       const loop = () => {
         frame = requestAnimationFrame(loop);
         if (interacting || needsRender.current) {
+          needsRender.current = false;
           controls.update();
           renderer.render(scene, camera);
-          needsRender.current = false;
         }
       };
       loop();
@@ -148,7 +146,7 @@ export function useThreeScene({
       cancelAnimationFrame(initFrame);
       cleanup?.();
     };
-  }, [enabled, waitForSize, resetKey, ambient, gridSize, near, far, onReady]);
+  }, [enabled, waitForSize, resetKey, ambient, near, far, onReady]);
 
   const getView = useCallback(() => viewRef.current, []);
   const invalidate = useCallback(() => {

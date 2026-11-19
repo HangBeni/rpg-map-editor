@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useState } from 'react';
-import { Box3, Mesh, MeshLambertMaterial, Vector3 } from 'three';
+import { Box3, Mesh, Vector3 } from 'three';
 
 import {
   Dialog,
@@ -10,7 +10,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Loader } from '@/components/ui/loader';
-import type { ModelAssetInfo } from '@/db/schemas/asset/validation';
 import { useThreeScene, type ThreeScene } from '@/hooks/use-three-scene';
 import type { InventoryItem } from '@/trpc/routers/asset';
 import {
@@ -44,17 +43,7 @@ export function AssetModelPreview({
       }
       setError(null);
       setLoading(true);
-      const modelAsset: ModelAssetInfo = {
-        id: item.id,
-        url: item.previewUrl,
-        mimeType: item.mimeType,
-        width: item.width,
-        depth: item.depth,
-        height: item.height,
-        fillsX: item.fillsX,
-        fillsY: item.fillsY,
-      };
-      loadModelGeometry(modelAsset)
+      loadModelGeometry({ ...item, url: item.previewUrl }, controller.signal)
         .then((result) => {
           if (controller.signal.aborted) {
             result?.dispose();
@@ -66,9 +55,7 @@ export function AssetModelPreview({
             return;
           }
           geometry = result;
-          const material =
-            result.materials[0] ?? new MeshLambertMaterial({ color: 0x888888 });
-          mesh = new Mesh(result.geometry, material);
+          mesh = new Mesh(result.geometry, result.material);
           scene.add(mesh);
           const box = new Box3().setFromObject(mesh);
           if (!box.isEmpty()) {
@@ -92,20 +79,15 @@ export function AssetModelPreview({
           invalidate();
         })
         .catch((err) => {
-          console.error('Failed to load model:', err);
           if (!controller.signal.aborted) {
+            console.error('Failed to load model:', err);
             setError(t`Could not load this model`);
             setLoading(false);
           }
         });
       return () => {
         controller.abort();
-        if (mesh) {
-          scene.remove(mesh);
-          if (Array.isArray(mesh.material))
-            mesh.material.forEach((material) => material.dispose());
-          else mesh.material.dispose();
-        }
+        if (mesh) scene.remove(mesh);
         geometry?.dispose();
       };
     },
@@ -115,7 +97,6 @@ export function AssetModelPreview({
     enabled: !!item,
     waitForSize: true,
     ambient: 0.8,
-    gridSize: 10,
     near: 0.01,
     far: 1000,
     onReady,

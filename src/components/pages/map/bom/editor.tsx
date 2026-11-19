@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import {
   AlertTriangle,
@@ -45,7 +45,10 @@ import { exportBuildPlan } from '@/server/export-build-plan';
 import { uploadAsset } from '@/server/upload-asset';
 import { getBuildRectangleCells } from '@/utils/bill-of-materials';
 import type { BomLine, Plan } from '@/utils/bill-of-materials';
-import { groupBuildPieces } from '@/utils/build-plan-models';
+import {
+  groupBuildPieces,
+  resolvePlanModelAssets,
+} from '@/utils/build-plan-models';
 import { buildPieceStlBlob } from '@/utils/build-plan-stl';
 import type { BuildMode } from '@/utils/editor-types';
 import { useAppForm } from '@/utils/form';
@@ -63,7 +66,7 @@ export function BuildPlanEditor({
   initial,
   latestVersion,
   map,
-  modelAssets = {},
+  modelAssets: savedModelAssets,
   onDirtyChange,
   onClose,
 }: {
@@ -72,7 +75,7 @@ export function BuildPlanEditor({
   initial: Plan;
   latestVersion: number;
   map: MapWithChunks;
-  modelAssets?: Record<string, ModelAssetInfo>;
+  modelAssets: Record<string, ModelAssetInfo>;
   onDirtyChange: (dirty: boolean) => void;
   onClose: () => void;
 }) {
@@ -98,6 +101,11 @@ export function BuildPlanEditor({
     [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const savedPlan = useRef(initial);
   const currentPlan = useRef(initial);
+  const inventory = useQuery(trpc.asset.inventory.queryOptions());
+  const modelAssets = useMemo(
+    () => resolvePlanModelAssets(savedModelAssets, plan.pieces, inventory.data),
+    [savedModelAssets, plan.pieces, inventory.data]
+  );
   const dirtyRef = useRef(false);
   const setDirtyState = (next: boolean) => {
     dirtyRef.current = next;
@@ -357,7 +365,8 @@ export function BuildPlanEditor({
       rotation: 0,
       scale: 1,
     };
-    change({ ...plan, pieces: [...plan.pieces, piece] });
+    const draft = currentPlan.current;
+    change({ ...draft, pieces: [...draft.pieces, piece] });
     setSelectedPieceId(piece.id);
     setMode('place');
   };
@@ -403,8 +412,7 @@ export function BuildPlanEditor({
     try {
       for (const group of selectedGroups) {
         const asset = modelAssets[group.piece.assetId];
-        if (!asset)
-          throw new Error(t`Save the plan before exporting new models`);
+        if (!asset) throw new Error(t`Could not load this model`);
         const blob = await buildPieceStlBlob(group.piece, asset, scale);
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
@@ -631,7 +639,7 @@ export function BuildPlanEditor({
                           });
                           addPiece(uploaded.id);
                           await queryClient.invalidateQueries(
-                            trpc.billOfMaterials.get.queryOptions({ mapId })
+                            trpc.asset.inventory.queryOptions()
                           );
                         } catch (cause) {
                           setError(
@@ -943,12 +951,7 @@ export function BuildPlanEditor({
         onOpenChange={setPickerOpen}
         folder='models'
         title={t`Choose a model`}
-        onSelect={async ({ id }) => {
-          addPiece(id);
-          await queryClient.invalidateQueries(
-            trpc.billOfMaterials.get.queryOptions({ mapId })
-          );
-        }}
+        onSelect={({ id }) => addPiece(id)}
       />
     </form.Form>
   );

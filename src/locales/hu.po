@@ -374,6 +374,9 @@ msgstr "Kiterjedés: {0} × {1} cella ({2} foglalt)"
 msgid "Box"
 msgstr "Téglatest"
 
+msgid "Boxes mark models that could not load or exceed the preview limit."
+msgstr "A dobozok azokat a modelleket jelölik, amelyek betöltése sikertelen volt, vagy amelyek túllépik az előnézeti korlátot."
+
 msgid "Bring forward"
 msgstr "Előrébb hozás"
 
@@ -2417,9 +2420,6 @@ msgstr "Másik csoport kiválasztása előtt mentsd vagy vesd el a módosítása
 
 msgid "Save sheet"
 msgstr "Lap mentése"
-
-msgid "Save the plan before exporting new models"
-msgstr "Új modellek exportálása előtt mentsd a tervet"
 
 msgid "Save tile"
 msgstr "Lapka mentése"

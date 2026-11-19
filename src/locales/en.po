@@ -390,6 +390,9 @@ msgstr "Bounds: {0} × {1} cells ({2} occupied)"
 msgid "Box"
 msgstr "Box"
 
+msgid "Boxes mark models that could not load or exceed the preview limit."
+msgstr "Boxes mark models that could not load or exceed the preview limit."
+
 msgid "Bring forward"
 msgstr "Bring forward"
 
@@ -2433,9 +2436,6 @@ msgstr "Save or cancel your edit before selecting another group."
 
 msgid "Save sheet"
 msgstr "Save sheet"
-
-msgid "Save the plan before exporting new models"
-msgstr "Save the plan before exporting new models"
 
 msgid "Save tile"
 msgstr "Save tile"

@@ -2,7 +2,9 @@ import {
   BufferGeometry,
   Matrix4,
   Mesh,
+  MeshLambertMaterial,
   Quaternion,
+  Texture,
   Vector3,
   type Material,
 } from 'three';
@@ -12,16 +14,35 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import type { ModelAssetInfo } from '@/db/schemas/asset/validation';
 import type { BuildPiece } from '@/db/schemas/map-build-plan/validation';
+import type { InventoryItem } from '@/trpc/routers/asset';
 
 export const MAX_TRIANGLES_PER_MODEL = 100_000;
 export const MAX_TOTAL_TRIANGLES = 500_000;
 
 export type ModelGeometry = {
   geometry: BufferGeometry;
-  materials: Material[];
+  material: Material;
   triangles: number;
   dispose(): void;
 };
+
+export function resolvePlanModelAssets(
+  saved: Record<string, ModelAssetInfo>,
+  pieces: BuildPiece[],
+  inventory: InventoryItem[] | undefined
+): Record<string, ModelAssetInfo> {
+  const missing = new Set(
+    pieces.map((piece) => piece.assetId).filter((id) => !saved[id])
+  );
+  if (!missing.size || !inventory) return saved;
+  const assets = { ...saved };
+  for (const item of inventory) {
+    if (missing.has(item.id) && item.type === 'model' && item.previewUrl) {
+      assets[item.id] = { ...item, url: item.previewUrl };
+    }
+  }
+  return assets;
+}
 
 /**
  * Load a GLB/STL centered on X/Z with its base at Y=0. The longest footprint
@@ -30,65 +51,65 @@ export type ModelGeometry = {
  * network and parser errors propagate. Callers must dispose a returned model.
  */
 export async function loadModelGeometry(
-  asset: ModelAssetInfo
+  asset: ModelAssetInfo,
+  signal?: AbortSignal
 ): Promise<ModelGeometry | null> {
-  const response = await fetch(asset.url);
+  const response = await fetch(asset.url, { signal });
   if (!response.ok) return null;
   const buffer = await response.arrayBuffer();
   const geometries: BufferGeometry[] = [];
-  const materials: Material[] = [];
-  if (asset.mimeType === 'model/gltf-binary' || asset.url.endsWith('.glb')) {
+  const materials = new Set<Material>();
+  const path = asset.url.split(/[?#]/, 1)[0]?.toLowerCase();
+  if (asset.mimeType === 'model/gltf-binary' || path?.endsWith('.glb')) {
     const gltf = await new GLTFLoader().parseAsync(buffer, '');
-    for (const scene of gltf.scenes) {
-      scene.updateMatrixWorld(true);
-      scene.traverse((node) => {
-        if (node instanceof Mesh && node.geometry) {
-          // Nodes can share geometry, so bake each transform into its own copy.
-          geometries.push(node.geometry.clone().applyMatrix4(node.matrixWorld));
-          if (node.material) {
-            const mats = Array.isArray(node.material)
-              ? node.material
-              : [node.material];
-            materials.push(...mats);
-          }
-        }
-      });
-    }
-  } else if (asset.mimeType === 'model/stl' || asset.url.endsWith('.stl')) {
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((node) => {
+      if (!(node instanceof Mesh)) return;
+      // Nodes can share geometry, so bake each transform into its own copy.
+      geometries.push(node.geometry.clone().applyMatrix4(node.matrixWorld));
+      for (const material of Array.isArray(node.material)
+        ? node.material
+        : [node.material]) {
+        materials.add(material);
+      }
+    });
+  } else if (asset.mimeType === 'model/stl' || path?.endsWith('.stl')) {
     geometries.push(new STLLoader().parse(buffer));
   }
   if (!geometries.length) return null;
   const stripped = geometries
     .map(stripToPositionNormal)
     .filter((g) => g.getAttribute('position')?.count);
-  if (!stripped.length) {
-    materials.forEach((m) => m.dispose());
-    return null;
-  }
-  const merged = mergeGeometries(stripped, false);
+  const triangles = stripped.reduce(
+    (count, g) => count + g.getAttribute('position').count / 3,
+    0
+  );
+  const merged =
+    triangles && triangles <= MAX_TRIANGLES_PER_MODEL
+      ? mergeGeometries(stripped, false)
+      : null;
+  for (const geometry of stripped) geometry.dispose();
+  const dispose = () => {
+    merged?.dispose();
+    const textures = new Set<Texture>();
+    for (const material of materials) {
+      for (const value of Object.values(material)) {
+        if (value instanceof Texture) textures.add(value);
+      }
+      material.dispose();
+    }
+    for (const texture of textures) texture.dispose();
+  };
   if (!merged) {
-    stripped.forEach((g) => g.dispose());
-    materials.forEach((m) => m.dispose());
-    return null;
-  }
-  for (const g of stripped) if (g !== merged) g.dispose();
-  const positionCount = merged.getAttribute('position')?.count ?? 0;
-  const triangles = positionCount / 3;
-  if (!triangles || triangles > MAX_TRIANGLES_PER_MODEL) {
-    merged.dispose();
-    materials.forEach((m) => m.dispose());
+    dispose();
     return null;
   }
   normalizeToCell(merged, asset.fillsX, asset.fillsY);
-  return {
-    geometry: merged,
-    materials,
-    triangles,
-    dispose: () => {
-      merged.dispose();
-      materials.forEach((m) => m.dispose());
-    },
-  };
+  const material =
+    materials.values().next().value ??
+    new MeshLambertMaterial({ color: 0x888888 });
+  materials.add(material);
+  return { geometry: merged, material, triangles, dispose };
 }
 
 /**
@@ -155,9 +176,7 @@ function normalizeToCell(
   // Fill flags affect the footprint only; height keeps the uniform scale.
   const sx = fillsX ? 1 / (size.x || 1) : 1 / footprint;
   const sz = fillsY ? 1 / (size.z || 1) : 1 / footprint;
+  const center = box.getCenter(new Vector3());
+  geometry.translate(-center.x, -box.min.y, -center.z);
   geometry.scale(sx, 1 / footprint, sz);
-  geometry.computeBoundingBox();
-  const box2 = geometry.boundingBox!;
-  const center2 = box2.getCenter(new Vector3());
-  geometry.translate(-center2.x, -box2.min.y, -center2.z);
 }
