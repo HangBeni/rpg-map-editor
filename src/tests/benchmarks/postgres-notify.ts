@@ -1,21 +1,14 @@
-import { Client } from 'pg';
-
-import { assertRealtimeTestConnections } from '@/tests/utils/realtime-test-db';
+import {
+  assertRealtimeTestConnections,
+  connectRealtimeTestDb,
+} from '@/tests/utils/realtime-test-db';
 
 const testUrl = process.env.REALTIME_TEST_DATABASE_URL;
 if (!testUrl)
   throw new Error(
     'Set REALTIME_TEST_DATABASE_URL to a disposable test database'
   );
-const client = new Client({ connectionString: testUrl });
-await client.connect();
-const result = await client.query<{ name: string }>(
-  'SELECT current_database() AS name'
-);
-if (!result.rows[0]?.name.endsWith('_test')) {
-  await client.end();
-  throw new Error('The realtime test database name must end with _test');
-}
+const client = await connectRealtimeTestDb(testUrl);
 process.env.DATABASE_URL = testUrl;
 process.env.DATABASE_URL_UNPOOLED = testUrl;
 try {
