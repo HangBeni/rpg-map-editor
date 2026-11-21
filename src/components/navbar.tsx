@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useRouteContext, useLocation } from '@tanstack/react-router';
+import { LayoutDashboard, Images } from 'lucide-react';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
 import SignOutButton from '@/components/sign-out-button';
@@ -38,6 +39,7 @@ export function Navbar() {
       <div className='flex min-w-0 items-center gap-2'>
         <Link
           to='/'
+          aria-label='Realm Forge'
           className='pxl-crest flex size-8 shrink-0 items-center justify-center rounded-md'>
           <img alt='' className='size-5' src='/favicon.svg' />
         </Link>
@@ -48,24 +50,26 @@ export function Navbar() {
           to='/dashboard'
           aria-current={isDashboard ? 'page' : undefined}
           className={cn(
-            'pxl-nav-link',
+            'pxl-nav-link max-sm:size-9 max-sm:p-0',
             buttonVariants({ variant: 'link' }),
             isDashboard && 'font-semibold underline'
           )}>
-          {t`Dashboard`}
+          <LayoutDashboard className='size-5 sm:hidden' />
+          <span className='sr-only sm:not-sr-only'>{t`Dashboard`}</span>
         </Link>
         <Link
           to='/settings/assets'
           aria-current={isAssets ? 'page' : undefined}
           className={cn(
-            'pxl-nav-link',
+            'pxl-nav-link max-sm:size-9 max-sm:p-0',
             buttonVariants({ variant: 'link' }),
             isAssets && 'font-semibold underline'
           )}>
-          {t`Assets`}
+          <Images className='size-5 sm:hidden' />
+          <span className='sr-only sm:not-sr-only'>{t`Assets`}</span>
         </Link>
       </div>
-      <div className='flex shrink-0 items-center gap-3'>
+      <div className='flex shrink-0 items-center gap-1 sm:gap-3'>
         {isSettings ? (
           <Avatar src={me?.image} name={me?.name} className='size-8 text-xs' />
         ) : (
