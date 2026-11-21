@@ -32,7 +32,7 @@ import {
   SortableItem,
   useSortableItemSensors,
 } from '../sortable-list';
-import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
+import { EmptyState, RemoveButton, SectionHeader } from './sheet-controls';
 
 interface TokenTemplateSectionProps {
   tokenType: TokenTemplateType;
@@ -188,7 +188,7 @@ function CustomGroup({
                         )}
                       </form.AppField>
                     </div>
-                    <IconButton label={t`Remove group`} onClick={onRemove} />
+                    <RemoveButton label={t`Remove group`} onClick={onRemove} />
                   </div>
                   <div className='mt-2 flex flex-col gap-1.5'>
                     {items.length === 0 ? (
@@ -360,7 +360,7 @@ function CustomGroupRow({
             )}
           </Button>
         </div>
-        <IconButton label={t`Remove row`} onClick={onRemove} />
+        <RemoveButton label={t`Remove row`} onClick={onRemove} />
       </div>
     </div>
   );

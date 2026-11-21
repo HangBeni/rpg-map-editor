@@ -15,7 +15,7 @@ import { withForm } from '@/utils/form';
 import { getFieldErrorMessage } from '@/utils/form-errors';
 import { tokenTypeEditorAccentClasses } from '@/utils/token-sheet-styles';
 
-import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
+import { EmptyState, RemoveButton, SectionHeader } from './sheet-controls';
 
 interface TokenTemplateSectionProps {
   tokenType: TokenTemplateType;
@@ -188,7 +188,7 @@ function TagField({
                 <p className='text-sm font-medium text-destructive'>{error}</p>
               )}
             </div>
-            <IconButton label={t`Remove tag`} onClick={onRemove} />
+            <RemoveButton label={t`Remove tag`} onClick={onRemove} />
           </div>
         );
       }}

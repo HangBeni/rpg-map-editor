@@ -30,7 +30,7 @@ import {
   SortableItem,
   useSortableItemSensors,
 } from '../sortable-list';
-import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
+import { EmptyState, RemoveButton, SectionHeader } from './sheet-controls';
 
 interface TokenTemplateSectionProps {
   tokenType: TokenTemplateType;
@@ -188,7 +188,7 @@ function InventoryItem({
               </div>
             </div>
 
-            <IconButton label={t`Remove item`} onClick={onRemove} />
+            <RemoveButton label={t`Remove item`} onClick={onRemove} />
           </div>
           <AccordionItem className='min-w-0 border-0' value={item.id}>
             <form.AppField name={`metadata.inventory[${index}].notes` as const}>
