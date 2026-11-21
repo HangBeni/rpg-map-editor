@@ -7,6 +7,7 @@ export const MAX_KEYED_REFRESH_IDS = 1000;
  */
 export const RefetchChannel = {
   mapList: 'mapList',
+  bomSearch: 'bomSearch',
   mapSharedWith: 'mapSharedWith',
   tokenTemplateList: 'tokenTemplateList',
   tileLibrary: 'tileLibrary',

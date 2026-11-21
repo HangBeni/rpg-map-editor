@@ -1,8 +1,13 @@
 import { t } from '@lingui/core/macro';
 import type { InfiniteData } from '@tanstack/react-query';
-import { RefreshCw, Search, TriangleAlert } from 'lucide-react';
+import {
+  ArrowDownWideNarrow,
+  RefreshCw,
+  Search,
+  TriangleAlert,
+} from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +45,7 @@ export function SectionGrid<TData>({
   sortValue,
   onSortChange,
   extraFilters,
+  filterPanel,
   query,
   renderCard,
   renderSkeleton,
@@ -59,6 +65,7 @@ export function SectionGrid<TData>({
   sortValue: string;
   onSortChange: (value: string) => void;
   extraFilters?: ReactNode;
+  filterPanel?: ReactNode;
   query: InfiniteQueryLike<TData>;
   renderCard: (item: TData) => ReactNode;
   renderSkeleton: () => ReactNode;
@@ -66,7 +73,10 @@ export function SectionGrid<TData>({
   emptyDescription: string;
   endMessage: string;
 }) {
-  const rows = query.data?.pages.flatMap((page) => page.data) ?? [];
+  const cards = useMemo(
+    () => query.data?.pages.flatMap((page) => page.data.map(renderCard)) ?? [],
+    [query.data, renderCard]
+  );
   const pagesLength = query.data?.pages.length ?? 0;
   const scrollRef = useRef<HTMLDivElement>(null);
   const prevPagesLengthRef = useRef(pagesLength);
@@ -87,7 +97,7 @@ export function SectionGrid<TData>({
     <section
       data-slot='collection'
       className='overflow-hidden rounded-xl border border-border/70 bg-card/40'>
-      <div className='flex flex-col flex-wrap gap-3 border-b border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between'>
+      <div className='grid grid-cols-[1fr_auto] items-center gap-3 border-b border-border/60 p-4 sm:flex sm:justify-between'>
         <div className='flex min-w-0 items-center gap-3'>
           <div className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
             <Icon className='size-5' />
@@ -98,7 +108,7 @@ export function SectionGrid<TData>({
             </h2>
           </div>
         </div>
-        <div className='flex items-center gap-2'>
+        <div className='contents sm:flex sm:items-center sm:gap-2'>
           <Button
             type='button'
             variant='ghost'
@@ -130,82 +140,94 @@ export function SectionGrid<TData>({
         </div>
         <div className='flex flex-wrap items-center gap-2'>
           {extraFilters}
-          <div
-            aria-label={title}
-            className='flex min-w-0 flex-wrap items-center gap-1 self-start rounded-lg border border-border/60 bg-background/50 p-1 sm:self-auto'
-            role='tablist'>
-            {sortOptions.map((option) => (
-              <button
-                aria-selected={sortValue === option.value}
-                className={cn(
-                  'min-h-11 rounded-md px-3 py-1 text-sm font-medium transition-colors sm:min-h-0',
-                  sortValue === option.value
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-                key={option.value}
-                onClick={() => onSortChange(option.value)}
-                role='tab'
-                type='button'>
-                {option.label}
-              </button>
-            ))}
-          </div>
+          {sortOptions.length === 1 ? (
+            <span className='inline-flex items-center gap-1.5 text-xs text-muted-foreground'>
+              <ArrowDownWideNarrow aria-hidden className='size-4' />
+              {sortOptions[0]?.label}
+            </span>
+          ) : (
+            <div
+              aria-label={title}
+              className='flex min-w-0 flex-wrap items-center gap-1 self-start rounded-lg border border-border/60 bg-background/50 p-1 sm:self-auto'
+              role='tablist'>
+              {sortOptions.map((option) => (
+                <button
+                  aria-selected={sortValue === option.value}
+                  className={cn(
+                    'min-h-11 rounded-md px-3 py-1 text-sm font-medium transition-colors sm:min-h-0',
+                    sortValue === option.value
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                  key={option.value}
+                  onClick={() => onSortChange(option.value)}
+                  role='tab'
+                  type='button'>
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      <div className='px-4 pb-4'>
-        {query.isPending ? (
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-            {renderSkeleton()}
-          </div>
-        ) : query.isError ? (
-          <div className='flex min-h-48 flex-col items-center justify-center gap-3 text-center'>
-            <TriangleAlert className='size-5 text-destructive' />
-            <p className='text-sm font-medium'>
-              {t`Something went wrong while loading.`}
-            </p>
-            <p className='text-sm text-muted-foreground'>
-              {query.error?.message}
-            </p>
-            <Button
-              variant='outline'
-              onClick={async () => {
-                await query.refetch();
-              }}>
-              {t`Retry`}
-            </Button>
-          </div>
-        ) : rows.length === 0 ? (
-          <div className='flex min-h-48 flex-col items-center justify-center gap-2 text-center'>
-            <Icon className='size-8 text-muted-foreground/50' />
-            <p className='text-sm font-semibold'>{emptyTitle}</p>
-            <p className='text-sm text-muted-foreground'>{emptyDescription}</p>
-          </div>
-        ) : (
-          <div
-            ref={scrollRef}
-            className='grid max-h-[70vh] grid-cols-1 gap-4 overflow-y-auto p-1 sm:grid-cols-2 xl:grid-cols-3'>
-            {rows.map((item) => renderCard(item))}
-            {query.hasNextPage ? (
-              <div className='col-span-full flex items-center justify-center py-4'>
-                <Button
-                  type='button'
-                  variant='outline'
-                  loading={query.isFetchingNextPage}
-                  onClick={async () => {
-                    await query.fetchNextPage();
-                  }}>
-                  {t`Load more`}
-                </Button>
-              </div>
-            ) : (
-              <div className='col-span-full flex items-center justify-center py-4'>
-                <p className='text-sm text-muted-foreground'>{endMessage}</p>
-              </div>
-            )}
-          </div>
-        )}
+      <div className='space-y-4 px-4 pb-4'>
+        {filterPanel}
+        <div className='min-w-0'>
+          {query.isPending ? (
+            <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+              {renderSkeleton()}
+            </div>
+          ) : query.isError ? (
+            <div className='flex min-h-48 flex-col items-center justify-center gap-3 text-center'>
+              <TriangleAlert className='size-5 text-destructive' />
+              <p className='text-sm font-medium'>
+                {t`Something went wrong while loading.`}
+              </p>
+              <p className='text-sm text-muted-foreground'>
+                {query.error?.message}
+              </p>
+              <Button
+                variant='outline'
+                onClick={async () => {
+                  await query.refetch();
+                }}>
+                {t`Retry`}
+              </Button>
+            </div>
+          ) : cards.length === 0 ? (
+            <div className='flex min-h-48 flex-col items-center justify-center gap-2 text-center'>
+              <Icon className='size-8 text-muted-foreground/50' />
+              <p className='text-sm font-semibold'>{emptyTitle}</p>
+              <p className='text-sm text-muted-foreground'>
+                {emptyDescription}
+              </p>
+            </div>
+          ) : (
+            <div
+              ref={scrollRef}
+              className='grid max-h-[70vh] grid-cols-1 items-start gap-4 overflow-y-auto p-1 sm:grid-cols-2 xl:grid-cols-3'>
+              {cards}
+              {query.hasNextPage ? (
+                <div className='col-span-full flex items-center justify-center py-4'>
+                  <Button
+                    type='button'
+                    variant='outline'
+                    loading={query.isFetchingNextPage}
+                    onClick={async () => {
+                      await query.fetchNextPage();
+                    }}>
+                    {t`Load more`}
+                  </Button>
+                </div>
+              ) : (
+                <div className='col-span-full flex items-center justify-center py-4'>
+                  <p className='text-sm text-muted-foreground'>{endMessage}</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

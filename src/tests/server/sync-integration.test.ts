@@ -54,6 +54,7 @@ mock.module('@/server/collection-sync-listener', () => ({
   waitForCollectionSyncReady: async () => true,
 }));
 mock.module('@lingui/core/macro', () => ({
+  msg: (strings: TemplateStringsArray) => strings.join(''),
   t: (strings: TemplateStringsArray) => strings.join(''),
 }));
 const { syncRouter } = await import('@/trpc/routers/sync');
@@ -318,6 +319,7 @@ test('feature events invalidate the receiving query and update presence', async 
   });
   const cases: Array<[string, readonly unknown[]]> = [
     [RefetchChannel.mapList, proxy.map.list.pathKey()],
+    [RefetchChannel.bomSearch, proxy.billOfMaterials.search.pathKey()],
     [RefetchChannel.mapSharedWith, proxy.map.sharedWith.pathKey()],
     [RefetchChannel.tokenTemplateList, templateCollectionKey(userId)],
     [RefetchChannel.tileLibrary, proxy.tileDefinition.list.pathKey()],

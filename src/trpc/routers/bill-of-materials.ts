@@ -1,10 +1,10 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { hasMapWriteAccess } from '@/db/access';
-import { asset, map, mapChunk, mapBuildPlan } from '@/db/schema';
+import { asset, map, mapChunk, mapBuildPlan, mapMember } from '@/db/schema';
 import type { ModelAssetInfo } from '@/db/schemas/asset/validation';
 import {
   buildPlanInputSchema,
@@ -14,9 +14,11 @@ import {
 import { withMapSessionActivity } from '@/db/session-activity';
 import { suggestBuildRegions } from '@/server/suggest-build-regions';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
+import { prepareBomSearch } from '@/utils/bom-search';
+import { bomSearchSchema } from '@/utils/schemas/bom-search';
 
 import { protectedProcedure, router } from '../init';
-import { getTileAssetUrls } from './map-read';
+import { getTileAssetUrls, mapBrowseQuery } from './map-read';
 
 async function getModelAssets(
   assetIds: string[]
@@ -45,6 +47,91 @@ async function getModelAssets(
 }
 
 export const billOfMaterialsRouter = router({
+  search: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Bill of Materials'],
+        method: 'POST',
+        path: '/bill-of-materials/search',
+      },
+    })
+    .input(bomSearchSchema)
+    .query(async ({ ctx, input }) => {
+      const userId = ctx.auth.user.id;
+      const { memberJoin, where, orderBy } = mapBrowseQuery(userId, input);
+      const { filters, limit } = input;
+      const offset = input.cursor ?? 0;
+      const summarize = prepareBomSearch(filters);
+      const candidates = (after?: string) =>
+        db
+          .select({
+            id: map.id,
+            name: map.name,
+            public: map.public,
+            isOwner: sql<boolean>`${map.ownerId} = ${userId}`,
+            scale: mapBuildPlan.scale,
+            regions: mapBuildPlan.regions,
+          })
+          .from(map)
+          .leftJoin(mapMember, memberJoin)
+          .leftJoin(mapBuildPlan, eq(map.id, mapBuildPlan.mapId))
+          .where(
+            and(
+              where,
+              after === undefined ? undefined : gt(map.id, after),
+              filters.includeModelMaps
+                ? undefined
+                : sql`coalesce(jsonb_array_length(${mapBuildPlan.pieces}),0) = 0`
+            )
+          );
+      const card = ({
+        regions,
+        scale,
+        ...mapInfo
+      }: Awaited<ReturnType<typeof candidates>>[number]) => {
+        const summary = summarize(regions ?? [], scale);
+        return summary
+          ? { ...mapInfo, ...summary, hasPlan: regions !== null }
+          : null;
+      };
+      if (!filters.parts.length) {
+        const page = await candidates()
+          .orderBy(...orderBy)
+          .limit(limit + 1)
+          .offset(offset);
+        return {
+          data: page.slice(0, limit).map((row) => card(row)!),
+          nextCursor: page.length > limit ? offset + limit : undefined,
+        };
+      }
+      // Rank across all visible candidates; keep raw plans in bounded batches.
+      const best: NonNullable<ReturnType<typeof card>>[] = [];
+      let after: string | undefined;
+      let total = 0;
+      for (;;) {
+        const batch = await candidates(after).orderBy(asc(map.id)).limit(32);
+        for (const row of batch) {
+          const match = card(row);
+          if (match) {
+            best.push(match);
+            total++;
+          }
+        }
+        best.sort(
+          (a, b) =>
+            b.score! - a.score! ||
+            b.lineCoverage - a.lineCoverage ||
+            (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+        );
+        best.splice(offset + limit);
+        if (batch.length < 32) break;
+        after = batch.at(-1)!.id;
+      }
+      return {
+        data: best.slice(offset),
+        nextCursor: total > offset + limit ? offset + limit : undefined,
+      };
+    }),
   get: protectedProcedure
     .meta({
       openapi: {
