@@ -21,7 +21,10 @@ import {
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
-import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
+import {
+  getTokenTemplateLabel,
+  normalizeTokenTemplateMetadata,
+} from '@/db/schemas/token-template/metadata/validation';
 import { cn } from '@/utils';
 import { getPlacedTokenName } from '@/utils/token-instance';
 import {
@@ -45,12 +48,7 @@ export function TokenCharacterSheet({
   const [view, setView] = useState<TokenSheetView>('overview');
   const name = getPlacedTokenName(token);
   const metadata = normalizeTokenTemplateMetadata(token.metadata);
-  const typeLabel = {
-    character: t`Character`,
-    npc: t`NPC`,
-    monster: t`Monster`,
-    neutral: t`Neutral`,
-  }[metadata.type];
+  const typeLabel = getTokenTemplateLabel(metadata.type);
   const visibility = {
     public: t`Public`,
     hidden: t`Secret`,

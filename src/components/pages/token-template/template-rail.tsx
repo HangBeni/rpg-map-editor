@@ -11,6 +11,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { getTokenTemplateLabel } from '@/db/schemas/token-template/metadata/validation';
 import type {
   TokenTemplateType,
   TokenTemplateWithAsset,
@@ -238,14 +239,7 @@ export function TemplateRailItem({
                 className={cn('text-[8px]', tokenTypeBadgeClasses)}
                 data-token-type={type}
                 variant='outline'>
-                {
-                  {
-                    character: t`Character`,
-                    npc: t`NPC`,
-                    monster: t`Monster`,
-                    neutral: t`Neutral`,
-                  }[type]
-                }
+                {getTokenTemplateLabel(type)}
               </Badge>
               {stepCount != null && (
                 <span className='text-[9px]'>

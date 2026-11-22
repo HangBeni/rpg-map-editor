@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { getTokenTemplateLabel } from '@/db/schemas/token-template/metadata/validation';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 import { cn } from '@/utils';
 import { getTokenTemplateDragId } from '@/utils/map-dnd';
@@ -164,7 +165,7 @@ export default function TokenContentLibary({
                   key={item.category}
                   value={item.category}>
                   <AccordionTrigger className='h-8 items-center px-3 text-xs font-bold tracking-wide uppercase hover:no-underline'>
-                    <span>{item.category}</span>
+                    <span>{getTokenTemplateLabel(item.category)}</span>
                     <Badge
                       data-token-type={item.category}
                       className={cn(

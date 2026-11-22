@@ -6,6 +6,7 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/select';
+import { getTokenTemplateLabel } from '@/db/schemas/token-template/metadata/validation';
 import type { TokenTemplateType } from '@/db/schemas/token-template/validation';
 import { getTypeOption, typeOptions } from '@/utils/token-template';
 
@@ -63,18 +64,7 @@ export function TypeSelect({
 }
 
 function TokenTypeLabel({ type }: { type: TokenTemplateType }) {
-  const { t } = useLingui();
-
-  switch (type) {
-    case 'character':
-      return t`Character`;
-    case 'monster':
-      return t`Monster`;
-    case 'neutral':
-      return t`Neutral`;
-    case 'npc':
-      return t`NPC`;
-  }
+  return getTokenTemplateLabel(type);
 }
 
 function TokenTypeDescription({ type }: { type: TokenTemplateType }) {

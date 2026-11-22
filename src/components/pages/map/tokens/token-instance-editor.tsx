@@ -47,7 +47,10 @@ import {
   type TokenEdit,
   type TokenInstanceEditorForm,
 } from '@/db/schemas/token-instance/validation';
-import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
+import {
+  getTokenTemplateLabel,
+  normalizeTokenTemplateMetadata,
+} from '@/db/schemas/token-template/metadata/validation';
 import { type TokenTemplateType } from '@/db/schemas/token-template/validation';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useObjectUrl } from '@/hooks/use-object-url';
@@ -339,12 +342,7 @@ export function TokenInstanceEditor({
     setCloseRequested(false);
     onClose();
   };
-  const typeLabel = {
-    character: t`Character`,
-    npc: t`NPC`,
-    monster: t`Monster`,
-    neutral: t`Neutral`,
-  }[tokenType];
+  const typeLabel = getTokenTemplateLabel(tokenType);
   const editor = (
     <form.Form
       form={form}

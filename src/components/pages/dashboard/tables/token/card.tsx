@@ -4,6 +4,7 @@ import { Link, useRouteContext } from '@tanstack/react-router';
 import { Clock, Image as ImageIcon } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
+import { getTokenTemplateLabel } from '@/db/schemas/token-template/metadata/validation';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 import { cn, timeAgo } from '@/utils';
 import { tokenTypePanelClasses } from '@/utils/token-sheet-styles';
@@ -17,12 +18,6 @@ export function TokenCard({ token }: { token: TokenTemplateWithAsset }) {
     token.iconAsset?.mimeType?.toLowerCase().startsWith('image/');
   const updated = timeAgo(token.updatedAt, i18n.locale);
 
-  const typeLabels = {
-    character: t`Character`,
-    monster: t`Monster`,
-    neutral: t`Neutral`,
-    npc: t`NPC`,
-  } as const;
   const type = token.metadata?.type;
 
   return (
@@ -50,8 +45,8 @@ export function TokenCard({ token }: { token: TokenTemplateWithAsset }) {
         <div className='min-w-0 flex-1'>
           <h3 className='truncate text-base font-semibold'>{token.name}</h3>
           <div className='mt-1 flex flex-wrap items-center gap-1'>
-            {type && typeLabels[type] && (
-              <Badge variant='outline'>{typeLabels[type]}</Badge>
+            {type && (
+              <Badge variant='outline'>{getTokenTemplateLabel(type)}</Badge>
             )}
             {isMine && <Badge variant='active'>{t`Mine`}</Badge>}
             {!isMine && token.public && (
