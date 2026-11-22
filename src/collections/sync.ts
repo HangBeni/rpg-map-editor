@@ -70,7 +70,15 @@ export async function refreshCollections({
         templateCollectionKey(userId),
         trpc.tokenTemplate.list.pathKey()
       ),
-    [RefetchChannel.mapList]: () => invalidate(trpc.map.list.pathKey()),
+    [RefetchChannel.mapList]: () =>
+      invalidate(
+        trpc.map.list.pathKey(),
+        trpc.billOfMaterials.search.pathKey()
+      ),
+    [RefetchChannel.bomSearch]: () => {
+      if (event.channel !== null)
+        invalidate(trpc.billOfMaterials.search.pathKey());
+    },
     [RefetchChannel.mapSharedWith]: () =>
       invalidate(trpc.map.sharedWith.pathKey()),
     [RefetchChannel.sessionDiscovery]: () => {

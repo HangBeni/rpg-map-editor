@@ -1,9 +1,11 @@
 import { createTRPCClient, localLink } from '@trpc/client';
 import { expect, mock, test } from 'bun:test';
-import { Client } from 'pg';
 import superjson from 'superjson';
 
-import { assertRealtimeTestConnections } from '@/tests/utils/realtime-test-db';
+import {
+  assertRealtimeTestConnections,
+  connectRealtimeTestDb,
+} from '@/tests/utils/realtime-test-db';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
 const testUrl = process.env.REALTIME_TEST_DATABASE_URL;
@@ -12,15 +14,7 @@ test.skipIf(!testUrl)(
   'shared audio waits for player tabs and rejects stale readiness',
   async () => {
     if (!testUrl) throw new Error('REALTIME_TEST_DATABASE_URL is required');
-    const sql = new Client({ connectionString: testUrl });
-    await sql.connect();
-    const database = await sql.query<{ name: string }>(
-      'SELECT current_database() AS name'
-    );
-    if (!database.rows[0]?.name.endsWith('_test')) {
-      await sql.end();
-      throw new Error('The realtime test database name must end with _test');
-    }
+    const sql = await connectRealtimeTestDb(testUrl);
     const previousUrl = process.env.DATABASE_URL;
     const previousDirectUrl = process.env.DATABASE_URL_UNPOOLED;
     process.env.DATABASE_URL = testUrl;

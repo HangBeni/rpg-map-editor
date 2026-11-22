@@ -29,7 +29,7 @@ import {
   SortableItem,
   useSortableItemSensors,
 } from '../sortable-list';
-import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
+import { EmptyState, RemoveButton, SectionHeader } from './sheet-controls';
 
 interface TokenTemplateSectionProps {
   tokenType: TokenTemplateType;
@@ -151,7 +151,7 @@ function AbilityItem({
                 onMoveDown={onMoveDown}
                 onMoveUp={onMoveUp}
               />
-              <IconButton label={t`Remove ability`} onClick={onRemove} />
+              <RemoveButton label={t`Remove ability`} onClick={onRemove} />
             </div>
 
             <form.AppField name={`metadata.abilities[${index}].name`}>

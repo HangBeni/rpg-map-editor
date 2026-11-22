@@ -55,7 +55,7 @@ export function EmptyState({
   );
 }
 
-export function IconButton({
+export function RemoveButton({
   className,
   label,
   onClick,

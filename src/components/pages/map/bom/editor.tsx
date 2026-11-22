@@ -155,9 +155,14 @@ export function BuildPlanEditor({
         setPlan(saved);
         setDirtyState(false);
         setStatus(t`Saved`);
-        await queryClient.invalidateQueries(
-          trpc.billOfMaterials.get.queryOptions({ mapId })
-        );
+        await Promise.all([
+          queryClient.invalidateQueries(
+            trpc.billOfMaterials.get.queryOptions({ mapId })
+          ),
+          queryClient.invalidateQueries({
+            queryKey: trpc.billOfMaterials.search.pathKey(),
+          }),
+        ]);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : t`Could not save`);
       }

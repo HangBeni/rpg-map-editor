@@ -3,10 +3,12 @@ import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { createTRPCClient, localLink, type TRPCClient } from '@trpc/client';
 import { createTRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import { expect, mock, test } from 'bun:test';
-import { Client } from 'pg';
 import superjson from 'superjson';
 
-import { assertRealtimeTestConnections } from '@/tests/utils/realtime-test-db';
+import {
+  assertRealtimeTestConnections,
+  connectRealtimeTestDb,
+} from '@/tests/utils/realtime-test-db';
 import type { AppRouter } from '@/trpc/routers';
 import { RefetchChannel } from '@/utils/refetch-channels';
 
@@ -16,15 +18,7 @@ test.skipIf(!testUrl)(
   'map query observers receive fog, chunk and build-plan changes with role filtering',
   async () => {
     if (!testUrl) throw new Error('REALTIME_TEST_DATABASE_URL is required');
-    const sql = new Client({ connectionString: testUrl });
-    await sql.connect();
-    const database = await sql.query<{ name: string }>(
-      'SELECT current_database() AS name'
-    );
-    if (!database.rows[0]?.name.endsWith('_test')) {
-      await sql.end();
-      throw new Error('The realtime test database name must end with _test');
-    }
+    const sql = await connectRealtimeTestDb(testUrl);
     const previousUrl = process.env.DATABASE_URL;
     const previousDirectUrl = process.env.DATABASE_URL_UNPOOLED;
     const restoreEnvironment = () => {
@@ -244,6 +238,59 @@ test.skipIf(!testUrl)(
       expect(queryClient.getQueryData(planOptions.queryKey)?.plan.scale).toBe(
         30
       );
+      const browse = {
+        search: id,
+        filters: {
+          parts: [],
+          mode: 'partial' as const,
+          includeModelMaps: false,
+        },
+      };
+      expect(
+        (await player.billOfMaterials.search.query(browse)).data.map(
+          (row) => row.id
+        )
+      ).toContain(id);
+      const outsider = client(`outside-${id}`);
+      expect(
+        (await outsider.billOfMaterials.search.query(browse)).data
+      ).toHaveLength(0);
+      await sql.query('UPDATE map SET public = true WHERE id = $1', [id]);
+      expect(
+        (await outsider.billOfMaterials.search.query(browse)).data.map(
+          (row) => row.id
+        )
+      ).toContain(id);
+      await sql.query(
+        'UPDATE map_build_plan SET pieces = $2::jsonb WHERE map_id = $1',
+        [
+          id,
+          JSON.stringify([
+            {
+              id: 'p',
+              assetId: 'example-model',
+              name: 'Model',
+              x: 0,
+              y: 0,
+              width: 1,
+              length: 1,
+              scale: 1,
+              rotation: 0,
+            },
+          ]),
+        ]
+      );
+      expect(
+        (await player.billOfMaterials.search.query(browse)).data
+      ).toHaveLength(0);
+      expect(
+        (
+          await player.billOfMaterials.search.query({
+            ...browse,
+            filters: { ...browse.filters, includeModelMaps: true },
+          })
+        ).data[0]?.lines
+      ).toHaveLength(0);
       // oxlint-disable-next-line typescript/await-thenable -- bun's matcher is a thenable, not a Promise.
       await expect(
         owner.billOfMaterials.save.mutate({
@@ -275,6 +322,61 @@ test.skipIf(!testUrl)(
       expect(
         queryClient.getQueryData(chunkOptions.queryKey)?.chunks[0]?.tiles
       ).toEqual({ '0:0': { kind: 'color', color: '#123456' } });
+      // The best match comes after the first server-side candidate batch.
+      await sql.query(
+        `INSERT INTO map (id, owner_id, name, width, height, chunk_size)
+        SELECT $1 || '-rank-' || lpad(n::text,2,'0'), $1, 'Search fixture', 8, 8, 8
+        FROM generate_series(1,33) n`,
+        [id]
+      );
+      const panel = {
+        shape: 'flat',
+        width: 1,
+        length: 1,
+        height: null,
+        x: 0,
+        y: 0,
+        cells: [],
+        name: 'Panel',
+        source: null,
+        reason: '',
+        disposition: 'included',
+      };
+      await sql.query(
+        `INSERT INTO map_build_plan (map_id,scale,regions)
+        SELECT id,25,CASE WHEN right(id,2)='33' THEN $2::jsonb ELSE $3::jsonb END
+        FROM map WHERE owner_id=$1 AND id LIKE $1 || '-rank-%'`,
+        [
+          id,
+          JSON.stringify([{ ...panel, id: 'a' }]),
+          JSON.stringify([
+            { ...panel, id: 'a' },
+            { ...panel, id: 'b' },
+          ]),
+        ]
+      );
+      const ranked = {
+        ...browse,
+        search: `${id}-rank-`,
+        limit: 1,
+        filters: {
+          ...browse.filters,
+          mode: 'full' as const,
+          parts: [
+            {
+              shape: 'flat' as const,
+              quantity: 1,
+            },
+          ],
+        },
+      };
+      const firstPage = await owner.billOfMaterials.search.query(ranked);
+      expect(firstPage.data[0]?.id).toBe(`${id}-rank-33`);
+      const secondPage = await owner.billOfMaterials.search.query({
+        ...ranked,
+        cursor: firstPage.nextCursor,
+      });
+      expect(secondPage.data[0]?.score).toBe(75);
     } finally {
       subscriptions.forEach((subscription) => subscription.unsubscribe());
       stopObservers.forEach((stop) => stop());

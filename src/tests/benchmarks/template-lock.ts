@@ -1,24 +1,18 @@
 import { createTRPCClient, localLink } from '@trpc/client';
 import { mock } from 'bun:test';
-import { Client } from 'pg';
 import superjson from 'superjson';
 
-import { assertRealtimeTestConnections } from '@/tests/utils/realtime-test-db';
+import {
+  assertRealtimeTestConnections,
+  connectRealtimeTestDb,
+} from '@/tests/utils/realtime-test-db';
 
 const testUrl = process.env.REALTIME_TEST_DATABASE_URL;
 if (!testUrl)
   throw new Error(
     'Set REALTIME_TEST_DATABASE_URL to a disposable test database'
   );
-const sql = new Client({ connectionString: testUrl });
-await sql.connect();
-const database = await sql.query<{ name: string }>(
-  'SELECT current_database() AS name'
-);
-if (!database.rows[0]?.name.endsWith('_test')) {
-  await sql.end();
-  throw new Error('The realtime test database name must end with _test');
-}
+const sql = await connectRealtimeTestDb(testUrl);
 process.env.DATABASE_URL = testUrl;
 process.env.DATABASE_URL_UNPOOLED = testUrl;
 try {

@@ -247,6 +247,8 @@ const DESCRIPTIONS: Record<string, string> = {
   // Build plan (bill of materials)
   'GET /bill-of-materials/get':
     "Gets a map's build plan (regions and pieces) and its model assets.",
+  'POST /bill-of-materials/search':
+    "Lists the user's maps with their saved BOM, ranked by how well their building blocks match the search parts.",
   'GET /bill-of-materials/preview':
     "Previews a map's build plan from the raw tile data.",
   'POST /bill-of-materials/save': "Saves a map's build plan.",

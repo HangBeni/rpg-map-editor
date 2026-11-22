@@ -94,6 +94,10 @@ msgstr "{0} regions included"
 msgid "{0} selected"
 msgstr "{0} selected"
 
+#. placeholder {0}: -difference
+msgid "{0} short"
+msgstr "{0} short"
+
 #. placeholder {0}: tokens.length
 msgid "{0} tokens on this cell"
 msgstr "{0} tokens on this cell"
@@ -110,6 +114,10 @@ msgstr "{0}: drag to draw; Shift to erase. Undo/redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift
 msgid "{0}: drag to erase."
 msgstr "{0}: drag to erase."
 
+#. placeholder {0}: formatNumber(map.score, i18n)
+msgid "{0}% compatible"
+msgstr "{0}% compatible"
+
 msgid "{attentionCount} regions need attention"
 msgstr "{attentionCount} regions need attention"
 
@@ -118,6 +126,9 @@ msgstr "{count} cells"
 
 msgid "{days}d {hours}h"
 msgstr "{days}d {hours}h"
+
+msgid "{difference} extra"
+msgstr "{difference} extra"
 
 msgid "{exported} model(s) exported"
 msgstr "{exported} model(s) exported"
@@ -205,6 +216,9 @@ msgstr "Add Ability"
 msgid "Add API key"
 msgstr "Add API key"
 
+msgid "Add block"
+msgstr "Add block"
+
 msgid "Add cells"
 msgstr "Add cells"
 
@@ -241,6 +255,9 @@ msgstr "Add Tag"
 
 msgid "Adding…"
 msgstr "Adding…"
+
+msgid "Adjust the building blocks or visibility to find a match."
+msgstr "Adjust the building blocks or visibility to find a match."
 
 msgid "All"
 msgstr "All"
@@ -357,6 +374,14 @@ msgstr "Audio paused"
 msgid "Audio preview for GM"
 msgstr "Audio preview for GM"
 
+#. placeholder {0}: map.covered
+#. placeholder {1}: map.required
+msgid "Available pieces: {0}/{1}"
+msgstr "Available pieces: {0}/{1}"
+
+msgid "On hand"
+msgstr "On hand"
+
 msgid "Awaiting review"
 msgstr "Awaiting review"
 
@@ -374,6 +399,16 @@ msgstr "Background updated"
 
 msgid "Bill of materials"
 msgstr "Bill of materials"
+
+#. placeholder {0}: i + 1
+msgid "Block {0}"
+msgstr "Block {0}"
+
+msgid "BOM"
+msgstr "BOM"
+
+msgid "BOM view"
+msgstr "BOM view"
 
 msgid "Bonus"
 msgstr "Bonus"
@@ -417,6 +452,9 @@ msgstr "Build region outlines"
 msgid "Build regions"
 msgstr "Build regions"
 
+msgid "Building blocks"
+msgstr "Building blocks"
+
 msgid "Can edit"
 msgstr "Can edit"
 
@@ -428,6 +466,11 @@ msgstr "Cancel"
 
 msgid "Category"
 msgstr "Category"
+
+#. placeholder {0}: x + 1
+#. placeholder {1}: y + 1
+msgid "Cell {0}, {1}"
+msgstr "Cell {0}, {1}"
 
 msgid "cells"
 msgstr "cells"
@@ -545,6 +588,9 @@ msgstr "Choose saved pictures"
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
 
+msgid "Clear"
+msgstr "Clear"
+
 msgid "Clear search"
 msgstr "Clear search"
 
@@ -580,6 +626,9 @@ msgstr "cm high"
 
 msgid "Codes identify region outlines."
 msgstr "Codes identify region outlines."
+
+msgid "Compatibility"
+msgstr "Compatibility"
 
 msgid "Compered to 1 x 1"
 msgstr "Compered to 1 x 1"
@@ -903,6 +952,9 @@ msgstr "Drag to rotate · Scroll to zoom · Right-drag to pan"
 msgid "Draw"
 msgstr "Draw"
 
+msgid "Sketch"
+msgstr "Sketch"
+
 msgid "Draw pixel maps and run live tabletop sessions with your party."
 msgstr "Draw pixel maps and run live tabletop sessions with your party."
 
@@ -995,6 +1047,9 @@ msgstr "English"
 msgid "Enter a valid JSON object"
 msgstr "Enter a valid JSON object"
 
+msgid "Enter a whole quantity between 0 and 100,000."
+msgstr "Enter a whole quantity between 0 and 100,000."
+
 msgid "Enter or blur to apply."
 msgstr "Enter or blur to apply."
 
@@ -1039,6 +1094,9 @@ msgstr "Everything lives in your account in the browser. Maps, token templates, 
 
 msgid "ex.: {example}"
 msgstr "ex.: {example}"
+
+msgid "Exactly enough"
+msgstr "Exactly enough"
 
 msgid "Exclude"
 msgstr "Exclude"
@@ -1170,6 +1228,9 @@ msgstr "Force start"
 
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
+
+msgid "Full build"
+msgstr "Full build"
 
 msgid "Full sheet"
 msgstr "Full sheet"
@@ -1351,6 +1412,12 @@ msgstr "Include"
 
 msgid "Include {name} in parts list"
 msgstr "Include {name} in parts list"
+
+msgid "Include 3D maps"
+msgstr "Include 3D maps"
+
+msgid "Include maps with 3D models"
+msgstr "Include maps with 3D models"
 
 msgid "Included"
 msgstr "Included"
@@ -1566,6 +1633,14 @@ msgstr "Maps"
 msgid "Maps are drawn on a square grid, one cell at a time. Paint tiles with a brush, erase them, and pan or zoom the canvas with a camera that keeps the pixel grid crisp at any scale. The editor works directly on the map, so what you see while preparing is exactly what the table sees while playing."
 msgstr "Maps are drawn on a square grid, one cell at a time. Paint tiles with a brush, erase them, and pan or zoom the canvas with a camera that keeps the pixel grid crisp at any scale. The editor works directly on the map, so what you see while preparing is exactly what the table sees while playing."
 
+msgid "Matches"
+msgstr "Matches"
+
+#. placeholder {0}: map.matched
+#. placeholder {1}: map.lines.length
+msgid "Matching lines: {0}/{1}"
+msgstr "Matching lines: {0}/{1}"
+
 msgid "Media could not be loaded."
 msgstr "Media could not be loaded."
 
@@ -1755,6 +1830,9 @@ msgstr "No fog groups yet. Add one to cover part of this map."
 msgid "No GM helpers yet. Upload a note, picture, or audio file."
 msgstr "No GM helpers yet. Upload a note, picture, or audio file."
 
+msgid "No included building blocks"
+msgstr "No included building blocks"
+
 msgid "No inventory items yet. Add one to get started."
 msgstr "No inventory items yet. Add one to get started."
 
@@ -1796,6 +1874,9 @@ msgstr "No results found."
 
 msgid "No saved audio yet. Upload one from Settings → Assets."
 msgstr "No saved audio yet. Upload one from Settings → Assets."
+
+msgid "No saved BOM"
+msgstr "No saved BOM"
 
 msgid "No saved maps you own or manage."
 msgstr "No saved maps you own or manage."
@@ -1981,6 +2062,9 @@ msgstr "Part"
 
 msgid "Part / dimensions"
 msgstr "Part / dimensions"
+
+msgid "Partial"
+msgstr "Partial"
 
 msgid "Parts grouped by type and dimensions"
 msgstr "Parts grouped by type and dimensions"
@@ -2274,6 +2358,10 @@ msgstr "Remove {name}"
 
 msgid "Remove ability"
 msgstr "Remove ability"
+
+#. placeholder {0}: i + 1
+msgid "Remove block {0}"
+msgstr "Remove block {0}"
 
 msgid "Remove cells"
 msgstr "Remove cells"
@@ -2635,6 +2723,10 @@ msgstr "Settings"
 msgid "Shape"
 msgstr "Shape"
 
+#. placeholder {0}: formatNumber(overlap * 100, i18n)
+msgid "Shape overlap: {0}%"
+msgstr "Shape overlap: {0}%"
+
 msgid "Share"
 msgstr "Share"
 
@@ -2732,6 +2824,9 @@ msgstr "Size"
 
 msgid "Size in cells"
 msgstr "Size in cells"
+
+msgid "Size and rotation can vary."
+msgstr "Size and rotation can vary."
 
 msgid "Small region"
 msgstr "Small region"

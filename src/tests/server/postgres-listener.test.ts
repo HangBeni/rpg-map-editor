@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
-import { Client } from 'pg';
 
-import { assertRealtimeTestConnections } from '@/tests/utils/realtime-test-db';
+import {
+  assertRealtimeTestConnections,
+  connectRealtimeTestDb,
+} from '@/tests/utils/realtime-test-db';
 
 const testUrl = process.env.REALTIME_TEST_DATABASE_URL;
 
@@ -11,15 +13,8 @@ test.skipIf(!testUrl)(
     if (!testUrl) throw new Error('REALTIME_TEST_DATABASE_URL is required');
     const previousUrl = process.env.DATABASE_URL;
     const previousDirectUrl = process.env.DATABASE_URL_UNPOOLED;
-    const client = new Client({ connectionString: testUrl });
-    await client.connect();
+    const client = await connectRealtimeTestDb(testUrl);
     try {
-      const result = await client.query<{ name: string }>(
-        'SELECT current_database() AS name'
-      );
-      if (!result.rows[0]?.name.endsWith('_test'))
-        throw new Error('The realtime test database name must end with _test');
-
       process.env.DATABASE_URL = testUrl;
       process.env.DATABASE_URL_UNPOOLED = testUrl;
       const { dbEnv } = await import('@/utils/db-env');

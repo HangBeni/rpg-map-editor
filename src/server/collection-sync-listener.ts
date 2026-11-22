@@ -2,7 +2,7 @@ import { Client } from 'pg';
 import { z } from 'zod';
 
 import { dbEnv } from '@/utils/db-env';
-import { isRefetchChannel } from '@/utils/refetch-channels';
+import { isRefetchChannel, RefetchChannel } from '@/utils/refetch-channels';
 
 import {
   COLLECTION_RESET_CHANNEL,
@@ -114,6 +114,9 @@ function connectListener() {
         JSON.parse(message.payload ?? '')
       );
       publishCollectionChange(event.channel, event.key);
+      // Dashboard subscribers need only a list invalidation, without a map ID.
+      if (event.channel.endsWith(':buildPlan'))
+        publishCollectionChange(RefetchChannel.bomSearch);
     } catch (error) {
       console.error(
         'Invalid collection sync notification',

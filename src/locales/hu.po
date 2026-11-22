@@ -78,6 +78,10 @@ msgstr "{0} terület beleszámít"
 msgid "{0} selected"
 msgstr "{0} kijelölve"
 
+#. placeholder {0}: -difference
+msgid "{0} short"
+msgstr "{0} db hiányzik"
+
 #. placeholder {0}: tokens.length
 msgid "{0} tokens on this cell"
 msgstr "{0} token ezen a cellán"
@@ -94,6 +98,10 @@ msgstr "{0}: húzással rajzolhatsz, Shift nyomva tartásával törölhetsz. Vis
 msgid "{0}: drag to erase."
 msgstr "{0}: húzás a törléshez."
 
+#. placeholder {0}: formatNumber(map.score, i18n)
+msgid "{0}% compatible"
+msgstr "{0}% egyezés"
+
 msgid "{attentionCount} regions need attention"
 msgstr "{attentionCount} terület figyelmet igényel"
 
@@ -102,6 +110,9 @@ msgstr "{count} mező"
 
 msgid "{days}d {hours}h"
 msgstr "{days}n {hours}ó"
+
+msgid "{difference} extra"
+msgstr "{difference} db többlet"
 
 msgid "{exported} model(s) exported"
 msgstr "{exported} modell exportálva"
@@ -189,6 +200,9 @@ msgstr "Képesség hozzáadása"
 msgid "Add API key"
 msgstr "API kulcs hozzáadása"
 
+msgid "Add block"
+msgstr "Új elem"
+
 msgid "Add cells"
 msgstr "Mezők hozzáadása"
 
@@ -225,6 +239,9 @@ msgstr "Címke hozzáadása"
 
 msgid "Adding…"
 msgstr "Hozzáadás…"
+
+msgid "Adjust the building blocks or visibility to find a match."
+msgstr "Módosítsd az építőelemeket vagy a láthatósági szűrőt."
 
 msgid "All"
 msgstr "Mind"
@@ -341,6 +358,14 @@ msgstr "A hang szüneteltetve"
 msgid "Audio preview for GM"
 msgstr "Hang előnézete a GM számára"
 
+#. placeholder {0}: map.covered
+#. placeholder {1}: map.required
+msgid "Available pieces: {0}/{1}"
+msgstr "Rendelkezésre álló darabok: {0}/{1}"
+
+msgid "On hand"
+msgstr "Készlet"
+
 msgid "Awaiting review"
 msgstr "Ellenőrzésre vár"
 
@@ -358,6 +383,16 @@ msgstr "A háttér frissítve"
 
 msgid "Bill of materials"
 msgstr "Építőelemek jegyzéke"
+
+#. placeholder {0}: i + 1
+msgid "Block {0}"
+msgstr "{0}. elem"
+
+msgid "BOM"
+msgstr "Elemjegyzék"
+
+msgid "BOM view"
+msgstr "Elemjegyzék nézet"
 
 msgid "Bonus"
 msgstr "Bónusz"
@@ -401,6 +436,9 @@ msgstr "Építési területek körvonalai"
 msgid "Build regions"
 msgstr "Építési területek"
 
+msgid "Building blocks"
+msgstr "Építőelemek"
+
 msgid "Can edit"
 msgstr "Szerkesztheti"
 
@@ -412,6 +450,11 @@ msgstr "Mégse"
 
 msgid "Category"
 msgstr "Kategória"
+
+#. placeholder {0}: x + 1
+#. placeholder {1}: y + 1
+msgid "Cell {0}, {1}"
+msgstr "Cella: {0}, {1}"
 
 msgid "cells"
 msgstr "cella"
@@ -529,6 +572,9 @@ msgstr "Válassz mentett képeket"
 msgid "Choose your preferred sign-in method"
 msgstr "Válassza ki a kívánt bejelentkezési módot"
 
+msgid "Clear"
+msgstr "Törlés"
+
 msgid "Clear search"
 msgstr "Keresés törlése"
 
@@ -564,6 +610,9 @@ msgstr "cm magas"
 
 msgid "Codes identify region outlines."
 msgstr "A kódok a régiók körvonalait jelölik."
+
+msgid "Compatibility"
+msgstr "Egyezés"
 
 msgid "Compered to 1 x 1"
 msgstr "Összehasonlítva 1 x 1"
@@ -887,6 +936,9 @@ msgstr "Húzás: forgatás · Görgetés: nagyítás · Jobb gombbal húzás: el
 msgid "Draw"
 msgstr "Rajzolás"
 
+msgid "Sketch"
+msgstr "Vázlat"
+
 msgid "Draw pixel maps and run live tabletop sessions with your party."
 msgstr "Rajzolj pixeles térképeket, és vezess élő szerepjátékokat a csapatoddal."
 
@@ -979,6 +1031,9 @@ msgstr "Angol"
 msgid "Enter a valid JSON object"
 msgstr "Adj meg egy érvényes JSON-objektumot"
 
+msgid "Enter a whole quantity between 0 and 100,000."
+msgstr "Adj meg egy egész darabszámot 0 és 100 000 között."
+
 msgid "Enter or blur to apply."
 msgstr "Alkalmazás: Enter vagy kilépés a mezőből."
 
@@ -1023,6 +1078,9 @@ msgstr "Mindent a saját fiókodban, a böngészőben tárolunk: a térképeket,
 
 msgid "ex.: {example}"
 msgstr "pl.: {example}"
+
+msgid "Exactly enough"
+msgstr "Pontosan elég"
 
 msgid "Exclude"
 msgstr "Kizárás"
@@ -1154,6 +1212,9 @@ msgstr "Indítás mindenképp"
 
 msgid "Forgot your password?"
 msgstr "Elfelejtetted a jelszavad?"
+
+msgid "Full build"
+msgstr "Teljes"
 
 msgid "Full sheet"
 msgstr "Teljes lap"
@@ -1335,6 +1396,12 @@ msgstr "Beszámítás"
 
 msgid "Include {name} in parts list"
 msgstr "{name} beszámítása az elemjegyzékbe"
+
+msgid "Include 3D maps"
+msgstr "3D-s térképekkel együtt"
+
+msgid "Include maps with 3D models"
+msgstr "3D modellt tartalmazó térképek bevonása"
 
 msgid "Included"
 msgstr "Beleszámít"
@@ -1550,6 +1617,14 @@ msgstr "Térképek"
 msgid "Maps are drawn on a square grid, one cell at a time. Paint tiles with a brush, erase them, and pan or zoom the canvas with a camera that keeps the pixel grid crisp at any scale. The editor works directly on the map, so what you see while preparing is exactly what the table sees while playing."
 msgstr "A térképek négyzetrácson készülnek, cellánként. Ecsettel festhetsz csempéket, törölheted őket, és a kamera bármilyen nagyításnál éles marad. A szerkesztő közvetlenül a térképen dolgozik, tehát amit előkészítés közben látsz, az pontosan az, amit a tábla a játék közben is lát."
 
+msgid "Matches"
+msgstr "Egyező építőelemek"
+
+#. placeholder {0}: map.matched
+#. placeholder {1}: map.lines.length
+msgid "Matching lines: {0}/{1}"
+msgstr "Egyező tételek: {0}/{1}"
+
 msgid "Media could not be loaded."
 msgstr "A médiát nem sikerült betölteni."
 
@@ -1739,6 +1814,9 @@ msgstr "Még nincsenek ködcsoportok. Adj hozzá egyet a térkép egy részének
 msgid "No GM helpers yet. Upload a note, picture, or audio file."
 msgstr "Még nincsenek GM-segédletek. Tölts fel egy jegyzetet, képet vagy hangfájlt."
 
+msgid "No included building blocks"
+msgstr "Nincs beszámított építőelem"
+
 msgid "No inventory items yet. Add one to get started."
 msgstr "Még nincsenek felszerelési tárgyak. Adj hozzá egyet a kezdéshez."
 
@@ -1780,6 +1858,9 @@ msgstr "Nincs találat."
 
 msgid "No saved audio yet. Upload one from Settings → Assets."
 msgstr "Még nincsenek mentett hangfájlok. Tölts fel egyet a Beállítások → Eszközök menüpontban."
+
+msgid "No saved BOM"
+msgstr "Nincs mentett elemjegyzék"
 
 msgid "No saved maps you own or manage."
 msgstr "Nincsenek mentett térképek, amelyeket birtokolsz vagy kezelsz."
@@ -1965,6 +2046,9 @@ msgstr "Elem"
 
 msgid "Part / dimensions"
 msgstr "Elem / méretek"
+
+msgid "Partial"
+msgstr "Részleges"
 
 msgid "Parts grouped by type and dimensions"
 msgstr "Elemek típus és méret szerint csoportosítva"
@@ -2258,6 +2342,10 @@ msgstr "{name} eltávolítása"
 
 msgid "Remove ability"
 msgstr "Képesség eltávolítása"
+
+#. placeholder {0}: i + 1
+msgid "Remove block {0}"
+msgstr "{0}. építőelem eltávolítása"
 
 msgid "Remove cells"
 msgstr "Mezők törlése"
@@ -2619,6 +2707,10 @@ msgstr "Beállítások"
 msgid "Shape"
 msgstr "Forma"
 
+#. placeholder {0}: formatNumber(overlap * 100, i18n)
+msgid "Shape overlap: {0}%"
+msgstr "Alaprajzi egyezés: {0}%"
+
 msgid "Share"
 msgstr "Megosztás"
 
@@ -2716,6 +2808,9 @@ msgstr "Méret"
 
 msgid "Size in cells"
 msgstr "Méret mezőkben"
+
+msgid "Size and rotation can vary."
+msgstr "A méret és az irány eltérhet."
 
 msgid "Small region"
 msgstr "Kis régió"
