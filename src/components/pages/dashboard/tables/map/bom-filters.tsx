@@ -206,7 +206,7 @@ export const BomFilterPanel = memo(function BomFilterPanel({
             {filters.parts.map((part, i) => (
               <fieldset
                 key={i}
-                className='relative grid min-w-0 grid-cols-1 items-start gap-2 py-3 before:pointer-events-none before:absolute before:inset-x-0 before:-top-1.5 before:h-px before:bg-border lg:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] lg:gap-x-4 lg:after:pointer-events-none lg:after:absolute lg:after:inset-y-0 lg:after:-start-3 lg:after:w-px lg:after:bg-border'>
+                className='relative grid min-w-0 grid-cols-1 items-start gap-2 py-3 before:pointer-events-none before:absolute before:inset-x-0 before:-top-1.5 before:h-px before:bg-border lg:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] lg:gap-x-4 lg:after:pointer-events-none lg:after:absolute lg:after:inset-y-0 lg:after:-inset-s-3 lg:after:w-px lg:after:bg-border'>
                 <legend className='sr-only'>{t`Block ${i + 1}`}</legend>
                 <span
                   aria-hidden
