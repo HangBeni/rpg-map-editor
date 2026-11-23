@@ -63,7 +63,10 @@ export const auth = betterAuth({
             sql`UPDATE note SET owner_id = ${to} WHERE owner_id = ${from}`
           );
           await tx.execute(
-            sql`UPDATE session_member SET user_id = ${to} WHERE user_id = ${from} ON CONFLICT (session_id, user_id) DO NOTHING`
+            sql`INSERT INTO session_member (session_id, user_id, role, joined_at)
+                SELECT session_id, ${to}, role, joined_at
+                FROM session_member WHERE user_id = ${from}
+                ON CONFLICT (session_id, user_id) DO NOTHING`
           );
         });
       },
