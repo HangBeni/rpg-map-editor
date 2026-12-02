@@ -41,8 +41,12 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
     }
     // Always recheck membership/expiry; a cached session or query parameter grants no access.
     // A guest on a guest link who is not a member of this session sees the onboarding screen.
+    const sessionOptions = trpc.gameSession.get.queryOptions(
+      { sessionId },
+      { staleTime: 0 }
+    );
     const session = await queryClient
-      .query(trpc.gameSession.get.queryOptions({ sessionId }, { staleTime: 0 }))
+      .query(sessionOptions)
       .catch((error: unknown) => {
         const code =
           error instanceof TRPCClientError ? error.data?.code : undefined;
@@ -55,30 +59,63 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
         throw error;
       });
     if (session === undefined) return { guestOnboarding: true };
+    const redirectToSharedMap = () =>
+      redirect({
+        to: '/session/$sessionId',
+        params: { sessionId },
+        search: {},
+        replace: true,
+      });
+    // A GM's bookmarked map may have been removed since the link was copied.
+    const isGm = session.role === 'owner' || session.role === 'gm';
+    if (
+      isGm &&
+      search.map &&
+      session.currentMapId &&
+      !session.maps.some((map) => map.id === search.map)
+    )
+      throw redirectToSharedMap();
     // Hover preloads must not join, renew activity, or change the active-session cookie.
     if (!preload) {
       await joinGameSession({ data: { sessionId } });
       await queryClient.invalidateQueries({ queryKey: ['active-session'] });
     }
     // Only the GM/owner can navigate freely; players and viewers always follow the shared map.
-    const isGm = session.role === 'owner' || session.role === 'gm';
     const mapId = isGm
       ? (search.map ?? session.currentMapId)
       : session.currentMapId;
     if (!mapId || !session.maps.some((map) => map.id === mapId))
       throw new Error('Map does not belong to this session');
 
-    await queryClient.query(
-      trpc.map.getMapById.queryOptions({
-        id: mapId,
-        includeChunks: false,
-      })
-    );
-    if (!preload) {
-      await preloadMapEditorCollections(
-        { mapId, userId: auth.user.id, trpcClient, queryClient, dbClient },
-        isGm
+    try {
+      await queryClient.query(
+        trpc.map.getMapById.queryOptions({
+          id: mapId,
+          includeChunks: false,
+        })
       );
+      if (!preload) {
+        await preloadMapEditorCollections(
+          { mapId, userId: auth.user.id, trpcClient, queryClient, dbClient },
+          isGm
+        );
+      }
+    } catch (error) {
+      const code =
+        error instanceof TRPCClientError ? error.data?.code : undefined;
+      if (
+        isGm &&
+        search.map === mapId &&
+        (code === 'NOT_FOUND' || code === 'FORBIDDEN')
+      ) {
+        const latestSession = await queryClient.query(sessionOptions);
+        if (
+          latestSession.currentMapId &&
+          !latestSession.maps.some((map) => map.id === mapId)
+        )
+          throw redirectToSharedMap();
+      }
+      throw error;
     }
     return { guestOnboarding: false };
   },
@@ -116,7 +153,7 @@ function SessionPage() {
 function SessionContent({ sessionId }: { sessionId: string }) {
   const { t } = useLingui();
   const { trpc, queryClient, dbClient } = Route.useRouteContext();
-  const search = Route.useSearch();
+  const { map: requestedMapId } = Route.useSearch();
   const [sessionToolbarOpen, setSessionToolbarOpen] = useState(false);
   const sessionQuery = useQuery(
     trpc.gameSession.get.queryOptions(
@@ -129,9 +166,11 @@ function SessionContent({ sessionId }: { sessionId: string }) {
 
   const session = sessionQuery.data;
   const isGm = session?.role === 'owner' || session?.role === 'gm';
-  const mapId = isGm
-    ? (search.map ?? session?.currentMapId)
-    : session?.currentMapId;
+  const hasRequestedMap = !!session?.maps.some(
+    (map) => map.id === requestedMapId
+  );
+  const mapId =
+    isGm && hasRequestedMap ? requestedMapId : session?.currentMapId;
   const sync = useCollectionSync({
     mapId: mapId ?? undefined,
     sessionId,

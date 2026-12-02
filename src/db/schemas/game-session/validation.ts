@@ -26,7 +26,7 @@ export const startSessionInputSchema = z.object({
 export const addSessionMapInputSchema = sessionInputSchema.extend({
   sourceMapId,
 });
-export const switchSessionMapInputSchema = sessionInputSchema.extend({
+export const sessionMapInputSchema = sessionInputSchema.extend({
   mapId: z.string().min(1),
 });
 export const inviteSessionInputSchema = sessionInputSchema.extend({

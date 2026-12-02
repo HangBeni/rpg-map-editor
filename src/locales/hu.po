@@ -2333,6 +2333,10 @@ msgstr "{0} eltávolítása"
 msgid "Remove {0} and its outline?"
 msgstr "Törlöd ezt és a körvonalát: {0}?"
 
+#. placeholder {0}: candidate.name
+msgid "Remove {0} from session"
+msgstr "{0} eltávolítása a munkamenetből"
+
 #. placeholder {0}: getPlacedTokenName(deletingToken)
 msgid "Remove {0} from this play map? This cannot be undone."
 msgstr "Eltávolítod {0} ebből a játéktérképből? Ez nem vonható vissza."
@@ -2363,6 +2367,12 @@ msgstr "Csoport eltávolítása"
 msgid "Remove item"
 msgstr "Tárgy eltávolítása"
 
+msgid "Remove map"
+msgstr "Térkép eltávolítása"
+
+msgid "Remove map from session?"
+msgstr "Eltávolítod a térképet a munkamenetből?"
+
 msgid "Remove region"
 msgstr "Terület törlése"
 
@@ -2386,6 +2396,9 @@ msgstr "Token eltávolítása"
 
 msgid "Remove token?"
 msgstr "Token eltávolítása?"
+
+msgid "Removing…"
+msgstr "Eltávolítás…"
 
 msgid "Rename asset"
 msgstr "Eszköz átnevezése"
@@ -2662,6 +2675,9 @@ msgstr "A munkamenet törölve"
 msgid "Session expired"
 msgstr "A munkamenet lejárt"
 
+msgid "Session maps"
+msgstr "A munkamenet térképei"
+
 msgid "Session members"
 msgstr "Munkamenet tagjai"
 
@@ -2718,6 +2734,9 @@ msgstr "Megosztás"
 #. placeholder {0}: tile.name
 msgid "Share {0}"
 msgstr "{0} megosztása"
+
+msgid "Share another map before removing this one"
+msgstr "A térkép eltávolítása előtt ossz meg egy másik térképet"
 
 msgid "Share map"
 msgstr "Térkép megosztása"
@@ -2978,6 +2997,10 @@ msgstr "Ez a jelenlegi felhasználónéved"
 
 msgid "This media is still in use"
 msgstr "Ez a média még használatban van"
+
+#. placeholder {0}: removeTarget.name
+msgid "This permanently deletes the session copy of {0} and any changes made to it."
+msgstr "A(z) {0} térkép munkamenetbeli másolata az összes rajta végzett módosítással együtt végleg törlődik."
 
 msgid "This profile picture cannot be edited"
 msgstr "Ezt a profilképet nem lehet szerkeszteni"

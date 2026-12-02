@@ -2349,6 +2349,10 @@ msgstr "Remove {0}"
 msgid "Remove {0} and its outline?"
 msgstr "Remove {0} and its outline?"
 
+#. placeholder {0}: candidate.name
+msgid "Remove {0} from session"
+msgstr "Remove {0} from session"
+
 #. placeholder {0}: getPlacedTokenName(deletingToken)
 msgid "Remove {0} from this play map? This cannot be undone."
 msgstr "Remove {0} from this play map? This cannot be undone."
@@ -2379,6 +2383,12 @@ msgstr "Remove group"
 msgid "Remove item"
 msgstr "Remove item"
 
+msgid "Remove map"
+msgstr "Remove map"
+
+msgid "Remove map from session?"
+msgstr "Remove map from session?"
+
 msgid "Remove region"
 msgstr "Remove region"
 
@@ -2402,6 +2412,9 @@ msgstr "Remove token"
 
 msgid "Remove token?"
 msgstr "Remove token?"
+
+msgid "Removing…"
+msgstr "Removing…"
 
 msgid "Rename asset"
 msgstr "Rename asset"
@@ -2678,6 +2691,9 @@ msgstr "Session deleted"
 msgid "Session expired"
 msgstr "Session expired"
 
+msgid "Session maps"
+msgstr "Session maps"
+
 msgid "Session members"
 msgstr "Session members"
 
@@ -2734,6 +2750,9 @@ msgstr "Share"
 #. placeholder {0}: tile.name
 msgid "Share {0}"
 msgstr "Share {0}"
+
+msgid "Share another map before removing this one"
+msgstr "Share another map before removing this one"
 
 msgid "Share map"
 msgstr "Share map"
@@ -2994,6 +3013,10 @@ msgstr "This is your current username"
 
 msgid "This media is still in use"
 msgstr "This media is still in use"
+
+#. placeholder {0}: removeTarget.name
+msgid "This permanently deletes the session copy of {0} and any changes made to it."
+msgstr "This permanently deletes the session copy of {0} and any changes made to it."
 
 msgid "This profile picture cannot be edited"
 msgstr "This profile picture cannot be edited"

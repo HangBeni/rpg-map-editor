@@ -3,11 +3,12 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { ulid } from 'ulidx';
 
-import { db } from '@/db';
+import { db, type DbTransaction } from '@/db';
 import { resolveSessionAccess } from '@/db/access';
 import { retrySerializationFailure } from '@/db/retry';
 import {
   gameSession,
+  gmHelperNote,
   gmSessionCue,
   map,
   mapMember,
@@ -21,10 +22,10 @@ import {
   revokeSessionInputSchema,
   sessionInputSchema,
   sessionGuestAccessInputSchema,
+  sessionMapInputSchema,
   sessionTileVisibilityInputSchema,
   setSessionRoleInputSchema,
   startSessionInputSchema,
-  switchSessionMapInputSchema,
 } from '@/db/schemas/game-session/validation';
 import { lockSession, requireSessionAccess } from '@/db/session-access';
 import { deleteGameSession } from '@/db/session-cleanup';
@@ -254,6 +255,71 @@ export const gameSessionRouter = router({
       );
       return result;
     }),
+  removeMap: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Game Session'],
+        method: 'POST',
+        path: '/game-session/remove-map',
+      },
+    })
+    .input(sessionMapInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      const { sessionId, mapId } = input;
+      const assets = await db.transaction(async (tx) => {
+        const { session } = await lockSession(
+          tx,
+          sessionId,
+          ctx.auth.user.id,
+          true
+        );
+        if (!session.currentMapId || session.currentMapId === mapId)
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: ctx.i18n.t(
+              msg`Share another map before removing this one`
+            ),
+          });
+
+        const target = and(
+          eq(map.id, mapId),
+          eq(map.sessionId, sessionId),
+          eq(map.kind, 'play')
+        );
+        const [playMap] = await tx
+          .select({ id: map.id })
+          .from(map)
+          .where(target);
+        if (!playMap)
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: ctx.i18n.t(msg`Map does not belong to this session`),
+          });
+
+        const helpers = await tx
+          .select({
+            assetId: gmHelperNote.assetId,
+            imageAssetIds: gmHelperNote.imageAssetIds,
+          })
+          .from(gmHelperNote)
+          .where(eq(gmHelperNote.mapId, mapId));
+        const cueAssets = await clearSessionMapCues(
+          tx,
+          sessionId,
+          session.currentMapId,
+          mapId
+        );
+        await tx.delete(map).where(target);
+        return new Set([
+          ...cueAssets,
+          ...helpers.flatMap(({ assetId, imageAssetIds }) => [
+            assetId,
+            ...imageAssetIds,
+          ]),
+        ]);
+      });
+      await Promise.all([...assets].map(removeUnusedGmHelperAsset));
+    }),
   switchMap: protectedProcedure
     .meta({
       openapi: {
@@ -262,7 +328,7 @@ export const gameSessionRouter = router({
         path: '/game-session/switch-map',
       },
     })
-    .input(switchSessionMapInputSchema)
+    .input(sessionMapInputSchema)
     .mutation(async ({ ctx, input }) => {
       const result = await db.transaction(async (tx) => {
         // Only the GM/owner can move the shared map; this is what moves players.
@@ -287,35 +353,15 @@ export const gameSessionRouter = router({
             code: 'BAD_REQUEST',
             message: ctx.i18n.t(msg`Map does not belong to this session`),
           });
-        const previousAssets =
+        const assets =
           session.currentMapId !== target.id
-            ? await tx
-                .select({ id: gmSessionCue.assetId })
-                .from(gmSessionCue)
-                .where(eq(gmSessionCue.sessionId, input.sessionId))
+            ? await clearSessionMapCues(tx, input.sessionId, target.id)
             : [];
-        if (session.currentMapId !== target.id) {
-          await tx
-            .update(gmSessionCue)
-            .set({
-              kind: 'cleared',
-              status: 'cleared',
-              helperNoteId: null,
-              textBody: null,
-              assetId: null,
-              altText: null,
-              positionMs: 0,
-              startedAt: null,
-              updatedAt: sql`statement_timestamp()`,
-              revision: sql`${gmSessionCue.revision} + 1`,
-            })
-            .where(eq(gmSessionCue.sessionId, input.sessionId));
-        }
         await tx
           .update(gameSession)
           .set({ currentMapId: target.id })
           .where(eq(gameSession.id, input.sessionId));
-        return { mapId: target.id, assets: previousAssets.map(({ id }) => id) };
+        return { mapId: target.id, assets };
       });
       await Promise.all(result.assets.map(removeUnusedGmHelperAsset));
       return { mapId: result.mapId };
@@ -604,6 +650,48 @@ export const gameSessionRouter = router({
       return { userId };
     }),
 });
+
+async function clearSessionMapCues(
+  tx: DbTransaction,
+  sessionId: string,
+  sharedMapId: string,
+  removedMapId?: string
+) {
+  const target = and(
+    eq(gmSessionCue.sessionId, sessionId),
+    removedMapId ? eq(gmSessionCue.mapId, removedMapId) : undefined
+  );
+  const previous = await tx
+    .select({
+      assetId: gmSessionCue.assetId,
+      imageAssetIds: gmSessionCue.imageAssetIds,
+    })
+    .from(gmSessionCue)
+    .where(target);
+  // Keep the slot's revision monotonic when the old map is deleted.
+  await tx
+    .update(gmSessionCue)
+    .set({
+      mapId: sharedMapId,
+      kind: 'cleared',
+      status: 'cleared',
+      helperNoteId: null,
+      textBody: null,
+      assetId: null,
+      imageAssetIds: [],
+      imageIndex: 0,
+      altText: null,
+      positionMs: 0,
+      startedAt: null,
+      updatedAt: sql`statement_timestamp()`,
+      revision: sql`${gmSessionCue.revision} + 1`,
+    })
+    .where(target);
+  return previous.flatMap(({ assetId, imageAssetIds }) => [
+    assetId,
+    ...imageAssetIds,
+  ]);
+}
 
 const gameSessionColumns = {
   id: gameSession.id,
