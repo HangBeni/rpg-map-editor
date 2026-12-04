@@ -4,7 +4,6 @@ import { cleanupInactiveMapCollections } from '@/collections/map-editor';
 import { getMapNotesCollection } from '@/collections/notes';
 import { getMapTokenInstancesCollection } from '@/collections/token-instances';
 import { getMapTokenTemplateReferencesCollection } from '@/collections/token-template-references';
-import { getTokenTemplatesCollection } from '@/collections/token-templates';
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import MapEditor from '@/components/pages/map/editor';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
@@ -21,16 +20,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
       throw redirect({ to: '/login' });
     }
 
-    if (id === '_new') {
-      if (!preload) {
-        await getTokenTemplatesCollection({
-          trpcClient,
-          queryClient,
-          userId: auth.user.id,
-        }).preload();
-      }
-      return;
-    }
+    if (id === '_new') return;
 
     const selectedMap = await queryClient.query(
       trpc.map.getMapById.queryOptions({ id, includeChunks: false })
@@ -47,12 +37,6 @@ export const Route = createFileRoute('/_protected/map/$id')({
       });
     }
 
-    const tokenTemplatesCollection = getTokenTemplatesCollection({
-      trpcClient,
-      queryClient,
-      userId: auth.user.id,
-    });
-
     const collectionOptions = {
       mapId: id,
       trpcClient,
@@ -67,7 +51,6 @@ export const Route = createFileRoute('/_protected/map/$id')({
       getMapTokenTemplateReferencesCollection(collectionOptions);
 
     await Promise.all([
-      tokenTemplatesCollection.preload(),
       notesCollection.preload(),
       tokenInstancesCollection.preload(),
       tokenTemplateReferencesCollection.preload(),
@@ -88,14 +71,12 @@ export const Route = createFileRoute('/_protected/map/$id')({
   loader: ({ params: { id } }) => ({ newMap: id === '_new', id }),
   onEnter: async ({ context: { auth }, params: { id } }) => {
     await cleanupInactiveMapCollections(
-      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined,
-      auth?.user.id
+      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined
     );
   },
   onStay: async ({ context: { auth }, params: { id } }) => {
     await cleanupInactiveMapCollections(
-      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined,
-      auth?.user.id
+      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined
     );
   },
   onLeave: async () => {

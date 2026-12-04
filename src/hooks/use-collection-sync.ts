@@ -98,6 +98,9 @@ export function useCollectionSync({
         );
       }
     }
+    if (matches(RefetchChannel.tokenTemplateList)) {
+      invalidate(trpc.tokenTemplate.list.pathKey());
+    }
     if (matches(RefetchChannel.tileLibrary)) {
       invalidate(trpc.tileDefinition.list.pathKey());
       invalidate(trpc.tileDefinition.sharedWith.pathKey());

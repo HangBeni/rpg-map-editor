@@ -141,10 +141,7 @@ function SessionContent({ sessionId }: { sessionId: string }) {
       return;
     }
     if (mapId && auth)
-      cleanupInactiveMapCollections(
-        { mapId, userId: auth.user.id },
-        auth.user.id
-      );
+      cleanupInactiveMapCollections({ mapId, userId: auth.user.id });
   }, [mapId, auth, sessionQuery.isError, joinError]);
 
   if (sessionQuery.isError || joinError)

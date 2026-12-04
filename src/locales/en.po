@@ -2402,6 +2402,9 @@ msgstr "Token details"
 msgid "Token ID"
 msgstr "Token ID"
 
+msgid "Token library could not be loaded."
+msgstr "Token library could not be loaded."
+
 msgid "Token not found"
 msgstr "Token not found"
 

@@ -10,6 +10,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 import { cn } from '@/utils';
@@ -130,10 +131,22 @@ function getTokenTemplateGroups(templates: TokenTemplateWithAsset[]) {
 }
 export default function TokenContentLibary({
   canPlaceToken,
+  hasNextPage,
+  isError,
+  isFetching,
+  isLoading,
+  onLoadMore,
+  onRetry,
   onSelectTemplate,
   templates,
 }: {
   canPlaceToken: boolean;
+  hasNextPage: boolean;
+  isError: boolean;
+  isFetching: boolean;
+  isLoading: boolean;
+  onLoadMore: () => void;
+  onRetry: () => void;
   onSelectTemplate?: (templateId: string) => void;
   templates: TokenTemplateWithAsset[];
 }) {
@@ -154,9 +167,14 @@ export default function TokenContentLibary({
       </div>
       <ScrollArea className='min-h-0 flex-1'>
         <div className='space-y-2 p-3'>
-          {categoryGroups.length === 0 ? (
+          {isLoading ? (
+            <div role='status'>
+              <EmptyPanelText>{t`Loading...`}</EmptyPanelText>
+            </div>
+          ) : !isError && categoryGroups.length === 0 ? (
             <EmptyPanelText>{t`No tokens found.`}</EmptyPanelText>
-          ) : (
+          ) : null}
+          {categoryGroups.length > 0 && (
             <Accordion className='space-y-2' type='multiple'>
               {categoryGroups.map((item) => (
                 <AccordionItem
@@ -191,6 +209,29 @@ export default function TokenContentLibary({
                 </AccordionItem>
               ))}
             </Accordion>
+          )}
+          {isError ? (
+            <div role='alert' className='space-y-2 text-sm text-destructive'>
+              <p>{t`Token library could not be loaded.`}</p>
+              <Button
+                type='button'
+                variant='outline'
+                disabled={isFetching}
+                onClick={onRetry}>
+                {t`Retry`}
+              </Button>
+            </div>
+          ) : (
+            hasNextPage && (
+              <Button
+                className='w-full'
+                type='button'
+                variant='outline'
+                disabled={isFetching}
+                onClick={onLoadMore}>
+                {isFetching ? t`Loading...` : t`Load more`}
+              </Button>
+            )
           )}
         </div>
       </ScrollArea>

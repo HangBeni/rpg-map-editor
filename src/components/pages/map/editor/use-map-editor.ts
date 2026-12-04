@@ -37,6 +37,7 @@ import {
 import type { MapAreaBounds } from '../canvas/map-canvas-area';
 import { useMapFog } from '../fog/use-map-fog';
 import { useMapGmHelpers } from '../notes/use-map-gm-helpers';
+import type { DraggablesSidebarTab } from './draggables-library';
 
 export interface MapEditorProps {
   map?: MapWithChunks | undefined;
@@ -149,6 +150,8 @@ export function useMapEditor({
     string | null
   >(null);
   const [tokenLibraryOpen, setTokenLibraryOpen] = useState(false);
+  const [libraryTab, setLibraryTab] = useState<DraggablesSidebarTab>('tokens');
+  const activeLibraryTab = playMode ? 'tokens' : libraryTab;
   const canceledDrag = useRef(false);
 
   const dragHover = useMapDragHover();
@@ -166,10 +169,14 @@ export function useMapEditor({
     isTokenDataError,
     isTokenDataLoading,
     tokenInstancesCollection,
-    tokenTemplates,
+    tokenLibrary,
     tokenTemplatesById,
     tokens: allTokens,
-  } = useMapEditorData({ map, newMap });
+  } = useMapEditorData({
+    map,
+    newMap,
+    loadTokenLibrary: tokenLibraryOpen && activeLibraryTab === 'tokens',
+  });
 
   const tokens = useMemo(
     () =>
@@ -272,6 +279,7 @@ export function useMapEditor({
     userId: auth?.user.id,
   });
   const tileLibraryProps = {
+    activeTab: activeLibraryTab,
     background: !newMap && map && canWrite ? { map } : undefined,
     canPlaceToken,
     canPaint: canWrite,
@@ -302,6 +310,7 @@ export function useMapEditor({
       setTool('select');
       setTokenLibraryOpen(false);
     },
+    onTabChange: setLibraryTab,
     onUploadTileAsset: handleUploadTileAsset,
     onUpdateTile: handleUpdateTile,
     isError: tileDefinitionsQuery.isError,
@@ -312,7 +321,7 @@ export function useMapEditor({
     open: tokenLibraryOpen,
     search,
     setSearch,
-    templates: tokenTemplates,
+    tokenLibrary,
     tiles: tileDefinitions,
   };
   const editingToken = useMemo(
