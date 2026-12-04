@@ -1,7 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { preloadMapEditorCollections } from '@/collections/map-editor';
-import { getTokenTemplatesCollection } from '@/collections/token-templates';
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import MapEditor from '@/components/pages/map/editor';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
@@ -17,17 +16,7 @@ export const Route = createFileRoute('/_protected/map/$id')({
       throw redirect({ to: '/login' });
     }
 
-    if (id === '_new') {
-      if (!preload) {
-        await getTokenTemplatesCollection({
-          trpcClient,
-          queryClient,
-          dbClient,
-          userId: auth.user.id,
-        }).preload();
-      }
-      return;
-    }
+    if (id === '_new') return;
 
     const selectedMap = await queryClient.query(
       trpc.map.getMapById.queryOptions({ id, includeChunks: false })

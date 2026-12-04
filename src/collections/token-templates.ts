@@ -8,11 +8,7 @@ import type { AppRouter } from '@/trpc/routers';
 
 import { templateCollectionKey } from './query-keys';
 
-/**
- * Without mapId, loads the user's available token library. With mapId, loads
- * templates referenced by that map, including ones outside the user's library.
- * Each source keeps its own collection and query cache key.
- */
+/** Templates referenced by this map, including ones outside the user's library. */
 export function getTokenTemplatesCollection({
   trpcClient,
   queryClient,
@@ -24,7 +20,7 @@ export function getTokenTemplatesCollection({
   queryClient: QueryClient;
   dbClient: DbClient;
   userId: string;
-  mapId?: string;
+  mapId: string;
 }) {
   const queryKey = templateCollectionKey(userId, mapId);
   return dbClient.collection(
@@ -33,14 +29,10 @@ export function getTokenTemplatesCollection({
         queryKey,
         queryClient,
         queryFn: ({ signal }) =>
-          mapId === undefined
-            ? trpcClient.tokenTemplate.listForEditor.query(undefined, {
-                signal,
-              })
-            : trpcClient.tokenTemplate.listReferencedByMap.query(
-                { mapId },
-                { signal }
-              ),
+          trpcClient.tokenTemplate.listReferencedByMap.query(
+            { mapId },
+            { signal }
+          ),
         gcTime: 0,
         staleTime: Infinity,
         refetchOnWindowFocus: false,

@@ -95,10 +95,13 @@ export const Route = createFileRoute('/_protected/session/$sessionId')({
         })
       );
       if (!preload) {
-        await preloadMapEditorCollections(
-          { mapId, userId: auth.user.id, trpcClient, queryClient, dbClient },
-          isGm
-        );
+        await preloadMapEditorCollections({
+          mapId,
+          userId: auth.user.id,
+          trpcClient,
+          queryClient,
+          dbClient,
+        });
       }
     } catch (error) {
       const code =

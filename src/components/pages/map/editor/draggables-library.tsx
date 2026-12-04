@@ -1,22 +1,21 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
 
 import { MapBackgroundPanel } from '@/components/pages/map/tiles/map-background-panel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
-import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 
 import { TileLibraryContent } from '../tiles/tile-content';
 import TokenContentLibary from '../tokens/token-content-libary';
 import { EditorSidePanel } from './editor-sidebar';
 
-type DraggablesSidebarTabs = 'background' | 'tiles' | 'tokens';
+export type DraggablesSidebarTab = 'background' | 'tiles' | 'tokens';
 
 export function DraggablesSidebar(
   props: Omit<
     React.ComponentProps<typeof TileLibraryContent>,
     'className' | 'scrollAreaClassName'
   > & {
+    activeTab: DraggablesSidebarTab;
     playMode?: boolean;
     background?: {
       map: MapWithChunks;
@@ -24,27 +23,31 @@ export function DraggablesSidebar(
     canPlaceToken: boolean;
     onOpenChange?: (open: boolean) => void;
     onSelectTokenTemplate?: (templateId: string) => void;
+    onTabChange: (tab: DraggablesSidebarTab) => void;
     open?: boolean;
-    templates: TokenTemplateWithAsset[];
+    tokenLibrary: Omit<
+      React.ComponentProps<typeof TokenContentLibary>,
+      'canPlaceToken' | 'onSelectTemplate'
+    >;
   }
 ) {
   const { t } = useLingui();
-  const [activeTab, setActiveTab] = useState<DraggablesSidebarTabs>('tokens');
-
-  const baseTabs: { label: string; value: DraggablesSidebarTabs }[] = [
+  const baseTabs: { label: string; value: DraggablesSidebarTab }[] = [
     { label: t`Visible tiles`, value: 'tiles' },
     { label: t`Tokens`, value: 'tokens' },
     { label: t`Background`, value: 'background' },
   ];
 
   const {
+    activeTab,
     playMode = false,
     background,
     canPlaceToken,
     onOpenChange,
     onSelectTokenTemplate,
+    onTabChange,
     open,
-    templates,
+    tokenLibrary,
     ...tileLibraryProps
   } = props;
 
@@ -58,8 +61,8 @@ export function DraggablesSidebar(
       widthClassName='w-92'>
       <Tabs
         className='min-h-0 flex-1'
-        onValueChange={(tab) => setActiveTab(tab as DraggablesSidebarTabs)}
-        value={playMode ? 'tokens' : activeTab}>
+        onValueChange={(tab) => onTabChange(tab as DraggablesSidebarTab)}
+        value={activeTab}>
         <TabsList className='w-full flex-wrap rounded-none *:min-w-max group-data-[orientation=horizontal]/tabs:h-auto'>
           {baseTabs
             .filter((tab) => !playMode || tab.value === 'tokens')
@@ -87,7 +90,7 @@ export function DraggablesSidebar(
           <TokenContentLibary
             canPlaceToken={canPlaceToken}
             onSelectTemplate={onSelectTokenTemplate}
-            templates={templates}
+            {...tokenLibrary}
           />
         </TabsContent>
       </Tabs>

@@ -3071,6 +3071,9 @@ msgstr "Token adatai"
 msgid "Token ID"
 msgstr "Tokenazonosító"
 
+msgid "Token library could not be loaded."
+msgstr "A tokensablonok betöltése nem sikerült."
+
 msgid "Token not found"
 msgstr "Token nem található"
 
