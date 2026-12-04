@@ -358,14 +358,6 @@ msgstr "A hang szüneteltetve"
 msgid "Audio preview for GM"
 msgstr "Hang előnézete a GM számára"
 
-#. placeholder {0}: map.covered
-#. placeholder {1}: map.required
-msgid "Available pieces: {0}/{1}"
-msgstr "Rendelkezésre álló darabok: {0}/{1}"
-
-msgid "On hand"
-msgstr "Készlet"
-
 msgid "Awaiting review"
 msgstr "Ellenőrzésre vár"
 
@@ -935,9 +927,6 @@ msgstr "Húzás: forgatás · Görgetés: nagyítás · Jobb gombbal húzás: el
 
 msgid "Draw"
 msgstr "Rajzolás"
-
-msgid "Sketch"
-msgstr "Vázlat"
 
 msgid "Draw pixel maps and run live tabletop sessions with your party."
 msgstr "Rajzolj pixeles térképeket, és vezess élő szerepjátékokat a csapatoddal."
@@ -1617,14 +1606,6 @@ msgstr "Térképek"
 msgid "Maps are drawn on a square grid, one cell at a time. Paint tiles with a brush, erase them, and pan or zoom the canvas with a camera that keeps the pixel grid crisp at any scale. The editor works directly on the map, so what you see while preparing is exactly what the table sees while playing."
 msgstr "A térképek négyzetrácson készülnek, cellánként. Ecsettel festhetsz csempéket, törölheted őket, és a kamera bármilyen nagyításnál éles marad. A szerkesztő közvetlenül a térképen dolgozik, tehát amit előkészítés közben látsz, az pontosan az, amit a tábla a játék közben is lát."
 
-msgid "Matches"
-msgstr "Egyező építőelemek"
-
-#. placeholder {0}: map.matched
-#. placeholder {1}: map.lines.length
-msgid "Matching lines: {0}/{1}"
-msgstr "Egyező tételek: {0}/{1}"
-
 msgid "Media could not be loaded."
 msgstr "A médiát nem sikerült betölteni."
 
@@ -1937,6 +1918,9 @@ msgstr "Legrégebbi"
 #. placeholder {0}: session.currentMapName
 msgid "on {0}"
 msgstr "itt: {0}"
+
+msgid "On hand"
+msgstr "Készlet"
 
 msgid "One or more users no longer exist"
 msgstr "Egy vagy több felhasználó már nem létezik"
@@ -2825,11 +2809,14 @@ msgstr "Kijelentkezés után az újracsatlakozás új vendégazonosságot hoz l�
 msgid "Size"
 msgstr "Méret"
 
+msgid "Size and rotation can vary."
+msgstr "A méret és az irány eltérhet."
+
 msgid "Size in cells"
 msgstr "Méret mezőkben"
 
-msgid "Size and rotation can vary."
-msgstr "A méret és az irány eltérhet."
+msgid "Sketch"
+msgstr "Vázlat"
 
 msgid "Small region"
 msgstr "Kis régió"

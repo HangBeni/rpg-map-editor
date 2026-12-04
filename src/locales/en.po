@@ -374,14 +374,6 @@ msgstr "Audio paused"
 msgid "Audio preview for GM"
 msgstr "Audio preview for GM"
 
-#. placeholder {0}: map.covered
-#. placeholder {1}: map.required
-msgid "Available pieces: {0}/{1}"
-msgstr "Available pieces: {0}/{1}"
-
-msgid "On hand"
-msgstr "On hand"
-
 msgid "Awaiting review"
 msgstr "Awaiting review"
 
@@ -951,9 +943,6 @@ msgstr "Drag to rotate · Scroll to zoom · Right-drag to pan"
 
 msgid "Draw"
 msgstr "Draw"
-
-msgid "Sketch"
-msgstr "Sketch"
 
 msgid "Draw pixel maps and run live tabletop sessions with your party."
 msgstr "Draw pixel maps and run live tabletop sessions with your party."
@@ -1633,14 +1622,6 @@ msgstr "Maps"
 msgid "Maps are drawn on a square grid, one cell at a time. Paint tiles with a brush, erase them, and pan or zoom the canvas with a camera that keeps the pixel grid crisp at any scale. The editor works directly on the map, so what you see while preparing is exactly what the table sees while playing."
 msgstr "Maps are drawn on a square grid, one cell at a time. Paint tiles with a brush, erase them, and pan or zoom the canvas with a camera that keeps the pixel grid crisp at any scale. The editor works directly on the map, so what you see while preparing is exactly what the table sees while playing."
 
-msgid "Matches"
-msgstr "Matches"
-
-#. placeholder {0}: map.matched
-#. placeholder {1}: map.lines.length
-msgid "Matching lines: {0}/{1}"
-msgstr "Matching lines: {0}/{1}"
-
 msgid "Media could not be loaded."
 msgstr "Media could not be loaded."
 
@@ -1953,6 +1934,9 @@ msgstr "Oldest"
 #. placeholder {0}: session.currentMapName
 msgid "on {0}"
 msgstr "on {0}"
+
+msgid "On hand"
+msgstr "On hand"
 
 msgid "One or more users no longer exist"
 msgstr "One or more users no longer exist"
@@ -2841,11 +2825,14 @@ msgstr "Signing out and rejoining creates a new guest identity."
 msgid "Size"
 msgstr "Size"
 
+msgid "Size and rotation can vary."
+msgstr "Size and rotation can vary."
+
 msgid "Size in cells"
 msgstr "Size in cells"
 
-msgid "Size and rotation can vary."
-msgstr "Size and rotation can vary."
+msgid "Sketch"
+msgstr "Sketch"
 
 msgid "Small region"
 msgstr "Small region"
