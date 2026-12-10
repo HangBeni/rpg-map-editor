@@ -113,13 +113,16 @@ export function TokenImportDialog({
   const fileRead = useRef(0);
   const submitting = useRef(false);
   const uploadedPortraits = useRef(
-    new Map<number, { source: string | File; id: string }>()
+    new Map<string, { source: string | File; id: string }>()
   );
   const [open, setOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [source, setSource] = useState('catalog');
   const [portraitChoices, setPortraitChoices] = useState<
     Partial<Record<number, string | File | null>>
+  >({});
+  const [inventoryPortraitChoices, setInventoryPortraitChoices] = useState<
+    Partial<Record<string, string | null>>
   >({});
   const [importState, setImportState] = useState<ImportState>({
     status: 'idle',
@@ -133,6 +136,7 @@ export function TokenImportDialog({
     setImportState({ status: 'idle' });
     uploadedPortraits.current.clear();
     setPortraitChoices({});
+    setInventoryPortraitChoices({});
   };
 
   const { mutateAsync } = useMutation(
@@ -146,6 +150,7 @@ export function TokenImportDialog({
   ) => {
     uploadedPortraits.current.clear();
     setPortraitChoices({});
+    setInventoryPortraitChoices({});
     const parsed = parseTokenImport(json);
     if (!parsed.ok) {
       const errors = {
@@ -221,6 +226,16 @@ export function TokenImportDialog({
         );
       })
     : [];
+  const inventoryPortraits = preview
+    ? preview.templates.map((entry, index) =>
+        entry.metadata.inventory.map((_, itemIndex) => {
+          const choice = inventoryPortraitChoices[`${index}:${itemIndex}`];
+          return choice !== undefined
+            ? choice
+            : (entry.inventoryPortraits?.[itemIndex]?.portraitData ?? null);
+        })
+      )
+    : [];
   const error =
     importState.status === 'error' ? importState.message : undefined;
 
@@ -233,35 +248,56 @@ export function TokenImportDialog({
     submitting.current = true;
     setIsPending(true);
     try {
-      const iconAssetIds: string[] = [];
-      for (const [index, portrait] of portraits.entries()) {
-        const entry = preview.templates[index];
-        if (!entry || !portrait) {
-          iconAssetIds.push('');
-          continue;
-        }
-        const uploaded = uploadedPortraits.current.get(index);
-        if (uploaded?.source === portrait) {
-          iconAssetIds.push(uploaded.id);
-          continue;
-        }
+      const uploadPortrait = async (
+        key: string,
+        portrait: string | File | null,
+        name: string
+      ) => {
+        if (!portrait) return '';
+        const uploaded = uploadedPortraits.current.get(key);
+        if (uploaded?.source === portrait) return uploaded.id;
         try {
-          const file = await getPortraitFile(portrait, entry.name);
+          const file = await getPortraitFile(portrait, name);
           const data = new FormData();
           data.set('file', file);
           data.set('folder', 'tokens');
-          data.set('name', entry.name);
+          data.set('name', name);
           const { id } = await uploadAsset({ data });
-          uploadedPortraits.current.set(index, { source: portrait, id });
-          iconAssetIds.push(id);
+          uploadedPortraits.current.set(key, { source: portrait, id });
+          return id;
         } catch (cause) {
-          throw new Error(t`Could not save the portrait for ${entry.name}.`, {
+          throw new Error(t`Could not save the portrait for ${name}.`, {
             cause,
           });
         }
+      };
+      const iconAssetIds: string[] = [];
+      const inventoryIconAssetIds: string[][] = [];
+      for (const [index, entry] of preview.templates.entries()) {
+        iconAssetIds.push(
+          await uploadPortrait(
+            String(index),
+            portraits[index] ?? null,
+            entry.name
+          )
+        );
+        const itemPortraitIds: string[] = [];
+        for (const [itemIndex, item] of entry.metadata.inventory.entries()) {
+          itemPortraitIds.push(
+            await uploadPortrait(
+              `${index}:${itemIndex}`,
+              inventoryPortraits[index]?.[itemIndex] ?? null,
+              item.name
+            )
+          );
+        }
+        inventoryIconAssetIds.push(itemPortraitIds);
       }
       const hasPortraits = iconAssetIds.some((id) => !!id);
-      if (hasPortraits) {
+      const hasInventoryPortraits = inventoryIconAssetIds.some((ids) =>
+        ids.some((id) => !!id)
+      );
+      if (hasPortraits || hasInventoryPortraits) {
         void queryClient.invalidateQueries({
           queryKey: trpc.asset.list.pathKey(),
         });
@@ -284,6 +320,9 @@ export function TokenImportDialog({
         json: preview.json,
         requestId: preview.requestId,
         iconAssetIds: hasPortraits ? iconAssetIds : undefined,
+        inventoryIconAssetIds: hasInventoryPortraits
+          ? inventoryIconAssetIds
+          : undefined,
       });
       void queryClient.invalidateQueries({
         queryKey: trpc.tokenTemplate.list.pathKey(),
@@ -417,6 +456,13 @@ export function TokenImportDialog({
               catalogPortraitUrl={preview.catalogPortraitUrl}
               itemsOnly={!!onImportItems}
               portraits={portraits}
+              inventoryPortraits={inventoryPortraits}
+              onChangeInventoryPortrait={(index, itemIndex, portrait) => {
+                setInventoryPortraitChoices((current) => ({
+                  ...current,
+                  [`${index}:${itemIndex}`]: portrait,
+                }));
+              }}
               onChangePortrait={(index, file) => {
                 setPortraitChoices((current) => ({
                   ...current,

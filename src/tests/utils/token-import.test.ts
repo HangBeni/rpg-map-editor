@@ -276,6 +276,44 @@ test('prepares embedded and linked portraits without exposing unidentified item 
   expect(templates[2]?.portraitData).toBeUndefined();
 });
 
+test('preserves Foundry inventory portraits at their imported inventory positions', () => {
+  const image = 'data:image/png;base64,iVBORw0KGgo=';
+  const { templates } = preview({
+    name: 'Guide',
+    type: 'character',
+    system: {},
+    items: [
+      { name: 'Scout', type: 'class', img: image, system: { levels: 1 } },
+      { name: 'Lamp', type: 'equipment', img: image, system: { quantity: 2 } },
+      { name: 'Signal', type: 'feat', img: image, system: {} },
+      {
+        name: 'Relic',
+        type: 'loot',
+        img: image,
+        system: { identified: false },
+      },
+      { name: 'Rope', type: 'equipment', img: 'icons/rope.webp', system: {} },
+      {
+        name: 'Map',
+        type: 'loot',
+        img: 'https://example.com/map.webp',
+        data: {},
+      },
+    ],
+  });
+  expect(templates[0]?.metadata.inventory.map(({ name }) => name)).toEqual([
+    'Lamp',
+    'Unidentified item',
+    'Rope',
+    'Map',
+  ]);
+  expect(templates[0]?.inventoryPortraits).toEqual({
+    0: { portraitData: image },
+    3: { linkedPortraitUrl: 'https://example.com/map.webp' },
+  });
+  expect(templates[0]?.metadata.inventory[0]?.quantity).toBe(2);
+});
+
 test('reports invalid, unsupported and oversized batches before saving', () => {
   expect(parseTokenImport('oops')).toEqual({
     ok: false,

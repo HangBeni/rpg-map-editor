@@ -1,6 +1,10 @@
 import { readFiveToolsRecord } from './five-tools';
 import { readFoundryRecord } from './foundry';
-import { asRecord, type ImportedTokenTemplate } from './shared';
+import {
+  asRecord,
+  type ImportedTokenTemplate,
+  readImportPortrait,
+} from './shared';
 import { readSrdRecord } from './srd';
 
 export { toImportedInventoryItem } from './shared';
@@ -68,32 +72,7 @@ function readImportRecord(value: unknown, kind?: FiveToolsKind) {
   if (!template) return null;
   if (foundrySystem?.identified === false) return template;
 
-  const token = asRecord(record.prototypeToken) ?? asRecord(record.token);
-  for (const candidate of [
-    asRecord(token?.texture)?.src,
-    record.tokenUrl,
-    asRecord(record.tokenHref)?.url,
-    record.img,
-    record.image,
-  ]) {
-    if (typeof candidate !== 'string') continue;
-    if (
-      /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
-        candidate
-      )
-    ) {
-      template.portraitData = candidate;
-      break;
-    }
-    if (/^https:\/\//i.test(candidate) && URL.canParse(candidate)) {
-      const url = new URL(candidate);
-      if (url.protocol === 'https:' && !url.username && !url.password) {
-        template.linkedPortraitUrl = url.href;
-        break;
-      }
-    }
-  }
-  return template;
+  return { ...template, ...readImportPortrait(record) };
 }
 
 export function parseTokenImport(json: string): TokenImportResult {

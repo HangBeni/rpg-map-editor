@@ -34,6 +34,8 @@ export function TokenImportPreview({
   catalogPortraitUrl,
   disabled,
   itemsOnly,
+  inventoryPortraits,
+  onChangeInventoryPortrait,
   onChangePortrait,
   portraits,
   skipped,
@@ -43,6 +45,12 @@ export function TokenImportPreview({
   catalogPortraitUrl?: string | null;
   disabled: boolean;
   itemsOnly: boolean;
+  inventoryPortraits: (string | null)[][];
+  onChangeInventoryPortrait: (
+    index: number,
+    itemIndex: number,
+    portrait: string | null
+  ) => void;
   onChangePortrait?: (index: number, file: string | File | null) => void;
   portraits: (string | File | null)[];
   skipped: number;
@@ -255,12 +263,75 @@ export function TokenImportPreview({
                   </span>
                 </summary>
                 <ul className='grid max-h-36 list-disc gap-1 overflow-y-auto pt-2 pl-5 text-muted-foreground'>
-                  {rows.map((row) => (
-                    <li key={row.id} className='wrap-anywhere'>
-                      {row.name}
-                      {'quantity' in row && ` ×${row.quantity}`}
-                    </li>
-                  ))}
+                  {rows.map((row, itemIndex) => {
+                    const isInventoryItem = 'quantity' in row;
+                    const itemPortrait = isInventoryItem
+                      ? inventoryPortraits[selected]?.[itemIndex]
+                      : undefined;
+                    const linkedPortrait = isInventoryItem
+                      ? entry.inventoryPortraits?.[itemIndex]?.linkedPortraitUrl
+                      : undefined;
+                    return (
+                      <li key={row.id} className='wrap-anywhere'>
+                        <div className='flex flex-wrap items-center gap-2'>
+                          {itemPortrait && (
+                            <img
+                              key={itemPortrait}
+                              src={itemPortrait}
+                              alt=''
+                              crossOrigin={
+                                itemPortrait.startsWith('https://')
+                                  ? 'anonymous'
+                                  : undefined
+                              }
+                              referrerPolicy='no-referrer'
+                              className='size-8 shrink-0 rounded object-cover'
+                              onError={(event) => {
+                                event.currentTarget.hidden = true;
+                              }}
+                            />
+                          )}
+                          <span>
+                            {row.name}
+                            {isInventoryItem && ` ×${row.quantity}`}
+                          </span>
+                          {itemPortrait && (
+                            <Button
+                              type='button'
+                              variant='ghost'
+                              size='sm'
+                              disabled={disabled}
+                              onClick={() =>
+                                onChangeInventoryPortrait(
+                                  selected,
+                                  itemIndex,
+                                  null
+                                )
+                              }>
+                              {t`Remove portrait`}
+                            </Button>
+                          )}
+                          {linkedPortrait &&
+                            itemPortrait !== linkedPortrait && (
+                              <Button
+                                type='button'
+                                variant='ghost'
+                                size='sm'
+                                disabled={disabled}
+                                onClick={() =>
+                                  onChangeInventoryPortrait(
+                                    selected,
+                                    itemIndex,
+                                    linkedPortrait
+                                  )
+                                }>
+                                {t`Use linked portrait`}
+                              </Button>
+                            )}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               </details>
             )

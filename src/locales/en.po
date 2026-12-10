@@ -812,9 +812,8 @@ msgstr "Could not save"
 msgid "Could not save GM note"
 msgstr "Could not save GM note"
 
-#. placeholder {0}: entry.name
-msgid "Could not save the portrait for {0}."
-msgstr "Could not save the portrait for {0}."
+msgid "Could not save the portrait for {name}."
+msgstr "Could not save the portrait for {name}."
 
 msgid "Could not save token"
 msgstr "Could not save token"
@@ -3111,6 +3110,9 @@ msgstr "The JSON file is too large to import."
 
 msgid "The new password must be at least 8 characters"
 msgstr "The new password must be at least 8 characters"
+
+msgid "The saved import no longer matches these portraits. Open the saved templates before importing again."
+msgstr "The saved import no longer matches these portraits. Open the saved templates before importing again."
 
 msgid "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
 msgstr "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."

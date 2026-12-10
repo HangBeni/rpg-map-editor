@@ -11,6 +11,7 @@ import {
   importText,
   movementStepCount,
   newImportedTemplate,
+  readImportPortrait,
   statText,
 } from './shared';
 
@@ -252,6 +253,13 @@ function readActor(
         description: itemDescription(data),
       });
     } else if (physicalItemTypes.has(itemType)) {
+      if (data.identified !== false) {
+        const portrait = readImportPortrait(item);
+        if (portrait.portraitData || portrait.linkedPortraitUrl) {
+          template.inventoryPortraits ??= {};
+          template.inventoryPortraits[inventory.length] = portrait;
+        }
+      }
       inventory.push({
         ...createInventoryItem(inventory.length),
         name,

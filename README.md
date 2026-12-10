@@ -40,6 +40,7 @@ Catalog portraits and embedded JSON portraits are uploaded to your media library
 To add equipment directly to a sheet, use **Inventory → Import items**.
 Search the catalog or choose a 5etools or Foundry item JSON file, add the items,
 then save the sheet. Item portraits chosen during import are stored with the inventory rows.
+Equipment embedded in a Foundry actor also keeps its embedded portraits. Expand **Inventory** in the preview to inspect or remove them, or choose **Use linked portrait** for an HTTPS image. Unidentified item artwork is omitted.
 
 - [5etools example](docs/examples/token-import/5etools.json) imports the Greyfen Watchbeast as a monster and a lantern as a neutral object. Use local homebrew or converter JSON with `monster`, `creature`, `item`, or `baseitem` entries. Entries that depend on `_copy` are skipped.
 - [Foundry example](docs/examples/token-import/foundry.json) combines character, NPC and item documents in an array. You can also import one D&D5e document using **Export Data** in Foundry. Equipment on an actor goes into its inventory, and a standalone item creates a neutral object token.

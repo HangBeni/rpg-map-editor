@@ -661,6 +661,10 @@ export const tokenTemplateRouter = router({
           .array(z.string().max(80))
           .max(MAX_TOKEN_IMPORT_TEMPLATES)
           .optional(),
+        inventoryIconAssetIds: z
+          .array(z.array(z.string().max(80)))
+          .max(MAX_TOKEN_IMPORT_TEMPLATES)
+          .optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -674,53 +678,112 @@ export const tokenTemplateRouter = router({
         });
       }
 
-      const { iconAssetIds } = input;
-      if (iconAssetIds && iconAssetIds.length !== result.templates.length) {
+      const { iconAssetIds, inventoryIconAssetIds } = input;
+      if (
+        (iconAssetIds && iconAssetIds.length !== result.templates.length) ||
+        (inventoryIconAssetIds &&
+          (inventoryIconAssetIds.length !== result.templates.length ||
+            inventoryIconAssetIds.some(
+              (ids, index) =>
+                ids.length !==
+                result.templates[index]?.metadata.inventory.length
+            )))
+      ) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
           message: ctx.i18n.t(msg`Portraits must match the imported entries.`),
         });
       }
-      const portraitIds = [...new Set(iconAssetIds?.filter((id) => !!id))];
-      if (portraitIds.length) {
-        const ownedImages = await db
-          .select({ id: asset.id })
-          .from(asset)
-          .where(
-            and(
-              inArray(asset.id, portraitIds),
-              eq(asset.createdBy, userId),
-              eq(asset.type, 'image')
-            )
-          );
-        if (ownedImages.length !== portraitIds.length) {
-          throw new TRPCError({
-            code: 'NOT_FOUND',
-            message: ctx.i18n.t(msg`Asset not found`),
-          });
-        }
-      }
+      const portraitIds = [
+        ...new Set(
+          [
+            ...(iconAssetIds ?? []),
+            ...(inventoryIconAssetIds?.flat() ?? []),
+          ].filter((id) => !!id)
+        ),
+      ];
 
       // Reusing the request ID for the same file makes a lost response safe to retry.
       const batchKey = createHash('sha256')
         .update(JSON.stringify([userId, input.requestId]))
         .update(input.json)
         .digest('hex');
-      await db
-        .insert(tokenTemplate)
-        .values(
-          result.templates.map((template, index) => ({
-            id: `import-${batchKey}-${index}`,
-            name: template.name,
-            description: template.description,
-            iconAssetId: iconAssetIds?.[index] || null,
-            metadata: tokenTemplateMetadataSchema.parse(template.metadata),
-            public: false,
-            createdBy: userId,
-            modifiedBy: userId,
-          }))
-        )
-        .onConflictDoNothing({ target: tokenTemplate.id });
+      const values = result.templates.map((template, index) => ({
+        id: `import-${batchKey}-${index}`,
+        name: template.name,
+        description: template.description,
+        iconAssetId: iconAssetIds?.[index] || null,
+        metadata: tokenTemplateMetadataSchema.parse({
+          ...template.metadata,
+          inventory: template.metadata.inventory.map((item, itemIndex) => ({
+            ...item,
+            iconAssetId: inventoryIconAssetIds?.[index]?.[itemIndex] || null,
+          })),
+        }),
+        public: false,
+        createdBy: userId,
+        modifiedBy: userId,
+      }));
+      await db.transaction(async (tx) => {
+        await assertInventoryPortraits(
+          tx,
+          portraitIds,
+          userId,
+          ctx.i18n.t(msg`Asset not found`)
+        );
+        const inserted = await tx
+          .insert(tokenTemplate)
+          .values(values)
+          .onConflictDoNothing({ target: tokenTemplate.id })
+          .returning({ id: tokenTemplate.id });
+        const insertedIds = new Set(inserted.map(({ id }) => id));
+        const conflicts = values.filter(({ id }) => !insertedIds.has(id));
+        if (!conflicts.length) return;
+
+        const existing = await tx
+          .select({
+            id: tokenTemplate.id,
+            iconAssetId: tokenTemplate.iconAssetId,
+            metadata: tokenTemplate.metadata,
+          })
+          .from(tokenTemplate)
+          .where(
+            and(
+              inArray(
+                tokenTemplate.id,
+                conflicts.map(({ id }) => id)
+              ),
+              eq(tokenTemplate.createdBy, userId)
+            )
+          )
+          .orderBy(asc(tokenTemplate.id))
+          .for('share');
+        const byId = new Map(existing.map((row) => [row.id, row]));
+        if (
+          conflicts.some((submitted) => {
+            const saved = byId.get(submitted.id);
+            return (
+              !saved ||
+              saved.iconAssetId !== submitted.iconAssetId ||
+              JSON.stringify(
+                saved.metadata.inventory.map((item) => item.iconAssetId ?? null)
+              ) !==
+                JSON.stringify(
+                  submitted.metadata.inventory.map(
+                    (item) => item.iconAssetId ?? null
+                  )
+                )
+            );
+          })
+        ) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: ctx.i18n.t(
+              msg`The saved import no longer matches these portraits. Open the saved templates before importing again.`
+            ),
+          });
+        }
+      });
 
       return { count: result.templates.length };
     }),

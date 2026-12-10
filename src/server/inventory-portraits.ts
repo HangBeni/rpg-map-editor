@@ -23,19 +23,30 @@ export async function assertInventoryPortraits(
   message: string,
   existingAccess?: SQL
 ) {
-  if (!ids.length) return;
-  const rows = await tx
-    .select({ id: asset.id })
-    .from(asset)
-    .where(
-      and(
-        inArray(asset.id, ids),
-        eq(asset.type, 'image'),
-        or(eq(asset.createdBy, userId), existingAccess)
-      )
-    )
-    .orderBy(asc(asset.id))
-    .for('key share');
-  if (rows.length !== ids.length)
-    throw new TRPCError({ code: 'NOT_FOUND', message });
+  await lockInventoryPortraits(
+    tx,
+    ids,
+    message,
+    or(eq(asset.createdBy, userId), existingAccess)
+  );
+}
+
+export async function lockInventoryPortraits(
+  tx: Pick<DbTransaction, 'select'>,
+  ids: string[],
+  message: string,
+  access?: SQL
+) {
+  const sortedIds = [...new Set(ids)].sort();
+  for (let offset = 0; offset < sortedIds.length; offset += 500) {
+    const batch = sortedIds.slice(offset, offset + 500);
+    const rows = await tx
+      .select({ id: asset.id })
+      .from(asset)
+      .where(and(inArray(asset.id, batch), eq(asset.type, 'image'), access))
+      .orderBy(asc(asset.id))
+      .for('key share');
+    if (rows.length !== batch.length)
+      throw new TRPCError({ code: 'NOT_FOUND', message });
+  }
 }

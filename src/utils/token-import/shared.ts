@@ -10,12 +10,16 @@ import {
 
 export type ImportRecord = Record<string, unknown>;
 
-export type ImportedTokenTemplate = {
+type ImportPortrait = {
+  portraitData?: string;
+  linkedPortraitUrl?: string;
+};
+
+export type ImportedTokenTemplate = ImportPortrait & {
   name: string;
   description: string | null;
   itemQuantity?: number;
-  portraitData?: string;
-  linkedPortraitUrl?: string;
+  inventoryPortraits?: Partial<Record<number, ImportPortrait>>;
   metadata: Pick<
     TokenTemplateMetadata,
     | 'type'
@@ -64,6 +68,33 @@ export function asRecord(value: unknown): ImportRecord | undefined {
 
 export function asList(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
+}
+
+export function readImportPortrait(record: ImportRecord): ImportPortrait {
+  const token = asRecord(record.prototypeToken) ?? asRecord(record.token);
+  for (const candidate of [
+    asRecord(token?.texture)?.src,
+    record.tokenUrl,
+    asRecord(record.tokenHref)?.url,
+    record.img,
+    record.image,
+  ]) {
+    if (typeof candidate !== 'string') continue;
+    if (
+      /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
+        candidate
+      )
+    ) {
+      return { portraitData: candidate };
+    }
+    if (/^https:\/\//i.test(candidate) && URL.canParse(candidate)) {
+      const url = new URL(candidate);
+      if (url.protocol === 'https:' && !url.username && !url.password) {
+        return { linkedPortraitUrl: url.href };
+      }
+    }
+  }
+  return {};
 }
 
 export function importText(value: unknown): string {
