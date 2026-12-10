@@ -91,6 +91,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     let active = true;
     streamReady.current = false;
+    // oxlint-disable-next-line react/set-state-in-effect -- intentional reset on resubscribe
     setConnected(false);
     let generation = 0;
     let refreshing = false;
@@ -173,6 +174,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId, queryClient, trpc]);
 
+  // oxlint-disable react/refs -- refs are only read when the callbacks fire
   const subscription = useSubscription(
     trpc.sessionScreen.listen.subscriptionOptions(
       { sessionId, clientId: getAudioPeerId() },
@@ -183,6 +185,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
       )
     )
   );
+  // oxlint-enable react/refs
 
   useEffect(() => {
     if (query.isSuccess) setConnected(streamReady.current && navigator.onLine);
@@ -206,6 +209,8 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   }, [map?.id, finishDrag]);
 
   const lastChunkMapId = useRef<string | null>(null);
+  // oxlint-disable react/refs -- ref reads only feed the placeholderData callback TanStack Query invokes
+  const reusePreviousChunks = lastChunkMapId.current === map?.id;
   const chunks = useQuery(
     trpc.sessionScreen.getChunks.queryOptions(
       {
@@ -215,11 +220,12 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
       },
       {
         placeholderData: (previousData) =>
-          lastChunkMapId.current === map?.id ? previousData : undefined,
+          reusePreviousChunks ? previousData : undefined,
         enabled: !!map && !!range && connected && !!state?.showTiles,
       }
     )
   );
+  // oxlint-enable react/refs
 
   useEffect(() => {
     if (chunks.isSuccess) lastChunkMapId.current = map?.id ?? null;

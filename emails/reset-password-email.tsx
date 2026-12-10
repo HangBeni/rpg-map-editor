@@ -1,7 +1,6 @@
 import Email from '@emails/_email';
 import { msg } from '@lingui/core/macro';
-import { Button, Section, Text } from '@react-email/components';
-import { render } from '@react-email/render';
+import { Button, Section, Text, render } from 'react-email';
 import type { User } from 'better-auth';
 import type { CSSProperties } from 'react';
 
