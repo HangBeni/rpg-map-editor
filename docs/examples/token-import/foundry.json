@@ -1,0 +1,73 @@
+[
+  {
+    "name": "Reedwatch Scout",
+    "type": "character",
+    "_stats": { "systemId": "dnd5e" },
+    "prototypeToken": { "width": 1, "height": 1 },
+    "system": {
+      "abilities": {
+        "str": { "value": 9 },
+        "dex": { "value": 16 },
+        "con": { "value": 12 },
+        "int": { "value": 11 },
+        "wis": { "value": 14 },
+        "cha": { "value": 10 }
+      },
+      "attributes": { "hp": { "value": 14, "max": 17 } },
+      "details": {
+        "biography": {
+          "value": "<p>A guide who marks safe paths with reed knots.</p>"
+        }
+      },
+      "traits": { "size": "med" }
+    },
+    "items": [
+      {
+        "name": "Trail Lamp",
+        "type": "equipment",
+        "system": {
+          "quantity": 2,
+          "description": {
+            "value": "<p>A hooded lamp for night crossings.</p>"
+          }
+        }
+      },
+      {
+        "name": "Mark Safe Passage",
+        "type": "feat",
+        "system": {
+          "description": {
+            "value": "<p>Leave a mark that allies can follow at low tide.</p>"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "Marsh Rekindler",
+    "type": "npc",
+    "_stats": { "systemId": "dnd5e" },
+    "prototypeToken": { "width": 2, "height": 2 },
+    "system": {
+      "attributes": {
+        "ac": { "calc": "flat", "flat": 14 },
+        "hp": { "value": 22, "max": 22 },
+        "movement": { "walk": 20, "swim": 30, "units": "ft" }
+      },
+      "details": { "cr": 0.5, "type": { "value": "elemental" } },
+      "traits": { "size": "lg" }
+    },
+    "items": []
+  },
+  {
+    "name": "Waxed Trail Map",
+    "type": "loot",
+    "_stats": { "systemId": "dnd5e" },
+    "system": {
+      "quantity": 1,
+      "description": {
+        "value": "<p>Reedwatch's safe crossings &amp; flood markers.</p>"
+      }
+    }
+  }
+]

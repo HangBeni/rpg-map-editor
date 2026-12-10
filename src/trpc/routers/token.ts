@@ -27,6 +27,10 @@ import {
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import { requireSessionAccess } from '@/db/session-access';
 import { withMapSessionActivity } from '@/db/session-activity';
+import {
+  assertInventoryPortraits,
+  getInventoryPortraitIds,
+} from '@/server/inventory-portraits';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import { MAX_KEYED_REFRESH_IDS } from '@/utils/refetch-channels';
 import {
@@ -116,6 +120,32 @@ export async function resolveTokenIcons(tokens: TokenInstance[]) {
   }));
 }
 
+export async function getReadableMapToken(
+  mapId: string,
+  id: string,
+  userId: string
+) {
+  const accessRole = await getMapAccessRole(mapId, userId);
+  if (!accessRole) return null;
+  const [token] = await db
+    .select(tokenInstanceCols)
+    .from(tokenInstance)
+    .innerJoin(map, eq(map.id, tokenInstance.mapId))
+    .where(
+      and(
+        eq(tokenInstance.mapId, mapId),
+        eq(tokenInstance.id, id),
+        inArray(
+          tokenInstance.visibility,
+          getReadableTokenVisibilities(accessRole)
+        ),
+        tokenVisibleThroughFog(accessRole)
+      )
+    )
+    .limit(1);
+  return token ?? null;
+}
+
 export const tokenRouter = router({
   listForMap: protectedProcedure
     .meta({
@@ -162,25 +192,11 @@ export const tokenRouter = router({
     )
     .output(tokenInstanceSchema.nullable())
     .query(async ({ ctx: { auth }, input }) => {
-      const accessRole = await getMapAccessRole(input.mapId, auth.user.id);
-      if (!accessRole) return null;
-
-      const [token] = await db
-        .select(tokenInstanceCols)
-        .from(tokenInstance)
-        .innerJoin(map, eq(map.id, tokenInstance.mapId))
-        .where(
-          and(
-            eq(tokenInstance.mapId, input.mapId),
-            eq(tokenInstance.id, input.id),
-            inArray(
-              tokenInstance.visibility,
-              getReadableTokenVisibilities(accessRole)
-            ),
-            tokenVisibleThroughFog(accessRole)
-          )
-        )
-        .limit(1);
+      const token = await getReadableMapToken(
+        input.mapId,
+        input.id,
+        auth.user.id
+      );
       if (!token) return null;
       const [resolved] = await resolveTokenIcons([token]);
       return resolved ?? null;
@@ -226,6 +242,7 @@ export const tokenRouter = router({
       metadata.description = template.description;
       // New instances inherit the template portrait until an instance override is saved.
       delete metadata.iconAssetId;
+      const inventoryPortraits = getInventoryPortraitIds(metadata);
       const created = await retrySerializationFailure(() =>
         withMapBounds(input.mapId, async (tx, current) => {
           assertPlayMapPosition(
@@ -234,6 +251,15 @@ export const tokenRouter = router({
             input.posY,
             getTokenGridSize(metadata)
           );
+          if (inventoryPortraits.length) {
+            await assertInventoryPortraits(
+              tx,
+              inventoryPortraits,
+              auth.user.id,
+              i18n.t(msg`Asset not found`),
+              inArray(asset.id, inventoryPortraits)
+            );
+          }
           const [created] = await tx
             .insert(tokenInstance)
             .values({
@@ -469,6 +495,21 @@ export const tokenRouter = router({
               });
             }
           }
+        }
+        const portraitIds = getInventoryPortraitIds(input.metadata);
+        if (portraitIds.length) {
+          const retainedPortraits = getInventoryPortraitIds(
+            existingToken.metadata
+          );
+          await assertInventoryPortraits(
+            tx,
+            portraitIds,
+            auth.user.id,
+            i18n.t(msg`Asset not found`),
+            retainedPortraits.length
+              ? inArray(asset.id, retainedPortraits)
+              : undefined
+          );
         }
         const [updated] = await tx
           .update(tokenInstance)

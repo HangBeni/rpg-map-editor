@@ -33,6 +33,7 @@ export const tokenGridSizeSchema = z
 
 export const tokenTemplateInventoryItemSchema = z.object({
   id: z.string().min(1),
+  iconAssetId: z.string().min(1).nullish(),
   name: z.string().default(''),
   quantity: z.number().int().nonnegative().default(1),
   notes: z.string().default(''),

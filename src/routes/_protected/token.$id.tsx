@@ -19,6 +19,7 @@ import {
   type TemplateRailListItem,
   VirtualRailList,
 } from '@/components/pages/token-template/template-rail';
+import { TokenImportDialog } from '@/components/pages/token-template/token-import-dialog';
 import TokenSheet from '@/components/pages/token-template/token-sheet';
 import { Input } from '@/components/ui/input';
 import {
@@ -267,6 +268,9 @@ function TokenEditorShell({
                 </div>
                 <NewTemplateLink />
               </div>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <TokenImportDialog compact className='w-full justify-start' />
             </SidebarMenuItem>
             <SidebarMenuItem>
               <Input

@@ -13,6 +13,7 @@ import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import GameSessionDialog from '@/components/pages/dashboard/game-session-dialog';
 import ItemBrowser from '@/components/pages/dashboard/item-browser';
 import { SessionList } from '@/components/pages/dashboard/session-list';
+import { TokenImportDialog } from '@/components/pages/token-template/token-import-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 import { useCollectionSync } from '@/hooks/use-collection-sync';
@@ -113,6 +114,7 @@ function RouteComponent() {
               <Swords className={cn('size-4')} />
               {t`New token`}
             </Link>
+            <TokenImportDialog />
             <GameSessionDialog
               trigger={
                 <Button type='button'>

@@ -13,6 +13,8 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
+import { createHash } from 'node:crypto';
+import z from 'zod';
 
 import { db } from '@/db';
 import { getMapAccessRole, getTokenTemplateAccessRole } from '@/db/access';
@@ -29,6 +31,7 @@ import {
 import type { TokenTemplateRole } from '@/db/schemas/enums/validation';
 import { tokenInstanceMapListSchema } from '@/db/schemas/token-instance/validation';
 import { tokenTemplateMemberDeleteSchema } from '@/db/schemas/token-template-member/validation';
+import { tokenTemplateMetadataSchema } from '@/db/schemas/token-template/metadata/validation';
 import {
   type TokenTemplate,
   type TokenTemplateWithAsset,
@@ -38,13 +41,31 @@ import {
   tokenTemplateUpsertSchema,
 } from '@/db/schemas/token-template/validation';
 import { publishCollectionChange } from '@/server/collection-sync';
+import {
+  assertInventoryPortraits,
+  getInventoryPortraitIds,
+} from '@/server/inventory-portraits';
 import { getTemplateLock } from '@/server/presence';
+import {
+  fetchTokenCatalogEntry,
+  fetchTokenCatalogIndex,
+  TokenCatalogEntryNotFoundError,
+} from '@/server/token-import-catalog';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import { RefetchChannel } from '@/utils/refetch-channels';
 import {
   type TokenTableSortColumn,
   tokenTemplateListInputSchema,
 } from '@/utils/schemas/browsing';
+import {
+  MAX_TOKEN_IMPORT_BYTES,
+  MAX_TOKEN_IMPORT_TEMPLATES,
+  parseTokenImport,
+} from '@/utils/token-import';
+import {
+  tokenCatalogCategories,
+  tokenCatalogIdPattern,
+} from '@/utils/token-import/srd';
 import { getReadableTokenVisibilities } from '@/utils/token-instance';
 
 import { protectedProcedure, router } from '../init';
@@ -67,6 +88,13 @@ const tokenTemplateTagsJson = sql`
     else '[]'::jsonb
   end
 `;
+
+const tokenImportErrors = {
+  'invalid-json': msg`The file is not valid JSON.`,
+  unsupported: msg`No supported tokens or items were found in this file.`,
+  'too-large': msg`The JSON file is too large to import.`,
+  'too-many': msg`The file contains too many tokens to import at once.`,
+};
 
 function getTokenTemplateTagFilter(tags: string[]) {
   if (tags.length === 0) return undefined;
@@ -477,9 +505,33 @@ export const tokenTemplateRouter = router({
         eq(tokenTemplate.createdBy, auth.user.id),
         templateEditorExists(auth.user.id)
       );
-      const [template] =
-        input.id && input.expectedVersion !== undefined
-          ? await db
+      const portraitIds = getInventoryPortraitIds(input.metadata);
+      const write = async (
+        tx: Pick<typeof db, 'select' | 'insert' | 'update'>
+      ) => {
+        await assertInventoryPortraits(
+          tx,
+          portraitIds,
+          auth.user.id,
+          ctx.i18n.t(msg`Asset not found`),
+          exists(
+            tx
+              .select({ id: tokenTemplate.id })
+              .from(tokenTemplate)
+              .where(
+                and(
+                  sql`${tokenTemplate.metadata}->'inventory' @> jsonb_build_array(jsonb_build_object('iconAssetId', ${asset.id}))`,
+                  or(
+                    eq(tokenTemplate.createdBy, auth.user.id),
+                    eq(tokenTemplate.public, true),
+                    templateMemberExists(auth.user.id)
+                  )
+                )
+              )
+          )
+        );
+        return input.id && input.expectedVersion !== undefined
+          ? await tx
               .update(tokenTemplate)
               .set(changes)
               .where(
@@ -493,7 +545,7 @@ export const tokenTemplateRouter = router({
                 id: tokenTemplate.id,
                 version: tokenTemplate.version,
               })
-          : await db
+          : await tx
               .insert(tokenTemplate)
               .values({
                 id: input.id,
@@ -514,6 +566,10 @@ export const tokenTemplateRouter = router({
                 id: tokenTemplate.id,
                 version: tokenTemplate.version,
               });
+      };
+      const [template] = await (portraitIds.length
+        ? db.transaction(write)
+        : write(db));
 
       if (!template) {
         if (input.id && input.expectedVersion !== undefined) {
@@ -533,6 +589,203 @@ export const tokenTemplateRouter = router({
       }
 
       return template;
+    }),
+  catalogIndex: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'GET',
+        path: '/token-template/catalog-index',
+      },
+    })
+    .input(z.object({ kind: z.enum(['monster', 'item']) }))
+    .query(async ({ ctx, input }) => {
+      if (ctx.auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
+      try {
+        return await fetchTokenCatalogIndex(input.kind);
+      } catch (cause) {
+        throw new TRPCError({
+          code: 'BAD_GATEWAY',
+          message: ctx.i18n.t(msg`Could not load the 5e catalog.`),
+          cause,
+        });
+      }
+    }),
+  catalogEntry: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'GET',
+        path: '/token-template/catalog-entry',
+      },
+    })
+    .input(
+      z.object({
+        category: z.enum(tokenCatalogCategories),
+        id: z.string().max(100).regex(tokenCatalogIdPattern),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      if (ctx.auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
+      try {
+        return await fetchTokenCatalogEntry(input.category, input.id);
+      } catch (cause) {
+        if (cause instanceof TokenCatalogEntryNotFoundError) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: ctx.i18n.t(
+              msg`That entry is no longer in the 5e catalog.`
+            ),
+          });
+        }
+        throw new TRPCError({
+          code: 'BAD_GATEWAY',
+          message: ctx.i18n.t(msg`Could not load the 5e catalog entry.`),
+          cause,
+        });
+      }
+    }),
+  importJson: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Token Template'],
+        method: 'POST',
+        path: '/token-template/import-json',
+      },
+    })
+    .input(
+      z.object({
+        json: z.string().max(MAX_TOKEN_IMPORT_BYTES),
+        requestId: z.ulid(),
+        iconAssetIds: z
+          .array(z.string().max(80))
+          .max(MAX_TOKEN_IMPORT_TEMPLATES)
+          .optional(),
+        inventoryIconAssetIds: z
+          .array(z.array(z.string().max(80)))
+          .max(MAX_TOKEN_IMPORT_TEMPLATES)
+          .optional(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      if (ctx.auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
+      const { id: userId } = ctx.auth.user;
+      const result = parseTokenImport(input.json);
+      if (!result.ok) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: ctx.i18n.t(tokenImportErrors[result.error]),
+        });
+      }
+
+      const { iconAssetIds, inventoryIconAssetIds } = input;
+      if (
+        (iconAssetIds && iconAssetIds.length !== result.templates.length) ||
+        (inventoryIconAssetIds &&
+          (inventoryIconAssetIds.length !== result.templates.length ||
+            inventoryIconAssetIds.some(
+              (ids, index) =>
+                ids.length !==
+                result.templates[index]?.metadata.inventory.length
+            )))
+      ) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: ctx.i18n.t(msg`Portraits must match the imported entries.`),
+        });
+      }
+      const portraitIds = [
+        ...new Set(
+          [
+            ...(iconAssetIds ?? []),
+            ...(inventoryIconAssetIds?.flat() ?? []),
+          ].filter((id) => !!id)
+        ),
+      ];
+
+      // Reusing the request ID for the same file makes a lost response safe to retry.
+      const batchKey = createHash('sha256')
+        .update(JSON.stringify([userId, input.requestId]))
+        .update(input.json)
+        .digest('hex');
+      const values = result.templates.map((template, index) => ({
+        id: `import-${batchKey}-${index}`,
+        name: template.name,
+        description: template.description,
+        iconAssetId: iconAssetIds?.[index] || null,
+        metadata: tokenTemplateMetadataSchema.parse({
+          ...template.metadata,
+          inventory: template.metadata.inventory.map((item, itemIndex) => ({
+            ...item,
+            iconAssetId: inventoryIconAssetIds?.[index]?.[itemIndex] || null,
+          })),
+        }),
+        public: false,
+        createdBy: userId,
+        modifiedBy: userId,
+      }));
+      await db.transaction(async (tx) => {
+        await assertInventoryPortraits(
+          tx,
+          portraitIds,
+          userId,
+          ctx.i18n.t(msg`Asset not found`)
+        );
+        const inserted = await tx
+          .insert(tokenTemplate)
+          .values(values)
+          .onConflictDoNothing({ target: tokenTemplate.id })
+          .returning({ id: tokenTemplate.id });
+        const insertedIds = new Set(inserted.map(({ id }) => id));
+        const conflicts = values.filter(({ id }) => !insertedIds.has(id));
+        if (!conflicts.length) return;
+
+        const existing = await tx
+          .select({
+            id: tokenTemplate.id,
+            iconAssetId: tokenTemplate.iconAssetId,
+            metadata: tokenTemplate.metadata,
+          })
+          .from(tokenTemplate)
+          .where(
+            and(
+              inArray(
+                tokenTemplate.id,
+                conflicts.map(({ id }) => id)
+              ),
+              eq(tokenTemplate.createdBy, userId)
+            )
+          )
+          .orderBy(asc(tokenTemplate.id))
+          .for('share');
+        const byId = new Map(existing.map((row) => [row.id, row]));
+        if (
+          conflicts.some((submitted) => {
+            const saved = byId.get(submitted.id);
+            return (
+              !saved ||
+              saved.iconAssetId !== submitted.iconAssetId ||
+              JSON.stringify(
+                saved.metadata.inventory.map((item) => item.iconAssetId ?? null)
+              ) !==
+                JSON.stringify(
+                  submitted.metadata.inventory.map(
+                    (item) => item.iconAssetId ?? null
+                  )
+                )
+            );
+          })
+        ) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: ctx.i18n.t(
+              msg`The saved import no longer matches these portraits. Open the saved templates before importing again.`
+            ),
+          });
+        }
+      });
+
+      return { count: result.templates.length };
     }),
   delete: protectedProcedure
     .meta({

@@ -1,9 +1,11 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
+import z from 'zod';
 
 import { db } from '@/db';
-import { asset } from '@/db/schema';
+import { getTokenTemplateAccessRole } from '@/db/access';
+import { asset, tokenTemplate } from '@/db/schema';
 import {
   assetDeleteSchema,
   assetRenameSchema,
@@ -14,10 +16,34 @@ import {
   isAssetReferenced,
   removeStoredObject,
 } from '@/server/asset-lifecycle';
+import { getInventoryPortraitIds } from '@/server/inventory-portraits';
 import { getPresignedUrl, getObject, getS3Key } from '@/storage/minio';
 import { getAssetCategory, type AssetCategory } from '@/utils/asset-category';
 
 import { protectedProcedure, router } from '../init';
+import { getReadableMapToken } from './token';
+
+async function canReadInventoryPortrait(
+  input: { id: string; templateId?: string; tokenId?: string; mapId?: string },
+  userId: string
+) {
+  if (input.mapId && input.tokenId) {
+    const token = await getReadableMapToken(input.mapId, input.tokenId, userId);
+    return getInventoryPortraitIds(token?.metadata).includes(input.id);
+  }
+  if (
+    input.templateId &&
+    (await getTokenTemplateAccessRole(input.templateId, userId))
+  ) {
+    const [template] = await db
+      .select({ metadata: tokenTemplate.metadata })
+      .from(tokenTemplate)
+      .where(eq(tokenTemplate.id, input.templateId))
+      .limit(1);
+    return getInventoryPortraitIds(template?.metadata).includes(input.id);
+  }
+  return false;
+}
 
 export type InventoryItem = {
   id: string;
@@ -191,14 +217,25 @@ export const assetRouter = router({
     .meta({
       openapi: { tags: ['Asset'], method: 'GET', path: '/asset/get-url' },
     })
-    .input(assetDeleteSchema)
+    .input(
+      assetDeleteSchema.extend({
+        templateId: z.string().min(1).optional(),
+        tokenId: z.string().min(1).optional(),
+        mapId: z.string().min(1).optional(),
+      })
+    )
     .query(async ({ ctx, input }) => {
       const [row] = await db
         .select()
         .from(asset)
         .where(eq(asset.id, input.id))
         .limit(1);
-      if (!row || row.createdBy !== ctx.auth.user.id) {
+      if (
+        !row ||
+        (row.createdBy !== ctx.auth.user.id &&
+          (row.type !== 'image' ||
+            !(await canReadInventoryPortrait(input, ctx.auth.user.id))))
+      ) {
         throw new TRPCError({
           code: 'NOT_FOUND',
           message: ctx.i18n.t(msg`Asset not found`),

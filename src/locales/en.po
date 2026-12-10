@@ -121,6 +121,15 @@ msgstr "{0}% compatible"
 msgid "{attentionCount} regions need attention"
 msgstr "{attentionCount} regions need attention"
 
+msgid "{count, plural, one {# item ready to add} other {# items ready to add}}"
+msgstr "{count, plural, one {# item ready to add} other {# items ready to add}}"
+
+msgid "{count, plural, one {# token ready to import} other {# tokens ready to import}}"
+msgstr "{count, plural, one {# token ready to import} other {# tokens ready to import}}"
+
+msgid "{count, plural, one {Imported # token} other {Imported # tokens}}"
+msgstr "{count, plural, one {Imported # token} other {Imported # tokens}}"
+
 msgid "{count} cells"
 msgstr "{count} cells"
 
@@ -132,6 +141,9 @@ msgstr "{difference} extra"
 
 msgid "{exported} model(s) exported"
 msgstr "{exported} model(s) exported"
+
+msgid "{gridSize} × {gridSize} cells"
+msgstr "{gridSize} × {gridSize} cells"
 
 msgid "{hours}h"
 msgstr "{hours}h"
@@ -164,6 +176,12 @@ msgstr "{reviewCount} regions awaiting review are not counted."
 msgid "{selectionCount} tokens selected"
 msgstr "{selectionCount} tokens selected"
 
+msgid "{skipped, plural, one {# entry will be skipped} other {# entries will be skipped}}"
+msgstr "{skipped, plural, one {# entry will be skipped} other {# entries will be skipped}}"
+
+msgid "{stepCount, plural, one {# step} other {# steps}}"
+msgstr "{stepCount, plural, one {# step} other {# steps}}"
+
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
 msgstr "+ {0} more"
@@ -176,6 +194,9 @@ msgstr "1 cell edge"
 
 msgid "10 × 10 workspace"
 msgstr "10 × 10 workspace"
+
+msgid "5e catalog"
+msgstr "5e catalog"
 
 msgid "A piece references a missing or invalid model asset"
 msgstr "A piece references a missing or invalid model asset"
@@ -252,6 +273,9 @@ msgstr "Add region"
 
 msgid "Add Tag"
 msgstr "Add Tag"
+
+msgid "Add to inventory"
+msgstr "Add to inventory"
 
 msgid "Adding…"
 msgstr "Adding…"
@@ -456,6 +480,12 @@ msgstr "Can view"
 msgid "Cancel"
 msgstr "Cancel"
 
+msgid "Catalog category"
+msgstr "Catalog category"
+
+msgid "Catalog ID"
+msgstr "Catalog ID"
+
 msgid "Category"
 msgstr "Category"
 
@@ -506,6 +536,12 @@ msgstr "Check this section"
 
 msgid "Checking availability…"
 msgstr "Checking availability…"
+
+msgid "Choose a 5etools item JSON file or a Foundry D&D5e item export."
+msgstr "Choose a 5etools item JSON file or a Foundry D&D5e item export."
+
+msgid "Choose a 5etools monster or item JSON file, or use Export Data on a Foundry D&D5e actor or item. Foundry groups monsters under NPC actors."
+msgstr "Choose a 5etools monster or item JSON file, or use Export Data on a Foundry D&D5e actor or item. Foundry groups monsters under NPC actors."
 
 msgid "Choose a background"
 msgstr "Choose a background"
@@ -564,6 +600,9 @@ msgstr "Choose an audio file first."
 
 msgid "Choose an icon"
 msgstr "Choose an icon"
+
+msgid "Choose another entry"
+msgstr "Choose another entry"
 
 msgid "Choose at least one picture first."
 msgstr "Choose at least one picture first."
@@ -697,11 +736,18 @@ msgstr "Could not delete the tile"
 msgid "Could not export parts list"
 msgstr "Could not export parts list"
 
+msgid "Could not import tokens"
+msgstr "Could not import tokens"
+
 msgid "Could not invite users"
 msgstr "Could not invite users"
 
 msgid "Could not join session. Please try again."
 msgstr "Could not join session. Please try again."
+
+#. placeholder {0}: selection.entry.name
+msgid "Could not load {0}."
+msgstr "Could not load {0}."
 
 msgid "Could not load session members"
 msgstr "Could not load session members"
@@ -711,6 +757,15 @@ msgstr "Could not load sessions"
 
 msgid "Could not load that note."
 msgstr "Could not load that note."
+
+msgid "Could not load the 5e catalog entry."
+msgstr "Could not load the 5e catalog entry."
+
+msgid "Could not load the 5e catalog."
+msgstr "Could not load the 5e catalog."
+
+msgid "Could not load the catalog."
+msgstr "Could not load the catalog."
 
 msgid "Could not load the selected image"
 msgstr "Could not load the selected image"
@@ -736,6 +791,9 @@ msgstr "Could not present this note"
 msgid "Could not read that file."
 msgstr "Could not read that file."
 
+msgid "Could not read the file."
+msgstr "Could not read the file."
+
 msgid "Could not remove user"
 msgstr "Could not remove user"
 
@@ -753,6 +811,9 @@ msgstr "Could not save"
 
 msgid "Could not save GM note"
 msgstr "Could not save GM note"
+
+msgid "Could not save the portrait for {name}."
+msgstr "Could not save the portrait for {name}."
 
 msgid "Could not save token"
 msgstr "Could not save token"
@@ -1044,6 +1105,9 @@ msgstr "Enter or blur to apply."
 
 msgid "Enter your username, full name, or email to find your account"
 msgstr "Enter your username, full name, or email to find your account"
+
+msgid "Equipment"
+msgstr "Equipment"
 
 msgid "Equipment, treasure, and supplies."
 msgstr "Equipment, treasure, and supplies."
@@ -1393,8 +1457,23 @@ msgstr "Images used by maps, tiles and tokens are stored as assets in your accou
 msgid "Import file"
 msgstr "Import file"
 
+msgid "Import items"
+msgstr "Import items"
+
 msgid "Import model"
 msgstr "Import model"
+
+msgid "Import source"
+msgstr "Import source"
+
+msgid "Import tokens"
+msgstr "Import tokens"
+
+msgid "Imported items are added to this inventory. Save the sheet to keep them."
+msgstr "Imported items are added to this inventory. Save the sheet to keep them."
+
+msgid "Imported tokens are private. Standalone items become neutral object tokens."
+msgstr "Imported tokens are private. Standalone items become neutral object tokens."
 
 msgid "Include"
 msgstr "Include"
@@ -1441,8 +1520,14 @@ msgstr "Invite to session"
 msgid "Invite users to every map in this session."
 msgstr "Invite users to every map in this session."
 
+msgid "Item"
+msgstr "Item"
+
 msgid "Item name"
 msgstr "Item name"
+
+msgid "Items"
+msgstr "Items"
 
 msgid "Join as a guest"
 msgstr "Join as a guest"
@@ -1455,6 +1540,9 @@ msgstr "Joined session successfully!"
 
 msgid "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 msgstr "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
+
+msgid "JSON file"
+msgstr "JSON file"
 
 msgid "Key is required"
 msgstr "Key is required"
@@ -1513,6 +1601,13 @@ msgstr "Load more"
 msgid "Loading"
 msgstr "Loading"
 
+#. placeholder {0}: selection.entry.name
+msgid "Loading {0}…"
+msgstr "Loading {0}…"
+
+msgid "Loading catalog…"
+msgstr "Loading catalog…"
+
 msgid "Loading live tokens…"
 msgstr "Loading live tokens…"
 
@@ -1542,6 +1637,9 @@ msgstr "Looking for something specific?"
 
 msgid "Mage token"
 msgstr "Mage token"
+
+msgid "Magic items"
+msgstr "Magic items"
 
 msgid "Manage"
 msgstr "Manage"
@@ -1664,6 +1762,9 @@ msgstr "Monster"
 msgid "Monster token"
 msgstr "Monster token"
 
+msgid "Monsters"
+msgstr "Monsters"
+
 msgid "Move"
 msgstr "Move"
 
@@ -1705,6 +1806,9 @@ msgstr "Name must be at most 32 characters"
 
 msgid "Name must be at most 50 characters"
 msgstr "Name must be at most 50 characters"
+
+msgid "Name or ID"
+msgstr "Name or ID"
 
 msgid "Name override"
 msgstr "Name override"
@@ -1823,6 +1927,9 @@ msgstr "No maps found"
 msgid "No matches"
 msgstr "No matches"
 
+msgid "No matching entries."
+msgstr "No matching entries."
+
 msgid "No models yet. Import a GLB or STL file."
 msgstr "No models yet. Import a GLB or STL file."
 
@@ -1873,6 +1980,15 @@ msgstr "No scale. Dimensions in cells."
 
 msgid "No shared users yet."
 msgstr "No shared users yet."
+
+msgid "No supported items found."
+msgstr "No supported items found."
+
+msgid "No supported monsters, actors, or items found."
+msgstr "No supported monsters, actors, or items found."
+
+msgid "No supported tokens or items were found in this file."
+msgstr "No supported tokens or items were found in this file."
 
 msgid "No tags yet. Add one to get started."
 msgstr "No tags yet. Add one to get started."
@@ -2190,8 +2306,14 @@ msgstr "Player-safe alt text"
 msgid "Players will see this excerpt:"
 msgstr "Players will see this excerpt:"
 
+msgid "Portrait from the 5e SRD API"
+msgstr "Portrait from the 5e SRD API"
+
 msgid "Portrait zoom"
 msgstr "Portrait zoom"
+
+msgid "Portraits must match the imported entries."
+msgstr "Portraits must match the imported entries."
 
 msgid "Position"
 msgstr "Position"
@@ -2207,6 +2329,9 @@ msgstr "Presentation updated for players"
 
 msgid "Preview"
 msgstr "Preview"
+
+msgid "Preview entry"
+msgstr "Preview entry"
 
 #. placeholder {0}: map.name
 msgid "Preview of {0}"
@@ -2256,6 +2381,9 @@ msgstr "Read-only access"
 
 msgid "Read-only details for this placed token."
 msgstr "Read-only details for this placed token."
+
+msgid "Reading file…"
+msgstr "Reading file…"
 
 msgid "Ready for session audio"
 msgstr "Ready for session audio"
@@ -2372,6 +2500,9 @@ msgstr "Remove map"
 
 msgid "Remove map from session?"
 msgstr "Remove map from session?"
+
+msgid "Remove portrait"
+msgstr "Remove portrait"
 
 msgid "Remove region"
 msgstr "Remove region"
@@ -2561,8 +2692,14 @@ msgstr "Search by name or ID"
 msgid "Search by name, ID, or description"
 msgstr "Search by name, ID, or description"
 
+msgid "Search items"
+msgstr "Search items"
+
 msgid "Search maps"
 msgstr "Search maps"
+
+msgid "Search monsters"
+msgstr "Search monsters"
 
 msgid "Search saved maps"
 msgstr "Search saved maps"
@@ -2795,6 +2932,9 @@ msgstr "Show session controls"
 msgid "Show tiles"
 msgstr "Show tiles"
 
+msgid "Showing the first {RESULT_LIMIT} matches. Refine your search to see more."
+msgstr "Showing the first {RESULT_LIMIT} matches. Refine your search to see more."
+
 msgid "Sign in"
 msgstr "Sign in"
 
@@ -2851,6 +2991,9 @@ msgstr "Source map"
 
 msgid "Source map not found"
 msgstr "Source map not found"
+
+msgid "Source: D&D SRD 5.1"
+msgstr "Source: D&D SRD 5.1"
 
 msgid "Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel"
 msgstr "Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel"
@@ -2926,6 +3069,9 @@ msgstr "Texture"
 msgid "Texture deleted"
 msgstr "Texture deleted"
 
+msgid "That entry is no longer in the 5e catalog."
+msgstr "That entry is no longer in the 5e catalog."
+
 msgid "That file is too large (max 1 MB)."
 msgstr "That file is too large (max 1 MB)."
 
@@ -2944,14 +3090,29 @@ msgstr "The dashboard is your overview: all of your maps, token templates and se
 msgid "The email or username is required in order to sign in"
 msgstr "The email or username is required in order to sign in"
 
+msgid "The file contains too many tokens to import at once."
+msgstr "The file contains too many tokens to import at once."
+
+msgid "The file is not valid JSON."
+msgstr "The file is not valid JSON."
+
 msgid "The group would exceed the map coordinate limit"
 msgstr "The group would exceed the map coordinate limit"
 
 msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 msgstr "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 
+msgid "The JSON file can be at most {maxFileSizeMiB} MiB."
+msgstr "The JSON file can be at most {maxFileSizeMiB} MiB."
+
+msgid "The JSON file is too large to import."
+msgstr "The JSON file is too large to import."
+
 msgid "The new password must be at least 8 characters"
 msgstr "The new password must be at least 8 characters"
+
+msgid "The saved import no longer matches these portraits. Open the saved templates before importing again."
+msgstr "The saved import no longer matches these portraits. Open the saved templates before importing again."
 
 msgid "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
 msgstr "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
@@ -2982,6 +3143,9 @@ msgstr "This asset is not stored in object storage"
 
 msgid "This email was sent automatically. Do not reply to this address."
 msgstr "This email was sent automatically. Do not reply to this address."
+
+msgid "This file does not contain valid JSON."
+msgstr "This file does not contain valid JSON."
 
 msgid "This file type is not allowed. Please select a valid file."
 msgstr "This file type is not allowed. Please select a valid file."
@@ -3220,6 +3384,9 @@ msgstr "Use a saved note"
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 
+msgid "Use linked portrait"
+msgstr "Use linked portrait"
+
 msgid "Use only letters, numbers, dots and underscores"
 msgstr "Use only letters, numbers, dots and underscores"
 
@@ -3339,6 +3506,9 @@ msgstr "Write markdown, import a file, or use a saved note."
 
 msgid "You"
 msgstr "You"
+
+msgid "You can import up to {MAX_TOKEN_IMPORT_TEMPLATES} tokens per file."
+msgstr "You can import up to {MAX_TOKEN_IMPORT_TEMPLATES} tokens per file."
 
 msgid "You cannot edit this token"
 msgstr "You cannot edit this token"
