@@ -61,6 +61,7 @@ export const tokenTemplateUpsertSchema = z
 
 export const tokenTemplateInventoryItemFormSchema = z.object({
   id: z.string().trim().min(1),
+  iconAssetId: z.string().min(1).nullish(),
   name: z
     .string()
     .trim()

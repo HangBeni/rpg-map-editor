@@ -105,6 +105,15 @@ msgstr "{0}% egyezés"
 msgid "{attentionCount} regions need attention"
 msgstr "{attentionCount} terület figyelmet igényel"
 
+msgid "{count, plural, one {# item ready to add} other {# items ready to add}}"
+msgstr "{count, plural, one {# tárgy adható hozzá} other {# tárgy adható hozzá}}"
+
+msgid "{count, plural, one {# token ready to import} other {# tokens ready to import}}"
+msgstr "{count, plural, one {# token importálható} other {# token importálható}}"
+
+msgid "{count, plural, one {Imported # token} other {Imported # tokens}}"
+msgstr "{count, plural, one {# token importálva} other {# token importálva}}"
+
 msgid "{count} cells"
 msgstr "{count} mező"
 
@@ -116,6 +125,9 @@ msgstr "{difference} db többlet"
 
 msgid "{exported} model(s) exported"
 msgstr "{exported} modell exportálva"
+
+msgid "{gridSize} × {gridSize} cells"
+msgstr "{gridSize} × {gridSize} mező"
 
 msgid "{hours}h"
 msgstr "{hours}ó"
@@ -148,6 +160,12 @@ msgstr "{reviewCount} ellenőrzésre váró terület nem számít bele."
 msgid "{selectionCount} tokens selected"
 msgstr "{selectionCount} token kiválasztva"
 
+msgid "{skipped, plural, one {# entry will be skipped} other {# entries will be skipped}}"
+msgstr "{skipped, plural, one {# bejegyzés kimarad} other {# bejegyzés kimarad}}"
+
+msgid "{stepCount, plural, one {# step} other {# steps}}"
+msgstr "{stepCount, plural, one {# lépés} other {# lépés}}"
+
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
 msgstr "+ további {0}"
@@ -160,6 +178,9 @@ msgstr "1 cellaél"
 
 msgid "10 × 10 workspace"
 msgstr "10 × 10-es munkaterület"
+
+msgid "5e catalog"
+msgstr "5e-katalógus"
 
 msgid "A piece references a missing or invalid model asset"
 msgstr "Egy elem hiányzó vagy érvénytelen modellre hivatkozik"
@@ -236,6 +257,9 @@ msgstr "Terület hozzáadása"
 
 msgid "Add Tag"
 msgstr "Címke hozzáadása"
+
+msgid "Add to inventory"
+msgstr "Hozzáadás a készlethez"
 
 msgid "Adding…"
 msgstr "Hozzáadás…"
@@ -440,6 +464,12 @@ msgstr "Megtekintheti"
 msgid "Cancel"
 msgstr "Mégse"
 
+msgid "Catalog category"
+msgstr "Katalóguskategória"
+
+msgid "Catalog ID"
+msgstr "Katalógusazonosító"
+
 msgid "Category"
 msgstr "Kategória"
 
@@ -490,6 +520,12 @@ msgstr "Ellenőrizd ezt a részt"
 
 msgid "Checking availability…"
 msgstr "Elérhetőség ellenőrzése…"
+
+msgid "Choose a 5etools item JSON file or a Foundry D&D5e item export."
+msgstr "Válassz egy tárgyakat tartalmazó 5etools JSON-fájlt vagy egy Foundry D&D5e-tárgyexportot."
+
+msgid "Choose a 5etools monster or item JSON file, or use Export Data on a Foundry D&D5e actor or item. Foundry groups monsters under NPC actors."
+msgstr "Válassz egy szörnyet vagy tárgyat tartalmazó 5etools JSON-fájlt, vagy a Foundry D&D5e-ben használd az Export Data menüpontot egy karakteren vagy tárgyon. A Foundry a szörnyeket az NPC-k közé sorolja."
 
 msgid "Choose a background"
 msgstr "Válassz hátteret"
@@ -548,6 +584,9 @@ msgstr "Először válassz egy hangfájlt."
 
 msgid "Choose an icon"
 msgstr "Válassz egy ikont"
+
+msgid "Choose another entry"
+msgstr "Másik bejegyzés kiválasztása"
 
 msgid "Choose at least one picture first."
 msgstr "Először válassz legalább egy képet."
@@ -681,11 +720,18 @@ msgstr "Nem sikerült törölni a csempét"
 msgid "Could not export parts list"
 msgstr "Az elemjegyzék exportálása sikertelen"
 
+msgid "Could not import tokens"
+msgstr "Nem sikerült importálni a tokeneket"
+
 msgid "Could not invite users"
 msgstr "Nem sikerült meghívni a felhasználókat"
 
 msgid "Could not join session. Please try again."
 msgstr "Nem sikerült csatlakozni a munkamenethez. Kérlek, próbáld újra."
+
+#. placeholder {0}: selection.entry.name
+msgid "Could not load {0}."
+msgstr "Nem sikerült betölteni: {0}."
 
 msgid "Could not load session members"
 msgstr "Nem sikerült betölteni a játékmenet résztvevőit"
@@ -695,6 +741,15 @@ msgstr "Nem sikerült betölteni a munkameneteket"
 
 msgid "Could not load that note."
 msgstr "Nem sikerült betölteni a jegyzetet."
+
+msgid "Could not load the 5e catalog entry."
+msgstr "Nem sikerült betölteni az 5e-katalógus bejegyzését."
+
+msgid "Could not load the 5e catalog."
+msgstr "Nem sikerült betölteni az 5e-katalógust."
+
+msgid "Could not load the catalog."
+msgstr "Nem sikerült betölteni a katalógust."
 
 msgid "Could not load the selected image"
 msgstr "Nem sikerült betölteni a kiválasztott képet"
@@ -720,6 +775,9 @@ msgstr "A jegyzet tartalmát nem sikerült bemutatni"
 msgid "Could not read that file."
 msgstr "Nem sikerült beolvasni a fájlt."
 
+msgid "Could not read the file."
+msgstr "Nem sikerült beolvasni a fájlt."
+
 msgid "Could not remove user"
 msgstr "Nem sikerült eltávolítani a felhasználót"
 
@@ -737,6 +795,10 @@ msgstr "Nem sikerült menteni"
 
 msgid "Could not save GM note"
 msgstr "A GM egyzetet nem sikerült menteni"
+
+#. placeholder {0}: entry.name
+msgid "Could not save the portrait for {0}."
+msgstr "Nem sikerült menteni a következő bejegyzés képét: {0}."
 
 msgid "Could not save token"
 msgstr "A token mentése sikertelen"
@@ -1028,6 +1090,9 @@ msgstr "Alkalmazás: Enter vagy kilépés a mezőből."
 
 msgid "Enter your username, full name, or email to find your account"
 msgstr "Írd be a felhasználóneved, teljes neved vagy e-mail-címed a fiókod megtalálásához"
+
+msgid "Equipment"
+msgstr "Felszerelés"
 
 msgid "Equipment, treasure, and supplies."
 msgstr "Felszerelés, kincsek és készletek."
@@ -1377,8 +1442,23 @@ msgstr "A térképekhez, csempékhez és tokenekhez használt képeket a fiókod
 msgid "Import file"
 msgstr "Fájl importálása"
 
+msgid "Import items"
+msgstr "Tárgyak importálása"
+
 msgid "Import model"
 msgstr "Modell importálása"
+
+msgid "Import source"
+msgstr "Importálás forrása"
+
+msgid "Import tokens"
+msgstr "Tokenek importálása"
+
+msgid "Imported items are added to this inventory. Save the sheet to keep them."
+msgstr "Az importált tárgyak bekerülnek a készletbe. A módosítások megtartásához mentsd a lapot."
+
+msgid "Imported tokens are private. Standalone items become neutral object tokens."
+msgstr "Az importált tokenek privátak. Az önálló tárgyak semleges tokenként jelennek meg."
 
 msgid "Include"
 msgstr "Beszámítás"
@@ -1425,8 +1505,14 @@ msgstr "Meghívás"
 msgid "Invite users to every map in this session."
 msgstr "Felhasználók meghívása minden térképre ebben a munkamenetben."
 
+msgid "Item"
+msgstr "Tárgy"
+
 msgid "Item name"
 msgstr "Tárgy neve"
+
+msgid "Items"
+msgstr "Tárgyak"
 
 msgid "Join as a guest"
 msgstr "Csatlakozás vendégként"
@@ -1439,6 +1525,9 @@ msgstr "Sikeresen csatlakozott a játékmenethez!"
 
 msgid "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 msgstr "JPEG, PNG vagy WebP · darabonként legfeljebb 8 MB · legfeljebb 50 kép"
+
+msgid "JSON file"
+msgstr "JSON-fájl"
 
 msgid "Key is required"
 msgstr "Szükséges megadni a kulcsot"
@@ -1497,6 +1586,13 @@ msgstr "Több betöltése"
 msgid "Loading"
 msgstr "Betöltés"
 
+#. placeholder {0}: selection.entry.name
+msgid "Loading {0}…"
+msgstr "Betöltés: {0}…"
+
+msgid "Loading catalog…"
+msgstr "Katalógus betöltése…"
+
 msgid "Loading live tokens…"
 msgstr "Élő tokenek betöltése…"
 
@@ -1526,6 +1622,9 @@ msgstr "Valami konkrétat keres?"
 
 msgid "Mage token"
 msgstr "Varázsló token"
+
+msgid "Magic items"
+msgstr "Varázstárgyak"
 
 msgid "Manage"
 msgstr "Kezelés"
@@ -1648,6 +1747,9 @@ msgstr "Szörny"
 msgid "Monster token"
 msgstr "Szörny token"
 
+msgid "Monsters"
+msgstr "Szörnyek"
+
 msgid "Move"
 msgstr "Áthelyezés"
 
@@ -1689,6 +1791,9 @@ msgstr "A név legfeljebb 32 karakter lehet"
 
 msgid "Name must be at most 50 characters"
 msgstr "A név legfeljebb 50 karakter lehet"
+
+msgid "Name or ID"
+msgstr "Név vagy azonosító"
 
 msgid "Name override"
 msgstr "Egyedi név"
@@ -1807,6 +1912,9 @@ msgstr "Nincs térkép található"
 msgid "No matches"
 msgstr "Nincs találat"
 
+msgid "No matching entries."
+msgstr "Nincs találat."
+
 msgid "No models yet. Import a GLB or STL file."
 msgstr "Még nincsenek modellek. Importálj egy GLB- vagy STL-fájlt."
 
@@ -1857,6 +1965,15 @@ msgstr "Nincs lépték. A méretek cellában."
 
 msgid "No shared users yet."
 msgstr "Még nincsenek megosztott felhasználók."
+
+msgid "No supported items found."
+msgstr "Nincs importálható tárgy."
+
+msgid "No supported monsters, actors, or items found."
+msgstr "Nincs importálható szörny, karakter vagy tárgy."
+
+msgid "No supported tokens or items were found in this file."
+msgstr "A fájlban nincs importálható token vagy tárgy."
 
 msgid "No tags yet. Add one to get started."
 msgstr "Még nincsenek címkék. Adj hozzá egyet a kezdéshez."
@@ -2174,8 +2291,14 @@ msgstr "Játékosoknak megjeleníthető képleírás"
 msgid "Players will see this excerpt:"
 msgstr "A játékosok ezt a részletet fogják látni:"
 
+msgid "Portrait from the 5e SRD API"
+msgstr "A kép forrása az 5e SRD API"
+
 msgid "Portrait zoom"
 msgstr "Portré nagyítása"
+
+msgid "Portraits must match the imported entries."
+msgstr "A képeknek az importált bejegyzésekhez kell tartozniuk."
 
 msgid "Position"
 msgstr "Pozíció"
@@ -2191,6 +2314,9 @@ msgstr "A játékosok bemutatója frissítve"
 
 msgid "Preview"
 msgstr "Előnézet"
+
+msgid "Preview entry"
+msgstr "Bejegyzés előnézete"
 
 #. placeholder {0}: map.name
 msgid "Preview of {0}"
@@ -2240,6 +2366,9 @@ msgstr "Csak olvasható hozzáférés"
 
 msgid "Read-only details for this placed token."
 msgstr "A lehelyezett token csak olvasható adatai."
+
+msgid "Reading file…"
+msgstr "Fájl beolvasása…"
 
 msgid "Ready for session audio"
 msgstr "Készen áll a közös hangra"
@@ -2356,6 +2485,9 @@ msgstr "Térkép eltávolítása"
 
 msgid "Remove map from session?"
 msgstr "Eltávolítod a térképet a munkamenetből?"
+
+msgid "Remove portrait"
+msgstr "Kép eltávolítása"
 
 msgid "Remove region"
 msgstr "Terület törlése"
@@ -2545,8 +2677,14 @@ msgstr "Keresés név vagy ID alapján"
 msgid "Search by name, ID, or description"
 msgstr "Keresés név, ID vagy leírás alapján"
 
+msgid "Search items"
+msgstr "Tárgyak keresése"
+
 msgid "Search maps"
 msgstr "Térképek keresése"
+
+msgid "Search monsters"
+msgstr "Szörnyek keresése"
 
 msgid "Search saved maps"
 msgstr "Mentett térképek keresése"
@@ -2779,6 +2917,9 @@ msgstr "Munkamenet vezérlők megjelenítése"
 msgid "Show tiles"
 msgstr "Lapkák megjelenítése"
 
+msgid "Showing the first {RESULT_LIMIT} matches. Refine your search to see more."
+msgstr "Az első {RESULT_LIMIT} találat látható. A további találatokhoz pontosítsd a keresést."
+
 msgid "Sign in"
 msgstr "Bejelentkezés"
 
@@ -2835,6 +2976,9 @@ msgstr "Forrástérkép"
 
 msgid "Source map not found"
 msgstr "A forrástérkép nem található"
+
+msgid "Source: D&D SRD 5.1"
+msgstr "Forrás: D&D SRD 5.1"
 
 msgid "Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel"
 msgstr "Szóköz+húzás: eltolás · Görgetés: nagyítás · Shift+R: csempe forgatása · Esc: mégse"
@@ -2910,6 +3054,9 @@ msgstr "Textúra"
 msgid "Texture deleted"
 msgstr "Textúra törölve"
 
+msgid "That entry is no longer in the 5e catalog."
+msgstr "Ez a bejegyzés már nem szerepel az 5e-katalógusban."
+
 msgid "That file is too large (max 1 MB)."
 msgstr "A fájl túl nagy (legfeljebb 1 MB)."
 
@@ -2928,11 +3075,23 @@ msgstr "A vezérlőpult a központod: minden térképed, tokensablonod és munka
 msgid "The email or username is required in order to sign in"
 msgstr "A bejelentkezéshez e-mail cím vagy felhasználónév megadása szükséges"
 
+msgid "The file contains too many tokens to import at once."
+msgstr "A fájl túl sok tokent tartalmaz az egyszeri importáláshoz."
+
+msgid "The file is not valid JSON."
+msgstr "A fájl nem érvényes JSON."
+
 msgid "The group would exceed the map coordinate limit"
 msgstr "A csoport túllépné a térkép koordinátahatárát"
 
 msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 msgstr "A felület teljesen magyar és angol nyelvű, és bármikor válthatsz nyelvet anélkül, hogy elveszítenéd, hol tartasz. A megjelenés ugyanerre a gondolatra épül: nappal pergamenes színek, sötétben réz- és kőhatású elemek, a kapcsoló pedig a fejlécben van."
+
+msgid "The JSON file can be at most {maxFileSizeMiB} MiB."
+msgstr "A JSON-fájl mérete legfeljebb {maxFileSizeMiB} MiB lehet."
+
+msgid "The JSON file is too large to import."
+msgstr "A JSON-fájl túl nagy az importáláshoz."
 
 msgid "The new password must be at least 8 characters"
 msgstr "Az új jelszónak legalább 8 karakter hosszúnak kell lennie"
@@ -2966,6 +3125,9 @@ msgstr "Ez az eszköz nem objektumtárolóban van"
 
 msgid "This email was sent automatically. Do not reply to this address."
 msgstr "Ez az e-mail automatikusan küldött. Ne válaszolj erre a címre."
+
+msgid "This file does not contain valid JSON."
+msgstr "A fájl nem tartalmaz érvényes JSON-adatot."
 
 msgid "This file type is not allowed. Please select a valid file."
 msgstr "Ez a fájltípus nem engedélyezett. Válassz megfelelő fájlt."
@@ -3204,6 +3366,9 @@ msgstr "Mentett jegyzet használata"
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Legfeljebb 4096 × 4096 képpontos, álló JPEG-, PNG- vagy WebP-képet használj"
 
+msgid "Use linked portrait"
+msgstr "Hivatkozott kép használata"
+
 msgid "Use only letters, numbers, dots and underscores"
 msgstr "Csak betűket, számokat, pontokat és alvonaleket használj"
 
@@ -3323,6 +3488,9 @@ msgstr "Írj Markdown szöveget, importálj egy fájlt, vagy használj egy mente
 
 msgid "You"
 msgstr "Te"
+
+msgid "You can import up to {MAX_TOKEN_IMPORT_TEMPLATES} tokens per file."
+msgstr "Fájlonként legfeljebb {MAX_TOKEN_IMPORT_TEMPLATES} tokent importálhatsz."
 
 msgid "You cannot edit this token"
 msgstr "Nem szerkesztheted ezt a tokent"

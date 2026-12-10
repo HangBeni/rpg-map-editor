@@ -537,6 +537,7 @@ export function TokenInstanceEditor({
                 <p className='mt-4 border-t pt-3 text-xs text-muted-foreground'>{t`Changes apply to this map token. The template stays unchanged.`}</p>
               </section>
               <MetadataSectionTabs
+                portraitContext={{ mapId: token.mapId, tokenId: token.id }}
                 activeSection={activeSection}
                 form={form as unknown as TokenMetadataFormApi}
                 setActiveSection={setActiveSection}

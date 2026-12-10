@@ -28,6 +28,30 @@ bun dev
 The map editor uses authenticated tRPC subscriptions and TanStack DB collections.
 Writes and authorization remain in tRPC.
 
+## Import D&D 5e tokens
+
+Open **Import tokens** in the token template sidebar or on the dashboard.
+Search the **5e catalog** by name or ID, or select **JSON file** and choose a file.
+Confirm the preview to create private templates you can edit and place on a map.
+The preview shows the selected entry's details. For a batch, choose any entry to inspect before confirming.
+Walking speed fills Movement at one step per 5 feet or 1.5 metres. Other movement modes stay in the stat block.
+Catalog portraits and embedded JSON portraits are uploaded to your media library when you confirm. For JSON with an HTTPS image link, choose **Use linked portrait** if the image is yours to use and the host permits browser downloads. You can also attach a JPEG, PNG, or WebP under **Icon image**. Local Foundry paths need a separate image file.
+
+To add equipment directly to a sheet, use **Inventory → Import items**.
+Search the catalog or choose a 5etools or Foundry item JSON file, add the items,
+then save the sheet. Item portraits chosen during import are stored with the inventory rows.
+
+- [5etools example](docs/examples/token-import/5etools.json) imports the Greyfen Watchbeast as a monster and a lantern as a neutral object. Use local homebrew or converter JSON with `monster`, `creature`, `item`, or `baseitem` entries. Entries that depend on `_copy` are skipped.
+- [Foundry example](docs/examples/token-import/foundry.json) combines character, NPC and item documents in an array. You can also import one D&D5e document using **Export Data** in Foundry. Equipment on an actor goes into its inventory, and a standalone item creates a neutral object token.
+
+Files can contain up to 250 supported records and be up to 2 MiB. The import copies supported sheet data as text and numbers. When Foundry provides a public biography, the import uses that field. Foundry effects, formulas, macros, and unrevealed secret blocks are omitted.
+
+The catalog uses the [5e SRD API](https://www.dnd5eapi.co/api/2014) and covers SRD
+5.1 monsters, equipment, and magic items. Catalog entries include material from
+the [System Reference Document 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf)
+by Wizards of the Coast LLC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Realm Forge adapts the stat blocks and item details to its editable token sheets.
+
 ## Building
 
 Build for `production` by running the following command:

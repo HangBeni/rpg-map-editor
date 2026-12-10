@@ -15,6 +15,10 @@ export async function isAssetReferenced(tx: DbTransaction, assetId: string) {
         UNION ALL
         (SELECT 1 FROM token_instance WHERE metadata->>'iconAssetId' = ${assetId} LIMIT 1)
         UNION ALL
+        (SELECT 1 FROM token_template WHERE metadata->'inventory' @> jsonb_build_array(jsonb_build_object('iconAssetId', ${assetId}::text)) LIMIT 1)
+        UNION ALL
+        (SELECT 1 FROM token_instance WHERE metadata->'inventory' @> jsonb_build_array(jsonb_build_object('iconAssetId', ${assetId}::text)) LIMIT 1)
+        UNION ALL
         (SELECT 1 FROM tile_definition WHERE asset_id = ${assetId} LIMIT 1)
         UNION ALL
         (SELECT 1 FROM map_chunk c WHERE EXISTS (

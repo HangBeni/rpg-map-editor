@@ -1,0 +1,303 @@
+import { expect, test } from 'bun:test';
+
+import {
+  MAX_TOKEN_IMPORT_BYTES,
+  MAX_TOKEN_IMPORT_TEMPLATES,
+  parseTokenImport,
+  toImportedInventoryItem,
+} from '@/utils/token-import';
+
+import fiveToolsExample from '../../../docs/examples/token-import/5etools.json';
+import foundryExample from '../../../docs/examples/token-import/foundry.json';
+
+function preview(value: unknown) {
+  const result = parseTokenImport(JSON.stringify(value));
+  if (!result.ok) throw new Error(result.error);
+  return result;
+}
+
+test('imports 5etools monsters and items with editable stats and action text', () => {
+  const { templates, skipped } = preview(fiveToolsExample);
+  const [monster, item] = templates;
+  expect(skipped).toBe(0);
+  expect(monster?.metadata).toMatchObject({
+    type: 'monster',
+    gridSize: 2,
+    stepCount: 6,
+  });
+  expect(monster?.metadata.customGroups[0]?.items).toContainEqual(
+    expect.objectContaining({ key: 'Hit Points', value: '26 (4d10 + 4)' })
+  );
+  expect(monster?.metadata.abilities[1]?.description).toContain('1d6 + 2');
+  expect(item).toMatchObject({
+    name: 'Greyfen Signal Lantern',
+    metadata: { type: 'neutral' },
+  });
+  expect(item?.description).toContain('brass shutter');
+});
+
+test('imports Foundry actors, embedded equipment and standalone items', () => {
+  const { templates } = preview(foundryExample);
+  const [character, npc, item] = templates;
+  expect(character?.metadata).toMatchObject({ type: 'character', gridSize: 1 });
+  expect(character?.description).toBe(
+    'A guide who marks safe paths with reed knots.'
+  );
+  expect(character?.metadata.inventory[0]).toMatchObject({
+    name: 'Trail Lamp',
+    quantity: 2,
+  });
+  expect(character?.metadata.abilities[0]?.name).toBe('Mark Safe Passage');
+  expect(npc?.metadata).toMatchObject({
+    type: 'npc',
+    gridSize: 2,
+    stepCount: 4,
+  });
+  expect(item?.metadata.type).toBe('neutral');
+  expect(item?.description).toBe("Reedwatch's safe crossings & flood markers.");
+});
+
+test('skips invalid records, other Foundry systems and unresolved 5etools copies', () => {
+  const { templates, skipped } = preview([
+    { monster: [{ name: 'Copy', _copy: { name: 'Missing source' } }, null] },
+    {
+      name: 'Wrong system',
+      type: 'npc',
+      system: {},
+      _stats: { systemId: 'pf2e' },
+    },
+    foundryExample[0],
+  ]);
+  expect(skipped).toBe(3);
+  expect(templates.map(({ name }) => name)).toEqual(['Reedwatch Scout']);
+});
+
+test('counts unsupported content alongside recognized 5etools groups', () => {
+  const { templates, skipped } = preview([
+    {
+      ...fiveToolsExample,
+      spell: [{ name: 'Mist Pocket' }],
+      _meta: [{ version: '1' }],
+    },
+    { spell: [{ name: 'Echo Trail' }, { name: 'Signal' }] },
+  ]);
+  expect(templates).toHaveLength(2);
+  expect(skipped).toBe(3);
+});
+
+test('keeps public Foundry descriptions and omits nested unrevealed secrets', () => {
+  const { templates } = preview({
+    name: 'Gate Guide',
+    type: 'npc',
+    system: {
+      details: {
+        biography: {
+          value:
+            '<p>Public history.</p><section id="secret-1" class="secret"><section>Hidden passage.</section>More GM text.</section><section class="revealed secret"><p>Known clue.</p></section><p>Public ending.</p>',
+        },
+      },
+    },
+    items: [
+      {
+        name: 'Field Notes',
+        type: 'loot',
+        system: {
+          description: {
+            value: '<p>Player notes.</p><secret-block>GM notes.</secret-block>',
+          },
+        },
+      },
+    ],
+  });
+  const [actor] = templates;
+  expect(actor?.description).toContain('Public history.');
+  expect(actor?.description).toContain('Known clue.');
+  expect(actor?.description).toContain('Public ending.');
+  expect(actor?.description).not.toMatch(/Hidden passage|GM text/);
+  expect(actor?.metadata.inventory[0]?.notes).toBe('Player notes.');
+});
+
+test('respects explicit public Foundry biographies, including an empty field', () => {
+  const { templates } = preview(
+    ['<p>Player-facing history.</p>', ''].map((publicBio) => ({
+      name: 'Gate Guide',
+      type: 'npc',
+      system: {
+        details: {
+          biography: { public: publicBio, value: '<p>Restricted history.</p>' },
+        },
+      },
+    }))
+  );
+  expect(templates.map(({ description }) => description)).toEqual([
+    'Player-facing history.',
+    null,
+  ]);
+});
+
+test('imports standalone Foundry feats and spells with readable references', () => {
+  const { templates } = preview(
+    ['feat', 'spell'].map((type) => ({
+      name: `Greyfen ${type}`,
+      type,
+      system: {
+        quantity: 0,
+        description: { value: '<p>The target is &Reference[prone].</p>' },
+      },
+    }))
+  );
+  expect(templates.map(toImportedInventoryItem)).toMatchObject([
+    { name: 'Greyfen feat', quantity: 0, order: 0 },
+    { name: 'Greyfen spell', quantity: 0, order: 1 },
+  ]);
+  expect(templates[1]?.description).toBe('The target is prone.');
+});
+
+test('uses player-facing text for unidentified Foundry items', () => {
+  const item = {
+    name: 'Hidden relic',
+    type: 'equipment',
+    system: {
+      identified: false,
+      unidentified: { name: 'Plain box', description: '<p>A pine box.</p>' },
+      description: { value: '<p>Hidden powers.</p>' },
+      rarity: 'rare',
+    },
+  };
+  const { templates } = preview([
+    item,
+    {
+      name: 'Gate Guide',
+      type: 'npc',
+      system: {},
+      items: [
+        {
+          ...item,
+          system: {
+            ...item.system,
+            unidentified: { name: 'Plain box' },
+            description: {
+              ...item.system.description,
+              unidentified: '<p>A pine box.</p>',
+            },
+          },
+        },
+      ],
+    },
+  ]);
+  expect(templates[0]).toMatchObject({
+    name: 'Plain box',
+    description: 'A pine box.',
+  });
+  expect(templates[0]?.metadata.customGroups).toEqual([]);
+  expect(templates[1]?.metadata.inventory[0]).toMatchObject({
+    name: 'Plain box',
+    notes: 'A pine box.',
+  });
+});
+
+test('converts an SRD catalog item into editable inventory notes', () => {
+  const { templates } = preview({
+    srd: {
+      category: 'equipment',
+      record: {
+        index: 'greyfen-lantern',
+        name: 'Greyfen Lantern',
+        equipment_category: { name: 'Adventuring Gear' },
+        desc: ['A narrow lamp.'],
+        cost: { quantity: 2, unit: 'gp' },
+      },
+    },
+  });
+  const [item] = templates.map(toImportedInventoryItem);
+  expect(item).toMatchObject({ name: 'Greyfen Lantern', quantity: 1 });
+  expect(item?.notes).toContain('A narrow lamp.');
+  expect(item?.notes).toContain('Cost: 2 gp');
+  expect(item?.notes).toContain('SRD 5.1');
+});
+
+test('maps walking distances to steps and preserves a zero speed', () => {
+  const { templates } = preview([
+    {
+      srd: {
+        category: 'monsters',
+        record: {
+          name: 'Greyfen Flyer',
+          speed: { walk: '35 ft.', fly: '60 ft.' },
+        },
+      },
+    },
+    {
+      name: 'Guide',
+      type: 'character',
+      system: { attributes: { movement: { walk: 9, units: 'm' } } },
+    },
+    {
+      monster: [
+        { name: 'Sentry', speed: { walk: 0, fly: 30 } },
+        { name: 'Flyer', speed: { fly: 30 } },
+      ],
+    },
+  ]);
+  expect(templates.map(({ metadata }) => metadata.stepCount)).toEqual([
+    7,
+    6,
+    0,
+    undefined,
+  ]);
+});
+
+test('prepares embedded and linked portraits without exposing unidentified item art', () => {
+  const image = 'data:image/png;base64,iVBORw0KGgo=';
+  const { templates } = preview([
+    {
+      name: 'Guide',
+      type: 'character',
+      system: {},
+      prototypeToken: { texture: { src: image } },
+    },
+    {
+      item: [
+        {
+          name: 'Lantern',
+          tokenHref: {
+            type: 'external',
+            url: 'https://example.com/lantern.png',
+          },
+        },
+      ],
+    },
+    { name: 'Relic', type: 'loot', img: image, system: { identified: false } },
+  ]);
+  expect(templates[0]?.portraitData).toBe(image);
+  expect(templates[1]?.linkedPortraitUrl).toBe(
+    'https://example.com/lantern.png'
+  );
+  expect(templates[2]?.portraitData).toBeUndefined();
+});
+
+test('reports invalid, unsupported and oversized batches before saving', () => {
+  expect(parseTokenImport('oops')).toEqual({
+    ok: false,
+    error: 'invalid-json',
+  });
+  expect(parseTokenImport('{"spell":[]}')).toEqual({
+    ok: false,
+    error: 'unsupported',
+  });
+  expect(
+    parseTokenImport(`"${'é'.repeat(MAX_TOKEN_IMPORT_BYTES / 2)}"`)
+  ).toEqual({
+    ok: false,
+    error: 'too-large',
+  });
+  const item = { name: 'Torch', type: 'G' };
+  expect(
+    parseTokenImport(
+      JSON.stringify({ item: Array(MAX_TOKEN_IMPORT_TEMPLATES + 1).fill(item) })
+    )
+  ).toEqual({
+    ok: false,
+    error: 'too-many',
+  });
+});

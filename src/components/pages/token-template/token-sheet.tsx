@@ -370,6 +370,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                     )}
                   </form.Subscribe>
                   <MetadataSectionTabs
+                    portraitContext={{ templateId: tokenTemplate?.id }}
                     activeSection={activeSection}
                     setActiveSection={setActiveSection}
                     form={form}

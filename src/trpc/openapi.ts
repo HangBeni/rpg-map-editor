@@ -224,6 +224,12 @@ const DESCRIPTIONS: Record<string, string> = {
   'GET /token-template/get-all-with-categories':
     'The full token template library, grouped by category.',
   'POST /token-template/upsert': 'Creates or updates a token template.',
+  'GET /token-template/catalog-index':
+    'Lists monsters or items from the 5e SRD catalog.',
+  'GET /token-template/catalog-entry':
+    'Gets one 5e SRD catalog entry as importable JSON with its portrait URL when available.',
+  'POST /token-template/import-json':
+    'Creates private token templates from 5etools, Foundry D&D5e or catalog JSON. Optional icon asset IDs match the accepted entries by order. Resend the same JSON and request ID to retry.',
   'POST /token-template/delete': 'Deletes a token template.',
   'POST /token-template/share': 'Shares a token template with users.',
   // Assets
