@@ -1,6 +1,306 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Realm Forge brand · redesign: full (settings and assets) · signature: compact asset catalog · nav: existing shell · posture: restrained · v2.0.0 */
+/* Critique: compact rows, responsive previews and visible actions; existing palette and controls retained. */
+/* Review: source only; browser rendering and application tests excluded by user instruction. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./pixel-rpg.css";
+/* Hallmark · redesign: full (index hero only) · theme: Realm Forge brand · genre: playful · shape: campaign atlas · hero: Banner · nav: existing masthead · footer: existing close · job: try · signature: tiled encounter map · v2.0.0 */
+/* Critique: replace the small ASCII ornament and long introduction with a readable invitation beside the map. */
+/* Imagery: the existing MapTeaser sample; product capture is excluded by the user's browser instructions. */
+/* Hallmark · waive 47c · existing fantasy frame system · brass corner rules match the project's material */
+/* Hallmark · waive 26b · shared .pxl button styles supply active and disabled states · preserve the existing Button component */
+
+html:has(.settings-workspace),
+body:has(.settings-workspace) {
+  overflow-x: clip;
+}
+
+:root {
+  --map-floor: #c6b48a;
+  --map-wall: #55534a;
+  --map-joint: #373c36;
+  --map-stone-edge: #8e8d77;
+  --map-water: #335f69;
+  --map-ripple: #71918f;
+  --map-grass: #768364;
+  --map-tree: #3d5947;
+  --map-leaf: #93a077;
+  --map-fog: #20262b;
+  --map-seal: #873d32;
+  --map-seal-ink: #fff4db;
+  --map-mage: #245b60;
+  --map-monster: #33231f;
+  --map-brass: #e9bd65;
+  --landing-paper: #e9dcbe;
+  --landing-paper-ink: #302720;
+  --landing-paper-rule: #b8a88d;
+  --landing-banner-outline: #292631;
+  --landing-banner-gold: #e8b558;
+  --landing-banner-red: #9a4540;
+  --landing-banner-ochre: #c98436;
+  --landing-banner-blue: #3b6480;
+  --landing-banner-green: #345d4f;
+  --landing-serif: Georgia, serif;
+}
+
+.dark {
+  --landing-paper: var(--card);
+  --landing-paper-ink: var(--card-foreground);
+  --landing-paper-rule: var(--border);
+}
+
+.landing-header {
+  height: 5rem;
+  border-bottom-width: 1px;
+  box-shadow: none;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 3rem;
+  padding-block: 7rem 9rem;
+}
+
+.pxl .landing .landing-title {
+  min-width: 0;
+  max-width: 12ch;
+  font-family: var(--landing-serif);
+  font-size: clamp(3rem, 5.5vw, 5rem);
+  font-weight: 400;
+  line-height: 1.05;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.landing-lead {
+  max-width: 38ch;
+  margin-top: 1.5rem;
+  color: var(--muted-foreground);
+  font-family: var(--landing-serif);
+  font-size: 1.125rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.landing-action {
+  min-height: 3rem;
+  padding-inline: 2rem;
+}
+
+.landing-action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.landing .pxl-scroll::before {
+  content: none;
+}
+
+.landing .landing-content {
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background: var(--landing-paper);
+  color: var(--landing-paper-ink);
+}
+
+.landing .landing-content::after {
+  inset: 1rem;
+  background: none;
+  border: 1px solid var(--landing-paper-rule);
+  box-shadow: none;
+  clip-path: none;
+}
+
+.landing-banners {
+  display: flex;
+  justify-content: space-around;
+  gap: 0.5rem;
+  margin: calc(-1 * clamp(1.5rem, 5vw, 4rem)) auto clamp(3rem, 6vw, 5rem);
+}
+
+.landing-banner {
+  --landing-banner-color: var(--landing-banner-red);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(2.5rem, 6vw, 4.5rem);
+  height: clamp(5rem, 12vw, 8rem);
+  flex: 0 0 auto;
+  padding-bottom: 0.75rem;
+  color: var(--landing-banner-gold);
+  background: var(--landing-banner-outline);
+  clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%);
+}
+
+.landing-banner::before,
+.landing-banner::after {
+  content: '';
+  position: absolute;
+  clip-path: inherit;
+}
+
+.landing-banner::before {
+  inset: 4px;
+  background: var(--landing-banner-gold);
+}
+
+.landing-banner::after {
+  inset: 8px;
+  background:
+    linear-gradient(
+      to right,
+      transparent 47%,
+      color-mix(in srgb, var(--landing-banner-gold) 35%, transparent) 47% 53%,
+      transparent 53%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 0.9rem,
+      color-mix(in srgb, var(--landing-banner-gold) 25%, transparent) 0.9rem
+        1.05rem
+    ),
+    var(--landing-banner-color);
+}
+
+.landing-banner:nth-child(2),
+.landing-banner:nth-child(5) {
+  --landing-banner-color: var(--landing-banner-ochre);
+}
+
+.landing-banner:nth-child(3) {
+  --landing-banner-color: var(--landing-banner-blue);
+}
+
+.landing-banner:nth-child(4) {
+  --landing-banner-color: var(--landing-banner-green);
+}
+
+.landing-banner-emblem {
+  position: relative;
+  z-index: 1;
+  width: clamp(1rem, 2vw, 1.5rem);
+  height: auto;
+  fill: currentColor;
+}
+
+.pxl .landing .landing-content h2 {
+  border-bottom: 1px solid var(--landing-paper-rule);
+  padding-bottom: 1rem;
+  font-family: var(--landing-serif);
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  font-weight: 400;
+}
+
+.landing .landing-content .pxl-page-heading::after {
+  content: none;
+}
+
+.landing-content p {
+  font-family: var(--landing-serif);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.landing-map {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  background: var(--map-fog);
+  color: var(--map-seal-ink);
+}
+
+.landing-map::before,
+.landing-map::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 3rem;
+  height: 3rem;
+  border: solid var(--map-brass);
+  pointer-events: none;
+}
+
+.landing-map::before {
+  inset: -4px auto auto -4px;
+  border-width: 3px 0 0 3px;
+}
+
+.landing-map::after {
+  inset: auto -4px -4px auto;
+  border-width: 0 3px 3px 0;
+}
+
+.landing-map-scene {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  isolation: isolate;
+}
+
+.landing-map-fog {
+  position: absolute;
+  inset: 0 0 0 68%;
+  background: linear-gradient(to right, transparent, var(--map-fog) 85%);
+  pointer-events: none;
+}
+
+.landing-map-token {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: clamp(1.5rem, 3.2vw, 2.5rem);
+  aspect-ratio: 1;
+  border: 2px solid var(--map-brass);
+  border-radius: 50%;
+  background: var(--map-seal);
+  color: var(--map-seal-ink);
+  transform: translate(-50%, -50%);
+}
+
+.landing-map-token:nth-of-type(2) {
+  left: 19%;
+  top: 34%;
+}
+
+.landing-map-token:nth-of-type(3) {
+  left: 39%;
+  top: 34%;
+  background: var(--map-mage);
+}
+
+.landing-map-token:nth-of-type(4) {
+  left: 70%;
+  top: 53%;
+  background: var(--map-monster);
+}
+
+.landing-map-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.25rem 0;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 767px) {
+  .landing-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-block: 3rem 5rem;
+  }
+
+  .pxl .landing .landing-title {
+    max-width: 18ch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing [data-slot='button'] {
+    transition: none;
+  }
+}
 
 @custom-variant dark (&:is(.dark *));
 

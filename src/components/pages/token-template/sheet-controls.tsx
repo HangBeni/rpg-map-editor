@@ -10,12 +10,14 @@ export function SectionHeader({
   description,
   icon: Icon,
   onAdd,
+  secondaryAction,
   title,
 }: {
   actionLabel: ReactNode;
   description: ReactNode;
   icon: LucideIcon;
   onAdd: () => void;
+  secondaryAction?: ReactNode;
   title: ReactNode;
   tokenType: TokenTemplateType;
 }) {
@@ -28,15 +30,13 @@ export function SectionHeader({
         </h2>
         <p className='mt-1 text-xs leading-[1.6]'>{description}</p>
       </div>
-      <Button
-        type='button'
-        variant='ghost'
-        size='sm'
-        onClick={onAdd}
-        className='shrink-0'>
-        <Plus className='size-4' />
-        {actionLabel}
-      </Button>
+      <div className='flex shrink-0 flex-wrap gap-1'>
+        {secondaryAction}
+        <Button type='button' variant='ghost' size='sm' onClick={onAdd}>
+          <Plus className='size-4' />
+          {actionLabel}
+        </Button>
+      </div>
     </header>
   );
 }
@@ -55,7 +55,7 @@ export function EmptyState({
   );
 }
 
-export function IconButton({
+export function RemoveButton({
   className,
   label,
   onClick,

@@ -25,7 +25,7 @@ interface MapCanvasCameraOptions {
   onZoomChange: (zoom: number) => void;
   onNavigationStart: () => void;
   focusRequest?: { nonce: number; x: number; y: number } | null;
-  viewRequest?: { nonce: number; kind: 'fit' | 'origin' } | null;
+  viewRequest?: { nonce: number; kind: 'fit' } | null;
   onNavigationReset: () => void;
   onWindowBlur: () => void;
   pointers: RefObject<Map<number, DragPoint>>;
@@ -222,11 +222,18 @@ export function useMapCanvasCamera({
         );
       } else {
         const current = stateRef.current.camera;
+        // Dampen only the excess to avoid a speed jump at the threshold.
+        // shortcut: fast trackpad flicks are damped too; use device detection if needed.
+        const damp = (delta: number) =>
+          unit === 1 && Math.abs(delta) > 32
+            ? Math.sign(delta) * (32 + (Math.abs(delta) - 32) * 0.25)
+            : delta;
         moveCamera(
           {
             x:
-              current.x - (event.shiftKey ? event.deltaY : event.deltaX) * unit,
-            y: current.y - (event.shiftKey ? 0 : event.deltaY) * unit,
+              current.x -
+              (event.shiftKey ? damp(event.deltaY) : damp(event.deltaX)) * unit,
+            y: current.y - (event.shiftKey ? 0 : damp(event.deltaY)) * unit,
           },
           stateRef.current.zoom,
           true
@@ -318,33 +325,26 @@ export function useMapCanvasCamera({
     )
       return;
     viewNonce.current = viewRequest.nonce;
-    if (viewRequest.kind === 'origin') {
-      moveCamera({
-        x: viewport.width / 2 - size / 2,
-        y: viewport.height / 2 - size / 2,
-      });
-    } else {
-      const nextZoom = Math.max(
-        MIN_MAP_ZOOM,
-        Math.min(
-          MAX_MAP_ZOOM,
-          (viewport.width - 128) / (map.width * MAP_CELL_SIZE),
-          (viewport.height - 128) / (map.height * MAP_CELL_SIZE)
-        )
-      );
-      moveCamera(
-        {
-          x:
-            viewport.width / 2 -
-            (map.minX + map.width / 2) * MAP_CELL_SIZE * nextZoom,
-          y:
-            viewport.height / 2 -
-            (map.minY + map.height / 2) * MAP_CELL_SIZE * nextZoom,
-        },
-        nextZoom
-      );
-    }
-  }, [viewRequest, viewport, map, size, moveCamera]);
+    const nextZoom = Math.max(
+      MIN_MAP_ZOOM,
+      Math.min(
+        MAX_MAP_ZOOM,
+        (viewport.width - 128) / (map.width * MAP_CELL_SIZE),
+        (viewport.height - 128) / (map.height * MAP_CELL_SIZE)
+      )
+    );
+    moveCamera(
+      {
+        x:
+          viewport.width / 2 -
+          (map.minX + map.width / 2) * MAP_CELL_SIZE * nextZoom,
+        y:
+          viewport.height / 2 -
+          (map.minY + map.height / 2) * MAP_CELL_SIZE * nextZoom,
+      },
+      nextZoom
+    );
+  }, [viewRequest, viewport, map, moveCamera]);
 
   return {
     commitZoom,

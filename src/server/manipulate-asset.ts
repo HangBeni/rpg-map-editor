@@ -8,15 +8,11 @@ import { z } from 'zod';
 import { auth } from '@/auth';
 import { db } from '@/db';
 import { asset } from '@/db/schema';
-import {
-  formatS3Url,
-  getObject,
-  getS3Key,
-  putObject,
-  removeObject,
-} from '@/storage/minio';
+import { formatS3Url, getObject, getS3Key, putObject } from '@/storage/minio';
+import { ASSET_UPLOAD_FOLDERS } from '@/utils/asset-category';
 import { getI18n } from '@/utils/lingui/i18n.server';
 
+import { removeStoredObject } from './asset-lifecycle';
 import { imageManipulationSchema, manipulateImage } from './image-manipulation';
 
 const inputSchema = imageManipulationSchema.extend({
@@ -24,9 +20,8 @@ const inputSchema = imageManipulationSchema.extend({
 });
 
 /**
- * Crop and/or rotate a stored image asset. The original is left untouched in
- * S3; the result is written under `<asset_id>_manipulation/` and recorded as
- * a new asset row so it shows up as its own item in the asset list.
+ * Create a separate image asset without changing the source. Results retain
+ * recognized inventory folders; legacy sources fall back to `assets/`.
  */
 export const manipulateAsset = createServerFn({ method: 'POST' })
   .validator((data) => inputSchema.parse(data))
@@ -72,7 +67,13 @@ export const manipulateAsset = createServerFn({ method: 'POST' })
           : 'png';
 
     const id = ulid();
-    const key = `assets/${source.id}_manipulation/${id}.${ext}`;
+    // Preserve the source's folder so the manipulated asset lands in the
+    // same category (e.g. assets/tokens/ → token, not the ambiguous assets/).
+    const folder =
+      Object.values(ASSET_UPLOAD_FOLDERS).find(({ prefix }) =>
+        sourceKey.startsWith(prefix)
+      )?.prefix ?? 'assets/';
+    const key = `${folder}${source.id}_manipulation/${id}.${ext}`;
     await putObject(key, output, mimeType);
 
     const [created] = await db
@@ -87,7 +88,7 @@ export const manipulateAsset = createServerFn({ method: 'POST' })
       .returning({ id: asset.id });
 
     if (!created) {
-      await removeObject(key).catch(() => undefined);
+      await removeStoredObject(key);
       throw new Error(i18n.t(msg`Failed to save the manipulated image`));
     }
 

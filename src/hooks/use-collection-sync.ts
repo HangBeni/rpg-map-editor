@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { useSubscription } from '@trpc/tanstack-react-query';
-import { useState } from 'react';
 
-import { cleanupInactiveMapCollections } from '@/collections/map-editor';
-import { getMapNotesCollection } from '@/collections/notes';
-import { getMapTokenInstancesCollection } from '@/collections/token-instances';
+import { collectionSyncErrorKey } from '@/collections/query-keys';
+import {
+  clearRevokedCollections,
+  refreshCollections,
+} from '@/collections/sync';
+import { useRefreshError } from '@/hooks/use-refresh-error';
 import { getAudioPeerId } from '@/utils/audio-peer';
-import { RefetchChannel } from '@/utils/refetch-channels';
 
 export function useCollectionSync({
   mapId,
@@ -18,12 +19,12 @@ export function useCollectionSync({
   sessionId?: string;
   enabled?: boolean;
 } = {}) {
-  const { auth, trpc, trpcClient, queryClient } = useRouteContext({
+  const { auth, trpc, trpcClient, queryClient, dbClient } = useRouteContext({
     from: '/_protected',
   });
   const active = enabled && !!auth;
   const { data: confirmationErrors } = useQuery<Record<string, unknown>>({
-    queryKey: ['collection-sync-error', auth?.user.id, mapId],
+    queryKey: collectionSyncErrorKey(auth?.user.id, mapId),
     queryFn: () => ({}),
     enabled: false,
     placeholderData: undefined,
@@ -31,104 +32,31 @@ export function useCollectionSync({
   const confirmationError = Object.values(confirmationErrors ?? {}).find(
     (error) => !!error
   );
-  const [refreshError, setRefreshError] = useState<{
-    scope: string;
-    mapId?: string;
-    error: Error;
-  }>();
-  const scope = JSON.stringify([auth?.user.id, mapId, enabled]);
+  const scope = JSON.stringify([auth?.user.id, mapId, sessionId, enabled]);
+  const refresh = useRefreshError(scope);
   const handleEvent = async (
     event: { channel: string | null; key?: string; presence?: string[] },
     currentMapId?: string
   ) => {
     if (!auth || !active) return;
-    const matches = (channel: string) =>
-      event.channel === null || event.channel === channel;
-    const pending: Promise<unknown>[] = [];
-    const invalidate = (queryKey: readonly unknown[]) => {
-      pending.push(queryClient.invalidateQueries({ queryKey }));
-    };
-    if (currentMapId) {
-      const options = {
-        mapId: currentMapId,
+    await refresh.track(event.channel === null, () =>
+      refreshCollections({
+        event,
+        currentMapId,
+        sessionId,
         userId: auth.user.id,
+        trpc,
         trpcClient,
         queryClient,
-      };
-      if (matches(RefetchChannel.mapTokens(currentMapId))) {
-        pending.push(
-          getMapTokenInstancesCollection(options).refresh(event.key)
-        );
-      }
-      if (matches(RefetchChannel.mapNotes(currentMapId))) {
-        pending.push(getMapNotesCollection(options).refresh(event.key));
-      }
-      if (
-        matches(RefetchChannel.mapTokenReferences(currentMapId)) ||
-        (event.channel === RefetchChannel.mapTokens(currentMapId) &&
-          !event.key) ||
-        event.channel === RefetchChannel.tokenTemplateList
-      ) {
-        invalidate(['collection', 'references', auth.user.id, currentMapId]);
-      }
-      if (matches(RefetchChannel.mapDetails(currentMapId))) {
-        invalidate(trpc.map.getMapById.pathKey());
-        invalidate(trpc.map.sharedWith.queryKey(currentMapId));
-        if (sessionId) invalidate(trpc.gameSession.get.queryKey({ sessionId }));
-      }
-      if (matches(RefetchChannel.mapChunks(currentMapId)))
-        invalidate(trpc.map.getChunks.pathKey());
-      if (matches(RefetchChannel.mapGmHelpers(currentMapId))) {
-        invalidate(
-          trpc.gmHelperNote.listForMap.queryKey({ mapId: currentMapId })
-        );
-      }
-      if (
-        sessionId &&
-        matches(RefetchChannel.mapGmPresentation(currentMapId))
-      ) {
-        invalidate(trpc.gmSessionCue.getState.queryKey({ sessionId }));
-      }
-      if (matches(RefetchChannel.mapGmPresentation(currentMapId)) && !sessionId)
-        invalidate(trpc.gmSessionCue.getState.pathKey());
-      if (event.presence !== undefined) {
-        queryClient.setQueryData(
-          ['map-presence', auth.user.id, currentMapId],
-          event.presence
-        );
-      }
-    }
-    if (matches(RefetchChannel.tokenTemplateList)) {
-      invalidate(trpc.tokenTemplate.list.pathKey());
-    }
-    if (matches(RefetchChannel.tileLibrary)) {
-      invalidate(trpc.tileDefinition.list.pathKey());
-      invalidate(trpc.tileDefinition.sharedWith.pathKey());
-    }
-    try {
-      await Promise.all(pending);
-      if (event.channel === null)
-        setRefreshError((previous) =>
-          previous?.scope === scope && previous.mapId === currentMapId
-            ? undefined
-            : previous
-        );
-    } catch (error) {
-      setRefreshError({
-        scope,
-        mapId: currentMapId,
-        error:
-          error instanceof Error
-            ? error
-            : new Error('Collection refresh failed'),
-      });
-    }
+        dbClient,
+      })
+    );
   };
 
   const mapOptions = trpc.sync.listen.subscriptionOptions(
     { mapId, clientId: getAudioPeerId() },
     {
-      enabled: active && !!mapId,
+      enabled: active,
       onData: (event) => {
         void handleEvent(event, mapId);
       },
@@ -138,34 +66,25 @@ export function useCollectionSync({
           error.data?.code !== 'UNAUTHORIZED'
         )
           return;
-        void (async () => {
-          await cleanupInactiveMapCollections(undefined);
-          if (mapId)
-            queryClient.removeQueries({
-              queryKey: ['map-presence', auth?.user.id, mapId],
-            });
-          if (sessionId)
-            await queryClient.invalidateQueries({
-              queryKey: trpc.gameSession.get.queryKey({ sessionId }),
-            });
-          else
-            await queryClient.resetQueries({
-              queryKey: trpc.map.getMapById.pathKey(),
-            });
-        })().catch(console.error);
+        void clearRevokedCollections({
+          userId: auth?.user.id,
+          mapId,
+          sessionId,
+          trpc,
+          queryClient,
+          dbClient,
+        }).catch(console.error);
       },
     }
   );
   const mapSubscription = useSubscription(mapOptions);
   return {
     error: active
-      ? (confirmationError ??
-        (refreshError?.scope === scope ? refreshError.error : null) ??
-        mapSubscription.error)
+      ? (confirmationError ?? refresh.error ?? mapSubscription.error)
       : null,
-    connecting: active && !!mapId && mapSubscription.status === 'connecting',
+    connecting: active && mapSubscription.status === 'connecting',
     retry: () => {
-      if (active && mapId) mapSubscription.reset();
+      if (active) mapSubscription.reset();
     },
   };
 }

@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { auth } from '@/auth';
 import { db } from '@/db';
 import { asset, tileDefinition } from '@/db/schema';
-import { getObject, getS3Key } from '@/storage/minio';
+import { getS3Key, getPresignedUrl } from '@/storage/minio';
 
 export const getComplexTile = createServerFn({ method: 'GET' })
   .validator((data: unknown) => z.object({ id: z.string() }).parse(data))
@@ -32,13 +32,12 @@ export const getComplexTile = createServerFn({ method: 'GET' })
     }
     if (tile.complexLayout) {
       const layers: ((typeof tile.complexLayout)[number] & {
-        base64: string;
+        url: string;
       })[] = [];
       for (const layer of tile.complexLayout) {
-        const body = await getObject(layer.key);
         layers.push({
           ...layer,
-          base64: body.toString('base64'),
+          url: await getPresignedUrl(layer.key),
         });
       }
       return { name: tile.name, category: tile.category, layers };
@@ -63,7 +62,7 @@ export const getComplexTile = createServerFn({ method: 'GET' })
           key,
           name: `${tile.name}.png`,
           mimeType: source.mimeType ?? 'image/png',
-          base64: (await getObject(key)).toString('base64'),
+          url: await getPresignedUrl(key),
         },
       ],
     };

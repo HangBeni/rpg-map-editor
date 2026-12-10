@@ -8,6 +8,7 @@ export * from './schemas/map-chunk';
 export * from './schemas/asset';
 export * from './schemas/token-template';
 export * from './schemas/token-template/metadata';
+export * from './schemas/token-template-member';
 export * from './schemas/tile-definition';
 export * from './schemas/tile-share';
 export * from './schemas/token-instance';

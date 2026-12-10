@@ -36,7 +36,7 @@ export function UpdateUsernameDialog({
   open,
   setOpen,
 }: UpdateUsernameDialogProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const { trpc } = useRouteContext({ from: '/_protected' });
 
@@ -70,16 +70,8 @@ export function UpdateUsernameDialog({
   });
 
   useEffect(() => {
-    // Re-validate on language change so error messages are shown in the
-    // correct language (TanStack Form doesn't re-render on language change).
-    if (form.state.submissionAttempts) {
-      form.validate('submit');
-    }
-  }, [form, i18n.locale, form.validate, form.state.submissionAttempts]);
-
-  useEffect(() => {
-    if (!open) form.reset();
-  }, [form, open, form.reset]);
+    if (!open) form.reset({ username: username ?? '' });
+  }, [form, open, username, form.reset]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -139,9 +131,8 @@ export function UpdateUsernameDialog({
 }
 
 /**
- * Live availability feedback. `useDeferredValue` coalesces rapid typing so the
- * check only runs once the user pauses; it stays hidden until the value is a
- * valid, non-current username.
+ * Check valid, non-current usernames using the deferred render value.
+ * Deferral keeps typing responsive but does not debounce network requests.
  */
 function UsernameAvailability({
   value,

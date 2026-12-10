@@ -78,27 +78,42 @@ async function assertOwnedAsset(assetId: string | undefined, userId: string) {
 }
 
 export const tileDefinitionRouter = router({
-  list: protectedProcedure.query(async ({ ctx: { auth } }) => {
-    const rows = await db
-      .select(tileDefinitionColumns)
-      .from(tileDefinition)
-      .leftJoin(
-        tileShare,
-        and(
-          eq(tileShare.tileId, tileDefinition.id),
-          eq(tileShare.userId, auth.user.id)
+  list: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Tile Definition'],
+        method: 'GET',
+        path: '/tile-definition/list',
+      },
+    })
+    .query(async ({ ctx: { auth } }) => {
+      const rows = await db
+        .select(tileDefinitionColumns)
+        .from(tileDefinition)
+        .leftJoin(
+          tileShare,
+          and(
+            eq(tileShare.tileId, tileDefinition.id),
+            eq(tileShare.userId, auth.user.id)
+          )
         )
-      )
-      .where(
-        or(
-          eq(tileDefinition.createdBy, auth.user.id),
-          isNotNull(tileShare.userId)
+        .where(
+          or(
+            eq(tileDefinition.createdBy, auth.user.id),
+            isNotNull(tileShare.userId)
+          )
         )
-      )
-      .orderBy(asc(tileDefinition.category), asc(tileDefinition.name));
-    return resolvePreviewUrls(rows);
-  }),
+        .orderBy(asc(tileDefinition.category), asc(tileDefinition.name));
+      return resolvePreviewUrls(rows);
+    }),
   sharedWith: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Tile Definition'],
+        method: 'GET',
+        path: '/tile-definition/shared-with',
+      },
+    })
     .input(tileShareInputSchema)
     .query(async ({ ctx: { auth }, input }) => {
       const [owned] = await db
@@ -125,6 +140,13 @@ export const tileDefinitionRouter = router({
         .orderBy(asc(user.name));
     }),
   setAccess: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Tile Definition'],
+        method: 'POST',
+        path: '/tile-definition/set-access',
+      },
+    })
     .input(tileSetAccessInputSchema)
     .mutation(async ({ ctx: { auth }, input }) => {
       await db.transaction(async (tx) => {
@@ -161,6 +183,13 @@ export const tileDefinitionRouter = router({
       });
     }),
   create: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Tile Definition'],
+        method: 'POST',
+        path: '/tile-definition/create',
+      },
+    })
     .input(tileDefinitionInsertSchema)
     .mutation(async ({ ctx: { auth }, input }) => {
       await assertOwnedAsset(input.assetId, auth.user.id);
@@ -179,6 +208,13 @@ export const tileDefinitionRouter = router({
       return withPreviewUrl(created);
     }),
   update: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Tile Definition'],
+        method: 'POST',
+        path: '/tile-definition/update',
+      },
+    })
     .input(tileDefinitionUpdateSchema)
     .mutation(async ({ ctx: { auth }, input }) => {
       await assertOwnedAsset(input.assetId, auth.user.id);
@@ -202,6 +238,13 @@ export const tileDefinitionRouter = router({
       return withPreviewUrl(updated);
     }),
   delete: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Tile Definition'],
+        method: 'POST',
+        path: '/tile-definition/delete',
+      },
+    })
     .input(tileDefinitionDeleteSchema)
     .mutation(async ({ ctx: { auth }, input }) => {
       const [deleted] = await db

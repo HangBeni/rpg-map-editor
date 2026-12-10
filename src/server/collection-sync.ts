@@ -18,6 +18,8 @@ export function publishCollectionChange(channel: string, key?: string) {
 export function collectionChanges(signal?: AbortSignal) {
   const events = on(emitter, 'change', { signal });
   return {
+    // Subscriptions can fail authorization before they start consuming events.
+    close: () => events.return?.(),
     async *[Symbol.asyncIterator](): AsyncGenerator<CollectionChange> {
       for await (const [event] of events) yield event as CollectionChange;
     },

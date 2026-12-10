@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useRouteContext } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
+import SignOutButton from '@/components/sign-out-button';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 import { clearActiveSession } from '@/server/active-session';
@@ -17,13 +18,15 @@ export function SessionUnavailable({
   onRetry: () => void | Promise<void>;
 }) {
   const { t, i18n } = useLingui();
-  const { trpc, queryClient } = useRouteContext({ from: '/_protected' });
-  const statusQuery = useQuery({
-    ...trpc.gameSession.status.queryOptions({ sessionId }),
-    staleTime: 0,
-    retry: false,
-    placeholderData: undefined,
-  });
+  const { auth, trpc, queryClient } = useRouteContext({ from: '/_protected' });
+  const statusQuery = useQuery(
+    trpc.gameSession.status.queryOptions(
+      {
+        sessionId,
+      },
+      { placeholderData: undefined }
+    )
+  );
   const { mutate: clear } = useMutation({
     mutationFn: () => clearActiveSession({ data: { sessionId } }),
     onSuccess: async () => {
@@ -57,9 +60,13 @@ export function SessionUnavailable({
             : (errorMessage ?? t`Could not open session`)}
       </p>
       <div className='flex flex-wrap gap-2'>
-        <Button asChild>
-          <Link to='/dashboard'>{t`Back to dashboard`}</Link>
-        </Button>
+        {auth?.user.isAnonymous ? (
+          <SignOutButton />
+        ) : (
+          <Button asChild>
+            <Link to='/dashboard'>{t`Back to dashboard`}</Link>
+          </Button>
+        )}
         {!unavailable && (
           <Button
             variant='outline'

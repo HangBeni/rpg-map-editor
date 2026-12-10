@@ -32,7 +32,7 @@ export function useMapNoteActions({
   notesCollection: MapNotesCollection | null;
   userId: string | undefined;
   watchTransaction: (transaction: {
-    isPersisted: { promise: Promise<unknown> };
+    when: (state: 'settled') => Promise<unknown>;
   }) => void;
   showActionError: (error: unknown) => void;
 }) {

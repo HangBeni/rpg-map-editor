@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRouteContext, useSearch } from '@tanstack/react-router';
 import { Swords } from 'lucide-react';
@@ -13,6 +13,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  getTokenTemplateLabel,
+  tokenTemplateTypes,
+} from '@/db/schemas/token-template/metadata/validation';
 import { useDashboardBrowserSearch } from '@/hooks/use-dashboard-browser-search';
 import { useDebouncedUrlSearch } from '@/hooks/use-debounced-url-search';
 import {
@@ -33,15 +37,15 @@ const sortToSorting: Record<string, TokenSorting> = {
   recent: [{ id: 'updatedAt', desc: true }],
 };
 
-const typeFilterOptions = [
-  { value: 'all', label: t`All types` },
-  { value: 'character', label: t`Character` },
-  { value: 'npc', label: t`NPC` },
-  { value: 'monster', label: t`Monster` },
-  { value: 'neutral', label: t`Neutral` },
-] as const;
-
 export default function TokenGrid() {
+  const { t } = useLingui();
+  const typeFilterOptions = [
+    { value: 'all', label: t`All types` },
+    ...tokenTemplateTypes.map((type) => ({
+      value: type,
+      label: getTokenTemplateLabel(type),
+    })),
+  ] as const;
   const { trpc } = useRouteContext({ from: '/_protected/dashboard' });
   const { tokenSearch } = useSearch({ from: '/_protected/dashboard' });
   const { setTokenSearch } = useDashboardBrowserSearch();
@@ -77,11 +81,8 @@ export default function TokenGrid() {
     [tagsQuery.data]
   );
 
-  const count = query.data?.pages.at(-1)?.meta.totalRowCount ?? 0;
-
   return (
     <SectionGrid
-      count={count}
       emptyDescription={t`Create a token template or change filters`}
       emptyTitle={t`No tokens found`}
       endMessage={t`No more loadable tokens`}
@@ -127,7 +128,6 @@ export default function TokenGrid() {
         { value: 'oldest', label: t`Oldest` },
       ]}
       sortValue={sort}
-      subtitle={t`Characters, monsters, and props`}
       title={t`Tokens`}
       visibility={visibility}
     />

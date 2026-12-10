@@ -240,6 +240,13 @@ function projectAudio(
 
 export const gmSessionCueRouter = router({
   getState: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Session Cue'],
+        method: 'GET',
+        path: '/gm-session-cue/get-state',
+      },
+    })
     .input(gmSessionIdSchema)
     .query(async ({ ctx, input }) => {
       const access = await requireSessionAccess(
@@ -294,6 +301,13 @@ export const gmSessionCueRouter = router({
       };
     }),
   showText: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Session Cue'],
+        method: 'POST',
+        path: '/gm-session-cue/show-text',
+      },
+    })
     .input(gmCueShowTextSchema)
     .mutation(({ ctx, input }) =>
       changeCue(input.sessionId, ctx.auth.user.id, async (tx, mapId) => {
@@ -324,16 +338,37 @@ export const gmSessionCueRouter = router({
       })
     ),
   showImage: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Session Cue'],
+        method: 'POST',
+        path: '/gm-session-cue/show-image',
+      },
+    })
     .input(gmCueShowMediaSchema)
     .mutation(({ ctx, input }) =>
       presentMedia(input.sessionId, ctx.auth.user.id, input, 'image')
     ),
   playAudio: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Session Cue'],
+        method: 'POST',
+        path: '/gm-session-cue/play-audio',
+      },
+    })
     .input(gmCueShowMediaSchema)
     .mutation(({ ctx, input }) =>
       presentMedia(input.sessionId, ctx.auth.user.id, input, 'audio')
     ),
   navigateImage: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Session Cue'],
+        method: 'POST',
+        path: '/gm-session-cue/navigate-image',
+      },
+    })
     .input(gmCueNavigateImageSchema)
     .mutation(({ ctx, input }) =>
       changeCue(input.sessionId, ctx.auth.user.id, async (tx, mapId) => {
@@ -373,6 +408,13 @@ export const gmSessionCueRouter = router({
       })
     ),
   clearVisual: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Session Cue'],
+        method: 'POST',
+        path: '/gm-session-cue/clear-visual',
+      },
+    })
     .input(gmCueClearVisualSchema)
     .mutation(({ ctx, input }) =>
       changeCue(input.sessionId, ctx.auth.user.id, async (tx, mapId) => {
@@ -404,6 +446,13 @@ export const gmSessionCueRouter = router({
       })
     ),
   audioReady: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Session Cue'],
+        method: 'POST',
+        path: '/gm-session-cue/audio-ready',
+      },
+    })
     .input(gmCueAudioReadySchema)
     .mutation(async ({ ctx, input }) => {
       await db.transaction(async (tx) => {
@@ -471,6 +520,13 @@ export const gmSessionCueRouter = router({
       });
     }),
   controlAudio: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['GM Session Cue'],
+        method: 'POST',
+        path: '/gm-session-cue/control-audio',
+      },
+    })
     .input(gmCueAudioControlSchema)
     .mutation(({ ctx, input }) =>
       changeCue(input.sessionId, ctx.auth.user.id, async (tx, mapId) => {

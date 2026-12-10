@@ -1,7 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { useSelector } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
-import { useBlocker, useRouteContext } from '@tanstack/react-router';
+import {
+  useBlocker,
+  useNavigate,
+  useRouteContext,
+} from '@tanstack/react-router';
 import { ArrowLeft, Crop, RotateCcw, RotateCw, Save } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -18,9 +22,8 @@ type Rotation = 0 | 90 | 180 | 270;
 type CropRect = { h: number; w: number; x: number; y: number };
 
 /**
- * What the manipulated image is applied to. `asset` keeps the existing
- * behavior (new asset row only); the other targets re-point the avatar or
- * token icon at the new asset.
+ * Asset/token/template targets create a new asset, optionally attaching it
+ * as an icon. Avatar edits replace the user's image URL without an asset row.
  */
 export type ManipulatorTarget =
   | { assetId: string; type: 'asset' }
@@ -99,6 +102,7 @@ export function AssetManipulator({
       if (target.type === 'template') {
         await trpcClient.tokenTemplate.upsert.mutate({
           ...target.template,
+          expectedVersion: target.template.version,
           iconAssetId: newAssetId,
         });
       }
@@ -135,7 +139,7 @@ export function AssetManipulator({
             }),
           }),
           queryClient.invalidateQueries({
-            queryKey: trpc.tokenTemplate.list.queryKey(),
+            queryKey: trpc.tokenTemplate.list.pathKey(),
           }),
         ]);
       } else {
@@ -185,7 +189,14 @@ export function AssetManipulator({
     }
   }, [imageUrl]);
 
-  const goBack = () => window.history.back();
+  const navigate = useNavigate();
+  const goBack = () => {
+    if (window.history.length <= 2) {
+      navigate({ to: '/settings/assets' });
+    } else {
+      window.history.back();
+    }
+  };
 
   const rotW = natural
     ? rotation % 180 !== 0

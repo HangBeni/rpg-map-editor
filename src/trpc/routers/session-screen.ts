@@ -41,6 +41,13 @@ import { resolveIconUrl } from './token-template';
 
 export const sessionScreenRouter = router({
   getState: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Session Screen'],
+        method: 'GET',
+        path: '/session-screen/get-state',
+      },
+    })
     .input(screenSessionSchema)
     .query(async ({ ctx, input }) => {
       const snapshot = await db.transaction(
@@ -114,6 +121,13 @@ export const sessionScreenRouter = router({
       });
     }),
   getChunks: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Session Screen'],
+        method: 'GET',
+        path: '/session-screen/get-chunks',
+      },
+    })
     .input(screenChunksSchema)
     .query(async ({ ctx, input }) => {
       const access = await requireSessionAccess(
@@ -143,6 +157,13 @@ export const sessionScreenRouter = router({
       return { chunks, tileAssetUrls: await getTileAssetUrls(chunks) };
     }),
   moveToken: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Session Screen'],
+        method: 'POST',
+        path: '/session-screen/move-token',
+      },
+    })
     .input(screenMoveSchema)
     .mutation(async ({ ctx, input }) => {
       await retrySerializationFailure(() =>
@@ -217,41 +238,37 @@ export const sessionScreenRouter = router({
       let leave = currentMapId
         ? joinPresence(currentMapId, ctx.auth.user.id, signal, input.clientId)
         : undefined;
+      const refreshAccess = async () => {
+        const access = await requireSessionAccess(
+          db,
+          input.sessionId,
+          ctx.auth.user.id,
+          true
+        );
+        if (currentMapId === access.session.currentMapId) return;
+        leave?.();
+        currentMapId = access.session.currentMapId;
+        leave = currentMapId
+          ? joinPresence(currentMapId, ctx.auth.user.id, signal, input.clientId)
+          : undefined;
+      };
       try {
-        // Wait until this instance is LISTENing before the first snapshot, so a
-        // change committed during the connection window can't be missed. Skips
-        // the wait (no added latency) when the listener is already live or is in
-        // a failed/backoff state.
+        // Close the initial LISTEN race when possible; reconnection also sends a reset.
         await waitForCollectionSyncReady();
+        await refreshAccess();
         yield { kind: 'refresh' as const, channel: null as string | null };
         for await (const { channel } of events) {
           if (
             channel === COLLECTION_RESET_CHANNEL ||
             channel === RefetchChannel.sessionDiscovery
           ) {
-            const access = await requireSessionAccess(
-              db,
-              input.sessionId,
-              ctx.auth.user.id,
-              true
-            );
-            if (currentMapId !== access.session.currentMapId) {
-              leave?.();
-              currentMapId = access.session.currentMapId;
-              leave = currentMapId
-                ? joinPresence(
-                    currentMapId,
-                    ctx.auth.user.id,
-                    signal,
-                    input.clientId
-                  )
-                : undefined;
-            }
+            await refreshAccess();
           }
           if (
             channel === COLLECTION_RESET_CHANNEL ||
             channel === RefetchChannel.sessionDiscovery ||
             channel === RefetchChannel.tokenTemplateList ||
+            channel === RefetchChannel.tileLibrary ||
             (currentMapId &&
               [
                 RefetchChannel.mapDetails(currentMapId),
@@ -267,6 +284,7 @@ export const sessionScreenRouter = router({
             };
         }
       } finally {
+        await events.close();
         leave?.();
       }
     }),

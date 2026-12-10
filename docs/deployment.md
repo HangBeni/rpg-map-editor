@@ -2,7 +2,7 @@
 
 This guide assumes Ubuntu 24.04, a public IPv4 address, and working SSH access.
 Run commands on the VM unless a step says **Mac**. Run each command separately.
-No domain purchase is required: two free DuckDNS hostnames work.
+No domain purchase is required: three free DuckDNS hostnames work.
 
 The stack is one Bun app process, PostgreSQL 17, RustFS and Caddy. Resend remains
 external. Only Caddy publishes ports, on TCP 80 and 443. PostgreSQL, the app and
@@ -27,19 +27,19 @@ sudo systemctl enable --now docker
 The commands below use `sudo`, so adding your account to the Docker group is not
 required. Build on the VM so native dependencies match its CPU architecture.
 
-## 2. Set up two public hostnames
+## 2. Set up three public hostnames
 
 For DuckDNS:
 
 1. Sign in at <https://www.duckdns.org/>.
-2. Register two available names, for example `realm-forge-example` and
-   `realm-forge-assets-example`.
-3. Set **both** names to the Oracle VM's public IPv4, not its private `10.x.x.x`
+2. Register three available names, for example `realm-forge-example`,
+   `realm-forge-assets-example`, and `realm-forge-admin-example`.
+3. Set **all three** names to the Oracle VM's public IPv4, not its private `10.x.x.x`
    address or your home's IP. DuckDNS may initially detect your home's IP because
    you are configuring it from your Mac; replace it with the VM's public IP.
 4. Keep the DuckDNS account token private. It is not needed by this Compose file.
 
-For an existing domain, create A records for the app and storage hostnames, both
+For an existing domain, create A records for the app, storage and editor hostnames, all
 pointing to the VM's public IPv4. Use DNS-only records for this direct setup.
 Preserve Resend's existing MX/TXT verification records. Remove stale AAAA records
 unless IPv6 is configured and reachable on the VM too.
@@ -49,9 +49,10 @@ Verify **on your Mac** after DNS updates propagate, substituting your own names:
 ```bash
 dig +short A realm-forge-example.duckdns.org
 dig +short A realm-forge-assets-example.duckdns.org
+dig +short A realm-forge-admin-example.duckdns.org
 ```
 
-Both must return the VM's public IP. No updater is needed while that IP stays
+All three must return the VM's public IP. No updater is needed while that IP stays
 assigned; update DNS if you replace or reassign the address.
 
 ## 3. Allow public HTTP and HTTPS
@@ -112,18 +113,20 @@ Use `.env.local` only for host-side development; it is excluded from images.
 
 Set these values:
 
-| Variable               | Value                                                |
-| ---------------------- | ---------------------------------------------------- |
-| `APP_DOMAIN`           | App hostname, without `https://` or a path           |
-| `S3_DOMAIN`            | Different storage hostname, without a scheme or path |
-| `ACME_EMAIL`           | Your real email for certificate administration       |
-| `POSTGRES_PASSWORD`    | Newly generated database password                    |
-| `BETTER_AUTH_SECRET`   | Newly generated, persistent auth secret              |
-| `S3_ACCESS_KEY_ID`     | Newly generated storage access key                   |
-| `S3_SECRET_ACCESS_KEY` | Separately generated storage secret                  |
-| `RESEND_API_KEY`       | Your existing Resend API key                         |
-| `EMAIL_FROM`           | Your existing verified Resend sender                 |
-| `OWNER_EMAIL`          | Your real owner email                                |
+| Variable                     | Value                                                |
+| ---------------------------- | ---------------------------------------------------- |
+| `APP_DOMAIN`                 | App hostname, without `https://` or a path           |
+| `S3_DOMAIN`                  | Different storage hostname, without a scheme or path |
+| `ACME_EMAIL`                 | Your real email for certificate administration       |
+| `CADDY_EDITOR_DOMAIN`        | Separate editor hostname, without a scheme or path   |
+| `CADDY_EDITOR_PASSWORD_HASH` | Bcrypt hash of a separate administrator password     |
+| `POSTGRES_PASSWORD`          | Newly generated database password                    |
+| `BETTER_AUTH_SECRET`         | Newly generated, persistent auth secret              |
+| `S3_ACCESS_KEY_ID`           | Newly generated storage access key                   |
+| `S3_SECRET_ACCESS_KEY`       | Separately generated storage secret                  |
+| `RESEND_API_KEY`             | Your existing Resend API key                         |
+| `EMAIL_FROM`                 | Your existing verified Resend sender                 |
+| `OWNER_EMAIL`                | Your real owner email                                |
 
 A minimal production `.env` looks like this (replace every placeholder):
 
@@ -134,6 +137,8 @@ PORT=3000
 APP_DOMAIN=realm-forge-example.duckdns.org
 S3_DOMAIN=realm-forge-assets-example.duckdns.org
 ACME_EMAIL=you@example.com
+CADDY_EDITOR_DOMAIN=realm-forge-admin-example.duckdns.org
+CADDY_EDITOR_PASSWORD_HASH='REPLACE_WITH_COMPLETE_BCRYPT_HASH'
 POSTGRES_USER=rpg
 POSTGRES_DB=rpg
 POSTGRES_PASSWORD=REPLACE_WITH_RANDOM_SECRET
@@ -145,6 +150,16 @@ RESEND_API_KEY=re_REPLACE_WITH_YOUR_KEY
 EMAIL_FROM="Realm Forge <onboarding@your-verified-domain.com>"
 OWNER_EMAIL=you@example.com
 ```
+
+Generate the editor password hash interactively without starting a proxy:
+
+```bash
+sudo docker run --rm -it caddy:2.11.4-alpine caddy hash-password
+```
+
+Paste the complete hash inside single quotes in `.env`. The editor username is
+`admin`. See [the Caddy editor guide](caddy-editor.md) for access checks and
+migration from the earlier separate runtime file.
 
 `PORT` is the app's **internal container port**, shared with Caddy and its health
 check. Keep it above 1023 for the non-root app. It does not open a VM port: visitors
@@ -190,6 +205,9 @@ session, and always run it from the project directory:
 alias dc='sudo docker compose --env-file .env -f docker-compose.prod.yml'
 ```
 
+The root `Caddyfile` contains all three sites and is mounted writable for browser
+editing. No editor overlay or file concatenation is needed.
+
 Validate Compose without printing resolved secrets:
 
 ```bash
@@ -200,10 +218,11 @@ Validate the Caddy configuration in a temporary container, without starting a we
 server or dependencies:
 
 ```bash
+dc build caddy
 dc run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 ```
 
-The deployment target below builds both app and migration images before stopping
+The deployment target below builds the app, migration and Caddy images before stopping
 the existing app.
 
 The Dockerfile follows the reference project's dependency/build/migration/runtime
@@ -223,7 +242,7 @@ dc logs --tail=100 app caddy
 The deployment command must finish successfully; its temporary migration container
 is removed after completion. PostgreSQL, RustFS and the app must
 be healthy. Caddy starts after the app is healthy and requests certificates for
-both hostnames. Initial certificate issuance can take additional time.
+all three hostnames. Initial certificate issuance can take additional time.
 
 The app's health check uses Better Auth's existing `/api/auth/ok` endpoint; it is
 an HTTP liveness check, not a complete database/storage/realtime acceptance test.
@@ -304,9 +323,14 @@ Dump PostgreSQL, including its migration ledger, and copy the stopped RustFS dat
 dc exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$backup_dir/database.dump"
 dc cp rustfs:/data/rustfs0 "$backup_dir/rustfs0"
 cp .env "$backup_dir/env.production"
-chmod 600 "$backup_dir/database.dump" "$backup_dir/env.production"
+cp Caddyfile "$backup_dir/Caddyfile"
+chmod 600 "$backup_dir/database.dump" "$backup_dir/env.production" "$backup_dir/Caddyfile"
 dc start rustfs app
 ```
+
+Restore the saved Caddyfile to the project root when recovering the installation.
+It includes browser edits; keep inline secrets out of it and use environment
+placeholders for credentials.
 
 If a backup command fails, restart services with `dc start rustfs app`, investigate,
 and do not treat the incomplete directory as a valid backup. Copy successful
@@ -326,7 +350,9 @@ redundancy; keep off-machine backups. See
 
 ## 10. Publish subsequent changes
 
-Take the backup above first, then pull the desired reviewed commit:
+Take the backup above first. Browser edits modify the tracked root `Caddyfile`;
+review and commit or copy them back to your source checkout before pulling or
+syncing changes, so they are not overwritten. Then pull the desired reviewed commit:
 
 ```bash
 git pull --ff-only

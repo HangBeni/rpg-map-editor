@@ -38,6 +38,7 @@ export function useMapCanvas({
   canWrite,
   cells,
   tileTool,
+  tileRotation,
   activeTile,
   canPaintTiles,
   onTileStroke,
@@ -233,6 +234,7 @@ export function useMapCanvas({
     useMapTileStroke({
       tileStroke,
       tileTool,
+      tileRotation,
       activeTile,
       terrainCellByPosition,
       setStrokePreview,

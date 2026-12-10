@@ -9,6 +9,7 @@ yarn.lock
 .env.vercel
 .env.production
 backups/
+caddy/Caddyfile
 .ocli
 .vercel
 .output

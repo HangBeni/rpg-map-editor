@@ -83,11 +83,15 @@ export function GmHelperNoteDialog({
   );
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  const mediaQuery = useQuery({
-    ...trpc.gmHelperNote.getMedia.queryOptions({ id: note?.id ?? '' }),
-    enabled: !!note && note.kind !== 'text',
-    retry: false,
-  });
+  const mediaQuery = useQuery(
+    trpc.gmHelperNote.getMedia.queryOptions(
+      { id: note?.id ?? '' },
+      {
+        enabled: !!note && note.kind !== 'text',
+        retry: false,
+      }
+    )
+  );
   const { selection, setSelection, setTextElement } = useGmNoteSelection(
     note,
     editing
@@ -137,10 +141,10 @@ export function GmHelperNoteDialog({
     }
   };
 
-  const close = () => {
+  const close = async () => {
     if (busy.current) return;
     audioRef.current?.pause();
-    void discardUpload();
+    await discardUpload();
     onClose();
   };
 
@@ -148,12 +152,21 @@ export function GmHelperNoteDialog({
     defaultValues: getGmHelperNoteFormDefaults(note),
     validators: { onSubmit: gmHelperNoteFormSchema },
     onSubmit: async ({
-      value: { name, description, kind, textBody, altText, files },
+      value: {
+        name,
+        description,
+        kind,
+        textBody,
+        altText,
+        assetId: pickedAssetId,
+        imageAssetIds: pickedImageIds,
+        files,
+      },
     }) => {
       await runAction(
         async () => {
-          let assetId = note?.assetId ?? null;
-          let imageAssetIds = note?.imageAssetIds ?? [];
+          let assetId = pickedAssetId;
+          let imageAssetIds = pickedImageIds;
           if (kind === 'image' && files && files.length > 0) {
             const newIds: string[] = [];
             for (const f of files) {
@@ -238,20 +251,20 @@ export function GmHelperNoteDialog({
     undefined;
 
   const cancelEdit = () => {
-    requestClose(() => {
+    requestClose(async () => {
       if (!note) {
         close();
         return;
       }
-      void discardUpload();
+      await discardUpload();
       form.reset();
       setEditing(false);
     });
   };
 
-  const present = () => {
+  const present = async () => {
     if (!note || !sessionId || !canPresent) return;
-    void runAction(
+    await runAction(
       async () => {
         const input = {
           sessionId,
@@ -287,9 +300,9 @@ export function GmHelperNoteDialog({
     );
   };
 
-  const deleteNote = () => {
+  const deleteNote = async () => {
     if (!note) return;
-    void runAction(
+    await runAction(
       async () => {
         await trpcClient.gmHelperNote.delete.mutate({
           id: note.id,
@@ -401,8 +414,7 @@ export function GmHelperNoteDialog({
           ) : (
             note && (
               <>
-                <div
-                  className='grid max-h-[70dvh] min-h-0 gap-4 overflow-y-auto pr-1'>
+                <div className='grid max-h-[70dvh] min-h-0 gap-4 overflow-y-auto pr-1'>
                   {note.kind === 'text' ? (
                     <>
                       <NoteMarkdown

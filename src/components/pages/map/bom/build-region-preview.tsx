@@ -6,19 +6,37 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
-import type { BuildRegion } from '@/db/schemas/map-build-plan/validation';
+import {
+  MAX_BUILD_REGION_CELLS,
+  type BuildPiece,
+  type BuildRegion,
+} from '@/db/schemas/map-build-plan/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import { getBuildRectangleCells } from '@/utils/bill-of-materials';
 import {
   getBuildBoundary,
   getBuildRegionColor,
 } from '@/utils/bill-of-materials';
+import type { BuildMode } from '@/utils/editor-types';
 import { MAP_CELL_SIZE } from '@/utils/map-grid';
 import { getTileCells } from '@/utils/tile-data';
 
 import { BuildRegionToolbar } from './build-region-toolbar';
 
-export type BuildMode = 'select' | 'draw' | 'remove';
+// Fields canvas editing can change; undo snapshots restore exactly these.
+type RegionSnapshot = Pick<
+  BuildRegion,
+  'x' | 'y' | 'width' | 'length' | 'cells' | 'shape' | 'disposition'
+>;
+const snapshotOf = (r: BuildRegion): RegionSnapshot => ({
+  x: r.x,
+  y: r.y,
+  width: r.width,
+  length: r.length,
+  cells: r.cells,
+  shape: r.shape,
+  disposition: r.disposition,
+});
 
 export function BuildRegionPreview({
   map,
@@ -34,6 +52,10 @@ export function BuildRegionPreview({
   onSelect,
   onUpdate,
   onError,
+  pieces = [],
+  selectedPieceId = null,
+  onPlacePiece,
+  onResizePiece,
 }: {
   map: MapWithChunks;
   regions: BuildRegion[];
@@ -48,6 +70,16 @@ export function BuildRegionPreview({
   onSelect: (id: string | null) => void;
   onUpdate: (patch: Partial<BuildRegion>) => void;
   onError: (message: string) => void;
+  pieces?: BuildPiece[];
+  selectedPieceId?: string | null;
+  onPlacePiece?: (pieceId: string, x: number, y: number) => void;
+  onResizePiece?: (
+    pieceId: string,
+    x: number,
+    y: number,
+    width: number,
+    length: number
+  ) => void;
 }) {
   const { t } = useLingui();
   const { trpc } = useRouteContext({ from: '/_protected' });
@@ -67,6 +99,14 @@ export function BuildRegionPreview({
   const centered = useRef(false);
   const lastSelected = useRef<string | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
+  const [undoStack, setUndoStack] = useState<RegionSnapshot[]>([]),
+    [redoStack, setRedoStack] = useState<RegionSnapshot[]>([]);
+  const [prevSelected, setPrevSelected] = useState(selected);
+  if (prevSelected !== selected) {
+    setPrevSelected(selected);
+    setUndoStack([]);
+    setRedoStack([]);
+  }
   const previewChunks = query.data?.chunks;
   const uncategorized = t`Uncategorized`;
   const cells = useMemo(
@@ -152,7 +192,7 @@ export function BuildRegionPreview({
     });
   }, [selected, regions, minX, minY, zoom]);
   const region = regions.find((r) => r.id === selected);
-  const canSwitchMode = (event: KeyboardEvent) => {
+  const canSwitchMode = (event: Event) => {
     if (disabled) return false;
     const target = event.target as HTMLElement | null;
     if (
@@ -190,6 +230,18 @@ export function BuildRegionPreview({
         if (region && canSwitchMode(event)) onModeChange('remove');
       },
     },
+    {
+      hotkey: 'Mod+Z',
+      callback: (event) => undoRedo(event, false),
+    },
+    {
+      hotkey: 'Mod+Shift+Z',
+      callback: (event) => undoRedo(event, true),
+    },
+    {
+      hotkey: 'Mod+Y',
+      callback: (event) => undoRedo(event, true),
+    },
   ]);
   const point = (e: PointerEvent<SVGSVGElement>) => {
     const p = e.currentTarget.createSVGPoint();
@@ -208,12 +260,15 @@ export function BuildRegionPreview({
     remove: boolean
   ) => {
     if (!region || disabled) return;
-    if (w * h > 10000) {
+    if (w * h > MAX_BUILD_REGION_CELLS) {
       onError(t`Select at most 10,000 cells.`);
       return;
     }
     if (region.shape === 'outline' || region.shape === 'area' || remove) {
-      if (!region.cells.length && region.width * region.length > 10000) {
+      if (
+        !region.cells.length &&
+        region.width * region.length > MAX_BUILD_REGION_CELLS
+      ) {
         onError(t`Select at most 10,000 cells.`);
         return;
       }
@@ -226,10 +281,12 @@ export function BuildRegionPreview({
           if (remove) occupied.delete(key);
           else occupied.add(key);
         }
-      if (occupied.size > 10000) {
+      if (occupied.size > MAX_BUILD_REGION_CELLS) {
         onError(t`Select at most 10,000 cells.`);
         return;
       }
+      setUndoStack((s) => [...s, snapshotOf(region)]);
+      setRedoStack([]);
       const coords = Array.from(occupied).map((c) => c.split(':').map(Number));
       const xs = coords.map((c) => c[0]!),
         ys = coords.map((c) => c[1]!);
@@ -249,7 +306,21 @@ export function BuildRegionPreview({
             }
           : {}),
       });
-    } else onUpdate({ x, y, width: w, length: h, cells: [] });
+    } else {
+      setUndoStack((s) => [...s, snapshotOf(region)]);
+      setRedoStack([]);
+      onUpdate({ x, y, width: w, length: h, cells: [] });
+    }
+  };
+  const undoRedo = (event: Event, redo: boolean) => {
+    if (!canSwitchMode(event) || !region) return;
+    const stack = redo ? redoStack : undoStack,
+      other = redo ? undoStack : redoStack,
+      next = stack[stack.length - 1];
+    if (!next) return;
+    setUndoStack(redo ? [...other, snapshotOf(region)] : stack.slice(0, -1));
+    setRedoStack(redo ? stack.slice(0, -1) : [...other, snapshotOf(region)]);
+    onUpdate(next);
   };
   const regionAt = (x: number, y: number) =>
     [...regions]
@@ -276,6 +347,12 @@ export function BuildRegionPreview({
         setShowTiles={setShowTiles}
         zoom={zoom}
         setZoom={setZoom}
+        undoCount={undoStack.length}
+        redoCount={redoStack.length}
+        disabled={disabled}
+        onUndo={(event) => undoRedo(event, false)}
+        onRedo={(event) => undoRedo(event, true)}
+        canPlace={!!selectedPieceId}
       />
       {query.isPending && (
         <p
@@ -365,6 +442,14 @@ export function BuildRegionPreview({
               const p = point(e);
               if (!p) return;
               setCursor(p);
+              if (mode === 'place') {
+                if (selectedPieceId && (onPlacePiece || onResizePiece)) {
+                  start.current = p;
+                  setDrag({ ...p, w: 1, h: 1 });
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                }
+                return;
+              }
               if (mode === 'select') {
                 selectAt(p.x, p.y);
                 return;
@@ -400,14 +485,17 @@ export function BuildRegionPreview({
                 a = start.current;
               start.current = null;
               setDrag(null);
-              if (p)
-                apply(
-                  Math.min(a.x, p.x),
-                  Math.min(a.y, p.y),
-                  Math.abs(a.x - p.x) + 1,
-                  Math.abs(a.y - p.y) + 1,
-                  mode === 'remove' || e.shiftKey
-                );
+              if (!p) return;
+              const x = Math.min(a.x, p.x),
+                y = Math.min(a.y, p.y),
+                w = Math.abs(a.x - p.x) + 1,
+                h = Math.abs(a.y - p.y) + 1;
+              if (mode === 'place' && selectedPieceId) {
+                if (w === 1 && h === 1) onPlacePiece?.(selectedPieceId, x, y);
+                else onResizePiece?.(selectedPieceId, x, y, w, h);
+                return;
+              }
+              apply(x, y, w, h, mode === 'remove' || e.shiftKey);
             }}
             onPointerCancel={() => {
               start.current = null;
@@ -441,6 +529,11 @@ export function BuildRegionPreview({
                       width={c.region?.width ?? 1}
                       height={c.region?.height ?? 1}
                       preserveAspectRatio='none'
+                      transform={
+                        c.rotation
+                          ? `rotate(${c.rotation}, 0.5, 0.5)`
+                          : undefined
+                      }
                     />
                   ) : (
                     <>
@@ -530,6 +623,21 @@ export function BuildRegionPreview({
                 </text>
               </g>
             ))}
+            {pieces.map((piece) => (
+              <rect
+                key={piece.id}
+                x={piece.x}
+                y={piece.y}
+                width={piece.width}
+                height={piece.length}
+                fill={piece.id === selectedPieceId ? '#7c3aed' : '#a78bfa'}
+                fillOpacity={piece.id === selectedPieceId ? 0.5 : 0.3}
+                stroke={piece.id === selectedPieceId ? '#7c3aed' : 'none'}
+                strokeWidth={piece.id === selectedPieceId ? 0.1 : 0}
+                pointerEvents='none'>
+                <title>{piece.name}</title>
+              </rect>
+            ))}
             {drag && (
               <rect
                 x={drag.x}
@@ -566,7 +674,7 @@ export function BuildRegionPreview({
           : !region
             ? t`Select a region to edit.`
             : mode === 'draw'
-              ? t`${region.name}: drag to draw; Shift to erase.`
+              ? t`${region.name}: drag to draw; Shift to erase. Undo/redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z.`
               : t`${region.name}: drag to erase.`}
       </p>
     </div>

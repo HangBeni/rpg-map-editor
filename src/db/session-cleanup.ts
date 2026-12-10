@@ -13,58 +13,6 @@ import {
 } from '@/db/schema';
 import { listPresence } from '@/server/presence';
 
-/** Keep activity and its write atomic, with session locks before map locks. */
-export async function withMapSessionActivity<T>(
-  mapId: string,
-  write: (tx: DbTransaction) => Promise<T>
-) {
-  return db.transaction(async (tx) => {
-    const [selectedMap] = await tx
-      .select({ kind: map.kind, sessionId: map.sessionId })
-      .from(map)
-      .where(eq(map.id, mapId));
-    if (!selectedMap) throw new TRPCError({ code: 'NOT_FOUND' });
-    if (selectedMap.kind === 'play') {
-      if (
-        !selectedMap.sessionId ||
-        !(await touchSession(tx, selectedMap.sessionId))
-      ) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: i18n.t(msg`Session expired`),
-        });
-      }
-    }
-    return write(tx);
-  });
-}
-
-/** Call within the activity transaction, before locking any maps; reads and presence must never call it. A missing result denies the write. */
-export async function touchSession(tx: DbTransaction, sessionId: string) {
-  const [locked] = await tx
-    .select({ id: gameSession.id })
-    .from(gameSession)
-    .where(eq(gameSession.id, sessionId))
-    .for('update');
-  if (!locked) return null;
-
-  // Use the database clock after acquiring the lock; never revive an expired row.
-  const [updated] = await tx
-    .update(gameSession)
-    .set({
-      lastActivityAt: sql`statement_timestamp()`,
-      expiresAt: sql`statement_timestamp() + interval '168 hours'`,
-    })
-    .where(
-      and(
-        eq(gameSession.id, sessionId),
-        sql`${gameSession.expiresAt} > statement_timestamp()`
-      )
-    )
-    .returning();
-  return updated ?? null;
-}
-
 /** Captures session media, then deletes the session rows. Call within a transaction after locking the sessions. */
 export async function deleteGameSessions(
   tx: DbTransaction,

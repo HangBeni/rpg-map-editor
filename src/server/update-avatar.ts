@@ -1,19 +1,11 @@
 import { msg } from '@lingui/core/macro';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
-import { eq } from 'drizzle-orm';
-import { ulid } from 'ulidx';
 
 import { auth } from '@/auth';
-import { db } from '@/db';
-import { user } from '@/db/schema';
-import {
-  formatS3Url,
-  getS3Key,
-  putObject,
-  removeObject,
-} from '@/storage/minio';
 import { getI18n } from '@/utils/lingui/i18n.server';
+
+import { replaceAvatar } from './replace-avatar';
 
 const AVATAR_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -25,7 +17,7 @@ const MAX_SIZE = 5 * 1024 * 1024;
 /**
  * Upload the current user's profile picture. The file travels as multipart
  * FormData (never through tRPC JSON), is stored under `avatars/<userId>/`
- * and the S3 URI lands in `user.image`; the previous object is removed.
+ * and the S3 URI lands in `user.image`; old-object cleanup follows the commit.
  */
 export const updateAvatar = createServerFn({ method: 'POST' })
   .validator((data: unknown) => {
@@ -58,14 +50,10 @@ export const updateAvatar = createServerFn({ method: 'POST' })
       throw new Error(i18n.t(msg`Image must be at most 5 MB`));
     }
 
-    const key = `avatars/${session.user.id}/${ulid()}.${extension}`;
-    await putObject(key, Buffer.from(await file.arrayBuffer()), file.type);
-    const oldKey = getS3Key(session.user.image ?? '');
-    if (oldKey) await removeObject(oldKey);
-    const url = formatS3Url(key);
-    await db
-      .update(user)
-      .set({ image: url })
-      .where(eq(user.id, session.user.id));
-    return { image: url };
+    return replaceAvatar(
+      session.user.id,
+      Buffer.from(await file.arrayBuffer()),
+      file.type,
+      extension
+    );
   });

@@ -4,6 +4,7 @@ import z from 'zod';
 
 import { tokenTemplate } from '.';
 import { assetSchema } from '../asset/validation';
+import type { TokenTemplateRole } from '../enums/validation';
 import {
   normalizeTokenTemplateMetadata,
   tokenGridSizeSchema,
@@ -29,18 +30,38 @@ export type TokenTemplate = z.infer<typeof tokenTemplateSchema>;
 export type TokenTemplateWithAsset = z.infer<
   typeof tokenTemplateWithAssetSchema
 >;
+export type TokenTemplateWithAccess = TokenTemplateWithAsset & {
+  accessRole: TokenTemplateRole;
+};
 
-export const tokenTemplateUpsertSchema = z.object({
-  id: z.string().min(1).optional(),
-  name: z.string().min(1),
-  description: z.string().nullable().optional(),
-  iconAssetId: z.string().nullable().optional(),
-  public: z.boolean().default(false),
-  metadata: tokenTemplateMetadataSchema.optional(),
+export const tokenTemplateShareInputSchema = z.object({
+  templateId: z.string().min(1),
+  role: z.enum(['editor', 'viewer']).default('viewer'),
+  userIds: z.array(z.string().min(1)).min(1).max(100),
 });
+
+export type TokenTemplateShareInput = z.infer<
+  typeof tokenTemplateShareInputSchema
+>;
+
+export const tokenTemplateUpsertSchema = z
+  .object({
+    id: z.string().min(1).optional(),
+    expectedVersion: z.number().int().positive().optional(),
+    name: z.string().min(1),
+    description: z.string().nullable().optional(),
+    iconAssetId: z.string().nullable().optional(),
+    public: z.boolean().default(false),
+    metadata: tokenTemplateMetadataSchema.optional(),
+  })
+  .refine((input) => input.expectedVersion === undefined || !!input.id, {
+    error: 'A template ID is required when an expected version is provided',
+    path: ['id'],
+  });
 
 export const tokenTemplateInventoryItemFormSchema = z.object({
   id: z.string().trim().min(1),
+  iconAssetId: z.string().min(1).nullish(),
   name: z
     .string()
     .trim()
@@ -107,6 +128,7 @@ export function parseTokenTemplateMetadata(value: string) {
 
 export const tokenTemplateFormSchema = z.object({
   id: z.string().min(1).optional(),
+  version: z.number().int().positive().optional(),
   iconAssetId: z.string().min(1).nullable().optional(),
   name: z
     .string()
@@ -144,6 +166,7 @@ export function getTokenTemplateFormValues(
   if (!template) return getDefaultTokenTemplateValues();
   return {
     id: template.id,
+    version: template.version,
     iconAssetId: template.iconAsset?.id ?? null,
     name: template.name,
     description: template.description,

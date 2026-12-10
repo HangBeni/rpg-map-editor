@@ -1,8 +1,16 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { gameSession, map, mapMember, sessionMember } from '@/db/schema';
-import type { MapRole } from '@/db/schemas/enums/validation';
+import {
+  gameSession,
+  map,
+  mapMember,
+  sessionMember,
+  tokenTemplate,
+  tokenTemplateMember,
+} from '@/db/schema';
+import type { MapRole, TokenTemplateRole } from '@/db/schemas/enums/validation';
+import { sessionRemainingMsSql } from '@/db/session-time';
 
 interface MapAccess {
   kind: 'saved' | 'play';
@@ -36,7 +44,7 @@ export async function resolveSessionAccess(
     .select({
       session: gameSession,
       role: sessionMember.role,
-      expiresInMs: sql<number>`greatest(0, extract(epoch from (${gameSession.expiresAt} - statement_timestamp())) * 1000)::double precision`,
+      expiresInMs: sessionRemainingMsSql,
     })
     .from(gameSession)
     .innerJoin(
@@ -99,3 +107,39 @@ export const hasMapWriteAccess = async (mapId: string, userId: string) => {
 export const isMapOwner = async (mapId: string, userId: string) => {
   return (await getMapAccessRole(mapId, userId)) === 'owner';
 };
+
+export const getTokenTemplateAccess = async (
+  templateId: string,
+  userId: string
+): Promise<{ role: TokenTemplateRole; version: number } | null> => {
+  const [row] = await db
+    .select({
+      createdBy: tokenTemplate.createdBy,
+      public: tokenTemplate.public,
+      memberRole: tokenTemplateMember.role,
+      version: tokenTemplate.version,
+    })
+    .from(tokenTemplate)
+    .leftJoin(
+      tokenTemplateMember,
+      and(
+        eq(tokenTemplateMember.templateId, tokenTemplate.id),
+        eq(tokenTemplateMember.userId, userId)
+      )
+    )
+    .where(eq(tokenTemplate.id, templateId))
+    .limit(1);
+
+  if (!row) return null;
+  const role =
+    row.createdBy === userId
+      ? 'owner'
+      : (row.memberRole ?? (row.public ? 'viewer' : null));
+  return role ? { role, version: row.version } : null;
+};
+
+export const getTokenTemplateAccessRole = async (
+  templateId: string,
+  userId: string
+): Promise<TokenTemplateRole | null> =>
+  (await getTokenTemplateAccess(templateId, userId))?.role ?? null;

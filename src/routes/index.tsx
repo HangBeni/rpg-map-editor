@@ -1,17 +1,27 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { Swords } from 'lucide-react';
+import { createFileRoute, Link, redirect } from '@tanstack/react-router';
+import { Sparkle, Swords } from 'lucide-react';
+import { useEffect } from 'react';
+import { toast } from 'sonner';
 
-import { D20Ascii } from '@/components/d20-ascii';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { MapTeaser } from '@/components/map-teaser';
+import SignOutButton from '@/components/sign-out-button';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
+import { getActiveSession } from '@/server/active-session';
 import { clientEnv } from '@/utils/client-env';
 import { mapBrowsingSearchDefaults } from '@/utils/schemas/browsing';
 
 export const Route = createFileRoute('/')({
+  beforeLoad: async ({ context: { auth } }) => {
+    if (!auth?.user.isAnonymous) return { noActiveSession: false };
+    const sessionId = await getActiveSession();
+    if (sessionId)
+      throw redirect({ to: '/session/$sessionId', params: { sessionId } });
+    return { noActiveSession: true };
+  },
   loader: ({ context: { i18n } }) => ({
     title: `Realm Forge — ${i18n._(msg`RPG map editor & live tabletop sessions`)}`,
     description: i18n._(
@@ -73,11 +83,17 @@ export const Route = createFileRoute('/')({
 
 function RouteComponent() {
   const { t } = useLingui();
-  const { auth } = Route.useRouteContext();
+  const { auth, noActiveSession } = Route.useRouteContext();
+  useEffect(() => {
+    if (noActiveSession)
+      toast(t`No active session available or you are not invited`, {
+        id: 'no-active-session',
+      });
+  }, [noActiveSession, t]);
 
   return (
     <div className='flex min-h-svh flex-col'>
-      <header className='pxl-masthead sticky top-0 z-50 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-2 sm:px-4'>
+      <header className='landing-header pxl-masthead sticky top-0 z-50 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-2 sm:px-4'>
         <div className='flex min-w-0 items-center gap-2'>
           <div className='pxl-crest hidden size-8 shrink-0 items-center justify-center rounded-md sm:flex'>
             <Swords className='size-4' />
@@ -87,43 +103,58 @@ function RouteComponent() {
         <div className='flex shrink-0 items-center gap-1'>
           <LanguageSwitcher />
           <ThemeSwitcher />
+          {auth?.user.isAnonymous && <SignOutButton />}
         </div>
       </header>
 
-      <main className='mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-16'>
-        <div className='pxl-scroll'>
-          <div className='space-y-12'>
-            <section className='text-center'>
-              <D20Ascii />
-              <h1 className='font-ornament text-4xl sm:text-5xl'>
-                {t`A map editor for tabletop roleplaying games`}
-              </h1>
-              <p className='mx-auto mt-5 max-w-[64ch] leading-7'>
-                {t`Realm Forge is a web-based map editor and live session tool for tabletop roleplaying games. Draw pixel maps tile by tile, prepare tokens and private notes, then hand the table a shared view that stays in sync while you play.`}
-              </p>
-              <div className='mt-7 flex justify-center'>
-                {auth ? (
-                  <Button asChild size='lg'>
-                    <Link to='/dashboard' search={mapBrowsingSearchDefaults}>
-                      {t`Open dashboard`}
-                    </Link>
-                  </Button>
-                ) : (
-                  <Button asChild size='lg'>
-                    <Link to='/login'>{t`Sign in`}</Link>
-                  </Button>
-                )}
-              </div>
-            </section>
+      <div className='w-full bg-amber-600 text-center text-2xl text-amber-50 sm:text-2xl'>
+        {t`This site is under active development. Sorry for any inconvenience.`}
+      </div>
+      <main className='landing mx-auto w-full max-w-6xl flex-1 px-4 pb-10 sm:px-6 sm:pb-16'>
+        <section className='landing-hero' aria-labelledby='landing-title'>
+          <div className='landing-hero-copy'>
+            <h1 id='landing-title' className='landing-title font-ornament'>
+              {t`Your next adventure starts here`}
+            </h1>
+            <p className='landing-lead'>
+              {t`Draw pixel maps and run live tabletop sessions with your party.`}
+            </p>
+            <div className='mt-8 flex'>
+              {auth ? (
+                <Button asChild size='lg' className='landing-action'>
+                  <Link to='/dashboard' search={mapBrowsingSearchDefaults}>
+                    {t`Open dashboard`}
+                  </Link>
+                </Button>
+              ) : (
+                <Button asChild size='lg' className='landing-action'>
+                  <Link to='/login'>{t`Sign in`}</Link>
+                </Button>
+              )}
+            </div>
+          </div>
+          <MapTeaser />
+        </section>
 
+        <div className='pxl-scroll landing-content'>
+          <div className='landing-banners' aria-hidden='true'>
+            {[0, 1, 2, 3, 4].map((banner) => (
+              <span className='landing-banner' key={banner}>
+                <Sparkle className='landing-banner-emblem' />
+              </span>
+            ))}
+          </div>
+          <div className='space-y-12'>
             <section className='mx-auto w-full max-w-4xl'>
               <h2 className='pxl-page-heading mb-4 pb-2 text-3xl'>{t`What is Realm Forge?`}</h2>
-              <MapTeaser
-                paragraphs={[
+              <div className='space-y-4 leading-7'>
+                {[
                   t`Realm Forge is built around the way a game master actually works: prepare a world, then run it. You draw maps on a pixel grid, decorate them with tiles, tokens and notes, and keep the GM-only details hidden from the players. When the session starts, everyone joins through a single link and watches the same world update in real time. You don't have to install anything: the whole interface runs in the browser, so you can pick up your work from any machine. Preparation and play are two separate worlds: while preparing, you decide what the players see, and while playing, everyone stays in the same shared view. Tiles, tokens and notes are reusable building blocks: whatever you make once, you can drop onto any of your maps. Realm Forge is designed so the game master can focus on the world, the story and the table, not the technical details. Private notes keep the GM's secrets where they belong: the players never see what you are planning for the next scene.`,
                   t`Everything lives in your account in the browser. Maps, token templates, notes and media are stored for you, so a campaign can span months and still open exactly where you left it. The interface is available in Hungarian and English, and it switches between a parchment daylight theme and a brass-and-stone night theme.`,
-                ]}
-              />
+                ].map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
             </section>
 
             <FeatureSection title={t`Pixel map editor`}>

@@ -1,7 +1,10 @@
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 
-import type { BuildRegion } from '@/db/schemas/map-build-plan/validation';
+import type {
+  BuildPiece,
+  BuildRegion,
+} from '@/db/schemas/map-build-plan/validation';
 
 export const shapes = ['box', 'flat', 'area', 'outline'] as const;
 
@@ -9,6 +12,7 @@ export type Plan = {
   version: number;
   scale: number | null;
   regions: BuildRegion[];
+  pieces: BuildPiece[];
 };
 
 export type BuildRegionMeasurements = {
@@ -63,7 +67,6 @@ export type BomLine = {
   sources: { regionId: string; quantity: number }[];
 };
 
-/** Names and map positions do not change a region's physical parameters. */
 export function getBuildRegionGroupKey(region: BuildRegion) {
   const footprint =
     region.shape === 'area' || region.shape === 'outline'
@@ -84,7 +87,7 @@ export function getBuildRegionGroupKey(region: BuildRegion) {
   ]);
 }
 
-/** Each included region contributes one piece. Heights are stored in millimetres. */
+/** Heights are stored in millimetres. */
 export function computeBom(
   regions: BuildRegion[],
   { sparePercent = 0 }: { sparePercent?: number } = {}
@@ -153,7 +156,6 @@ export function getBuildRegionColor(id: string) {
   return colors[(hash >>> 0) % colors.length]!;
 }
 
-/** Detect real occupied-cell overlaps without expanding large rectangles. */
 export function getOverlappingBuildRegions(regions: BuildRegion[]) {
   const included = regions
     .filter((region) => region.disposition === 'included')

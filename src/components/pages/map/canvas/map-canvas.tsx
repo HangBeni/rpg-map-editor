@@ -286,6 +286,7 @@ export function MapCanvas(props: MapCanvasProps) {
           strokePreview={strokePreview}
           tileAssetUrls={tileAssetUrls}
           tileTool={tileTool}
+          tileRotation={props.tileRotation}
           tokensByPosition={tokensByPosition}
         />
       </div>

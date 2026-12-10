@@ -4,7 +4,7 @@ import { useRouteContext } from '@tanstack/react-router';
 import { useMemo } from 'react';
 
 import { getMapTokenInstancesCollection } from '@/collections/token-instances';
-import { getMapTokenTemplateReferencesCollection } from '@/collections/token-template-references';
+import { getTokenTemplatesCollection } from '@/collections/token-templates';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 import {
@@ -24,7 +24,7 @@ export function useMapEditorData({
   newMap,
   loadTokenLibrary,
 }: UseMapEditorDataOptions) {
-  const { auth, trpc, trpcClient, queryClient } = useRouteContext({
+  const { auth, trpc, trpcClient, queryClient, dbClient } = useRouteContext({
     from: '/_protected',
   });
   const mapId = newMap ? undefined : map?.id;
@@ -32,6 +32,7 @@ export function useMapEditorData({
   const userId = auth?.user.id;
   const canBrowseTokenLibrary =
     !!userId &&
+    !auth?.user.isAnonymous &&
     (newMap || !!map) &&
     accessRole !== 'player' &&
     (map?.kind !== 'play' || accessRole === 'owner' || accessRole === 'gm');
@@ -74,23 +75,25 @@ export function useMapEditorData({
       mapId,
       trpcClient,
       queryClient,
+      dbClient,
       userId,
     });
-  }, [mapId, trpcClient, queryClient, userId]);
+  }, [mapId, trpcClient, queryClient, dbClient, userId]);
 
   const tokenTemplateReferencesCollection = useMemo(() => {
     if (!mapId || !userId) return null;
 
-    return getMapTokenTemplateReferencesCollection({
+    return getTokenTemplatesCollection({
       mapId,
       trpcClient,
       queryClient,
+      dbClient,
       userId,
     });
-  }, [mapId, trpcClient, queryClient, userId]);
+  }, [mapId, trpcClient, queryClient, dbClient, userId]);
 
-  const liveTokenInstances = useLiveQuery(
-    (query) => {
+  const liveTokenInstances = useLiveQuery({
+    query: (query) => {
       if (!tokenInstancesCollection || !accessRole || !mapId) return null;
 
       return query
@@ -102,13 +105,13 @@ export function useMapEditorData({
               ...getReadableTokenVisibilities(accessRole),
             ])
           )
-        );
+        )
+        .orderBy(({ token }) => token.createdAt, 'asc')
+        .orderBy(({ token }) => token.id, 'asc');
     },
-    [accessRole, mapId, tokenInstancesCollection]
-  );
+  });
   const tokenTemplateReferences = useLiveQuery(
-    () => tokenTemplateReferencesCollection,
-    [tokenTemplateReferencesCollection]
+    () => tokenTemplateReferencesCollection
   );
 
   const tokenTemplatesById = useMemo(() => {
@@ -124,24 +127,16 @@ export function useMapEditorData({
 
   const tokens = useMemo(
     () =>
-      (liveTokenInstances.data ?? [])
-        .map((token) =>
-          materializePlacedToken(
-            token,
-            tokenTemplatesById.get(token.templateId)
-          )
-        )
-        .sort(
-          (first, second) =>
-            first.createdAt.getTime() - second.createdAt.getTime() ||
-            first.id.localeCompare(second.id)
-        ),
+      (liveTokenInstances.data ?? []).map((token) =>
+        materializePlacedToken(token, tokenTemplatesById.get(token.templateId))
+      ),
     [liveTokenInstances.data, tokenTemplatesById]
   );
 
   return {
-    isTokenDataError:
-      liveTokenInstances.isError || tokenTemplateReferences.isError,
+    isTokenDataError: [liveTokenInstances, tokenTemplateReferences].some(
+      (query) => query.isLoadingError || query.isCrashed || query.isSyncError
+    ),
     isTokenDataLoading:
       liveTokenInstances.isLoading || tokenTemplateReferences.isLoading,
     tokenInstancesCollection,

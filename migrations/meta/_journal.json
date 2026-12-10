@@ -253,6 +253,48 @@
       "when": 1793002408401,
       "tag": "0035_majestic_queen_noir",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1793528904387,
+      "tag": "0036_complete_sunfire",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1793778300839,
+      "tag": "0037_fair_puff_adder",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794216169386,
+      "tag": "0038_closed_iceman",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794528000000,
+      "tag": "0039_template_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1794866239614,
+      "tag": "0040_template_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794947969152,
+      "tag": "0041_gifted_toxin",
+      "breakpoints": true
     }
   ]
 }

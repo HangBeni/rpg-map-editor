@@ -1,5 +1,4 @@
-import { useNavigate, useSearch } from '@tanstack/react-router';
-import type { OnChangeFn, SortingState } from '@tanstack/react-table';
+import { useNavigate } from '@tanstack/react-router';
 import { useCallback } from 'react';
 
 import type {
@@ -7,16 +6,8 @@ import type {
   MapBrowsingSearch,
   TokenBrowsingSearch,
 } from '@/utils/schemas/browsing';
-import {
-  isMapTableSortColumn,
-  isTokenTableSortColumn,
-} from '@/utils/schemas/browsing';
 
 export function useDashboardBrowserSearch() {
-  const currentSearch = useSearch({
-    from: '/_protected/dashboard',
-  });
-
   const navigate = useNavigate();
 
   const setSearchState = useCallback(
@@ -49,50 +40,16 @@ export function useDashboardBrowserSearch() {
     [setSearchState]
   );
 
-  const setMapSorting: OnChangeFn<SortingState> = useCallback(
-    (updaterOrValue) => {
-      const nextSorting =
-        typeof updaterOrValue === 'function'
-          ? updaterOrValue(currentSearch.mapSorting)
-          : updaterOrValue;
-      const safeSorting: MapBrowsingSearch['mapSorting'] = nextSorting.flatMap(
-        (sortingRule) =>
-          isMapTableSortColumn(sortingRule.id)
-            ? [
-                {
-                  id: sortingRule.id,
-                  desc: sortingRule.desc,
-                },
-              ]
-            : []
-      );
-
-      return setSearchState({ mapSorting: safeSorting });
-    },
-    [currentSearch.mapSorting, setSearchState]
+  const setMapSorting = useCallback(
+    (value: MapBrowsingSearch['mapSorting']) =>
+      setSearchState({ mapSorting: value }),
+    [setSearchState]
   );
 
-  const setTokenSorting: OnChangeFn<SortingState> = useCallback(
-    (updaterOrValue) => {
-      const nextSorting =
-        typeof updaterOrValue === 'function'
-          ? updaterOrValue(currentSearch.tokenSorting)
-          : updaterOrValue;
-      const safeSorting: TokenBrowsingSearch['tokenSorting'] =
-        nextSorting.flatMap((sortingRule) =>
-          isTokenTableSortColumn(sortingRule.id)
-            ? [
-                {
-                  id: sortingRule.id,
-                  desc: sortingRule.desc,
-                },
-              ]
-            : []
-        );
-
-      return setSearchState({ tokenSorting: safeSorting });
-    },
-    [currentSearch.tokenSorting, setSearchState]
+  const setTokenSorting = useCallback(
+    (value: TokenBrowsingSearch['tokenSorting']) =>
+      setSearchState({ tokenSorting: value }),
+    [setSearchState]
   );
 
   return {

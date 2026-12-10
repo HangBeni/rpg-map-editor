@@ -13,6 +13,7 @@ import {
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import BlockerDialog from '@/components/blocker-dialog';
 import { Accordion } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,18 @@ import {
 import { EmptyPanelText } from '../shared/empty-panel-text';
 import { NoteComposer, NoteList } from './note-panel';
 
+type SharedMember = {
+  id: string;
+  name: string;
+  role: MapRole;
+  username?: string | null;
+  showName?: boolean;
+};
+
+type PendingAccessAction =
+  | { type: 'role'; member: SharedMember; nextRole: MapRole }
+  | { type: 'revoke'; member: SharedMember };
+
 function SharedWithList({
   canManage,
   map,
@@ -47,15 +60,7 @@ function SharedWithList({
 }: {
   canManage: boolean;
   map?: MapWithChunks;
-  members:
-    | {
-        id: string;
-        name: string;
-        role: MapRole;
-        username?: string | null;
-        showName?: boolean;
-      }[]
-    | undefined;
+  members?: SharedMember[];
   sessionId?: string;
 }) {
   const { t } = useLingui();
@@ -77,105 +82,157 @@ function SharedWithList({
     viewer: t`Viewer`,
   };
 
+  const [pendingAction, setPendingAction] =
+    useState<PendingAccessAction | null>(null);
+
   if (!members || members.length <= 1) {
     return <EmptyPanelText>{t`No shared users yet.`}</EmptyPanelText>;
   }
 
   const busy = revoking || sharing || settingRole;
 
+  const nextRoleFor = (member: SharedMember): MapRole =>
+    map?.kind === 'play'
+      ? member.role === 'player'
+        ? 'viewer'
+        : 'player'
+      : member.role === 'viewer'
+        ? 'player'
+        : member.role === 'player'
+          ? 'gm'
+          : 'viewer';
+
+  const executeAction = async (action: PendingAccessAction) => {
+    try {
+      switch (action.type) {
+        case 'role':
+          if (map?.kind === 'play' && sessionId) {
+            await setRole({
+              sessionId,
+              userId: action.member.id,
+              role: action.member.role === 'player' ? 'viewer' : 'player',
+            });
+            await queryClient.invalidateQueries(
+              trpc.gameSession.get.queryOptions({ sessionId })
+            );
+          } else if (map?.kind === 'saved') {
+            await share({
+              mapId: map.id,
+              role:
+                action.member.role === 'viewer'
+                  ? 'player'
+                  : action.member.role === 'player'
+                    ? 'gm'
+                    : 'viewer',
+              userIds: [action.member.id],
+            });
+          }
+          break;
+        case 'revoke':
+          await revoke({ mapId: map?.id ?? '', userId: action.member.id });
+          break;
+      }
+      await queryClient.invalidateQueries(
+        trpc.map.sharedWith.queryOptions(map?.id ?? '')
+      );
+      setPendingAction(null);
+    } catch (error) {
+      toast.error(
+        action.type === 'role'
+          ? t`Could not change role`
+          : t`Could not revoke user`,
+        {
+          description: Error.isError(error) ? error.message : undefined,
+        }
+      );
+    }
+  };
+
+  const pendingMember = pendingAction?.member;
+  const pendingLabel = pendingMember ? getUserDisplayLabel(pendingMember) : '';
+  const pendingFrom = pendingMember ? roleLabels[pendingMember.role] : '';
+  const pendingTo =
+    pendingAction?.type === 'role' ? roleLabels[pendingAction.nextRole] : '';
+
   return (
-    <ul className='space-y-1'>
-      {members.map((member) => {
-        const manageable = canManage && member.role !== 'owner';
-        const canRevoke = manageable && map?.kind === 'saved';
-        return (
-          <li
-            className='flex items-center justify-between gap-2'
-            key={member.id}>
-            <span className='min-w-0 text-sm wrap-break-word text-foreground'>
-              {getUserDisplayLabel(member)}
-            </span>
-            <div className='flex shrink-0 items-center gap-1'>
-              {manageable ? (
-                <Button
-                  type='button'
-                  size='sm'
-                  variant='outline'
-                  aria-label={t`Change role for ${getUserDisplayLabel(member)}`}
-                  className='h-6 px-1.5 text-[10px]'
-                  disabled={busy}
-                  onClick={async () => {
-                    try {
-                      if (map?.kind === 'play' && sessionId) {
-                        await setRole({
-                          sessionId,
-                          userId: member.id,
-                          role: member.role === 'player' ? 'viewer' : 'player',
-                        });
-                        await queryClient.invalidateQueries(
-                          trpc.gameSession.get.queryOptions({ sessionId })
-                        );
-                      } else if (map?.kind === 'saved') {
-                        await share({
-                          mapId: map.id,
-                          role:
-                            member.role === 'viewer'
-                              ? 'player'
-                              : member.role === 'player'
-                                ? 'gm'
-                                : 'viewer',
-                          userIds: [member.id],
-                        });
-                      }
-                      await queryClient.invalidateQueries(
-                        trpc.map.sharedWith.queryOptions(map?.id ?? '')
-                      );
-                    } catch (error) {
-                      toast.error(t`Could not change role`, {
-                        description: Error.isError(error)
-                          ? error.message
-                          : undefined,
-                      });
-                    }
-                  }}>
-                  {roleLabels[member.role]}
-                </Button>
-              ) : (
-                <Badge
-                  variant='secondary'
-                  className='bg-accent px-1.5 text-[10px] text-foreground'>
-                  {roleLabels[member.role]}
-                </Badge>
-              )}
-              {canRevoke && (
-                <Button
-                  type='button'
-                  size='sm'
-                  variant='ghost'
-                  aria-label={t`Revoke ${getUserDisplayLabel(member)}`}
-                  disabled={busy}
-                  onClick={async () => {
-                    try {
-                      await revoke({ mapId: map?.id ?? '', userId: member.id });
-                      await queryClient.invalidateQueries(
-                        trpc.map.sharedWith.queryOptions(map?.id ?? '')
-                      );
-                    } catch (error) {
-                      toast.error(t`Could not revoke user`, {
-                        description: Error.isError(error)
-                          ? error.message
-                          : undefined,
-                      });
-                    }
-                  }}>
-                  <X />
-                </Button>
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul className='space-y-1'>
+        {members.map((member) => {
+          const manageable = canManage && member.role !== 'owner';
+          const canRevoke = manageable && map?.kind === 'saved';
+          return (
+            <li
+              className='flex items-center justify-between gap-2'
+              key={member.id}>
+              <span className='min-w-0 text-sm wrap-break-word text-foreground'>
+                {getUserDisplayLabel(member)}
+              </span>
+              <div className='flex shrink-0 items-center gap-1'>
+                {manageable ? (
+                  <Button
+                    type='button'
+                    size='sm'
+                    variant='outline'
+                    aria-label={t`Change role for ${getUserDisplayLabel(member)}`}
+                    className='h-6 px-1.5 text-[10px]'
+                    disabled={busy}
+                    onClick={() =>
+                      setPendingAction({
+                        type: 'role',
+                        member,
+                        nextRole: nextRoleFor(member),
+                      })
+                    }>
+                    {roleLabels[member.role]}
+                  </Button>
+                ) : (
+                  <Badge
+                    variant='secondary'
+                    className='bg-accent px-1.5 text-[10px] text-foreground'>
+                    {roleLabels[member.role]}
+                  </Badge>
+                )}
+                {canRevoke && (
+                  <Button
+                    type='button'
+                    size='sm'
+                    variant='ghost'
+                    aria-label={t`Revoke ${getUserDisplayLabel(member)}`}
+                    disabled={busy}
+                    onClick={() =>
+                      setPendingAction({ type: 'revoke', member })
+                    }>
+                    <X />
+                  </Button>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <BlockerDialog
+        open={!!pendingAction}
+        pending={busy}
+        destructive={pendingAction?.type === 'revoke'}
+        title={
+          pendingAction?.type === 'role'
+            ? t`Change ${pendingLabel}'s role?`
+            : t`Revoke ${pendingLabel}?`
+        }
+        description={
+          pendingAction?.type === 'role'
+            ? t`${pendingLabel} will change from ${pendingFrom} to ${pendingTo}.`
+            : t`${pendingLabel} will no longer have access to this map.`
+        }
+        confirmLabel={
+          pendingAction?.type === 'role' ? t`Change role` : t`Revoke access`
+        }
+        onCancel={() => setPendingAction(null)}
+        onProceed={
+          pendingAction ? () => executeAction(pendingAction) : undefined
+        }
+      />
+    </>
   );
 }
 
@@ -303,10 +360,11 @@ export function EditorSidebarContent({
   const { trpc } = useRouteContext({
     from: '/_protected',
   });
-  const { data: members } = useQuery({
-    ...trpc.map.sharedWith.queryOptions(map?.id ?? ''),
-    enabled: !!map,
-  });
+  const { data: members } = useQuery(
+    trpc.map.sharedWith.queryOptions(map?.id ?? '', {
+      enabled: !!map,
+    })
+  );
   const sharedCount = Math.max((members?.length ?? 1) - 1, 0);
 
   const [editingNote, setEditingNote] = useState<Note | null>(null);

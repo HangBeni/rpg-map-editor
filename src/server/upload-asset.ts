@@ -8,18 +8,17 @@ import { auth } from '@/auth';
 import { db } from '@/db';
 import { getMapAccessRole } from '@/db/access';
 import { asset } from '@/db/schema';
-import { formatS3Url, putObject, removeObject } from '@/storage/minio';
+import { formatS3Url, putObject } from '@/storage/minio';
+import {
+  ASSET_UPLOAD_FOLDERS,
+  type UploadFolder,
+} from '@/utils/asset-category';
 import { getI18n } from '@/utils/lingui/i18n.server';
+
+import { removeStoredObject } from './asset-lifecycle';
 
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const MAX_DIMENSION = 4096;
-
-/**
- * Bucket folders uploads may land in. Backgrounds stay in `assets/`,
- * tile textures go to their own `tiles/` folder.
- */
-const UPLOAD_FOLDERS = ['assets', 'tiles', 'gmHelpers'] as const;
-type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
 
 const IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -34,12 +33,17 @@ const HELPER_AUDIO_TYPES: Record<string, string> = {
   'audio/wave': 'wav',
   'audio/vnd.wave': 'wav',
 };
+const MODEL_TYPES: Record<string, string> = {
+  'model/gltf-binary': 'glb',
+  'model/stl': 'stl',
+};
 const MAX_AUDIO_SIZE = 16 * 1024 * 1024;
+const MAX_TEXT_SIZE = 50 * 1024;
 
 /**
- * Upload an image or GM-helper audio file and record it as an `asset` row. The file
- * travels as multipart FormData (never through tRPC JSON) and is streamed to
- * RustFS; the returned asset id is what callers link to a map.
+ * Accept multipart media and return the asset ID callers attach to content.
+ * File contents are buffered for signature/image checks before storage. Model dimensions are
+ * client-supplied native units; a map ID only gates GM-helper uploads.
  */
 export const uploadAsset = createServerFn({ method: 'POST' })
   .validator((data: unknown) => {
@@ -53,14 +57,29 @@ export const uploadAsset = createServerFn({ method: 'POST' })
     const rawFolder = data.get('folder');
     const folder: UploadFolder =
       typeof rawFolder === 'string' &&
-      (UPLOAD_FOLDERS as readonly string[]).includes(rawFolder)
+      Object.hasOwn(ASSET_UPLOAD_FOLDERS, rawFolder)
         ? (rawFolder as UploadFolder)
-        : 'assets';
+        : 'backgrounds';
     const rawMapId = data.get('mapId');
+    const rawName = data.get('name');
+    const parseDim = (value: FormDataEntryValue | null) => {
+      if (typeof value !== 'string' || !value) return undefined;
+      const n = Number(value);
+      // Bounding boxes are model units; reject absurd values that would break
+      // auto-fit and 3D/STL export.
+      return Number.isFinite(n) && n > 0 && n <= 10000 ? n : undefined;
+    };
     return {
       file,
       folder,
       mapId: typeof rawMapId === 'string' ? rawMapId : undefined,
+      name:
+        typeof rawName === 'string' && rawName.trim()
+          ? rawName.trim().slice(0, 120)
+          : undefined,
+      width: parseDim(data.get('width')),
+      depth: parseDim(data.get('depth')),
+      height: parseDim(data.get('height')),
     };
   })
   .handler(async ({ data }) => {
@@ -74,10 +93,10 @@ export const uploadAsset = createServerFn({ method: 'POST' })
       throw new Error(i18n.t(msg`You must be signed in to upload assets`));
     }
 
-    const { file, folder, mapId } = data;
+    const { file, folder, mapId, name, width, depth, height } = data;
     if (!file.size) throw new Error(i18n.t(msg`Choose a non-empty file`));
-    if (folder === 'gmHelpers') {
-      if (!mapId) throw new Error('GM helper uploads need a map');
+    // A helper's map ID authorizes the upload; the asset itself remains user-owned.
+    if (folder === 'gmHelpers' && mapId) {
       const role = await getMapAccessRole(mapId, session.user.id);
       if (role !== 'owner' && role !== 'gm')
         throw new Error(
@@ -85,20 +104,39 @@ export const uploadAsset = createServerFn({ method: 'POST' })
         );
     }
     const audioExt =
-      folder === 'gmHelpers'
+      folder === 'gmHelpers' || folder === 'audio'
         ? (HELPER_AUDIO_TYPES[file.type] ??
           (!file.type
             ? /\.(mp3|wav)$/i.exec(file.name)?.[1]?.toLowerCase()
             : undefined))
         : undefined;
-    const ext = audioExt ?? IMAGE_TYPES[file.type];
+    const modelExt =
+      folder === 'models'
+        ? (MODEL_TYPES[file.type] ??
+          (!file.type
+            ? /\.(glb|stl)$/i.exec(file.name)?.[1]?.toLowerCase()
+            : undefined))
+        : undefined;
+    const textExt =
+      folder === 'gmHelpers'
+        ? file.type === 'text/markdown'
+          ? 'md'
+          : file.type === 'text/plain'
+            ? 'txt'
+            : /\.(md|txt)$/i.exec(file.name)?.[1]?.toLowerCase()
+        : undefined;
+    const ext = audioExt ?? modelExt ?? textExt ?? IMAGE_TYPES[file.type];
     if (!ext) {
       throw new Error(i18n.t(msg`This file type is not supported`));
     }
     if (audioExt && file.size > MAX_AUDIO_SIZE) {
       throw new Error(i18n.t(msg`Audio must be smaller than 16 MB`));
     }
-    if (!audioExt && file.size > MAX_FILE_SIZE) {
+    if (textExt && file.size > MAX_TEXT_SIZE) {
+      throw new Error(i18n.t(msg`Text must be smaller than 50 KB`));
+    }
+    // shortcut: no model size cap yet; add a 25 MB limit once upload behavior is settled.
+    if (!audioExt && !modelExt && !textExt && file.size > MAX_FILE_SIZE) {
       throw new Error(i18n.t(msg`Image must be smaller than 8 MB`));
     }
 
@@ -115,21 +153,32 @@ export const uploadAsset = createServerFn({ method: 'POST' })
           i18n.t(msg`Audio file contents do not match the file type`)
         );
     }
-    if (!audioExt) {
-      let width: number | undefined;
-      let height: number | undefined;
+    if (modelExt) {
+      // This is a signature check; model parsing happens in the preview/export loader.
+      const isGlb = body.toString('ascii', 0, 4) === 'glTF';
+      const isStl =
+        body.toString('ascii', 0, 5) === 'solid' ||
+        (body.length >= 84 && (body.length - 84) % 50 === 0);
+      if ((modelExt === 'glb' && !isGlb) || (modelExt === 'stl' && !isStl))
+        throw new Error(
+          i18n.t(msg`Model file contents do not match the file type`)
+        );
+    }
+    if (!audioExt && !modelExt && !textExt) {
+      let imgWidth: number | undefined;
+      let imgHeight: number | undefined;
       try {
         const metadata = await sharp(body).metadata();
-        width = metadata.width;
-        height = metadata.height;
+        imgWidth = metadata.width;
+        imgHeight = metadata.height;
       } catch {
         throw new Error(i18n.t(msg`File is not a valid image`));
       }
       if (
-        !width ||
-        !height ||
-        width > MAX_DIMENSION ||
-        height > MAX_DIMENSION
+        !imgWidth ||
+        !imgHeight ||
+        imgWidth > MAX_DIMENSION ||
+        imgHeight > MAX_DIMENSION
       ) {
         throw new Error(
           i18n.t(msg`Image must be at most 4096 pixels wide and tall`)
@@ -143,8 +192,16 @@ export const uploadAsset = createServerFn({ method: 'POST' })
         ? 'audio/mpeg'
         : audioExt === 'wav'
           ? 'audio/wav'
-          : file.type;
-    const key = `${folder === 'gmHelpers' ? 'gm-helpers' : folder}/${id}.${ext}`;
+          : modelExt === 'glb'
+            ? 'model/gltf-binary'
+            : modelExt === 'stl'
+              ? 'model/stl'
+              : textExt === 'md'
+                ? 'text/markdown'
+                : textExt === 'txt'
+                  ? 'text/plain'
+                  : file.type;
+    const key = `${ASSET_UPLOAD_FOLDERS[folder].prefix}${id}.${ext}`;
     await putObject(key, body, mimeType);
 
     try {
@@ -152,9 +209,19 @@ export const uploadAsset = createServerFn({ method: 'POST' })
         .insert(asset)
         .values({
           id,
-          type: audioExt ? 'audio' : 'image',
+          type: audioExt
+            ? 'audio'
+            : modelExt
+              ? 'model'
+              : textExt
+                ? 'text'
+                : 'image',
           url: formatS3Url(key),
           mimeType,
+          name,
+          width: modelExt ? width : undefined,
+          depth: modelExt ? depth : undefined,
+          height: modelExt ? height : undefined,
           createdBy: session.user.id,
         })
         .returning({ id: asset.id });
@@ -162,7 +229,7 @@ export const uploadAsset = createServerFn({ method: 'POST' })
         throw new Error(i18n.t(msg`Failed to save the uploaded media`));
       return { id: created.id, mimeType, ext };
     } catch (error) {
-      await removeObject(key).catch(() => undefined);
+      await removeStoredObject(key);
       throw error;
     }
   });

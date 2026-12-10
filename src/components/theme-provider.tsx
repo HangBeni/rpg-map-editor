@@ -58,7 +58,6 @@ export function ThemeProvider({
     [theme]
   );
 
-  // Listen for system preference changes
   useEffect(() => {
     const media = window.matchMedia(MEDIA);
 
@@ -81,7 +80,6 @@ export function ThemeProvider({
       targetTheme = theme;
     }
 
-    // Only update if the target theme is not already applied
     if (!root.classList.contains(targetTheme)) {
       root.classList.remove('light', 'dark');
       root.classList.add(targetTheme);

@@ -9,12 +9,15 @@ import {
   revealFogGroupSchema,
   saveFogGroupSchema,
 } from '@/db/schemas/map-fog-group/validation';
-import { withMapSessionActivity } from '@/db/session-cleanup';
+import { withMapSessionActivity } from '@/db/session-activity';
 
 import { protectedProcedure, router } from '../init';
 
 export const mapFogRouter = router({
   saveFogGroup: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/save-fog-group' },
+    })
     .input(saveFogGroupSchema)
     .mutation(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id)))
@@ -60,6 +63,9 @@ export const mapFogRouter = router({
       return saved;
     }),
   revealFogGroup: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/reveal-fog-group' },
+    })
     .input(revealFogGroupSchema)
     .mutation(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id)))
@@ -93,6 +99,9 @@ export const mapFogRouter = router({
       return saved;
     }),
   deleteFogGroup: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/delete-fog-group' },
+    })
     .input(fogGroupVersionSchema)
     .mutation(async ({ ctx, input }) => {
       if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id)))

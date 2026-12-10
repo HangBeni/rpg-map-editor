@@ -1,0 +1,60 @@
+{
+  "_meta": {
+    "sources": [
+      {
+        "json": "GreyfenWorkshop",
+        "abbreviation": "GFW",
+        "full": "Greyfen Workshop",
+        "authors": ["Realm Forge"],
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "monster": [
+    {
+      "name": "Greyfen Watchbeast",
+      "source": "GreyfenWorkshop",
+      "size": ["L"],
+      "type": "beast",
+      "alignment": ["U"],
+      "ac": [{ "ac": 13, "from": ["reed plating"] }],
+      "hp": { "average": 26, "formula": "4d10 + 4" },
+      "speed": { "walk": 30, "swim": 20 },
+      "str": 15,
+      "dex": 12,
+      "con": 12,
+      "int": 3,
+      "wis": 14,
+      "cha": 6,
+      "passive": 12,
+      "cr": "1/2",
+      "trait": [
+        {
+          "name": "Reed Camouflage",
+          "entries": ["The watchbeast is hard to spot while still among reeds."]
+        }
+      ],
+      "action": [
+        {
+          "name": "Tail Sweep",
+          "entries": [
+            "The watchbeast swings its tail. On a hit, it deals {@damage 1d6 + 2} bludgeoning damage."
+          ]
+        }
+      ]
+    }
+  ],
+  "item": [
+    {
+      "name": "Greyfen Signal Lantern",
+      "source": "GreyfenWorkshop",
+      "type": "G",
+      "rarity": "common",
+      "weight": 2,
+      "value": 150,
+      "entries": [
+        "A brass shutter lets you send short flashes through the fog."
+      ]
+    }
+  ]
+}

@@ -265,9 +265,18 @@ export function EditorSidePanel({
   } = useStoredPanelOpen(storageKey);
   const open = controlledOpen ?? storedOpen;
   const [widthRem, setWidthRem] = React.useState(() =>
-    readStoredPanelWidth(storageKey, parseWidthRem(widthClassName))
+    parseWidthRem(widthClassName)
   );
   const widthRef = React.useRef(widthRem);
+  React.useEffect(() => {
+    const width = readStoredPanelWidth(
+      storageKey,
+      parseWidthRem(widthClassName)
+    );
+    widthRef.current = width;
+    // oxlint-disable-next-line react/set-state-in-effect -- Restore browser storage after hydration.
+    setWidthRem(width);
+  }, [storageKey, widthClassName]);
   const asideRef = React.useRef<HTMLElement | null>(null);
   const toggleRef = React.useRef<HTMLButtonElement | null>(null);
 

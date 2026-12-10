@@ -1,18 +1,5 @@
-/** File extensions accepted by the image upload endpoints. */
 export const imageFileExtensions = ['.jpg', '.jpeg', '.png', '.webp'];
 
-/** Only the raster formats accepted by the image upload endpoints. */
-export function isCompressibleImage(file: File) {
-  return (
-    file.type.startsWith('image/') &&
-    !['image/svg+xml', 'image/gif'].includes(file.type)
-  );
-}
-
-/**
- * Bounding box of the non-transparent pixels in an RGBA buffer, or null
- * when the image is fully transparent.
- */
 export function findOpaqueBounds(
   data: ArrayLike<number>,
   width: number,
@@ -95,10 +82,6 @@ export async function trimTransparentImage(file: File): Promise<File> {
   }
 }
 
-/**
- * Encode static images as WebP at 90% quality before upload. Preserve the
- * original when conversion is unsupported, fails, or does not reduce size.
- */
 export async function compressImage(file: File): Promise<File> {
   try {
     const bitmap = await createImageBitmap(file);

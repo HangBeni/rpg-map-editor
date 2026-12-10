@@ -15,6 +15,22 @@ export type ErrorTypes = Partial<
 
 export const errorCodes = {
   INVALID_EMAIL_OR_PASSWORD: { getMessage: () => t`Invalid email or password` },
+  INVALID_USERNAME_OR_PASSWORD: {
+    getMessage: () =>
+      t`Invalid username or password. Usernames are case-sensitive; use the exact capitalization shown in settings.`,
+  },
+  INVALID_USERNAME: {
+    getMessage: () => t`Use only letters, numbers, dots and underscores`,
+  },
+  USERNAME_TOO_SHORT: {
+    getMessage: () => t`Username must be at least 3 characters`,
+  },
+  USERNAME_TOO_LONG: {
+    getMessage: () => t`Username must be at most 30 characters`,
+  },
+  USERNAME_IS_ALREADY_TAKEN: {
+    getMessage: () => t`That username is already taken`,
+  },
   INVALID_PASSWORD: { getMessage: () => t`Invalid password` },
   USER_ALREADY_EXISTS: { getMessage: () => t`User already exists` },
   EMAIL_NOT_VERIFIED: { getMessage: () => t`Email not verified` },

@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { MultiSelect } from '@/components/multi-select';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Popover,
   PopoverContent,
@@ -48,11 +49,15 @@ export function SharePopover({
     }
   };
 
-  const { data: users } = useQuery({
-    ...trpc.user.search.queryOptions({ search: debouncedSearch }),
-    enabled: open,
-    placeholderData: keepPreviousData,
-  });
+  const { data: users } = useQuery(
+    trpc.user.search.queryOptions(
+      { search: debouncedSearch },
+      {
+        enabled: open,
+        placeholderData: keepPreviousData,
+      }
+    )
+  );
   const { mutateAsync: share, isPending: sharing } = useMutation(
     trpc.map.share.mutationOptions()
   );
@@ -65,15 +70,23 @@ export function SharePopover({
   const { mutateAsync: revokeMember, isPending: revoking } = useMutation(
     trpc.gameSession.revoke.mutationOptions()
   );
-  const { data: session } = useQuery({
-    ...trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' }),
-    enabled: open && !!sessionId,
-  });
-  const { data: sharedMembers } = useQuery({
-    ...trpc.map.sharedWith.queryOptions(mapId),
-    enabled: open && !sessionId,
-  });
-  const busy = sharing || inviting || changingRole || revoking;
+  const { mutateAsync: setGuestAccess, isPending: changingGuestAccess } =
+    useMutation(trpc.gameSession.setGuestAccess.mutationOptions());
+  const { data: session } = useQuery(
+    trpc.gameSession.get.queryOptions(
+      { sessionId: sessionId ?? '' },
+      {
+        enabled: open && !!sessionId,
+      }
+    )
+  );
+  const { data: sharedMembers } = useQuery(
+    trpc.map.sharedWith.queryOptions(mapId, {
+      enabled: open && !sessionId,
+    })
+  );
+  const busy =
+    sharing || inviting || changingRole || revoking || changingGuestAccess;
   const roles = sessionId
     ? SHARE_ROLES.filter((role) => role !== 'gm')
     : SHARE_ROLES;
@@ -157,6 +170,50 @@ export function SharePopover({
                 : t`Select users to share this map with.`}
             </p>
           </div>
+          {sessionId && session && (
+            <div className='space-y-2 border-t border-input pt-2'>
+              <label className='flex items-center gap-2 text-sm'>
+                <Checkbox
+                  checked={session.allowGuests}
+                  disabled={busy}
+                  onCheckedChange={async (checked) => {
+                    try {
+                      await setGuestAccess({
+                        sessionId,
+                        allowGuests: checked === true,
+                      });
+                      await queryClient.invalidateQueries(
+                        trpc.gameSession.get.queryOptions({ sessionId })
+                      );
+                    } catch (error) {
+                      toast.error(t`Could not change guest access`, {
+                        description: Error.isError(error)
+                          ? error.message
+                          : undefined,
+                      });
+                    }
+                  }}
+                />
+                {t`Allow guests`}
+              </label>
+              {session.allowGuests && (
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(
+                        `${window.location.origin}/session/${encodeURIComponent(sessionId)}?guest=1`
+                      );
+                      toast.success(t`Guest link copied`);
+                    } catch {
+                      toast.error(t`Could not copy guest link`);
+                    }
+                  }}>{t`Copy guest link`}</Button>
+              )}
+            </div>
+          )}
           <form.AppField name='userIds'>
             {(field) => (
               <MultiSelect
@@ -205,6 +262,7 @@ export function SharePopover({
                   className='flex items-center justify-between gap-2 text-xs'>
                   <span className='min-w-0 wrap-break-word'>
                     {getUserDisplayLabel(member)}
+                    {member.isAnonymous && ` (${t`Guest`})`}
                   </span>
                   {member.role === 'owner' || member.role === 'gm' ? (
                     <span>{member.role === 'owner' ? t`Owner` : t`GM`}</span>

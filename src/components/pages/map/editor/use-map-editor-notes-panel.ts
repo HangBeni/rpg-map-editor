@@ -1,5 +1,3 @@
-import type { Dispatch, SetStateAction } from 'react';
-
 import type { MapWithChunks } from '@/db/schemas/map/validation';
 import type { Note } from '@/db/schemas/note/validation';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
@@ -16,7 +14,7 @@ export function useMapEditorNotesPanel({
   notes,
   selectedCell,
   selectedTokenIds,
-  setFocusRequest,
+  focusAt,
   tokens,
   canEditPlacedToken,
   userId,
@@ -29,9 +27,7 @@ export function useMapEditorNotesPanel({
   notes: Note[];
   selectedCell: ParsedCell | null;
   selectedTokenIds: ReadonlySet<string>;
-  setFocusRequest: Dispatch<
-    SetStateAction<{ nonce: number; x: number; y: number } | null>
-  >;
+  focusAt: (x: number, y: number) => void;
   userId: string | undefined;
   tokens: PlacedToken[];
   canEditPlacedToken: (token: PlacedToken) => boolean;
@@ -55,13 +51,13 @@ export function useMapEditorNotesPanel({
         color: '',
       }
     );
-    setFocusRequest({ nonce: Date.now(), x: note.posX, y: note.posY });
+    focusAt(note.posX, note.posY);
   };
 
   const onFocusToken = (token: PlacedToken, append = false) => {
     actions.selectToken(token.id, append);
     if (append) return;
-    setFocusRequest({ nonce: Date.now(), x: token.posX, y: token.posY });
+    focusAt(token.posX, token.posY);
   };
 
   return {

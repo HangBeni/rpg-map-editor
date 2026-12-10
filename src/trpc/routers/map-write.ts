@@ -1,7 +1,10 @@
+import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { and, eq, exists, inArray, or, sql } from 'drizzle-orm';
 import { isDeepStrictEqual } from 'node:util';
+import { ulid } from 'ulidx';
+import { z } from 'zod';
 
 import { db } from '@/db';
 import { getMapAccessRole, hasMapWriteAccess } from '@/db/access';
@@ -22,18 +25,59 @@ import {
   mapShareInputSchema,
   setMapBackgroundInputSchema,
   setMapBoundsInputSchema,
+  setMapNameInputSchema,
 } from '@/db/schemas/map/validation';
 import {
   tileStrokeSchema,
   type TileStrokeChange,
 } from '@/db/schemas/tile-definition/validation';
+import { copyMapContent } from '@/db/session-duplicate';
 import { MAP_BOUNDS_ERROR } from '@/utils/map-bounds';
 import { DEFAULT_CHUNK_SIZE } from '@/utils/map-grid';
 
 import { protectedProcedure, router } from '../init';
 
+async function requireMapWriteAccess(
+  mapId: string,
+  userId: string,
+  i18n: I18n
+) {
+  if (!(await hasMapWriteAccess(mapId, userId)))
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: i18n.t(msg`You do not have permission to modify this map`),
+    });
+}
+
 export const mapWriteRouter = router({
+  delete: protectedProcedure
+    .meta({ openapi: { tags: ['Map'], method: 'POST', path: '/map/delete' } })
+    .input(z.object({ id: z.string().min(1) }))
+    .mutation(async ({ ctx: { auth }, input }) => {
+      await db.transaction(async (tx) => {
+        const [owned] = await tx
+          .select({ id: map.id })
+          .from(map)
+          .where(
+            and(
+              eq(map.id, input.id),
+              eq(map.ownerId, auth.user.id),
+              eq(map.kind, 'saved')
+            )
+          )
+          .for('update');
+        if (!owned) throw new TRPCError({ code: 'NOT_FOUND' });
+        await tx
+          .update(map)
+          .set({ sourceMapId: null })
+          .where(eq(map.sourceMapId, input.id));
+        await tx.delete(map).where(eq(map.id, input.id));
+      });
+    }),
   paintTiles: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/paint-tiles' },
+    })
     .input(tileStrokeSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const role = await getMapAccessRole(input.mapId, auth.user.id);
@@ -207,16 +251,12 @@ export const mapWriteRouter = router({
       return result;
     }),
   setBackground: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/set-background' },
+    })
     .input(setMapBackgroundInputSchema)
     .mutation(async ({ ctx, input }) => {
-      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: ctx.i18n.t(
-            msg`You do not have permission to modify this map`
-          ),
-        });
-      }
+      await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
 
       if (input.assetId) {
         const [imageAsset] = await db
@@ -265,16 +305,12 @@ export const mapWriteRouter = router({
       return updated.id;
     }),
   setBounds: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/set-bounds' },
+    })
     .input(setMapBoundsInputSchema)
     .mutation(async ({ ctx, input }) => {
-      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: ctx.i18n.t(
-            msg`You do not have permission to modify this map`
-          ),
-        });
-      }
+      await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
       // Manual override sets the active area exactly; it is not recomputed
       // from content and is not bound to the 1:1 growth rule.
       await retrySerializationFailure(() =>
@@ -309,9 +345,29 @@ export const mapWriteRouter = router({
       );
       return input.mapId;
     }),
+  rename: protectedProcedure
+    .meta({ openapi: { tags: ['Map'], method: 'POST', path: '/map/rename' } })
+    .input(setMapNameInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
+      const [renamed] = await db
+        .update(map)
+        .set({ name: input.name })
+        .where(eq(map.id, input.mapId))
+        .returning({ id: map.id, name: map.name });
+      if (!renamed) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: ctx.i18n.t(msg`Map not found`),
+        });
+      }
+      return renamed;
+    }),
   insert: protectedProcedure
+    .meta({ openapi: { tags: ['Map'], method: 'POST', path: '/map/insert' } })
     .input(mapInsertSchema)
     .mutation(async ({ input, ctx }) => {
+      if (ctx.auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
       const { chunkSize, width, height } = {
         chunkSize: DEFAULT_CHUNK_SIZE,
         width: 64,
@@ -341,16 +397,10 @@ export const mapWriteRouter = router({
       return created.id;
     }),
   share: protectedProcedure
+    .meta({ openapi: { tags: ['Map'], method: 'POST', path: '/map/share' } })
     .input(mapShareInputSchema)
     .mutation(async ({ ctx, input }) => {
-      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: ctx.i18n.t(
-            msg`You do not have permission to modify this map`
-          ),
-        });
-      }
+      await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
 
       const [selectedMap] = await db
         .select({
@@ -426,16 +476,12 @@ export const mapWriteRouter = router({
       return { sharedCount: targetUserIds.length };
     }),
   revokeShare: protectedProcedure
+    .meta({
+      openapi: { tags: ['Map'], method: 'POST', path: '/map/revoke-share' },
+    })
     .input(mapMemberDeleteSchema)
     .mutation(async ({ ctx, input }) => {
-      if (!(await hasMapWriteAccess(input.mapId, ctx.auth.user.id))) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: ctx.i18n.t(
-            msg`You do not have permission to modify this map`
-          ),
-        });
-      }
+      await requireMapWriteAccess(input.mapId, ctx.auth.user.id, ctx.i18n);
 
       const [selectedMap] = await db
         .select({ id: map.id, kind: map.kind })
@@ -480,5 +526,45 @@ export const mapWriteRouter = router({
           );
       }
       return { revokedCount: removed.length };
+    }),
+  clone: protectedProcedure
+    .meta({ openapi: { tags: ['Map'], method: 'POST', path: '/map/clone' } })
+    .input(z.object({ mapId: z.string().min(1) }))
+    .mutation(async ({ ctx: { auth, i18n }, input }) => {
+      // Any user with access (owner/gm/player/viewer) can clone a saved map
+      // into their own private copy.
+      const role = await getMapAccessRole(input.mapId, auth.user.id);
+      if (!role) throw new TRPCError({ code: 'NOT_FOUND' });
+      return retrySerializationFailure(() =>
+        db.transaction(async (tx) => {
+          const [source] = await tx
+            .select()
+            .from(map)
+            .where(eq(map.id, input.mapId))
+            .for('update');
+          if (!source) throw new TRPCError({ code: 'NOT_FOUND' });
+          if (source.kind !== 'saved')
+            throw new TRPCError({
+              code: 'BAD_REQUEST',
+              message: i18n.t(msg`Play maps cannot be cloned`),
+            });
+          const cloneId = ulid();
+          await tx.insert(map).values({
+            ...source,
+            id: cloneId,
+            kind: 'saved',
+            sessionId: null,
+            sourceMapId: null,
+            sessionOrder: null,
+            ownerId: auth.user.id,
+            name: `${source.name} (copy)`,
+            public: false,
+            createdAt: undefined,
+            updatedAt: undefined,
+          });
+          await copyMapContent(tx, input.mapId, cloneId);
+          return cloneId;
+        })
+      );
     }),
 });

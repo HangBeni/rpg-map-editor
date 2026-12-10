@@ -41,13 +41,17 @@ export function GmSessionPresentation({
   const { queryClient, trpc } = useRouteContext({
     from: '/_protected',
   });
-  const query = useQuery({
-    ...trpc.gmSessionCue.getState.queryOptions({ sessionId }),
-    retry: false,
-    // Driven by the session screen's subscription (which invalidates this query on
-    // `:gmPresentation` changes), so a window-focus refetch is redundant and made the
-    // GM panel reload on every refocus.
-  });
+  const query = useQuery(
+    trpc.gmSessionCue.getState.queryOptions(
+      { sessionId },
+      {
+        retry: false,
+        // Driven by the session screen's subscription (which invalidates this query on
+        // `:gmPresentation` changes), so a window-focus refetch is redundant and made the
+        // GM panel reload on every refocus.
+      }
+    )
+  );
   const refresh = async () =>
     await queryClient.invalidateQueries(
       trpc.gmSessionCue.getState.queryOptions({ sessionId })
@@ -55,27 +59,27 @@ export function GmSessionPresentation({
   const clearVisual = useMutation(
     trpc.gmSessionCue.clearVisual.mutationOptions({
       onSuccess: refresh,
-      onError: (error) => {
+      onError: async (error) => {
         toast.error(error.message);
-        void refresh();
+        await refresh();
       },
     })
   );
   const controlAudio = useMutation(
     trpc.gmSessionCue.controlAudio.mutationOptions({
       onSuccess: refresh,
-      onError: (error) => {
+      onError: async (error) => {
         toast.error(error.message);
-        void refresh();
+        await refresh();
       },
     })
   );
   const navigateImage = useMutation(
     trpc.gmSessionCue.navigateImage.mutationOptions({
       onSuccess: refresh,
-      onError: (error) => {
+      onError: async (error) => {
         toast.error(error.message);
-        void refresh();
+        await refresh();
       },
     })
   );
@@ -158,9 +162,9 @@ export function GmSessionPresentation({
   useEffect(() => {
     if (expiresInMs === undefined) return;
     const timeout = setTimeout(
-      () => {
+      async () => {
         setExpiredUpdatedAt(query.dataUpdatedAt);
-        void queryClient.invalidateQueries(
+        await queryClient.invalidateQueries(
           trpc.gmSessionCue.getState.queryOptions({ sessionId })
         );
       },
@@ -172,7 +176,7 @@ export function GmSessionPresentation({
     return () => clearTimeout(timeout);
   }, [expiresInMs, query.dataUpdatedAt, queryClient, sessionId, trpc]);
 
-  const mediaError = (id: string, revision: number) => {
+  const mediaError = async (id: string, revision: number) => {
     const key = `visual:${id}:${revision}`;
     if (mediaRetries.current.has(key)) {
       setFailedImageKey(imageKey);
@@ -180,7 +184,7 @@ export function GmSessionPresentation({
     }
     mediaRetries.current.add(key);
     // Refresh an expired signed URL once; a genuinely broken object gets a retry UI.
-    void refresh();
+    await refresh();
   };
 
   const panelClass =
@@ -423,9 +427,9 @@ export function GmSessionPresentation({
                 <p>{t`Picture could not be loaded.`}</p>
                 <Button
                   variant='outline'
-                  onClick={() => {
+                  onClick={async () => {
                     setFailedImageKey(null);
-                    void query.refetch();
+                    await query.refetch();
                   }}>{t`Retry`}</Button>
               </div>
             ) : (

@@ -2,21 +2,15 @@ import { msg } from '@lingui/core/macro';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import { eq } from 'drizzle-orm';
-import { ulid } from 'ulidx';
 
 import { auth } from '@/auth';
 import { db } from '@/db';
 import { user } from '@/db/schema';
-import {
-  formatS3Url,
-  getObject,
-  getS3Key,
-  putObject,
-  removeObject,
-} from '@/storage/minio';
+import { getObject, getS3Key } from '@/storage/minio';
 import { getI18n } from '@/utils/lingui/i18n.server';
 
 import { imageManipulationSchema, manipulateImage } from './image-manipulation';
+import { replaceAvatar } from './replace-avatar';
 
 const MIME_BY_EXT: Record<string, string> = {
   jpg: 'image/jpeg',
@@ -26,9 +20,8 @@ const MIME_BY_EXT: Record<string, string> = {
 };
 
 /**
- * Crop and/or rotate the current user's profile picture. The result is
- * written under `avatars/<userId>/` and lands in `user.image`; the previous
- * object is removed.
+ * Replace `user.image` with a cropped/rotated image under `avatars/<userId>/`.
+ * Removing the previous object is best-effort.
  */
 export const manipulateAvatar = createServerFn({ method: 'POST' })
   .validator((data) => imageManipulationSchema.parse(data))
@@ -67,13 +60,5 @@ export const manipulateAvatar = createServerFn({ method: 'POST' })
       data.crop ?? null
     );
 
-    const key = `avatars/${session.user.id}/${ulid()}.${ext}`;
-    await putObject(key, output, mimeType);
-    await removeObject(oldKey).catch(() => undefined);
-    const url = formatS3Url(key);
-    await db
-      .update(user)
-      .set({ image: url })
-      .where(eq(user.id, session.user.id));
-    return { image: url };
+    return replaceAvatar(session.user.id, output, mimeType, ext);
   });

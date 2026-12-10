@@ -1,18 +1,14 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { cleanupInactiveMapCollections } from '@/collections/map-editor';
-import { getMapNotesCollection } from '@/collections/notes';
-import { getMapTokenInstancesCollection } from '@/collections/token-instances';
-import { getMapTokenTemplateReferencesCollection } from '@/collections/token-template-references';
+import { preloadMapEditorCollections } from '@/collections/map-editor';
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import MapEditor from '@/components/pages/map/editor';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
 import { useCollectionSync } from '@/hooks/use-collection-sync';
 
 export const Route = createFileRoute('/_protected/map/$id')({
-  ssr: false,
   beforeLoad: async ({
-    context: { auth, queryClient, trpc, trpcClient },
+    context: { auth, queryClient, dbClient, trpc, trpcClient },
     params: { id },
     preload,
   }) => {
@@ -37,24 +33,13 @@ export const Route = createFileRoute('/_protected/map/$id')({
       });
     }
 
-    const collectionOptions = {
+    await preloadMapEditorCollections({
       mapId: id,
       trpcClient,
       queryClient,
+      dbClient,
       userId: auth.user.id,
-    };
-
-    const notesCollection = getMapNotesCollection(collectionOptions);
-    const tokenInstancesCollection =
-      getMapTokenInstancesCollection(collectionOptions);
-    const tokenTemplateReferencesCollection =
-      getMapTokenTemplateReferencesCollection(collectionOptions);
-
-    await Promise.all([
-      notesCollection.preload(),
-      tokenInstancesCollection.preload(),
-      tokenTemplateReferencesCollection.preload(),
-    ]);
+    });
     if (
       selectedMap &&
       !selectedMap.public &&
@@ -62,31 +47,18 @@ export const Route = createFileRoute('/_protected/map/$id')({
     ) {
       const firstView = await trpcClient.map.markViewed.mutate(id);
       if (firstView) {
-        void queryClient.invalidateQueries({
+        await queryClient.invalidateQueries({
           queryKey: trpc.map.list.pathKey(),
         });
       }
     }
   },
-  loader: ({ params: { id } }) => ({ newMap: id === '_new', id }),
-  onEnter: async ({ context: { auth }, params: { id } }) => {
-    await cleanupInactiveMapCollections(
-      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined
-    );
-  },
-  onStay: async ({ context: { auth }, params: { id } }) => {
-    await cleanupInactiveMapCollections(
-      auth && id !== '_new' ? { mapId: id, userId: auth.user.id } : undefined
-    );
-  },
-  onLeave: async () => {
-    await cleanupInactiveMapCollections(undefined);
-  },
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { id, newMap } = Route.useLoaderData();
+  const { id } = Route.useParams();
+  const newMap = id === '_new';
   const sync = useCollectionSync({ mapId: newMap ? undefined : id });
 
   return (

@@ -1,4 +1,7 @@
+import { t } from '@lingui/core/macro';
 import z from 'zod';
+
+import { MAX_TOKEN_GRID_SIZE } from '@/utils/map-grid';
 
 export const tokenTemplateTypes = [
   'character',
@@ -6,12 +9,31 @@ export const tokenTemplateTypes = [
   'monster',
   'neutral',
 ] as const;
+export function getTokenTemplateLabel(type: string) {
+  switch (type as (typeof tokenTemplateTypes)[number]) {
+    case 'character':
+      return t`Character`;
+    case 'npc':
+      return t`NPC`;
+    case 'monster':
+      return t`Monster`;
+    case 'neutral':
+      return t`Neutral`;
+    default:
+      return t`Uncategorized`;
+  }
+}
 
 export const tokenTemplateTypeSchema = z.enum(tokenTemplateTypes);
-export const tokenGridSizeSchema = z.number().int().min(1).max(10);
+export const tokenGridSizeSchema = z
+  .number()
+  .int()
+  .min(1)
+  .max(MAX_TOKEN_GRID_SIZE);
 
 export const tokenTemplateInventoryItemSchema = z.object({
   id: z.string().min(1),
+  iconAssetId: z.string().min(1).nullish(),
   name: z.string().default(''),
   quantity: z.number().int().nonnegative().default(1),
   notes: z.string().default(''),

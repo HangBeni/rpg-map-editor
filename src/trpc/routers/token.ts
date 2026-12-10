@@ -1,9 +1,9 @@
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
-import { and, eq, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { getMapAccessRole } from '@/db/access';
+import { getMapAccessRole, getTokenTemplateAccessRole } from '@/db/access';
 import { tokenVisibleThroughFog } from '@/db/fog-access';
 import { assertPlayMapPosition, withMapBounds } from '@/db/map-bounds';
 import { retrySerializationFailure } from '@/db/retry';
@@ -26,8 +26,13 @@ import {
 } from '@/db/schemas/token-instance/validation';
 import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import { requireSessionAccess } from '@/db/session-access';
-import { withMapSessionActivity } from '@/db/session-cleanup';
+import { withMapSessionActivity } from '@/db/session-activity';
+import {
+  assertInventoryPortraits,
+  getInventoryPortraitIds,
+} from '@/server/inventory-portraits';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
+import { MAX_KEYED_REFRESH_IDS } from '@/utils/refetch-channels';
 import {
   canActOnToken,
   getTokenGridSize,
@@ -115,9 +120,46 @@ export async function resolveTokenIcons(tokens: TokenInstance[]) {
   }));
 }
 
+export async function getReadableMapToken(
+  mapId: string,
+  id: string,
+  userId: string
+) {
+  const accessRole = await getMapAccessRole(mapId, userId);
+  if (!accessRole) return null;
+  const [token] = await db
+    .select(tokenInstanceCols)
+    .from(tokenInstance)
+    .innerJoin(map, eq(map.id, tokenInstance.mapId))
+    .where(
+      and(
+        eq(tokenInstance.mapId, mapId),
+        eq(tokenInstance.id, id),
+        inArray(
+          tokenInstance.visibility,
+          getReadableTokenVisibilities(accessRole)
+        ),
+        tokenVisibleThroughFog(accessRole)
+      )
+    )
+    .limit(1);
+  return token ?? null;
+}
+
 export const tokenRouter = router({
   listForMap: protectedProcedure
-    .input(tokenInstanceMapListSchema)
+    .meta({
+      openapi: { tags: ['Token'], method: 'GET', path: '/token/list-for-map' },
+    })
+    .input(
+      tokenInstanceMapListSchema.extend({
+        ids: tokenInstanceSchema.shape.id
+          .array()
+          .min(1)
+          .max(MAX_KEYED_REFRESH_IDS)
+          .optional(),
+      })
+    )
     .output(tokenInstanceSchema.array())
     .query(async ({ ctx: { auth }, input }) => {
       const userId = auth.user.id;
@@ -131,6 +173,7 @@ export const tokenRouter = router({
         .where(
           and(
             eq(tokenInstance.mapId, input.mapId),
+            input.ids ? inArray(tokenInstance.id, input.ids) : undefined,
             inArray(
               tokenInstance.visibility,
               getReadableTokenVisibilities(accessRole)
@@ -141,37 +184,30 @@ export const tokenRouter = router({
       return resolveTokenIcons(tokens);
     }),
   getForMap: protectedProcedure
+    .meta({
+      openapi: { tags: ['Token'], method: 'GET', path: '/token/get-for-map' },
+    })
     .input(
       tokenInstanceListSchema.extend({ id: tokenInstanceDeleteSchema.shape.id })
     )
     .output(tokenInstanceSchema.nullable())
     .query(async ({ ctx: { auth }, input }) => {
-      const accessRole = await getMapAccessRole(input.mapId, auth.user.id);
-      if (!accessRole) return null;
-
-      const [token] = await db
-        .select(tokenInstanceCols)
-        .from(tokenInstance)
-        .innerJoin(map, eq(map.id, tokenInstance.mapId))
-        .where(
-          and(
-            eq(tokenInstance.mapId, input.mapId),
-            eq(tokenInstance.id, input.id),
-            inArray(
-              tokenInstance.visibility,
-              getReadableTokenVisibilities(accessRole)
-            ),
-            tokenVisibleThroughFog(accessRole)
-          )
-        )
-        .limit(1);
+      const token = await getReadableMapToken(
+        input.mapId,
+        input.id,
+        auth.user.id
+      );
       if (!token) return null;
       const [resolved] = await resolveTokenIcons([token]);
       return resolved ?? null;
     }),
   create: protectedProcedure
+    .meta({
+      openapi: { tags: ['Token'], method: 'POST', path: '/token/create' },
+    })
     .input(tokenPlaceSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
+      if (auth.user.isAnonymous) throw new TRPCError({ code: 'FORBIDDEN' });
       await getEditableMap(
         input.mapId,
         auth.user.id,
@@ -179,6 +215,12 @@ export const tokenRouter = router({
         true
       );
 
+      if (!(await getTokenTemplateAccessRole(input.templateId, auth.user.id))) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: i18n.t(msg`Token template not found`),
+        });
+      }
       const [template] = await db
         .select({
           id: tokenTemplate.id,
@@ -186,15 +228,7 @@ export const tokenRouter = router({
           description: tokenTemplate.description,
         })
         .from(tokenTemplate)
-        .where(
-          and(
-            eq(tokenTemplate.id, input.templateId),
-            or(
-              eq(tokenTemplate.public, true),
-              eq(tokenTemplate.createdBy, auth.user.id)
-            )
-          )
-        )
+        .where(eq(tokenTemplate.id, input.templateId))
         .limit(1);
 
       if (!template) {
@@ -208,6 +242,7 @@ export const tokenRouter = router({
       metadata.description = template.description;
       // New instances inherit the template portrait until an instance override is saved.
       delete metadata.iconAssetId;
+      const inventoryPortraits = getInventoryPortraitIds(metadata);
       const created = await retrySerializationFailure(() =>
         withMapBounds(input.mapId, async (tx, current) => {
           assertPlayMapPosition(
@@ -216,6 +251,15 @@ export const tokenRouter = router({
             input.posY,
             getTokenGridSize(metadata)
           );
+          if (inventoryPortraits.length) {
+            await assertInventoryPortraits(
+              tx,
+              inventoryPortraits,
+              auth.user.id,
+              i18n.t(msg`Asset not found`),
+              inArray(asset.id, inventoryPortraits)
+            );
+          }
           const [created] = await tx
             .insert(tokenInstance)
             .values({
@@ -242,6 +286,9 @@ export const tokenRouter = router({
       return created;
     }),
   moveMany: protectedProcedure
+    .meta({
+      openapi: { tags: ['Token'], method: 'POST', path: '/token/move-many' },
+    })
     .input(tokenMoveManySchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const selectedMap = await getEditableMap(
@@ -319,6 +366,9 @@ export const tokenRouter = router({
       );
     }),
   update: protectedProcedure
+    .meta({
+      openapi: { tags: ['Token'], method: 'POST', path: '/token/update' },
+    })
     .input(tokenPatchSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const [existingToken] = await db
@@ -364,21 +414,9 @@ export const tokenRouter = router({
       }
 
       if (input.templateId && input.templateId !== existingToken.templateId) {
-        const [template] = await db
-          .select({ id: tokenTemplate.id })
-          .from(tokenTemplate)
-          .where(
-            and(
-              eq(tokenTemplate.id, input.templateId),
-              or(
-                eq(tokenTemplate.public, true),
-                eq(tokenTemplate.createdBy, auth.user.id)
-              )
-            )
-          )
-          .limit(1);
-
-        if (!template) {
+        if (
+          !(await getTokenTemplateAccessRole(input.templateId, auth.user.id))
+        ) {
           throw new TRPCError({
             code: 'NOT_FOUND',
             message: i18n.t(msg`Token template not found`),
@@ -420,9 +458,7 @@ export const tokenRouter = router({
         }
       }
 
-      // Controls the write path: position/gridSize changes go through
-      // withMapSessionActivity (which triggers the notification trigger),
-      // other changes go through withMapBounds.
+      // Position/footprint edits need bounds checks; other edits only refresh session activity.
       const positionChanged =
         (input.posX !== undefined && input.posX !== existingToken.posX) ||
         (input.posY !== undefined && input.posY !== existingToken.posY) ||
@@ -459,6 +495,21 @@ export const tokenRouter = router({
               });
             }
           }
+        }
+        const portraitIds = getInventoryPortraitIds(input.metadata);
+        if (portraitIds.length) {
+          const retainedPortraits = getInventoryPortraitIds(
+            existingToken.metadata
+          );
+          await assertInventoryPortraits(
+            tx,
+            portraitIds,
+            auth.user.id,
+            i18n.t(msg`Asset not found`),
+            retainedPortraits.length
+              ? inArray(asset.id, retainedPortraits)
+              : undefined
+          );
         }
         const [updated] = await tx
           .update(tokenInstance)
@@ -514,6 +565,9 @@ export const tokenRouter = router({
       return updated;
     }),
   delete: protectedProcedure
+    .meta({
+      openapi: { tags: ['Token'], method: 'POST', path: '/token/delete' },
+    })
     .input(tokenInstanceDeleteSchema)
     .mutation(async ({ ctx: { auth, i18n }, input }) => {
       const [existingToken] = await db

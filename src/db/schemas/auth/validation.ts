@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { differenceInCalendarDays } from 'date-fns';
 import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
@@ -129,3 +130,36 @@ export const currentUserDeleteSchema = z.object({
 });
 
 export type CurrentUserDelete = z.infer<typeof currentUserDeleteSchema>;
+
+export const createApiKeySchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, { error: () => t`Name is required` })
+      .max(32, { error: () => t`Name must be at most 32 characters` }),
+    expiresAt: z.date().optional(),
+  })
+  .refine(
+    (data) => {
+      if (!data.expiresAt) return true;
+      const days = differenceInCalendarDays(data.expiresAt, new Date());
+      return days >= 1 && days <= 365;
+    },
+    {
+      error: () => t`Expiration date must be between 1 and 365 days from now`,
+      path: ['expiresAt'],
+    }
+  );
+
+export type CreateApiKey = z.infer<typeof createApiKeySchema>;
+
+export function createDefaultApiKey(
+  opts?: Partial<CreateApiKey>
+): CreateApiKey {
+  return {
+    name: '',
+    expiresAt: undefined,
+    ...opts,
+  };
+}

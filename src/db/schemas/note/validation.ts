@@ -1,6 +1,7 @@
 import z from 'zod';
 
 import { MAX_CELL_COORDINATE } from '@/utils/map-grid';
+import { MAX_KEYED_REFRESH_IDS } from '@/utils/refetch-channels';
 
 import { noteVisibilitySchema } from '../enums/validation';
 
@@ -33,6 +34,7 @@ export type Note = z.infer<typeof noteSchema>;
 
 export const noteListSchema = z.object({
   mapId: z.string().min(1),
+  ids: z.array(z.string().min(1)).min(1).max(MAX_KEYED_REFRESH_IDS).optional(),
 });
 
 export const noteGetForMapSchema = noteListSchema.extend({

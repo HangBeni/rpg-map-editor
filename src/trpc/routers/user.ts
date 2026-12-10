@@ -5,7 +5,7 @@ import { and, asc, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { account, session, user } from '@/db/schema';
+import { account, session, tokenInstance, user } from '@/db/schema';
 import {
   updateNameSchema,
   updateUsernameSchema,
@@ -17,33 +17,68 @@ import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import { procedure, protectedProcedure, router } from '../init';
 
 export const userRouter = router({
-  me: protectedProcedure.query(async ({ ctx }) => {
-    // Read the user row, not the session: the session cookie cache can lag
-    // up to its TTL behind profile changes (e.g. a fresh avatar upload).
-    const [row] = await db
-      .select({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        username: user.username,
-        displayUsername: user.displayUsername,
-        showName: user.showName,
-        image: user.image,
-      })
-      .from(user)
-      .where(eq(user.id, ctx.auth.user.id));
-    if (!row) return null;
-    const key = getS3Key(row.image ?? '');
-    return {
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      username: row.username,
-      showName: row.showName,
-      image: key ? await getPresignedUrl(key) : null,
-    };
-  }),
+  me: protectedProcedure
+    .meta({ openapi: { tags: ['User'], method: 'GET', path: '/user/me' } })
+    .query(async ({ ctx }) => {
+      // Read the user row, not the session: the session cookie cache can lag
+      // up to its TTL behind profile changes (e.g. a fresh avatar upload).
+      const [row] = await db
+        .select({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          username: user.username,
+          displayUsername: user.displayUsername,
+          showName: user.showName,
+          image: user.image,
+        })
+        .from(user)
+        .where(eq(user.id, ctx.auth.user.id));
+      if (!row) return null;
+      const key = getS3Key(row.image ?? '');
+      return {
+        id: row.id,
+        name: row.name,
+        email: row.email,
+        username: row.username,
+        displayUsername: row.displayUsername,
+        showName: row.showName,
+        image: key ? await getPresignedUrl(key) : null,
+      };
+    }),
+  signOutGuest: protectedProcedure
+    .meta({
+      openapi: { tags: ['User'], method: 'POST', path: '/user/sign-out-guest' },
+    })
+    .mutation(async ({ ctx }) => {
+      const guestId = ctx.auth.user.id;
+      if (!ctx.auth.user.isAnonymous) {
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      }
+      const mapOwner = sql`(
+      SELECT m.owner_id FROM map m WHERE m.id = ${tokenInstance.mapId}
+    )`;
+      await db.transaction(async (tx) => {
+        await tx
+          .update(tokenInstance)
+          .set({ ownerId: mapOwner })
+          .where(eq(tokenInstance.ownerId, guestId));
+        await tx
+          .update(tokenInstance)
+          .set({ modifiedBy: mapOwner })
+          .where(eq(tokenInstance.modifiedBy, guestId));
+        await tx.delete(user).where(eq(user.id, guestId));
+      });
+      return { ok: true };
+    }),
   updateUsername: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['User'],
+        method: 'POST',
+        path: '/user/update-username',
+      },
+    })
     .input(updateUsernameSchema)
     .mutation(async ({ ctx, input }) => {
       const username = input.username.toLowerCase();
@@ -66,6 +101,13 @@ export const userRouter = router({
       return { username, displayUsername: input.username };
     }),
   usernameAvailability: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['User'],
+        method: 'GET',
+        path: '/user/username-availability',
+      },
+    })
     .input(updateUsernameSchema)
     .query(async ({ ctx, input }) => {
       const [taken] = await db
@@ -75,6 +117,13 @@ export const userRouter = router({
       return { available: !taken || taken.id === ctx.auth.user.id };
     }),
   updateShowName: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['User'],
+        method: 'POST',
+        path: '/user/update-show-name',
+      },
+    })
     .input(z.boolean())
     .mutation(async ({ ctx, input }) => {
       await db
@@ -84,6 +133,9 @@ export const userRouter = router({
       return { showName: input };
     }),
   updateName: protectedProcedure
+    .meta({
+      openapi: { tags: ['User'], method: 'POST', path: '/user/update-name' },
+    })
     .input(updateNameSchema)
     .mutation(async ({ ctx, input }) => {
       // The display name is not unique, so no availability check is needed.
@@ -94,6 +146,7 @@ export const userRouter = router({
       return { name: input.name };
     }),
   search: protectedProcedure
+    .meta({ openapi: { tags: ['User'], method: 'GET', path: '/user/search' } })
     .input(userSearchInputSchema)
     .query(async ({ ctx: { auth }, input }) => {
       const trimmedSearch = input.search.trim();
@@ -123,6 +176,9 @@ export const userRouter = router({
         .limit(input.limit);
     }),
   getByIds: protectedProcedure
+    .meta({
+      openapi: { tags: ['User'], method: 'GET', path: '/user/get-by-ids' },
+    })
     .input(userGetByIdsInputSchema)
     .query(async ({ input }) => {
       const rows = await db
@@ -146,6 +202,9 @@ export const userRouter = router({
   // No verification email by design: anyone who knows a user's name,
   // username, or email can reset their password.
   resetPassword: procedure
+    .meta({
+      openapi: { tags: ['User'], method: 'POST', path: '/user/reset-password' },
+    })
     .input(
       z.object({
         identifier: z.string().trim().min(1),
@@ -182,7 +241,6 @@ export const userRouter = router({
               eq(account.providerId, 'credential')
             )
           );
-        // Sign out existing sessions so they cannot outlive the reset.
         await tx.delete(session).where(eq(session.userId, found.id));
       });
       return { ok: true };

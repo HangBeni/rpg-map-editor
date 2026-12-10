@@ -1,4 +1,9 @@
-import { memo, type RefObject, type PointerEvent } from 'react';
+import {
+  memo,
+  type CSSProperties,
+  type RefObject,
+  type PointerEvent,
+} from 'react';
 
 import type { GmHelperNote } from '@/db/schemas/gm-helper-note/validation';
 import type { MapWithChunks } from '@/db/schemas/map/validation';
@@ -9,6 +14,7 @@ import type { ParsedCell, EditorTool } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
 import { isTokenVisibleThroughFog } from '@/utils/map-fog';
 import type { GridBounds } from '@/utils/map-grid';
+import { rotatedFootprint, type TileRotation } from '@/utils/tile-rotation';
 import { getTokenGridSize } from '@/utils/token-instance';
 import type { TokenMovementPreview } from '@/utils/token-movement';
 
@@ -41,6 +47,55 @@ function getVisibleTokens(
       tokensBySize.set(size, token);
   }
   return [...tokensBySize.values()];
+}
+
+function getFrontIndicatorStyle(rotation: number): CSSProperties {
+  const h = 6;
+  const half = 5;
+  const color = '#7dd3fc';
+  const base: CSSProperties = { width: 0, height: 0 };
+  switch (rotation) {
+    case 0:
+      return {
+        ...base,
+        left: '50%',
+        top: -h,
+        marginLeft: -half,
+        borderLeft: `${half}px solid transparent`,
+        borderRight: `${half}px solid transparent`,
+        borderBottom: `${h}px solid ${color}`,
+      };
+    case 90:
+      return {
+        ...base,
+        right: -h,
+        top: '50%',
+        marginTop: -half,
+        borderTop: `${half}px solid transparent`,
+        borderBottom: `${half}px solid transparent`,
+        borderLeft: `${h}px solid ${color}`,
+      };
+    case 180:
+      return {
+        ...base,
+        left: '50%',
+        bottom: -h,
+        marginLeft: -half,
+        borderLeft: `${half}px solid transparent`,
+        borderRight: `${half}px solid transparent`,
+        borderTop: `${h}px solid ${color}`,
+      };
+    default:
+      return {
+        ...base,
+        left: -h,
+        top: '50%',
+        marginTop: -half,
+        borderTop: `${half}px solid transparent`,
+        borderBottom: `${half}px solid transparent`,
+        borderRight: `${h}px solid ${color}`,
+      };
+  }
 }
 
 interface MapCanvasSceneProps {
@@ -93,6 +148,7 @@ interface MapCanvasSceneProps {
   strokePreview: ReadonlyMap<string, TileAppearance | null>;
   tileAssetUrls?: Record<string, string>;
   tileTool: EditorTool;
+  tileRotation?: TileRotation;
   tokensByPosition: ReadonlyMap<string, PlacedToken[]>;
 }
 
@@ -154,6 +210,7 @@ export function MapCanvasScene({
   strokePreview,
   tileAssetUrls,
   tileTool,
+  tileRotation,
   tokensByPosition,
 }: MapCanvasSceneProps) {
   return (
@@ -213,15 +270,29 @@ export function MapCanvasScene({
               width:
                 size *
                 (tileTool === 'brush' && activeTile?.kind === 'texture'
-                  ? (activeTile.width ?? 1)
+                  ? rotatedFootprint(
+                      activeTile.width ?? 1,
+                      activeTile.height ?? 1,
+                      tileRotation ?? 0
+                    ).width
                   : 1),
               height:
                 size *
                 (tileTool === 'brush' && activeTile?.kind === 'texture'
-                  ? (activeTile.height ?? 1)
+                  ? rotatedFootprint(
+                      activeTile.width ?? 1,
+                      activeTile.height ?? 1,
+                      tileRotation ?? 0
+                    ).height
                   : 1),
-            }}
-          />
+            }}>
+            {tileTool === 'brush' && activeTile?.kind === 'texture' && (
+              <div
+                className='pointer-events-none absolute'
+                style={getFrontIndicatorStyle(tileRotation ?? 0)}
+              />
+            )}
+          </div>
         )}
       <MapCellLayer
         canManageFog={canManageFog}
@@ -422,6 +493,8 @@ const MapCellLayer = memo(function MapCellLayer({
                 assetId:
                   preview.kind === 'texture' ? preview.assetId : undefined,
                 region: preview.kind === 'texture' ? preview.region : undefined,
+                rotation:
+                  preview.kind === 'texture' ? preview.rotation : undefined,
                 character:
                   preview.kind === 'character' ? preview.character : undefined,
                 value: preview,

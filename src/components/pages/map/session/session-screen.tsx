@@ -7,6 +7,7 @@ import {
 import { useLingui } from '@lingui/react/macro';
 import { useQuery, useMutation, CancelledError } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
+import { useSubscription } from '@trpc/tanstack-react-query';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
@@ -20,26 +21,31 @@ import {
 } from '@/utils/map-bounds';
 import { getHiddenFogTiles, isTokenVisibleThroughFog } from '@/utils/map-fog';
 import type { GridBounds } from '@/utils/map-grid';
+import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
 import {
   getTokenGridSize,
   materializePlacedToken,
 } from '@/utils/token-instance';
 
 import { MapCanvas } from '../canvas/map-canvas';
+import { useMapCamera } from '../canvas/use-map-camera';
 import { useMapEditorTileData } from '../editor/use-map-editor-tile-data';
 import { MapBoundsDialog } from '../shared/map-bounds-dialog';
 import { GmSessionPresentation } from './gm-session-presentation';
+import { sessionStreamHandlers } from './session-stream';
 
 const disableFeature = () => {};
 export function SessionScreen({ sessionId }: { sessionId: string }) {
   const { t } = useLingui();
   const { boundsErrorOpen, handleBoundsError, closeBoundsError } =
     useMapBoundsError();
-  const { trpc, trpcClient, queryClient } = useRouteContext({
+  const { trpc, queryClient } = useRouteContext({
     from: '/_protected',
   });
   const options = trpc.sessionScreen.getState.queryOptions({ sessionId });
   const streamReady = useRef(false);
+  const refreshStream = useRef<(channel: string | null) => void>(() => {});
+  const disconnectStream = useRef<() => void>(() => {});
   const query = useQuery({
     ...options,
     retry: false,
@@ -54,10 +60,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   const [grid, setGrid] = useState(true);
   const [range, setRange] = useState<GridBounds | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [view, setView] = useState<{ nonce: number; kind: 'fit' }>({
-    nonce: 0,
-    kind: 'fit',
-  });
+  const { viewRequest: view, fit } = useMapCamera();
   const [expiredAt, setExpiredAt] = useState<number | null>(null);
   const refetch = query.refetch;
   const state = query.data;
@@ -87,24 +90,24 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   );
   useEffect(() => {
     let active = true;
+    streamReady.current = false;
+    setConnected(false);
     let generation = 0;
     let refreshing = false;
     let refreshRequested = false;
     let stateRequested = false;
     let chunksRequested = false;
     let presentationRequested = false;
-    // Coalesces overlapping change events: each event may enqueue more work
-    // (e.g. a snapshot refetch after a failed row read), so the loop keeps
-    // draining until the queue is empty. The `refreshing` flag serializes
-    // work across events; reportError(null) clears any stale error state.
     const refresh = async (channel: string | null) => {
+      const mapId = channel && getRefetchMapId(channel);
+      const isChunks = !!mapId && channel === RefetchChannel.mapChunks(mapId);
+      const isPresentation =
+        !!mapId && channel === RefetchChannel.mapGmPresentation(mapId);
       refreshRequested = true;
-      stateRequested ||=
-        channel === null ||
-        (!channel.endsWith(':chunks') && !channel.endsWith(':gmPresentation'));
-      chunksRequested ||= channel === null || channel.endsWith(':chunks');
-      presentationRequested ||=
-        channel === null || channel.endsWith(':gmPresentation');
+      stateRequested ||= channel === null || (!isChunks && !isPresentation);
+      chunksRequested ||=
+        channel === null || isChunks || channel === RefetchChannel.tileLibrary;
+      presentationRequested ||= channel === null || isPresentation;
       if (refreshing) return;
       refreshing = true;
       while (active && refreshRequested) {
@@ -118,10 +121,14 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
           const previousMapId = queryClient.getQueryData(options.queryKey)?.map
             .id;
           const updated = refreshState
-            ? await queryClient.query({
-                ...trpc.sessionScreen.getState.queryOptions({ sessionId }),
-                staleTime: 0,
-              })
+            ? await queryClient.query(
+                trpc.sessionScreen.getState.queryOptions(
+                  { sessionId },
+                  {
+                    staleTime: 0,
+                  }
+                )
+              )
             : undefined;
           if (updated && updated.map.id !== previousMapId) {
             refreshChunks = true;
@@ -145,42 +152,37 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
       }
       refreshing = false;
     };
-    const subscription = trpcClient.sessionScreen.listen.subscribe(
-      { sessionId, clientId: getAudioPeerId() },
-      {
-        onData: (event) => {
-          void refresh(event.channel);
-        },
-        onConnectionStateChange: (connection) => {
-          streamReady.current = connection.state === 'pending';
-          if (!streamReady.current) {
-            generation++;
-            setConnected(false);
-          }
-        },
-        onError: () => {
-          generation++;
-          streamReady.current = false;
-          setConnected(false);
-        },
-      }
-    );
-    const offline = () => {
+    refreshStream.current = (channel) => void refresh(channel);
+    const disconnect = () => {
       generation++;
       setConnected(false);
     };
-    window.addEventListener('offline', offline);
+    disconnectStream.current = disconnect;
+    window.addEventListener('offline', disconnect);
     return () => {
       active = false;
-      subscription.unsubscribe();
-      window.removeEventListener('offline', offline);
+      streamReady.current = false;
+      refreshStream.current = () => {};
+      disconnectStream.current = () => {};
+      window.removeEventListener('offline', disconnect);
       queryClient.removeQueries({
         queryKey: trpc.sessionScreen.getState.queryKey({ sessionId }),
       });
     };
     // options.queryKey is derived from sessionId, which is already a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId, trpcClient, queryClient, trpc]);
+  }, [sessionId, queryClient, trpc]);
+
+  const subscription = useSubscription(
+    trpc.sessionScreen.listen.subscriptionOptions(
+      { sessionId, clientId: getAudioPeerId() },
+      sessionStreamHandlers(
+        streamReady,
+        (channel) => refreshStream.current(channel),
+        () => disconnectStream.current()
+      )
+    )
+  );
 
   useEffect(() => {
     if (query.isSuccess) setConnected(streamReady.current && navigator.onLine);
@@ -189,10 +191,10 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     if (!state) return;
     const timer = setTimeout(
-      () => {
+      async () => {
         setExpiredAt(query.dataUpdatedAt);
         setConnected(false);
-        void refetch();
+        await refetch();
       },
       Math.max(0, state.expiresInMs - (Date.now() - query.dataUpdatedAt))
     );
@@ -204,16 +206,20 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   }, [map?.id, finishDrag]);
 
   const lastChunkMapId = useRef<string | null>(null);
-  const chunks = useQuery({
-    ...trpc.sessionScreen.getChunks.queryOptions({
-      sessionId,
-      mapId: map?.id ?? '',
-      ...(range ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 }),
-    }),
-    placeholderData: (previousData) =>
-      lastChunkMapId.current === map?.id ? previousData : undefined,
-    enabled: !!map && !!range && connected && !!state?.showTiles,
-  });
+  const chunks = useQuery(
+    trpc.sessionScreen.getChunks.queryOptions(
+      {
+        sessionId,
+        mapId: map?.id ?? '',
+        ...(range ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 }),
+      },
+      {
+        placeholderData: (previousData) =>
+          lastChunkMapId.current === map?.id ? previousData : undefined,
+        enabled: !!map && !!range && connected && !!state?.showTiles,
+      }
+    )
+  );
 
   useEffect(() => {
     if (chunks.isSuccess) lastChunkMapId.current = map?.id ?? null;
@@ -279,7 +285,13 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
 
   if (!state || !map || !connected)
     return (
-      <div className='grid min-h-dvh place-content-center'>{t`Connecting to table screen…`}</div>
+      <div className='grid min-h-dvh place-content-center gap-4'>
+        <p>{t`Connecting to table screen…`}</p>
+        {(subscription.status === 'error' ||
+          subscription.status === 'idle') && (
+          <Button onClick={subscription.reset}>{t`Reconnect`}</Button>
+        )}
+      </div>
     );
 
   const preview = drag.movementPreview;
@@ -296,10 +308,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   return (
     <div className='relative flex h-dvh flex-col'>
       <div className='z-50 flex flex-wrap items-center gap-2 p-2'>
-        <Button
-          onClick={() =>
-            setView({ nonce: Date.now(), kind: 'fit' })
-          }>{t`Fit map`}</Button>
+        <Button onClick={fit}>{t`Fit map`}</Button>
         <Button onClick={() => setGrid(!grid)}>{t`Grid`}</Button>
         <Button
           onClick={async () => {

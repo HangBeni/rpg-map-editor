@@ -4,12 +4,6 @@ export function getNameInitial(name?: string | null) {
   return name?.trim().charAt(0).toUpperCase() ?? '?';
 }
 
-/**
- * Display label for a user: their display username (the entered casing),
- * falling back to the lowercase username, then to their name when neither is
- * set. When the user opts in to `showName`, the name is appended in
- * parentheses: `username (name)`.
- */
 export function getUserDisplayLabel(user: {
   username?: string | null;
   displayUsername?: string | null;

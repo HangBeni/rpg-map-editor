@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/dialog';
 import { startSessionInputSchema } from '@/db/schemas/game-session/validation';
 import { useAppForm } from '@/utils/form';
+import { getFieldErrorMessage } from '@/utils/form-errors';
 
 import { SessionMapPicker } from './session-map-picker';
 import { SessionMembersDialog } from './session-members-dialog';
@@ -41,14 +42,19 @@ export default function GameSessionDialog({
     defaultValues: {
       name: '',
       sourceMapId: '',
+      allowGuests: false,
     },
     validators: {
       onSubmit: startSessionInputSchema,
     },
-    onSubmit: async ({ value: { name, sourceMapId } }) => {
+    onSubmit: async ({ value: { name, sourceMapId, allowGuests } }) => {
       if (isPending) return;
       try {
-        const session = await start({ name: name.trim(), sourceMapId });
+        const session = await start({
+          name: name.trim(),
+          sourceMapId,
+          allowGuests,
+        });
         await queryClient.invalidateQueries({
           queryKey: trpc.gameSession.list.queryKey(),
         });
@@ -98,15 +104,21 @@ export default function GameSessionDialog({
               {({ TextField }) => <TextField label={t`Session name`} />}
             </form.AppField>
             <form.AppField name='sourceMapId'>
-              {({ state, setValue }) =>
+              {(field) =>
                 open && (
                   <SessionMapPicker
-                    value={state.value}
-                    onChange={setValue}
+                    value={field.state.value}
+                    onChange={field.setValue}
                     disabled={isPending}
+                    error={getFieldErrorMessage(field)}
                   />
                 )
               }
+            </form.AppField>
+            <form.AppField name='allowGuests'>
+              {({ CheckboxField }) => (
+                <CheckboxField label={t`Allow guests`} optional />
+              )}
             </form.AppField>
             <form.SubmitButton disabled={isPending || form.state.isSubmitting}>
               {t`Start session`}
@@ -118,10 +130,10 @@ export default function GameSessionDialog({
         open={!!createdSessionId}
         onOpenChange={(nextOpen) => !nextOpen && setCreatedSessionId(null)}
         sessionId={createdSessionId}
-        onDone={() => {
+        onDone={async () => {
           if (!createdSessionId) return;
           setCreatedSessionId(null);
-          void navigate({
+          await navigate({
             to: '/session/$sessionId',
             params: { sessionId: createdSessionId },
           });

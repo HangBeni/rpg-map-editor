@@ -28,11 +28,11 @@ export function AppForm({
             event.target.setAttribute('data-app-form-owner', form.formId);
           onFocusCapture?.(event);
         }}
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
           event.stopPropagation();
           if (!submitDisabled && !form.state.isSubmitting)
-            void form.handleSubmit();
+            await form.handleSubmit();
         }}
       />
     </formContext.Provider>

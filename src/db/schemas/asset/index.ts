@@ -1,5 +1,12 @@
 import { getTableColumns } from 'drizzle-orm';
-import { index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  doublePrecision,
+  index,
+  pgTable,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 import { ulid } from 'ulidx';
 
 import { user } from '@/db/schemas/auth';
@@ -12,6 +19,17 @@ export const asset = pgTable(
     type: assetTypeEnum().default('link').notNull(),
     url: text().notNull(),
     mimeType: text(),
+    // Human-friendly display name; null falls back to the file name in the UI.
+    name: text(),
+    // Bounding box in the model's native units; only set for model assets.
+    width: doublePrecision(),
+    depth: doublePrecision(),
+    height: doublePrecision(),
+    // When true the model is stretched to fill its cell edge-to-edge on that
+    // axis instead of keeping its native aspect ratio. Only meaningful for
+    // model assets. fillsX = map X (3D X), fillsY = map Y (3D Z).
+    fillsX: boolean().default(false).notNull(),
+    fillsY: boolean().default(false).notNull(),
     createdBy: text().references(() => user.id, {
       onDelete: 'set null',
     }),

@@ -10,6 +10,7 @@ import { type SheetSection, sectionOptions } from '@/utils/token-template';
 import { AbilitiesSection } from './abilities-section';
 import { CustomGroupsSection } from './custom-groups-section';
 import { ExtrasSection } from './extras-section';
+import type { InventoryPortraitContext } from './inventory-item-portrait';
 import { InventorySection } from './inventory-section';
 
 export type TokenMetadataFormApi = Parameters<
@@ -20,10 +21,12 @@ export type TokenSheetView = SheetSection | 'overview';
 export function MetadataSectionTabs({
   activeSection,
   form,
+  portraitContext,
   setActiveSection,
 }: {
   activeSection: TokenSheetView;
   form: TokenMetadataFormApi;
+  portraitContext?: InventoryPortraitContext;
   setActiveSection: Dispatch<SetStateAction<TokenSheetView>>;
 }) {
   const { t } = useLingui();
@@ -38,16 +41,16 @@ export function MetadataSectionTabs({
       selector={(state) => [state.values.metadata, state.errors[0]] as const}>
       {([metadata, error]) => {
         const errors = error as FormErrorMap | undefined;
-        const counts = {
-          inventory: metadata.inventory.length,
-          abilities: metadata.abilities.length,
-          customGroups: metadata.customGroups.length,
-          extras: metadata.extras.tags.length,
-        };
         const section = (value: SheetSection) => {
           switch (value) {
             case 'inventory':
-              return <InventorySection form={form} tokenType={metadata.type} />;
+              return (
+                <InventorySection
+                  form={form}
+                  tokenType={metadata.type}
+                  portraitContext={portraitContext}
+                />
+              );
             case 'abilities':
               return <AbilitiesSection form={form} tokenType={metadata.type} />;
             case 'customGroups':
@@ -80,9 +83,6 @@ export function MetadataSectionTabs({
                   aria-invalid={hasSectionError(errors, value) || undefined}>
                   <Icon />
                   <span>{labels[value]}</span>
-                  <span className='text-[0.6875rem] tabular-nums max-[39.999rem]:hidden'>
-                    {counts[value]}
-                  </span>
                   {hasSectionError(errors, value) && (
                     <span
                       className='text-destructive'

@@ -8,11 +8,65 @@ import type { ParsedCell } from '@/utils/editor-types';
 import type { DragPoint } from '@/utils/map-dnd';
 import { isTokenVisibleThroughFog } from '@/utils/map-fog';
 import { getTileTextColor } from '@/utils/tile-data';
+import { originalCellToRotated, rotatedFootprint } from '@/utils/tile-rotation';
 
 import { GmHelperNoteMarker } from '../notes/gm-helper-note-marker';
 
 export const EMPTY_TOKENS: PlacedToken[] = [];
 export const EMPTY_GM_HELPERS: GmHelperNote[] = [];
+
+/**
+ * Position the texture inside a cell. Unrotated tiles use percentage offsets;
+ * rotated tiles rotate the full texture around the tile center and let the
+ * outer inset-0 overflow-hidden clip to the cell.
+ */
+function getRegionStyle(cell: ParsedCell): CSSProperties {
+  const region = cell.region;
+  if (!region) {
+    return {
+      width: '100%',
+      height: '100%',
+      left: 0,
+      top: 0,
+      objectFit: 'cover',
+      transform: cell.rotation ? `rotate(${cell.rotation}deg)` : undefined,
+    };
+  }
+  return {
+    width: `${region.width * 100}%`,
+    height: `${region.height * 100}%`,
+    left: `${-region.x * 100}%`,
+    top: `${-region.y * 100}%`,
+    objectFit: 'fill',
+  };
+}
+
+function getRotatedImageStyle(
+  cell: ParsedCell,
+  cellSize: number
+): CSSProperties {
+  const region = cell.region!;
+  const rotation = cell.rotation!;
+  const { i, j } = originalCellToRotated(
+    region.width,
+    region.height,
+    rotation,
+    region.x,
+    region.y
+  );
+  const fp = rotatedFootprint(region.width, region.height, rotation);
+  const centerX = (fp.width / 2 - i) * cellSize;
+  const centerY = (fp.height / 2 - j) * cellSize;
+  return {
+    left: centerX - (region.width / 2) * cellSize,
+    top: centerY - (region.height / 2) * cellSize,
+    width: region.width * cellSize,
+    height: region.height * cellSize,
+    transform: `rotate(${rotation}deg)`,
+    transformOrigin: 'center center',
+    objectFit: 'fill',
+  };
+}
 
 export const MapCanvasCell = memo(function MapCanvasCell({
   blockCellSelection,
@@ -110,19 +164,27 @@ export const MapCanvasCell = memo(function MapCanvasCell({
       tabIndex={selected ? 0 : -1}>
       {cell?.assetId && tileAssetUrls?.[cell.assetId] ? (
         <div className='pointer-events-none absolute inset-0 z-0 overflow-hidden'>
-          <img
-            alt=''
-            src={tileAssetUrls[cell.assetId]}
-            className='pointer-events-none absolute max-w-none object-fill'
-            style={{
-              opacity: dimTiles ? 0.3 : 1,
-              width: `${(cell.region?.width ?? 1) * 100}%`,
-              height: `${(cell.region?.height ?? 1) * 100}%`,
-              left: `${-(cell.region?.x ?? 0) * 100}%`,
-              top: `${-(cell.region?.y ?? 0) * 100}%`,
-              objectFit: cell.region ? 'fill' : 'cover',
-            }}
-          />
+          {cell.region && cell.rotation ? (
+            <img
+              alt=''
+              src={tileAssetUrls[cell.assetId]}
+              className='pointer-events-none absolute max-w-none'
+              style={{
+                opacity: dimTiles ? 0.3 : 1,
+                ...getRotatedImageStyle(cell, cellSize),
+              }}
+            />
+          ) : (
+            <img
+              alt=''
+              src={tileAssetUrls[cell.assetId]}
+              className='pointer-events-none absolute max-w-none object-fill'
+              style={{
+                opacity: dimTiles ? 0.3 : 1,
+                ...getRegionStyle(cell),
+              }}
+            />
+          )}
         </div>
       ) : cell?.character ? (
         <span

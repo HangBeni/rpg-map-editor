@@ -15,6 +15,10 @@ export async function isAssetReferenced(tx: DbTransaction, assetId: string) {
         UNION ALL
         (SELECT 1 FROM token_instance WHERE metadata->>'iconAssetId' = ${assetId} LIMIT 1)
         UNION ALL
+        (SELECT 1 FROM token_template WHERE metadata->'inventory' @> jsonb_build_array(jsonb_build_object('iconAssetId', ${assetId}::text)) LIMIT 1)
+        UNION ALL
+        (SELECT 1 FROM token_instance WHERE metadata->'inventory' @> jsonb_build_array(jsonb_build_object('iconAssetId', ${assetId}::text)) LIMIT 1)
+        UNION ALL
         (SELECT 1 FROM tile_definition WHERE asset_id = ${assetId} LIMIT 1)
         UNION ALL
         (SELECT 1 FROM map_chunk c WHERE EXISTS (
@@ -26,6 +30,9 @@ export async function isAssetReferenced(tx: DbTransaction, assetId: string) {
         (SELECT 1 FROM gm_helper_note WHERE asset_id = ${assetId} OR ${assetId} = ANY(image_asset_ids) LIMIT 1)
         UNION ALL
         (SELECT 1 FROM gm_session_cue WHERE asset_id = ${assetId} OR ${assetId} = ANY(image_asset_ids) LIMIT 1)
+        UNION ALL
+        (SELECT 1 FROM map_build_plan p, jsonb_array_elements(p.pieces) pc
+          WHERE pc->>'assetId' = ${assetId} LIMIT 1)
       ) AS refs`
     )
     .limit(1);
@@ -41,7 +48,11 @@ export async function removeStoredObject(key: string) {
 }
 
 export async function removeUnusedComplexTileAsset(assetId: string | null) {
-  await removeUnusedAsset(assetId, (key, id) => key === `tiles/${id}.png`);
+  await removeUnusedAsset(
+    assetId,
+    (key, id) =>
+      key.startsWith(`tiles/${id}.`) || key.startsWith(`tiles/${id}/`)
+  );
 }
 
 export async function removeUnusedGmHelperAsset(assetId: string | null) {

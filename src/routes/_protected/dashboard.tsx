@@ -9,11 +9,14 @@ import {
 } from '@tanstack/react-router';
 import { Map as MapIcon, Play, Swords } from 'lucide-react';
 
+import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import GameSessionDialog from '@/components/pages/dashboard/game-session-dialog';
 import ItemBrowser from '@/components/pages/dashboard/item-browser';
 import { SessionList } from '@/components/pages/dashboard/session-list';
+import { TokenImportDialog } from '@/components/pages/token-template/token-import-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
+import { useCollectionSync } from '@/hooks/use-collection-sync';
 import { cn } from '@/utils';
 import { getUserQueryOptions } from '@/utils/auth-utils';
 import {
@@ -81,9 +84,11 @@ export const Route = createFileRoute('/_protected/dashboard')({
 function RouteComponent() {
   const { t } = useLingui();
   const { auth } = useRouteContext({ from: '/_protected/dashboard' });
+  const sync = useCollectionSync();
 
   return (
     <div className='flex min-h-full min-w-0 flex-col pb-20 lg:pb-0'>
+      <CollectionSyncStatus state={sync} />
       <div className='mx-auto flex w-full max-w-440 flex-1 flex-col gap-8 px-5 py-6 sm:p-8'>
         <header className='pxl-page-heading flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between'>
           <div className='space-y-1'>
@@ -109,6 +114,7 @@ function RouteComponent() {
               <Swords className={cn('size-4')} />
               {t`New token`}
             </Link>
+            <TokenImportDialog />
             <GameSessionDialog
               trigger={
                 <Button type='button'>
@@ -120,15 +126,11 @@ function RouteComponent() {
           </div>
         </header>
 
-        <div className='grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]'>
-          <div className='min-w-0 space-y-6'>
-            <ItemBrowser />
-          </div>
-          <aside className='relative h-full space-y-4'>
-            <ClientOnly fallback={<Loader />}>
-              <SessionList />
-            </ClientOnly>
-          </aside>
+        <div className='min-w-0 space-y-6'>
+          <ClientOnly fallback={<Loader />}>
+            <SessionList />
+          </ClientOnly>
+          <ItemBrowser />
         </div>
       </div>
 

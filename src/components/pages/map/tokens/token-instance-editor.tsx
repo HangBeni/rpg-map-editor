@@ -1,12 +1,17 @@
 import { useLingui } from '@lingui/react/macro';
 import { revalidateLogic } from '@tanstack/form-core';
 import { useSelector } from '@tanstack/react-form';
-import { useQuery } from '@tanstack/react-query';
-import { useBlocker, useNavigate, useRouteContext } from '@tanstack/react-router';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useBlocker,
+  useNavigate,
+  useRouteContext,
+} from '@tanstack/react-router';
 import { Save, Swords } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { templateCollectionKey } from '@/collections/query-keys';
 import BlockerDialog from '@/components/blocker-dialog';
 import { SharePopover } from '@/components/pages/map/shared/share-popover';
 import {
@@ -42,7 +47,10 @@ import {
   type TokenEdit,
   type TokenInstanceEditorForm,
 } from '@/db/schemas/token-instance/validation';
-import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
+import {
+  getTokenTemplateLabel,
+  normalizeTokenTemplateMetadata,
+} from '@/db/schemas/token-template/metadata/validation';
 import { type TokenTemplateType } from '@/db/schemas/token-template/validation';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useObjectUrl } from '@/hooks/use-object-url';
@@ -84,13 +92,23 @@ export function TokenInstanceEditor({
   const [uploading, setUploading] = useState(false);
   const [activeSection, setActiveSection] =
     useState<TokenSheetView>('overview');
-  const { trpc } = useRouteContext({ from: '/_protected' });
+  const { trpc, queryClient, auth } = useRouteContext({ from: '/_protected' });
+  const { data: sourceTemplate } = useQuery(
+    trpc.tokenTemplate.getById.queryOptions({ id: token.templateId })
+  );
+  const { mutateAsync: saveTemplate, isPending: savingTemplate } = useMutation(
+    trpc.tokenTemplate.upsert.mutationOptions()
+  );
   const navigate = useNavigate();
   const canManageOwnership = canManageVisibility && !!sessionId;
-  const { data: session, isError: membersError } = useQuery({
-    ...trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' }),
-    enabled: canManageOwnership,
-  });
+  const { data: session, isError: membersError } = useQuery(
+    trpc.gameSession.get.queryOptions(
+      { sessionId: sessionId ?? '' },
+      {
+        enabled: canManageOwnership,
+      }
+    )
+  );
   const tokenName = getPlacedTokenName(token);
   const userIds = useMemo(
     () => [
@@ -131,6 +149,45 @@ export function TokenInstanceEditor({
     () => normalizeTokenTemplateMetadata(token.metadata),
     [token.metadata]
   );
+  const copyToTemplate = async (update: boolean) => {
+    if (
+      update &&
+      (!sourceTemplate || sourceTemplate.createdBy !== auth?.user.id)
+    )
+      return;
+    try {
+      await saveTemplate({
+        ...(update ? { id: token.templateId } : {}),
+        expectedVersion: update ? sourceTemplate?.version : undefined,
+        name: tokenName,
+        description:
+          tokenMetadata.description === undefined
+            ? token.template.description
+            : tokenMetadata.description,
+        iconAssetId: token.template.iconAsset?.id ?? null,
+        public: update ? !!sourceTemplate?.public : false,
+        metadata: tokenMetadata,
+      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: trpc.tokenTemplate.list.pathKey(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: trpc.tokenTemplate.getById.queryKey(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: templateCollectionKey(),
+        }),
+      ]);
+      toast.success(
+        update ? t`Token template saved` : t`Token template created`
+      );
+    } catch (error) {
+      toast.error(t`Could not save token template`, {
+        description: Error.isError(error) ? error.message : undefined,
+      });
+    }
+  };
   const defaultValues = useMemo<TokenInstanceEditorForm>(() => {
     return {
       id: token.id,
@@ -212,6 +269,7 @@ export function TokenInstanceEditor({
     try {
       const data = new FormData();
       data.set('file', await compressImage(await trimTransparentImage(file)));
+      data.set('folder', 'tokens');
       const uploaded = await uploadAsset({ data });
       setUploadedIcon({ id: uploaded.id, file });
       form.setFieldValue('iconAssetId', uploaded.id);
@@ -284,12 +342,7 @@ export function TokenInstanceEditor({
     setCloseRequested(false);
     onClose();
   };
-  const typeLabel = {
-    character: t`Character`,
-    npc: t`NPC`,
-    monster: t`Monster`,
-    neutral: t`Neutral`,
-  }[tokenType];
+  const typeLabel = getTokenTemplateLabel(tokenType);
   const editor = (
     <form.Form
       form={form}
@@ -338,7 +391,7 @@ export function TokenInstanceEditor({
               <section
                 className='group/panel @container min-w-0 rounded-folio-panel border border-folio-rule bg-folio-paper p-6 text-folio-ink shadow-[inset_0_0_0_3px_var(--color-folio-paper),inset_0_0_0_4px_var(--border)]'
                 aria-label={t`Identity`}>
-                <div className='grid min-w-0 gap-6 @lg:grid-cols-[10rem_minmax(0,1fr)]'>
+                <div className='grid min-w-0 gap-6 @lg:grid-cols-[12rem_minmax(0,1fr)]'>
                   <form.Subscribe
                     selector={(state) => state.values.iconAssetId}>
                     {(iconAssetId) => {
@@ -351,36 +404,39 @@ export function TokenInstanceEditor({
                       const appearanceForm =
                         form as unknown as TokenMetadataFormApi;
                       return (
-                        <div className='grid w-full max-w-52 min-w-0 content-start gap-3 justify-self-center'>
-                          <IconPresetField
-                            form={appearanceForm}
-                            assetPreview={assetPreview}
-                            onCrop={
-                              iconAssetId
-                                ? () =>
-                                    navigate({
-                                      to: '/asset/$id',
-                                      params: { id: iconAssetId },
-                                      search: {
-                                        map: token.mapId,
-                                        token: token.id,
-                                      },
-                                    })
-                                : undefined
-                            }
-                            onUpload={handleIconUpload}
-                            uploading={uploading}
-                            tokenType={tokenType}
-                          />
+                        <>
+                          <div className='grid w-full max-w-52 min-w-0 content-start gap-3 justify-self-center'>
+                            <IconPresetField
+                              form={appearanceForm}
+                              assetPreview={assetPreview}
+                              onCrop={
+                                iconAssetId
+                                  ? () =>
+                                      navigate({
+                                        to: '/asset/$id',
+                                        params: { id: iconAssetId },
+                                        search: {
+                                          map: token.mapId,
+                                          token: token.id,
+                                        },
+                                      })
+                                  : undefined
+                              }
+                              onUpload={handleIconUpload}
+                              uploading={uploading}
+                              tokenType={tokenType}
+                            />
+                          </div>
                           <TokenSizeField
                             form={appearanceForm}
                             assetPreview={assetPreview}
+                            className='order-1 @lg:order-2 @lg:col-span-2 @lg:max-w-xl'
                           />
-                        </div>
+                        </>
                       );
                     }}
                   </form.Subscribe>
-                  <div className='min-w-0'>
+                  <div className='order-2 min-w-0 @lg:order-1'>
                     <div className='grid gap-4 sm:grid-cols-2'>
                       <form.AppField name='nameOverride'>
                         {({ TextField }) => (
@@ -481,6 +537,7 @@ export function TokenInstanceEditor({
                 <p className='mt-4 border-t pt-3 text-xs text-muted-foreground'>{t`Changes apply to this map token. The template stays unchanged.`}</p>
               </section>
               <MetadataSectionTabs
+                portraitContext={{ mapId: token.mapId, tokenId: token.id }}
                 activeSection={activeSection}
                 form={form as unknown as TokenMetadataFormApi}
                 setActiveSection={setActiveSection}
@@ -525,6 +582,24 @@ export function TokenInstanceEditor({
         </form.Subscribe>
       </div>
       <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
+        <div className='flex flex-wrap gap-2'>
+          <Button
+            type='button'
+            variant='outline'
+            disabled={savingTemplate || isDirty || uploading}
+            onClick={async () => {
+              await copyToTemplate(false);
+            }}>{t`Create template from token`}</Button>
+          {sourceTemplate?.createdBy === auth?.user.id && (
+            <Button
+              type='button'
+              variant='outline'
+              disabled={savingTemplate || isDirty || uploading}
+              onClick={async () => {
+                await copyToTemplate(true);
+              }}>{t`Save token to template`}</Button>
+          )}
+        </div>
         <form.Subscribe
           selector={(state) =>
             [state.isDirty, state.isSubmitting, state.isValid] as const

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
-import { type Dispatch, type SetStateAction, useEffect } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
 
 import { authClient } from '@/auth-client';
@@ -31,7 +31,7 @@ export function ChangePasswordDialog({
   open,
   setOpen,
 }: ChangePasswordDialogProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
 
   const changePassword = useMutation({
     mutationFn: async (values: ChangeCurrentUserPassword) => {
@@ -62,14 +62,6 @@ export function ChangePasswordDialog({
       }
     },
   });
-
-  useEffect(() => {
-    // Re-validate on language change so error messages are shown in the
-    // correct language (TanStack Form doesn't re-render on language change).
-    if (form.state.submissionAttempts) {
-      form.validate('submit');
-    }
-  }, [form, i18n.locale, form.validate, form.state.submissionAttempts]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

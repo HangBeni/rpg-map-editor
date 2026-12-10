@@ -32,6 +32,9 @@ export const tileAppearanceSchema = z.discriminatedUnion('kind', [
     width: tileSizeSchema.optional(),
     height: tileSizeSchema.optional(),
     region: tileRegionSchema.optional(),
+    rotation: z
+      .union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)])
+      .optional(),
     name: z.string().min(1),
     category: z.string().min(1),
     color: tileColorSchema,

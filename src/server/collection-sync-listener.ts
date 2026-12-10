@@ -2,7 +2,7 @@ import { Client } from 'pg';
 import { z } from 'zod';
 
 import { dbEnv } from '@/utils/db-env';
-import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
+import { isRefetchChannel, RefetchChannel } from '@/utils/refetch-channels';
 
 import {
   COLLECTION_RESET_CHANNEL,
@@ -26,7 +26,6 @@ const state: SyncState = (globalForSync.collectionSync ??= {
   stopped: false,
 });
 
-// Waiters blocked on the listener becoming live (see waitForCollectionSyncReady).
 const readyWaiters = new Set<() => void>();
 
 function setReady(ready: boolean) {
@@ -38,11 +37,9 @@ function setReady(ready: boolean) {
 }
 
 /**
- * Resolve once this instance's LISTEN connection is live, so a caller can take an
- * initial snapshot that no subsequent change can outrun. Resolves `false`
- * without waiting when the listener is in a failed/backoff state (no active
- * connect), so a broken connection never blocks a subscription; times out if a
- * connect hangs.
+ * Wait for an in-flight LISTEN connection before taking the initial snapshot.
+ * Returns false when no connection attempt is running or the timeout elapses;
+ * subscriptions can still start and receive a reset after reconnection.
  */
 export function waitForCollectionSyncReady(
   timeoutMs = 5_000
@@ -69,14 +66,7 @@ export function waitForCollectionSyncReady(
   });
 }
 const collectionChangeSchema = z.object({
-  channel: z
-    .string()
-    .refine(
-      (channel) =>
-        !!getRefetchMapId(channel) ||
-        Object.values(RefetchChannel).some((value) => value === channel),
-      'Unknown collection channel'
-    ),
+  channel: z.string().refine(isRefetchChannel, 'Unknown collection channel'),
   key: z.string().min(1).optional(),
 });
 
@@ -124,8 +114,15 @@ function connectListener() {
         JSON.parse(message.payload ?? '')
       );
       publishCollectionChange(event.channel, event.key);
+      // Dashboard subscribers need only a list invalidation, without a map ID.
+      if (event.channel.endsWith(':buildPlan'))
+        publishCollectionChange(RefetchChannel.bomSearch);
     } catch (error) {
-      console.error('Invalid collection sync notification', message.payload, error);
+      console.error(
+        'Invalid collection sync notification',
+        message.payload,
+        error
+      );
     }
   });
   state.connecting = (async () => {
@@ -148,6 +145,7 @@ function connectListener() {
 
 export async function stopCollectionSync() {
   state.stopped = true;
+  setReady(false);
   clearTimeout(state.retry);
   state.retry = undefined;
   const client = state.client;

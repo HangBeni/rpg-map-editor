@@ -1,30 +1,44 @@
 import { TRPCError } from '@trpc/server';
 
-import { getMapAccessRole } from '@/db/access';
+import {
+  getMapAccessRole,
+  getTokenTemplateAccess,
+  getTokenTemplateAccessRole,
+} from '@/db/access';
 import {
   COLLECTION_RESET_CHANNEL,
   collectionChanges,
 } from '@/server/collection-sync';
 import { waitForCollectionSyncReady } from '@/server/collection-sync-listener';
-import { joinPresence, listPresence } from '@/server/presence';
-import { getRefetchMapId, RefetchChannel } from '@/utils/refetch-channels';
-import { syncListenInputSchema } from '@/utils/schemas/presence/validation';
+import {
+  getTemplateLock,
+  joinPresence,
+  joinTemplatePresence,
+  listPresence,
+  listTemplatePresence,
+  presenceChannel,
+  setTemplateEditingState,
+  templateKey,
+} from '@/server/presence';
+import {
+  getRefetchMapId,
+  isGlobalRefetchChannel,
+  RefetchChannel,
+} from '@/utils/refetch-channels';
+import {
+  syncListenInputSchema,
+  syncSetTemplateEditingSchema,
+} from '@/utils/schemas/presence/validation';
 
 import { protectedProcedure, router } from '../init';
 
 export const syncRouter = router({
   /**
-   * Subscription that streams refetch-channel change notifications to
-   * the client. Row changes include a key so collections can fetch one row
-   * through an authorized query. Other changes reload the authorized list.
-   * The first event has a null channel and triggers a fresh list after
-   * connect or reconnect. Map subscriptions also receive presence snapshots.
-   *
-   * @input mapId Optional map to subscribe to. When set, only events for
-   *        that map (plus global channels) are forwarded and access is
-   *        checked. When omitted, global channels are forwarded.
-   * @yields An event with the channel name and, for presence changes on a
-   *        subscribed map, the current presence list.
+   * Send invalidations, never row contents: clients re-read through authorized
+   * queries; an optional key identifies one row. A null channel requests a full
+   * refresh on connect or listener reset.
+   * Optional map/template IDs require access and register presence; map events
+   * are scoped to the selected map and GM-only channels require owner/GM access.
    */
   listen: protectedProcedure
     .input(syncListenInputSchema)
@@ -35,42 +49,93 @@ export const syncRouter = router({
       ) {
         throw new TRPCError({ code: 'FORBIDDEN' });
       }
+      if (
+        input.templateId &&
+        !(await getTokenTemplateAccessRole(input.templateId, ctx.auth.user.id))
+      ) {
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      }
 
       // Subscribe before sending ready, so a change during the first list is
       // queued. A new ready event after reconnect triggers a fresh list.
       const events = collectionChanges(signal);
-      const leave = input.mapId
-        ? joinPresence(input.mapId, ctx.auth.user.id, signal, input.clientId)
+      const leaves: Array<() => void> = [];
+      if (input.mapId)
+        leaves.push(
+          joinPresence(input.mapId, ctx.auth.user.id, signal, input.clientId)
+        );
+      if (input.templateId)
+        leaves.push(
+          joinTemplatePresence(
+            input.templateId,
+            ctx.auth.user.id,
+            signal,
+            input.clientId
+          )
+        );
+      const mapChannel = input.mapId ? presenceChannel(input.mapId) : undefined;
+      const templateChannel = input.templateId
+        ? presenceChannel(templateKey(input.templateId))
         : undefined;
       try {
-        // Wait until this instance is LISTENing before the first snapshot, so a
-        // change committed during the connection window can't be missed. Skips
-        // the wait when the listener is already live or in a failed/backoff state.
+        // Close the initial LISTEN race when possible; reconnection also sends a reset.
         await waitForCollectionSyncReady();
+        // Access may have changed while waiting for LISTEN to become ready.
+        if (
+          (input.mapId &&
+            !(await getMapAccessRole(input.mapId, ctx.auth.user.id))) ||
+          (input.templateId &&
+            !(await getTokenTemplateAccessRole(
+              input.templateId,
+              ctx.auth.user.id
+            )))
+        )
+          throw new TRPCError({ code: 'FORBIDDEN' });
         yield {
           channel: null,
           presence: input.mapId ? listPresence(input.mapId) : undefined,
+          templatePresence: input.templateId
+            ? listTemplatePresence(input.templateId)
+            : undefined,
         };
         for await (const { channel, key } of events) {
-          const isPresenceChange =
-            !!input.mapId && channel === `presence:${input.mapId}`;
+          const isPresenceChange = !!input.mapId && channel === mapChannel;
+          const isTemplatePresenceChange =
+            !!input.templateId && channel === templateChannel;
           const relevant =
             channel === COLLECTION_RESET_CHANNEL ||
-            channel === RefetchChannel.mapList ||
-            channel === RefetchChannel.tokenTemplateList ||
-            channel === RefetchChannel.tileLibrary ||
-            (!input.mapId && channel === RefetchChannel.sessionDiscovery) ||
+            (isGlobalRefetchChannel(channel) &&
+              (!input.mapId || channel !== RefetchChannel.sessionDiscovery)) ||
             isPresenceChange ||
+            isTemplatePresenceChange ||
             (input.mapId && getRefetchMapId(channel) === input.mapId);
           if (!relevant) continue;
           const role = input.mapId
             ? await getMapAccessRole(input.mapId, ctx.auth.user.id)
             : null;
           if (input.mapId && !role) throw new TRPCError({ code: 'FORBIDDEN' });
+          if (input.templateId) {
+            const templateRole = await getTokenTemplateAccessRole(
+              input.templateId,
+              ctx.auth.user.id
+            );
+            if (!templateRole) throw new TRPCError({ code: 'FORBIDDEN' });
+            if (templateRole === 'viewer')
+              setTemplateEditingState(
+                input.templateId,
+                ctx.auth.user.id,
+                input.clientId,
+                false,
+                []
+              );
+          }
           if (channel === COLLECTION_RESET_CHANNEL) {
             yield {
               channel: null,
               presence: input.mapId ? listPresence(input.mapId) : undefined,
+              templatePresence: input.templateId
+                ? listTemplatePresence(input.templateId)
+                : undefined,
               key: undefined,
             };
             continue;
@@ -88,13 +153,51 @@ export const syncRouter = router({
               isPresenceChange && input.mapId
                 ? listPresence(input.mapId)
                 : undefined,
-            key,
+            templatePresence:
+              isTemplatePresenceChange && input.templateId
+                ? listTemplatePresence(input.templateId)
+                : undefined,
+            key: channel === RefetchChannel.tokenTemplateList ? undefined : key,
           };
         }
       } catch (error) {
         if (!signal?.aborted) throw error;
       } finally {
-        leave?.();
+        await events.close();
+        for (const leave of leaves) leave();
       }
+    }),
+  setTemplateEditing: protectedProcedure
+    .meta({
+      openapi: {
+        tags: ['Sync'],
+        method: 'POST',
+        path: '/sync/set-template-editing',
+      },
+    })
+    .input(syncSetTemplateEditingSchema)
+    .mutation(async ({ ctx, input }) => {
+      const access = await getTokenTemplateAccess(
+        input.templateId,
+        ctx.auth.user.id
+      );
+      if (!access || (input.editing && access.role === 'viewer')) {
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      }
+      if (
+        input.editing &&
+        ((input.expectedVersion !== undefined &&
+          input.expectedVersion !== access.version) ||
+          getTemplateLock(input.templateId, ctx.auth.user.id))
+      ) {
+        throw new TRPCError({ code: 'CONFLICT' });
+      }
+      setTemplateEditingState(
+        input.templateId,
+        ctx.auth.user.id,
+        input.clientId,
+        input.editing,
+        input.fields
+      );
     }),
 });

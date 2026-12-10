@@ -1,6 +1,7 @@
 import {
   boolean,
   index,
+  integer,
   pgTable,
   text,
   timestamp,
@@ -15,6 +16,7 @@ export const user = pgTable('user', {
   displayUsername: text('display_username'),
   // When true, the user's name is shown beside their username as "username (name)".
   showName: boolean('show_name').default(false).notNull(),
+  isAnonymous: boolean('is_anonymous').default(false).notNull(),
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   image: text('image'),
@@ -73,6 +75,45 @@ export const account = pgTable(
       .notNull(),
   },
   (table) => [index('account_userId_idx').on(table.userId)]
+);
+
+// Dev-only: the table the @better-auth/api-key plugin writes to. The export
+// name must stay `apikey` - the drizzle adapter resolves plugin tables by
+// export key, and the property names must match the plugin's field keys.
+export const apikey = pgTable(
+  'apikey',
+  {
+    id: text('id').primaryKey().$defaultFn(ulid),
+    configId: text('config_id').notNull().default('default'),
+    name: text('name'),
+    start: text('start'),
+    prefix: text('prefix'),
+    key: text('key').notNull(),
+    referenceId: text('reference_id').notNull(),
+    refillInterval: integer('refill_interval'),
+    refillAmount: integer('refill_amount'),
+    lastRefillAt: timestamp('last_refill_at'),
+    enabled: boolean('enabled').notNull().default(true),
+    rateLimitEnabled: boolean('rate_limit_enabled').notNull().default(true),
+    rateLimitTimeWindow: integer('rate_limit_time_window'),
+    rateLimitMax: integer('rate_limit_max'),
+    requestCount: integer('request_count').notNull().default(0),
+    remaining: integer('remaining'),
+    lastRequest: timestamp('last_request'),
+    expiresAt: timestamp('expires_at'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at')
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+    permissions: text('permissions'),
+    metadata: text('metadata'),
+  },
+  (table) => [
+    index('apikey_config_id_idx').on(table.configId),
+    index('apikey_reference_id_idx').on(table.referenceId),
+    index('apikey_key_idx').on(table.key),
+  ]
 );
 
 export const verification = pgTable(

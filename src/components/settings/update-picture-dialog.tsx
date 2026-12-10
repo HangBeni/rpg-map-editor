@@ -28,7 +28,7 @@ export function UpdatePictureDialog({
   open,
   setOpen,
 }: UpdatePictureDialogProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const { trpc } = useRouteContext({ from: '/_protected' });
 
@@ -71,14 +71,6 @@ export function UpdatePictureDialog({
       }
     },
   });
-
-  useEffect(() => {
-    // Re-validate on language change so error messages are shown in the
-    // correct language (TanStack Form doesn't re-render on language change).
-    if (form.state.submissionAttempts) {
-      form.validate('submit');
-    }
-  }, [form, i18n.locale, form.validate, form.state.submissionAttempts]);
 
   useEffect(() => {
     if (!open) form.reset();

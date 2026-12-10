@@ -32,7 +32,7 @@ import {
   SortableItem,
   useSortableItemSensors,
 } from '../sortable-list';
-import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
+import { EmptyState, RemoveButton, SectionHeader } from './sheet-controls';
 
 interface TokenTemplateSectionProps {
   tokenType: TokenTemplateType;
@@ -183,13 +183,12 @@ function CustomGroup({
                           <TextField
                             aria-label={t`Group name`}
                             className='dnd-input h-10 font-medium'
-                            errorClassName='absolute left-0 top-full mt-1'
                             placeholder={t`Group name`}
                           />
                         )}
                       </form.AppField>
                     </div>
-                    <IconButton label={t`Remove group`} onClick={onRemove} />
+                    <RemoveButton label={t`Remove group`} onClick={onRemove} />
                   </div>
                   <div className='mt-2 flex flex-col gap-1.5'>
                     {items.length === 0 ? (
@@ -320,7 +319,6 @@ function CustomGroupRow({
                 <TextField
                   aria-label={t`Attribute`}
                   className='dnd-input'
-                  errorClassName='absolute left-0 top-full mt-1'
                   placeholder={t`e.g. Strength`}
                 />
               )}
@@ -334,14 +332,12 @@ function CustomGroupRow({
                   <TextField
                     aria-label={t`Value`}
                     className='dnd-input'
-                    errorClassName='absolute left-0 top-full mt-1'
                     placeholder={t`Value`}
                   />
                 ) : (
                   <TextareaField
                     aria-label={t`Value`}
                     className='min-h-16 bg-transparent!'
-                    errorClassName='absolute left-0 top-full mt-1'
                     placeholder={t`Value`}
                   />
                 )
@@ -364,7 +360,7 @@ function CustomGroupRow({
             )}
           </Button>
         </div>
-        <IconButton label={t`Remove row`} onClick={onRemove} />
+        <RemoveButton label={t`Remove row`} onClick={onRemove} />
       </div>
     </div>
   );

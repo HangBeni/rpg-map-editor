@@ -1,9 +1,7 @@
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
-import { ClientOnly, useRouteContext } from '@tanstack/react-router';
+import { useRouteContext } from '@tanstack/react-router';
 import { type ReactNode } from 'react';
 import { toast } from 'sonner';
-
-import { Loader } from '@/components/ui/loader';
 
 import MapEditor from './editor';
 
@@ -51,24 +49,22 @@ export function ExistingMapEditor({
     );
 
   return (
-    <ClientOnly fallback={<Loader />}>
-      <MapEditor
-        key={mapId}
-        map={map}
-        playMode={!!sessionId}
-        sessionId={sessionId}
-        sessionShowTiles={sessionShowTiles}
-        sessionExpiresAt={sessionExpiresAt}
-        sessionCurrentMapId={sessionCurrentMapId}
-        changingTileVisibility={changingTileVisibility}
-        onSessionTileVisibilityChange={
-          sessionId
-            ? (showTiles) => setTileVisibility({ sessionId, showTiles })
-            : undefined
-        }
-        sessionControls={sessionControls}
-        sessionToolbar={sessionToolbar}
-      />
-    </ClientOnly>
+    <MapEditor
+      key={mapId}
+      map={map}
+      playMode={!!sessionId}
+      sessionId={sessionId}
+      sessionShowTiles={sessionShowTiles}
+      sessionExpiresAt={sessionExpiresAt}
+      sessionCurrentMapId={sessionCurrentMapId}
+      changingTileVisibility={changingTileVisibility}
+      onSessionTileVisibilityChange={
+        sessionId
+          ? (showTiles) => setTileVisibility({ sessionId, showTiles })
+          : undefined
+      }
+      sessionControls={sessionControls}
+      sessionToolbar={sessionToolbar}
+    />
   );
 }

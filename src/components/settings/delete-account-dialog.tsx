@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { type Dispatch, type SetStateAction, useEffect } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
 
 import { authClient } from '@/auth-client';
@@ -28,7 +28,7 @@ export function DeleteAccountDialog({
   open,
   setOpen,
 }: DeleteAccountDialogProps) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -39,10 +39,10 @@ export function DeleteAccountDialog({
       });
       if (error) throw new Error(error.code ?? error.message);
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success(t`Account deleted`);
       queryClient.removeQueries();
-      void navigate({ to: '/' });
+      await navigate({ to: '/' });
       setOpen(false);
     },
   });
@@ -61,14 +61,6 @@ export function DeleteAccountDialog({
       }
     },
   });
-
-  useEffect(() => {
-    // Re-validate on language change so error messages are shown in the
-    // correct language (TanStack Form doesn't re-render on language change).
-    if (form.state.submissionAttempts) {
-      form.validate('submit');
-    }
-  }, [form, i18n.locale, form.validate, form.state.submissionAttempts]);
 
   return (
     <Dialog

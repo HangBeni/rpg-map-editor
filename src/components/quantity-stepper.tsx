@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Minus, Plus } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ interface QuantityStepperProps {
   disabled?: boolean;
   invalid?: boolean;
   onBlur?: () => void;
+  stretch?: boolean;
 }
 
 export function QuantityStepper({
@@ -24,27 +25,29 @@ export function QuantityStepper({
   disabled = false,
   invalid = false,
   onBlur,
+  stretch = true,
 }: QuantityStepperProps) {
   const { t } = useLingui();
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
+  // A draft only exists while the user is typing; otherwise the display
+  // follows `value`, so external changes (e.g. quick actions) show up here.
+  const [draft, setDraft] = useState<string | null>(null);
 
   const clamp = (next: number) =>
     Math.min(Math.max(min, next), max ?? Number.POSITIVE_INFINITY);
 
   const commit = () => {
-    const parsed = Number(draft);
+    const parsed = Number(draft ?? value);
     const next = Number.isFinite(parsed) ? clamp(Math.trunc(parsed)) : value;
-    setEditing(false);
     if (next !== value) onChange(next);
+    setDraft(null);
     onBlur?.();
   };
 
   return (
     <div
       className={cn(
-        'inline-flex items-stretch overflow-hidden rounded-md border bg-folio-paper font-folio-body text-sm text-folio-ink',
+        'items-stretch overflow-hidden rounded-md border bg-folio-paper font-folio-body text-sm text-folio-ink',
+        stretch ? 'flex w-full' : 'inline-flex',
         invalid && 'border-destructive'
       )}>
       <Button
@@ -56,38 +59,28 @@ export function QuantityStepper({
         variant='ghost'>
         <Minus className='size-4' aria-hidden='true' />
       </Button>
-      {editing ? (
-        <Input
-          aria-label={t`Quantity`}
-          className='h-auto w-14 rounded-none border-0 border-x border-folio-rule bg-transparent px-2 py-1.5 text-center font-folio-body text-sm font-medium text-folio-ink tabular-nums'
-          inputMode='numeric'
-          max={max}
-          min={min}
-          onBlur={commit}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault();
-              commit();
-            }
-            if (event.key === 'Escape') setEditing(false);
-          }}
-          ref={inputRef}
-          type='number'
-          value={draft}
-        />
-      ) : (
-        <button
-          className='min-w-12 px-2 py-1.5 text-center font-folio-body text-sm font-medium tabular-nums hover:bg-folio-paper/70'
-          disabled={disabled}
-          onClick={() => {
-            setDraft(String(value));
-            setEditing(true);
-          }}
-          type='button'>
-          {value}
-        </button>
-      )}
+
+      <Input
+        aria-label={t`Quantity`}
+        className={cn(
+          'h-auto w-14 rounded-none border-0 border-x border-folio-rule bg-transparent px-2 py-1.5 text-center font-folio-body text-sm font-medium text-folio-ink tabular-nums',
+          stretch && 'w-full'
+        )}
+        inputMode='numeric'
+        max={max}
+        min={min}
+        onBlur={commit}
+        onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            commit();
+          }
+        }}
+        type='number'
+        value={draft ?? value.toString()}
+      />
+
       <Button
         aria-label={t`Increase`}
         className='h-auto w-8 shrink-0 rounded-none border-0 border-l border-folio-rule bg-transparent px-0 py-1.5 shadow-none hover:bg-folio-paper/70 hover:text-folio-ink'

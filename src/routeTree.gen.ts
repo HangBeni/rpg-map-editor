@@ -17,13 +17,18 @@ import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as ProtectedAvatarRouteImport } from './routes/_protected/avatar'
 import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dashboard'
 import { Route as ProtectedSettingsRouteImport } from './routes/_protected/settings'
+import { Route as ApiSplatRouteImport } from './routes/api/$'
+import { Route as ApiDocsRouteImport } from './routes/api/docs'
 import { Route as ProtectedAssetIdRouteImport } from './routes/_protected/asset.$id'
 import { Route as ProtectedMapIdRouteImport } from './routes/_protected/map.$id'
 import { Route as ProtectedSessionScreenSessionIdRouteImport } from './routes/_protected/session-screen.$sessionId'
 import { Route as ProtectedSessionSessionIdRouteImport } from './routes/_protected/session.$sessionId'
+import { Route as ProtectedSettingsAssetsRouteImport } from './routes/_protected/settings/assets'
 import { Route as ProtectedTokenIdRouteImport } from './routes/_protected/token.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
+import { Route as ApiAuthOpenapiJsonRouteImport } from './routes/api/auth/openapi.json'
+import { Route as ApiTrpcOpenapiJsonRouteImport } from './routes/api/trpc/openapi.json'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +69,16 @@ const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ApiSplatRoute = ApiSplatRouteImport.update({
+  id: '/api/$',
+  path: '/api/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDocsRoute = ApiDocsRouteImport.update({
+  id: '/api/docs',
+  path: '/api/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProtectedAssetIdRoute = ProtectedAssetIdRouteImport.update({
   id: '/asset/$id',
   path: '/asset/$id',
@@ -86,6 +101,11 @@ const ProtectedSessionSessionIdRoute =
     path: '/session/$sessionId',
     getParentRoute: () => ProtectedRoute,
   } as any)
+const ProtectedSettingsAssetsRoute = ProtectedSettingsAssetsRouteImport.update({
+  id: '/assets',
+  path: '/assets',
+  getParentRoute: () => ProtectedSettingsRoute,
+} as any)
 const ProtectedTokenIdRoute = ProtectedTokenIdRouteImport.update({
   id: '/token/$id',
   path: '/token/$id',
@@ -101,6 +121,16 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   path: '/api/trpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthOpenapiJsonRoute = ApiAuthOpenapiJsonRouteImport.update({
+  id: '/api/auth/openapi/json',
+  path: '/api/auth/openapi/json',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTrpcOpenapiJsonRoute = ApiTrpcOpenapiJsonRouteImport.update({
+  id: '/api/trpc/openapi/json',
+  path: '/api/trpc/openapi/json',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -109,14 +139,19 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/avatar': typeof ProtectedAvatarRoute
   '/dashboard': typeof ProtectedDashboardRoute
-  '/settings': typeof ProtectedSettingsRoute
+  '/settings': typeof ProtectedSettingsRouteWithChildren
+  '/api/$': typeof ApiSplatRoute
+  '/api/docs': typeof ApiDocsRoute
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
   '/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
   '/session/$sessionId': typeof ProtectedSessionSessionIdRoute
+  '/settings/assets': typeof ProtectedSettingsAssetsRoute
   '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/auth/openapi/json': typeof ApiAuthOpenapiJsonRoute
+  '/api/trpc/openapi/json': typeof ApiTrpcOpenapiJsonRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -125,14 +160,19 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpRoute
   '/avatar': typeof ProtectedAvatarRoute
   '/dashboard': typeof ProtectedDashboardRoute
-  '/settings': typeof ProtectedSettingsRoute
+  '/settings': typeof ProtectedSettingsRouteWithChildren
+  '/api/$': typeof ApiSplatRoute
+  '/api/docs': typeof ApiDocsRoute
   '/asset/$id': typeof ProtectedAssetIdRoute
   '/map/$id': typeof ProtectedMapIdRoute
   '/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
   '/session/$sessionId': typeof ProtectedSessionSessionIdRoute
+  '/settings/assets': typeof ProtectedSettingsAssetsRoute
   '/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/auth/openapi/json': typeof ApiAuthOpenapiJsonRoute
+  '/api/trpc/openapi/json': typeof ApiTrpcOpenapiJsonRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -143,14 +183,19 @@ export interface FileRoutesById {
   '/sign-up': typeof SignUpRoute
   '/_protected/avatar': typeof ProtectedAvatarRoute
   '/_protected/dashboard': typeof ProtectedDashboardRoute
-  '/_protected/settings': typeof ProtectedSettingsRoute
+  '/_protected/settings': typeof ProtectedSettingsRouteWithChildren
+  '/api/$': typeof ApiSplatRoute
+  '/api/docs': typeof ApiDocsRoute
   '/_protected/asset/$id': typeof ProtectedAssetIdRoute
   '/_protected/map/$id': typeof ProtectedMapIdRoute
   '/_protected/session-screen/$sessionId': typeof ProtectedSessionScreenSessionIdRoute
   '/_protected/session/$sessionId': typeof ProtectedSessionSessionIdRoute
+  '/_protected/settings/assets': typeof ProtectedSettingsAssetsRoute
   '/_protected/token/$id': typeof ProtectedTokenIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/auth/openapi/json': typeof ApiAuthOpenapiJsonRoute
+  '/api/trpc/openapi/json': typeof ApiTrpcOpenapiJsonRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -162,13 +207,18 @@ export interface FileRouteTypes {
     | '/avatar'
     | '/dashboard'
     | '/settings'
+    | '/api/$'
+    | '/api/docs'
     | '/asset/$id'
     | '/map/$id'
     | '/session-screen/$sessionId'
     | '/session/$sessionId'
+    | '/settings/assets'
     | '/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
+    | '/api/auth/openapi/json'
+    | '/api/trpc/openapi/json'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -178,13 +228,18 @@ export interface FileRouteTypes {
     | '/avatar'
     | '/dashboard'
     | '/settings'
+    | '/api/$'
+    | '/api/docs'
     | '/asset/$id'
     | '/map/$id'
     | '/session-screen/$sessionId'
     | '/session/$sessionId'
+    | '/settings/assets'
     | '/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
+    | '/api/auth/openapi/json'
+    | '/api/trpc/openapi/json'
   id:
     | '__root__'
     | '/'
@@ -195,13 +250,18 @@ export interface FileRouteTypes {
     | '/_protected/avatar'
     | '/_protected/dashboard'
     | '/_protected/settings'
+    | '/api/$'
+    | '/api/docs'
     | '/_protected/asset/$id'
     | '/_protected/map/$id'
     | '/_protected/session-screen/$sessionId'
     | '/_protected/session/$sessionId'
+    | '/_protected/settings/assets'
     | '/_protected/token/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
+    | '/api/auth/openapi/json'
+    | '/api/trpc/openapi/json'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -210,8 +270,12 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   SignUpRoute: typeof SignUpRoute
+  ApiSplatRoute: typeof ApiSplatRoute
+  ApiDocsRoute: typeof ApiDocsRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  ApiAuthOpenapiJsonRoute: typeof ApiAuthOpenapiJsonRoute
+  ApiTrpcOpenapiJsonRoute: typeof ApiTrpcOpenapiJsonRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -272,6 +336,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedSettingsRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/api/$': {
+      id: '/api/$'
+      path: '/api/$'
+      fullPath: '/api/$'
+      preLoaderRoute: typeof ApiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/docs': {
+      id: '/api/docs'
+      path: '/api/docs'
+      fullPath: '/api/docs'
+      preLoaderRoute: typeof ApiDocsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_protected/asset/$id': {
       id: '/_protected/asset/$id'
       path: '/asset/$id'
@@ -300,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedSessionSessionIdRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/settings/assets': {
+      id: '/_protected/settings/assets'
+      path: '/assets'
+      fullPath: '/settings/assets'
+      preLoaderRoute: typeof ProtectedSettingsAssetsRouteImport
+      parentRoute: typeof ProtectedSettingsRoute
+    }
     '/_protected/token/$id': {
       id: '/_protected/token/$id'
       path: '/token/$id'
@@ -321,13 +406,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/openapi/json': {
+      id: '/api/auth/openapi/json'
+      path: '/api/auth/openapi/json'
+      fullPath: '/api/auth/openapi/json'
+      preLoaderRoute: typeof ApiAuthOpenapiJsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/trpc/openapi/json': {
+      id: '/api/trpc/openapi/json'
+      path: '/api/trpc/openapi/json'
+      fullPath: '/api/trpc/openapi/json'
+      preLoaderRoute: typeof ApiTrpcOpenapiJsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface ProtectedSettingsRouteChildren {
+  ProtectedSettingsAssetsRoute: typeof ProtectedSettingsAssetsRoute
+}
+
+const ProtectedSettingsRouteChildren: ProtectedSettingsRouteChildren = {
+  ProtectedSettingsAssetsRoute: ProtectedSettingsAssetsRoute,
+}
+
+const ProtectedSettingsRouteWithChildren =
+  ProtectedSettingsRoute._addFileChildren(ProtectedSettingsRouteChildren)
 
 interface ProtectedRouteChildren {
   ProtectedAvatarRoute: typeof ProtectedAvatarRoute
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
-  ProtectedSettingsRoute: typeof ProtectedSettingsRoute
+  ProtectedSettingsRoute: typeof ProtectedSettingsRouteWithChildren
   ProtectedAssetIdRoute: typeof ProtectedAssetIdRoute
   ProtectedMapIdRoute: typeof ProtectedMapIdRoute
   ProtectedSessionScreenSessionIdRoute: typeof ProtectedSessionScreenSessionIdRoute
@@ -338,7 +448,7 @@ interface ProtectedRouteChildren {
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedAvatarRoute: ProtectedAvatarRoute,
   ProtectedDashboardRoute: ProtectedDashboardRoute,
-  ProtectedSettingsRoute: ProtectedSettingsRoute,
+  ProtectedSettingsRoute: ProtectedSettingsRouteWithChildren,
   ProtectedAssetIdRoute: ProtectedAssetIdRoute,
   ProtectedMapIdRoute: ProtectedMapIdRoute,
   ProtectedSessionScreenSessionIdRoute: ProtectedSessionScreenSessionIdRoute,
@@ -356,8 +466,12 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   SignUpRoute: SignUpRoute,
+  ApiSplatRoute: ApiSplatRoute,
+  ApiDocsRoute: ApiDocsRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  ApiAuthOpenapiJsonRoute: ApiAuthOpenapiJsonRoute,
+  ApiTrpcOpenapiJsonRoute: ApiTrpcOpenapiJsonRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

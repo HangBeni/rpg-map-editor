@@ -1,13 +1,18 @@
-import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 
-import { db, type DbTransaction } from '@/db';
+import { type db, type DbTransaction } from '@/db';
 import { resolveSessionAccess } from '@/db/access';
 import { gameSession } from '@/db/schema';
-import { touchSession } from '@/db/session-cleanup';
+import { touchSession } from '@/db/session-activity';
+import { getI18n } from '@/utils/lingui/i18n.server';
 
+/**
+ * Read-only access check: owner, GM, or player of the session.
+ * Throws FORBIDDEN when denied or expired; with `manage`, also requires owner/GM.
+ * Returns the resolved access. Does not lock or refresh anything.
+ */
 export async function requireSessionAccess(
   connection: Pick<typeof db, 'select'>,
   sessionId: string,
@@ -24,17 +29,24 @@ export async function requireSessionAccess(
       code: 'FORBIDDEN',
       message:
         access?.reason === 'expired'
-          ? i18n.t(msg`Session expired`)
-          : i18n.t(msg`Session not available`),
+          ? getI18n().t(msg`Session expired`)
+          : getI18n().t(msg`Session not available`),
     });
   if (manage && access.role !== 'owner' && access.role !== 'gm')
     throw new TRPCError({
       code: 'FORBIDDEN',
-      message: i18n.t(msg`Only session owners and GMs can manage sessions`),
+      message: getI18n().t(
+        msg`Only session owners and GMs can manage sessions`
+      ),
     });
   return access;
 }
 
+/**
+ * Call inside a transaction: locks the session row, checks access, and
+ * refreshes activity (touchSession). Throws FORBIDDEN when the session is
+ * missing or expired. Returns the access plus the live session row.
+ */
 export async function lockSession(
   tx: DbTransaction,
   sessionId: string,
@@ -51,18 +63,7 @@ export async function lockSession(
   if (!session)
     throw new TRPCError({
       code: 'FORBIDDEN',
-      message: i18n.t(msg`Session expired`),
+      message: getI18n().t(msg`Session expired`),
     });
   return { ...access, session };
-}
-
-export async function joinSession(sessionId: string, userId: string) {
-  const { session } = await db.transaction((tx) =>
-    lockSession(tx, sessionId, userId)
-  );
-  return {
-    sessionId: session.id,
-    mapId: session.currentMapId,
-    expiresAt: session.expiresAt,
-  };
 }

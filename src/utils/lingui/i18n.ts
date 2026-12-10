@@ -13,7 +13,6 @@ export const dateFnsLocales: Record<Locale, DateFnsLocale> = {
   hu,
 };
 
-/** Dynamically import and activate the catalog for a locale. */
 export async function dynamicActivate(locale: Locale) {
   const { messages } = await import(`../../locales/${locale}.po`);
   i18n.loadAndActivate({ locale, messages });

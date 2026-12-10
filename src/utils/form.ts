@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { createFormHook } from '@tanstack/react-form';
 
 import { AppForm } from '@/components/app-form';
@@ -14,9 +15,10 @@ import { SelectField } from '@/components/fields/select-field';
 import { TextField } from '@/components/fields/text-field';
 import { TextareaField } from '@/components/fields/textarea-field';
 import { SubmitButton } from '@/components/submit-button';
+import { useFormLocaleValidation } from '@/hooks/use-form-locale-validation';
 import { fieldContext, formContext } from '@/utils/form-context';
 
-export const { useAppForm, withForm } = createFormHook({
+const { useAppForm: useBaseAppForm, withForm } = createFormHook({
   fieldComponents: {
     TextField,
     PasswordField,
@@ -38,3 +40,16 @@ export const { useAppForm, withForm } = createFormHook({
   fieldContext,
   formContext,
 });
+
+type UseAppForm = typeof useBaseAppForm;
+
+// Re-validates a form's cached messages after a locale change, baked in so
+// every form gets it without each component wiring it up on its own.
+export const useAppForm: UseAppForm = (props) => {
+  const form = useBaseAppForm(props);
+  const { i18n } = useLingui();
+  useFormLocaleValidation(form, i18n.locale);
+  return form;
+};
+
+export { withForm };

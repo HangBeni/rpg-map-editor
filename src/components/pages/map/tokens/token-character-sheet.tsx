@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
+import { InventoryItemPortrait } from '@/components/pages/token-template/inventory-item-portrait';
 import type { TokenSheetView } from '@/components/pages/token-template/metadata-section-tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,10 @@ import {
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
-import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
+import {
+  getTokenTemplateLabel,
+  normalizeTokenTemplateMetadata,
+} from '@/db/schemas/token-template/metadata/validation';
 import { cn } from '@/utils';
 import { getPlacedTokenName } from '@/utils/token-instance';
 import {
@@ -45,12 +49,7 @@ export function TokenCharacterSheet({
   const [view, setView] = useState<TokenSheetView>('overview');
   const name = getPlacedTokenName(token);
   const metadata = normalizeTokenTemplateMetadata(token.metadata);
-  const typeLabel = {
-    character: t`Character`,
-    npc: t`NPC`,
-    monster: t`Monster`,
-    neutral: t`Neutral`,
-  }[metadata.type];
+  const typeLabel = getTokenTemplateLabel(metadata.type);
   const visibility = {
     public: t`Public`,
     hidden: t`Secret`,
@@ -130,9 +129,17 @@ export function TokenCharacterSheet({
           <article
             key={item.id}
             className='grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-border py-3'>
-            <strong className='min-w-0 text-sm font-medium wrap-anywhere'>
-              {item.name || t`Unnamed item`}
-            </strong>
+            <div className='flex min-w-0 items-center gap-2'>
+              {item.iconAssetId && (
+                <InventoryItemPortrait
+                  id={item.iconAssetId}
+                  context={{ mapId: token.mapId, tokenId: token.id }}
+                />
+              )}
+              <strong className='min-w-0 text-sm font-medium wrap-anywhere'>
+                {item.name || t`Unnamed item`}
+              </strong>
+            </div>
             <span className='max-w-32 text-sm wrap-anywhere tabular-nums'>
               ×{item.quantity}
             </span>

@@ -105,6 +105,11 @@ export const setMapBackgroundInputSchema = z.object({
   assetId: z.string().min(1).nullable().optional(),
 });
 
+export const setMapNameInputSchema = z.object({
+  mapId: mapIdInputSchema,
+  name: z.string().trim().min(1).max(200),
+});
+
 export const setMapBoundsInputSchema = z
   .object({
     mapId: mapIdInputSchema,

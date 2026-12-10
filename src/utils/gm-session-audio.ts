@@ -1,6 +1,9 @@
-import type { GmAudioCue } from '@/hooks/use-gm-session-audio';
+import type { gmSessionCue } from '@/db/schemas/gm-session-cue';
 
-export type GmAudioStatus = GmAudioCue['status'];
+export type GmAudioStatus = Exclude<
+  (typeof gmSessionCue.$inferSelect)['status'],
+  'cleared'
+>;
 
 const controlActions: Record<GmAudioStatus, 'force' | 'resume' | 'pause'> = {
   waiting: 'force',
@@ -8,7 +11,6 @@ const controlActions: Record<GmAudioStatus, 'force' | 'resume' | 'pause'> = {
   playing: 'pause',
 };
 
-/** The control action that moves the cue out of its current status. */
 export function audioControlAction(status: GmAudioStatus) {
   return controlActions[status];
 }

@@ -6,7 +6,6 @@ import {
 import { useLingui } from '@lingui/react/macro';
 import { Package } from 'lucide-react';
 
-import { QuantityStepper } from '@/components/quantity-stepper';
 import {
   Accordion,
   AccordionContent,
@@ -31,10 +30,16 @@ import {
   SortableItem,
   useSortableItemSensors,
 } from '../sortable-list';
-import { EmptyState, IconButton, SectionHeader } from './sheet-controls';
+import {
+  InventoryItemPortrait,
+  type InventoryPortraitContext,
+} from './inventory-item-portrait';
+import { EmptyState, RemoveButton, SectionHeader } from './sheet-controls';
+import { TokenImportDialog } from './token-import-dialog';
 
 interface TokenTemplateSectionProps {
   tokenType: TokenTemplateType;
+  portraitContext?: InventoryPortraitContext;
 }
 
 export const InventorySection = withForm({
@@ -43,7 +48,7 @@ export const InventorySection = withForm({
   validators: {
     onDynamic: tokenTemplateFormSchema,
   },
-  render: function InventorySection({ form, tokenType }) {
+  render: function InventorySection({ form, tokenType, portraitContext }) {
     const { t } = useLingui();
     const sensors = useSortableItemSensors();
 
@@ -68,6 +73,20 @@ export const InventorySection = withForm({
                 onAdd={() =>
                   inventoryField.pushValue(createInventoryItem(items.length))
                 }
+                secondaryAction={
+                  <TokenImportDialog
+                    compact
+                    onImportItems={(imported) => {
+                      form.setFieldValue('metadata.inventory', (current) => [
+                        ...current,
+                        ...imported.map((item, index) => ({
+                          ...item,
+                          order: current.length + index,
+                        })),
+                      ]);
+                    }}
+                  />
+                }
                 tokenType={tokenType}
                 title={t`Inventory`}
               />
@@ -91,6 +110,7 @@ export const InventorySection = withForm({
                             form={form}
                             index={index}
                             item={item}
+                            portraitContext={portraitContext}
                             key={item.id}
                             onMoveDown={() => moveItem(index, index + 1)}
                             onMoveUp={() => moveItem(index, index - 1)}
@@ -116,6 +136,7 @@ function InventoryItem({
   form,
   index,
   item,
+  portraitContext,
   onMoveDown,
   onMoveUp,
   onRemove,
@@ -125,6 +146,7 @@ function InventoryItem({
   form: Parameters<typeof InventorySection>[0]['form'];
   index: number;
   item: TokenTemplateInventoryItem;
+  portraitContext?: InventoryPortraitContext;
   onMoveDown: () => void;
   onMoveUp: () => void;
   onRemove: () => void;
@@ -154,13 +176,18 @@ function InventoryItem({
             />
 
             <div className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 @lg:col-span-2'>
-              <div className='relative min-w-0'>
+              <div className='relative flex min-w-0 items-end gap-2'>
+                {item.iconAssetId && (
+                  <InventoryItemPortrait
+                    id={item.iconAssetId}
+                    context={portraitContext}
+                  />
+                )}
                 <form.AppField
                   name={`metadata.inventory[${index}].name` as const}>
                   {({ TextField }) => (
                     <TextField
                       className='dnd-input'
-                      errorClassName='absolute left-0 top-full mt-1'
                       label={t`Name`}
                       placeholder={t`Item name`}
                     />
@@ -174,11 +201,9 @@ function InventoryItem({
                     const error = getFieldErrorMessage(quantityField);
                     return (
                       <div className='relative flex flex-col items-end'>
-                        <QuantityStepper
-                          invalid={!!error}
-                          min={1}
-                          onChange={quantityField.handleChange}
-                          value={quantityField.state.value ?? 1}
+                        <quantityField.QuantityStepperField
+                          min={0}
+                          stretch={false}
                         />
                         {error && (
                           <p className='absolute top-full right-0 mt-1 text-xs font-medium text-destructive'>
@@ -192,7 +217,7 @@ function InventoryItem({
               </div>
             </div>
 
-            <IconButton label={t`Remove item`} onClick={onRemove} />
+            <RemoveButton label={t`Remove item`} onClick={onRemove} />
           </div>
           <AccordionItem className='min-w-0 border-0' value={item.id}>
             <form.AppField name={`metadata.inventory[${index}].notes` as const}>

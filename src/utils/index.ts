@@ -1,10 +1,6 @@
 import { i18n } from '@lingui/core';
-import { type ClassValue, clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+export { cn } from 'cn';
 
 export function addTimeStringToDate(baseDate: Date, time: string) {
   const date = new Date(baseDate);
@@ -66,14 +62,6 @@ export const formatMaskedNumber = (value: number | null | undefined) => {
   if (!Number.isFinite(value)) return '';
   return value.toLocaleString(i18n.locale, { maximumFractionDigits: 0 });
 };
-
-export function isSameDate(date1: Date, date2: Date) {
-  return (
-    date1.getFullYear() === date2.getFullYear() &&
-    date1.getMonth() === date2.getMonth() &&
-    date1.getDate() === date2.getDate()
-  );
-}
 
 export function isInReadonlyArray<T>(values: readonly T[], item: T) {
   return values.includes(item);

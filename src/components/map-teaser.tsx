@@ -1,35 +1,11 @@
-import {
-  prepareWithSegments,
-  setLocale,
-  type PreparedTextWithSegments,
-} from '@chenglou/pretext';
 import { useLingui } from '@lingui/react/macro';
 import { Shield, Skull, WandSparkles } from 'lucide-react';
-import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
-
-import { Button } from '@/components/ui/button';
-
-import {
-  clampPosition,
-  flowText,
-  LINE_HEIGHT,
-  TEASER_HEIGHT,
-} from './map-teaser-layout';
+import { useId } from 'react';
 
 const COLS = 24;
-const ROWS = 12;
-const FONT = '400 16px Figtree, Arial, sans-serif';
+const ROWS = 16;
 
 type Tile = 'floor' | 'wall' | 'water' | 'grass' | 'tree' | 'path';
-
-const TILE_COLOR: Record<Tile, string> = {
-  floor: '#d8c39a',
-  wall: '#5f5138',
-  water: '#4a7ba6',
-  grass: '#7d9b5a',
-  tree: '#46653a',
-  path: '#e3d3a6',
-};
 
 function buildMap(): Tile[][] {
   const m: Tile[][] = Array.from({ length: ROWS }, () =>
@@ -74,19 +50,98 @@ function buildMap(): Tile[][] {
     [14, 9],
     [17, 10],
     [20, 9],
+    [16, 12],
+    [21, 13],
+    [4, 12],
+    [7, 13],
   ];
   for (const [x, y] of trees) set(x, y, 'tree');
   return m;
 }
 
 const MAP = buildMap();
-const MapPicture = memo(function MapPicture() {
+function MapPicture() {
+  const id = useId();
   return (
     <svg
       viewBox={`0 0 ${COLS} ${ROWS}`}
       className='h-full w-full'
       aria-hidden='true'
       shapeRendering='crispEdges'>
+      <defs>
+        <pattern
+          id={`${id}-floor`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-floor)' />
+          <path
+            d='M0 0H1V1'
+            fill='none'
+            stroke='var(--map-joint)'
+            strokeWidth='.04'
+          />
+        </pattern>
+        <pattern
+          id={`${id}-wall`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-wall)' />
+          <path
+            d='M0 .5H1M.5 0V.5M.2 .5V1'
+            fill='none'
+            stroke='var(--map-joint)'
+            strokeWidth='.07'
+          />
+          <path d='M0 .08H1' stroke='var(--map-stone-edge)' strokeWidth='.08' />
+        </pattern>
+        <pattern
+          id={`${id}-water`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-water)' />
+          <path
+            d='M.1 .3H.5M.5 .7H.9'
+            stroke='var(--map-ripple)'
+            strokeWidth='.06'
+          />
+        </pattern>
+        <pattern
+          id={`${id}-grass`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-grass)' />
+          <path
+            d='M.2 .3V.4M.7 .7V.85'
+            stroke='var(--map-tree)'
+            strokeWidth='.06'
+          />
+        </pattern>
+        <pattern
+          id={`${id}-tree`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-grass)' />
+          <path d='M.45 .6H.6V1H.45Z' fill='var(--map-wall)' />
+          <path
+            d='M.2 .15H.8V.3H.95V.7H.75V.85H.2V.65H.05V.3H.2Z'
+            fill='var(--map-tree)'
+          />
+          <path d='M.25 .2H.65V.35H.25Z' fill='var(--map-leaf)' />
+        </pattern>
+        <pattern
+          id={`${id}-path`}
+          width='1'
+          height='1'
+          patternUnits='userSpaceOnUse'>
+          <rect width='1' height='1' fill='var(--map-floor)' />
+          <path d='M0 .2H1M0 .8H1' stroke='var(--map-wall)' strokeWidth='.08' />
+        </pattern>
+      </defs>
       {MAP.flatMap((row, y) =>
         row.map((tile, x) => (
           <rect
@@ -95,251 +150,34 @@ const MapPicture = memo(function MapPicture() {
             y={y}
             width={1}
             height={1}
-            fill={TILE_COLOR[tile]}
+            fill={`url(#${id}-${tile})`}
           />
         ))
       )}
     </svg>
   );
-});
+}
 
-const INITIAL_POSITIONS = [
-  { x: 0.82, y: 0.33 },
-  { x: 0.08, y: 0.12 },
-  { x: 0.18, y: 0.8 },
-  { x: 0.87, y: 0.89 },
-];
 const TOKEN_ICONS = [Shield, WandSparkles, Skull];
-const TOKEN_COLORS = [
-  'var(--primary)',
-  'var(--secondary)',
-  'var(--foreground)',
-];
-
-export function MapTeaser({ paragraphs }: { paragraphs: string[] }) {
-  const { t, i18n } = useLingui();
-  const hintId = useId();
-  const stageRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{
-    index: number;
-    pointerId: number;
-    x: number;
-    y: number;
-    startX: number;
-    startY: number;
-  } | null>(null);
-  const [width, setWidth] = useState(0);
-  const [positions, setPositions] = useState(INITIAL_POSITIONS);
-  const [prepared, setPrepared] = useState<{
-    text: string;
-    locale: string;
-    paragraphs: PreparedTextWithSegments[];
-  } | null>(null);
-  const text = paragraphs.join('\n\n');
-  const locale = i18n.locale;
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const observer = new ResizeObserver(() => setWidth(stage.clientWidth));
-    observer.observe(stage);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    let disposed = false;
-    async function prepare() {
-      try {
-        // Measure the same fallback font we paint if the web font is unavailable.
-        await document.fonts.load(FONT, text).catch(() => []);
-        if (disposed) return;
-        setLocale(locale);
-        setPrepared({
-          text,
-          locale,
-          paragraphs: text
-            .split('\n\n')
-            .map((paragraph) => prepareWithSegments(paragraph, FONT)),
-        });
-      } catch {
-        // Keep the readable article if canvas measurement is unavailable.
-      }
-    }
-    void prepare();
-    return () => {
-      disposed = true;
-    };
-  }, [text, locale]);
-
-  const boxes = useMemo(
-    () =>
-      positions.map((position, index) => {
-        const w = index === 0 ? Math.min(280, width * 0.65) : 48;
-        const h = index === 0 ? w / 2 : 48;
-        return {
-          x: position.x * Math.max(0, width - w),
-          y: position.y * (TEASER_HEIGHT - h),
-          width: w,
-          height: h,
-          padding: index === 0 ? 12 : 8,
-        };
-      }),
-    [positions, width]
-  );
-  const article = useMemo(
-    () =>
-      prepared?.text === text && prepared.locale === locale && width >= 64
-        ? flowText(prepared.paragraphs, width, boxes)
-        : null,
-    [prepared, text, locale, width, boxes]
-  );
-  const labels = [
-    t`Map preview`,
-    t`Warrior token`,
-    t`Mage token`,
-    t`Monster token`,
-  ];
-
-  const move = (index: number, x: number, y: number) => {
-    setPositions((previous) =>
-      previous.map((position, i) =>
-        i === index ? { x: clampPosition(x), y: clampPosition(y) } : position
-      )
-    );
-  };
+export function MapTeaser() {
+  const { t } = useLingui();
+  const labels = [t`Warrior token`, t`Mage token`, t`Monster token`];
 
   return (
-    <div>
-      <div className='mb-6 flex flex-wrap items-center justify-between gap-2'>
-        <Button
-          variant='ghost'
-          size='sm'
-          onClick={() =>
-            setPositions(INITIAL_POSITIONS)
-          }>{t`Reset positions`}</Button>
-      </div>
-      <div
-        ref={stageRef}
-        className='relative'
-        style={{ minHeight: article?.height }}>
-        {article ? (
-          <>
-            <div className='sr-only'>
-              {paragraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
-            </div>
-            <div
-              aria-hidden='true'
-              className='pointer-events-none'
-              style={{ font: FONT, lineHeight: `${LINE_HEIGHT}px` }}>
-              {article.lines.map((line, index) => (
-                <span
-                  key={index}
-                  className='absolute whitespace-pre'
-                  style={{ left: line.x, top: line.y }}>
-                  {line.text}
-                </span>
-              ))}
-            </div>
-            {boxes.map((box, index) => {
-              const Icon = TOKEN_ICONS[index - 1];
-              return (
-                <button
-                  key={index}
-                  type='button'
-                  aria-label={labels[index]}
-                  aria-describedby={hintId}
-                  className='pxl-editorial-object absolute z-10 cursor-grab touch-none select-none active:cursor-grabbing'
-                  style={{
-                    left: box.x,
-                    top: box.y,
-                    width: box.width,
-                    height: box.height,
-                    borderRadius: index === 0 ? 0 : '50%',
-                    background:
-                      index === 0 ? undefined : TOKEN_COLORS[index - 1],
-                  }}
-                  onPointerDown={(event) => {
-                    if (event.button !== 0 || drag.current) return;
-                    event.currentTarget.focus({ preventScroll: true });
-                    event.currentTarget.setPointerCapture(event.pointerId);
-                    drag.current = {
-                      index,
-                      pointerId: event.pointerId,
-                      x: event.clientX,
-                      y: event.clientY,
-                      startX: positions[index]!.x,
-                      startY: positions[index]!.y,
-                    };
-                  }}
-                  onPointerMove={(event) => {
-                    const active = drag.current;
-                    if (!active || active.pointerId !== event.pointerId) return;
-                    move(
-                      index,
-                      active.startX +
-                        (event.clientX - active.x) /
-                          Math.max(1, width - box.width),
-                      active.startY +
-                        (event.clientY - active.y) /
-                          (TEASER_HEIGHT - box.height)
-                    );
-                  }}
-                  onPointerUp={(event) => {
-                    if (event.currentTarget.hasPointerCapture(event.pointerId))
-                      event.currentTarget.releasePointerCapture(
-                        event.pointerId
-                      );
-                    drag.current = null;
-                  }}
-                  onPointerCancel={() => {
-                    drag.current = null;
-                  }}
-                  onLostPointerCapture={() => {
-                    drag.current = null;
-                  }}
-                  onKeyDown={(event) => {
-                    const dx =
-                      event.key === 'ArrowLeft'
-                        ? -1
-                        : event.key === 'ArrowRight'
-                          ? 1
-                          : 0;
-                    const dy =
-                      event.key === 'ArrowUp'
-                        ? -1
-                        : event.key === 'ArrowDown'
-                          ? 1
-                          : 0;
-                    if (!dx && !dy) return;
-                    event.preventDefault();
-                    const step = event.shiftKey ? 32 : 12;
-                    move(
-                      index,
-                      positions[index]!.x +
-                        (dx * step) / Math.max(1, width - box.width),
-                      positions[index]!.y +
-                        (dy * step) / (TEASER_HEIGHT - box.height)
-                    );
-                  }}>
-                  {index === 0 ? (
-                    <MapPicture />
-                  ) : Icon ? (
-                    <Icon className='mx-auto size-6' />
-                  ) : null}
-                </button>
-              );
-            })}
-          </>
-        ) : (
-          <div className='space-y-4 leading-7'>
-            {paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+    <figure className='landing-map'>
+      <div role='img' aria-label={t`Map preview`} className='landing-map-scene'>
+        <MapPicture />
+        <div className='landing-map-fog' aria-hidden='true' />
+        {TOKEN_ICONS.map((Icon, index) => (
+          <div
+            key={index}
+            role='img'
+            aria-label={labels[index]}
+            className='landing-map-token'>
+            <Icon aria-hidden='true' className='size-4 sm:size-5' />
           </div>
-        )}
+        ))}
       </div>
-    </div>
+    </figure>
   );
 }

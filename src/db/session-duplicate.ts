@@ -16,6 +16,10 @@ import {
   gmHelperNote,
   mapBuildPlan,
 } from '@/db/schema';
+import {
+  getInventoryPortraitIds,
+  lockInventoryPortraits,
+} from '@/server/inventory-portraits';
 
 /** Caller uses a repeatable-read transaction for a coherent snapshot of all content. */
 export async function duplicateAsPlayMap(
@@ -66,7 +70,7 @@ export async function duplicateAsPlayMap(
   return { playId, idMap };
 }
 
-async function copyMapContent(
+export async function copyMapContent(
   tx: DbTransaction,
   sourceMapId: string,
   playId: string
@@ -81,6 +85,7 @@ async function copyMapContent(
       mapId: playId,
       version: 1,
       regions: buildPlan.regions.map((region) => ({ ...region, id: ulid() })),
+      pieces: buildPlan.pieces.map((piece) => ({ ...piece, id: ulid() })),
     });
   const chunks = await tx
     .select()
@@ -105,6 +110,12 @@ async function copyMapContent(
     .select()
     .from(tokenInstance)
     .where(eq(tokenInstance.mapId, sourceMapId));
+  // JSON inventory references need the same deletion protection as foreign keys.
+  await lockInventoryPortraits(
+    tx,
+    tokens.flatMap((token) => getInventoryPortraitIds(token.metadata)),
+    i18n.t(msg`Asset not found`)
+  );
   const notes = await tx.select().from(note).where(eq(note.mapId, sourceMapId));
   const helperNotes = await tx
     .select()

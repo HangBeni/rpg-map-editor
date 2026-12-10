@@ -1,12 +1,14 @@
 import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
+import { useRouteContext } from '@tanstack/react-router';
 
 import { Button } from '@/components/ui/button';
 import { isMapPlacementWithinBounds } from '@/utils/map-bounds';
 import { getClientPoint } from '@/utils/map-dnd';
 import { MAP_CELL_SIZE } from '@/utils/map-grid';
+import { nextTileRotation } from '@/utils/tile-rotation';
 
-import { BillOfMaterialsDialog } from './bom/bill-of-materials-dialog';
+import { BillOfMaterialsDialog } from './bom/dialog';
 import { MapCanvas } from './canvas/map-canvas';
 import { MapDragPreview } from './canvas/map-drag-preview';
 import { DraggablesSidebar } from './editor/draggables-library';
@@ -37,6 +39,7 @@ export default function MapEditor(props: MapEditorProps) {
     onSessionTileVisibilityChange,
   } = props;
   const { t } = useLingui();
+  const { auth } = useRouteContext({ from: '/_protected' });
   const {
     boundsErrorOpen,
     closeBoundsError,
@@ -58,7 +61,7 @@ export default function MapEditor(props: MapEditorProps) {
     zoom,
     setZoom,
     viewRequest,
-    setViewRequest,
+    fit,
     viewportRange,
     onViewportChange,
     isPending,
@@ -85,6 +88,7 @@ export default function MapEditor(props: MapEditorProps) {
     tokens,
     notesByPosition,
     focusRequest,
+    focusAt,
     canRedo,
     canUndo,
     closeTokenEditor,
@@ -104,6 +108,10 @@ export default function MapEditor(props: MapEditorProps) {
     viewToken,
     cells,
     tileAppearance,
+    tileRotation,
+    setTileRotation,
+    showNavHints,
+    setShowNavHints,
     tileAssetUrls,
     handleTileStroke,
     sidebarProps,
@@ -139,6 +147,7 @@ export default function MapEditor(props: MapEditorProps) {
         mapId={map?.id}
         expiresAt={sessionExpiresAt}
         sessionId={sessionId}
+        canWrite={canWrite}
       />
 
       {map?.accessRole !== 'player' && sessionControls}
@@ -161,7 +170,15 @@ export default function MapEditor(props: MapEditorProps) {
             }}
             {...sidebarProps}
           />
-          <FogPanel fog={fog} tool={tool} setTool={changeTool} />
+          <FogPanel
+            fog={fog}
+            tool={tool}
+            setTool={changeTool}
+            onFocus={(point) => {
+              selectCell(null);
+              focusAt(point.x, point.y);
+            }}
+          />
 
           <main className='absolute inset-0 bg-workspace'>
             {isTokenDataLoading && (
@@ -199,6 +216,7 @@ export default function MapEditor(props: MapEditorProps) {
                     : undefined
                 }
                 tileTool={gmHelpers.placing ? 'select' : tool}
+                tileRotation={tileRotation}
                 activeTile={tileAppearance}
                 canPaintTiles={
                   !playMode &&
@@ -320,7 +338,7 @@ export default function MapEditor(props: MapEditorProps) {
             )}
           </main>
 
-          {map?.accessRole !== 'player' && (
+          {map?.accessRole !== 'player' && !auth?.user.isAnonymous && (
             <DraggablesSidebar {...tileLibraryProps} playMode={playMode} />
           )}
         </div>
@@ -380,7 +398,8 @@ export default function MapEditor(props: MapEditorProps) {
         fogDisabled={fog.pending}
         onToggleFog={fog.toggle}
         playMode={playMode}
-        showMapShare={!playMode}
+        showMapShare={!playMode && !!canWrite}
+        showClone={!playMode && map?.accessRole !== 'owner'}
         canEditTiles={!!canWrite && loadTiles}
         showTileToggle={!playMode || canWrite}
         tileToggleDisabled={changingTileVisibility}
@@ -389,8 +408,7 @@ export default function MapEditor(props: MapEditorProps) {
         mapId={map?.id}
         onRedo={redo}
         onResetZoom={resetZoom}
-        onFit={() => setViewRequest({ nonce: Date.now(), kind: 'fit' })}
-        onOrigin={() => setViewRequest({ nonce: Date.now(), kind: 'origin' })}
+        onFit={fit}
         onToolChange={changeTool}
         onToggleGrid={() => setShowGrid((value) => !value)}
         onToggleShowTiles={() =>
@@ -404,6 +422,14 @@ export default function MapEditor(props: MapEditorProps) {
         showGrid={showGrid}
         showTiles={showTiles}
         tool={tool}
+        tileRotation={tileRotation}
+        onRotateTile={
+          activeTile
+            ? () => setTileRotation((r) => nextTileRotation(r))
+            : undefined
+        }
+        showNavHints={showNavHints}
+        onToggleNavHints={() => setShowNavHints((v) => !v)}
         zoom={zoom}
       />
 

@@ -1,0 +1,49 @@
+import { queryCollectionOptions } from '@tanstack/query-db-collection';
+import { collectionOptions, type DbClient } from '@tanstack/react-db';
+import type { QueryClient } from '@tanstack/react-query';
+import type { TRPCClient } from '@trpc/client';
+
+import { tokenTemplateWithAssetSchema } from '@/db/schemas/token-template/validation';
+import type { AppRouter } from '@/trpc/routers';
+
+import { templateCollectionKey } from './query-keys';
+
+/** Templates referenced by this map, including ones outside the user's library. */
+export function getTokenTemplatesCollection({
+  trpcClient,
+  queryClient,
+  dbClient,
+  userId,
+  mapId,
+}: {
+  trpcClient: TRPCClient<AppRouter>;
+  queryClient: QueryClient;
+  dbClient: DbClient;
+  userId: string;
+  mapId: string;
+}) {
+  const queryKey = templateCollectionKey(userId, mapId);
+  return dbClient.collection(
+    collectionOptions(JSON.stringify(queryKey.slice(1)), () =>
+      queryCollectionOptions({
+        queryKey,
+        queryClient,
+        queryFn: ({ signal }) =>
+          trpcClient.tokenTemplate.listReferencedByMap.query(
+            { mapId },
+            { signal }
+          ),
+        gcTime: 0,
+        staleTime: Infinity,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        getKey: (row) => row.id,
+        schema: tokenTemplateWithAssetSchema,
+        compare: (first, second) =>
+          first.metadata.type.localeCompare(second.metadata.type) ||
+          first.name.localeCompare(second.name) ||
+          first.id.localeCompare(second.id),
+      })
+    )
+  );
+}

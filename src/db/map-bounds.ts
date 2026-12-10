@@ -3,7 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 
 import type { DbTransaction } from '@/db';
 import { map } from '@/db/schema';
-import { withMapSessionActivity } from '@/db/session-cleanup';
+import { withMapSessionActivity } from '@/db/session-activity';
 import {
   isMapPlacementWithinBounds,
   MAP_BOUNDS_ERROR,
@@ -102,7 +102,6 @@ export async function withMapBounds<T>(
       rectMaxY === current.minY + current.height
     )
       return result;
-    // Automatic growth keeps the active area square (1:1).
     const side = Math.max(rectMaxX - rectMinX, rectMaxY - rectMinY);
     const anchor = (origin: number, rectMin: number, rectMax: number) => {
       const low = rectMax - side;
@@ -119,7 +118,6 @@ export async function withMapBounds<T>(
         minY,
         width: side,
         height: side,
-        // Keep the background stretched over the whole active area.
         ...(current.backgroundAssetId
           ? {
               backgroundX: minX,

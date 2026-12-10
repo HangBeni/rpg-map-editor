@@ -1,9 +1,5 @@
 import { t } from '@lingui/core/macro';
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-} from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
 import { UserPlus, X } from 'lucide-react';
 import { useState } from 'react';
@@ -35,7 +31,7 @@ export function SessionMembersDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   sessionId: string | null;
-  onDone: () => void;
+  onDone?: () => void;
 }) {
   const { trpc, queryClient } = useRouteContext({
     from: '/_protected',
@@ -45,15 +41,23 @@ export function SessionMembersDialog({
   const [userIds, setUserIds] = useState<string[]>([]);
   const debouncedSearch = useDebounce(searchText, 300);
 
-  const { data: session } = useQuery({
-    ...trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' }),
-    enabled: open && !!sessionId,
-  });
-  const { data: users } = useQuery({
-    ...trpc.user.search.queryOptions({ search: debouncedSearch }),
-    enabled: open,
-    placeholderData: keepPreviousData,
-  });
+  const { data: session } = useQuery(
+    trpc.gameSession.get.queryOptions(
+      { sessionId: sessionId ?? '' },
+      {
+        enabled: open && !!sessionId,
+      }
+    )
+  );
+  const { data: users } = useQuery(
+    trpc.user.search.queryOptions(
+      { search: debouncedSearch },
+      {
+        enabled: open,
+        placeholderData: keepPreviousData,
+      }
+    )
+  );
   const { mutateAsync: invite, isPending: inviting } = useMutation(
     trpc.gameSession.invite.mutationOptions()
   );
@@ -63,9 +67,12 @@ export function SessionMembersDialog({
   const busy = inviting || revoking;
 
   const refresh = () =>
-    queryClient.invalidateQueries(
-      trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' })
-    );
+    Promise.all([
+      queryClient.invalidateQueries(
+        trpc.gameSession.get.queryOptions({ sessionId: sessionId ?? '' })
+      ),
+      queryClient.invalidateQueries(trpc.gameSession.list.queryOptions()),
+    ]);
 
   const excludedIds = new Set(
     (session?.members ?? []).map((member) => member.id)
@@ -150,7 +157,9 @@ export function SessionMembersDialog({
               size='sm'
               variant='outline'
               disabled={busy || !userIds.length}
-              onClick={() => void handleInvite()}>
+              onClick={async () => {
+                await handleInvite();
+              }}>
               <UserPlus className='size-4' />
               {t`Invite`}
             </Button>
@@ -162,6 +171,7 @@ export function SessionMembersDialog({
                 className='flex items-center justify-between gap-2 text-sm'>
                 <span className='min-w-0 wrap-break-word'>
                   {getUserDisplayLabel(member)}
+                  {member.isAnonymous && ` (${t`Guest`})`}
                 </span>
                 {member.role === 'owner' || member.role === 'gm' ? (
                   <span className='text-xs text-muted-foreground'>
@@ -178,7 +188,9 @@ export function SessionMembersDialog({
                       variant='ghost'
                       aria-label={t`Remove ${getUserDisplayLabel(member)}`}
                       disabled={busy}
-                      onClick={() => void handleRevoke(member.id)}>
+                      onClick={async () => {
+                        await handleRevoke(member.id);
+                      }}>
                       <X className='size-4' />
                     </Button>
                   </div>
@@ -195,9 +207,11 @@ export function SessionMembersDialog({
             onClick={() => onOpenChange(false)}>
             {t`Cancel`}
           </Button>
-          <Button type='button' disabled={busy} onClick={onDone}>
-            {t`Start session`}
-          </Button>
+          {onDone && (
+            <Button type='button' disabled={busy} onClick={onDone}>
+              {t`Start session`}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

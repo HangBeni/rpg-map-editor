@@ -1,17 +1,13 @@
-import { cleanupMapNotesCollectionsExcept } from './notes';
-import { cleanupMapTokenInstancesCollectionsExcept } from './token-instances';
-import { cleanupMapTokenTemplateReferencesCollectionsExcept } from './token-template-references';
+import { getMapNotesCollection } from './notes';
+import { getMapTokenInstancesCollection } from './token-instances';
+import { getTokenTemplatesCollection } from './token-templates';
 
-/**
- * Destroy all cached map collections except the one being opened. Called on
- * route enter (keep the incoming map, drop the previous) and on route leave
- * (drop everything) so each map's query observers and rows are released as soon
- * as the editor stops showing it.
- */
-export async function cleanupInactiveMapCollections(
-  keep: { mapId: string; userId: string } | undefined
+export async function preloadMapEditorCollections(
+  options: Parameters<typeof getMapNotesCollection>[0]
 ) {
-  await cleanupMapNotesCollectionsExcept(keep);
-  await cleanupMapTokenInstancesCollectionsExcept(keep);
-  await cleanupMapTokenTemplateReferencesCollectionsExcept(keep);
+  await Promise.all([
+    getMapNotesCollection(options).preload(),
+    getMapTokenInstancesCollection(options).preload(),
+    getTokenTemplatesCollection(options).preload(),
+  ]);
 }

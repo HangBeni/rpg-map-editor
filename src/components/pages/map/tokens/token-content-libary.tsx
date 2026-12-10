@@ -12,6 +12,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { getTokenTemplateLabel } from '@/db/schemas/token-template/metadata/validation';
 import type { TokenTemplateWithAsset } from '@/db/schemas/token-template/validation';
 import { cn } from '@/utils';
 import { getTokenTemplateDragId } from '@/utils/map-dnd';
@@ -169,7 +170,7 @@ export default function TokenContentLibary({
         <div className='space-y-2 p-3'>
           {isLoading ? (
             <div role='status'>
-              <EmptyPanelText>{t`Loading...`}</EmptyPanelText>
+              <EmptyPanelText>{t`Loading…`}</EmptyPanelText>
             </div>
           ) : !isError && categoryGroups.length === 0 ? (
             <EmptyPanelText>{t`No tokens found.`}</EmptyPanelText>
@@ -182,7 +183,7 @@ export default function TokenContentLibary({
                   key={item.category}
                   value={item.category}>
                   <AccordionTrigger className='h-8 items-center px-3 text-xs font-bold tracking-wide uppercase hover:no-underline'>
-                    <span>{item.category}</span>
+                    <span>{getTokenTemplateLabel(item.category)}</span>
                     <Badge
                       data-token-type={item.category}
                       className={cn(
@@ -229,7 +230,7 @@ export default function TokenContentLibary({
                 variant='outline'
                 disabled={isFetching}
                 onClick={onLoadMore}>
-                {isFetching ? t`Loading...` : t`Load more`}
+                {isFetching ? t`Loading…` : t`Load more`}
               </Button>
             )
           )}

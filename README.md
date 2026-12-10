@@ -28,6 +28,31 @@ bun dev
 The map editor uses authenticated tRPC subscriptions and TanStack DB collections.
 Writes and authorization remain in tRPC.
 
+## Import D&D 5e tokens
+
+Open **Import tokens** in the token template sidebar or on the dashboard.
+Search the **5e catalog** by name or ID, or select **JSON file** and choose a file.
+Confirm the preview to create private templates you can edit and place on a map.
+The preview shows the selected entry's details. For a batch, choose any entry to inspect before confirming.
+Walking speed fills Movement at one step per 5 feet or 1.5 metres. Other movement modes stay in the stat block.
+Catalog portraits and embedded JSON portraits are uploaded to your media library when you confirm. For JSON with an HTTPS image link, choose **Use linked portrait** if the image is yours to use and the host permits browser downloads. You can also attach a JPEG, PNG, or WebP under **Icon image**. Local Foundry paths need a separate image file.
+
+To add equipment directly to a sheet, use **Inventory → Import items**.
+Search the catalog or choose a 5etools or Foundry item JSON file, add the items,
+then save the sheet. Item portraits chosen during import are stored with the inventory rows.
+Equipment embedded in a Foundry actor also keeps its embedded portraits. Expand **Inventory** in the preview to inspect or remove them, or choose **Use linked portrait** for an HTTPS image. Unidentified item artwork is omitted.
+
+- [5etools example](docs/examples/token-import/5etools.json) imports the Greyfen Watchbeast as a monster and a lantern as a neutral object. Use local homebrew or converter JSON with `monster`, `creature`, `item`, or `baseitem` entries. Entries that depend on `_copy` are skipped.
+- [Foundry example](docs/examples/token-import/foundry.json) combines character, NPC and item documents in an array. You can also import one D&D5e document using **Export Data** in Foundry. Equipment on an actor goes into its inventory, and a standalone item creates a neutral object token.
+
+Files can contain up to 250 supported records and be up to 2 MiB. The import copies supported sheet data as text and numbers. When Foundry provides a public biography, the import uses that field. Foundry effects, formulas, macros, and unrevealed secret blocks are omitted.
+
+The catalog uses the [5e SRD API](https://www.dnd5eapi.co/api/2014) and covers SRD
+5.1 monsters, equipment, and magic items. Catalog entries include material from
+the [System Reference Document 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf)
+by Wizards of the Coast LLC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Realm Forge adapts the stat blocks and item details to its editable token sheets.
+
 ## Building
 
 Build for `production` by running the following command:
@@ -46,6 +71,10 @@ sudo make deploy
 ```
 
 This builds the images and runs migrations without demo seeding.
+
+For browser editing of the remote Caddyfile over HTTPS with an administrator
+password, follow [the Caddy editor setup](docs/caddy-editor.md). The root
+`Caddyfile` is the single configuration used by deployments and browser edits.
 
 ## Database
 
@@ -77,7 +106,7 @@ bun db:migrate
 bun auth:secret
 ```
 
-- `BETTER_AUTH_URL`: URL of the better-auth server, which is usually the same as the host url of the application.
+- `BETTER_AUTH_URL`: Public URL of the app and Better Auth server. Its origin must match the browser's app origin for WebSocket connections.
 
 - `S3_ENDPOINT`: Object storage (RustFS) host. Local development uses `localhost`.
 
@@ -101,18 +130,19 @@ bun auth:secret
 
 The `sync.listen` tRPC subscription delivers map-scoped change notifications.
 Collections use official `@tanstack/query-db-collection` options with user/map
-query keys. Version `1.3.4` matches the installed TanStack DB `0.11.3`.
+query keys.
 No forked or custom collection sync adapter is required.
 React's `useCollectionSync` hook owns connections through `useSubscription`:
-map/session pages mount map and global streams, while the dashboard mounts its
-global discovery stream. All subscriptions share one lazy WebSocket per router/tab
+map/session pages receive map and global events, while the dashboard receives
+global discovery events. All subscriptions share one lazy WebSocket per router/tab
 at `/api/trpc/ws`, following the JSI starter's Nitro transport approach. Leaving
 the page unsubscribes its streams; the socket closes after one idle second when
 none remain. Collection
 preloading only loads snapshots; the ready event refreshes them after mounting.
 Call `useCollectionSync({ mapId })` for map and global changes, or
-`useCollectionSync()` for global changes only. Set `enableGlobalChanges: false` to
-disable the global stream, or `enabled: false` to pause both streams.
+`useCollectionSync()` for global changes only. Set `enabled: false` to pause it.
+The token sheet and session screen mount their own subscriptions through
+`useSubscription`.
 
 Persisted-data inserts, updates and deletes use PostgreSQL triggers consolidated
 in migration `0032_token_instance_notifications`: tokens, notes, maps/chunks,
@@ -135,21 +165,27 @@ client sends PING every 15 seconds).
 The persisted-data flow is PostgreSQL notifications → server event bus
 → authorized tRPC subscriptions → shared WebSocket → React `onData` handlers
 → authorized row/snapshot queries. Queries and mutations still use HTTP.
-There is no browser event registry. The hook explicitly refreshes collections,
-invalidates page queries, and stores presence in the Query cache.
+`src/collections/sync.ts` maps events to collection refreshes and query
+invalidations, and stores map presence in the Query cache.
 Token and note events carry the changed row key; the client re-reads that row or
 refetches the snapshot when no key is present. Reconnects and keyless
 events refetch snapshots. Mutation confirmation independently reads the persisted
 row and awaits its direct write, so it does not wait for WebSocket delivery or a
-snapshot queued behind the optimistic transaction. Successful mutations disable
-the adapter's automatic full-list refetch. Template-reference invalidation remains
+snapshot queued behind the optimistic transaction. Template-reference invalidation remains
 limited to membership/visibility changes and movement under hidden fog.
 Session activity timestamps publish discovery changes without resetting map
 collections; session roles, map switches and settings still refresh affected maps.
-The Nitro route adapts JSI's tRPC protocol handling for async-generator subscriptions
-only. It validates same-origin upgrades, checks the session for each subscription,
-closes expired sessions, and aborts pending work on unsubscribe/disconnect.
+The Nitro route adapts JSI's tRPC protocol handling. The app uses it for
+subscriptions, although the adapter also accepts queries and mutations. It
+accepts the browser origin configured by `BETTER_AUTH_URL`, authenticates when
+the socket opens, and rechecks the session every 15 seconds without the cookie
+cache. Revocation or a failed check closes the socket and aborts pending work;
+the captured session expiry also closes it. Each connected tab therefore adds a
+database-backed authentication check every 15 seconds.
 Review this adapter against `@trpc/server/src/adapters/ws.ts` when upgrading tRPC.
+Template editing locks are process-local. Template versions, added by migration
+`0040`, reject stale drafts from current clients; older clients that omit the
+expected version remain compatible without that protection.
 Reconnects reload snapshots; there is no durable event replay. PostgreSQL fans out
 persisted changes across application processes; presence is still process-local.
 
@@ -169,6 +205,50 @@ Stop local services without deleting volumes:
 
 ```bash
 docker compose --env-file .env.local -f docker-compose.dev.yml down
+```
+
+## API and ocli (OpenAPI)
+
+The tRPC API is exposed as an OpenAPI 3 spec, a Scalar docs page, and a
+REST-style catch-all, so the ocli command-line tool can discover and call
+every endpoint from the spec alone. `src/trpc/openapi.ts` builds the spec
+from a patched copy of the router at request time; the real `appRouter` is
+never modified, and the catch-all in `src/routes/api/$.ts` routes REST calls
+to that copy through `trpc-to-openapi`.
+
+Endpoints:
+
+- `GET /api/docs` — Scalar docs page. Requires a logged-in session (cookies
+  or API key in dev).
+- `GET /api/trpc/openapi/json` — the app spec. Requires a session in
+  production; open without auth in development so ocli can fetch it.
+- `GET /api/auth/openapi/json` — the Better Auth spec. Same access rules.
+- `GET|POST|... /api/<trpc-path>` — REST-style invocation of any procedure,
+  e.g. `GET /api/user/me` or `POST /api/map/create`. Auth is the same as the
+  tRPC call itself.
+
+Procedures whose input cannot be expressed in OpenAPI (bare scalars, unions)
+are omitted from the spec and listed in its `x-excluded-routes` field.
+Subscriptions are not part of the spec.
+
+### API keys (development only)
+
+In development the `@better-auth/api-key` plugin is registered (it is
+excluded from production builds). The Settings page shows an "API keys"
+section, labelled _dev only_, where you can create named keys with an
+optional expiry of 1–365 days, list them, and delete them. The table behind
+them is `apikey` in `src/db/schemas/auth/index.ts`.
+
+Use a key in any of the endpoints above with either
+`Authorization: Bearer <key>` or `x-api-key: <key>`. With
+`enableSessionForAPIKeys`, a valid key is treated as the creating user's
+session for the whole request, so ocli calls work as that user.
+
+Quick check from the shell:
+
+```bash
+curl -s http://localhost:3000/api/trpc/openapi/json | head -c 200
+curl -s -H "Authorization: Bearer $KEY" http://localhost:3000/api/user/me
 ```
 
 ## Map notes

@@ -52,7 +52,7 @@ interface UseMapEditorActionsOptions {
 }
 
 type PersistableTransaction = {
-  isPersisted: { promise: Promise<unknown> };
+  when: (state: 'settled') => Promise<unknown>;
 };
 
 export function useMapEditorActions({
@@ -133,7 +133,7 @@ export function useMapEditorActions({
 
   const watchTransaction = useCallback(
     (transaction: PersistableTransaction) => {
-      void transaction.isPersisted.promise.catch(showActionError);
+      void transaction.when('settled').catch(showActionError);
     },
     [showActionError]
   );
@@ -349,7 +349,7 @@ export function useMapEditorActions({
             draft.updatedAt = new Date();
           }
         );
-        await transaction.isPersisted.promise;
+        await transaction.when('settled');
       } catch (error) {
         showActionError(error);
         throw error;
@@ -479,7 +479,7 @@ export function useMapEditorActions({
             }
           }
         );
-        await transaction.isPersisted.promise;
+        await transaction.when('settled');
       } catch (error) {
         showActionError(error);
         throw error;
@@ -497,7 +497,7 @@ export function useMapEditorActions({
   );
 
   const applyTokenDrop = useCallback(
-    (drop: MapEditorTokenDrop) => {
+    async (drop: MapEditorTokenDrop) => {
       if (!mapId || !drop || !tokenInstancesCollection) return;
       const { cell, dragData } = drop;
       if (dragData.kind === 'token-template') {
@@ -522,16 +522,17 @@ export function useMapEditorActions({
       const before = tokens
         .filter((token) => ids.has(token.id))
         .map(({ id, posX, posY }) => ({ id, posX, posY }));
-      void moveTokens(positions).then(
-        () => {
-          record({
-            id: dragData.tokenId,
-            redo: () => moveTokens(positions),
-            undo: () => moveTokens(before),
-          });
-        },
-        () => {}
-      );
+      try {
+        await moveTokens(positions);
+      } catch {
+        // moveTokens already reports the failure; skip the history entry.
+        return;
+      }
+      record({
+        id: dragData.tokenId,
+        redo: () => moveTokens(positions),
+        undo: () => moveTokens(before),
+      });
     },
     [
       mapId,

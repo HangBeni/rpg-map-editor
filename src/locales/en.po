@@ -65,6 +65,11 @@ msgstr ""
 "        the result is saved as a new image.\n"
 "      "
 
+#. placeholder {0}: TYPE_LABELS[item.type] ?? item.type
+msgid "{0}"
+msgstr "{0}"
+
+#. placeholder {0}: group.size
 #. placeholder {0}: group.tiles.length
 msgid "{0} cells"
 msgstr "{0} cells"
@@ -72,6 +77,10 @@ msgstr "{0} cells"
 #. placeholder {0}: notes.length
 msgid "{0} GM notes"
 msgstr "{0} GM notes"
+
+#. placeholder {0}: session.presenceCount
+msgid "{0} players connected"
+msgstr "{0} players connected"
 
 #. placeholder {0}: reviewList.length
 msgid "{0} regions awaiting review are not counted."
@@ -85,6 +94,10 @@ msgstr "{0} regions included"
 msgid "{0} selected"
 msgstr "{0} selected"
 
+#. placeholder {0}: -difference
+msgid "{0} short"
+msgstr "{0} short"
+
 #. placeholder {0}: tokens.length
 msgid "{0} tokens on this cell"
 msgstr "{0} tokens on this cell"
@@ -94,15 +107,28 @@ msgid "{0} Variant"
 msgstr "{0} Variant"
 
 #. placeholder {0}: region.name
-msgid "{0}: drag to draw; Shift to erase."
-msgstr "{0}: drag to draw; Shift to erase."
+msgid "{0}: drag to draw; Shift to erase. Undo/redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z."
+msgstr "{0}: drag to draw; Shift to erase. Undo/redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z."
 
 #. placeholder {0}: region.name
 msgid "{0}: drag to erase."
 msgstr "{0}: drag to erase."
 
+#. placeholder {0}: formatNumber(map.score, i18n)
+msgid "{0}% compatible"
+msgstr "{0}% compatible"
+
 msgid "{attentionCount} regions need attention"
 msgstr "{attentionCount} regions need attention"
+
+msgid "{count, plural, one {# item ready to add} other {# items ready to add}}"
+msgstr "{count, plural, one {# item ready to add} other {# items ready to add}}"
+
+msgid "{count, plural, one {# token ready to import} other {# tokens ready to import}}"
+msgstr "{count, plural, one {# token ready to import} other {# tokens ready to import}}"
+
+msgid "{count, plural, one {Imported # token} other {Imported # tokens}}"
+msgstr "{count, plural, one {Imported # token} other {Imported # tokens}}"
 
 msgid "{count} cells"
 msgstr "{count} cells"
@@ -110,8 +136,24 @@ msgstr "{count} cells"
 msgid "{days}d {hours}h"
 msgstr "{days}d {hours}h"
 
+msgid "{difference} extra"
+msgstr "{difference} extra"
+
+msgid "{exported} model(s) exported"
+msgstr "{exported} model(s) exported"
+
+msgid "{gridSize} × {gridSize} cells"
+msgstr "{gridSize} × {gridSize} cells"
+
 msgid "{hours}h"
 msgstr "{hours}h"
+
+#. placeholder {0}: describeField(field)
+msgid "{label} is editing {0}. Changes are locked."
+msgstr "{label} is editing {0}. Changes are locked."
+
+msgid "{label} is editing. Changes are locked."
+msgstr "{label} is editing. Changes are locked."
 
 msgid "{minutes}m"
 msgstr "{minutes}m"
@@ -122,14 +164,23 @@ msgstr "{missingHeightCount} part sizes need a height."
 msgid "{name} character sheet"
 msgstr "{name} character sheet"
 
-msgid "{present} present"
-msgstr "{present} present"
+msgid "{pendingLabel} will change from {pendingFrom} to {pendingTo}."
+msgstr "{pendingLabel} will change from {pendingFrom} to {pendingTo}."
+
+msgid "{pendingLabel} will no longer have access to this map."
+msgstr "{pendingLabel} will no longer have access to this map."
 
 msgid "{reviewCount} regions awaiting review are not counted."
 msgstr "{reviewCount} regions awaiting review are not counted."
 
 msgid "{selectionCount} tokens selected"
 msgstr "{selectionCount} tokens selected"
+
+msgid "{skipped, plural, one {# entry will be skipped} other {# entries will be skipped}}"
+msgstr "{skipped, plural, one {# entry will be skipped} other {# entries will be skipped}}"
+
+msgid "{stepCount, plural, one {# step} other {# steps}}"
+msgstr "{stepCount, plural, one {# step} other {# steps}}"
 
 #. placeholder {0}: selectedValues.length - maxCount
 msgid "+ {0} more"
@@ -144,8 +195,11 @@ msgstr "1 cell edge"
 msgid "10 × 10 workspace"
 msgstr "10 × 10 workspace"
 
-msgid "A map editor for tabletop roleplaying games"
-msgstr "A map editor for tabletop roleplaying games"
+msgid "5e catalog"
+msgstr "5e catalog"
+
+msgid "A piece references a missing or invalid model asset"
+msgstr "A piece references a missing or invalid model asset"
 
 msgid "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
 msgstr "A session is a live, shared view of a map. The game master runs the table, players join with their own view, and spectators can watch without interacting. Everyone sees the same map, tokens and fog, and changes propagate in real time, so there is no refresh button and no out-of-sync table."
@@ -162,6 +216,9 @@ msgstr "Abilities"
 msgid "Ability name"
 msgstr "Ability name"
 
+msgid "Access"
+msgstr "Access"
+
 msgid "Account created! Check your email before signing in."
 msgstr "Account created! Check your email before signing in."
 
@@ -174,11 +231,14 @@ msgstr "Account deleted"
 msgid "Active area updated"
 msgstr "Active area updated"
 
-msgid "Active sessions"
-msgstr "Active sessions"
-
 msgid "Add Ability"
 msgstr "Add Ability"
+
+msgid "Add API key"
+msgstr "Add API key"
+
+msgid "Add block"
+msgstr "Add block"
 
 msgid "Add cells"
 msgstr "Add cells"
@@ -214,8 +274,14 @@ msgstr "Add region"
 msgid "Add Tag"
 msgstr "Add Tag"
 
+msgid "Add to inventory"
+msgstr "Add to inventory"
+
 msgid "Adding…"
 msgstr "Adding…"
+
+msgid "Adjust the building blocks or visibility to find a match."
+msgstr "Adjust the building blocks or visibility to find a match."
 
 msgid "All"
 msgstr "All"
@@ -232,17 +298,38 @@ msgstr "All types"
 msgid "All your changes will be lost if you proceed."
 msgstr "All your changes will be lost if you proceed."
 
+msgid "Allow guests"
+msgstr "Allow guests"
+
 msgid "Allow pop-ups to print the parts list."
 msgstr "Allow pop-ups to print the parts list."
 
 msgid "Already have an account?"
 msgstr "Already have an account?"
 
+msgid "An error occurred while loading the data."
+msgstr "An error occurred while loading the data."
+
 msgid "An outline needs occupied cells"
 msgstr "An outline needs occupied cells"
 
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
+
+msgid "API key copied to clipboard"
+msgstr "API key copied to clipboard"
+
+msgid "API key created"
+msgstr "API key created"
+
+msgid "API key deleted"
+msgstr "API key deleted"
+
+msgid "API keys"
+msgstr "API keys"
+
+msgid "API keys let the ocli command line tool call the API on your behalf. They are only available in development."
+msgstr "API keys let the ocli command line tool call the API on your behalf. They are only available in development."
 
 msgid "Appearance, role, and background…"
 msgstr "Appearance, role, and background…"
@@ -263,8 +350,17 @@ msgstr "Area boundary length: {0} cm"
 msgid "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset."
 msgstr "Arrange images on a 10 × 10 grid. Drag to move; use the corner handle or size fields to resize. The outlined area becomes one tile asset."
 
+msgid "Asset deleted"
+msgstr "Asset deleted"
+
+msgid "Asset library"
+msgstr "Asset library"
+
 msgid "Asset not found"
 msgstr "Asset not found"
+
+msgid "Assets"
+msgstr "Assets"
 
 msgid "At least one token field must be changed"
 msgstr "At least one token field must be changed"
@@ -320,6 +416,16 @@ msgstr "Background updated"
 msgid "Bill of materials"
 msgstr "Bill of materials"
 
+#. placeholder {0}: i + 1
+msgid "Block {0}"
+msgstr "Block {0}"
+
+msgid "BOM"
+msgstr "BOM"
+
+msgid "BOM view"
+msgstr "BOM view"
+
 msgid "Bonus"
 msgstr "Bonus"
 
@@ -335,6 +441,9 @@ msgstr "Bounds: {0} × {1} cells ({2} occupied)"
 msgid "Box"
 msgstr "Box"
 
+msgid "Boxes mark models that could not load or exceed the preview limit."
+msgstr "Boxes mark models that could not load or exceed the preview limit."
+
 msgid "Bring forward"
 msgstr "Bring forward"
 
@@ -343,6 +452,9 @@ msgstr "Browse sheets"
 
 msgid "Browse your maps and tokens, then jump into a session."
 msgstr "Browse your maps and tokens, then jump into a session."
+
+msgid "Browse, rename, and delete your uploaded media."
+msgstr "Browse, rename, and delete your uploaded media."
 
 msgid "Build plan changed. Reopen the dialog to review the latest version."
 msgstr "Build plan changed. Reopen the dialog to review the latest version."
@@ -356,26 +468,46 @@ msgstr "Build region outlines"
 msgid "Build regions"
 msgstr "Build regions"
 
-msgid "Buy"
-msgstr "Buy"
+msgid "Building blocks"
+msgstr "Building blocks"
 
 msgid "Can edit"
 msgstr "Can edit"
 
+msgid "Can view"
+msgstr "Can view"
+
 msgid "Cancel"
 msgstr "Cancel"
+
+msgid "Catalog category"
+msgstr "Catalog category"
+
+msgid "Catalog ID"
+msgstr "Catalog ID"
 
 msgid "Category"
 msgstr "Category"
 
+#. placeholder {0}: x + 1
+#. placeholder {1}: y + 1
+msgid "Cell {0}, {1}"
+msgstr "Cell {0}, {1}"
+
 msgid "cells"
 msgstr "cells"
+
+msgid "Change {pendingLabel}'s role?"
+msgstr "Change {pendingLabel}'s role?"
 
 msgid "Change name"
 msgstr "Change name"
 
 msgid "Change password"
 msgstr "Change password"
+
+msgid "Change role"
+msgstr "Change role"
 
 #. placeholder {0}: getUserDisplayLabel(member)
 msgid "Change role for {0}"
@@ -396,9 +528,6 @@ msgstr "Character"
 msgid "Character sheet"
 msgstr "Character sheet"
 
-msgid "Characters, monsters, and props"
-msgstr "Characters, monsters, and props"
-
 msgid "Check the highlighted fields"
 msgstr "Check the highlighted fields"
 
@@ -407,6 +536,15 @@ msgstr "Check this section"
 
 msgid "Checking availability…"
 msgstr "Checking availability…"
+
+msgid "Choose a 5etools item JSON file or a Foundry D&D5e item export."
+msgstr "Choose a 5etools item JSON file or a Foundry D&D5e item export."
+
+msgid "Choose a 5etools monster or item JSON file, or use Export Data on a Foundry D&D5e actor or item. Foundry groups monsters under NPC actors."
+msgstr "Choose a 5etools monster or item JSON file, or use Export Data on a Foundry D&D5e actor or item. Foundry groups monsters under NPC actors."
+
+msgid "Choose a background"
+msgstr "Choose a background"
 
 msgid "Choose a cell inside the map boundary."
 msgstr "Choose a cell inside the map boundary."
@@ -421,20 +559,50 @@ msgstr "Choose a cell to place a GM note"
 msgid "Choose a cell to place the token"
 msgstr "Choose a cell to place the token"
 
+msgid "Choose a display name to join this session."
+msgstr "Choose a display name to join this session."
+
+msgid "Choose a folder and a file to upload."
+msgstr "Choose a folder and a file to upload."
+
 msgid "Choose a map cell for this note."
 msgstr "Choose a map cell for this note."
+
+msgid "Choose a model"
+msgstr "Choose a model"
+
+msgid "Choose a new password"
+msgstr "Choose a new password"
 
 msgid "Choose a non-empty file"
 msgstr "Choose a non-empty file"
 
+msgid "Choose a saved audio"
+msgstr "Choose a saved audio"
+
 msgid "Choose a texture or character and a category for your tile."
 msgstr "Choose a texture or character and a category for your tile."
+
+msgid "Choose a tile image"
+msgstr "Choose a tile image"
+
+msgid "Choose a tile texture"
+msgstr "Choose a tile texture"
 
 msgid "Choose Add or Remove to paint"
 msgstr "Choose Add or Remove to paint"
 
+msgid "Choose an asset"
+msgstr "Choose an asset"
+
 msgid "Choose an audio file first."
 msgstr "Choose an audio file first."
+
+msgid "Choose an icon"
+msgstr "Choose an icon"
+
+msgid "Choose another entry"
+msgstr "Choose another entry"
 
 msgid "Choose at least one picture first."
 msgstr "Choose at least one picture first."
@@ -442,8 +610,17 @@ msgstr "Choose at least one picture first."
 msgid "Choose at least one picture."
 msgstr "Choose at least one picture."
 
+msgid "Choose from library"
+msgstr "Choose from library"
+
+msgid "Choose saved pictures"
+msgstr "Choose saved pictures"
+
 msgid "Choose your preferred sign-in method"
 msgstr "Choose your preferred sign-in method"
+
+msgid "Clear"
+msgstr "Clear"
 
 msgid "Clear search"
 msgstr "Clear search"
@@ -460,6 +637,12 @@ msgstr "Click on the map to place the full tile."
 msgid "Click or drag on the map to paint."
 msgstr "Click or drag on the map to paint."
 
+msgid "Clone"
+msgstr "Clone"
+
+msgid "Clone map"
+msgstr "Clone map"
+
 msgid "Clone sheet"
 msgstr "Clone sheet"
 
@@ -475,8 +658,11 @@ msgstr "cm high"
 msgid "Codes identify region outlines."
 msgstr "Codes identify region outlines."
 
-msgid "Compared with a 1 × 1 token"
-msgstr "Compared with a 1 × 1 token"
+msgid "Compatibility"
+msgstr "Compatibility"
+
+msgid "Compered to 1 x 1"
+msgstr "Compered to 1 x 1"
 
 msgid "Complex tile manager"
 msgstr "Complex tile manager"
@@ -493,29 +679,102 @@ msgstr "Content type"
 msgid "Converts cells into real-world sizes."
 msgstr "Converts cells into real-world sizes."
 
+msgid "Copied"
+msgstr "Copied"
+
+msgid "Copy"
+msgstr "Copy"
+
+msgid "Copy and save your API key now. You won't be able to see it again."
+msgstr "Copy and save your API key now. You won't be able to see it again."
+
 msgid "Copy as text"
 msgstr "Copy as text"
+
+msgid "Copy guest link"
+msgstr "Copy guest link"
+
+msgid "Copy link"
+msgstr "Copy link"
 
 msgid "Could not add map"
 msgstr "Could not add map"
 
+msgid "Could not change guest access"
+msgstr "Could not change guest access"
+
 msgid "Could not change role"
 msgstr "Could not change role"
+
+msgid "Could not check guest access. Please try again."
+msgstr "Could not check guest access. Please try again."
+
+msgid "Could not clone map"
+msgstr "Could not clone map"
+
+msgid "Could not copy guest link"
+msgstr "Could not copy guest link"
+
+msgid "Could not copy invite link"
+msgstr "Could not copy invite link"
 
 msgid "Could not delete GM note"
 msgstr "Could not delete GM note"
 
+msgid "Could not delete map"
+msgstr "Could not delete map"
+
 msgid "Could not delete session"
 msgstr "Could not delete session"
 
+msgid "Could not delete the asset"
+msgstr "Could not delete the asset"
+
+msgid "Could not delete the tile"
+msgstr "Could not delete the tile"
+
 msgid "Could not export parts list"
 msgstr "Could not export parts list"
+
+msgid "Could not import tokens"
+msgstr "Could not import tokens"
+
+msgid "Could not invite users"
+msgstr "Could not invite users"
+
+msgid "Could not join session. Please try again."
+msgstr "Could not join session. Please try again."
+
+#. placeholder {0}: selection.entry.name
+msgid "Could not load {0}."
+msgstr "Could not load {0}."
 
 msgid "Could not load session members"
 msgstr "Could not load session members"
 
 msgid "Could not load sessions"
 msgstr "Could not load sessions"
+
+msgid "Could not load that note."
+msgstr "Could not load that note."
+
+msgid "Could not load the 5e catalog entry."
+msgstr "Could not load the 5e catalog entry."
+
+msgid "Could not load the 5e catalog."
+msgstr "Could not load the 5e catalog."
+
+msgid "Could not load the catalog."
+msgstr "Could not load the catalog."
+
+msgid "Could not load the selected image"
+msgstr "Could not load the selected image"
+
+msgid "Could not load the text"
+msgstr "Could not load the text"
+
+msgid "Could not load this model"
+msgstr "Could not load this model"
 
 msgid "Could not load users"
 msgstr "Could not load users"
@@ -529,6 +788,21 @@ msgstr "Could not open session"
 msgid "Could not present this note"
 msgstr "Could not present this note"
 
+msgid "Could not read that file."
+msgstr "Could not read that file."
+
+msgid "Could not read the file."
+msgstr "Could not read the file."
+
+msgid "Could not remove user"
+msgstr "Could not remove user"
+
+msgid "Could not rename the asset"
+msgstr "Could not rename the asset"
+
+msgid "Could not reset password"
+msgstr "Could not reset password"
+
 msgid "Could not revoke user"
 msgstr "Could not revoke user"
 
@@ -538,11 +812,20 @@ msgstr "Could not save"
 msgid "Could not save GM note"
 msgstr "Could not save GM note"
 
+msgid "Could not save the portrait for {name}."
+msgstr "Could not save the portrait for {name}."
+
 msgid "Could not save token"
 msgstr "Could not save token"
 
+msgid "Could not save token template"
+msgstr "Could not save token template"
+
 msgid "Could not share map"
 msgstr "Could not share map"
+
+msgid "Could not share template"
+msgstr "Could not share template"
 
 msgid "Could not start session"
 msgstr "Could not start session"
@@ -553,6 +836,9 @@ msgstr "Could not update fog"
 msgid "Could not update tile access"
 msgstr "Could not update tile access"
 
+msgid "Create"
+msgstr "Create"
+
 msgid "Create a map or change filters"
 msgstr "Create a map or change filters"
 
@@ -561,6 +847,9 @@ msgstr "Create a tile to start painting this map."
 
 msgid "Create a token template or change filters"
 msgstr "Create a token template or change filters"
+
+msgid "Create and manage the API keys the ocli command line tool uses to call the API. They only work in development."
+msgstr "Create and manage the API keys the ocli command line tool uses to call the API. They only work in development."
 
 msgid "Create complex tile"
 msgstr "Create complex tile"
@@ -571,14 +860,23 @@ msgstr "Create map"
 msgid "Create pixel maps for tabletop RPGs. Prepare tokens and private GM notes, reveal fog of war and play together in live, synchronized sessions with Realm Forge."
 msgstr "Create pixel maps for tabletop RPGs. Prepare tokens and private GM notes, reveal fog of war and play together in live, synchronized sessions with Realm Forge."
 
+msgid "Create template from token"
+msgstr "Create template from token"
+
 msgid "Create tile"
 msgstr "Create tile"
 
 msgid "Create your account"
 msgstr "Create your account"
 
+msgid "Create, list, and revoke the keys the CLI uses to call the API on your behalf."
+msgstr "Create, list, and revoke the keys the CLI uses to call the API on your behalf."
+
 msgid "Created"
 msgstr "Created"
+
+msgid "Created {createdLabel}"
+msgstr "Created {createdLabel}"
 
 msgid "Crop and rotate"
 msgstr "Crop and rotate"
@@ -597,6 +895,9 @@ msgstr "Current password"
 
 msgid "Current password is required"
 msgstr "Current password is required"
+
+msgid "Custom groups"
+msgstr "Custom groups"
 
 msgid "Danger zone"
 msgstr "Danger zone"
@@ -634,14 +935,23 @@ msgstr "Delete account"
 msgid "Delete all"
 msgstr "Delete all"
 
+msgid "Delete API key"
+msgstr "Delete API key"
+
 msgid "Delete image"
 msgstr "Delete image"
+
+msgid "Delete map"
+msgstr "Delete map"
 
 msgid "Delete note"
 msgstr "Delete note"
 
 msgid "Delete session"
 msgstr "Delete session"
+
+msgid "Delete this asset?"
+msgstr "Delete this asset?"
 
 msgid "Delete this note?"
 msgstr "Delete this note?"
@@ -650,11 +960,17 @@ msgstr "Delete this note?"
 msgid "Deleting {0} will disconnect the other players in it. This cannot be undone."
 msgstr "Deleting {0} will disconnect the other players in it. This cannot be undone."
 
+msgid "Deleting this map permanently deletes all placed tokens, GM notes, and other map content. This cannot be undone. Session copies are kept."
+msgstr "Deleting this map permanently deletes all placed tokens, GM notes, and other map content. This cannot be undone. Session copies are kept."
+
 msgid "Description"
 msgstr "Description"
 
 msgid "Details"
 msgstr "Details"
+
+msgid "dev only"
+msgstr "dev only"
 
 msgid "Dimensions"
 msgstr "Dimensions"
@@ -683,8 +999,14 @@ msgstr "Download"
 msgid "Drag {name}"
 msgstr "Drag {name}"
 
+msgid "Drag to rotate · Scroll to zoom · Right-drag to pan"
+msgstr "Drag to rotate · Scroll to zoom · Right-drag to pan"
+
 msgid "Draw"
 msgstr "Draw"
+
+msgid "Draw pixel maps and run live tabletop sessions with your party."
+msgstr "Draw pixel maps and run live tabletop sessions with your party."
 
 msgid "Drop a file here or click to upload"
 msgstr "Drop a file here or click to upload"
@@ -694,6 +1016,9 @@ msgstr "Drop files here or click to upload"
 
 msgid "Duplicate"
 msgstr "Duplicate"
+
+msgid "e.g. ocli"
+msgstr "e.g. ocli"
 
 msgid "e.g. Strength"
 msgstr "e.g. Strength"
@@ -742,6 +1067,9 @@ msgstr "Edit token"
 msgid "Editing note"
 msgstr "Editing note"
 
+msgid "Editing this sheet"
+msgstr "Editing this sheet"
+
 msgid "Editor side panel."
 msgstr "Editor side panel."
 
@@ -769,8 +1097,17 @@ msgstr "English"
 msgid "Enter a valid JSON object"
 msgstr "Enter a valid JSON object"
 
+msgid "Enter a whole quantity between 0 and 100,000."
+msgstr "Enter a whole quantity between 0 and 100,000."
+
 msgid "Enter or blur to apply."
 msgstr "Enter or blur to apply."
+
+msgid "Enter your username, full name, or email to find your account"
+msgstr "Enter your username, full name, or email to find your account"
+
+msgid "Equipment"
+msgstr "Equipment"
 
 msgid "Equipment, treasure, and supplies."
 msgstr "Equipment, treasure, and supplies."
@@ -787,8 +1124,14 @@ msgstr "Error during action"
 msgid "Error during changing the password"
 msgstr "Error during changing the password"
 
+msgid "Error during creating the API key"
+msgstr "Error during creating the API key"
+
 msgid "Error during deleting the account"
 msgstr "Error during deleting the account"
+
+msgid "Error during deleting the API key"
+msgstr "Error during deleting the API key"
 
 msgid "Error during updating the name"
 msgstr "Error during updating the name"
@@ -805,6 +1148,9 @@ msgstr "Everything lives in your account in the browser. Maps, token templates, 
 msgid "ex.: {example}"
 msgstr "ex.: {example}"
 
+msgid "Exactly enough"
+msgstr "Exactly enough"
+
 msgid "Exclude"
 msgstr "Exclude"
 
@@ -814,15 +1160,28 @@ msgstr "Excluded"
 msgid "Expand value to textarea"
 msgstr "Expand value to textarea"
 
+msgid "Expiration date"
+msgstr "Expiration date"
+
+msgid "Expiration date must be between 1 and 365 days from now"
+msgstr "Expiration date must be between 1 and 365 days from now"
+
 #. placeholder {0}: expiresAt.toLocaleString(i18n.locale)
 msgid "Expires {0}"
 msgstr "Expires {0}"
 
-msgid "Expires in {countdown}"
-msgstr "Expires in {countdown}"
+msgid "Expires {expiresLabel}"
+msgstr "Expires {expiresLabel}"
 
 msgid "Export"
 msgstr "Export"
+
+#. placeholder {0}: selectedGroups.length
+msgid "Export selected ({0})"
+msgstr "Export selected ({0})"
+
+msgid "Exporting…"
+msgstr "Exporting…"
 
 msgid "Facing"
 msgstr "Facing"
@@ -858,8 +1217,23 @@ msgstr "File is not a valid image"
 msgid "file(s)"
 msgstr "file(s)"
 
+msgid "Fill X (stretch to edge)"
+msgstr "Fill X (stretch to edge)"
+
+msgid "Fill Y (stretch to edge)"
+msgstr "Fill Y (stretch to edge)"
+
+msgid "fills X"
+msgstr "fills X"
+
+msgid "fills Y"
+msgstr "fills Y"
+
 msgid "Filter by tags"
 msgstr "Filter by tags"
+
+msgid "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
+msgstr "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
 
 msgid "Fit map"
 msgstr "Fit map"
@@ -888,6 +1262,12 @@ msgstr "Fog group saved"
 msgid "Fog of war"
 msgstr "Fog of war"
 
+msgid "Folder"
+msgstr "Folder"
+
+msgid "Footprint on the grid"
+msgstr "Footprint on the grid"
+
 msgid "Footprint: {width} × {height} cells"
 msgstr "Footprint: {width} × {height} cells"
 
@@ -898,6 +1278,12 @@ msgstr "For {0}: {1} required"
 
 msgid "Force start"
 msgstr "Force start"
+
+msgid "Forgot your password?"
+msgstr "Forgot your password?"
+
+msgid "Full build"
+msgstr "Full build"
 
 msgid "Full sheet"
 msgstr "Full sheet"
@@ -911,11 +1297,17 @@ msgstr "Fullscreen unavailable"
 msgid "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
 msgstr "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
 
+msgid "Give this media a name you can find later"
+msgstr "Give this media a name you can find later"
+
 msgid "GM"
 msgstr "GM"
 
 msgid "GM description (optional)"
 msgstr "GM description (optional)"
+
+msgid "GM helpers"
+msgstr "GM helpers"
 
 msgid "GM note · private"
 msgstr "GM note · private"
@@ -953,11 +1345,11 @@ msgstr "Go Back"
 msgid "Go Home"
 msgstr "Go Home"
 
-msgid "Go to origin"
-msgstr "Go to origin"
-
 msgid "Grid"
 msgstr "Grid"
+
+msgid "Grid size"
+msgstr "Grid size"
 
 #. placeholder {0}: dimension(step)
 msgid "Grid spacing: {0}"
@@ -974,6 +1366,12 @@ msgstr "Group revealed"
 
 msgid "Group your stats, skills, and traits."
 msgstr "Group your stats, skills, and traits."
+
+msgid "Guest"
+msgstr "Guest"
+
+msgid "Guest link copied"
+msgstr "Guest link copied"
 
 msgid "Height"
 msgstr "Height"
@@ -1008,6 +1406,9 @@ msgstr "Hide GM notes"
 msgid "Hide session controls"
 msgstr "Hide session controls"
 
+msgid "History"
+msgstr "History"
+
 msgid "Hostile creatures"
 msgstr "Hostile creatures"
 
@@ -1019,6 +1420,9 @@ msgstr "House inferred from surrounding wall tiles. Review openings and footprin
 
 msgid "Hungarian"
 msgstr "Hungarian"
+
+msgid "Icon"
+msgstr "Icon"
 
 msgid "Icon image"
 msgstr "Icon image"
@@ -1050,11 +1454,38 @@ msgstr "Images"
 msgid "Images used by maps, tiles and tokens are stored as assets in your account. An asset manipulator lets you adjust and prepare images before they go into the game, and the storage is shared, so the same image can back a tile, a token and a note without being uploaded three times."
 msgstr "Images used by maps, tiles and tokens are stored as assets in your account. An asset manipulator lets you adjust and prepare images before they go into the game, and the storage is shared, so the same image can back a tile, a token and a note without being uploaded three times."
 
+msgid "Import file"
+msgstr "Import file"
+
+msgid "Import items"
+msgstr "Import items"
+
+msgid "Import model"
+msgstr "Import model"
+
+msgid "Import source"
+msgstr "Import source"
+
+msgid "Import tokens"
+msgstr "Import tokens"
+
+msgid "Imported items are added to this inventory. Save the sheet to keep them."
+msgstr "Imported items are added to this inventory. Save the sheet to keep them."
+
+msgid "Imported tokens are private. Standalone items become neutral object tokens."
+msgstr "Imported tokens are private. Standalone items become neutral object tokens."
+
 msgid "Include"
 msgstr "Include"
 
 msgid "Include {name} in parts list"
 msgstr "Include {name} in parts list"
+
+msgid "Include 3D maps"
+msgstr "Include 3D maps"
+
+msgid "Include maps with 3D models"
+msgstr "Include maps with 3D models"
 
 msgid "Included"
 msgstr "Included"
@@ -1071,11 +1502,17 @@ msgstr "Invalid email or password"
 msgid "Invalid password"
 msgstr "Invalid password"
 
+msgid "Invalid username or password. Usernames are case-sensitive; use the exact capitalization shown in settings."
+msgstr "Invalid username or password. Usernames are case-sensitive; use the exact capitalization shown in settings."
+
 msgid "Inventory"
 msgstr "Inventory"
 
 msgid "Invite"
 msgstr "Invite"
+
+msgid "Invite link copied"
+msgstr "Invite link copied"
 
 msgid "Invite to session"
 msgstr "Invite to session"
@@ -1083,17 +1520,35 @@ msgstr "Invite to session"
 msgid "Invite users to every map in this session."
 msgstr "Invite users to every map in this session."
 
+msgid "Item"
+msgstr "Item"
+
 msgid "Item name"
 msgstr "Item name"
 
-msgid "Join"
-msgstr "Join"
+msgid "Items"
+msgstr "Items"
+
+msgid "Join as a guest"
+msgstr "Join as a guest"
+
+msgid "Join session"
+msgstr "Join session"
+
+msgid "Joined session successfully!"
+msgstr "Joined session successfully!"
 
 msgid "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 msgstr "JPEG, PNG or WebP · up to 8 MB each · max 50 pictures"
 
+msgid "JSON file"
+msgstr "JSON file"
+
 msgid "Key is required"
 msgstr "Key is required"
+
+msgid "Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production."
+msgstr "Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production."
 
 msgid "Language"
 msgstr "Language"
@@ -1119,11 +1574,17 @@ msgstr "Light"
 msgid "Limit: {MAX_FOG_TILES}"
 msgstr "Limit: {MAX_FOG_TILES}"
 
+msgid "Link"
+msgstr "Link"
+
 msgid "listeners ready"
 msgstr "listeners ready"
 
 msgid "Live game sessions"
 msgstr "Live game sessions"
+
+msgid "Live now"
+msgstr "Live now"
 
 msgid "Live presence is unavailable."
 msgstr "Live presence is unavailable."
@@ -1139,6 +1600,13 @@ msgstr "Load more"
 
 msgid "Loading"
 msgstr "Loading"
+
+#. placeholder {0}: selection.entry.name
+msgid "Loading {0}…"
+msgstr "Loading {0}…"
+
+msgid "Loading catalog…"
+msgstr "Loading catalog…"
 
 msgid "Loading live tokens…"
 msgstr "Loading live tokens…"
@@ -1158,6 +1626,9 @@ msgstr "Loading tiles…"
 msgid "Loading..."
 msgstr "Loading..."
 
+msgid "Loading…"
+msgstr "Loading…"
+
 msgid "Log in"
 msgstr "Log in"
 
@@ -1167,8 +1638,23 @@ msgstr "Looking for something specific?"
 msgid "Mage token"
 msgstr "Mage token"
 
+msgid "Magic items"
+msgstr "Magic items"
+
+msgid "Manage"
+msgstr "Manage"
+
 msgid "Manage access to your account."
 msgstr "Manage access to your account."
+
+msgid "Manage API keys"
+msgstr "Manage API keys"
+
+msgid "Manage assets"
+msgstr "Manage assets"
+
+msgid "Manage members"
+msgstr "Manage members"
 
 msgid "Manage regions"
 msgstr "Manage regions"
@@ -1188,6 +1674,9 @@ msgstr "Map background"
 msgid "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
 msgstr "Map canvas. Arrow keys select a cell; Enter activates it. Space or two fingers pan."
 
+msgid "Map deleted"
+msgstr "Map deleted"
+
 msgid "Map does not belong to this session"
 msgstr "Map does not belong to this session"
 
@@ -1199,6 +1688,9 @@ msgstr "Map exceeds the preview limit."
 
 msgid "Map ID"
 msgstr "Map ID"
+
+msgid "Map name"
+msgstr "Map name"
 
 msgid "Map not found"
 msgstr "Map not found"
@@ -1231,6 +1723,9 @@ msgstr "Maps are drawn on a square grid, one cell at a time. Paint tiles with a 
 msgid "Media could not be loaded."
 msgstr "Media could not be loaded."
 
+msgid "Media you uploaded, organized by type"
+msgstr "Media you uploaded, organized by type"
+
 msgid "Mine"
 msgstr "Mine"
 
@@ -1240,6 +1735,24 @@ msgstr "Missing someone? Invite them as a Player or change Viewer to Player in S
 msgid "mm / cell"
 msgstr "mm / cell"
 
+msgid "Model assets"
+msgstr "Model assets"
+
+msgid "Model file contents do not match the file type"
+msgstr "Model file contents do not match the file type"
+
+msgid "Models"
+msgstr "Models"
+
+msgid "Models (Alt+4)"
+msgstr "Models (Alt+4)"
+
+msgid "Models are grouped by source and printed size"
+msgstr "Models are grouped by source and printed size"
+
+msgid "Models for 3D printing"
+msgstr "Models for 3D printing"
+
 msgid "Modified by"
 msgstr "Modified by"
 
@@ -1248,6 +1761,9 @@ msgstr "Monster"
 
 msgid "Monster token"
 msgstr "Monster token"
+
+msgid "Monsters"
+msgstr "Monsters"
 
 msgid "Move"
 msgstr "Move"
@@ -1282,8 +1798,17 @@ msgstr "Name for the group is required"
 msgid "Name is required"
 msgstr "Name is required"
 
+msgid "Name must be at most 120 characters"
+msgstr "Name must be at most 120 characters"
+
+msgid "Name must be at most 32 characters"
+msgstr "Name must be at most 32 characters"
+
 msgid "Name must be at most 50 characters"
 msgstr "Name must be at most 50 characters"
+
+msgid "Name or ID"
+msgstr "Name or ID"
 
 msgid "Name override"
 msgstr "Name override"
@@ -1291,14 +1816,23 @@ msgstr "Name override"
 msgid "Name required"
 msgstr "Name required"
 
+msgid "Name saved"
+msgstr "Name saved"
+
 msgid "Name updated"
 msgstr "Name updated"
 
 msgid "Nature"
 msgstr "Nature"
 
+msgid "Navigation hints"
+msgstr "Navigation hints"
+
 msgid "Neutral"
 msgstr "Neutral"
+
+msgid "Never expires"
+msgstr "Never expires"
 
 msgid "New"
 msgstr "New"
@@ -1342,11 +1876,23 @@ msgstr "No abilities yet. Add attacks, spells, or features."
 msgid "No abilities yet. Add one to get started."
 msgstr "No abilities yet. Add one to get started."
 
-msgid "No active sessions"
-msgstr "No active sessions"
+msgid "No active session available or you are not invited"
+msgstr "No active session available or you are not invited"
+
+msgid "No API keys yet."
+msgstr "No API keys yet."
+
+msgid "No assets found"
+msgstr "No assets found"
+
+msgid "No assets yet. Use Upload to add some."
+msgstr "No assets yet. Use Upload to add some."
 
 msgid "No attributes yet."
 msgstr "No attributes yet."
+
+msgid "No audio available"
+msgstr "No audio available"
 
 msgid "No background available"
 msgstr "No background available"
@@ -1366,11 +1912,29 @@ msgstr "No equipment recorded."
 msgid "No fog groups yet. Add one to cover part of this map."
 msgstr "No fog groups yet. Add one to cover part of this map."
 
+msgid "No GM helpers yet. Upload a note, picture, or audio file."
+msgstr "No GM helpers yet. Upload a note, picture, or audio file."
+
+msgid "No included building blocks"
+msgstr "No included building blocks"
+
 msgid "No inventory items yet. Add one to get started."
 msgstr "No inventory items yet. Add one to get started."
 
 msgid "No maps found"
 msgstr "No maps found"
+
+msgid "No matches"
+msgstr "No matches"
+
+msgid "No matching entries."
+msgstr "No matching entries."
+
+msgid "No models yet. Import a GLB or STL file."
+msgstr "No models yet. Import a GLB or STL file."
+
+msgid "No models yet. Use Upload to add some."
+msgstr "No models yet. Use Upload to add some."
 
 msgid "No more loadable maps"
 msgstr "No more loadable maps"
@@ -1384,14 +1948,32 @@ msgstr "No notes yet."
 msgid "No parts"
 msgstr "No parts"
 
+msgid "No pieces placed yet."
+msgstr "No pieces placed yet."
+
+msgid "No preview available"
+msgstr "No preview available"
+
 msgid "No regions. Add a region to begin."
 msgstr "No regions. Add a region to begin."
 
 msgid "No results found."
 msgstr "No results found."
 
+msgid "No saved audio yet. Upload one from Settings → Assets."
+msgstr "No saved audio yet. Upload one from Settings → Assets."
+
+msgid "No saved BOM"
+msgstr "No saved BOM"
+
 msgid "No saved maps you own or manage."
 msgstr "No saved maps you own or manage."
+
+msgid "No saved notes yet. Upload one from Settings → Assets → GM helpers."
+msgstr "No saved notes yet. Upload one from Settings → Assets → GM helpers."
+
+msgid "No saved pictures yet. Upload one from Settings → Assets."
+msgstr "No saved pictures yet. Upload one from Settings → Assets."
 
 msgid "No scale. Dimensions in cells."
 msgstr "No scale. Dimensions in cells."
@@ -1399,11 +1981,23 @@ msgstr "No scale. Dimensions in cells."
 msgid "No shared users yet."
 msgstr "No shared users yet."
 
+msgid "No supported items found."
+msgstr "No supported items found."
+
+msgid "No supported monsters, actors, or items found."
+msgstr "No supported monsters, actors, or items found."
+
+msgid "No supported tokens or items were found in this file."
+msgstr "No supported tokens or items were found in this file."
+
 msgid "No tags yet. Add one to get started."
 msgstr "No tags yet. Add one to get started."
 
 msgid "No tiles match your search."
 msgstr "No tiles match your search."
+
+msgid "No tiles yet."
+msgstr "No tiles yet."
 
 msgid "No tokens found"
 msgstr "No tokens found"
@@ -1413,6 +2007,9 @@ msgstr "No tokens found."
 
 msgid "No tokens on the map yet."
 msgstr "No tokens on the map yet."
+
+msgid "No user found with that name, username, or email"
+msgstr "No user found with that name, username, or email"
 
 msgid "Non-player characters"
 msgstr "Non-player characters"
@@ -1432,6 +2029,9 @@ msgstr "Note not found"
 msgid "Notes"
 msgstr "Notes"
 
+msgid "Notes & tags"
+msgstr "Notes & tags"
+
 msgid "Notes & traits"
 msgstr "Notes & traits"
 
@@ -1446,6 +2046,13 @@ msgstr "Objects, hazards, and ambience"
 
 msgid "Oldest"
 msgstr "Oldest"
+
+#. placeholder {0}: session.currentMapName
+msgid "on {0}"
+msgstr "on {0}"
+
+msgid "On hand"
+msgstr "On hand"
 
 msgid "One or more users no longer exist"
 msgstr "One or more users no longer exist"
@@ -1464,9 +2071,6 @@ msgstr "Only map owners and GMs can paint tiles"
 
 msgid "Only map owners and GMs can upload helper media"
 msgstr "Only map owners and GMs can upload helper media"
-
-msgid "Only map owners can perform this action"
-msgstr "Only map owners can perform this action"
 
 msgid "Only map owners, GMs, and players can add notes"
 msgstr "Only map owners, GMs, and players can add notes"
@@ -1489,6 +2093,9 @@ msgstr "Only players and viewers can be removed from a session"
 msgid "Only saved maps can be copied into a session"
 msgstr "Only saved maps can be copied into a session"
 
+msgid "Only session owners and GMs can delete sessions"
+msgstr "Only session owners and GMs can delete sessions"
+
 msgid "Only session owners and GMs can manage sessions"
 msgstr "Only session owners and GMs can manage sessions"
 
@@ -1500,6 +2107,12 @@ msgstr "Only template owners can delete templates"
 
 msgid "Only template owners can edit templates"
 msgstr "Only template owners can edit templates"
+
+msgid "Only template owners can manage sharing"
+msgstr "Only template owners can manage sharing"
+
+msgid "Only template owners can share templates"
+msgstr "Only template owners can share templates"
 
 msgid "Only the note author, map owners, and GMs can modify notes"
 msgstr "Only the note author, map owners, and GMs can modify notes"
@@ -1516,6 +2129,9 @@ msgstr "Open map"
 
 msgid "Open token"
 msgstr "Open token"
+
+msgid "Optional name"
+msgstr "Optional name"
 
 msgid "Outline"
 msgstr "Outline"
@@ -1547,6 +2163,9 @@ msgstr "Part"
 msgid "Part / dimensions"
 msgstr "Part / dimensions"
 
+msgid "Partial"
+msgstr "Partial"
+
 msgid "Parts grouped by type and dimensions"
 msgstr "Parts grouped by type and dimensions"
 
@@ -1567,6 +2186,9 @@ msgstr "Password changed"
 
 msgid "Password is required"
 msgstr "Password is required"
+
+msgid "Password updated. Sign in with your new password."
+msgstr "Password updated. Sign in with your new password."
 
 msgid "Pause"
 msgstr "Pause"
@@ -1624,8 +2246,17 @@ msgstr "Piece code"
 msgid "Pixel map editor"
 msgstr "Pixel map editor"
 
+msgid "Place"
+msgstr "Place"
+
 msgid "Place GM note"
 msgstr "Place GM note"
+
+msgid "Place the selected model (P)"
+msgstr "Place the selected model (P)"
+
+msgid "Placed pieces"
+msgstr "Placed pieces"
 
 msgid "Placed token saved"
 msgstr "Placed token saved"
@@ -1636,8 +2267,14 @@ msgstr "Placement guide: page 2."
 msgid "Plan changed. Reopen before saving."
 msgstr "Plan changed. Reopen before saving."
 
+msgid "Play audio"
+msgstr "Play audio"
+
 msgid "Play for players"
 msgstr "Play for players"
+
+msgid "Play maps cannot be cloned"
+msgstr "Play maps cannot be cloned"
 
 msgid "Play maps use session membership and cannot be shared individually"
 msgstr "Play maps use session membership and cannot be shared individually"
@@ -1669,6 +2306,15 @@ msgstr "Player-safe alt text"
 msgid "Players will see this excerpt:"
 msgstr "Players will see this excerpt:"
 
+msgid "Portrait from the 5e SRD API"
+msgstr "Portrait from the 5e SRD API"
+
+msgid "Portrait zoom"
+msgstr "Portrait zoom"
+
+msgid "Portraits must match the imported entries."
+msgstr "Portraits must match the imported entries."
+
 msgid "Position"
 msgstr "Position"
 
@@ -1683,6 +2329,9 @@ msgstr "Presentation updated for players"
 
 msgid "Preview"
 msgstr "Preview"
+
+msgid "Preview entry"
+msgstr "Preview entry"
 
 #. placeholder {0}: map.name
 msgid "Preview of {0}"
@@ -1727,17 +2376,20 @@ msgstr "Quantity"
 msgid "Read only"
 msgstr "Read only"
 
+msgid "Read-only access"
+msgstr "Read-only access"
+
 msgid "Read-only details for this placed token."
 msgstr "Read-only details for this placed token."
+
+msgid "Reading file…"
+msgstr "Reading file…"
 
 msgid "Ready for session audio"
 msgstr "Ready for session audio"
 
 msgid "Ready to forge your realm?"
 msgstr "Ready to forge your realm?"
-
-msgid "Realm Forge is a web-based map editor and live session tool for tabletop roleplaying games. Draw pixel maps tile by tile, prepare tokens and private notes, then hand the table a shared view that stays in sync while you play."
-msgstr "Realm Forge is a web-based map editor and live session tool for tabletop roleplaying games. Draw pixel maps tile by tile, prepare tokens and private notes, then hand the table a shared view that stays in sync while you play."
 
 msgid "Realm Forge is built around the way a game master actually works: prepare a world, then run it. You draw maps on a pixel grid, decorate them with tiles, tokens and notes, and keep the GM-only details hidden from the players. When the session starts, everyone joins through a single link and watches the same world update in real time. You don't have to install anything: the whole interface runs in the browser, so you can pick up your work from any machine. Preparation and play are two separate worlds: while preparing, you decide what the players see, and while playing, everyone stays in the same shared view. Tiles, tokens and notes are reusable building blocks: whatever you make once, you can drop onto any of your maps. Realm Forge is designed so the game master can focus on the world, the story and the table, not the technical details. Private notes keep the GM's secrets where they belong: the players never see what you are planning for the next scene."
 msgstr "Realm Forge is built around the way a game master actually works: prepare a world, then run it. You draw maps on a pixel grid, decorate them with tiles, tokens and notes, and keep the GM-only details hidden from the players. When the session starts, everyone joins through a single link and watches the same world update in real time. You don't have to install anything: the whole interface runs in the browser, so you can pick up your work from any machine. Preparation and play are two separate worlds: while preparing, you decide what the players see, and while playing, everyone stays in the same shared view. Tiles, tokens and notes are reusable building blocks: whatever you make once, you can drop onto any of your maps. Realm Forge is designed so the game master can focus on the world, the story and the table, not the technical details. Private notes keep the GM's secrets where they belong: the players never see what you are planning for the next scene."
@@ -1758,14 +2410,14 @@ msgstr "Reconnect"
 msgid "Redo"
 msgstr "Redo"
 
+msgid "Redo (Ctrl/Cmd+Shift+Z)"
+msgstr "Redo (Ctrl/Cmd+Shift+Z)"
+
 msgid "Refresh"
 msgstr "Refresh"
 
 msgid "Refresh {title}"
 msgstr "Refresh {title}"
-
-msgid "Refresh active sessions"
-msgstr "Refresh active sessions"
 
 #. placeholder {0}: plan.regions.length + 1
 msgid "Region {0}"
@@ -1789,12 +2441,29 @@ msgstr "Regions (Alt+1)"
 msgid "Regions, dimensions and quantities."
 msgstr "Regions, dimensions and quantities."
 
+msgid "Rejoin"
+msgstr "Rejoin"
+
+msgid "Reload sheet"
+msgstr "Reload sheet"
+
+msgid "Remembered it after all?"
+msgstr "Remembered it after all?"
+
 msgid "Remove"
 msgstr "Remove"
+
+#. placeholder {0}: getUserDisplayLabel(member)
+msgid "Remove {0}"
+msgstr "Remove {0}"
 
 #. placeholder {0}: confirmRegion?.name
 msgid "Remove {0} and its outline?"
 msgstr "Remove {0} and its outline?"
+
+#. placeholder {0}: candidate.name
+msgid "Remove {0} from session"
+msgstr "Remove {0} from session"
 
 #. placeholder {0}: getPlacedTokenName(deletingToken)
 msgid "Remove {0} from this play map? This cannot be undone."
@@ -1805,6 +2474,10 @@ msgstr "Remove {name}"
 
 msgid "Remove ability"
 msgstr "Remove ability"
+
+#. placeholder {0}: i + 1
+msgid "Remove block {0}"
+msgstr "Remove block {0}"
 
 msgid "Remove cells"
 msgstr "Remove cells"
@@ -1822,6 +2495,15 @@ msgstr "Remove group"
 msgid "Remove item"
 msgstr "Remove item"
 
+msgid "Remove map"
+msgstr "Remove map"
+
+msgid "Remove map from session?"
+msgstr "Remove map from session?"
+
+msgid "Remove portrait"
+msgstr "Remove portrait"
+
 msgid "Remove region"
 msgstr "Remove region"
 
@@ -1834,6 +2516,9 @@ msgstr "Remove row"
 msgid "Remove tag"
 msgstr "Remove tag"
 
+msgid "Remove texture"
+msgstr "Remove texture"
+
 msgid "Remove this tile from the library? This cannot be undone."
 msgstr "Remove this tile from the library? This cannot be undone."
 
@@ -1842,6 +2527,15 @@ msgstr "Remove token"
 
 msgid "Remove token?"
 msgstr "Remove token?"
+
+msgid "Removing…"
+msgstr "Removing…"
+
+msgid "Rename asset"
+msgstr "Rename asset"
+
+msgid "Rename map"
+msgstr "Rename map"
 
 msgid "Reorder ability"
 msgstr "Reorder ability"
@@ -1861,8 +2555,8 @@ msgstr "Replace texture"
 msgid "Reset"
 msgstr "Reset"
 
-msgid "Reset positions"
-msgstr "Reset positions"
+msgid "Reset password"
+msgstr "Reset password"
 
 msgid "Reset your password"
 msgstr "Reset your password"
@@ -1908,6 +2602,12 @@ msgstr "Review suggestions before including."
 msgid "Revoke {0}"
 msgstr "Revoke {0}"
 
+msgid "Revoke {pendingLabel}?"
+msgstr "Revoke {pendingLabel}?"
+
+msgid "Revoke access"
+msgstr "Revoke access"
+
 msgid "Roads"
 msgstr "Roads"
 
@@ -1919,6 +2619,12 @@ msgstr "Rotate left"
 
 msgid "Rotate right"
 msgstr "Rotate right"
+
+msgid "Rotate tile"
+msgstr "Rotate tile"
+
+msgid "Rotation (°)"
+msgstr "Rotation (°)"
 
 msgid "RPG map editor"
 msgstr "RPG map editor"
@@ -1950,8 +2656,20 @@ msgstr "Save sheet"
 msgid "Save tile"
 msgstr "Save tile"
 
+msgid "Save token to template"
+msgstr "Save token to template"
+
 msgid "Saved"
 msgstr "Saved"
+
+msgid "Saved audio selected"
+msgstr "Saved audio selected"
+
+msgid "saved picture"
+msgstr "saved picture"
+
+msgid "saved pictures"
+msgstr "saved pictures"
 
 msgid "Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint."
 msgstr "Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint."
@@ -1965,14 +2683,23 @@ msgstr "Scale"
 msgid "Scanning…"
 msgstr "Scanning…"
 
+msgid "Search by name"
+msgstr "Search by name"
+
 msgid "Search by name or ID"
 msgstr "Search by name or ID"
 
 msgid "Search by name, ID, or description"
 msgstr "Search by name, ID, or description"
 
+msgid "Search items"
+msgstr "Search items"
+
 msgid "Search maps"
 msgstr "Search maps"
+
+msgid "Search monsters"
+msgstr "Search monsters"
 
 msgid "Search saved maps"
 msgstr "Search saved maps"
@@ -1994,6 +2721,9 @@ msgstr "Search..."
 
 msgid "Secret"
 msgstr "Secret"
+
+msgid "Securing editing access…"
+msgstr "Securing editing access…"
 
 msgid "Security"
 msgstr "Security"
@@ -2019,11 +2749,17 @@ msgstr "Select a region to edit."
 msgid "Select a single image"
 msgstr "Select a single image"
 
+msgid "Select a source map"
+msgstr "Select a source map"
+
 msgid "Select a tile from the library to paint"
 msgstr "Select a tile from the library to paint"
 
 msgid "Select a value"
 msgstr "Select a value"
+
+msgid "Select an asset from your library"
+msgstr "Select an asset from your library"
 
 msgid "Select an image"
 msgstr "Select an image"
@@ -2037,11 +2773,17 @@ msgstr "Select icon preset"
 msgid "Select users to share this map with."
 msgstr "Select users to share this map with."
 
+msgid "Select users to share this template with."
+msgstr "Select users to share this template with."
+
 msgid "Select visibility"
 msgstr "Select visibility"
 
 msgid "Select: click or arrows + Enter. Deselect: Escape."
 msgstr "Select: click or arrows + Enter. Deselect: Escape."
+
+msgid "selected"
+msgstr "selected"
 
 msgid "Selected text:"
 msgstr "Selected text:"
@@ -2069,6 +2811,9 @@ msgstr "Session deleted"
 
 msgid "Session expired"
 msgstr "Session expired"
+
+msgid "Session maps"
+msgstr "Session maps"
 
 msgid "Session members"
 msgstr "Session members"
@@ -2115,6 +2860,10 @@ msgstr "Settings"
 msgid "Shape"
 msgstr "Shape"
 
+#. placeholder {0}: formatNumber(overlap * 100, i18n)
+msgid "Shape overlap: {0}%"
+msgstr "Shape overlap: {0}%"
+
 msgid "Share"
 msgstr "Share"
 
@@ -2123,8 +2872,14 @@ msgstr "Share"
 msgid "Share {0}"
 msgstr "Share {0}"
 
+msgid "Share another map before removing this one"
+msgstr "Share another map before removing this one"
+
 msgid "Share map"
 msgstr "Share map"
+
+msgid "Share template"
+msgstr "Share template"
 
 msgid "Share this map with the session before presenting its notes."
 msgstr "Share this map with the session before presenting its notes."
@@ -2177,6 +2932,9 @@ msgstr "Show session controls"
 msgid "Show tiles"
 msgstr "Show tiles"
 
+msgid "Showing the first {RESULT_LIMIT} matches. Refine your search to see more."
+msgstr "Showing the first {RESULT_LIMIT} matches. Refine your search to see more."
+
 msgid "Sign in"
 msgstr "Sign in"
 
@@ -2201,14 +2959,29 @@ msgstr "Sign Up"
 msgid "Sign up to start building your maps"
 msgstr "Sign up to start building your maps"
 
+msgid "Signing out and rejoining creates a new guest identity."
+msgstr "Signing out and rejoining creates a new guest identity."
+
 msgid "Size"
 msgstr "Size"
+
+msgid "Size and rotation can vary."
+msgstr "Size and rotation can vary."
 
 msgid "Size in cells"
 msgstr "Size in cells"
 
+msgid "Sketch"
+msgstr "Sketch"
+
 msgid "Small region"
 msgstr "Small region"
+
+msgid "Someone"
+msgstr "Someone"
+
+msgid "Someone is editing this sheet. Changes are locked."
+msgstr "Someone is editing this sheet. Changes are locked."
 
 msgid "Something went wrong while loading."
 msgstr "Something went wrong while loading."
@@ -2219,8 +2992,11 @@ msgstr "Source map"
 msgid "Source map not found"
 msgstr "Source map not found"
 
-msgid "Spare allowance"
-msgstr "Spare allowance"
+msgid "Source: D&D SRD 5.1"
+msgstr "Source: D&D SRD 5.1"
+
+msgid "Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel"
+msgstr "Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel"
 
 #. placeholder {0}: data.sparePercent
 msgid "Spare allowance: {0}%"
@@ -2281,6 +3057,9 @@ msgstr "Terrain"
 msgid "Text"
 msgstr "Text"
 
+msgid "Text must be smaller than 50 KB"
+msgstr "Text must be smaller than 50 KB"
+
 msgid "Text shared with players"
 msgstr "Text shared with players"
 
@@ -2289,6 +3068,18 @@ msgstr "Texture"
 
 msgid "Texture deleted"
 msgstr "Texture deleted"
+
+msgid "That entry is no longer in the 5e catalog."
+msgstr "That entry is no longer in the 5e catalog."
+
+msgid "That file is too large (max 1 MB)."
+msgstr "That file is too large (max 1 MB)."
+
+msgid "That file is too long (max 50,000 characters)."
+msgstr "That file is too long (max 50,000 characters)."
+
+msgid "That note is too long (max 50,000 characters)."
+msgstr "That note is too long (max 50,000 characters)."
 
 msgid "That username is already taken"
 msgstr "That username is already taken"
@@ -2299,11 +3090,29 @@ msgstr "The dashboard is your overview: all of your maps, token templates and se
 msgid "The email or username is required in order to sign in"
 msgstr "The email or username is required in order to sign in"
 
+msgid "The file contains too many tokens to import at once."
+msgstr "The file contains too many tokens to import at once."
+
+msgid "The file is not valid JSON."
+msgstr "The file is not valid JSON."
+
 msgid "The group would exceed the map coordinate limit"
 msgstr "The group would exceed the map coordinate limit"
 
 msgid "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
 msgstr "The interface is fully localised in Hungarian and English, and you can switch languages at any time without losing your place. The visual theme follows the same idea: a parchment palette in daylight and brass-and-stone in the dark, with a switcher in the header."
+
+msgid "The JSON file can be at most {maxFileSizeMiB} MiB."
+msgstr "The JSON file can be at most {maxFileSizeMiB} MiB."
+
+msgid "The JSON file is too large to import."
+msgstr "The JSON file is too large to import."
+
+msgid "The new password must be at least 8 characters"
+msgstr "The new password must be at least 8 characters"
+
+msgid "The saved import no longer matches these portraits. Open the saved templates before importing again."
+msgstr "The saved import no longer matches these portraits. Open the saved templates before importing again."
 
 msgid "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
 msgstr "The template sheet editor covers the full character sheet: fields, values and presentation, edited in a form that mirrors what the table will see."
@@ -2320,14 +3129,23 @@ msgstr "Theme"
 msgid "Thick: selected. Dashed: review or excluded. Faded: excluded."
 msgstr "Thick: selected. Dashed: review or excluded. Faded: excluded."
 
+msgid "This action cannot be undone. The key will stop working immediately."
+msgstr "This action cannot be undone. The key will stop working immediately."
+
 msgid "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
 msgstr "This action is outside the map bounds. Session map borders are fixed. Keep the entire token or item inside the map."
+
+msgid "This asset is not a text note"
+msgstr "This asset is not a text note"
 
 msgid "This asset is not stored in object storage"
 msgstr "This asset is not stored in object storage"
 
 msgid "This email was sent automatically. Do not reply to this address."
 msgstr "This email was sent automatically. Do not reply to this address."
+
+msgid "This file does not contain valid JSON."
+msgstr "This file does not contain valid JSON."
 
 msgid "This file type is not allowed. Please select a valid file."
 msgstr "This file type is not allowed. Please select a valid file."
@@ -2347,8 +3165,15 @@ msgstr "This is your current username"
 msgid "This media is still in use"
 msgstr "This media is still in use"
 
+#. placeholder {0}: removeTarget.name
+msgid "This permanently deletes the session copy of {0} and any changes made to it."
+msgstr "This permanently deletes the session copy of {0} and any changes made to it."
+
 msgid "This profile picture cannot be edited"
 msgstr "This profile picture cannot be edited"
+
+msgid "This removes the file from your library. Assets still in use cannot be deleted."
+msgstr "This removes the file from your library. Assets still in use cannot be deleted."
 
 #. placeholder {0}: status.expiresAt.toLocaleString(i18n.locale)
 msgid "This session expired on {0}. Its play maps are no longer accessible."
@@ -2356,6 +3181,21 @@ msgstr "This session expired on {0}. Its play maps are no longer accessible."
 
 msgid "This session has expired or is no longer available to you."
 msgstr "This session has expired or is no longer available to you."
+
+msgid "This session is unavailable or does not allow guests."
+msgstr "This session is unavailable or does not allow guests."
+
+msgid "This sheet changed or another user is editing it. Reload it to discard your unsaved changes before editing again."
+msgstr "This sheet changed or another user is editing it. Reload it to discard your unsaved changes before editing again."
+
+msgid "This site is under active development. Sorry for any inconvenience."
+msgstr "This site is under active development. Sorry for any inconvenience."
+
+msgid "This template has changed. Reload before saving."
+msgstr "This template has changed. Reload before saving."
+
+msgid "This template is being edited by another user. Try again in a moment."
+msgstr "This template is being edited by another user. Try again in a moment."
 
 msgid "This token changed elsewhere. Retry your edit."
 msgstr "This token changed elsewhere. Retry your edit."
@@ -2365,6 +3205,9 @@ msgstr "Tile character"
 
 msgid "Tile color"
 msgstr "Tile color"
+
+msgid "Tile deleted"
+msgstr "Tile deleted"
 
 msgid "Tile letters: map content. Labels: regions."
 msgstr "Tile letters: map content. Labels: regions."
@@ -2381,11 +3224,17 @@ msgstr "Tile name"
 msgid "Tile stroke is too long; try a shorter drag"
 msgstr "Tile stroke is too long; try a shorter drag"
 
+msgid "Tiles"
+msgstr "Tiles"
+
 msgid "Tiles can be edited in a dedicated dialog, shared between maps, and reused across your account. A map background sits under the grid, so you can set a base texture or image for the whole canvas before any tiles are painted."
 msgstr "Tiles can be edited in a dedicated dialog, shared between maps, and reused across your account. A map background sits under the grid, so you can set a base texture or image for the whole canvas before any tiles are painted."
 
 msgid "Tiles could not be loaded. This area may contain content."
 msgstr "Tiles could not be loaded. This area may contain content."
+
+msgid "Tiles, tokens, backgrounds, models, audio, and GM helpers you uploaded."
+msgstr "Tiles, tokens, backgrounds, models, audio, and GM helpers you uploaded."
 
 msgid "Toggle grid"
 msgstr "Toggle grid"
@@ -2414,6 +3263,12 @@ msgstr "Token owner"
 msgid "Token ownership can only be changed in sessions"
 msgstr "Token ownership can only be changed in sessions"
 
+msgid "Token portrait"
+msgstr "Token portrait"
+
+msgid "Token template created"
+msgstr "Token template created"
+
 msgid "Token template not found"
 msgstr "Token template not found"
 
@@ -2432,15 +3287,9 @@ msgstr "Tokens represent characters, monsters and objects on the map. Place toke
 msgid "Too long context to show players"
 msgstr "Too long context to show players"
 
-msgid "Total parts"
-msgstr "Total parts"
-
 #. placeholder {0}: bom.parts
 msgid "Total parts: {0}"
 msgstr "Total parts: {0}"
-
-msgid "Twenty-sided die drawn with typographic characters"
-msgstr "Twenty-sided die drawn with typographic characters"
 
 msgid "Type"
 msgstr "Type"
@@ -2450,6 +3299,9 @@ msgstr "Uncategorized"
 
 msgid "Undo"
 msgstr "Undo"
+
+msgid "Undo (Ctrl/Cmd+Z)"
+msgstr "Undo (Ctrl/Cmd+Z)"
 
 msgid "Unexplored areas can be hidden under fog of war. During a session you reveal cells as the party moves, so players only see what their characters have discovered. The fog is part of the shared map view, so it applies to everyone at the table at once."
 msgstr "Unexplored areas can be hidden under fog of war. During a session you reveal cells as the party moves, so players only see what their characters have discovered. The fog is part of the shared map view, so it applies to everyone at the table at once."
@@ -2490,14 +3342,32 @@ msgstr "Updated {updated}"
 msgid "Updating fog…"
 msgstr "Updating fog…"
 
+msgid "Upgrade"
+msgstr "Upgrade"
+
+msgid "Upgrade to a full account"
+msgstr "Upgrade to a full account"
+
 msgid "Upload"
 msgstr "Upload"
+
+msgid "Upload asset"
+msgstr "Upload asset"
+
+msgid "Upload failed"
+msgstr "Upload failed"
 
 msgid "Upload images to start building your tile."
 msgstr "Upload images to start building your tile."
 
 msgid "Upload texture"
 msgstr "Upload texture"
+
+msgid "Uploaded images"
+msgstr "Uploaded images"
+
+msgid "Uploading..."
+msgstr "Uploading..."
 
 msgid "Uploading…"
 msgstr "Uploading…"
@@ -2508,11 +3378,20 @@ msgstr "Uploads when saved"
 msgid "Use a JPEG, PNG or WebP image"
 msgstr "Use a JPEG, PNG or WebP image"
 
+msgid "Use a saved note"
+msgstr "Use a saved note"
+
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 
+msgid "Use linked portrait"
+msgstr "Use linked portrait"
+
 msgid "Use only letters, numbers, dots and underscores"
 msgstr "Use only letters, numbers, dots and underscores"
+
+msgid "Use saved"
+msgstr "Use saved"
 
 msgid "Use up to 30 JPEG, PNG, or WebP images, at most 8 MB each and 32 MB in total"
 msgstr "Use up to 30 JPEG, PNG, or WebP images, at most 8 MB each and 32 MB in total"
@@ -2525,6 +3404,9 @@ msgstr "User already exists"
 
 msgid "User has been deactivated"
 msgstr "User has been deactivated"
+
+msgid "User is not a member of this template"
+msgstr "User is not a member of this template"
 
 msgid "Username"
 msgstr "Username"
@@ -2544,6 +3426,12 @@ msgstr "Username must be at most 30 characters"
 msgid "Username updated"
 msgstr "Username updated"
 
+msgid "Username, full name, or email"
+msgstr "Username, full name, or email"
+
+msgid "Users shared on the source map were invited. Add or remove users before starting."
+msgstr "Users shared on the source map were invited. Add or remove users before starting."
+
 msgid "Value"
 msgstr "Value"
 
@@ -2562,11 +3450,20 @@ msgstr "View"
 msgid "View {name} character sheet"
 msgstr "View {name} character sheet"
 
+msgid "View asset"
+msgstr "View asset"
+
 msgid "View character sheet"
 msgstr "View character sheet"
 
 msgid "Viewer"
 msgstr "Viewer"
+
+msgid "Viewing this sheet"
+msgstr "Viewing this sheet"
+
+msgid "Visibility"
+msgstr "Visibility"
 
 msgid "Visibility ( on the map )"
 msgstr "Visibility ( on the map )"
@@ -2604,8 +3501,14 @@ msgstr "Width"
 msgid "Write a note for this cell..."
 msgstr "Write a note for this cell..."
 
+msgid "Write markdown, import a file, or use a saved note."
+msgstr "Write markdown, import a file, or use a saved note."
+
 msgid "You"
 msgstr "You"
+
+msgid "You can import up to {MAX_TOKEN_IMPORT_TEMPLATES} tokens per file."
+msgstr "You can import up to {MAX_TOKEN_IMPORT_TEMPLATES} tokens per file."
 
 msgid "You cannot edit this token"
 msgstr "You cannot edit this token"
@@ -2625,6 +3528,9 @@ msgstr "You do not have permission to modify this map"
 msgid "You have no profile picture to edit"
 msgstr "You have no profile picture to edit"
 
+msgid "You have read-only access to this sheet. Clone it to make your own copy."
+msgstr "You have read-only access to this sheet. Clone it to make your own copy."
+
 msgid "You must be signed in to export the parts list"
 msgstr "You must be signed in to export the parts list"
 
@@ -2636,6 +3542,9 @@ msgstr "You must be signed in to update your profile picture"
 
 msgid "You must be signed in to upload assets"
 msgstr "You must be signed in to upload assets"
+
+msgid "Your assets"
+msgstr "Your assets"
 
 msgid "Your display name, shown to other users."
 msgstr "Your display name, shown to other users."
@@ -2649,6 +3558,9 @@ msgstr "Your name"
 msgid "Your name is shown to other users. It can be the same as anyone else's."
 msgstr "Your name is shown to other users. It can be the same as anyone else's."
 
+msgid "Your next adventure starts here"
+msgstr "Your next adventure starts here"
+
 msgid "Your password reset link:"
 msgstr "Your password reset link:"
 
@@ -2661,9 +3573,6 @@ msgstr "Your username is the unique handle you sign in with."
 msgid "Your verification link:"
 msgstr "Your verification link:"
 
-msgid "Your world maps"
-msgstr "Your world maps"
-
 msgid "Your world, ready to explore."
 msgstr "Your world, ready to explore."
 
@@ -2673,8 +3582,17 @@ msgstr "your_username"
 msgid "Yours"
 msgstr "Yours"
 
+msgid "Zoom"
+msgstr "Zoom"
+
 msgid "Zoom in"
 msgstr "Zoom in"
 
+msgid "Zoom in to inspect the portrait before it is used on the grid."
+msgstr "Zoom in to inspect the portrait before it is used on the grid."
+
 msgid "Zoom out"
 msgstr "Zoom out"
+
+msgid "Zoom portrait"
+msgstr "Zoom portrait"

@@ -37,6 +37,8 @@ services:
       RUSTFS_VOLUMES: /data/rustfs0
       RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:-rustfsadmin}
       RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:-rustfsadmin}
+      # Browser fetches presigned S3 URLs cross-origin; allow the Vite dev origin.
+      RUSTFS_CORS_ALLOWED_ORIGINS: http://localhost:${PORT:-3000}
     ports:
       - '127.0.0.1:${S3_PORT:-9000}:9000'
     volumes:
