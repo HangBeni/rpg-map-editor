@@ -20,7 +20,7 @@ export const mapMember = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     role: mapRoleEnum().default('player').notNull(),
-    joinedAt: timestamp().defaultNow().notNull(),
+    joinedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     primaryKey({ columns: [table.mapId, table.userId] }),

@@ -20,7 +20,7 @@ export const tokenTemplateMember = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     role: tokenTemplateRoleEnum().default('viewer').notNull(),
-    joinedAt: timestamp().defaultNow().notNull(),
+    joinedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     primaryKey({ columns: [table.templateId, table.userId] }),

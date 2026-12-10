@@ -34,8 +34,8 @@ export const tokenTemplate = pgTable('token_template', {
     .notNull()
     .references(() => user.id, { onDelete: 'cascade' }),
   modifiedBy: text().references(() => user.id, { onDelete: 'set null' }),
-  createdAt: timestamp().defaultNow().notNull(),
-  updatedAt: timestamp()
+  createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp({ withTimezone: true })
     .defaultNow()
     .$onUpdate(() => new Date())
     .notNull(),

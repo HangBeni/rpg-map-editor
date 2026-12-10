@@ -36,8 +36,8 @@ export const gmHelperNote = pgTable(
     posX: integer().notNull(),
     posY: integer().notNull(),
     revision: integer().notNull().default(1),
-    createdAt: timestamp().defaultNow().notNull(),
-    updatedAt: timestamp()
+    createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp({ withTimezone: true })
       .defaultNow()
       .$onUpdate(() => new Date())
       .notNull(),

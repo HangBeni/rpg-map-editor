@@ -33,8 +33,8 @@ export const tokenInstance = pgTable(
     modifiedBy: text().references(() => user.id, { onDelete: 'set null' }),
     version: integer().default(1).notNull(),
     metadata: jsonb().$type<Record<string, unknown>>().default({}).notNull(),
-    createdAt: timestamp().defaultNow().notNull(),
-    updatedAt: timestamp()
+    createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp({ withTimezone: true })
       .defaultNow()
       .$onUpdate(() => new Date())
       .notNull(),

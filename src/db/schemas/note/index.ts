@@ -31,8 +31,8 @@ export const note = pgTable(
     content: jsonb().$type<Record<string, unknown>>().default({}).notNull(),
     posX: integer().default(0).notNull(),
     posY: integer().default(0).notNull(),
-    createdAt: timestamp().defaultNow().notNull(),
-    updatedAt: timestamp()
+    createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp({ withTimezone: true })
       .defaultNow()
       .$onUpdate(() => new Date())
       .notNull(),
