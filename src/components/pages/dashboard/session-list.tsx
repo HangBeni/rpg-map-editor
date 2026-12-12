@@ -158,11 +158,11 @@ export function SessionList() {
         const extraMembers = presentMembers.length - shownMembers.length;
         const canManage = session.role === 'owner' || session.role === 'gm';
         return (
-          <div
+          <article
             key={session.id}
-            className='flex flex-col gap-4 rounded-lg border border-border/60 bg-card p-4 sm:flex-row sm:items-center'>
-            {session.currentMapId && (
-              <div className='relative size-20 shrink-0 sm:size-24'>
+            className='flex min-w-0 flex-col gap-3 border border-l-4 border-l-success bg-card p-3 md:flex-row md:items-center md:gap-5'>
+            <div className='flex min-w-0 flex-1 items-center gap-3'>
+              {session.currentMapId && (
                 <MapPreview
                   map={{
                     id: session.currentMapId,
@@ -171,43 +171,31 @@ export function SessionList() {
                   }}
                   width={120}
                   height={120}
-                  className='mb-0'
+                  className='mb-0 size-16 shrink-0 sm:size-18'
                 />
-                {session.presenceCount > 0 && (
-                  <span className='absolute top-1 left-1 flex items-center gap-1 rounded-full bg-background/80 px-1.5 py-0.5 text-[10px] font-medium'>
-                    <span className='size-1.5 rounded-full bg-success' />
-                    {session.presenceCount}
+              )}
+              <div className='min-w-0 flex-1'>
+                <div className='flex items-center gap-2 text-xs'>
+                  <span className='size-2 bg-success' aria-hidden />
+                  <span className='font-semibold text-success'>{t`Live now`}</span>
+                  <span className='text-muted-foreground'>
+                    {formatElapsed(elapsedMs)}
                   </span>
-                )}
+                </div>
+                <h2 className='my-1 truncate text-lg tracking-tight sm:text-xl'>
+                  {session.name}
+                </h2>
+                <div className='flex flex-wrap gap-x-3 text-sm text-muted-foreground'>
+                  {session.currentMapName && (
+                    <span className='truncate'>{t`on ${session.currentMapName}`}</span>
+                  )}
+                  <span>{t`${session.presenceCount} players connected`}</span>
+                </div>
               </div>
-            )}
-            <div className='min-w-0 flex-1'>
-              <div className='flex items-center gap-2'>
-                <span className='relative flex size-2.5' aria-hidden='true'>
-                  <span className='absolute inline-flex h-full w-full bg-success opacity-30' />
-                  <span className='relative inline-flex size-2.5 rounded-full bg-success' />
-                </span>
-                <span className='text-xs font-medium text-success'>
-                  {t`Live now`}
-                </span>
-                <span className='text-xs text-muted-foreground'>
-                  · {formatElapsed(elapsedMs)}
-                </span>
-              </div>
-              <h3 className='mt-1 truncate text-xl font-semibold tracking-tight'>
-                {session.name}
-              </h3>
-              <p className='truncate text-sm text-muted-foreground'>
-                {session.currentMapName
-                  ? t`on ${session.currentMapName}`
-                  : null}
-                {session.currentMapName ? ' · ' : null}
-                {t`${session.presenceCount} players connected`}
-              </p>
             </div>
-            <div className='flex shrink-0 flex-wrap items-center gap-2'>
+            <div className='flex flex-wrap items-center justify-end gap-3'>
               {shownMembers.length > 0 && (
-                <div className='flex -space-x-2'>
+                <div className='mr-auto hidden -space-x-2 min-[400px]:flex md:mr-1'>
                   {shownMembers.map((member) => (
                     <span
                       key={member.id}
@@ -225,8 +213,11 @@ export function SessionList() {
               {canManage && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button type='button' variant='outline' size='sm'>
-                      <LinkIcon className='size-4' />
+                    <Button
+                      type='button'
+                      variant='outline'
+                      className='min-h-10 px-2 sm:px-4'>
+                      <LinkIcon className='hidden size-4 min-[375px]:block' />
                       {copiedId === session.id ? t`Copied` : t`Link`}
                     </Button>
                   </DropdownMenuTrigger>
@@ -251,7 +242,9 @@ export function SessionList() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-              <Button asChild size='sm'>
+              <Button
+                asChild
+                className='min-h-10 flex-1 px-2 sm:flex-none sm:px-4'>
                 <Link
                   to='/session/$sessionId'
                   params={{ sessionId: session.id }}
@@ -266,6 +259,7 @@ export function SessionList() {
                   type='button'
                   variant='ghost'
                   size='icon'
+                  className='size-10'
                   aria-label={t`Delete session`}
                   disabled={isDeleting || session.gmOrOwnerPresent}
                   onClick={async () => {
@@ -280,7 +274,7 @@ export function SessionList() {
                 </Button>
               )}
             </div>
-          </div>
+          </article>
         );
       })}
     </div>

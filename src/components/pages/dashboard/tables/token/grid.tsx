@@ -91,7 +91,9 @@ export default function TokenGrid() {
           <Select
             onValueChange={(value) => setType(value as TokenTemplateTypeFilter)}
             value={type}>
-            <SelectTrigger className='w-36'>
+            <SelectTrigger
+              aria-label={t`Type`}
+              className='min-h-11 flex-auto sm:min-h-10 sm:flex-none'>
               <SelectValue placeholder={t`Type`} />
             </SelectTrigger>
             <SelectContent>
@@ -103,11 +105,13 @@ export default function TokenGrid() {
             </SelectContent>
           </Select>
           <MultiSelect
-            className='w-48'
+            aria-label={t`Filter by tags`}
+            className='min-h-11 w-28 min-w-0 flex-auto sm:min-h-10 sm:w-40 sm:flex-none [&>div]:w-full'
+            maxCount={0}
             enableSearch
             onValueChange={setTags}
             options={tagOptions}
-            placeholder={t`Filter by tags`}
+            placeholder={t`Tags`}
             value={tags}
           />
         </>

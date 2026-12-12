@@ -2976,6 +2976,9 @@ msgstr "Valaki éppen szerkeszti ezt a karakterlapot. A módosítások zárolva 
 msgid "Something went wrong while loading."
 msgstr "Hiba történt a betöltés során."
 
+msgid "Sort by"
+msgstr "Rendezés"
+
 msgid "Source map"
 msgstr "Forrástérkép"
 

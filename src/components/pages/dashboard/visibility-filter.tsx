@@ -21,20 +21,20 @@ export function VisibilityFilter({
 
   return (
     <div
-      className='col-span-2 flex min-w-0 flex-wrap items-center gap-1 rounded-lg border border-border/60 bg-background/50 p-1'
-      role='tablist'>
+      className='flex w-full min-w-0 flex-wrap items-center border border-border/70 bg-muted/50 sm:w-auto'
+      aria-label={t`Visibility`}
+      role='group'>
       {optionValues.map((option) => (
         <button
-          aria-selected={value === option}
+          aria-pressed={value === option}
           className={cn(
-            'min-h-10 flex-1 rounded-md px-2 py-1 text-sm font-medium transition-colors sm:min-h-0 sm:flex-none sm:px-3',
+            'min-h-11 flex-auto px-1.5 py-1 text-sm font-medium sm:min-h-9.5 sm:px-3',
             value === option
-              ? 'bg-primary text-primary-foreground'
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'bg-foreground text-background'
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
           )}
           key={option}
           onClick={() => onChange(option)}
-          role='tab'
           type='button'>
           {labels[option]}
         </button>

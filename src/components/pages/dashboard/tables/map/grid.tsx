@@ -135,8 +135,7 @@ export default function MapGrid() {
     title: t`Maps`,
     visibility,
     extraFilters: (
-      <label className='flex items-center gap-2 text-sm'>
-        {t`Maps`}
+      <label className='flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium'>
         <Switch
           checked={bomView}
           onCheckedChange={setBomView}

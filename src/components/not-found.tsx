@@ -1,64 +1,40 @@
 import { useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Home, Search } from 'lucide-react';
+import { ArrowLeft, Home } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
 export default function NotFoundComponent() {
   const { t } = useLingui();
   return (
-    <div className='flex min-h-screen items-center justify-center bg-background px-4'>
-      <div className='pxl-scroll w-full max-w-2xl text-center'>
-        <div className='mb-8'>
-          <h1 className='text-9xl font-bold tracking-tight text-primary'>
+    <div className='flex min-h-svh items-center justify-center px-4 py-8'>
+      <div className='pxl-scroll w-full max-w-xl text-center'>
+        <h1 className='mb-3 text-2xl text-balance sm:text-3xl'>
+          <span className='mb-3 block text-6xl tracking-tight text-primary sm:text-8xl'>
             404
-          </h1>
-          <div className='mx-auto mt-2 h-1 w-24 rounded-full bg-primary/20' />
-        </div>
-
-        <h2 className='mb-4 text-3xl font-bold text-balance text-foreground'>
+          </span>
           {t`Page Not Found`}
-        </h2>
-        <p className='mx-auto mb-8 max-w-md text-lg text-pretty text-muted-foreground'>
+        </h1>
+        <p className='mx-auto mb-6 max-w-md text-pretty text-muted-foreground'>
           {t`
             The page you're looking for doesn't exist or has been moved. Let's
             get you back on track.
           `}
         </p>
 
-        <div className='flex flex-col items-center justify-center gap-4 sm:flex-row'>
-          <Link to='/' className='flex items-center gap-2'>
-            <Button size='lg' className='min-w-40'>
-              <Home className='h-4 w-4' />
+        <div className='flex flex-col justify-center gap-3 sm:flex-row'>
+          <Button asChild className='min-h-11 sm:min-w-40'>
+            <Link to='/'>
+              <Home aria-hidden className='size-4' />
               {t`Go Home`}
-            </Button>
-          </Link>
-          <Link to='..' className='flex items-center gap-2'>
-            <Button
-              variant='outline'
-              size='lg'
-              className='min-w-40 bg-transparent'>
-              <ArrowLeft className='h-4 w-4' />
+            </Link>
+          </Button>
+          <Button asChild variant='outline' className='min-h-11 sm:min-w-40'>
+            <Link to='..'>
+              <ArrowLeft aria-hidden className='size-4' />
               {t`Go Back`}
-            </Button>
-          </Link>
-        </div>
-
-        <div className='mt-12 rounded-lg border border-border bg-muted/50 p-6'>
-          <div className='flex items-start gap-3'>
-            <Search className='mt-0.5 h-5 w-5 shrink-0 text-muted-foreground' />
-            <div className='text-left'>
-              <h3 className='mb-2 font-semibold text-foreground'>
-                {t`Looking for something specific?`}
-              </h3>
-              <p className='text-sm text-muted-foreground'>
-                {t`
-                  Try searching from the homepage or check our navigation menu
-                  for all available pages.
-                `}
-              </p>
-            </div>
-          </div>
+            </Link>
+          </Button>
         </div>
       </div>
     </div>

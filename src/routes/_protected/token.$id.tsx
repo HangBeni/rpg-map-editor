@@ -153,6 +153,7 @@ function TokenEditorShell({
     }
     await navigate({
       to: '/dashboard',
+      search: { types: ['tokens'] },
       ignoreBlocker: deletedId === activeId,
     });
   };

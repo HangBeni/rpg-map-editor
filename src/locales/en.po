@@ -2992,6 +2992,9 @@ msgstr "Someone is editing this sheet. Changes are locked."
 msgid "Something went wrong while loading."
 msgstr "Something went wrong while loading."
 
+msgid "Sort by"
+msgstr "Sort by"
+
 msgid "Source map"
 msgstr "Source map"
 
