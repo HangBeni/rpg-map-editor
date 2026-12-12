@@ -2041,6 +2041,9 @@ msgstr "Notes are managed in a side panel where you can browse, edit and delete 
 msgid "NPC"
 msgstr "NPC"
 
+msgid "NPCs"
+msgstr "NPCs"
+
 msgid "Objects, hazards, and ambience"
 msgstr "Objects, hazards, and ambience"
 
@@ -2700,6 +2703,9 @@ msgstr "Search maps"
 
 msgid "Search monsters"
 msgstr "Search monsters"
+
+msgid "Search NPCs"
+msgstr "Search NPCs"
 
 msgid "Search saved maps"
 msgstr "Search saved maps"

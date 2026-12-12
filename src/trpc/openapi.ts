@@ -225,7 +225,7 @@ const DESCRIPTIONS: Record<string, string> = {
     'The full token template library, grouped by category.',
   'POST /token-template/upsert': 'Creates or updates a token template.',
   'GET /token-template/catalog-index':
-    'Lists monsters or items from the 5e SRD catalog.',
+    'Lists monsters (including NPCs) or items from the 5e SRD catalog.',
   'GET /token-template/catalog-entry':
     'Gets one 5e SRD catalog entry as importable JSON with its portrait URL when available.',
   'POST /token-template/import-json':

@@ -2025,6 +2025,9 @@ msgstr "A jegyzeteket egy oldalsávban böngészheted, szerkesztheted és törö
 msgid "NPC"
 msgstr "NPC"
 
+msgid "NPCs"
+msgstr "NPC-k"
+
 msgid "Objects, hazards, and ambience"
 msgstr "Objektumok, veszélyek és hatások"
 
@@ -2684,6 +2687,9 @@ msgstr "Térképek keresése"
 
 msgid "Search monsters"
 msgstr "Szörnyek keresése"
+
+msgid "Search NPCs"
+msgstr "NPC-k keresése"
 
 msgid "Search saved maps"
 msgstr "Mentett térképek keresése"

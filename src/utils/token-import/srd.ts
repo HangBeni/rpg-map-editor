@@ -21,6 +21,35 @@ export const tokenCatalogCategories = [
 export type TokenCatalogCategory = (typeof tokenCatalogCategories)[number];
 export const tokenCatalogIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+// The 2014 API lists SRD 5.1 Appendix MM-B NPCs under /monsters.
+const npcIds = new Set([
+  'acolyte',
+  'archmage',
+  'assassin',
+  'bandit',
+  'bandit-captain',
+  'berserker',
+  'commoner',
+  'cult-fanatic',
+  'cultist',
+  'druid',
+  'gladiator',
+  'guard',
+  'knight',
+  'mage',
+  'noble',
+  'priest',
+  'scout',
+  'spy',
+  'thug',
+  'tribal-warrior',
+  'veteran',
+]);
+
+export function getSrdCreatureType(index: unknown) {
+  return typeof index === 'string' && npcIds.has(index) ? 'npc' : 'monster';
+}
+
 const gridSizes = new Map([
   ['Large', 2],
   ['Huge', 3],
@@ -99,7 +128,7 @@ function formatProficiencies(value: unknown, prefix: string) {
 function readMonster(name: string, record: ImportRecord) {
   const template = newImportedTemplate(
     name,
-    'monster',
+    getSrdCreatureType(record.index),
     listText(record.desc, importText, '\n\n')
   );
   const size = importText(record.size);

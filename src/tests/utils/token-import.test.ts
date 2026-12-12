@@ -196,6 +196,37 @@ test('uses player-facing text for unidentified Foundry items', () => {
   });
 });
 
+test('imports SRD NPCs by catalog ID and keeps other humanoids as monsters', () => {
+  const { templates } = preview(
+    [
+      {
+        index: 'guard',
+        name: 'Gate Guard',
+        hit_points: 11,
+        speed: { walk: '30 ft.' },
+        actions: [{ name: 'Watch', desc: 'Watch the gate.' }],
+      },
+      { index: 'bandit-captain', name: 'Bandit Captain' },
+      { index: 'goblin', name: 'Goblin' },
+      { name: 'Guard' },
+    ].map((record) => ({
+      srd: { category: 'monsters', record: { type: 'humanoid', ...record } },
+    }))
+  );
+  expect(templates.map(({ metadata }) => metadata.type)).toEqual([
+    'npc',
+    'npc',
+    'monster',
+    'monster',
+  ]);
+  const guard = templates[0]?.metadata;
+  expect(guard?.stepCount).toBe(6);
+  expect(guard?.abilities[0]?.name).toBe('Watch');
+  expect(guard?.customGroups[0]?.items).toContainEqual(
+    expect.objectContaining({ key: 'Hit Points', value: '11' })
+  );
+});
+
 test('converts an SRD catalog item into editable inventory notes', () => {
   const { templates } = preview({
     srd: {

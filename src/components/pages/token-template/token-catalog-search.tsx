@@ -6,12 +6,15 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { TokenCatalogCategory } from '@/utils/token-import/srd';
+import {
+  getSrdCreatureType,
+  type TokenCatalogCategory,
+} from '@/utils/token-import/srd';
 
 const RESULT_LIMIT = 12;
 const CATALOG_STALE_TIME = 60 * 60 * 1000;
 
-type CatalogKind = 'monster' | 'item';
+type CatalogKind = 'monster' | 'npc' | 'item';
 type CatalogEntry = {
   category: TokenCatalogCategory;
   id: string;
@@ -66,13 +69,14 @@ export function TokenCatalogSearch({
 
   const index = useQuery(
     trpc.tokenTemplate.catalogIndex.queryOptions(
-      { kind },
+      { kind: kind === 'npc' ? 'monster' : kind },
       { staleTime: CATALOG_STALE_TIME, placeholderData: undefined }
     )
   );
 
   const query = normalizeSearch(search);
   const matches = (index.data ?? [])
+    .filter((entry) => kind === 'item' || getSrdCreatureType(entry.id) === kind)
     .map((entry) => ({ entry, rank: matchRank(entry, query) }))
     .filter(({ rank }) => rank !== Infinity)
     .sort(
@@ -114,16 +118,27 @@ export function TokenCatalogSearch({
     equipment: t`Equipment`,
     'magic-items': t`Magic items`,
   };
-  const kindLabels = { monster: categoryLabels.monsters, item: t`Items` };
+  const kindLabels = {
+    monster: categoryLabels.monsters,
+    npc: t`NPCs`,
+    item: t`Items`,
+  };
+  const searchLabels = {
+    monster: t`Search monsters`,
+    npc: t`Search NPCs`,
+    item: t`Search items`,
+  };
+  const visibleMatches =
+    kind === 'npc' ? matches : matches.slice(0, RESULT_LIMIT);
 
   return (
     <div className='grid gap-3'>
       {!itemOnly && (
         <div
-          className='flex gap-2'
+          className='flex flex-wrap gap-2'
           role='group'
           aria-label={t`Catalog category`}>
-          {(['monster', 'item'] as const).map((option) => (
+          {(['monster', 'npc', 'item'] as const).map((option) => (
             <Button
               key={option}
               type='button'
@@ -142,9 +157,7 @@ export function TokenCatalogSearch({
         </div>
       )}
       <div className='grid gap-2'>
-        <Label htmlFor={searchId}>
-          {kind === 'item' ? t`Search items` : t`Search monsters`}
-        </Label>
+        <Label htmlFor={searchId}>{searchLabels[kind]}</Label>
         <Input
           id={searchId}
           type='search'
@@ -168,7 +181,7 @@ export function TokenCatalogSearch({
         {index.isLoading && t`Loading catalog…`}
         {index.isSuccess && matches.length === 0 && t`No matching entries.`}
         {index.isSuccess &&
-          matches.length > RESULT_LIMIT &&
+          matches.length > visibleMatches.length &&
           t`Showing the first ${RESULT_LIMIT} matches. Refine your search to see more.`}
       </div>
       {index.isError && (
@@ -189,7 +202,7 @@ export function TokenCatalogSearch({
       )}
       {matches.length > 0 && (
         <ul className='max-h-52 divide-y overflow-y-auto rounded-md border sm:max-h-72'>
-          {matches.slice(0, RESULT_LIMIT).map(({ entry }) => {
+          {visibleMatches.map(({ entry }) => {
             const loading =
               selection?.status === 'loading' &&
               selection.entry.id === entry.id &&
