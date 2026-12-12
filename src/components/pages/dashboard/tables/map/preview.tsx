@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
+import { Map as MapIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { MapListItem, MapWithChunks } from '@/db/schemas/map/validation';
@@ -343,6 +344,13 @@ export function MapPreview({
     return () => controller.abort();
   }, [preview.data, size]);
 
+  const emptyMap =
+    preview.isSuccess &&
+    preview.data.map.kind === 'saved' &&
+    !preview.data.map.backgroundUrl &&
+    !preview.data.tokens.length &&
+    preview.data.map.chunks.every((chunk) => !Object.keys(chunk.tiles).length);
+
   return (
     <div
       ref={containerRef}
@@ -351,12 +359,26 @@ export function MapPreview({
         'pointer-events-none relative mb-4 overflow-hidden rounded-md border border-border/40 bg-[#080c10]',
         className
       )}>
-      <canvas
-        ref={canvasRef}
-        role='img'
-        aria-label={t`Preview of ${map.name}`}
-        className='size-full'
-      />
+      {emptyMap ? (
+        <div
+          className='flex size-full flex-col items-center justify-center gap-2 bg-[#10181f] text-sm text-[#ddd5bd]'
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #64748b30 1px, transparent 1px), linear-gradient(to bottom, #64748b30 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+            backgroundPosition: 'center',
+          }}>
+          <MapIcon aria-hidden className='size-8' />
+          {t`No tiles yet.`}
+        </div>
+      ) : (
+        <canvas
+          ref={canvasRef}
+          role='img'
+          aria-label={t`Preview of ${map.name}`}
+          className='size-full'
+        />
+      )}
       {(preview.isPending || preview.isError) && (
         <span
           aria-hidden='true'
