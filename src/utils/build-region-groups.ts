@@ -12,7 +12,7 @@ import {
   computeBom,
 } from '@/utils/bill-of-materials';
 
-// Unlike STL downloads, the placement guide distinguishes different grid footprints.
+// Group by footprint size while keeping each placement's orientation for the guide.
 export function groupModelPlacements(pieces: BuildPiece[]) {
   const groups = new Map<
     string,
@@ -20,7 +20,14 @@ export function groupModelPlacements(pieces: BuildPiece[]) {
   >();
   for (const piece of pieces) {
     const { assetId, width, length, scale, fillsX, fillsY } = piece;
-    const key = JSON.stringify([assetId, width, length, scale, fillsX, fillsY]);
+    const key = JSON.stringify([
+      assetId,
+      Math.min(width, length),
+      Math.max(width, length),
+      scale,
+      fillsX,
+      fillsY,
+    ]);
     const existing = groups.get(key);
     if (existing) existing.placements.push(piece);
     else

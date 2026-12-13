@@ -83,12 +83,17 @@ const tower: BuildPiece = {
 test('a model-only BOM counts placements and copies each footprint and scale separately', () => {
   const bom = withModelPlacements(computeBom([]), [
     tower,
-    { ...tower, id: 'two', x: 5, rotation: 90 },
+    { ...tower, id: 'two', x: 5, width: 3, length: 2, rotation: 90 },
     { ...tower, id: 'three', width: 4, name: 'Wide\ttower\nmodel' },
     { ...tower, id: 'four', scale: 1.5 },
   ]);
   expect(bom.parts).toBe(4);
   expect(bom.regionCount).toBe(0);
+  expect(bom.models[0]?.placements[1]).toMatchObject({
+    width: 3,
+    length: 2,
+    rotation: 90,
+  });
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   expect(getModelTextRows(bom.models, 25, i18n)).toEqual([
     'M1\tStone tower\t5 × 7.5 cm\t1\t2',

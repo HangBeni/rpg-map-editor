@@ -261,22 +261,24 @@ test.skipIf(!testUrl)(
           (row) => row.id
         )
       ).toContain(id);
+      const model = {
+        assetId: 'example-model',
+        name: 'Model',
+        y: 0,
+        width: 1,
+        length: 2,
+        scale: 1,
+        rotation: 0,
+      };
       await sql.query(
         'UPDATE map_build_plan SET pieces = $2::jsonb WHERE map_id = $1',
         [
           id,
           JSON.stringify([
-            {
-              id: 'p',
-              assetId: 'example-model',
-              name: 'Model',
-              x: 0,
-              y: 0,
-              width: 1,
-              length: 1,
-              scale: 1,
-              rotation: 0,
-            },
+            { ...model, id: 'a', x: 0 },
+            { ...model, id: 'b', x: 1 },
+            { ...model, id: 'c', x: 2, width: 2, length: 1 },
+            { ...model, id: 'd', x: 4, width: 2, length: 1 },
           ]),
         ]
       );
@@ -295,9 +297,9 @@ test.skipIf(!testUrl)(
           code: 'M1',
           name: 'Model',
           width: 1,
-          length: 1,
+          length: 2,
           scale: 1,
-          quantity: 1,
+          quantity: 4,
         },
       ]);
       // oxlint-disable-next-line typescript/await-thenable -- bun's matcher is a thenable, not a Promise.
