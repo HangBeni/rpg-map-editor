@@ -19,6 +19,7 @@ import {
 } from '@/utils/bill-of-materials';
 import {
   getBuildRegionDimensions,
+  getModelDimensions,
   type BuildRegionGroup,
   type ModelPlacementGroup,
 } from '@/utils/build-region-groups';
@@ -160,9 +161,7 @@ function RegionSheet({
                   </div>
                 </TableCell>
                 <TableCell>
-                  {scale === null
-                    ? `${group.piece.width} × ${group.piece.length} ${i18n.t(msg`cells`)}`
-                    : `${formatNumber((group.piece.width * scale) / 10, i18n)} × ${formatNumber((group.piece.length * scale) / 10, i18n)} cm`}
+                  {getModelDimensions(group.piece, scale, i18n)}
                   {group.piece.scale !== 1 && (
                     <div>
                       {i18n.t(msg`Scale`)} ×

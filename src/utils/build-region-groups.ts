@@ -37,6 +37,43 @@ export type ModelPlacementGroup = ReturnType<
   typeof groupModelPlacements
 >[number];
 
+export function withModelPlacements(
+  regionBom: ReturnType<typeof computeBom>,
+  pieces: BuildPiece[]
+) {
+  return {
+    ...regionBom,
+    parts: regionBom.parts + pieces.length,
+    models: groupModelPlacements(pieces),
+  };
+}
+
+export function getModelDimensions(
+  piece: BuildPiece,
+  scale: number | null,
+  i18n: I18n
+) {
+  return scale === null
+    ? `${piece.width} × ${piece.length} ${i18n.t(msg`cells`)}`
+    : `${formatNumber((piece.width * scale) / 10, i18n)} × ${formatNumber((piece.length * scale) / 10, i18n)} cm`;
+}
+
+export function getModelTextRows(
+  models: ModelPlacementGroup[],
+  scale: number | null,
+  i18n: I18n
+) {
+  return models.map(({ code, piece, placements }) =>
+    [
+      code,
+      piece.name.replace(/[\t\r\n]+/g, ' '),
+      getModelDimensions(piece, scale, i18n),
+      formatNumber(piece.scale, i18n),
+      placements.length,
+    ].join('\t')
+  );
+}
+
 export type BuildRegionGroup = {
   key: string;
   code: string;

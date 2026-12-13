@@ -1,11 +1,17 @@
+import { setupI18n } from '@lingui/core';
 import { expect, test } from 'bun:test';
 
 import type { BuildPiece } from '@/db/schemas/map-build-plan/validation';
 import type { InventoryItem } from '@/trpc/routers/asset';
+import { computeBom } from '@/utils/bill-of-materials';
 import {
   loadModelGeometry,
   resolvePlanModelAssets,
 } from '@/utils/build-plan-models';
+import {
+  getModelTextRows,
+  withModelPlacements,
+} from '@/utils/build-region-groups';
 
 test('a draft piece loads its inventory model before saving the plan', async () => {
   const stl = `solid triangle
@@ -60,4 +66,62 @@ endsolid triangle`;
   } finally {
     model?.dispose();
   }
+});
+
+const tower: BuildPiece = {
+  id: 'one',
+  assetId: 'tower',
+  name: 'Stone tower',
+  x: 0,
+  y: 0,
+  width: 2,
+  length: 3,
+  rotation: 0,
+  scale: 1,
+};
+
+test('a model-only BOM counts placements and copies each footprint and scale separately', () => {
+  const bom = withModelPlacements(computeBom([]), [
+    tower,
+    { ...tower, id: 'two', x: 5, rotation: 90 },
+    { ...tower, id: 'three', width: 4, name: 'Wide\ttower\nmodel' },
+    { ...tower, id: 'four', scale: 1.5 },
+  ]);
+  expect(bom.parts).toBe(4);
+  expect(bom.regionCount).toBe(0);
+  const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
+  expect(getModelTextRows(bom.models, 25, i18n)).toEqual([
+    'M1\tStone tower\t5 × 7.5 cm\t1\t2',
+    'M2\tWide tower model\t10 × 7.5 cm\t1\t1',
+    'M3\tStone tower\t5 × 7.5 cm\t1.5\t1',
+  ]);
+});
+
+test('adding or removing a model keeps region filtering and purchase quantities intact', () => {
+  const floor = {
+    id: 'floor',
+    name: 'Floor',
+    shape: 'flat' as const,
+    width: 4,
+    length: 5,
+    x: 0,
+    y: 0,
+    height: null,
+    cells: [],
+    reason: '',
+    source: null,
+  };
+  const regions = computeBom(
+    [
+      { ...floor, disposition: 'included' },
+      { ...floor, id: 'draft', disposition: 'review' },
+      { ...floor, id: 'hidden', disposition: 'excluded' },
+    ],
+    { sparePercent: 10 }
+  );
+  const mixed = withModelPlacements(regions, [tower]);
+  expect(mixed.parts).toBe(2);
+  expect(mixed.regionCount).toBe(1);
+  expect(mixed.recommended).toBe(2);
+  expect(withModelPlacements(regions, [])).toEqual({ ...regions, models: [] });
 });
