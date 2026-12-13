@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRouteContext, useSearch } from '@tanstack/react-router';
@@ -14,7 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  getTokenTemplateLabel,
+  getTokenTemplateMessage,
   tokenTemplateTypes,
 } from '@/db/schemas/token-template/metadata/validation';
 import { useDashboardBrowserSearch } from '@/hooks/use-dashboard-browser-search';
@@ -43,7 +44,7 @@ export default function TokenGrid() {
     { value: 'all', label: t`All types` },
     ...tokenTemplateTypes.map((type) => ({
       value: type,
-      label: getTokenTemplateLabel(type),
+      label: <Trans {...getTokenTemplateMessage(type)} />,
     })),
   ] as const;
   const { trpc } = useRouteContext({ from: '/_protected/dashboard' });
@@ -86,12 +87,15 @@ export default function TokenGrid() {
       emptyDescription={t`Create a token template or change filters`}
       emptyTitle={t`No tokens found`}
       endMessage={t`No more loadable tokens`}
+      extraFilterCount={Number(type !== 'all') + Number(tags.length > 0)}
       extraFilters={
         <>
           <Select
             onValueChange={(value) => setType(value as TokenTemplateTypeFilter)}
             value={type}>
-            <SelectTrigger className='w-36'>
+            <SelectTrigger
+              aria-label={t`Type`}
+              className='min-h-11 flex-auto sm:min-h-10 sm:flex-none'>
               <SelectValue placeholder={t`Type`} />
             </SelectTrigger>
             <SelectContent>
@@ -103,11 +107,13 @@ export default function TokenGrid() {
             </SelectContent>
           </Select>
           <MultiSelect
-            className='w-48'
+            aria-label={t`Filter by tags`}
+            className='min-h-11 w-28 min-w-0 flex-auto sm:min-h-10 sm:w-40 sm:flex-none [&>div]:w-full'
+            maxCount={0}
             enableSearch
             onValueChange={setTags}
             options={tagOptions}
-            placeholder={t`Filter by tags`}
+            placeholder={t`Tags`}
             value={tags}
           />
         </>

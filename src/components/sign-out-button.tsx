@@ -1,27 +1,24 @@
 import { useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouter } from '@tanstack/react-router';
-import { ArrowUpLeft } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 
 import { authClient } from '@/auth-client';
 import { Button } from '@/components/ui/button';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { useTRPCClient } from '@/trpc/client';
-import { cn } from '@/utils';
 
 export default function SignOutButton() {
   const { t } = useLingui();
   const navigate = useNavigate();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const isMobile = useIsMobile();
   const trpcClient = useTRPCClient();
   return (
     <Button
       type='button'
       aria-label={t`Sign out`}
-      variant='outline'
-      size={isMobile ? 'icon' : 'default'}
+      variant='link'
+      className='text-muted-foreground hover:text-foreground max-lg:size-9 max-lg:p-0'
       onClick={async () => {
         const { data: session } = await authClient.getSession();
         if (session?.user.isAnonymous) {
@@ -40,8 +37,8 @@ export default function SignOutButton() {
           },
         });
       }}>
-      <ArrowUpLeft className='size-5' />
-      <span className={cn(isMobile && 'hidden')}>{t`Sign out`}</span>
+      <LogOut aria-hidden className='size-4' />
+      <span className='hidden lg:inline'>{t`Sign out`}</span>
     </Button>
   );
 }

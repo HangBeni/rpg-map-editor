@@ -20,6 +20,18 @@ const WIDTH = 300;
 const HEIGHT = 200;
 const ZOOM = 1.5;
 
+// Keep a blank map identifiable as cards move between searches and pages.
+function emptyMapStyle(id: string) {
+  const styles = [
+    'bg-[#194149] [--stamp:0%]',
+    'bg-[#4b2f48] [--stamp:50%]',
+    'bg-[#29365c] [--stamp:100%]',
+  ];
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+  return styles[(hash >>> 0) % styles.length];
+}
+
 type PreviewData = {
   map: MapWithChunks;
   tokens: TokenInstance[];
@@ -343,6 +355,13 @@ export function MapPreview({
     return () => controller.abort();
   }, [preview.data, size]);
 
+  const emptyMap =
+    preview.isSuccess &&
+    preview.data.map.kind === 'saved' &&
+    !preview.data.map.backgroundUrl &&
+    !preview.data.tokens.length &&
+    preview.data.map.chunks.every((chunk) => !Object.keys(chunk.tiles).length);
+
   return (
     <div
       ref={containerRef}
@@ -351,12 +370,22 @@ export function MapPreview({
         'pointer-events-none relative mb-4 overflow-hidden rounded-md border border-border/40 bg-[#080c10]',
         className
       )}>
-      <canvas
-        ref={canvasRef}
-        role='img'
-        aria-label={t`Preview of ${map.name}`}
-        className='size-full'
-      />
+      {emptyMap ? (
+        <div
+          className={cn(
+            'empty-map-paper flex size-full flex-col items-center justify-center gap-2 text-sm text-[#fff4db]',
+            emptyMapStyle(map.id)
+          )}>
+          {t`No tiles yet.`}
+        </div>
+      ) : (
+        <canvas
+          ref={canvasRef}
+          role='img'
+          aria-label={t`Preview of ${map.name}`}
+          className='size-full'
+        />
+      )}
       {(preview.isPending || preview.isError) && (
         <span
           aria-hidden='true'

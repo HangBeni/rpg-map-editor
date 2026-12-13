@@ -10,18 +10,23 @@ export const tokenTemplateTypes = [
   'monster',
   'neutral',
 ] as const;
+
 export function getTokenTemplateLabel(type: string) {
+  return i18n._(getTokenTemplateMessage(type));
+}
+
+export function getTokenTemplateMessage(type: string) {
   switch (type as (typeof tokenTemplateTypes)[number]) {
     case 'character':
-      return t`Character`;
+      return msg`Character`;
     case 'npc':
-      return t`NPC`;
+      return msg`NPC`;
     case 'monster':
-      return t`Monster`;
+      return msg`Monster`;
     case 'neutral':
-      return t`Neutral`;
+      return msg`Neutral`;
     default:
-      return t`Uncategorized`;
+      return msg`Uncategorized`;
   }
 }
 

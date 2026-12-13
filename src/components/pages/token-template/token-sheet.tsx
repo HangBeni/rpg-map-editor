@@ -260,7 +260,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                     asChild
                     variant='ghost'
                     aria-label={t`Back to dashboard`}>
-                    <Link to='/dashboard'>
+                    <Link to='/dashboard' search={{ types: ['tokens'] }}>
                       <ArrowLeft />
                       <span className='hidden sm:inline'>{t`Back to dashboard`}</span>
                     </Link>
