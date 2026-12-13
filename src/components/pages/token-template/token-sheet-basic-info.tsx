@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Label } from '@/components/ui/label';
+import { getMovementLabel } from '@/db/schemas/token-template/metadata/validation';
 import { cn } from '@/utils';
 import { imageFileExtensions } from '@/utils/image-upload';
 import { MAX_TOKEN_GRID_SIZE } from '@/utils/map-grid';
@@ -45,9 +46,10 @@ export function BasicInfoSection({
     <form.Subscribe
       selector={(state) => ({
         type: state.values.metadata.type,
+        movementLabel: getMovementLabel(state.values.metadata.movementUnit),
         iconPreset: state.values.metadata.iconPreset,
       })}>
-      {({ type: tokenType, iconPreset }) => (
+      {({ type: tokenType, iconPreset, movementLabel }) => (
         <>
           <section
             className='grid grid-cols-[minmax(0,1fr)] gap-6 rounded-folio-panel border border-t-[3px] border-folio-rule border-t-(--folio-accent) bg-folio-paper p-4 text-folio-ink @lg:grid-cols-[17rem_minmax(0,1fr)] @lg:p-6'
@@ -89,8 +91,8 @@ export function BasicInfoSection({
                 <form.AppField name='metadata.stepCount'>
                   {({ NumberField }) => (
                     <NumberField
-                      aria-label={t`Movement`}
-                      label={t`Movement`}
+                      aria-label={movementLabel}
+                      label={movementLabel}
                       placeholder='—'
                       optional
                     />

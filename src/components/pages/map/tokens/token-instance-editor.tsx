@@ -48,6 +48,7 @@ import {
   type TokenInstanceEditorForm,
 } from '@/db/schemas/token-instance/validation';
 import {
+  getMovementLabel,
   getTokenTemplateLabel,
   normalizeTokenTemplateMetadata,
 } from '@/db/schemas/token-template/metadata/validation';
@@ -149,6 +150,7 @@ export function TokenInstanceEditor({
     () => normalizeTokenTemplateMetadata(token.metadata),
     [token.metadata]
   );
+  const movementLabel = getMovementLabel(tokenMetadata.movementUnit);
   const copyToTemplate = async (update: boolean) => {
     if (
       update &&
@@ -512,8 +514,8 @@ export function TokenInstanceEditor({
                       <form.AppField name='metadata.stepCount'>
                         {({ NumberField }) => (
                           <NumberField
-                            aria-label={t`Movement`}
-                            label={t`Movement`}
+                            aria-label={movementLabel}
+                            label={movementLabel}
                             optional
                           />
                         )}

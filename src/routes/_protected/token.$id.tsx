@@ -234,6 +234,7 @@ function TokenEditorShell({
         key={template.id}
         name={template.name}
         stepCount={metadata.stepCount}
+        movementUnit={metadata.movementUnit}
         style={style}
         to={template.id}
         type={metadata.type}

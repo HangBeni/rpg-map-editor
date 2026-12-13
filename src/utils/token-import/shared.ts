@@ -25,6 +25,7 @@ export type ImportedTokenTemplate = ImportPortrait & {
     | 'type'
     | 'gridSize'
     | 'stepCount'
+    | 'movementUnit'
     | 'inventory'
     | 'abilities'
     | 'customGroups'

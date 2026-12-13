@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { deepEqual, Link } from '@tanstack/react-router';
 import type { inferRouterOutputs } from '@trpc/server';
-import { Trash2 } from 'lucide-react';
+import { Box, Trash2 } from 'lucide-react';
 import { memo } from 'react';
 
 import { BuildPieceIllustration } from '@/components/pages/map/bom/build-piece-illustration';
@@ -48,7 +48,7 @@ export const BomCard = memo(
                 className='font-semibold tabular-nums'>{t`${formatNumber(map.score, i18n)}% compatible`}</Badge>
             </div>
           )}
-          {!sorted.length && (
+          {!sorted.length && !map.models.length && (
             <p className='text-sm text-muted-foreground'>
               {map.hasPlan ? t`No included building blocks` : t`No saved BOM`}
             </p>
@@ -56,6 +56,32 @@ export const BomCard = memo(
           <ul className='space-y-2'>
             {sorted.map((line) => (
               <BomLine key={line.code} line={line} scale={map.scale} />
+            ))}
+            {!!map.models.length && (
+              <li className='text-xs font-semibold text-muted-foreground'>{t`Models`}</li>
+            )}
+            {map.models.map((model) => (
+              <li
+                key={model.code}
+                className='flex min-w-0 items-center gap-3 rounded-md border border-transparent bg-muted/40 p-2 text-sm'>
+                <Box
+                  aria-hidden
+                  className='h-10 w-16 shrink-0 text-violet-500'
+                />
+                <div className='min-w-0 space-y-1'>
+                  <p className='font-semibold break-words'>
+                    {model.quantity} × {model.name}
+                  </p>
+                  <p className='text-xs text-muted-foreground'>
+                    {model.code} ·{' '}
+                    {formatNumber(model.width * (map.scale ?? 1), i18n)} ×{' '}
+                    {formatNumber(model.length * (map.scale ?? 1), i18n)}{' '}
+                    {map.scale === null ? t`cells` : 'mm'}
+                    {model.scale !== 1 &&
+                      ` · ${t`Scale`} ×${formatNumber(model.scale, i18n)}`}
+                  </p>
+                </div>
+              </li>
             ))}
           </ul>
         </Link>

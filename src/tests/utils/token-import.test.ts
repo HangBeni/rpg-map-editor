@@ -1,5 +1,8 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 
+import { tokenTemplateMetadataSchema } from '@/db/schemas/token-template/metadata/validation';
+import { parseTokenTemplateMetadata } from '@/db/schemas/token-template/validation';
+import { fetchTokenCatalogEntry } from '@/server/token-import-catalog';
 import {
   MAX_TOKEN_IMPORT_BYTES,
   MAX_TOKEN_IMPORT_TEMPLATES,
@@ -220,7 +223,7 @@ test('imports SRD NPCs by catalog ID and keeps other humanoids as monsters', () 
     'monster',
   ]);
   const guard = templates[0]?.metadata;
-  expect(guard?.stepCount).toBe(6);
+  expect(guard?.stepCount).toBe(30);
   expect(guard?.abilities[0]?.name).toBe('Watch');
   expect(guard?.customGroups[0]?.items).toContainEqual(
     expect.objectContaining({ key: 'Hit Points', value: '11' })
@@ -247,7 +250,99 @@ test('converts an SRD catalog item into editable inventory notes', () => {
   expect(item?.notes).toContain('SRD 5.1');
 });
 
-test('maps walking distances to steps and preserves a zero speed', () => {
+// Reduced 2014 API responses, including the fields required by the catalog.
+const creature = { armor_class: [], hit_points: 1 };
+const mountOrVehicle = { equipment_category: { name: 'Mounts and Vehicles' } };
+for (const [category, index, details, type, speed, movement] of [
+  [
+    'monsters',
+    'priest',
+    { ...creature, speed: { walk: '25 ft.' } },
+    'npc',
+    '25 ft.',
+    25,
+  ],
+  [
+    'monsters',
+    'aboleth',
+    { ...creature, speed: { walk: '10 ft.', swim: '40 ft.' } },
+    'monster',
+    '10 ft., swim 40 ft.',
+    10,
+  ],
+  [
+    'monsters',
+    'air-elemental',
+    { ...creature, speed: { fly: '90 ft.', hover: true } },
+    'monster',
+    'fly 90 ft., hover',
+    undefined,
+  ],
+  [
+    'monsters',
+    'ghost',
+    { ...creature, speed: { walk: '0 ft.', fly: '40 ft.', hover: true } },
+    'monster',
+    '0 ft., fly 40 ft., hover',
+    0,
+  ],
+  [
+    'equipment',
+    'horse-riding',
+    { ...mountOrVehicle, speed: { quantity: 60, unit: 'ft/round' } },
+    'neutral',
+    '60 ft/round',
+    undefined,
+  ],
+  [
+    'equipment',
+    'rowboat',
+    { ...mountOrVehicle, speed: { quantity: 1.5, unit: 'mph' } },
+    'neutral',
+    '1.5 mph',
+    undefined,
+  ],
+  [
+    'magic-items',
+    'boots-of-speed',
+    { desc: ['Doubles walking speed.'] },
+    'neutral',
+    undefined,
+    undefined,
+  ],
+] as const) {
+  test(`parses speed and movement from SRD ${category}/${index}`, async () => {
+    const request = spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({ index, name: index, ...details })
+    );
+    try {
+      const { json } = await fetchTokenCatalogEntry(category, index);
+      const result = parseTokenImport(json);
+      if (!result.ok) throw new Error(result.error);
+      const saved = tokenTemplateMetadataSchema.parse(
+        result.templates[0]?.metadata
+      );
+      const metadata = parseTokenTemplateMetadata(JSON.stringify(saved));
+      const stats = metadata.customGroups.flatMap((group) => group.items);
+      expect(metadata.type).toBe(type);
+      expect(stats.find((stat) => stat.key === 'Speed')?.value).toBe(speed);
+      expect(metadata.stepCount).toBe(movement);
+      expect(metadata.movementUnit).toBe(
+        movement === undefined ? undefined : 'ft'
+      );
+    } finally {
+      request.mockRestore();
+    }
+  });
+}
+
+test('preserves movement on existing sheets without a unit', () => {
+  const metadata = parseTokenTemplateMetadata('{"type":"npc","stepCount":5}');
+  expect(metadata.stepCount).toBe(5);
+  expect(metadata.movementUnit).toBeUndefined();
+});
+
+test('keeps SRD feet, converts Foundry and 5etools to steps and preserves zero', () => {
   const { templates } = preview([
     {
       srd: {
@@ -271,7 +366,7 @@ test('maps walking distances to steps and preserves a zero speed', () => {
     },
   ]);
   expect(templates.map(({ metadata }) => metadata.stepCount)).toEqual([
-    7,
+    35,
     6,
     0,
     undefined,

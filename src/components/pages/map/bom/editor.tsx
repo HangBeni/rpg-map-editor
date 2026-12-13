@@ -315,6 +315,7 @@ export function BuildPlanEditor({
           name,
           scale,
           regions: allRegions,
+          pieces: plan.pieces,
           sparePercent: 0,
         },
       });
@@ -878,7 +879,7 @@ export function BuildPlanEditor({
                 {t`Copy as text`}
               </DropdownMenuItem>
               <DropdownMenuItem
-                disabled={!bom.parts}
+                disabled={!bom.parts && !modelGroups.length}
                 onClick={() => exportList('print')}>
                 <Printer />
                 {t`Print parts list`}

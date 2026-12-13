@@ -1,5 +1,5 @@
 import { i18n } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
+import { msg, t } from '@lingui/core/macro';
 import z from 'zod';
 
 import { MAX_TOKEN_GRID_SIZE } from '@/utils/map-grid';
@@ -30,7 +30,12 @@ export function getTokenTemplateMessage(type: string) {
   }
 }
 
+export function getMovementLabel(unit: TokenTemplateMetadata['movementUnit']) {
+  return unit === 'ft' ? t`Movement (ft)` : t`Movement`;
+}
+
 export const tokenTemplateTypeSchema = z.enum(tokenTemplateTypes);
+export const tokenMovementUnitSchema = z.literal('ft').optional();
 export const tokenGridSizeSchema = z
   .number()
   .int()
@@ -77,6 +82,7 @@ export const tokenTemplateMetadataSchema = z
   .looseObject({
     type: tokenTemplateTypeSchema.default('character'),
     stepCount: z.number().int().nonnegative().nullish(),
+    movementUnit: tokenMovementUnitSchema,
     iconPreset: z.string().default('swords'),
     iconAssetId: z.string().min(1).nullish(),
     description: z.string().nullish(),
