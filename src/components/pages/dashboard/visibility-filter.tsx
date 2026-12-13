@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 
 import { cn } from '@/utils';
 import type { ItemVisibility } from '@/utils/schemas/browsing';
@@ -12,6 +12,7 @@ export function VisibilityFilter({
   value: ItemVisibility;
   onChange: (value: ItemVisibility) => void;
 }) {
+  const { t } = useLingui();
   const labels: Record<ItemVisibility, string> = {
     all: t`All`,
     public: t`Public`,

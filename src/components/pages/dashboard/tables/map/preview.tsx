@@ -1,7 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
-import { Map as MapIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { MapListItem, MapWithChunks } from '@/db/schemas/map/validation';
@@ -20,6 +19,18 @@ import { iconPresets } from '@/utils/token-template';
 const WIDTH = 300;
 const HEIGHT = 200;
 const ZOOM = 1.5;
+
+// Keep a blank map identifiable as cards move between searches and pages.
+function emptyMapStyle(id: string) {
+  const styles = [
+    'bg-[#194149] [--stamp:0%]',
+    'bg-[#4b2f48] [--stamp:50%]',
+    'bg-[#29365c] [--stamp:100%]',
+  ];
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+  return styles[(hash >>> 0) % styles.length];
+}
 
 type PreviewData = {
   map: MapWithChunks;
@@ -361,14 +372,10 @@ export function MapPreview({
       )}>
       {emptyMap ? (
         <div
-          className='flex size-full flex-col items-center justify-center gap-2 bg-[#10181f] text-sm text-[#ddd5bd]'
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #64748b30 1px, transparent 1px), linear-gradient(to bottom, #64748b30 1px, transparent 1px)',
-            backgroundSize: '24px 24px',
-            backgroundPosition: 'center',
-          }}>
-          <MapIcon aria-hidden className='size-8' />
+          className={cn(
+            'empty-map-paper flex size-full flex-col items-center justify-center gap-2 text-sm text-[#fff4db]',
+            emptyMapStyle(map.id)
+          )}>
           {t`No tiles yet.`}
         </div>
       ) : (

@@ -4,9 +4,8 @@ import {
   createFileRoute,
   redirect,
   stripSearchParams,
-  useRouteContext,
 } from '@tanstack/react-router';
-import { Play } from 'lucide-react';
+import { Dices } from 'lucide-react';
 
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
 import GameSessionDialog from '@/components/pages/dashboard/game-session-dialog';
@@ -93,32 +92,40 @@ export const Route = createFileRoute('/_protected/dashboard')({
 
 function RouteComponent() {
   const { t } = useLingui();
-  const { auth } = useRouteContext({ from: '/_protected/dashboard' });
   const sync = useCollectionSync();
 
   return (
     <>
       <CollectionSyncStatus state={sync} />
-      <div className='mx-auto flex w-full max-w-400 min-w-0 flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-7 lg:px-10 lg:py-7'>
-        <header className='flex flex-wrap items-center justify-between gap-3'>
-          <h1 className='text-xl tracking-tight min-[360px]:text-2xl sm:text-4xl'>{t`Dashboard`}</h1>
+      <header className='relative isolate border-b-2 border-(--pxl-edge) bg-[#1c192e] text-[#fff4db]'>
+        <img
+          alt=''
+          data-pixel
+          src='/dashboard/game-table.png'
+          className='absolute inset-0 -z-10 size-full object-cover object-[67%_top] min-[1720px]:object-fill'
+        />
+        <div className='absolute inset-0 -z-10 bg-linear-to-r from-[#161326]/95 via-[#161326]/65 via-45% to-transparent to-65% sm:via-[#161326]/35 sm:via-35% sm:to-55% lg:hidden' />
+        <div className='mx-auto flex min-h-36 max-w-360 flex-col items-start justify-center gap-4 px-4 py-5 sm:min-h-44 sm:gap-5 sm:px-8 lg:min-h-48 lg:px-16 xl:min-h-[min(14vw,15rem)]'>
+          <h1 className='font-ornament text-2xl tracking-tight text-shadow-lg min-[375px]:text-3xl sm:text-5xl lg:text-6xl'>
+            {t`Game table`}
+          </h1>
           <GameSessionDialog
             trigger={
-              <Button type='button' className='min-h-10 px-3 sm:px-4'>
-                <Play aria-hidden />
+              <Button
+                type='button'
+                className='min-h-10 bg-[#e9bd65] px-3 font-semibold text-[#24182d] hover:bg-[#ffda83] sm:px-5 sm:text-base'>
+                <Dices aria-hidden className='size-5' />
                 {t`New session`}
               </Button>
             }
           />
-        </header>
+        </div>
+      </header>
+      <div className='mx-auto flex max-w-360 min-w-0 flex-col gap-5 px-4 pt-4 pb-12 sm:gap-6 sm:px-8 sm:pt-6 lg:px-16'>
         <ClientOnly>
           <SessionList />
         </ClientOnly>
         <ItemBrowser />
-        <footer className='flex items-center justify-between gap-4 border-t pt-4 text-xs text-muted-foreground'>
-          <span className='shrink-0'>Realm Forge · 2026</span>
-          <span className='truncate'>{auth.user.name}</span>
-        </footer>
       </div>
     </>
   );

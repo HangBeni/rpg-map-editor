@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRouteContext, useSearch } from '@tanstack/react-router';
@@ -14,7 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  getTokenTemplateLabel,
+  getTokenTemplateMessage,
   tokenTemplateTypes,
 } from '@/db/schemas/token-template/metadata/validation';
 import { useDashboardBrowserSearch } from '@/hooks/use-dashboard-browser-search';
@@ -43,7 +44,7 @@ export default function TokenGrid() {
     { value: 'all', label: t`All types` },
     ...tokenTemplateTypes.map((type) => ({
       value: type,
-      label: getTokenTemplateLabel(type),
+      label: <Trans {...getTokenTemplateMessage(type)} />,
     })),
   ] as const;
   const { trpc } = useRouteContext({ from: '/_protected/dashboard' });
@@ -86,6 +87,7 @@ export default function TokenGrid() {
       emptyDescription={t`Create a token template or change filters`}
       emptyTitle={t`No tokens found`}
       endMessage={t`No more loadable tokens`}
+      extraFilterCount={Number(type !== 'all') + Number(tags.length > 0)}
       extraFilters={
         <>
           <Select

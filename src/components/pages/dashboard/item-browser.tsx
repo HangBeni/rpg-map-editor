@@ -20,30 +20,35 @@ export default function ItemBrowser() {
 
   return (
     <Tabs
-      className='min-w-0 gap-4'
+      className='min-w-0 gap-4 sm:gap-5'
       value={tab}
       onValueChange={(value) =>
         setTypes([value === 'tokens' ? 'tokens' : 'maps'])
       }>
-      <div className='pxl-page-heading flex flex-wrap items-center justify-between gap-3 pb-3'>
-        <TabsList aria-label={t`Library`} className='min-h-12'>
+      <div className='flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-b'>
+        <TabsList
+          aria-label={t`Library`}
+          variant='line'
+          className='dashboard-tabs min-h-14 sm:min-h-16'>
           <TabsTrigger
             value='maps'
-            className='min-h-10 px-2 sm:px-5 sm:text-base'>
-            <MapIcon className='hidden min-[375px]:block' aria-hidden />
+            className='min-h-14 px-1 text-base font-semibold sm:min-h-16 sm:px-3 sm:text-xl'>
+            <MapIcon className='hidden size-5 min-[375px]:block' aria-hidden />
             {t`Maps`}
           </TabsTrigger>
           <TabsTrigger
             value='tokens'
-            className='min-h-10 px-2 sm:px-5 sm:text-base'>
-            <Swords className='hidden min-[375px]:block' aria-hidden />
+            className='min-h-14 px-1 text-base font-semibold sm:min-h-16 sm:px-3 sm:text-xl'>
+            <Swords className='hidden size-5 min-[375px]:block' aria-hidden />
             {t`Tokens`}
           </TabsTrigger>
         </TabsList>
         {tab === 'tokens' ? (
-          <div className='flex max-w-full flex-wrap gap-3 max-[375px]:[&_svg]:hidden'>
-            <TokenImportDialog className='min-h-10 px-2 sm:px-4' />
-            <Button asChild variant='outline' className='min-h-10 px-2 sm:px-4'>
+          <div className='flex max-w-full flex-wrap gap-3 max-sm:w-full max-sm:pb-3 max-[375px]:[&_svg]:hidden'>
+            <TokenImportDialog className='min-h-10 grow px-2 sm:px-4' />
+            <Button
+              asChild
+              className='min-h-10 grow px-2 font-semibold sm:px-4'>
               <Link to='/token/$id' params={{ id: '_new' }}>
                 <Plus aria-hidden />
                 {t`New token`}
@@ -51,7 +56,7 @@ export default function ItemBrowser() {
             </Button>
           </div>
         ) : (
-          <Button asChild variant='outline' className='min-h-10 px-2 sm:px-4'>
+          <Button asChild className='min-h-10 px-2 font-semibold sm:px-4'>
             <Link to='/map/$id' params={{ id: '_new' }}>
               <Plus aria-hidden />
               {t`New map`}

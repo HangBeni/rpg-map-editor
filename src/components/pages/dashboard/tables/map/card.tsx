@@ -1,9 +1,8 @@
-import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { Ruler, Trash2 } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
+import { ItemAccess } from '@/components/pages/dashboard/item-access';
 import { Button } from '@/components/ui/button';
 import type { MapListItem } from '@/db/schemas/map/validation';
 import { timeAgo } from '@/utils';
@@ -17,7 +16,7 @@ export function MapCard({
   map: MapListItem;
   onDelete: () => void;
 }) {
-  const { i18n } = useLingui();
+  const { i18n, t } = useLingui();
   const updated = timeAgo(map.updatedAt, i18n.locale);
 
   return (
@@ -33,22 +32,16 @@ export function MapCard({
           width={16}
           className='mb-0 rounded-none border-0'
         />
-        <div className={map.isOwner ? 'py-3 pr-15 pl-3' : 'p-3'}>
+        <div className={map.isOwner ? 'py-3 pr-14 pl-4' : 'px-4 py-3'}>
           <div className='flex items-center gap-2'>
             <h3
-              className='min-w-0 flex-1 truncate text-base font-semibold'
+              className='min-w-0 flex-1 truncate text-lg font-semibold'
               title={map.name}>
               {map.name}
             </h3>
-            {map.isOwner ? (
-              <Badge variant='active'>{t`Owned`}</Badge>
-            ) : map.public ? (
-              <Badge variant='secondary'>{t`Public`}</Badge>
-            ) : (
-              <Badge variant='outline'>{t`Shared`}</Badge>
-            )}
+            <ItemAccess owned={map.isOwner} isPublic={map.public} />
           </div>
-          <div className='mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground'>
+          <div className='mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] text-muted-foreground'>
             <span className='inline-flex items-center gap-1 tabular-nums'>
               <Ruler aria-hidden className='size-3' />
               {map.width} × {map.height}
@@ -60,9 +53,9 @@ export function MapCard({
       {map.isOwner && (
         <Button
           type='button'
-          variant='ghost'
+          variant='link'
           size='icon'
-          className='absolute right-2 bottom-3 size-10 text-muted-foreground hover:text-destructive'
+          className='absolute right-2 bottom-4 size-10 text-muted-foreground hover:bg-destructive/10 hover:text-destructive'
           aria-label={t`Delete map` + ': ' + map.name}
           onClick={onDelete}>
           <Trash2 className='size-4' />

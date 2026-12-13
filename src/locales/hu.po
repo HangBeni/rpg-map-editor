@@ -1216,6 +1216,9 @@ msgstr "kitölti az Y tengelyt"
 msgid "Filter by tags"
 msgstr "Szűrés címkék szerint"
 
+msgid "Filters"
+msgstr "Szűrők"
+
 msgid "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
 msgstr "Írd be a felhasználóneved, teljes neved vagy e-mail-címed a fiókod megtalálásához, majd állíts be egy új jelszót. A meglévő munkameneteid ki lesznek jelentkeztetve."
 
@@ -1280,6 +1283,9 @@ msgstr "A teljes képernyő nem érhető el"
 
 msgid "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
 msgstr "A játékmester privát jegyzeteket tűzhet közvetlenül a térképre. Minden jegyzet egy rácspontban lévő jelölő, saját szöveggel és opcionális médiafájlokkal, amelyet csak a játékmester lát. Olyan, mint a mesélői paravánra ragasztott cetli: emlékeztethet az őrségváltásra, egy rejtett ajtóra, vagy egy történetszálra, ami akkor indul, amikor a csapat belép a szobába."
+
+msgid "Game table"
+msgstr "Játékasztal"
 
 msgid "Give this media a name you can find later"
 msgstr "Adj a fájlnak egy könnyen megtalálható nevet"

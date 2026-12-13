@@ -1232,6 +1232,9 @@ msgstr "fills Y"
 msgid "Filter by tags"
 msgstr "Filter by tags"
 
+msgid "Filters"
+msgstr "Filters"
+
 msgid "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
 msgstr "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
 
@@ -1296,6 +1299,9 @@ msgstr "Fullscreen unavailable"
 
 msgid "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
 msgstr "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
+
+msgid "Game table"
+msgstr "Game table"
 
 msgid "Give this media a name you can find later"
 msgstr "Give this media a name you can find later"

@@ -1,13 +1,14 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import type { InfiniteData } from '@tanstack/react-query';
 import {
   ArrowDownWideNarrow,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   TriangleAlert,
 } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
-import { useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,6 +53,7 @@ export function SectionGrid<TData>({
   sortValue,
   onSortChange,
   extraFilters,
+  extraFilterCount = 0,
   filterPanel,
   query,
   renderCard,
@@ -72,6 +74,7 @@ export function SectionGrid<TData>({
   sortValue: string;
   onSortChange: (value: string) => void;
   extraFilters?: ReactNode;
+  extraFilterCount?: number;
   filterPanel?: ReactNode;
   query: InfiniteQueryLike<TData>;
   renderCard: (item: TData) => ReactNode;
@@ -80,6 +83,13 @@ export function SectionGrid<TData>({
   emptyDescription: string;
   endMessage: string;
 }) {
+  const { t } = useLingui();
+  const filtersId = useId();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterCount =
+    extraFilterCount +
+    Number(visibility !== 'all') +
+    Number(sortValue !== 'recent' && sortOptions.length > 1);
   const cards = useMemo(
     () => query.data?.pages.flatMap((page) => page.data.map(renderCard)) ?? [],
     [query.data, renderCard]
@@ -88,29 +98,27 @@ export function SectionGrid<TData>({
     <section
       aria-label={title}
       aria-busy={query.isFetching}
-      className='min-w-0 space-y-5'>
-      <div className='flex flex-wrap items-center gap-3'>
-        <div className='flex min-w-0 grow basis-full items-center gap-2 sm:basis-72'>
-          <div className='relative min-w-0 flex-1'>
-            <Search
-              aria-hidden
-              className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground'
-            />
-            <Input
-              type='search'
-              aria-label={searchAriaLabel}
-              className='h-11 pl-9 sm:h-10'
-              onChange={(event) => onSearchChange(event.target.value)}
-              placeholder={searchAriaLabel}
-              title={searchPlaceholder}
-              value={searchValue}
-            />
-          </div>
+      className='min-w-0 space-y-5 sm:space-y-6'>
+      <div className='flex flex-wrap items-center gap-3 xl:gap-5'>
+        <div className='relative min-w-0 flex-1'>
+          <Search
+            aria-hidden
+            className='pointer-events-none absolute top-1/2 left-3 hidden size-4 -translate-y-1/2 text-muted-foreground min-[375px]:block'
+          />
+          <Input
+            type='search'
+            aria-label={searchAriaLabel}
+            className='h-11 pr-11 min-[375px]:pl-9 sm:h-10'
+            onChange={(event) => onSearchChange(event.target.value)}
+            placeholder={searchAriaLabel}
+            title={searchPlaceholder}
+            value={searchValue}
+          />
           <Button
             type='button'
-            variant='ghost'
+            variant='link'
             size='icon'
-            className='size-11 sm:size-10'
+            className='absolute top-0 right-0 size-11 text-muted-foreground hover:text-foreground sm:size-10'
             onClick={() => query.refetch()}
             disabled={query.isFetching}
             title={t`Refresh ${title}`}
@@ -123,38 +131,60 @@ export function SectionGrid<TData>({
             />
           </Button>
         </div>
-        <VisibilityFilter value={visibility} onChange={onVisibilityChange} />
-        <div className='flex w-full min-w-0 flex-wrap items-center justify-between gap-3 sm:w-auto'>
-          {extraFilters}
-          {sortOptions.length === 1 ? (
-            <span className='inline-flex items-center gap-1.5 text-sm text-muted-foreground'>
-              <ArrowDownWideNarrow aria-hidden className='size-4' />
-              {sortOptions[0]?.label}
+        <Button
+          type='button'
+          variant={filtersOpen || filterCount ? 'default' : 'outline'}
+          aria-expanded={filtersOpen}
+          aria-controls={filtersId}
+          className='min-h-10 px-2 max-[400px]:size-10 sm:px-4 xl:hidden'
+          onClick={() => setFiltersOpen(!filtersOpen)}>
+          <SlidersHorizontal aria-hidden />
+          <span className='max-[400px]:sr-only'>{t`Filters`}</span>
+          {filterCount > 0 && (
+            <span className='max-[400px]:absolute max-[400px]:-top-2 max-[400px]:-right-1 max-[400px]:size-4 max-[400px]:rounded-full max-[400px]:bg-foreground max-[400px]:text-xs max-[400px]:text-background'>
+              {filterCount}
             </span>
-          ) : (
-            <Select value={sortValue} onValueChange={onSortChange}>
-              <SelectTrigger
-                aria-label={t`Sort by`}
-                className='min-h-11 gap-2 max-sm:grow sm:min-h-10'>
-                <ArrowDownWideNarrow
-                  className='hidden min-[360px]:block'
-                  aria-hidden
-                />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {sortOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           )}
+        </Button>
+        <div
+          id={filtersId}
+          className={cn(
+            'w-full min-w-0 flex-wrap items-center justify-between gap-3 xl:contents',
+            filtersOpen ? 'flex' : 'hidden'
+          )}>
+          <VisibilityFilter value={visibility} onChange={onVisibilityChange} />
+          <div className='flex w-full min-w-0 flex-wrap items-center justify-between gap-3 sm:w-auto'>
+            {extraFilters}
+            {sortOptions.length === 1 ? (
+              <span className='inline-flex items-center gap-1.5 text-sm text-muted-foreground'>
+                <ArrowDownWideNarrow aria-hidden className='size-4' />
+                {sortOptions[0]?.label}
+              </span>
+            ) : (
+              <Select value={sortValue} onValueChange={onSortChange}>
+                <SelectTrigger
+                  aria-label={t`Sort by`}
+                  className='min-h-11 gap-2 max-sm:grow sm:min-h-10'>
+                  <ArrowDownWideNarrow
+                    className='hidden min-[360px]:block'
+                    aria-hidden
+                  />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {sortOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
         </div>
       </div>
       {filterPanel}
-      <div className='grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'>
+      <div className='grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-3'>
         {query.isPending ? (
           renderSkeleton()
         ) : query.isError ? (

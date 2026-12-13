@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -37,6 +37,7 @@ const sortToSorting: Record<string, MapSorting> = {
 };
 
 export default function MapGrid() {
+  const { t } = useLingui();
   const { trpc, queryClient } = useRouteContext({
     from: '/_protected/dashboard',
   });
@@ -134,6 +135,7 @@ export default function MapGrid() {
     sortValue: sort,
     title: t`Maps`,
     visibility,
+    extraFilterCount: Number(bomView),
     extraFilters: (
       <label className='flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium'>
         <Switch
