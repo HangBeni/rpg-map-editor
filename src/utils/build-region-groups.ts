@@ -1,13 +1,41 @@
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 
-import type { BuildRegion } from '@/db/schemas/map-build-plan/validation';
+import type {
+  BuildPiece,
+  BuildRegion,
+} from '@/db/schemas/map-build-plan/validation';
 import {
   calculateBuildRegion,
   formatNumber,
   formatBuildArea,
   computeBom,
 } from '@/utils/bill-of-materials';
+
+// Unlike STL downloads, the placement guide distinguishes different grid footprints.
+export function groupModelPlacements(pieces: BuildPiece[]) {
+  const groups = new Map<
+    string,
+    { code: string; piece: BuildPiece; placements: BuildPiece[] }
+  >();
+  for (const piece of pieces) {
+    const { assetId, width, length, scale, fillsX, fillsY } = piece;
+    const key = JSON.stringify([assetId, width, length, scale, fillsX, fillsY]);
+    const existing = groups.get(key);
+    if (existing) existing.placements.push(piece);
+    else
+      groups.set(key, {
+        code: `M${groups.size + 1}`,
+        piece,
+        placements: [piece],
+      });
+  }
+  return [...groups.values()];
+}
+
+export type ModelPlacementGroup = ReturnType<
+  typeof groupModelPlacements
+>[number];
 
 export type BuildRegionGroup = {
   key: string;

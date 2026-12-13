@@ -11,7 +11,10 @@ import { BuildPlanPrintDocument } from '@/components/pages/map/bom/build-plan-pr
 import { db } from '@/db';
 import { hasMapWriteAccess } from '@/db/access';
 import { map as mapTable } from '@/db/schema';
-import { buildRegionSchema } from '@/db/schemas/map-build-plan/validation';
+import {
+  buildPieceSchema,
+  buildRegionSchema,
+} from '@/db/schemas/map-build-plan/validation';
 import {
   computeBom,
   formatNumber,
@@ -19,7 +22,10 @@ import {
   getPartLabel,
   getRegionNames,
 } from '@/utils/bill-of-materials';
-import { groupBuildRegions } from '@/utils/build-region-groups';
+import {
+  groupBuildRegions,
+  groupModelPlacements,
+} from '@/utils/build-region-groups';
 import { getI18n } from '@/utils/lingui/i18n.server';
 
 const exportBuildPlanSchema = z.object({
@@ -27,6 +33,7 @@ const exportBuildPlanSchema = z.object({
   name: z.string().min(1).max(100),
   scale: z.number().positive().max(10000).nullable(),
   regions: z.array(buildRegionSchema).max(4000),
+  pieces: z.array(buildPieceSchema).max(100).default([]),
   sparePercent: z.number().int().min(0).max(100),
 });
 
@@ -124,6 +131,7 @@ export const exportBuildPlan = createServerFn({ method: 'POST' })
           name: data.name,
           map: mapBounds,
           groups: groupBuildRegions(data.regions),
+          models: groupModelPlacements(data.pieces),
           scale: data.scale,
           i18n,
         })

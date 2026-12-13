@@ -283,14 +283,23 @@ test.skipIf(!testUrl)(
       expect(
         (await player.billOfMaterials.search.query(browse)).data
       ).toHaveLength(0);
-      expect(
-        (
-          await player.billOfMaterials.search.query({
-            ...browse,
-            filters: { ...browse.filters, includeModelMaps: true },
-          })
-        ).data[0]?.lines
-      ).toHaveLength(0);
+      const modelMap = (
+        await player.billOfMaterials.search.query({
+          ...browse,
+          filters: { ...browse.filters, includeModelMaps: true },
+        })
+      ).data[0];
+      expect(modelMap?.lines).toHaveLength(0);
+      expect(modelMap?.models).toEqual([
+        {
+          code: 'M1',
+          name: 'Model',
+          width: 1,
+          length: 1,
+          scale: 1,
+          quantity: 1,
+        },
+      ]);
       // oxlint-disable-next-line typescript/await-thenable -- bun's matcher is a thenable, not a Promise.
       await expect(
         owner.billOfMaterials.save.mutate({

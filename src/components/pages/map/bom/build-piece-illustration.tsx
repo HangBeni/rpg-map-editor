@@ -6,6 +6,7 @@ import {
   getBuildBoundary,
   getBuildRegionColor,
 } from '@/utils/bill-of-materials';
+import type { ModelPlacementGroup } from '@/utils/build-region-groups';
 
 function RegionFootprint({ region }: { region: BuildRegion }) {
   const paths = useMemo(() => {
@@ -109,6 +110,7 @@ export function BuildPieceIllustration({
 export function BuildPlacementGuide({
   map,
   regions,
+  models,
   partCodes,
   label,
   gridLabel,
@@ -117,23 +119,28 @@ export function BuildPlacementGuide({
 }: {
   map: Pick<MapWithChunks, 'minX' | 'minY' | 'width' | 'height'>;
   regions: BuildRegion[];
+  models: ModelPlacementGroup[];
   partCodes: Map<string, string>;
   label: string;
   gridLabel: (step: number) => string;
   widthLabel: string;
   heightLabel: string;
 }) {
-  const minX = Math.min(map.minX, ...regions.map((region) => region.x));
-  const minY = Math.min(map.minY, ...regions.map((region) => region.y));
+  const placements = models.flatMap(({ code, placements }) =>
+    placements.map((piece) => ({ ...piece, code }))
+  );
+  const footprints = [...regions, ...placements];
+  const minX = Math.min(map.minX, ...footprints.map((region) => region.x));
+  const minY = Math.min(map.minY, ...footprints.map((region) => region.y));
   const width =
     Math.max(
       map.minX + map.width,
-      ...regions.map((region) => region.x + region.width)
+      ...footprints.map((region) => region.x + region.width)
     ) - minX;
   const length =
     Math.max(
       map.minY + map.height,
-      ...regions.map((region) => region.y + region.length)
+      ...footprints.map((region) => region.y + region.length)
     ) - minY;
   const step = Math.max(1, Math.ceil(Math.max(width, length) / 50));
   const fontSize = Math.max(width / 100, length / 65);
@@ -209,6 +216,22 @@ export function BuildPlacementGuide({
             <RegionFootprint region={region} />
           </g>
         ))}
+        {placements.map((piece) => (
+          <rect
+            key={piece.id}
+            x={piece.x}
+            y={piece.y}
+            width={piece.width}
+            height={piece.length}
+            fill='#7c3aed'
+            fillOpacity={0.16}
+            stroke='#7c3aed'
+            strokeWidth={1.5}
+            strokeDasharray='4 2'
+            vectorEffect='non-scaling-stroke'>
+            <title>{piece.name}</title>
+          </rect>
+        ))}
         {regions.map((region) => {
           const usesCells =
             region.shape === 'outline' || region.shape === 'area';
@@ -244,6 +267,29 @@ export function BuildPlacementGuide({
               strokeWidth={fontSize * 0.25}
               paintOrder='stroke'>
               {partCodes.get(region.id)}
+            </text>
+          );
+        })}
+        {placements.map((piece) => {
+          const size = Math.min(
+            fontSize,
+            piece.width / (piece.code.length * 0.72),
+            piece.length * 0.55
+          );
+          return (
+            <text
+              key={piece.id}
+              x={piece.x + piece.width / 2}
+              y={piece.y + size * 0.6}
+              textAnchor='middle'
+              dominantBaseline='central'
+              fontSize={size}
+              fontWeight={700}
+              fill='#5b21b6'
+              stroke='white'
+              strokeWidth={size * 0.25}
+              paintOrder='stroke'>
+              {piece.code}
             </text>
           );
         })}

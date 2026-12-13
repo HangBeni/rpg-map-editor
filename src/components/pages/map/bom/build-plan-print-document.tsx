@@ -1,5 +1,6 @@
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { Box } from 'lucide-react';
 
 import {
   Table,
@@ -19,6 +20,7 @@ import {
 import {
   getBuildRegionDimensions,
   type BuildRegionGroup,
+  type ModelPlacementGroup,
 } from '@/utils/build-region-groups';
 
 import {
@@ -32,6 +34,7 @@ type PrintDocumentProps = {
   name: string;
   map: Pick<MapWithChunks, 'minX' | 'minY' | 'width' | 'height'>;
   groups: BuildRegionGroup[];
+  models: ModelPlacementGroup[];
   scale: number | null;
   i18n: I18n;
 };
@@ -40,13 +43,15 @@ export function BuildPlanPrintDocument({
   name,
   map,
   groups,
+  models,
   scale,
   i18n,
 }: PrintDocumentProps) {
+  const rows = [...groups, ...models];
   const pages = Array.from(
-    { length: Math.max(1, Math.ceil(groups.length / REGIONS_PER_PAGE)) },
+    { length: Math.max(1, Math.ceil(rows.length / REGIONS_PER_PAGE)) },
     (_, index) =>
-      groups.slice(index * REGIONS_PER_PAGE, (index + 1) * REGIONS_PER_PAGE)
+      rows.slice(index * REGIONS_PER_PAGE, (index + 1) * REGIONS_PER_PAGE)
   );
   const regions = groups.flatMap((group) => group.regions);
   const regionCodes = new Map(
@@ -72,7 +77,18 @@ export function BuildPlanPrintDocument({
           <h1>
             {name} — {i18n.t(msg`Map placement guide`)}
           </h1>
-          <p>{i18n.t(msg`Codes identify region outlines.`)}</p>
+          <p>
+            {models.length ? (
+              <>
+                {!!groups.length && <>R · {i18n.t(msg`Regions`)} / </>}
+                <span className='text-violet-700'>
+                  M · {i18n.t(msg`Models`)}
+                </span>
+              </>
+            ) : (
+              i18n.t(msg`Codes identify region outlines.`)
+            )}
+          </p>
           <p>
             {i18n.t(msg`Width`)}: {dimension(map.width)} · {i18n.t(msg`Height`)}
             : {dimension(map.height)}
@@ -81,6 +97,7 @@ export function BuildPlanPrintDocument({
           <BuildPlacementGuide
             map={map}
             regions={regions}
+            models={models}
             partCodes={regionCodes}
             label={i18n.t(msg`Map placement guide`)}
             widthLabel={dimension(map.width)}
@@ -107,7 +124,9 @@ function RegionSheet({
   groups,
   scale,
   i18n,
-}: Pick<PrintDocumentProps, 'name' | 'groups' | 'scale' | 'i18n'>) {
+}: Pick<PrintDocumentProps, 'name' | 'scale' | 'i18n'> & {
+  groups: (BuildRegionGroup | ModelPlacementGroup)[];
+}) {
   return (
     <section className='sheet'>
       <h1>
@@ -116,39 +135,73 @@ function RegionSheet({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>{i18n.t(msg`Regions`)}</TableHead>
+            <TableHead>
+              {i18n.t(
+                groups.some((group) => 'piece' in group)
+                  ? msg`Building blocks`
+                  : msg`Regions`
+              )}
+            </TableHead>
             <TableHead>{i18n.t(msg`Dimensions`)}</TableHead>
             <TableHead>{i18n.t(msg`Quantity`)}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {groups.map((group) => (
-            <TableRow key={group.key}>
-              <TableCell>
-                <div className='piece'>
-                  <BuildPieceIllustration
-                    region={group.region}
-                    scale={scale}
-                    label={getShapeLabel(group.region.shape, i18n)}
-                  />
-                  <div>
-                    <strong>{group.code}</strong>
-                    <div>{getShapeLabel(group.region.shape, i18n)}</div>
+          {groups.map((group) =>
+            'piece' in group ? (
+              <TableRow key={group.code}>
+                <TableCell>
+                  <div className='piece'>
+                    <Box color='#7c3aed' strokeWidth={1} aria-hidden />
+                    <div className='max-w-48 min-w-0 truncate'>
+                      <strong>{group.code}</strong>
+                      <div className='truncate'>{group.piece.name}</div>
+                    </div>
                   </div>
-                </div>
-              </TableCell>
-              <TableCell>
-                {getBuildRegionDimensions(group.region, scale, i18n).map(
-                  (text) => (
-                    <div key={text}>{text}</div>
-                  )
-                )}
-              </TableCell>
-              <TableCell className='quantity'>
-                × {formatNumber(group.regions.length, i18n)}
-              </TableCell>
-            </TableRow>
-          ))}
+                </TableCell>
+                <TableCell>
+                  {scale === null
+                    ? `${group.piece.width} × ${group.piece.length} ${i18n.t(msg`cells`)}`
+                    : `${formatNumber((group.piece.width * scale) / 10, i18n)} × ${formatNumber((group.piece.length * scale) / 10, i18n)} cm`}
+                  {group.piece.scale !== 1 && (
+                    <div>
+                      {i18n.t(msg`Scale`)} ×
+                      {formatNumber(group.piece.scale, i18n)}
+                    </div>
+                  )}
+                </TableCell>
+                <TableCell className='quantity'>
+                  × {formatNumber(group.placements.length, i18n)}
+                </TableCell>
+              </TableRow>
+            ) : (
+              <TableRow key={group.key}>
+                <TableCell>
+                  <div className='piece'>
+                    <BuildPieceIllustration
+                      region={group.region}
+                      scale={scale}
+                      label={getShapeLabel(group.region.shape, i18n)}
+                    />
+                    <div>
+                      <strong>{group.code}</strong>
+                      <div>{getShapeLabel(group.region.shape, i18n)}</div>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  {getBuildRegionDimensions(group.region, scale, i18n).map(
+                    (text) => (
+                      <div key={text}>{text}</div>
+                    )
+                  )}
+                </TableCell>
+                <TableCell className='quantity'>
+                  × {formatNumber(group.regions.length, i18n)}
+                </TableCell>
+              </TableRow>
+            )
+          )}
         </TableBody>
       </Table>
       <p className='note'>{i18n.t(msg`Placement guide: page 2.`)}</p>

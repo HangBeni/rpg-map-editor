@@ -15,6 +15,7 @@ import { withMapSessionActivity } from '@/db/session-activity';
 import { suggestBuildRegions } from '@/server/suggest-build-regions';
 import { getPresignedUrl, getS3Key } from '@/storage/minio';
 import { prepareBomSearch } from '@/utils/bom-search';
+import { groupModelPlacements } from '@/utils/build-region-groups';
 import { bomSearchSchema } from '@/utils/schemas/bom-search';
 
 import { protectedProcedure, router } from '../init';
@@ -71,6 +72,7 @@ export const billOfMaterialsRouter = router({
             isOwner: sql<boolean>`${map.ownerId} = ${userId}`,
             scale: mapBuildPlan.scale,
             regions: mapBuildPlan.regions,
+            pieces: mapBuildPlan.pieces,
           })
           .from(map)
           .leftJoin(mapMember, memberJoin)
@@ -86,13 +88,23 @@ export const billOfMaterialsRouter = router({
           );
       const card = ({
         regions,
+        pieces,
         scale,
         ...mapInfo
       }: Awaited<ReturnType<typeof candidates>>[number]) => {
         const summary = summarize(regions ?? [], scale);
-        return summary
-          ? { ...mapInfo, ...summary, hasPlan: regions !== null }
-          : null;
+        if (!summary) return null;
+        const models = groupModelPlacements(pieces ?? []).map(
+          ({ code, piece, placements }) => ({
+            code,
+            name: piece.name,
+            width: piece.width,
+            length: piece.length,
+            scale: piece.scale,
+            quantity: placements.length,
+          })
+        );
+        return { ...mapInfo, ...summary, models, hasPlan: regions !== null };
       };
       if (!filters.parts.length) {
         const page = await candidates()
