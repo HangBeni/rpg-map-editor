@@ -3,14 +3,12 @@ import { revalidateLogic } from '@tanstack/form-core';
 import { useSelector } from '@tanstack/react-form';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
-  Link,
   useBlocker,
   useNavigate,
   useRouteContext,
 } from '@tanstack/react-router';
 import { TRPCClientError } from '@trpc/client';
 import {
-  ArrowLeft,
   CopyPlus,
   EyeOff,
   LibraryBig,
@@ -230,7 +228,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
               ?.getAttribute('name') ?? null
           );
         }}
-        className='pxl-folio @container flex min-h-[calc(100svh-3.5rem)] min-w-0 flex-col bg-muted font-folio-body text-folio-ink [--folio-accent:var(--foreground)]'
+        className='token-sheet pxl-folio @container flex min-h-[calc(100svh-3.5rem)] min-w-0 flex-col bg-muted font-folio-body text-folio-ink [--folio-accent:var(--foreground)]'
         noValidate>
         <CollectionSyncStatus state={sync} />
         <form.Subscribe
@@ -243,8 +241,8 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
           }>
           {([tokenType, submitting]) => (
             <>
-              <header className='flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background py-3 pr-4 text-foreground'>
-                <div className='flex min-w-0 items-center gap-2'>
+              <header className='flex items-center justify-between gap-2 border-b border-border bg-background px-3 py-2 text-foreground @xl:px-5'>
+                <div className='flex min-w-0 items-center gap-3'>
                   <Button
                     type='button'
                     variant='ghost'
@@ -253,25 +251,17 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                     aria-label={t`Browse sheets`}
                     aria-expanded={isMobile ? openMobile : open}
                     title={t`Browse sheets`}
-                    className='pxl-sheet-toggle size-11 shrink-0'>
+                    className='size-10 shrink-0 aria-expanded:bg-accent'>
                     <LibraryBig />
                   </Button>
-                  <Button
-                    asChild
-                    variant='ghost'
-                    aria-label={t`Back to dashboard`}>
-                    <Link to='/dashboard'>
-                      <ArrowLeft />
-                      <span className='hidden sm:inline'>{t`Back to dashboard`}</span>
-                    </Link>
-                  </Button>
+                  <h1 className='truncate text-base font-semibold @xl:text-lg'>{t`Character sheet`}</h1>
                 </div>
                 <form.Subscribe
                   selector={(state) =>
                     [state.values.id, state.isDefaultValue] as const
                   }>
                   {([id]) => (
-                    <div className='flex flex-wrap items-center gap-2'>
+                    <div className='flex shrink-0 items-center gap-2'>
                       {otherPeers.length > 0 && (
                         <TokenPresenceIndicator
                           peers={otherPeers}
@@ -335,8 +325,8 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                 disabled={uploading || submitting || locked || readOnly}
                 className={cn('contents', tokenTypeAccentClasses)}
                 data-token-type={tokenType}>
-                <main
-                  className='mx-auto w-full max-w-360 flex-1 p-4 @min-[58rem]:p-6'
+                <div
+                  className='mx-auto w-full max-w-360 flex-1 p-3.5 @md:p-5 @min-[58rem]:p-6'
                   data-token-type={tokenType}>
                   <form.Subscribe
                     selector={(state) =>
@@ -375,8 +365,8 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                     setActiveSection={setActiveSection}
                     form={form}
                   />
-                </main>
-                <footer className='sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-foreground'>
+                </div>
+                <footer className='sticky bottom-0 z-10 flex items-center justify-between gap-2 border-t border-border bg-background px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-foreground @md:px-5'>
                   <form.Subscribe
                     selector={(state) =>
                       [
@@ -390,7 +380,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                       <>
                         <p
                           role='status'
-                          className='min-w-0 text-xs text-muted-foreground'>
+                          className='min-w-0 text-xs wrap-anywhere text-muted-foreground @md:text-sm'>
                           {readOnly
                             ? t`Read-only access`
                             : uploading
@@ -406,23 +396,26 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                                       : t`Unsaved changes`}
                         </p>
                         {!readOnly && (
-                          <div className='flex flex-wrap items-center gap-2'>
+                          <div className='flex shrink-0 items-center gap-2'>
                             <Button
                               type='button'
                               variant='ghost'
+                              title={t`Reset`}
+                              className='h-10 @max-md:w-10 @max-md:px-0'
                               disabled={unchanged || saving}
                               onClick={() => form.reset()}>
                               <RotateCcw />
-                              {t`Reset`}
+                              <span className='@max-md:sr-only'>{t`Reset`}</span>
                             </Button>
                             <form.SubmitButton
+                              className='h-10 px-3'
                               disabled={
                                 (!!id && unchanged) ||
                                 saving ||
                                 uploading ||
                                 locked
                               }>
-                              <Save />
+                              <Save className='@max-[22rem]:hidden' />
                               {t`Save sheet`}
                             </form.SubmitButton>
                           </div>

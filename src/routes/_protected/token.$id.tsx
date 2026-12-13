@@ -5,7 +5,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query';
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { Swords, TriangleAlert } from 'lucide-react';
+import { LibraryBig, Search, TriangleAlert } from 'lucide-react';
 import { type CSSProperties, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -21,6 +21,7 @@ import {
 } from '@/components/pages/token-template/template-rail';
 import { TokenImportDialog } from '@/components/pages/token-template/token-import-dialog';
 import TokenSheet from '@/components/pages/token-template/token-sheet';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Sidebar,
@@ -39,6 +40,7 @@ import { useDebounce } from '@/hooks/use-debounce';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { TokenTableSortColumn } from '@/utils/schemas/browsing';
 import { tokenTemplateListInfiniteQueryConfig } from '@/utils/trpc';
+import '@/styles/token-sheet.css';
 
 const tokenTemplateRailQueryInput = {
   limit: 10,
@@ -99,12 +101,13 @@ function TokenEditorShell({
 }) {
   const { t } = useLingui();
   const navigate = Route.useNavigate();
-  const { trpc, queryClient } = Route.useRouteContext();
+  const { auth, trpc, queryClient } = Route.useRouteContext();
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [pendingDeletionId, setPendingDeletionId] = useState<string | null>(
-    null
-  );
+  const [pendingDeletion, setPendingDeletion] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const isMobile = useIsMobile();
   const debouncedSearch = useDebounce(search, 300);
   const queryInput = useMemo(
@@ -122,21 +125,21 @@ function TokenEditorShell({
     hasNextPage,
     isFetchingNextPage,
     isLoading,
+    refetch,
   } = useInfiniteQuery(
     trpc.tokenTemplate.list.infiniteQueryOptions(
       queryInput,
       tokenTemplateListInfiniteQueryConfig
     )
   );
-  const navigateAfterDelete = async (deletedId: string) => {
-    await Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: trpc.tokenTemplate.list.pathKey(),
-      }),
-      queryClient.invalidateQueries({
-        queryKey: trpc.tokenTemplate.getById.queryKey(),
-      }),
-    ]);
+  const refreshAfterDelete = async (deletedId: string) => {
+    await queryClient.invalidateQueries({
+      queryKey: trpc.tokenTemplate.list.pathKey(),
+    });
+    queryClient.removeQueries({
+      queryKey: trpc.tokenTemplate.getById.queryKey({ id: deletedId }),
+    });
+    if (deletedId !== activeId) return;
     const refreshedTemplates = await queryClient.query(
       trpc.tokenTemplate.list.queryOptions(tokenTemplateRailQueryInput)
     );
@@ -147,29 +150,30 @@ function TokenEditorShell({
         params: {
           id: nextTemplate.id,
         },
-        ignoreBlocker: deletedId === activeId,
+        ignoreBlocker: true,
       });
       return;
     }
     await navigate({
       to: '/dashboard',
-      ignoreBlocker: deletedId === activeId,
+      ignoreBlocker: true,
     });
   };
-  const { mutate: deleteTemplate } = useMutation(
+  const { mutate: deleteTemplate, isPending: deleting } = useMutation(
     trpc.tokenTemplate.delete.mutationOptions({
       onSuccess: async (deleted) => {
         if (!deleted) {
-          toast.error('Failed to delete template');
+          toast.error(t`Failed to delete template`);
           return;
         }
-        await navigateAfterDelete(deleted.id);
-        toast.success('Template deleted');
+        await refreshAfterDelete(deleted.id);
+        setPendingDeletion(null);
+        toast.success(t`Template deleted`);
       },
       onError: (error) => {
-        if (Error.isError(error)) {
-          toast.error('Failed to delete template');
-        }
+        toast.error(t`Failed to delete template`, {
+          description: error.message,
+        });
       },
     })
   );
@@ -237,28 +241,29 @@ function TokenEditorShell({
         style={style}
         to={template.id}
         type={metadata.type}
-        onDelete={({ id }) => {
-          if (id === activeId) {
-            setPendingDeletionId(id);
-          } else {
-            deleteTemplate({ id });
-          }
-        }}
+        onDelete={
+          template.createdBy === auth?.user.id
+            ? () => setPendingDeletion({ id: template.id, name: template.name })
+            : undefined
+        }
       />
     );
   };
   return (
-    <SidebarProvider defaultOpen className='min-h-[calc(100svh-3.5rem)]'>
+    <SidebarProvider
+      defaultOpen
+      style={{ '--sidebar-width': '18rem' } as CSSProperties}
+      className='min-h-[calc(100svh-3.5rem)]'>
       <Sidebar
         collapsible='offcanvas'
         className='top-14 h-[calc(100svh-3.5rem)]'>
-        <SidebarHeader className='border-b border-border py-4'>
+        <SidebarHeader className='border-b border-border p-3'>
           <SidebarMenu className='gap-3'>
             <SidebarMenuItem className='text-base font-semibold'>
               <div className='flex w-full items-center justify-between gap-3'>
                 <div className='flex min-w-0 items-center gap-2'>
                   <div className='flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary'>
-                    <Swords className='size-4' />
+                    <LibraryBig className='size-4' />
                   </div>
                   <div className='min-w-0'>
                     <p className='truncate'>{t`Sheets`}</p>
@@ -274,7 +279,12 @@ function TokenEditorShell({
               <TokenImportDialog compact className='w-full justify-start' />
             </SidebarMenuItem>
             <SidebarMenuItem>
+              <Search
+                aria-hidden='true'
+                className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground'
+              />
               <Input
+                className='pl-9'
                 onChange={(e) => setSearch(e.currentTarget.value)}
                 placeholder={t`Search templates...`}
                 value={search ?? ''}
@@ -294,14 +304,28 @@ function TokenEditorShell({
             <SidebarGroupContent className='min-h-0 flex-1'>
               {error && templates.length === 0 ? (
                 <div className='h-full overflow-y-auto pr-1'>
-                  <div className='flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-center text-destructive-foreground'>
+                  <div
+                    role='alert'
+                    className='flex flex-col items-center gap-3 p-3 text-center text-sm wrap-anywhere'>
                     <TriangleAlert className='size-4 text-destructive' />
-                    <p className='text-xs'>{error.message}</p>
+                    <p>{error.message}</p>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      onClick={() => refetch()}>{t`Retry`}</Button>
                   </div>
                 </div>
+              ) : !isLoading && !railItems.length ? (
+                <p
+                  className='p-4 text-center text-sm text-muted-foreground'
+                  role='status'>
+                  {search || selectedTags.length
+                    ? t`No matching entries.`
+                    : t`No tokens found.`}
+                </p>
               ) : isMobile ? (
                 <div className='h-full overflow-y-auto pr-1'>
-                  <SidebarMenu className='grid gap-2'>
+                  <SidebarMenu className='gap-1'>
                     {showInitialLoadingRows ? (
                       Array.from({
                         length: 3,
@@ -347,12 +371,15 @@ function TokenEditorShell({
         />
       </SidebarInset>
       <BlockerDialog
-        open={!!pendingDeletionId}
-        onCancel={() => setPendingDeletionId(null)}
+        open={!!pendingDeletion}
+        title={pendingDeletion && t`Delete ${pendingDeletion.name}?`}
+        description={t`This permanently deletes the template.`}
+        confirmLabel={t`Delete`}
+        destructive
+        pending={deleting}
+        onCancel={() => setPendingDeletion(null)}
         onProceed={() => {
-          if (!pendingDeletionId) return;
-          deleteTemplate({ id: pendingDeletionId });
-          setPendingDeletionId(null);
+          if (pendingDeletion) deleteTemplate({ id: pendingDeletion.id });
         }}
       />
     </SidebarProvider>

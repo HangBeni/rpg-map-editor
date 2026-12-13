@@ -17,6 +17,7 @@ export function TypeSelect({
   onChange: (type: TokenTemplateType) => void;
   type: TokenTemplateType;
 }) {
+  const { t } = useLingui();
   const selected = getTypeOption(type);
   const SelectedIcon = selected.icon;
 
@@ -25,6 +26,7 @@ export function TypeSelect({
       onValueChange={(value) => onChange(value as TokenTemplateType)}
       value={type}>
       <SelectTrigger
+        aria-label={t`Type`}
         data-token-type={type}
         className='w-full justify-between text-left'>
         <span className='flex min-w-0 items-center gap-3'>

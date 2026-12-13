@@ -648,8 +648,8 @@ msgstr "A kódok a régiók körvonalait jelölik."
 msgid "Compatibility"
 msgstr "Egyezés"
 
-msgid "Compered to 1 x 1"
-msgstr "Összehasonlítva 1 x 1"
+msgid "Compared with a 1 × 1 token"
+msgstr "Egy 1 × 1-es tokenhez képest"
 
 msgid "Complex tile manager"
 msgstr "Összetett csempék szerkesztője"
@@ -1179,6 +1179,9 @@ msgstr "Nem sikerült létrehozni a(z) {0} térképet"
 
 msgid "Failed to create note"
 msgstr "Nem sikerült létrehozni a megjegyzést"
+
+msgid "Failed to delete template"
+msgstr "Nem sikerült törölni a sablont."
 
 msgid "Failed to load the complex tile"
 msgstr "Az összetett csempe betöltése sikertelen"
@@ -3043,6 +3046,9 @@ msgstr "Címkék"
 msgid "Take back control"
 msgstr "Irányítás visszavétele"
 
+msgid "Template deleted"
+msgstr "Sablon törölve"
+
 #. placeholder {0}: token.template.name
 msgid "Template: {0}"
 msgstr "Sablon: {0}"
@@ -3160,6 +3166,9 @@ msgstr "Ez a jelenlegi felhasználónéved"
 
 msgid "This media is still in use"
 msgstr "Ez a média még használatban van"
+
+msgid "This permanently deletes the template."
+msgstr "Ezzel végleg törlöd a sablont."
 
 #. placeholder {0}: removeTarget.name
 msgid "This permanently deletes the session copy of {0} and any changes made to it."
