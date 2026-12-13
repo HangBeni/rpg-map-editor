@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 import { clearActiveSession } from '@/server/active-session';
 
+import { SessionEntry } from './session-entry';
+
 export function SessionUnavailable({
   sessionId,
   errorMessage,
@@ -44,14 +46,15 @@ export function SessionUnavailable({
   if (statusQuery.isPending || statusQuery.isFetching) return <Loader />;
   const unavailable = !!status && status.status !== 'active';
   return (
-    <div role='alert' className='mx-auto grid max-w-lg gap-4 p-6'>
-      <h1 className='text-xl font-semibold'>
-        {status?.status === 'expired'
+    <SessionEntry
+      alert
+      title={
+        status?.status === 'expired'
           ? t`Session expired`
           : unavailable
             ? t`Session unavailable`
-            : t`Could not open session`}
-      </h1>
+            : t`Could not open session`
+      }>
       <p className='text-muted-foreground'>
         {status?.status === 'expired'
           ? t`This session expired on ${status.expiresAt.toLocaleString(i18n.locale)}. Its play maps are no longer accessible.`
@@ -75,6 +78,6 @@ export function SessionUnavailable({
             }}>{t`Retry`}</Button>
         )}
       </div>
-    </div>
+    </SessionEntry>
   );
 }

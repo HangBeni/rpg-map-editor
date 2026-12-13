@@ -1,0 +1,161 @@
+/* The stage occupies the space below the session controls, including when
+   the GM's map switcher takes a second row. */
+.pxl [data-play-mode] {
+  --session-corner: 3.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--sidebar);
+
+  & > header.pxl-panel {
+    position: relative;
+    inset: auto;
+    translate: none;
+    height: 3.75rem;
+    width: auto;
+    max-width: none;
+    background: transparent;
+    box-shadow: none;
+    padding-inline: var(--session-corner) 0.75rem;
+    gap: 0.25rem;
+  }
+
+  & > header > span:first-of-type {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  & > header > time {
+    max-width: 10rem;
+  }
+  & > header > :is(button, a) {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  &:has([data-panel-side='right']) > header.pxl-panel {
+    padding-right: var(--session-corner);
+  }
+  & > header.pxl-panel:has(+ .session-command) {
+    padding-right: 0.5rem;
+  }
+  & .session-command {
+    padding-right: var(--session-corner);
+    position: relative;
+    z-index: 40;
+  }
+  /* The drag-and-drop container wraps the canvas and both drawers. */
+  & > div:has(> main) {
+    grid-column: 1 / -1;
+    position: relative;
+    min-height: 0;
+    border-top: 3px solid var(--pxl-edge);
+
+    & > aside {
+      top: 0.75rem;
+      bottom: 5.25rem;
+      max-width: 32vw;
+    }
+    & > [data-slot='card'] {
+      top: 0.75rem;
+      max-height: calc(100% - 6rem);
+    }
+    /* Leave room for the library when the GM opens fog controls. */
+    &:has([data-panel-side='right'][aria-expanded='true'])
+      > [data-slot='card'] {
+      right: calc(32vw + 1.5rem);
+    }
+  }
+  & [data-token-selection-toolbar],
+  & .editor-placement {
+    top: 0.75rem;
+    max-width: calc(100% - 1.5rem);
+  }
+  & [data-panel-side] {
+    top: 0.5rem;
+    z-index: 41;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted-foreground);
+    transition: background-color 100ms steps(2);
+  }
+  /* The shared editor positions toggles beside a resized panel using inline
+     offsets. In a session they stay at the ends of the header. */
+  & [data-panel-side='left'] {
+    left: 0.5rem !important;
+  }
+  & [data-panel-side='right'] {
+    right: 0.5rem !important;
+  }
+  & [data-panel-side]:is(:hover, [aria-expanded='true']) {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  & > footer button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+  & > footer button[aria-pressed='true'] {
+    box-shadow:
+      inset 0 -3px 0 var(--pxl-shade),
+      inset 0 2px 0 var(--pxl-highlight);
+  }
+  & > footer > .pxl-panel > div {
+    display: flex;
+    gap: 0.5rem;
+  }
+  @media (width < 80rem) {
+    &:has(> .session-command) {
+      grid-template-rows: auto auto minmax(0, 1fr);
+    }
+    & .session-command {
+      grid-column: 1 / -1;
+      min-height: 3.25rem;
+      padding-right: 0.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--popover);
+    }
+    & > header.pxl-panel:has(+ .session-command) {
+      padding-right: var(--session-corner);
+    }
+  }
+  @media (width < 40rem) {
+    --session-corner: 3.25rem;
+    & > header.pxl-panel {
+      gap: 0;
+      padding-inline-end: 0.25rem;
+    }
+    & > header > :is(button, a) {
+      min-width: 2.25rem;
+    }
+    & > header > span:first-of-type {
+      font-size: 0.9375rem;
+    }
+    & > header > time {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      translate: -50%;
+      max-width: calc(100% - 7rem);
+      font-size: 0.625rem;
+    }
+    & > header:has(time) {
+      padding-bottom: 0.75rem;
+    }
+  }
+}
+
+.pxl-masthead + main .session-entry {
+  min-height: calc(100svh - 3.5rem);
+}
+
+.session-entry {
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    color-mix(in srgb, var(--primary) 14%, transparent),
+    transparent 68%
+  );
+  & input {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+}
