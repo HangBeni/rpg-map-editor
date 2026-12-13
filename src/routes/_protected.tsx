@@ -30,7 +30,9 @@ export const Route = createFileRoute('/_protected')({
 });
 
 function RouteComponent() {
-  const screen = useLocation().pathname.startsWith('/session-screen/');
+  const { pathname } = useLocation();
+  const screen =
+    pathname.startsWith('/session-screen/') || pathname.startsWith('/map/');
   const { auth } = Route.useRouteContext();
   return (
     <div className='flex min-h-screen flex-col'>

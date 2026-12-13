@@ -23,6 +23,7 @@ import {
 import { cn } from '@/utils';
 import { getTileTextColor, getTileCategoryLabel } from '@/utils/tile-data';
 
+import { useEditorSidePanelClose } from '../editor/editor-sidebar';
 import { EmptyPanelText } from '../shared/empty-panel-text';
 import { ComplexTileManager } from './complex-tile-manager';
 import { TileEditorDialog } from './tile-editor-dialog';
@@ -128,6 +129,7 @@ export function TileLibraryContent({
           ] as const
       );
   }, [tiles, normalizedSearch, locale]);
+  const closeSheet = useEditorSidePanelClose();
   const selectedTileId = canPaint ? activeTileId : inspectedTileId;
   const selectedTile = tiles.find((tile) => tile.id === selectedTileId);
   const deletingTile = tiles.find((tile) => tile.id === deletingId);
@@ -229,7 +231,8 @@ export function TileLibraryContent({
               <EmptyPanelText>{t`Loading tiles…`}</EmptyPanelText>
             </div>
           ) : categories.length === 0 ? (
-            <div className='space-y-2 p-2'>
+            <div className='flex flex-col items-center gap-3 px-5 py-8 text-center'>
+              <Layers aria-hidden className='size-8 text-primary/70' />
               <EmptyPanelText>
                 {normalizedSearch
                   ? t`No tiles match your search.`
@@ -247,11 +250,14 @@ export function TileLibraryContent({
             </div>
           ) : (
             <div
-              className='grid auto-rows-[12.5cqw] grid-cols-8'
+              className='grid [--columns:5] @xs:[--columns:6] @sm:[--columns:8]'
               style={{
                 backgroundImage:
                   'linear-gradient(to right, transparent calc(100% - 1px), var(--border) 0), linear-gradient(to bottom, transparent calc(100% - 1px), var(--border) 0)',
-                backgroundSize: '12.5% calc(100cqw / 8)',
+                gridTemplateColumns: 'repeat(var(--columns), minmax(0, 1fr))',
+                gridAutoRows: 'calc(100cqw / var(--columns))',
+                backgroundSize:
+                  'calc(100% / var(--columns)) calc(100cqw / var(--columns))',
               }}>
               {categories.map(([category, options]) => (
                 <Fragment key={category}>
@@ -265,7 +271,10 @@ export function TileLibraryContent({
                       aria-label={`${tile.name}, ${tile.width} × ${tile.height}`}
                       aria-pressed={selectedTileId === tile.id}
                       title={`${tile.name}\n${getTileCategoryLabel(category)} · ${tile.width} × ${tile.height}${tile.createdBy !== auth?.user.id ? `\n${t`Shared with you`}` : ''}`}
-                      onClick={() => select(tile)}
+                      onClick={() => {
+                        select(tile);
+                        if (canPaint) closeSheet?.();
+                      }}
                       className={cn(
                         'relative min-w-0 overflow-hidden p-0.5 -outline-offset-2 hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-ring',
                         selectedTileId === tile.id && 'z-1 bg-primary/15'
@@ -376,17 +385,16 @@ export function TileLibraryContent({
         )}
         <div className='flex flex-wrap gap-2'>
           <Button
-            className='flex-1 border-input bg-background text-xs text-foreground hover:bg-accent'
+            className='min-h-10 flex-1 text-xs'
             size='sm'
             onClick={create}
             type='button'
-            variant='outline'
             disabled={formOpen}>
             <Plus className='size-3.5' />
             {t`Create tile`}
           </Button>
           <Button
-            className='flex-1 border-input bg-background text-xs text-foreground hover:bg-accent'
+            className='min-h-10 flex-1 border-input bg-background text-xs text-foreground hover:bg-accent'
             size='sm'
             type='button'
             variant='outline'

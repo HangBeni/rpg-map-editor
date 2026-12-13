@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { Image, Layers, Users } from 'lucide-react';
 
 import { MapBackgroundPanel } from '@/components/pages/map/tiles/map-background-panel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -32,10 +33,14 @@ export function DraggablesSidebar(
   }
 ) {
   const { t } = useLingui();
-  const baseTabs: { label: string; value: DraggablesSidebarTab }[] = [
-    { label: t`Visible tiles`, value: 'tiles' },
-    { label: t`Tokens`, value: 'tokens' },
-    { label: t`Background`, value: 'background' },
+  const baseTabs: {
+    label: string;
+    value: DraggablesSidebarTab;
+    icon: typeof Layers;
+  }[] = [
+    { label: t`Tiles`, value: 'tiles', icon: Layers },
+    { label: t`Tokens`, value: 'tokens', icon: Users },
+    { label: t`Background`, value: 'background', icon: Image },
   ];
 
   const {
@@ -53,6 +58,7 @@ export function DraggablesSidebar(
 
   return (
     <EditorSidePanel
+      docked={!playMode}
       onOpenChange={onOpenChange}
       open={open}
       side='right'
@@ -67,7 +73,15 @@ export function DraggablesSidebar(
           {baseTabs
             .filter((tab) => !playMode || tab.value === 'tokens')
             .map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value} className='h-11'>
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                className={
+                  playMode
+                    ? 'h-11'
+                    : 'h-14 flex-col gap-1 px-1 text-xs data-[state=active]:text-primary'
+                }>
+                {!playMode && <tab.icon aria-hidden />}
                 {tab.label}
               </TabsTrigger>
             ))}

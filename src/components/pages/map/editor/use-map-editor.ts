@@ -39,7 +39,6 @@ import type { DraggablesSidebarTab } from './draggables-library';
 
 export interface MapEditorProps {
   map?: MapWithChunks | undefined;
-  newMap?: boolean;
   playMode?: boolean;
   sessionId?: string;
   sessionControls?: ReactNode;
@@ -55,7 +54,6 @@ const ZOOM_STEP = 0.1;
 
 export function useMapEditor({
   map,
-  newMap = false,
   playMode = false,
   sessionShowTiles = false,
 }: MapEditorProps) {
@@ -107,7 +105,7 @@ export function useMapEditor({
   const { data, isPending, isError, isSuccess, refetch, isFetching } = useQuery(
     trpc.map.getChunks.queryOptions(chunkInput, {
       trpc: { abortOnUnmount: true },
-      enabled: !!map && !!viewportRange && !newMap && loadTiles,
+      enabled: !!map && !!viewportRange && loadTiles,
       placeholderData: keepPreviousData,
       staleTime: playMode ? 0 : Infinity,
       gcTime: 5 * 60 * 1000,
@@ -125,11 +123,17 @@ export function useMapEditor({
     (next: Parameters<typeof setTool>[0]) => {
       cancelGmPlacement();
       setTool(next);
-      if (next === 'brush') setTokenLibraryOpen(true);
     },
     [cancelGmPlacement]
   );
   const fog = useMapFog(map, changeTool);
+  const setLibraryOpen = (open: boolean) => {
+    if (!playMode && open && fog.open) {
+      if (fog.pending) return;
+      fog.toggle();
+    }
+    setTokenLibraryOpen(open);
+  };
   const [activeTileId, setActiveTileId] = useState<string | null>(null);
   const tileDefinitionsQuery = useQuery(
     trpc.tileDefinition.list.queryOptions(undefined, {
@@ -150,6 +154,15 @@ export function useMapEditor({
   const [pendingTokenTemplateId, setPendingTokenTemplateId] = useState<
     string | null
   >(null);
+  const selectToolbarTool = (next: EditorTool) => {
+    if (next === 'brush') {
+      if (fog.open && fog.pending) return;
+      setLibraryTab('tiles');
+      setLibraryOpen(true);
+    }
+    if (!playMode) setPendingTokenTemplateId(null);
+    changeTool(next);
+  };
   const canceledDrag = useRef(false);
 
   const dragHover = useMapDragHover();
@@ -172,7 +185,6 @@ export function useMapEditor({
     tokens: allTokens,
   } = useMapEditorData({
     map,
-    newMap,
     loadTokenLibrary: tokenLibraryOpen && activeLibraryTab === 'tokens',
   });
 
@@ -185,7 +197,7 @@ export function useMapEditor({
   );
 
   const { notes, notesByPosition, notesCollection } = useMapNotes({
-    mapId: newMap ? undefined : map?.id,
+    mapId: map?.id,
     accessRole: map?.accessRole,
   });
 
@@ -274,7 +286,7 @@ export function useMapEditor({
   });
   const tileLibraryProps = {
     activeTab: activeLibraryTab,
-    background: !newMap && map && canWrite ? { map } : undefined,
+    background: map && canWrite ? { map } : undefined,
     canPlaceToken,
     canPaint: canWrite,
     isPainting: tool === 'brush',
@@ -296,7 +308,7 @@ export function useMapEditor({
       ]);
     },
     onDeleteTile: handleDeleteTile,
-    onOpenChange: setTokenLibraryOpen,
+    onOpenChange: setLibraryOpen,
     onSelectTile: handleSelectTile,
     onSelectTokenTemplate: (templateId: string) => {
       gmHelpers.cancel();
@@ -481,6 +493,7 @@ export function useMapEditor({
     tool,
     setTool,
     changeTool,
+    selectToolbarTool,
     fog,
     activeTile,
     disableTokenDrag,

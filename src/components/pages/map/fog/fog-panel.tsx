@@ -57,7 +57,7 @@ export function FogPanel({
     <Card
       data-token-drag-cancel-zone='true'
       aria-label={t`Fog of war`}
-      className='absolute top-28 right-3 z-40 max-h-[calc(100svh-15rem)] w-72 max-w-[calc(100vw-1.5rem)] gap-2 overflow-hidden rounded-lg py-2 shadow-lg [&_button]:active:opacity-80 [&_button]:disabled:cursor-not-allowed'>
+      className='editor-fog absolute top-28 right-3 z-40 max-h-[calc(100svh-15rem)] w-72 max-w-[calc(100vw-1.5rem)] gap-2 overflow-hidden rounded-lg py-2 shadow-lg [&_button]:active:opacity-80 [&_button]:disabled:cursor-not-allowed'>
       <div className='flex shrink-0 items-center gap-2 border-b px-3 py-2'>
         <CloudFog className='size-4 text-muted-foreground' />
         <h2 className='min-w-0 flex-1 text-sm font-semibold'>{t`Fog of war`}</h2>

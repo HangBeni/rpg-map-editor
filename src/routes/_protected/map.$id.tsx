@@ -2,9 +2,10 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { preloadMapEditorCollections } from '@/collections/map-editor';
 import { CollectionSyncStatus } from '@/components/collection-sync-status';
-import MapEditor from '@/components/pages/map/editor';
+import { NewMapShell } from '@/components/pages/map/editor/new-map-shell';
 import { ExistingMapEditor } from '@/components/pages/map/existing-map-editor';
 import { useCollectionSync } from '@/hooks/use-collection-sync';
+import '@/styles/map-editor.css';
 
 export const Route = createFileRoute('/_protected/map/$id')({
   beforeLoad: async ({
@@ -64,7 +65,7 @@ function RouteComponent() {
   return (
     <>
       <CollectionSyncStatus state={sync} />
-      {newMap ? <MapEditor newMap /> : <ExistingMapEditor id={id} />}
+      {newMap ? <NewMapShell /> : <ExistingMapEditor id={id} />}
     </>
   );
 }

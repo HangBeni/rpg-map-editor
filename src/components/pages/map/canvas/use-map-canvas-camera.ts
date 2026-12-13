@@ -177,15 +177,22 @@ export function useMapCanvasCamera({
     const element = viewportRef.current;
     if (!element) return;
     const resize = new ResizeObserver(([entry]) => {
-      if (entry)
-        setViewport({
-          width: entry.contentRect.width,
-          height: entry.contentRect.height,
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      const previous = renderedViewRef.current;
+      // Keep the same cell in the center while the editor drawers resize.
+      if (map.kind === 'saved' && previous.width && previous.height) {
+        const { camera } = stateRef.current;
+        moveCamera({
+          x: camera.x + (width - previous.width) / 2,
+          y: camera.y + (height - previous.height) / 2,
         });
+      }
+      setViewport({ width, height });
     });
     resize.observe(element);
     return () => resize.disconnect();
-  }, []);
+  }, [map.kind, moveCamera]);
   useLayoutEffect(() => {
     if (zoom !== previousZoom.current)
       zoomAt(zoom, { x: viewport.width / 2, y: viewport.height / 2 });

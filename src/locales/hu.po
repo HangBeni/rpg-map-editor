@@ -303,6 +303,9 @@ msgstr "A körvonalnak cellákat kell tartalmaznia"
 msgid "An unexpected error occurred"
 msgstr "Váratlan hiba történt"
 
+msgid "Anyone signed in can find this map."
+msgstr "A térképet minden bejelentkezett felhasználó megtalálhatja."
+
 msgid "API key copied to clipboard"
 msgstr "API kulcs a vágólapra másolva"
 
@@ -2056,6 +2059,9 @@ msgstr "Készlet"
 msgid "One or more users no longer exist"
 msgstr "Egy vagy több felhasználó már nem létezik"
 
+msgid "Only you and people you invite can see this map."
+msgstr "A térképet csak te és a meghívottak láthatjátok."
+
 msgid "Only JPEG, PNG, and WebP images are supported"
 msgstr "Csak JPEG, PNG és WebP képek támogatottak"
 
@@ -2344,9 +2350,6 @@ msgstr "Elemjegyzék nyomtatása"
 
 msgid "Private"
 msgstr "Privát"
-
-msgid "Private ( Share later )"
-msgstr "Privát ( oszd meg később )"
 
 msgid "Private to GMs. Reveal content using the player presentation actions."
 msgstr "Csak a GM-ek számára látható. A tartalmat a bemutató műveleteivel jelenítheted meg a játékosoknak."
@@ -2852,9 +2855,6 @@ msgstr "Új játék indítása"
 
 msgid "Set scale for dimensions."
 msgstr "A méretekhez állítsd be a léptéket."
-
-msgid "Set up a new map"
-msgstr "Új térkép beállítása"
 
 msgid "Settings"
 msgstr "Beállítások"
