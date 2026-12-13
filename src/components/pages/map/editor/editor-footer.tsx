@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import {
   Blocks,
   CloudFog,
@@ -12,13 +12,18 @@ import {
   MousePointer2,
   NotebookTabs,
   Paintbrush,
+  Redo2,
   RotateCw,
   ScrollText,
+  SlidersHorizontal,
   Undo2,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { useState } from 'react';
 
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import {
@@ -29,14 +34,9 @@ import {
 import { Separator } from '@/components/ui/separator';
 import type { EditorTool } from '@/utils/editor-types';
 
-import { CloneButton } from '../shared/clone-button';
-import { SharePopover } from '../shared/share-popover';
-
 export function EditorToolbar({
   playMode = false,
   onOpenBuildPlan,
-  showMapShare = true,
-  showClone = true,
   showTileToggle = true,
   tileToggleDisabled = false,
   canEditTiles,
@@ -72,8 +72,6 @@ export function EditorToolbar({
 }: {
   playMode?: boolean;
   onOpenBuildPlan?: () => void;
-  showMapShare?: boolean;
-  showClone?: boolean;
   showTileToggle?: boolean;
   tileToggleDisabled?: boolean;
   canEditTiles?: boolean;
@@ -107,157 +105,14 @@ export function EditorToolbar({
   onToggleNavHints?: () => void;
   zoom?: number;
 }) {
+  const { t } = useLingui();
+  const [moreOpen, setMoreOpen] = useState(false);
   if (!mapId) return null;
 
   const fitButton = (
     <IconButton label={t`Fit map`} onClick={onFit}>
       <Expand />
     </IconButton>
-  );
-
-  const quickTool = (
-    <>
-      <IconButton
-        active={tool === 'pan'}
-        label={tool === 'pan' ? t`Select` : t`Pan`}
-        onClick={() => onToolChange?.(tool === 'pan' ? 'select' : 'pan')}>
-        {tool === 'pan' ? <MousePointer2 /> : <Hand />}
-      </IconButton>
-      {!playMode && (
-        <>
-          <IconButton disabled={!canUndo} label={t`Undo`} onClick={onUndo}>
-            <Undo2 />
-          </IconButton>
-          <IconButton disabled={!canRedo} label={t`Redo`} onClick={onRedo}>
-            <Undo2 className='scale-x-[-1]' />
-          </IconButton>
-        </>
-      )}
-    </>
-  );
-
-  const quickActions = (
-    <>
-      {canManageFog && (
-        <IconButton
-          label={t`Fog of war`}
-          active={fogOpen}
-          disabled={fogDisabled}
-          onClick={onToggleFog}>
-          <CloudFog />
-        </IconButton>
-      )}
-      {canManageHelpers && (
-        <IconButton
-          active={placingHelper}
-          label={t`Place GM note`}
-          onClick={onToggleHelper}>
-          <ScrollText />
-        </IconButton>
-      )}
-      {fitButton}
-    </>
-  );
-
-  const hasMenuTools = !!onOpenBuildPlan || !playMode;
-
-  const menuToolButtons = (
-    <>
-      {onOpenBuildPlan && (
-        <IconButton label={t`Bill of materials`} onClick={onOpenBuildPlan}>
-          <Blocks />
-        </IconButton>
-      )}
-      {!playMode && (
-        <>
-          <IconButton
-            active={tool === 'brush'}
-            disabled={!canEditTiles}
-            label={t`Paint tiles`}
-            onClick={() => onToolChange?.('brush')}>
-            <Paintbrush />
-          </IconButton>
-          <IconButton
-            active={tool === 'erase'}
-            disabled={!canEditTiles}
-            label={t`Erase tiles`}
-            onClick={() => onToolChange?.('erase')}>
-            <Eraser />
-          </IconButton>
-        </>
-      )}
-    </>
-  );
-
-  const toolButtons = (
-    <>
-      <IconButton
-        active={tool === 'select'}
-        label={t`Select`}
-        onClick={() => onToolChange?.('select')}>
-        <MousePointer2 />
-      </IconButton>
-      <IconButton
-        active={tool === 'pan'}
-        label={t`Pan`}
-        onClick={() => onToolChange?.('pan')}>
-        <Hand />
-      </IconButton>
-      {canManageFog && (
-        <IconButton
-          label={t`Fog of war`}
-          active={fogOpen}
-          disabled={fogDisabled}
-          onClick={onToggleFog}>
-          <CloudFog />
-        </IconButton>
-      )}
-      {onOpenBuildPlan && (
-        <IconButton label={t`Bill of materials`} onClick={onOpenBuildPlan}>
-          <Blocks />
-        </IconButton>
-      )}
-      {canManageHelpers && (
-        <IconButton
-          active={placingHelper}
-          label={t`Place GM note`}
-          onClick={onToggleHelper}>
-          <ScrollText />
-        </IconButton>
-      )}
-      {!playMode && (
-        <>
-          <IconButton
-            active={tool === 'brush'}
-            disabled={!canEditTiles}
-            label={t`Paint tiles`}
-            onClick={() => onToolChange?.('brush')}>
-            <Paintbrush />
-          </IconButton>
-          {onRotateTile && (
-            <IconButton
-              active={!!tileRotation}
-              label={`${t`Rotate tile`} (Shift+R)`}
-              onClick={onRotateTile}>
-              <RotateCw />
-            </IconButton>
-          )}
-          <IconButton
-            active={tool === 'erase'}
-            disabled={!canEditTiles}
-            label={t`Erase tiles`}
-            onClick={() => onToolChange?.('erase')}>
-            <Eraser />
-          </IconButton>
-          <IconButton disabled={!canUndo} label={t`Undo`} onClick={onUndo}>
-            <Undo2 />
-          </IconButton>
-          <IconButton disabled={!canRedo} label={t`Redo`} onClick={onRedo}>
-            <Undo2 className='scale-x-[-1]' />
-          </IconButton>
-        </>
-      )}
-    </>
   );
 
   const viewButtons = (includeFit: boolean) => (
@@ -310,82 +165,225 @@ export function EditorToolbar({
     </>
   );
 
-  return (
-    <footer
-      data-token-drag-cancel-zone='true'
-      className='pointer-events-none absolute inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-end justify-center gap-2 p-1'>
-      <div className='pxl-panel pointer-events-auto flex shrink-0 items-center justify-center gap-1 rounded-xl border border-border bg-popover p-1 shadow-lg sm:hidden [&_button]:h-11 [&_button]:min-w-10'>
-        <div className='grid w-full grid-cols-[1fr_auto_1fr] items-center'>
-          <div className='flex items-center gap-0.5 pl-0.5'>{quickTool}</div>
+  const selectAndPan = (
+    <>
+      <IconButton
+        active={tool === 'select'}
+        label={t`Select`}
+        onClick={() => onToolChange?.('select')}>
+        <MousePointer2 />
+      </IconButton>
+      <IconButton
+        active={tool === 'pan'}
+        label={t`Pan`}
+        onClick={() => onToolChange?.('pan')}>
+        <Hand />
+      </IconButton>
+    </>
+  );
+  const fogButton = canManageFog && (
+    <IconButton
+      label={t`Fog of war`}
+      active={fogOpen}
+      disabled={fogDisabled}
+      onClick={() => {
+        setMoreOpen(false);
+        onToggleFog?.();
+      }}>
+      <CloudFog />
+    </IconButton>
+  );
+  const noteButton = canManageHelpers && (
+    <IconButton
+      active={placingHelper}
+      label={t`Place GM note`}
+      onClick={() => {
+        setMoreOpen(false);
+        onToggleHelper?.();
+      }}>
+      <ScrollText />
+    </IconButton>
+  );
+  const planButton = onOpenBuildPlan && (
+    <IconButton
+      label={t`Bill of materials`}
+      onClick={() => {
+        setMoreOpen(false);
+        onOpenBuildPlan();
+      }}>
+      <Blocks />
+    </IconButton>
+  );
+  const hints = showNavHints && (
+    <div className='pointer-events-none absolute inset-x-0 bottom-full mb-2 flex justify-center px-3'>
+      <div className='pxl-panel px-3 py-1.5 text-center text-xs text-muted-foreground'>
+        {t`Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel`}
+      </div>
+    </div>
+  );
+
+  if (playMode) {
+    return (
+      <footer
+        data-token-drag-cancel-zone='true'
+        className='pointer-events-none absolute inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-end justify-center gap-2 p-1'>
+        <div className='pxl-panel pointer-events-auto flex shrink-0 items-center gap-1 p-1 sm:hidden [&_button]:h-11 [&_button]:min-w-10'>
+          <IconButton
+            active={tool === 'pan'}
+            label={tool === 'pan' ? t`Select` : t`Pan`}
+            onClick={() => onToolChange?.(tool === 'pan' ? 'select' : 'pan')}>
+            {tool === 'pan' ? <MousePointer2 /> : <Hand />}
+          </IconButton>
           <Popover>
             <PopoverTrigger asChild>
-              <Button
-                aria-label={t`Map tools`}
-                className='bg-transparent text-muted-foreground hover:text-accent-foreground'
-                size='icon'
-                variant='ghost'>
+              <Button aria-label={t`Map tools`} size='icon' variant='ghost'>
                 <Menu />
               </Button>
             </PopoverTrigger>
             <PopoverContent
-              align='center'
               side='top'
               sideOffset={8}
-              className='flex flex-col gap-1 p-3 sm:hidden'>
-              {hasMenuTools ? (
-                <>
-                  <div className='grid grid-cols-3 place-items-center gap-1'>
-                    {menuToolButtons}
-                  </div>
-                  <Separator className='bg-border' />
-                </>
-              ) : null}
-              <div className='grid grid-cols-4 place-items-center gap-1'>
-                {viewButtons(false)}
-              </div>
-              {(showMapShare || showClone) && (
-                <>
-                  <Separator className='bg-border' />
-                  <div className='flex justify-center gap-1'>
-                    {showClone && <CloneButton mapId={mapId} />}
-                    {showMapShare && <SharePopover mapId={mapId} />}
-                  </div>
-                </>
-              )}
+              className='grid grid-cols-4 place-items-center gap-1 p-3 sm:hidden'>
+              {planButton}
+              {viewButtons(false)}
             </PopoverContent>
           </Popover>
-          <div className='flex items-center justify-end gap-0.5 pr-0.5'>
-            {quickActions}
+          {fogButton}
+          {noteButton}
+          {fitButton}
+        </div>
+        <div className='pointer-events-auto hidden flex-wrap items-end justify-between gap-4 sm:flex [&_button]:h-7 [&_svg]:size-4'>
+          <div
+            className='pxl-panel flex max-w-full shrink-0 flex-wrap items-center justify-center gap-1 p-1'
+            role='toolbar'
+            aria-label={t`Map tools`}>
+            {selectAndPan}
+            {fogButton}
+            {planButton}
+            {noteButton}
+          </div>
+          <div
+            className='pxl-panel flex max-w-full shrink-0 flex-wrap items-center justify-center gap-1 p-1'
+            role='toolbar'
+            aria-label={t`Map view`}>
+            {viewButtons(true)}
           </div>
         </div>
-      </div>
-      <div className='pointer-events-auto hidden flex-wrap items-end justify-between gap-4 sm:flex [&_button]:h-7 [&_svg]:size-4'>
-        <div
-          className='pxl-panel flex max-w-full shrink-0 flex-wrap items-center justify-center gap-1 rounded-xl border border-border bg-popover p-1 shadow-lg'
-          role='toolbar'
-          aria-label={t`Map tools`}>
-          {toolButtons}
-        </div>
-        <div
-          className='pxl-panel flex max-w-full shrink-0 flex-wrap items-center justify-center gap-1 rounded-xl border border-border bg-popover p-1 shadow-lg'
-          role='toolbar'
-          aria-label={t`Map view`}>
-          {viewButtons(true)}
-        </div>
-        {(showMapShare || showClone) && (
-          <div className='pxl-panel flex shrink-0 items-center gap-1 rounded-xl border border-border bg-popover p-1 shadow-lg'>
-            {showClone && <CloneButton mapId={mapId} />}
-            {showMapShare && <SharePopover mapId={mapId} />}
-          </div>
+        {hints}
+      </footer>
+    );
+  }
+
+  const rotateButton = onRotateTile && (
+    <IconButton
+      active={!!tileRotation}
+      label={t`Rotate tile`}
+      onClick={onRotateTile}>
+      <RotateCw />
+    </IconButton>
+  );
+  const redoButton = (
+    <IconButton disabled={!canRedo} label={t`Redo`} onClick={onRedo}>
+      <Redo2 />
+    </IconButton>
+  );
+  return (
+    <footer
+      data-token-drag-cancel-zone='true'
+      className='editor-dock relative z-40 flex shrink-0 items-center justify-evenly gap-1 border-t-2 border-(--pxl-edge) bg-sidebar px-1 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:justify-between sm:px-2 md:px-4'>
+      <div
+        role='group'
+        aria-label={t`Map tools`}
+        className='editor-tools flex items-center gap-0.5 sm:gap-1'>
+        {selectAndPan}
+        {canEditTiles && (
+          <>
+            <Separator orientation='vertical' className='mx-1 h-6! sm:mx-2' />
+            <IconButton
+              active={tool === 'brush'}
+              label={t`Paint tiles`}
+              onClick={() => onToolChange?.('brush')}>
+              <Paintbrush />
+            </IconButton>
+            <IconButton
+              active={tool === 'erase'}
+              label={t`Erase tiles`}
+              onClick={() => onToolChange?.('erase')}>
+              <Eraser />
+            </IconButton>
+          </>
         )}
-      </div>
-      {showNavHints && (
-        <div className='pointer-events-none absolute inset-x-0 bottom-full mb-1 flex justify-center'>
-          <div className='pxl-panel rounded-lg border border-border bg-popover px-3 py-1.5 text-xs text-muted-foreground shadow-lg'>
-            {t`Space+Drag: pan · Scroll: zoom · Shift+R: rotate tile · Esc: cancel`}
-          </div>
+        <div className='hidden items-center gap-1 sm:flex'>
+          {rotateButton}
+          {canManageFog && (
+            <Separator orientation='vertical' className='mx-2 h-6!' />
+          )}
+          {fogButton}
+          {noteButton}
+          {planButton}
         </div>
-      )}
+      </div>
+      <div className='flex items-center gap-0.5 sm:gap-1'>
+        <IconButton disabled={!canUndo} label={t`Undo`} onClick={onUndo}>
+          <Undo2 />
+        </IconButton>
+        <div className='hidden sm:flex'>{redoButton}</div>
+      </div>
+      <div
+        role='group'
+        aria-label={t`Map view`}
+        className='hidden items-center gap-1 lg:flex'>
+        {viewButtons(true)}
+      </div>
+      <div className='flex items-center gap-1 lg:hidden'>
+        <div className='hidden min-[360px]:flex'>{fitButton}</div>
+        <Popover open={moreOpen} onOpenChange={setMoreOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              type='button'
+              aria-label={t`Map tools`}
+              size='icon'
+              variant='ghost'
+              className='bg-transparent text-muted-foreground aria-expanded:bg-primary aria-expanded:text-primary-foreground'>
+              <SlidersHorizontal />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            side='top'
+            align='end'
+            sideOffset={12}
+            aria-label={t`Map tools`}
+            onOpenAutoFocus={(event) => {
+              if (event.target instanceof HTMLElement) {
+                event.preventDefault();
+                event.target.focus();
+              }
+            }}
+            className='editor-dock w-88 space-y-3 p-3 lg:hidden'>
+            <div className='space-y-2 sm:hidden'>
+              <h2 className='text-sm'>{t`Map tools`}</h2>
+              <div className='editor-actions grid grid-cols-2 gap-1'>
+                {redoButton}
+                {rotateButton}
+                {fogButton}
+                {noteButton}
+                {planButton}
+              </div>
+              <Separator />
+            </div>
+            <h2 className='text-sm'>{t`Map view`}</h2>
+            <div className='grid grid-cols-4 place-items-center gap-1'>
+              {viewButtons(false)}
+              <div className='min-[360px]:hidden'>{fitButton}</div>
+            </div>
+            <div className='flex items-center justify-end gap-2 border-t pt-2 sm:hidden'>
+              <LanguageSwitcher />
+              <ThemeSwitcher />
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+      {hints}
     </footer>
   );
 }

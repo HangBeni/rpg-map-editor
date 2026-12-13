@@ -303,6 +303,9 @@ msgstr "A körvonalnak cellákat kell tartalmaznia"
 msgid "An unexpected error occurred"
 msgstr "Váratlan hiba történt"
 
+msgid "Anyone signed in can find this map."
+msgstr "A térképet minden bejelentkezett felhasználó megtalálhatja."
+
 msgid "API key copied to clipboard"
 msgstr "API kulcs a vágólapra másolva"
 
@@ -1222,6 +1225,9 @@ msgstr "kitölti az Y tengelyt"
 msgid "Filter by tags"
 msgstr "Szűrés címkék szerint"
 
+msgid "Filters"
+msgstr "Szűrők"
+
 msgid "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
 msgstr "Írd be a felhasználóneved, teljes neved vagy e-mail-címed a fiókod megtalálásához, majd állíts be egy új jelszót. A meglévő munkameneteid ki lesznek jelentkeztetve."
 
@@ -1286,6 +1292,9 @@ msgstr "A teljes képernyő nem érhető el"
 
 msgid "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
 msgstr "A játékmester privát jegyzeteket tűzhet közvetlenül a térképre. Minden jegyzet egy rácspontban lévő jelölő, saját szöveggel és opcionális médiafájlokkal, amelyet csak a játékmester lát. Olyan, mint a mesélői paravánra ragasztott cetli: emlékeztethet az őrségváltásra, egy rejtett ajtóra, vagy egy történetszálra, ami akkor indul, amikor a csapat belép a szobába."
+
+msgid "Game table"
+msgstr "Játékasztal"
 
 msgid "Give this media a name you can find later"
 msgstr "Adj a fájlnak egy könnyen megtalálható nevet"
@@ -2053,6 +2062,9 @@ msgstr "Készlet"
 msgid "One or more users no longer exist"
 msgstr "Egy vagy több felhasználó már nem létezik"
 
+msgid "Only you and people you invite can see this map."
+msgstr "A térképet csak te és a meghívottak láthatjátok."
+
 msgid "Only JPEG, PNG, and WebP images are supported"
 msgstr "Csak JPEG, PNG és WebP képek támogatottak"
 
@@ -2125,6 +2137,9 @@ msgstr "Térkép megnyitása"
 
 msgid "Open token"
 msgstr "Token megnyitása"
+
+msgid "Opening a map changes only your view."
+msgstr "A megnyitott térképet egyelőre csak te látod."
 
 msgid "Optional name"
 msgstr "Opcionális név"
@@ -2299,6 +2314,9 @@ msgstr "Játékosoknak szóló bemutató vezérlői"
 msgid "Player-safe alt text"
 msgstr "Játékosoknak megjeleníthető képleírás"
 
+msgid "Players see {sharedMapName}"
+msgstr "A játékosok térképe: {sharedMapName}"
+
 msgid "Players will see this excerpt:"
 msgstr "A játékosok ezt a részletet fogják látni:"
 
@@ -2341,9 +2359,6 @@ msgstr "Elemjegyzék nyomtatása"
 
 msgid "Private"
 msgstr "Privát"
-
-msgid "Private ( Share later )"
-msgstr "Privát ( oszd meg később )"
 
 msgid "Private to GMs. Reveal content using the player presentation actions."
 msgstr "Csak a GM-ek számára látható. A tartalmat a bemutató műveleteivel jelenítheted meg a játékosoknak."
@@ -2805,6 +2820,9 @@ msgstr "Munkamenet hangja"
 msgid "Session audio volume"
 msgstr "Munkamenet hangereje"
 
+msgid "Session controls"
+msgstr "Munkamenet vezérlése"
+
 msgid "Session deleted"
 msgstr "A munkamenet törölve"
 
@@ -2849,9 +2867,6 @@ msgstr "Új játék indítása"
 
 msgid "Set scale for dimensions."
 msgstr "A méretekhez állítsd be a léptéket."
-
-msgid "Set up a new map"
-msgstr "Új térkép beállítása"
 
 msgid "Settings"
 msgstr "Beállítások"
@@ -2928,6 +2943,9 @@ msgstr "Kijelölés megjelenítése a játékosoknak"
 msgid "Show session controls"
 msgstr "Munkamenet vezérlők megjelenítése"
 
+msgid "Show to players"
+msgstr "Mutasd a játékosoknak"
+
 msgid "Show tiles"
 msgstr "Lapkák megjelenítése"
 
@@ -2984,6 +3002,9 @@ msgstr "Valaki éppen szerkeszti ezt a karakterlapot. A módosítások zárolva 
 
 msgid "Something went wrong while loading."
 msgstr "Hiba történt a betöltés során."
+
+msgid "Sort by"
+msgstr "Rendezés"
 
 msgid "Source map"
 msgstr "Forrástérkép"
@@ -3577,6 +3598,9 @@ msgstr "A felhasználónéved az egyedi azonosító, amellyel bejelentkezel."
 
 msgid "Your verification link:"
 msgstr "Az ellenőrzési linked:"
+
+msgid "Your view"
+msgstr "Saját nézet"
 
 msgid "Your world, ready to explore."
 msgstr "A világod, felfedezésre várva."

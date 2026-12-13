@@ -389,7 +389,7 @@ export function EditorSidebarContent({
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
       <ScrollArea className={cn('min-h-0 flex-1', scrollAreaClassName)}>
-        <div className='mt-7 space-y-2 p-2 sm:mt-0'>
+        <div className={cn('space-y-2 p-2', sessionId && 'mt-7 sm:mt-0')}>
           <Accordion
             className='space-y-2'
             defaultValue={['shared-with', 'notes', 'gm-notes', 'tokens']}
@@ -507,6 +507,7 @@ export function UserSideBar(
 
   return (
     <EditorSidePanel
+      docked={!props.sessionId}
       side='left'
       storageKey='map_editor_left_user_panel_open'
       title={t`Details`}

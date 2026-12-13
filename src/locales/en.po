@@ -319,6 +319,9 @@ msgstr "An outline needs occupied cells"
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
 
+msgid "Anyone signed in can find this map."
+msgstr "Anyone signed in can find this map."
+
 msgid "API key copied to clipboard"
 msgstr "API key copied to clipboard"
 
@@ -1238,6 +1241,9 @@ msgstr "fills Y"
 msgid "Filter by tags"
 msgstr "Filter by tags"
 
+msgid "Filters"
+msgstr "Filters"
+
 msgid "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
 msgstr "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
 
@@ -1302,6 +1308,9 @@ msgstr "Fullscreen unavailable"
 
 msgid "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
 msgstr "Game masters can pin private notes directly onto the map. Each note is a marker at a grid position with its own text and optional media, visible only to the GM. It is the digital version of the sticky note on the screen: a reminder about a guard rotation, a hidden door, or a plot hook that fires when the party reaches a room."
+
+msgid "Game table"
+msgstr "Game table"
 
 msgid "Give this media a name you can find later"
 msgstr "Give this media a name you can find later"
@@ -2069,6 +2078,9 @@ msgstr "On hand"
 msgid "One or more users no longer exist"
 msgstr "One or more users no longer exist"
 
+msgid "Only you and people you invite can see this map."
+msgstr "Only you and people you invite can see this map."
+
 msgid "Only JPEG, PNG, and WebP images are supported"
 msgstr "Only JPEG, PNG, and WebP images are supported"
 
@@ -2141,6 +2153,9 @@ msgstr "Open map"
 
 msgid "Open token"
 msgstr "Open token"
+
+msgid "Opening a map changes only your view."
+msgstr "Opening a map changes only your view."
 
 msgid "Optional name"
 msgstr "Optional name"
@@ -2315,6 +2330,9 @@ msgstr "Player presentation controls"
 msgid "Player-safe alt text"
 msgstr "Player-safe alt text"
 
+msgid "Players see {sharedMapName}"
+msgstr "Players see {sharedMapName}"
+
 msgid "Players will see this excerpt:"
 msgstr "Players will see this excerpt:"
 
@@ -2357,9 +2375,6 @@ msgstr "Print parts list"
 
 msgid "Private"
 msgstr "Private"
-
-msgid "Private ( Share later )"
-msgstr "Private ( Share later )"
 
 msgid "Private to GMs. Reveal content using the player presentation actions."
 msgstr "Private to GMs. Reveal content using the player presentation actions."
@@ -2821,6 +2836,9 @@ msgstr "Session audio"
 msgid "Session audio volume"
 msgstr "Session audio volume"
 
+msgid "Session controls"
+msgstr "Session controls"
+
 msgid "Session deleted"
 msgstr "Session deleted"
 
@@ -2865,9 +2883,6 @@ msgstr "Set new session"
 
 msgid "Set scale for dimensions."
 msgstr "Set scale for dimensions."
-
-msgid "Set up a new map"
-msgstr "Set up a new map"
 
 msgid "Settings"
 msgstr "Settings"
@@ -2944,6 +2959,9 @@ msgstr "Show selection to players"
 msgid "Show session controls"
 msgstr "Show session controls"
 
+msgid "Show to players"
+msgstr "Show to players"
+
 msgid "Show tiles"
 msgstr "Show tiles"
 
@@ -3000,6 +3018,9 @@ msgstr "Someone is editing this sheet. Changes are locked."
 
 msgid "Something went wrong while loading."
 msgstr "Something went wrong while loading."
+
+msgid "Sort by"
+msgstr "Sort by"
 
 msgid "Source map"
 msgstr "Source map"
@@ -3593,6 +3614,9 @@ msgstr "Your username is the unique handle you sign in with."
 
 msgid "Your verification link:"
 msgstr "Your verification link:"
+
+msgid "Your view"
+msgstr "Your view"
 
 msgid "Your world, ready to explore."
 msgstr "Your world, ready to explore."

@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { parse } from 'cookie-es';
 import {
   PanelLeftClose,
@@ -129,13 +129,17 @@ function useStoredPanelOpen(storageKey: string) {
 
 function EditorPanelToggle({
   buttonRef,
+  docked,
   label,
+  title,
   onOpenChange,
   open,
   side,
   widthRem,
 }: {
   buttonRef?: React.Ref<HTMLButtonElement>;
+  docked: boolean;
+  title: string;
   label: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
@@ -153,20 +157,32 @@ function EditorPanelToggle({
   const offset = open ? `calc(${widthRem}rem + 1rem)` : '0.75rem';
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
+      <TooltipTrigger asChild data-panel-side={side} aria-expanded={open}>
         <Button
           ref={buttonRef}
-          aria-label={label}
-          className='fixed top-3 z-60 size-11 border border-input bg-popover text-foreground shadow-lg transition-[left,right,background-color,color,border-color] hover:border-ring hover:bg-accent hover:text-foreground'
-          style={side === 'left' ? { left: offset } : { right: offset }}
+          aria-label={docked ? title : label}
+          aria-expanded={open}
+          data-token-drag-cancel-zone='true'
+          className={
+            docked
+              ? cn(
+                  'fixed top-1.5 z-40 size-11 bg-transparent px-0 font-semibold text-muted-foreground hover:text-foreground aria-expanded:bg-primary aria-expanded:text-primary-foreground lg:top-2 lg:h-10 lg:w-28',
+                  side === 'left' ? 'left-13 sm:left-16' : 'right-1 sm:right-3'
+                )
+              : 'fixed top-3 z-60 size-11 border border-input bg-popover text-foreground shadow-lg transition-[left,right,background-color,color,border-color] hover:border-ring hover:bg-accent hover:text-foreground'
+          }
+          style={docked ? undefined : { [side]: offset }}
           onClick={() => onOpenChange(!open)}
           size='icon'
           type='button'
-          variant='outline'>
+          variant={docked ? 'ghost' : 'outline'}>
           <Icon className='size-4' />
+          {docked && <span className='hidden lg:inline'>{title}</span>}
         </Button>
       </TooltipTrigger>
-      <TooltipContent side={side === 'left' ? 'right' : 'left'}>
+      <TooltipContent
+        className={docked ? 'max-sm:hidden' : undefined}
+        side={side === 'left' ? 'right' : 'left'}>
         {label}
       </TooltipContent>
     </Tooltip>
@@ -210,7 +226,7 @@ function PanelResizeHandle({
     <div
       aria-hidden
       className={cn(
-        'absolute inset-y-0 z-10 w-3 cursor-col-resize touch-none',
+        'editor-resize absolute inset-y-0 z-10 w-3 cursor-col-resize touch-none',
         side === 'left' ? 'right-0' : 'left-0'
       )}
       onPointerDown={handlePointerDown}
@@ -243,6 +259,7 @@ function EditorSheetCloseButton({
 }
 export function EditorSidePanel({
   children,
+  docked,
   onOpenChange,
   open: controlledOpen,
   side,
@@ -251,6 +268,7 @@ export function EditorSidePanel({
   widthClassName,
 }: {
   children: React.ReactNode;
+  docked: boolean;
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
   side: EditorPanelSide;
@@ -258,6 +276,7 @@ export function EditorSidePanel({
   title: string;
   widthClassName: string;
 }) {
+  const { t } = useLingui();
   const {
     isSheet,
     open: storedOpen,
@@ -288,13 +307,13 @@ export function EditorSidePanel({
       );
       widthRef.current = clamped;
       if (asideRef.current) asideRef.current.style.width = `${clamped}rem`;
-      if (toggleRef.current) {
+      if (!docked && toggleRef.current) {
         const offset = open ? `calc(${clamped}rem + 1rem)` : '0.75rem';
         if (side === 'left') toggleRef.current.style.left = offset;
         else toggleRef.current.style.right = offset;
       }
     },
-    [side, open]
+    [docked, side, open]
   );
   const handleResizeEnd = React.useCallback(() => {
     setWidthRem(widthRef.current);
@@ -324,6 +343,8 @@ export function EditorSidePanel({
         {(!isSheet || !open) && (
           <EditorPanelToggle
             buttonRef={toggleRef}
+            docked={docked}
+            title={title}
             label={label}
             onOpenChange={setOpen}
             open={open}
@@ -336,9 +357,22 @@ export function EditorSidePanel({
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetContent
               data-token-drag-cancel-zone='true'
+              data-editor-sheet={docked || undefined}
               className='w-[min(22rem,calc(100vw-1.5rem))] gap-0 border-border bg-popover p-0 text-foreground [&>button]:hidden'
               side={side}
-              showCloseButton={false}>
+              showCloseButton={false}
+              onOpenAutoFocus={(event) => {
+                if (docked && event.target instanceof HTMLElement) {
+                  event.preventDefault();
+                  event.target.focus();
+                }
+              }}
+              onCloseAutoFocus={(event) => {
+                if (docked && toggleRef.current) {
+                  event.preventDefault();
+                  toggleRef.current.focus();
+                }
+              }}>
               <SheetHeader className='flex h-12 shrink-0 flex-row items-center justify-between border-b border-border px-3 py-0'>
                 <SheetTitle className='text-sm font-semibold text-foreground'>
                   {title}
@@ -358,14 +392,27 @@ export function EditorSidePanel({
           open && (
             <aside
               ref={asideRef}
+              aria-label={title}
               data-token-drag-cancel-zone='true'
               className={cn(
-                'pxl-panel absolute top-8 bottom-12 z-40 flex flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-xl',
-                side === 'left' ? 'left-2' : 'right-2'
+                'flex min-h-0 flex-col overflow-hidden bg-popover',
+                docked
+                  ? [
+                      'relative max-w-[32vw] min-w-72 shrink-0',
+                      side === 'left' ? 'border-r' : 'border-l',
+                    ]
+                  : [
+                      'pxl-panel absolute top-8 bottom-12 z-40 rounded-xl border border-border shadow-xl',
+                      side === 'left' ? 'left-2' : 'right-2',
+                    ]
               )}
               style={{ width: `${widthRem}rem` }}>
               <PanelResizeHandle
-                getStartWidth={() => widthRef.current}
+                getStartWidth={() =>
+                  docked && asideRef.current
+                    ? asideRef.current.offsetWidth / 16
+                    : widthRef.current
+                }
                 onResize={handleResize}
                 onEnd={handleResizeEnd}
                 side={side}
@@ -393,7 +440,7 @@ export function SidebarPanel({
 }) {
   return (
     <AccordionItem
-      className='rounded-md border border-border bg-muted/40'
+      className='editor-section rounded-md border border-border bg-muted/40'
       value={value}>
       <AccordionTrigger className='h-8 items-center bg-muted px-3 py-0 text-xs font-semibold text-foreground hover:no-underline [&>svg]:text-muted-foreground'>
         <span className='flex items-center gap-2'>

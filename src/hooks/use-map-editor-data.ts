@@ -15,25 +15,23 @@ import { tokenTemplateListInfiniteQueryConfig } from '@/utils/trpc';
 
 interface UseMapEditorDataOptions {
   map: MapWithChunks | undefined;
-  newMap: boolean;
   loadTokenLibrary: boolean;
 }
 
 export function useMapEditorData({
   map,
-  newMap,
   loadTokenLibrary,
 }: UseMapEditorDataOptions) {
   const { auth, trpc, trpcClient, queryClient, dbClient } = useRouteContext({
     from: '/_protected',
   });
-  const mapId = newMap ? undefined : map?.id;
+  const mapId = map?.id;
   const accessRole = map?.accessRole;
   const userId = auth?.user.id;
   const canBrowseTokenLibrary =
     !!userId &&
     !auth?.user.isAnonymous &&
-    (newMap || !!map) &&
+    !!map &&
     accessRole !== 'player' &&
     (map?.kind !== 'play' || accessRole === 'owner' || accessRole === 'gm');
   const libraryOptions = trpc.tokenTemplate.list.infiniteQueryOptions(

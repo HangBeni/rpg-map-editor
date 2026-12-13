@@ -7,9 +7,9 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import SignOutButton from '@/components/sign-out-button';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Avatar } from '@/components/ui/avatar';
-import { cn } from '@/utils';
 
-import { buttonVariants } from './ui/button';
+const navLinkClass =
+  'inline-flex size-9 shrink-0 items-center justify-center border-b-2 border-transparent text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary sm:w-auto sm:px-3';
 
 export function Navbar() {
   const { t } = useLingui();
@@ -36,39 +36,34 @@ export function Navbar() {
 
   return (
     <header className='pxl-masthead sticky top-0 z-50 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-2 sm:px-4'>
-      <div className='flex min-w-0 items-center gap-2'>
+      <nav className='flex min-w-0 items-center gap-1'>
         <Link
           to='/'
           aria-label='Realm Forge'
-          className='pxl-crest flex size-8 shrink-0 items-center justify-center rounded-md'>
-          <img alt='' className='size-5' src='/favicon.svg' />
-        </Link>
-        <Link to='/' className='pxl-brand hidden truncate sm:block'>
-          Realm Forge
+          className='mr-1 flex shrink-0 items-center gap-2 md:mr-4'>
+          <span className='pxl-crest flex size-8 items-center justify-center'>
+            <img alt='' className='size-5' src='/favicon.svg' />
+          </span>
+          <span className='pxl-brand hidden md:block'>Realm Forge</span>
         </Link>
         <Link
           to='/dashboard'
+          search={
+            pathname.startsWith('/token/') ? { types: ['tokens'] } : undefined
+          }
           aria-current={isDashboard ? 'page' : undefined}
-          className={cn(
-            'pxl-nav-link max-sm:size-9 max-sm:p-0',
-            buttonVariants({ variant: 'link' }),
-            isDashboard && 'font-semibold underline'
-          )}>
+          className={navLinkClass}>
           <LayoutDashboard className='size-5 sm:hidden' />
           <span className='sr-only sm:not-sr-only'>{t`Dashboard`}</span>
         </Link>
         <Link
           to='/settings/assets'
           aria-current={isAssets ? 'page' : undefined}
-          className={cn(
-            'pxl-nav-link max-sm:size-9 max-sm:p-0',
-            buttonVariants({ variant: 'link' }),
-            isAssets && 'font-semibold underline'
-          )}>
+          className={navLinkClass}>
           <Images className='size-5 sm:hidden' />
           <span className='sr-only sm:not-sr-only'>{t`Assets`}</span>
         </Link>
-      </div>
+      </nav>
       <div className='flex shrink-0 items-center gap-1 sm:gap-3'>
         {isSettings ? (
           <Avatar src={me?.image} name={me?.name} className='size-8 text-xs' />

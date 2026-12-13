@@ -250,7 +250,7 @@ export function MapCanvasScene({
         />
       )}
       <div
-        className='pointer-events-none absolute border-2 border-slate-400/60'
+        className='editor-boundary pointer-events-none absolute border-2 border-slate-400/60'
         style={{
           left: area.minX * size,
           top: area.minY * size,
