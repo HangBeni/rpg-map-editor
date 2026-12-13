@@ -14,7 +14,6 @@ import { MapDragPreview } from './canvas/map-drag-preview';
 import { DraggablesSidebar } from './editor/draggables-library';
 import { EditorToolbar } from './editor/editor-footer';
 import { EditorTopbar } from './editor/editor-topbar';
-import { NewMapShell } from './editor/new-map-shell';
 import { useMapEditor, type MapEditorProps } from './editor/use-map-editor';
 import { FogPanel } from './fog/fog-panel';
 import { GmHelperNoteDialog } from './notes/gm-helper-note-dialog';
@@ -28,7 +27,6 @@ import { TokenRemoveConfirmationDialog } from './tokens/token-remove-confirmatio
 export default function MapEditor(props: MapEditorProps) {
   const {
     map,
-    newMap = false,
     playMode = false,
     sessionId,
     sessionControls,
@@ -72,6 +70,7 @@ export default function MapEditor(props: MapEditorProps) {
     tool,
     setTool,
     changeTool,
+    selectToolbarTool,
     fog,
     activeTile,
     disableTokenDrag,
@@ -140,10 +139,12 @@ export default function MapEditor(props: MapEditorProps) {
   return (
     <div
       data-play-mode={playMode || undefined}
+      data-map-workbench={!playMode || undefined}
       className='fixed inset-0 z-50 flex min-h-svh flex-col overflow-hidden bg-background text-foreground'>
       <EditorTopbar
         mapName={map?.name}
-        newMap={newMap}
+        dimensions={map && `${map.width} × ${map.height}`}
+        showClone={!playMode && map?.accessRole !== 'owner'}
         mapId={map?.id}
         expiresAt={sessionExpiresAt}
         sessionId={sessionId}
@@ -159,7 +160,10 @@ export default function MapEditor(props: MapEditorProps) {
         onDragMove={dragHover.onDragMove}
         onDragStart={handleDragStart}
         sensors={sensors}>
-        <div className='absolute inset-0'>
+        <div
+          className={
+            playMode ? 'absolute inset-0' : 'relative flex min-h-0 flex-1'
+          }>
           <UserSideBar
             sessionId={sessionId}
             gmHelperNotes={gmHelpers.notes}
@@ -180,7 +184,12 @@ export default function MapEditor(props: MapEditorProps) {
             }}
           />
 
-          <main className='absolute inset-0 bg-workspace'>
+          <main
+            className={
+              playMode
+                ? 'absolute inset-0 bg-workspace'
+                : 'relative min-w-0 flex-1 bg-workspace'
+            }>
             {isTokenDataLoading && (
               <div className='absolute inset-0 z-40 grid place-items-center bg-workspace'>
                 <div className='animate-pulse text-sm font-medium text-foreground'>
@@ -195,9 +204,7 @@ export default function MapEditor(props: MapEditorProps) {
                 {t`Live token synchronization failed. Reload the map to retry.`}
               </div>
             )}
-            {newMap || !map ? (
-              <NewMapShell />
-            ) : (
+            {map && (
               <MapCanvas
                 movementPreview={
                   preview ? { ...preview, invalid: previewInvalid } : null
@@ -207,7 +214,14 @@ export default function MapEditor(props: MapEditorProps) {
                 fogHighlight={fog.highlightedTiles}
                 onFogHover={fog.canManage ? fog.hoverMap : undefined}
                 getFogGroupAt={fog.canManage ? fog.groupAt : undefined}
-                onInspectFog={fog.canManage ? fog.inspect : undefined}
+                onInspectFog={
+                  fog.canManage
+                    ? (id) => {
+                        if (!playMode) tileLibraryProps.onOpenChange(false);
+                        fog.inspect(id);
+                      }
+                    : undefined
+                }
                 fogDraft={fog.open ? fog.draft?.tiles : undefined}
                 canManageFog={fog.canManage}
                 onFogPaint={
@@ -307,7 +321,7 @@ export default function MapEditor(props: MapEditorProps) {
             {canWrite && gmHelpers.placing && (
               <div
                 role='status'
-                className='absolute top-24 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-md border border-folio-rule bg-folio-paper px-3 py-2 text-sm text-folio-ink shadow-lg'>
+                className='editor-placement absolute top-24 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-md border border-folio-rule bg-folio-paper px-3 py-2 text-sm text-folio-ink shadow-lg'>
                 <span>
                   {gmHelpers.movingName
                     ? t`Choose a cell to move ${gmHelpers.movingName}`
@@ -321,7 +335,7 @@ export default function MapEditor(props: MapEditorProps) {
               </div>
             )}
             {pendingTokenTemplateId && (
-              <div className='absolute top-16 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-primary bg-popover px-3 py-1 text-sm'>
+              <div className='editor-placement absolute top-16 left-1/2 z-40 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-2 rounded-lg border border-primary bg-popover px-3 py-1 text-sm'>
                 {t`Choose a cell to place the token`}
                 <Button
                   variant='ghost'
@@ -331,11 +345,15 @@ export default function MapEditor(props: MapEditorProps) {
                   }>{t`Cancel`}</Button>
               </div>
             )}
-            {!playMode && tool === 'brush' && !activeTile && canWrite && (
-              <div className='absolute top-16 left-1/2 z-40 -translate-x-1/2 rounded-lg border border-border bg-popover px-3 py-2 text-sm'>
-                {t`Select a tile from the library to paint`}
-              </div>
-            )}
+            {!playMode &&
+              tool === 'brush' &&
+              !activeTile &&
+              canWrite &&
+              !tileLibraryProps.open && (
+                <div className='absolute top-3 left-1/2 z-40 w-max max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-lg border border-border bg-popover px-3 py-2 text-sm'>
+                  {t`Select a tile from the library to paint`}
+                </div>
+              )}
           </main>
 
           {map?.accessRole !== 'player' && !auth?.user.isAnonymous && (
@@ -396,10 +414,11 @@ export default function MapEditor(props: MapEditorProps) {
         canManageFog={fog.canManage}
         fogOpen={fog.open}
         fogDisabled={fog.pending}
-        onToggleFog={fog.toggle}
+        onToggleFog={() => {
+          if (!playMode && !fog.open) tileLibraryProps.onOpenChange(false);
+          fog.toggle();
+        }}
         playMode={playMode}
-        showMapShare={!playMode && !!canWrite}
-        showClone={!playMode && map?.accessRole !== 'owner'}
         canEditTiles={!!canWrite && loadTiles}
         showTileToggle={!playMode || canWrite}
         tileToggleDisabled={changingTileVisibility}
@@ -409,7 +428,7 @@ export default function MapEditor(props: MapEditorProps) {
         onRedo={redo}
         onResetZoom={resetZoom}
         onFit={fit}
-        onToolChange={changeTool}
+        onToolChange={selectToolbarTool}
         onToggleGrid={() => setShowGrid((value) => !value)}
         onToggleShowTiles={() =>
           playMode

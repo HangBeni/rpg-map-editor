@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate, useRouteContext } from '@tanstack/react-router';
 import { addDays, isAfter } from 'date-fns';
-import { ArrowLeft, ArrowUpCircle } from 'lucide-react';
+import { ArrowLeft, ArrowUpCircle, Pencil, Ruler } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -16,6 +16,8 @@ import { clearActiveSession } from '@/server/active-session';
 import { cn } from '@/utils';
 
 import { MapPresenceIndicator } from '../session/map-presence-indicator';
+import { CloneButton } from '../shared/clone-button';
+import { SharePopover } from '../shared/share-popover';
 
 function isExpiringSoon(expiresAt: Date) {
   return isAfter(addDays(new Date(), 2), expiresAt);
@@ -60,8 +62,13 @@ function EditableMapName({
         type='button'
         onClick={() => setEditing(true)}
         aria-label={t`Rename map`}
-        className='min-w-0 flex-1 cursor-text truncate rounded-sm border-b border-transparent px-0.5 text-left text-sm font-medium transition-colors hover:border-border'>
-        {value}
+        title={value}
+        className='flex h-11 min-w-0 cursor-text items-center gap-2 text-left font-semibold hover:text-primary sm:text-lg'>
+        <span className='truncate'>{value}</span>
+        <Pencil
+          aria-hidden
+          className='hidden size-3.5 shrink-0 text-muted-foreground min-[375px]:block'
+        />
       </button>
     );
   }
@@ -86,14 +93,16 @@ function EditableMapName({
 
 export function EditorTopbar({
   mapName,
-  newMap,
+  dimensions,
+  showClone,
   mapId,
   expiresAt,
   sessionId,
   canWrite,
 }: {
   mapName: string | undefined;
-  newMap: boolean;
+  dimensions?: string;
+  showClone: boolean;
   mapId: string | undefined;
   expiresAt?: Date;
   sessionId?: string;
@@ -129,12 +138,16 @@ export function EditorTopbar({
     })
   );
 
-  const canRename = !newMap && !sessionId && canWrite && !!mapId && !!mapName;
+  const canRename = !sessionId && canWrite && !!mapId && !!mapName;
 
   return (
     <header
       data-token-drag-cancel-zone='true'
-      className='pxl-panel absolute top-3 left-1/2 z-40 flex h-11 w-[calc(100%-7rem)] min-w-0 -translate-x-1/2 items-center gap-1 rounded-xl border border-border bg-popover px-1 text-foreground shadow-lg sm:w-auto sm:max-w-[calc(100%-9rem)] sm:gap-2 sm:px-3'>
+      className={
+        sessionId
+          ? 'pxl-panel absolute top-3 left-1/2 z-40 flex h-11 w-[calc(100%-7rem)] min-w-0 -translate-x-1/2 items-center gap-1 rounded-xl border border-border bg-popover px-1 text-foreground shadow-lg sm:w-auto sm:max-w-[calc(100%-9rem)] sm:gap-2 sm:px-3'
+          : 'pxl-masthead editor-bar relative z-40 flex h-14 shrink-0 items-center gap-1 pr-14 pl-1 sm:gap-3 sm:pl-3 lg:pr-36'
+      }>
       {auth?.user.isAnonymous ? (
         <>
           <Link
@@ -164,6 +177,8 @@ export function EditorTopbar({
           aria-label={t`Go back`}
           className={cn(
             buttonVariants({ variant: 'ghost', size: 'icon' }),
+            !sessionId &&
+              'mr-12 size-11 border-r border-border/60 sm:mr-11 lg:mr-32',
             'bg-transparent'
           )}>
           <ArrowLeft className='size-5' />
@@ -177,13 +192,35 @@ export function EditorTopbar({
           }}
         />
       ) : (
-        <span className='min-w-0 flex-1 truncate text-sm font-medium'>
-          {newMap ? t`New Map` : mapName}
+        <span
+          className={
+            sessionId
+              ? 'min-w-0 flex-1 truncate text-sm font-medium'
+              : 'min-w-0 truncate font-semibold sm:text-lg'
+          }>
+          {mapName}
         </span>
       )}
-      <ThemeSwitcher />
-      <LanguageSwitcher />
+      {!sessionId && (
+        <div className='flex flex-1 items-center md:min-w-max'>
+          <span className='hidden shrink-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums md:inline-flex'>
+            <Ruler aria-hidden className='size-3.5' />
+            {dimensions}
+          </span>
+        </div>
+      )}
+      <div
+        className={sessionId ? 'contents' : 'hidden sm:flex sm:items-center'}>
+        <ThemeSwitcher />
+        <LanguageSwitcher />
+      </div>
       <MapPresenceIndicator presentUserIds={presence} />
+      {!sessionId && mapId && (
+        <div className='flex shrink-0 gap-1 sm:gap-2 [&_button]:h-10 max-sm:[&_button]:size-10 max-sm:[&_button]:p-0'>
+          {showClone && <CloneButton mapId={mapId} />}
+          {canWrite && <SharePopover mapId={mapId} />}
+        </div>
+      )}
       {expiresAt && isExpiringSoon(expiresAt) && (
         <time
           dateTime={expiresAt.toISOString()}

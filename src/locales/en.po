@@ -316,6 +316,9 @@ msgstr "An outline needs occupied cells"
 msgid "An unexpected error occurred"
 msgstr "An unexpected error occurred"
 
+msgid "Anyone signed in can find this map."
+msgstr "Anyone signed in can find this map."
+
 msgid "API key copied to clipboard"
 msgstr "API key copied to clipboard"
 
@@ -2060,6 +2063,9 @@ msgstr "On hand"
 msgid "One or more users no longer exist"
 msgstr "One or more users no longer exist"
 
+msgid "Only you and people you invite can see this map."
+msgstr "Only you and people you invite can see this map."
+
 msgid "Only JPEG, PNG, and WebP images are supported"
 msgstr "Only JPEG, PNG, and WebP images are supported"
 
@@ -2348,9 +2354,6 @@ msgstr "Print parts list"
 
 msgid "Private"
 msgstr "Private"
-
-msgid "Private ( Share later )"
-msgstr "Private ( Share later )"
 
 msgid "Private to GMs. Reveal content using the player presentation actions."
 msgstr "Private to GMs. Reveal content using the player presentation actions."
@@ -2856,9 +2859,6 @@ msgstr "Set new session"
 
 msgid "Set scale for dimensions."
 msgstr "Set scale for dimensions."
-
-msgid "Set up a new map"
-msgstr "Set up a new map"
 
 msgid "Settings"
 msgstr "Settings"
