@@ -188,7 +188,7 @@ export function GmSessionPresentation({
   };
 
   const panelClass =
-    'pxl-panel pointer-events-auto absolute right-3 bottom-24 z-40 flex w-80 max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1.5 rounded-md border border-border bg-popover p-2 text-sm text-foreground shadow-lg';
+    'pxl-panel pointer-events-auto absolute right-3 bottom-24 z-40 flex max-h-[calc(100dvh-14rem)] w-80 max-w-[calc(100%-1.5rem)] flex-wrap overflow-y-auto items-center gap-1.5 rounded-md border border-border bg-popover p-2 text-sm text-foreground shadow-lg';
 
   if (query.isError)
     return (

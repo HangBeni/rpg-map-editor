@@ -153,7 +153,7 @@ function EditorPanelToggle({
   const offset = open ? `calc(${widthRem}rem + 1rem)` : '0.75rem';
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
+      <TooltipTrigger asChild data-panel-side={side} aria-expanded={open}>
         <Button
           ref={buttonRef}
           aria-label={label}

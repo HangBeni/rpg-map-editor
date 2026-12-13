@@ -307,7 +307,7 @@ export default function MapEditor(props: MapEditorProps) {
             {canWrite && gmHelpers.placing && (
               <div
                 role='status'
-                className='absolute top-24 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-md border border-folio-rule bg-folio-paper px-3 py-2 text-sm text-folio-ink shadow-lg'>
+                className='editor-placement absolute top-24 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-md border border-folio-rule bg-folio-paper px-3 py-2 text-sm text-folio-ink shadow-lg'>
                 <span>
                   {gmHelpers.movingName
                     ? t`Choose a cell to move ${gmHelpers.movingName}`
@@ -321,7 +321,7 @@ export default function MapEditor(props: MapEditorProps) {
               </div>
             )}
             {pendingTokenTemplateId && (
-              <div className='absolute top-16 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-primary bg-popover px-3 py-1 text-sm'>
+              <div className='editor-placement absolute top-16 left-1/2 z-40 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-2 rounded-lg border border-primary bg-popover px-3 py-1 text-sm'>
                 {t`Choose a cell to place the token`}
                 <Button
                   variant='ghost'

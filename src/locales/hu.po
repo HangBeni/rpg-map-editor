@@ -2123,6 +2123,9 @@ msgstr "Térkép megnyitása"
 msgid "Open token"
 msgstr "Token megnyitása"
 
+msgid "Opening a map changes only your view."
+msgstr "A megnyitott térképet egyelőre csak te látod."
+
 msgid "Optional name"
 msgstr "Opcionális név"
 
@@ -2295,6 +2298,9 @@ msgstr "Játékosoknak szóló bemutató vezérlői"
 
 msgid "Player-safe alt text"
 msgstr "Játékosoknak megjeleníthető képleírás"
+
+msgid "Players see {sharedMapName}"
+msgstr "A játékosok térképe: {sharedMapName}"
 
 msgid "Players will see this excerpt:"
 msgstr "A játékosok ezt a részletet fogják látni:"
@@ -2802,6 +2808,9 @@ msgstr "Munkamenet hangja"
 msgid "Session audio volume"
 msgstr "Munkamenet hangereje"
 
+msgid "Session controls"
+msgstr "Munkamenet vezérlése"
+
 msgid "Session deleted"
 msgstr "A munkamenet törölve"
 
@@ -2924,6 +2933,9 @@ msgstr "Kijelölés megjelenítése a játékosoknak"
 
 msgid "Show session controls"
 msgstr "Munkamenet vezérlők megjelenítése"
+
+msgid "Show to players"
+msgstr "Mutasd a játékosoknak"
 
 msgid "Show tiles"
 msgstr "Lapkák megjelenítése"
@@ -3568,6 +3580,9 @@ msgstr "A felhasználónéved az egyedi azonosító, amellyel bejelentkezel."
 
 msgid "Your verification link:"
 msgstr "Az ellenőrzési linked:"
+
+msgid "Your view"
+msgstr "Saját nézet"
 
 msgid "Your world, ready to explore."
 msgstr "A világod, felfedezésre várva."

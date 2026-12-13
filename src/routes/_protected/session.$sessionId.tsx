@@ -19,6 +19,7 @@ import { Loader } from '@/components/ui/loader';
 import { sessionSearchSchema } from '@/db/schemas/game-session/validation';
 import { useCollectionSync } from '@/hooks/use-collection-sync';
 import { joinGameSession } from '@/server/join-session';
+import '@/styles/session.css';
 
 export const Route = createFileRoute('/_protected/session/$sessionId')({
   validateSearch: sessionSearchSchema,

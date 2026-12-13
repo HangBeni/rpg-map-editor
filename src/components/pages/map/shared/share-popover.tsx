@@ -149,15 +149,19 @@ export function SharePopover({
         <Button
           type='button'
           aria-label={sessionId ? t`Invite to session` : t`Share map`}
-          size={sessionId ? 'icon' : 'default'}
-          variant='ghost'
-          className='bg-transparent'>
+          variant={sessionId ? 'outline' : 'ghost'}
+          className={sessionId ? 'min-h-11 flex-1' : 'bg-transparent'}>
           <Share2 className='size-4' />
-          <span className='hidden sm:inline'>{sessionId ? `` : t`Share`}</span>
+          {sessionId ? (
+            t`Invite`
+          ) : (
+            <span className='hidden sm:inline'>{t`Share`}</span>
+          )}
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        align='start'
+        align={sessionId ? 'end' : 'start'}
+        collisionPadding={sessionId ? 12 : undefined}
         className='w-72 border-border bg-popover p-3 text-foreground'>
         <form.Form form={form} className='space-y-3' submitDisabled={busy}>
           <div>
