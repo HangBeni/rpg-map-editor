@@ -12,7 +12,7 @@ import {
   computeBom,
 } from '@/utils/bill-of-materials';
 
-// Unlike STL downloads, the placement guide distinguishes different grid footprints.
+// Group by footprint size while keeping each placement's orientation for the guide.
 export function groupModelPlacements(pieces: BuildPiece[]) {
   const groups = new Map<
     string,
@@ -20,7 +20,14 @@ export function groupModelPlacements(pieces: BuildPiece[]) {
   >();
   for (const piece of pieces) {
     const { assetId, width, length, scale, fillsX, fillsY } = piece;
-    const key = JSON.stringify([assetId, width, length, scale, fillsX, fillsY]);
+    const key = JSON.stringify([
+      assetId,
+      Math.min(width, length),
+      Math.max(width, length),
+      scale,
+      fillsX,
+      fillsY,
+    ]);
     const existing = groups.get(key);
     if (existing) existing.placements.push(piece);
     else
@@ -36,6 +43,43 @@ export function groupModelPlacements(pieces: BuildPiece[]) {
 export type ModelPlacementGroup = ReturnType<
   typeof groupModelPlacements
 >[number];
+
+export function withModelPlacements(
+  regionBom: ReturnType<typeof computeBom>,
+  pieces: BuildPiece[]
+) {
+  return {
+    ...regionBom,
+    parts: regionBom.parts + pieces.length,
+    models: groupModelPlacements(pieces),
+  };
+}
+
+export function getModelDimensions(
+  piece: BuildPiece,
+  scale: number | null,
+  i18n: I18n
+) {
+  return scale === null
+    ? `${piece.width} × ${piece.length} ${i18n.t(msg`cells`)}`
+    : `${formatNumber((piece.width * scale) / 10, i18n)} × ${formatNumber((piece.length * scale) / 10, i18n)} cm`;
+}
+
+export function getModelTextRows(
+  models: ModelPlacementGroup[],
+  scale: number | null,
+  i18n: I18n
+) {
+  return models.map(({ code, piece, placements }) =>
+    [
+      code,
+      piece.name.replace(/[\t\r\n]+/g, ' '),
+      getModelDimensions(piece, scale, i18n),
+      formatNumber(piece.scale, i18n),
+      placements.length,
+    ].join('\t')
+  );
+}
 
 export type BuildRegionGroup = {
   key: string;

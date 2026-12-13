@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { AlertTriangle, ListChecks } from 'lucide-react';
+import { AlertTriangle, ListChecks, Package } from 'lucide-react';
 import { Fragment } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ import {
   shapes,
   type BomLine,
 } from '@/utils/bill-of-materials';
+import { getModelDimensions } from '@/utils/build-region-groups';
 
 import { BuildPieceIllustration } from './build-piece-illustration';
 import { HeightInput } from './height-input';
@@ -48,7 +49,7 @@ export function BuildPlanParts({
   onManageRegions: () => void;
   scaleInputId: string;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const {
     allRegions,
     bom,
@@ -102,7 +103,7 @@ export function BuildPlanParts({
           </button>
         )}
       </div>
-      {!bom.lines.length && (
+      {!bom.parts && (
         <div className='space-y-3 px-6 py-8 text-center'>
           <ListChecks className='mx-auto size-7 text-muted-foreground' />
           <p className='text-sm font-medium'>{t`No parts`}</p>
@@ -116,7 +117,7 @@ export function BuildPlanParts({
             onClick={() => onManageRegions()}>{t`Manage regions`}</Button>
         </div>
       )}
-      {bom.lines.length > 0 && (
+      {bom.parts > 0 && (
         <div className='overflow-x-auto'>
           <Table className='w-full text-left text-xs [&_td]:align-top [&_td]:whitespace-normal [&_th]:h-auto [&_th]:whitespace-normal'>
             <TableCaption className='sr-only'>{t`Parts grouped by type and dimensions`}</TableCaption>
@@ -280,14 +281,49 @@ export function BuildPlanParts({
                     })}
                 </Fragment>
               ))}
+              {bom.models.length > 0 && (
+                <TableRow className='border-b bg-muted/30'>
+                  <TableHead
+                    scope='rowgroup'
+                    colSpan={2}
+                    className='px-3 py-2 font-medium'>
+                    <span className='flex items-center gap-2'>
+                      <Package className='size-3.5' />
+                      {t`Models`}
+                    </span>
+                  </TableHead>
+                </TableRow>
+              )}
+              {bom.models.map(({ code, piece, placements }) => (
+                <TableRow key={code}>
+                  <TableCell className='space-y-1 px-3 py-3'>
+                    <p className='font-medium break-words'>
+                      <span className='mr-1.5 rounded border px-1 py-0.5 text-[10px]'>
+                        {code}
+                      </span>
+                      {piece.name}
+                    </p>
+                    <p className='text-muted-foreground tabular-nums'>
+                      {getModelDimensions(piece, scale, i18n)}
+                      {piece.scale !== 1 &&
+                        ` · ${t`Scale`} ×${format(piece.scale)}`}
+                    </p>
+                  </TableCell>
+                  <TableCell className='px-2 py-3 text-right text-base font-semibold whitespace-nowrap tabular-nums'>
+                    × {format(placements.length)}
+                  </TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
-          <div className='space-y-2 p-3 text-xs text-muted-foreground'>
-            <p>{t`Region area: ${areaLabel}`}</p>
-            {scale !== null && bom.boundaryPieces > 0 && (
-              <p>{t`Area boundary length: ${format((bom.boundaryPieces * scale) / 10)} cm`}</p>
-            )}
-          </div>
+          {bom.regionCount > 0 && (
+            <div className='space-y-2 p-3 text-xs text-muted-foreground'>
+              <p>{t`Region area: ${areaLabel}`}</p>
+              {scale !== null && bom.boundaryPieces > 0 && (
+                <p>{t`Area boundary length: ${format((bom.boundaryPieces * scale) / 10)} cm`}</p>
+              )}
+            </div>
+          )}
         </div>
       )}
     </TabsContent>

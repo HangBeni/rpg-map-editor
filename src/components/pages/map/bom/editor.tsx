@@ -861,9 +861,7 @@ export function BuildPlanEditor({
                 type='button'
                 size='sm'
                 variant='outline'
-                disabled={
-                  (!bom.parts && !modelGroups.length) || save.isPending
-                }>
+                disabled={!bom.parts || save.isPending}>
                 <Download className='size-3.5' />
                 {t`Export`}
                 <ChevronDown className='size-3' />
@@ -879,7 +877,7 @@ export function BuildPlanEditor({
                 {t`Copy as text`}
               </DropdownMenuItem>
               <DropdownMenuItem
-                disabled={!bom.parts && !modelGroups.length}
+                disabled={!bom.parts}
                 onClick={() => exportList('print')}>
                 <Printer />
                 {t`Print parts list`}

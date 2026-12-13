@@ -16,6 +16,7 @@ import {
   type BomLine,
   type Plan,
 } from '@/utils/bill-of-materials';
+import { withModelPlacements } from '@/utils/build-region-groups';
 
 export function useBuildPlanPresentation(
   plan: Plan,
@@ -44,7 +45,11 @@ export function useBuildPlanPresentation(
       ),
     [allRegions, plan.scale]
   );
-  const bom = useMemo(() => computeBom(plan.regions), [plan.regions]);
+  const regionBom = useMemo(() => computeBom(plan.regions), [plan.regions]);
+  const bom = useMemo(
+    () => withModelPlacements(regionBom, plan.pieces),
+    [regionBom, plan.pieces]
+  );
   const regionsById = useMemo(
     () => new Map(allRegions.map((item) => [item.id, item])),
     [allRegions]

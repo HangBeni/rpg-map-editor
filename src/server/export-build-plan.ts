@@ -23,8 +23,9 @@ import {
   getRegionNames,
 } from '@/utils/bill-of-materials';
 import {
+  getModelTextRows,
   groupBuildRegions,
-  groupModelPlacements,
+  withModelPlacements,
 } from '@/utils/build-region-groups';
 import { getI18n } from '@/utils/lingui/i18n.server';
 
@@ -60,9 +61,10 @@ export const exportBuildPlan = createServerFn({ method: 'POST' })
       .where(eq(mapTable.id, data.mapId));
     if (!mapBounds) throw new Error(i18n.t(msg`Map not found`));
 
-    const bom = computeBom(data.regions, {
-      sparePercent: data.sparePercent,
-    });
+    const bom = withModelPlacements(
+      computeBom(data.regions, { sparePercent: data.sparePercent }),
+      data.pieces
+    );
     const regionNames = getRegionNames(data.regions, i18n);
     const format = (value: number) => formatNumber(value, i18n);
 
@@ -104,26 +106,47 @@ export const exportBuildPlan = createServerFn({ method: 'POST' })
     const missingHeightCount = bom.lines.filter(
       (line) => line.shape === 'box' && line.height === null
     ).length;
-    const notes = [
+    const textLines = [
       i18n.t(msg`Bill of materials`),
       data.name,
-      i18n.t(msg`Included regions`),
-      i18n.t(msg`Spare allowance: ${data.sparePercent}%`),
       i18n.t(msg`Total parts: ${bom.parts}`),
-      i18n.t(msg`Recommended to buy: ${bom.recommended}`),
-      i18n.t(msg`${reviewCount} regions awaiting review are not counted.`),
     ];
+    if (reviewCount)
+      textLines.push(
+        i18n.t(msg`${reviewCount} regions awaiting review are not counted.`)
+      );
     if (data.scale === null)
-      notes.push(i18n.t(msg`No scale. Dimensions in cells.`));
+      textLines.push(i18n.t(msg`No scale. Dimensions in cells.`));
     if (missingHeightCount)
-      notes.push(i18n.t(msg`${missingHeightCount} part sizes need a height.`));
+      textLines.push(
+        i18n.t(msg`${missingHeightCount} part sizes need a height.`)
+      );
 
-    const text = [
-      ...notes,
-      '',
-      headers.join('\t'),
-      ...rows.map((row) => row.join('\t')),
-    ].join('\n');
+    if (rows.length) {
+      textLines.push(
+        '',
+        i18n.t(msg`Included regions`),
+        i18n.t(msg`Spare allowance: ${data.sparePercent}%`),
+        i18n.t(msg`Recommended to buy: ${bom.recommended}`),
+        headers.join('\t'),
+        ...rows.map((row) => row.join('\t'))
+      );
+    }
+    if (bom.models.length) {
+      textLines.push(
+        '',
+        i18n.t(msg`Models`),
+        [
+          i18n.t(msg`Piece code`),
+          i18n.t(msg`Name`),
+          i18n.t(msg`Dimensions`),
+          i18n.t(msg`Scale`),
+          i18n.t(msg`Quantity`),
+        ].join('\t'),
+        ...getModelTextRows(bom.models, data.scale, i18n)
+      );
+    }
+    const text = textLines.join('\n');
     const html =
       '<!doctype html>' +
       renderToStaticMarkup(
@@ -131,7 +154,7 @@ export const exportBuildPlan = createServerFn({ method: 'POST' })
           name: data.name,
           map: mapBounds,
           groups: groupBuildRegions(data.regions),
-          models: groupModelPlacements(data.pieces),
+          models: bom.models,
           scale: data.scale,
           i18n,
         })
