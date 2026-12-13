@@ -23,6 +23,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { PlacedToken } from '@/db/schemas/token-instance/validation';
 import {
+  getMovementLabel,
   getTokenTemplateLabel,
   normalizeTokenTemplateMetadata,
 } from '@/db/schemas/token-template/metadata/validation';
@@ -245,7 +246,7 @@ export function TokenCharacterSheet({
         <div className='min-h-0 flex-1 overflow-y-auto p-4'>
           <dl className='grid grid-cols-2 gap-2 @lg:grid-cols-4'>
             <Fact
-              label={t`Movement`}
+              label={getMovementLabel(metadata.movementUnit)}
               value={
                 metadata.stepCount == null ? '—' : String(metadata.stepCount)
               }

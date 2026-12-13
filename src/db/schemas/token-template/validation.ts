@@ -8,6 +8,7 @@ import type { TokenTemplateRole } from '../enums/validation';
 import {
   normalizeTokenTemplateMetadata,
   tokenGridSizeSchema,
+  tokenMovementUnitSchema,
   tokenTemplateMetadataSchema,
   tokenTemplateTypeSchema,
 } from './metadata/validation';
@@ -108,6 +109,7 @@ export const tokenTemplateCustomGroupFormSchema = z.object({
 export const tokenTemplateMetadataFormSchema = z.object({
   type: tokenTemplateTypeSchema,
   stepCount: z.number().int().nonnegative().nullish(),
+  movementUnit: tokenMovementUnitSchema,
   iconPreset: z.string(),
   iconAssetId: z.string().min(1).nullish(),
   description: z.string().nullish(),

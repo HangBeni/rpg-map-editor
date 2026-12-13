@@ -169,7 +169,9 @@ export function TokenImportPreview({
               {!isItem && <span>{t`${gridSize} × ${gridSize} cells`}</span>}
               {stepCount !== undefined && stepCount !== null && (
                 <span>
-                  {plural(stepCount, { one: '# step', other: '# steps' })}
+                  {entry.metadata.movementUnit === 'ft'
+                    ? t`${stepCount} ft.`
+                    : plural(stepCount, { one: '# step', other: '# steps' })}
                 </span>
               )}
               {source && <span className='wrap-anywhere'>{source}</span>}

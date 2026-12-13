@@ -179,6 +179,9 @@ msgstr "{selectionCount} tokens selected"
 msgid "{skipped, plural, one {# entry will be skipped} other {# entries will be skipped}}"
 msgstr "{skipped, plural, one {# entry will be skipped} other {# entries will be skipped}}"
 
+msgid "{stepCount} ft."
+msgstr "{stepCount} ft."
+
 msgid "{stepCount, plural, one {# step} other {# steps}}"
 msgstr "{stepCount, plural, one {# step} other {# steps}}"
 
@@ -1779,6 +1782,9 @@ msgstr "Move value inline with attribute"
 
 msgid "Movement"
 msgstr "Movement"
+
+msgid "Movement (ft)"
+msgstr "Movement (ft)"
 
 msgid "Movement paths can be drawn for a token, which is useful for showing ranges, routes and chase sequences during a session."
 msgstr "Movement paths can be drawn for a token, which is useful for showing ranges, routes and chase sequences during a session."

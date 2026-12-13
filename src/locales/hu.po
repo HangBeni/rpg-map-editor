@@ -163,6 +163,9 @@ msgstr "{selectionCount} token kiválasztva"
 msgid "{skipped, plural, one {# entry will be skipped} other {# entries will be skipped}}"
 msgstr "{skipped, plural, one {# bejegyzés kimarad} other {# bejegyzés kimarad}}"
 
+msgid "{stepCount} ft."
+msgstr "{stepCount} láb"
+
 msgid "{stepCount, plural, one {# step} other {# steps}}"
 msgstr "{stepCount, plural, one {# lépés} other {# lépés}}"
 
@@ -1763,6 +1766,9 @@ msgstr "Érték mozgatása az attribútummal egy sorban"
 
 msgid "Movement"
 msgstr "Mozgás"
+
+msgid "Movement (ft)"
+msgstr "Mozgás (láb)"
 
 msgid "Movement paths can be drawn for a token, which is useful for showing ranges, routes and chase sequences during a session."
 msgstr "A tokenekhez mozgási útvonalat is rajzolhatsz, ami hasznos, ha a játék során hatótávolságokat, vonalakat vagy üldözéseket szeretnél szemléltetni."

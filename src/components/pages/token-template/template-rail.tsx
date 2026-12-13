@@ -11,7 +11,11 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { getTokenTemplateLabel } from '@/db/schemas/token-template/metadata/validation';
+import {
+  getMovementLabel,
+  getTokenTemplateLabel,
+  type TokenTemplateMetadata,
+} from '@/db/schemas/token-template/metadata/validation';
 import type {
   TokenTemplateType,
   TokenTemplateWithAsset,
@@ -172,6 +176,7 @@ export function TemplateRailItem({
   description,
   name,
   stepCount,
+  movementUnit,
   to,
   type,
   onDelete,
@@ -182,6 +187,7 @@ export function TemplateRailItem({
   description: string;
   name: string;
   stepCount: number | undefined | null;
+  movementUnit?: TokenTemplateMetadata['movementUnit'];
   to: string;
   type: TokenTemplateType;
   onDelete?: ({ id }: { id: string }) => void;
@@ -243,7 +249,7 @@ export function TemplateRailItem({
               </Badge>
               {stepCount != null && (
                 <span className='text-[9px]'>
-                  {t`Movement`}: {stepCount}
+                  {getMovementLabel(movementUnit)}: {stepCount}
                 </span>
               )}
             </div>

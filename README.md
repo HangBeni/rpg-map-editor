@@ -34,7 +34,7 @@ Open **Import tokens** in the token template sidebar or on the dashboard.
 Search the **5e catalog** by name or ID, or select **JSON file** and choose a file.
 Confirm the preview to create private templates you can edit and place on a map.
 The preview shows the selected entry's details. For a batch, choose any entry to inspect before confirming.
-Walking speed fills Movement at one step per 5 feet or 1.5 metres. Other movement modes stay in the stat block.
+SRD monsters and NPCs keep their walking speed in feet. For example, the Priest's 25 ft. appears as 25 in **Movement (ft)**. 5etools and Foundry imports use one step per 5 feet or 1.5 metres. Other movement modes stay in the stat block.
 Catalog portraits and embedded JSON portraits are uploaded to your media library when you confirm. For JSON with an HTTPS image link, choose **Use linked portrait** if the image is yours to use and the host permits browser downloads. You can also attach a JPEG, PNG, or WebP under **Icon image**. Local Foundry paths need a separate image file.
 
 To add equipment directly to a sheet, use **Inventory → Import items**.

@@ -8,7 +8,6 @@ import {
   importText,
   type ImportedTokenTemplate,
   type ImportRecord,
-  movementStepCount,
   newImportedTemplate,
   statText,
 } from './shared';
@@ -136,7 +135,13 @@ function readMonster(name: string, record: ImportRecord) {
   const hp = statText(record.hit_points);
   const hitDice = importText(record.hit_points_roll ?? record.hit_dice);
   const speed = asRecord(record.speed);
-  template.metadata.stepCount = movementStepCount(speed?.walk);
+  const walkingFeet = Number(
+    /^(\d+)\s*(?:ft\.?|feet)?$/i.exec(statText(speed?.walk))?.[1]
+  );
+  if (Number.isSafeInteger(walkingFeet)) {
+    template.metadata.stepCount = walkingFeet;
+    template.metadata.movementUnit = 'ft';
+  }
   const senses = asRecord(record.senses);
   addImportStats(template, [
     ['Size', size],
