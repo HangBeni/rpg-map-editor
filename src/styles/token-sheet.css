@@ -1,0 +1,195 @@
+/* The portrait and its tools share one column on wide sheets. */
+.pxl .sheet-portrait {
+  background: var(--sidebar);
+  border-bottom: 1px solid var(--border);
+
+  & .portrait-controls {
+    height: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: end;
+    gap: 0.5rem;
+    padding-bottom: 0.625rem;
+    column-gap: 0.375rem;
+  }
+
+  & .portrait-preview {
+    position: relative;
+    aspect-ratio: auto;
+    isolation: isolate;
+    align-items: center;
+    justify-content: center;
+    flex: 1 0 100%;
+    height: 8rem;
+    border: 0;
+    border-radius: 0;
+    background: #171537;
+    cursor: zoom-in;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: url('/token-horizon.png') center / cover;
+      image-rendering: pixelated;
+    }
+    & > :is(img, div) {
+      width: 5.75rem;
+      height: 5.75rem;
+      border-radius: 50%;
+      background: #242238;
+      border: 3px double var(--folio-accent);
+      box-shadow:
+        0 0 0 4px #14172dc9,
+        0 0 0 5px #ffe6a39c;
+    }
+    &:hover > :is(img, div) {
+      border-color: #fff4db;
+    }
+  }
+
+  & .portrait-controls > button:not(.portrait-preview) {
+    position: static;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+  }
+  & .portrait-controls > button[data-slot='dropdown-menu-trigger'] {
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  & .portrait-upload {
+    width: 5.625rem;
+    align-self: center;
+  }
+  & .portrait-upload > label,
+  & .portrait-library-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  & .portrait-upload :is([data-slot='card'], [data-slot='card-content']) {
+    padding: 0;
+    background: none;
+    container-type: normal;
+    box-shadow: none;
+  }
+  & .portrait-upload button {
+    height: 2.5rem;
+    width: 100%;
+    padding: 0.25rem;
+    background: var(--card);
+    color: var(--foreground);
+  }
+  @container (width >= 44rem) {
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+    & .portrait-preview {
+      height: calc(100% - 3.125rem);
+      min-height: 11rem;
+    }
+    & .portrait-preview::before {
+      background-size: 100% 100%;
+    }
+    & .portrait-preview > :is(img, div) {
+      width: 8rem;
+      height: 8rem;
+    }
+    & .portrait-preview span {
+      font-size: 4.5rem;
+    }
+  }
+}
+
+.pxl .token-sheet {
+  & .sheet-identity input.sheet-name {
+    font-family: var(--font-ornament);
+    font-size: 1.375rem;
+    font-weight: 600;
+    height: 2.75rem;
+    padding: 0;
+    border: none;
+    border-bottom: 2px solid var(--pxl-edge);
+    background: transparent;
+    box-shadow: none;
+  }
+  & .sheet-identity input.sheet-name[aria-invalid='true'] {
+    border-color: var(--destructive);
+  }
+  &
+    .sheet-identity
+    :is([data-slot='select-trigger'], input[data-slot='input']) {
+    min-height: 2.5rem;
+  }
+  & .sheet-identity button[aria-expanded='true'] {
+    color: var(--type-ink);
+  }
+
+  & [data-slot='tabs-list'] {
+    height: auto;
+    margin: 0.25rem 0;
+    gap: 0.25rem;
+    padding: 0;
+    box-shadow: none;
+  }
+  & [data-slot='tabs-trigger'] {
+    flex-grow: 1;
+    padding-inline: 0.5rem;
+    min-height: 2.75rem;
+    background: transparent;
+    box-shadow: none;
+  }
+  @container (width < 32rem) {
+    & [data-slot='tabs-trigger'] {
+      flex: 1 1 28%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.15;
+      font-size: 0.8125rem;
+    }
+  }
+  & [data-slot='tabs-trigger'][data-state='active'] {
+    background: var(--card);
+    color: var(--type-ink);
+    box-shadow: inset 0 -3px var(--folio-accent);
+  }
+  & [data-slot='tabs-content'] section.rounded-folio-panel {
+    border: 1px solid var(--border);
+    box-shadow: 3px 3px var(--pxl-drop);
+  }
+  & [data-slot='tabs-content'] h2 svg {
+    color: var(--type-ink);
+  }
+  & [data-slot='tabs-content'] section > header > div:last-child {
+    gap: 0.5rem;
+  }
+  & [data-slot='tabs-content'] section > header p {
+    color: var(--muted-foreground);
+  }
+  & :is(input, textarea, button) {
+    scroll-margin-block: 5rem;
+  }
+}
+
+.pxl a.pxl-token-template.sheet-link {
+  border-left: 3px solid transparent;
+  background: transparent;
+}
+.pxl a.pxl-token-template.sheet-link:hover {
+  background: var(--accent);
+}
+.pxl a.pxl-token-template.sheet-link[aria-current='page'] {
+  border-left-color: var(--folio-accent);
+  background: color-mix(in srgb, var(--folio-accent) 11%, var(--sidebar));
+}
+.pxl [data-slot='button'][data-variant='ghost'].sheet-delete {
+  box-shadow: none;
+  background: transparent;
+}
+.pxl [data-slot='button'][data-variant='ghost'].sheet-delete:hover {
+  background: color-mix(in srgb, var(--destructive) 12%, transparent);
+}

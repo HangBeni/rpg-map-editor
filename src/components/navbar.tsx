@@ -48,6 +48,9 @@ export function Navbar() {
         </Link>
         <Link
           to='/dashboard'
+          search={
+            pathname.startsWith('/token/') ? { types: ['tokens'] } : undefined
+          }
           aria-current={isDashboard ? 'page' : undefined}
           className={navLinkClass}>
           <LayoutDashboard className='size-5 sm:hidden' />

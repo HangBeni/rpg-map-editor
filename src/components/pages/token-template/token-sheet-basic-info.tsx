@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
-import { Crop, FolderOpen, Globe2, Images } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDown, Crop, FolderOpen, Globe2, Images } from 'lucide-react';
+import { useId, useState } from 'react';
 
 import { AssetPickerDialog } from '@/components/asset-picker-dialog';
 import { FileField } from '@/components/fields/file-field';
@@ -41,6 +41,8 @@ export function BasicInfoSection({
   uploading: boolean;
 }) {
   const { t } = useLingui();
+  const [showSize, setShowSize] = useState(false);
+  const sizeId = useId();
   const [portraitOpen, setPortraitOpen] = useState(false);
   return (
     <form.Subscribe
@@ -48,13 +50,14 @@ export function BasicInfoSection({
         type: state.values.metadata.type,
         movementLabel: getMovementLabel(state.values.metadata.movementUnit),
         iconPreset: state.values.metadata.iconPreset,
+        size: state.values.metadata.gridSize,
       })}>
-      {({ type: tokenType, iconPreset, movementLabel }) => (
+      {({ type: tokenType, iconPreset, movementLabel, size }) => (
         <>
           <section
-            className='grid grid-cols-[minmax(0,1fr)] gap-6 rounded-folio-panel border border-t-[3px] border-folio-rule border-t-(--folio-accent) bg-folio-paper p-4 text-folio-ink @lg:grid-cols-[17rem_minmax(0,1fr)] @lg:p-6'
+            className='sheet-identity grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden rounded-folio-panel bg-folio-paper text-folio-ink @min-[44rem]:grid-cols-[15rem_minmax(0,1fr)] @min-[58rem]:grid-cols-[17rem_minmax(0,1fr)]'
             aria-label={t`Identity`}>
-            <div className='grid w-full min-w-0 gap-3 justify-self-center'>
+            <div className='sheet-portrait'>
               <IconPresetField
                 assetPreview={assetPreview}
                 form={form}
@@ -65,19 +68,22 @@ export function BasicInfoSection({
                 tokenType={tokenType}
               />
             </div>
-            <div className='order-2 grid min-w-0 content-start gap-4 @lg:order-1'>
-              <h1 className='sr-only'>{t`Character sheet`}</h1>
-              <div className='grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 @lg:grid-cols-3'>
+            <div className='grid min-w-0 content-start gap-3 p-4 @min-[58rem]:gap-4 @min-[58rem]:p-6'>
+              <div className='grid min-w-0 gap-3 @min-[58rem]:grid-cols-[minmax(0,1fr)_12rem] @min-[58rem]:items-center'>
                 <form.AppField name='name'>
                   {({ TextField }) => (
                     <TextField
                       aria-label={t`Name`}
                       label={t`Name`}
                       placeholder={t`New Template`}
+                      className='sheet-name'
                     />
                   )}
                 </form.AppField>
-                <div className='grid content-start gap-2'>
+                <PublicField form={form} tokenType={tokenType} />
+              </div>
+              <div className='grid min-w-0 grid-cols-2 items-end gap-3 @min-[25rem]:grid-cols-[1.25fr_1fr_1fr]'>
+                <div className='col-span-2 grid min-w-0 content-start gap-2 @min-[25rem]:col-span-1'>
                   <Label>{t`Type`}</Label>
                   <form.AppField name='metadata.type'>
                     {(field) => (
@@ -98,25 +104,48 @@ export function BasicInfoSection({
                     />
                   )}
                 </form.AppField>
+                <div className='grid min-w-0 gap-2'>
+                  <Label htmlFor={sizeId}>{t`Grid size`}</Label>
+                  <Button
+                    type='button'
+                    id={sizeId}
+                    variant='ghost'
+                    aria-expanded={showSize}
+                    aria-controls={sizeId + '-panel'}
+                    onClick={() => setShowSize(!showSize)}
+                    className='h-10 justify-between gap-1 px-2 tabular-nums [&>div]:w-full [&>div]:justify-between'>
+                    <span className='flex items-center gap-2'>
+                      <SizeGlyph n={Math.min(size, 4)} />
+                      {size} × {size}
+                    </span>
+                    <ChevronDown
+                      className={cn('size-4', showSize && 'rotate-180')}
+                    />
+                  </Button>
+                </div>
               </div>
               <form.AppField name='description'>
                 {({ TextareaField }) => (
                   <TextareaField
                     aria-label={t`Description`}
                     label={t`Description`}
-                    className='min-h-20'
+                    className='min-h-16'
                     optional
                     placeholder={t`Appearance, role, and background…`}
                   />
                 )}
               </form.AppField>
-              <PublicField form={form} tokenType={tokenType} />
             </div>
-            <TokenSizeField
-              form={form}
-              assetPreview={assetPreview}
-              className='order-1 @lg:order-2 @lg:col-span-2 @lg:max-w-xl'
-            />
+            <div
+              id={sizeId + '-panel'}
+              hidden={!showSize}
+              className='@container col-span-full border-t border-border bg-folio-soft p-4'>
+              <TokenSizeField
+                form={form}
+                assetPreview={assetPreview}
+                className='mx-auto max-w-xl'
+              />
+            </div>
           </section>
           <PortraitDialog
             open={portraitOpen}
@@ -233,7 +262,7 @@ export function TokenSizeField({
                       </div>
                     ))}
                   </div>
-                  <p className='text-center text-xs text-muted-foreground'>{t`Compered to 1 x 1`}</p>
+                  <p className='text-center text-xs text-muted-foreground'>{t`Compared with a 1 × 1 token`}</p>
                 </div>
               )}
             </form.Subscribe>
@@ -269,17 +298,17 @@ export function IconPresetField({
     form.setFieldValue('iconAssetId', null);
   };
   return (
-    <div className='relative grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3'>
+    <div className='portrait-controls relative grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3'>
       <button
         type='button'
         data-token-type={tokenType}
         onClick={onZoom}
         aria-label={t`Zoom portrait`}
-        className='flex aspect-square h-auto w-full flex-col items-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft p-0'>
+        className='portrait-preview flex aspect-square h-auto w-full flex-col items-center overflow-hidden rounded-full border-[3px] border-double border-folio-rule bg-folio-soft p-0'>
         {assetPreview ? (
           <img alt='' className='size-full object-cover' src={assetPreview} />
         ) : (
-          <div className='grid place-items-center'>
+          <div className='grid size-full place-items-center'>
             <form.Subscribe
               selector={(state) => state.values.metadata.iconPreset}>
               {(iconPreset) => (
@@ -293,6 +322,7 @@ export function IconPresetField({
         )}
       </button>
       <FileField
+        className='portrait-upload'
         label={t`Icon image`}
         allowed={imageFileExtensions}
         compact
@@ -310,9 +340,10 @@ export function IconPresetField({
         size='sm'
         disabled={uploading}
         className='w-full'
+        title={t`Choose from library`}
         onClick={() => setPickerOpen(true)}>
         <FolderOpen className='size-4' />
-        {t`Choose from library`}
+        <span className='portrait-library-label'>{t`Choose from library`}</span>
       </Button>
       <form.AppField name='metadata.iconPreset'>
         {(iconPresetField) => (
@@ -323,6 +354,8 @@ export function IconPresetField({
                   type='button'
                   size='icon'
                   variant='ghost'
+                  aria-label={t`Select icon preset`}
+                  title={t`Select icon preset`}
                   className='absolute -top-2 -left-4'>
                   <Images />
                 </Button>
@@ -330,7 +363,7 @@ export function IconPresetField({
               <DropdownMenuContent className='grid grid-cols-4 gap-1'>
                 {iconPresets.map((preset) => (
                   <DropdownMenuItem
-                    aria-label={t`Select icon preset`}
+                    aria-label={`${t`Select icon preset`} ${preset.value}`}
                     data-token-type={tokenType}
                     className={cn(
                       'p-4',
@@ -353,6 +386,7 @@ export function IconPresetField({
                 size='icon'
                 variant='ghost'
                 className='absolute -top-2 -right-4'
+                title={t`Crop and rotate icon`}
                 aria-label={t`Crop and rotate icon`}
                 onClick={onCrop}>
                 <Crop />
@@ -385,24 +419,22 @@ function PublicField({
   return (
     <form.AppField name='public'>
       {({ CheckboxField, state }) => (
-        <div className='border-t pt-3'>
-          <div className='flex items-start gap-3'>
-            <div
-              data-token-type={tokenType}
-              className={cn(
-                'flex size-8 shrink-0 items-center justify-center rounded-full',
-                state.value
-                  ? tokenTypeBadgeClasses
-                  : 'bg-muted text-muted-foreground'
-              )}>
-              <Globe2 className='size-4' />
-            </div>
-            <div className='grid gap-1.5'>
-              <CheckboxField label={t`Public`} optional />
-              <p className='text-xs leading-relaxed text-muted-foreground'>
-                {t`Visible in public token template browsing.`}
-              </p>
-            </div>
+        <div className='flex items-start gap-2'>
+          <div
+            data-token-type={tokenType}
+            className={cn(
+              'flex size-8 shrink-0 items-center justify-center rounded-full',
+              state.value
+                ? tokenTypeBadgeClasses
+                : 'bg-muted text-muted-foreground'
+            )}>
+            <Globe2 className='size-4' />
+          </div>
+          <div className='grid gap-1'>
+            <CheckboxField label={t`Public`} optional />
+            <p className='text-xs leading-snug text-muted-foreground'>
+              {t`Visible in public token template browsing.`}
+            </p>
           </div>
         </div>
       )}

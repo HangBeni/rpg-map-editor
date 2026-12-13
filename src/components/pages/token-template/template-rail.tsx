@@ -1,10 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Loader2, Plus, Swords, Trash2 } from 'lucide-react';
+import { Footprints, Loader2, Plus, Swords, Trash2 } from 'lucide-react';
 import { useRef, type CSSProperties, type ReactNode } from 'react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   SidebarMenu,
@@ -21,10 +20,9 @@ import type {
   TokenTemplateWithAsset,
 } from '@/db/schemas/token-template/validation';
 import { cn } from '@/utils';
-import { tokenTypeBadgeClasses } from '@/utils/token-sheet-styles';
 import { iconPresets } from '@/utils/token-template';
 
-export const TOKEN_TEMPLATE_RAIL_ROW_HEIGHT = 88;
+export const TOKEN_TEMPLATE_RAIL_ROW_HEIGHT = 86;
 
 export type TemplateRailListItem =
   | { type: 'new' }
@@ -132,7 +130,7 @@ export function TemplateRailLoadMoreItem({
 export function TemplateRailLoadingItem({ style }: { style?: CSSProperties }) {
   return (
     <SidebarMenuItem
-      className={cn('w-full pb-2', style && 'absolute top-0 left-0')}
+      className={cn('w-full min-w-0 pb-1', style && 'absolute top-0 left-0')}
       style={style}>
       <div className='flex h-full items-center gap-3 rounded-lg border p-3'>
         <div className='flex size-9 shrink-0 items-center justify-center rounded-md border'>
@@ -190,7 +188,7 @@ export function TemplateRailItem({
   movementUnit?: TokenTemplateMetadata['movementUnit'];
   to: string;
   type: TokenTemplateType;
-  onDelete?: ({ id }: { id: string }) => void;
+  onDelete?: () => void;
   iconAssetUrl?: string;
   style?: CSSProperties;
 }) {
@@ -200,31 +198,32 @@ export function TemplateRailItem({
     iconAssetUrl && iconPresets.find((item) => item.id === iconAssetUrl);
   return (
     <SidebarMenuItem
-      className={cn('w-full pb-2', style && 'absolute top-0 left-0')}
+      className={cn('w-full min-w-0 pb-1', style && 'absolute top-0 left-0')}
       style={style}>
       {onDelete && (
         <Button
           variant='ghost'
           type='button'
-          className='absolute top-2 right-1 size-8'
+          className='sheet-delete absolute top-1/2 right-0.5 z-10 size-9 -translate-y-1/2 text-muted-foreground hover:text-destructive'
           aria-label={t`Delete ${name}`}
           title={t`Delete ${name}`}
-          onClick={() => onDelete({ id: to })}>
-          <Trash2 className='text-destructive' />
+          onClick={onDelete}>
+          <Trash2 className='size-4' />
         </Button>
       )}
       <Link
         className={cn(
-          'pxl-token-template flex h-full w-full items-start overflow-y-scroll rounded-sm border border-transparent p-3 pr-10 text-left text-sm ring-sidebar-ring outline-hidden hover:bg-accent focus-visible:ring-2',
-          active && 'border-l-2 border-border border-l-foreground bg-background'
+          'pxl-token-template sheet-link flex h-full min-h-20 w-full items-center px-2 text-left text-sm focus-visible:-outline-offset-2',
+          onDelete && 'pr-10'
         )}
+        title={name}
         data-token-type={type}
         aria-current={active ? 'page' : undefined}
         params={{ id: to }}
         to='/token/$id'
         onClick={closeSidebar}>
-        <div className='flex w-full items-start gap-3'>
-          <div className='flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border'>
+        <div className='flex min-w-0 flex-1 items-center gap-2.5'>
+          <div className='flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-background text-xl'>
             {isPresetIcon ? (
               isPresetIcon.value
             ) : iconAssetUrl ? (
@@ -238,18 +237,29 @@ export function TemplateRailItem({
             )}
           </div>
           <div className='min-w-0 flex-1'>
-            <p className='truncate font-medium'>{name}</p>
-            <p className='truncate text-[11px]'>{description}</p>
-            <div className='mt-2 flex items-center gap-2'>
-              <Badge
-                className={cn('text-[8px]', tokenTypeBadgeClasses)}
-                data-token-type={type}
-                variant='outline'>
+            <p className='truncate font-semibold'>{name}</p>
+            {description && (
+              <p className='truncate text-xs text-muted-foreground'>
+                {description}
+              </p>
+            )}
+            <div className='mt-1 flex min-w-0 items-center gap-2 text-xs'>
+              <span className='truncate font-semibold text-(--type-ink)'>
                 {getTokenTemplateLabel(type)}
-              </Badge>
+              </span>
               {stepCount != null && (
-                <span className='text-[9px]'>
-                  {getMovementLabel(movementUnit)}: {stepCount}
+                <span
+                  title={getMovementLabel(movementUnit)}
+                  className='shrink-0 text-muted-foreground tabular-nums'>
+                  <Footprints
+                    className='mr-1 inline size-3'
+                    aria-hidden='true'
+                  />
+                  <span className='sr-only'>
+                    {getMovementLabel(movementUnit)}{' '}
+                  </span>
+                  {stepCount}
+                  {movementUnit && ` ${movementUnit}`}
                 </span>
               )}
             </div>

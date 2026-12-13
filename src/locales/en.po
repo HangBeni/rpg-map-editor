@@ -667,8 +667,8 @@ msgstr "Codes identify region outlines."
 msgid "Compatibility"
 msgstr "Compatibility"
 
-msgid "Compered to 1 x 1"
-msgstr "Compered to 1 x 1"
+msgid "Compared with a 1 × 1 token"
+msgstr "Compared with a 1 × 1 token"
 
 msgid "Complex tile manager"
 msgstr "Complex tile manager"
@@ -1198,6 +1198,9 @@ msgstr "Failed to create map {0}"
 
 msgid "Failed to create note"
 msgstr "Failed to create note"
+
+msgid "Failed to delete template"
+msgstr "Failed to delete template"
 
 msgid "Failed to load the complex tile"
 msgstr "Failed to load the complex tile"
@@ -3080,6 +3083,9 @@ msgstr "Tags"
 msgid "Take back control"
 msgstr "Take back control"
 
+msgid "Template deleted"
+msgstr "Template deleted"
+
 #. placeholder {0}: token.template.name
 msgid "Template: {0}"
 msgstr "Template: {0}"
@@ -3197,6 +3203,9 @@ msgstr "This is your current username"
 
 msgid "This media is still in use"
 msgstr "This media is still in use"
+
+msgid "This permanently deletes the template."
+msgstr "This permanently deletes the template."
 
 #. placeholder {0}: removeTarget.name
 msgid "This permanently deletes the session copy of {0} and any changes made to it."
