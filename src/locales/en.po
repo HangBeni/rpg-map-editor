@@ -343,6 +343,13 @@ msgstr "Appearance, role, and background…"
 msgid "Apply to all included boxes"
 msgstr "Apply to all included boxes"
 
+msgid "Approve the change in your current inbox, then verify your new address."
+msgstr "Approve the change in your current inbox, then verify your new address."
+
+#. placeholder {0}: data.newEmail
+msgid "Approve the change to {0}. Then check that inbox for a second link to finish the change."
+msgstr "Approve the change to {0}. Then check that inbox for a second link to finish the change."
+
 msgid "Are you sure you want to proceed?"
 msgstr "Are you sure you want to proceed?"
 
@@ -502,6 +509,9 @@ msgstr "Cell {0}, {1}"
 
 msgid "cells"
 msgstr "cells"
+
+msgid "Change email"
+msgstr "Change email"
 
 msgid "Change {pendingLabel}'s role?"
 msgstr "Change {pendingLabel}'s role?"
@@ -673,6 +683,9 @@ msgstr "Compared with a 1 × 1 token"
 msgid "Complex tile manager"
 msgstr "Complex tile manager"
 
+msgid "Confirm your email change"
+msgstr "Confirm your email change"
+
 msgid "Connecting live updates…"
 msgstr "Connecting live updates…"
 
@@ -805,6 +818,9 @@ msgstr "Could not remove user"
 
 msgid "Could not rename the asset"
 msgstr "Could not rename the asset"
+
+msgid "Could not request an email change. Please try again."
+msgstr "Could not request an email change. Please try again."
 
 msgid "Could not reset password"
 msgstr "Could not reset password"
@@ -1099,6 +1115,12 @@ msgstr "Enable session audio"
 
 msgid "English"
 msgstr "English"
+
+msgid "Enter a different email address."
+msgstr "Enter a different email address."
+
+msgid "Enter a valid email address."
+msgstr "Enter a valid email address."
 
 msgid "Enter a valid JSON object"
 msgstr "Enter a valid JSON object"
@@ -1444,6 +1466,12 @@ msgstr "Icon image"
 
 msgid "Identity"
 msgstr "Identity"
+
+msgid "If the new address is available, check {email} for an approval link. Then verify the new address to finish."
+msgstr "If the new address is available, check {email} for an approval link. Then verify the new address to finish."
+
+msgid "If you did not request this, ignore this email."
+msgstr "If you did not request this, ignore this email."
 
 msgid "If you didn't create an account, you can safely ignore this email."
 msgstr "If you didn't create an account, you can safely ignore this email."
@@ -1854,6 +1882,9 @@ msgstr "Never expires"
 
 msgid "New"
 msgstr "New"
+
+msgid "New email"
+msgstr "New email"
 
 msgid "New group"
 msgstr "New group"
@@ -2830,6 +2861,9 @@ msgstr "Selected users can see and use this tile. Only you can edit, delete, or 
 msgid "Send backward"
 msgstr "Send backward"
 
+msgid "Send confirmation"
+msgstr "Send confirmation"
+
 msgid "Send note"
 msgstr "Send note"
 
@@ -3185,6 +3219,9 @@ msgstr "This asset is not a text note"
 
 msgid "This asset is not stored in object storage"
 msgstr "This asset is not stored in object storage"
+
+msgid "This email change link could not be verified. Request a new link."
+msgstr "This email change link could not be verified. Request a new link."
 
 msgid "This email was sent automatically. Do not reply to this address."
 msgstr "This email was sent automatically. Do not reply to this address."

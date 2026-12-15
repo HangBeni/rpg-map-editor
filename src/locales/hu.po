@@ -327,6 +327,13 @@ msgstr "Megjelenés, szerep és háttértörténet…"
 msgid "Apply to all included boxes"
 msgstr "Alkalmazás minden beszámított téglatestre"
 
+msgid "Approve the change in your current inbox, then verify your new address."
+msgstr "Hagyd jóvá a módosítást a jelenlegi e-mail-címedre küldött levélben, majd erősítsd meg az új címedet."
+
+#. placeholder {0}: data.newEmail
+msgid "Approve the change to {0}. Then check that inbox for a second link to finish the change."
+msgstr "Hagyd jóvá a váltást erre az e-mail-címre: {0}. A módosítás befejezéséhez nyisd meg az új címre küldött második hivatkozást."
+
 msgid "Are you sure you want to proceed?"
 msgstr "Biztosan folytatod?"
 
@@ -486,6 +493,9 @@ msgstr "Cella: {0}, {1}"
 
 msgid "cells"
 msgstr "cella"
+
+msgid "Change email"
+msgstr "E-mail-cím módosítása"
 
 msgid "Change {pendingLabel}'s role?"
 msgstr "{pendingLabel} szerepének módosítása?"
@@ -657,6 +667,9 @@ msgstr "Egy 1 × 1-es tokenhez képest"
 msgid "Complex tile manager"
 msgstr "Összetett csempék szerkesztője"
 
+msgid "Confirm your email change"
+msgstr "E-mail-cím módosításának jóváhagyása"
+
 msgid "Connecting live updates…"
 msgstr "Csatlakozás az élő frissítésekhez…"
 
@@ -789,6 +802,9 @@ msgstr "Nem sikerült eltávolítani a felhasználót"
 
 msgid "Could not rename the asset"
 msgstr "Nem sikerült átnevezni az eszközt"
+
+msgid "Could not request an email change. Please try again."
+msgstr "Nem sikerült kérni az e-mail-cím módosítását. Próbáld újra."
 
 msgid "Could not reset password"
 msgstr "Nem sikerült visszaállítani a jelszót"
@@ -1083,6 +1099,12 @@ msgstr "Munkamenet hangjának engedélyezése"
 
 msgid "English"
 msgstr "Angol"
+
+msgid "Enter a different email address."
+msgstr "Adj meg a jelenlegitől eltérő e-mail-címet."
+
+msgid "Enter a valid email address."
+msgstr "Adj meg érvényes e-mail-címet."
 
 msgid "Enter a valid JSON object"
 msgstr "Adj meg egy érvényes JSON-objektumot"
@@ -1428,6 +1450,12 @@ msgstr "Ikonkép"
 
 msgid "Identity"
 msgstr "Azonosítás"
+
+msgid "If the new address is available, check {email} for an approval link. Then verify the new address to finish."
+msgstr "Ha az új cím elérhető, a jóváhagyó hivatkozást erre a címre küldjük: {email}. Ezután erősítsd meg az új címedet is."
+
+msgid "If you did not request this, ignore this email."
+msgstr "Ha nem te kérted a módosítást, hagyd figyelmen kívül ezt a levelet."
 
 msgid "If you didn't create an account, you can safely ignore this email."
 msgstr "Ha nem te hoztál létre fiókot, bátran ignorálhatod ezt az e-mailt."
@@ -1838,6 +1866,9 @@ msgstr "Soha nem jár le"
 
 msgid "New"
 msgstr "Új"
+
+msgid "New email"
+msgstr "Új e-mail-cím"
 
 msgid "New group"
 msgstr "Új csoport"
@@ -2814,6 +2845,9 @@ msgstr "A kiválasztott felhasználók láthatják és használhatják ezt a cse
 msgid "Send backward"
 msgstr "Hátrébb küldés"
 
+msgid "Send confirmation"
+msgstr "Megerősítő levél küldése"
+
 msgid "Send note"
 msgstr "Megjegyzés küldése"
 
@@ -3169,6 +3203,9 @@ msgstr "Ez az eszköz nem szöveges jegyzet"
 
 msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
+
+msgid "This email change link could not be verified. Request a new link."
+msgstr "Az e-mail-cím módosításához kapott hivatkozás érvénytelen. Kérj újat."
 
 msgid "This email was sent automatically. Do not reply to this address."
 msgstr "Ez az e-mail automatikusan küldött. Ne válaszolj erre a címre."

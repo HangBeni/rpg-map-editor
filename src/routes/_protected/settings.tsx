@@ -24,6 +24,7 @@ import {
 import { useState } from 'react';
 
 import { ApiKeysDialog } from '@/components/settings/api-keys-dialog';
+import { ChangeEmailDialog } from '@/components/settings/change-email-dialog';
 import { ChangePasswordDialog } from '@/components/settings/change-password-dialog';
 import { DeleteAccountDialog } from '@/components/settings/delete-account-dialog';
 import SettingsSection, {
@@ -44,7 +45,7 @@ export const Route = createFileRoute('/_protected/settings')({
 
 function RouteComponent() {
   const { t } = useLingui();
-  const { pathname } = useLocation();
+  const { pathname, searchStr } = useLocation();
   const { auth, trpc, queryClient } = useRouteContext({ from: '/_protected' });
   const navigate = useNavigate({ from: '/settings' });
   const { data: me } = useQuery(
@@ -83,6 +84,7 @@ function RouteComponent() {
     return <Outlet />;
   }
 
+  const params = new URLSearchParams(searchStr);
   const username = me.displayUsername ?? me.username;
   const editButtonClass =
     'min-h-11 max-sm:w-11 sm:min-h-9 pointer-coarse:min-h-11';
@@ -115,9 +117,6 @@ function RouteComponent() {
             </div>
             <div className='px-4 pt-10 pb-5 md:pt-12'>
               <p className='text-xl font-semibold wrap-anywhere'>{me.name}</p>
-              <p className='mt-1 text-sm wrap-anywhere text-muted-foreground'>
-                {me.email}
-              </p>
               <div className='mt-4 flex flex-wrap justify-center gap-3 md:flex-col'>
                 <Button
                   type='button'
@@ -220,6 +219,16 @@ function RouteComponent() {
               id='security'
               icon={ShieldCheck}
               title={t`Security`}>
+              <SettingsRow
+                title={t`Email`}
+                description={me.email}
+                action={<ChangeEmailDialog email={me.email} />}
+              />
+              {params.has('emailChange') && params.has('error') && (
+                <p role='alert' className='py-3 text-sm text-destructive'>
+                  {t`This email change link could not be verified. Request a new link.`}
+                </p>
+              )}
               <SettingsRow
                 title={t`Password`}
                 description={t`Change your password for future sign-ins.`}

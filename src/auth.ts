@@ -1,9 +1,14 @@
 import { apiKey } from '@better-auth/api-key';
+import { getCurrentAuthEndpointContext } from '@better-auth/core/context';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { sendResetPasswordEmail } from '@emails/reset-password-email';
 import { sendVerificationEmail } from '@emails/verification-email';
 import { hash, verify } from 'argon2';
-import { betterAuth } from 'better-auth';
+import { APIError, betterAuth } from 'better-auth';
+import {
+  createAuthMiddleware,
+  getAuthoritativeSessionFromCtx,
+} from 'better-auth/api';
 import { anonymous, openAPI, username } from 'better-auth/plugins';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { sql } from 'drizzle-orm';
@@ -35,6 +40,15 @@ export const auth = betterAuth({
     },
   },
   user: {
+    changeEmail: {
+      enabled: true,
+      sendChangeEmailConfirmation: async ({ user, newEmail, url }, request) => {
+        await sendVerificationEmail(
+          { user, newEmail, url },
+          getLocaleFromRequest(request)
+        );
+      },
+    },
     deleteUser: {
       enabled: true,
     },
@@ -97,6 +111,15 @@ export const auth = betterAuth({
         ]
       : []),
   ],
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== '/change-email') return;
+      // Better Auth would skip the current inbox for unverified sessions.
+      const session = await getAuthoritativeSessionFromCtx(ctx);
+      if (session && (session.user.isAnonymous || !session.user.emailVerified))
+        throw new APIError('FORBIDDEN');
+    }),
+  },
   databaseHooks: {
     session: usernameSessionHooks,
     user: {
@@ -128,7 +151,13 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     sendOnSignIn: true,
     sendVerificationEmail: async ({ user, url }, request) => {
-      if (user.email.trim().toLowerCase() !== serverEnv.OWNER_EMAIL) return;
+      const { path } = getCurrentAuthEndpointContext();
+      // Only a confirmed change may send the second link to a new address.
+      if (
+        path !== '/verify-email' &&
+        user.email.trim().toLowerCase() !== serverEnv.OWNER_EMAIL
+      )
+        return;
       await sendVerificationEmail({ user, url }, getLocaleFromRequest(request));
     },
   },
