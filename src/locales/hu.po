@@ -2013,6 +2013,9 @@ msgstr "Még nincsenek tokenek a térképen."
 msgid "No user found with that name, username, or email"
 msgstr "Nincs ilyen nevű, felhasználónevű vagy e-mail-című felhasználó"
 
+msgid "No username set"
+msgstr "Nincs beállítva felhasználónév"
+
 msgid "Non-player characters"
 msgstr "Nem játékos karakterek"
 
@@ -2930,6 +2933,9 @@ msgstr "GM segédjegyzetek megjelenítése"
 
 msgid "Show name"
 msgstr "Név megjelenítése"
+
+msgid "Show name beside username"
+msgstr "Név megjelenítése a felhasználónév mellett"
 
 msgid "Show or hide map tiles"
 msgstr "Térképcsempék megjelenítése vagy elrejtése"

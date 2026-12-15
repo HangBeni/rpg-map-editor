@@ -2,12 +2,14 @@ import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
+  Link,
   Outlet,
   useLocation,
   useNavigate,
   useRouteContext,
 } from '@tanstack/react-router';
 import {
+  ChevronRight,
   Crop,
   ImagePlus,
   KeyRound,
@@ -17,6 +19,7 @@ import {
   Trash2,
   User,
   UserPen,
+  UsersRound,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -32,8 +35,8 @@ import { UpdateUsernameDialog } from '@/components/settings/update-username-dial
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
+import { getUserDisplayLabel } from '@/utils/name';
 
 export const Route = createFileRoute('/_protected/settings')({
   component: RouteComponent,
@@ -80,203 +83,209 @@ function RouteComponent() {
     return <Outlet />;
   }
 
+  const username = me.displayUsername ?? me.username;
+  const editButtonClass =
+    'min-h-11 max-sm:w-11 sm:min-h-9 pointer-coarse:min-h-11';
   return (
-    <div className='settings-workspace mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-5 px-4 py-5 **:focus-visible:transition-none! **:data-[slot=button]:shadow-none! **:data-[slot=button]:transition-none! **:data-[slot=input]:shadow-none! motion-reduce:**:animate-none! motion-reduce:**:transition-none! motion-reduce:**:data-[slot=button]:transform-none! sm:px-6 sm:py-6 [&_[data-slot=button][data-variant=outline]]:border-border!'>
-      <header>
-        <div className='min-w-0 space-y-1'>
-          <h1 className='min-w-0 text-2xl font-semibold text-balance wrap-break-word'>{t`Settings`}</h1>
-          <p className='text-sm text-muted-foreground sm:text-base'>
-            {t`Manage your profile, password and account.`}
-          </p>
-        </div>
+    <div className='settings-workspace mx-auto w-full max-w-5xl px-4 py-5 sm:px-7 sm:py-8'>
+      <header className='mb-5 flex items-center gap-5 sm:mb-7'>
+        <h1 className='font-ornament text-3xl tracking-tight sm:text-4xl'>{t`Settings`}</h1>
+        <span
+          aria-hidden
+          className='h-1 flex-1 border-y border-border before:block before:size-2 before:-translate-y-0.75 before:rotate-45 before:bg-primary'
+        />
       </header>
 
-      <div>
-        <SettingsSection
-          id='profile'
-          icon={User}
-          title={t`Profile`}
-          description={t`Your identity across maps and sessions.`}>
-          <div className='flex flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between'>
-            <div className='flex min-w-0 items-center gap-3'>
+      <div className='grid min-w-0 items-start gap-5 md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-8'>
+        <div className='min-w-0 space-y-5'>
+          <div className='pxl-panel bg-card text-center'>
+            <div className='relative h-20 border-b-2 border-[var(--pxl-edge)] bg-[#171537] md:h-36'>
+              <img
+                src='/token-horizon.png'
+                alt=''
+                data-pixel
+                className='size-full object-cover object-center'
+              />
               <Avatar
+                key={me.image}
                 src={me.image}
                 name={me.name}
-                className='size-11 shrink-0 text-base'
+                className='absolute bottom-0 left-1/2 size-20 -translate-x-1/2 translate-y-1/3 border-4 border-double border-[#e9bd65] bg-[#242238] font-ornament text-3xl text-[#fff4db] ring-4 ring-[#171537]/80 md:size-24 md:text-4xl'
               />
-              <div className='min-w-0 space-y-1'>
-                <p className='truncate text-sm font-medium sm:text-base'>
-                  {me.name}
-                </p>
-                <p className='text-sm wrap-anywhere text-muted-foreground'>
-                  {me.email}
-                </p>
-              </div>
             </div>
-            <div className='flex flex-wrap gap-2 sm:shrink-0 sm:flex-col'>
-              <Button
-                type='button'
-                variant='outline'
-                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
-                onClick={() => setShowUpdatePictureDialog(true)}>
-                <ImagePlus className='size-4' />
-                {t`Update picture`}
-              </Button>
-              {me.image && (
+            <div className='px-4 pt-10 pb-5 md:pt-12'>
+              <p className='text-xl font-semibold wrap-anywhere'>{me.name}</p>
+              <p className='mt-1 text-sm wrap-anywhere text-muted-foreground'>
+                {me.email}
+              </p>
+              <div className='mt-4 flex flex-wrap justify-center gap-3 md:flex-col'>
                 <Button
                   type='button'
                   variant='outline'
-                  className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
-                  onClick={() => navigate({ to: '/avatar' })}>
-                  <Crop className='size-4' />
-                  {t`Crop and rotate`}
+                  className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
+                  onClick={() => setShowUpdatePictureDialog(true)}>
+                  <ImagePlus />
+                  {t`Update picture`}
                 </Button>
-              )}
+                {me.image && (
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
+                    onClick={() => navigate({ to: '/avatar' })}>
+                    <Crop />
+                    {t`Crop and rotate`}
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
-          <Separator />
-          <SettingsRow
-            title={t`Name`}
-            description={t`Your display name, shown to other users.`}
-            value={me.name}
-            action={
-              <Button
-                type='button'
-                variant='outline'
-                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
-                onClick={() => setShowUpdateNameDialog(true)}>
-                <Pencil className='size-4' />
-                {t`Change name`}
-              </Button>
-            }
-          />
-          <Separator />
-          <SettingsRow
-            title={t`Username`}
-            description={t`The unique handle you sign in with.`}
-            value={me.displayUsername ?? me.username ?? undefined}
-            action={
-              <Button
-                type='button'
-                variant='outline'
-                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
-                onClick={() => setShowUpdateUsernameDialog(true)}>
-                <UserPen className='size-4' />
-                {t`Change username`}
-              </Button>
-            }
-          />
-          <Separator />
-          <SettingsRow
-            title={t`Show name`}
-            description={t`Display your name beside your username, like username (name).`}
-            actionClassName='min-h-11'
-            action={
-              <Switch
-                className='relative transition-none! before:absolute before:top-1/2 before:left-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[""]'
-                aria-label={t`Show name`}
-                checked={!!me.showName}
-                disabled={updateShowName.isPending}
-                onCheckedChange={(value) => updateShowName.mutate(value)}
+          <Link
+            id='assets'
+            to='/settings/assets'
+            className='flex items-center gap-3 border-y border-border/70 py-3 hover:text-primary md:py-4'>
+            <Library className='size-5 shrink-0 text-primary' />
+            <span className='min-w-0'>
+              <span className='block font-semibold'>{t`Asset library`}</span>
+              <span className='mt-1 hidden text-sm text-muted-foreground md:block'>{t`Browse, rename, and delete your uploaded media.`}</span>
+            </span>
+            <ChevronRight className='ml-auto size-4 shrink-0' />
+          </Link>
+        </div>
+
+        <div className='min-w-0'>
+          <div className='pxl-panel divide-y bg-card'>
+            <SettingsSection id='profile' icon={User} title={t`Profile`}>
+              <SettingsRow
+                title={t`Name`}
+                description={me.name}
+                action={
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    title={t`Change name`}
+                    className={editButtonClass}
+                    onClick={() => setShowUpdateNameDialog(true)}>
+                    <Pencil />
+                    <span className='max-sm:sr-only'>{t`Change name`}</span>
+                  </Button>
+                }
               />
-            }
-          />
-        </SettingsSection>
+              <SettingsRow
+                title={t`Username`}
+                description={username || t`No username set`}
+                action={
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    title={t`Change username`}
+                    className={editButtonClass}
+                    onClick={() => setShowUpdateUsernameDialog(true)}>
+                    <UserPen />
+                    <span className='max-sm:sr-only'>{t`Change username`}</span>
+                  </Button>
+                }
+              />
+              <SettingsRow
+                title={
+                  <label
+                    htmlFor='show-name'
+                    className='cursor-pointer'>{t`Show name beside username`}</label>
+                }
+                description={
+                  <div
+                    id='name-preview'
+                    aria-live='polite'
+                    className='flex items-center gap-2'>
+                    <UsersRound aria-hidden className='size-4 shrink-0' />
+                    <span>
+                      <span className='sr-only'>{t`Preview`} </span>
+                      {getUserDisplayLabel(me)}
+                    </span>
+                  </div>
+                }
+                action={
+                  <Switch
+                    id='show-name'
+                    aria-describedby='name-preview'
+                    className='relative mr-1.5 before:absolute before:top-1/2 before:left-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2'
+                    checked={!!me.showName}
+                    disabled={updateShowName.isPending}
+                    onCheckedChange={(value) => updateShowName.mutate(value)}
+                  />
+                }
+              />
+            </SettingsSection>
+            <SettingsSection
+              id='security'
+              icon={ShieldCheck}
+              title={t`Security`}>
+              <SettingsRow
+                title={t`Password`}
+                description={t`Change your password for future sign-ins.`}
+                stackOnMobile
+                action={
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
+                    onClick={() => setShowChangePasswordDialog(true)}>
+                    <KeyRound />
+                    {t`Change password`}
+                  </Button>
+                }
+              />
+              {import.meta.env.DEV && (
+                <SettingsRow
+                  id='api-keys'
+                  title={
+                    <span className='flex flex-wrap items-center gap-2'>
+                      {t`API keys`}
+                      <Badge
+                        variant='outline'
+                        className='border-amber-600/40 bg-amber-500/10 text-amber-700 dark:border-amber-400/40 dark:bg-amber-400/10 dark:text-amber-300'>
+                        {t`dev only`}
+                      </Badge>
+                    </span>
+                  }
+                  description={t`Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production.`}
+                  stackOnMobile
+                  action={
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      className='min-h-11 sm:min-h-9 pointer-coarse:min-h-11'
+                      onClick={() => setShowApiKeysDialog(true)}>
+                      <KeyRound />
+                      {t`Manage API keys`}
+                    </Button>
+                  }
+                />
+              )}
+            </SettingsSection>
+          </div>
 
-        <SettingsSection
-          id='assets'
-          icon={Library}
-          title={t`Assets`}
-          description={t`Tiles, tokens, backgrounds, models, audio, and GM helpers you uploaded.`}>
-          <SettingsRow
-            title={t`Asset library`}
-            description={t`Browse, rename, and delete your uploaded media.`}
-            action={
-              <Button
-                type='button'
-                variant='outline'
-                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
-                onClick={() => navigate({ to: '/settings/assets' })}>
-                <Library className='size-4' />
-                {t`Manage assets`}
-              </Button>
-            }
-          />
-        </SettingsSection>
-
-        <SettingsSection
-          id='security'
-          icon={ShieldCheck}
-          title={t`Security`}
-          description={t`Manage access to your account.`}>
-          <SettingsRow
-            title={t`Password`}
-            description={t`Change your password for future sign-ins.`}
-            action={
-              <Button
-                type='button'
-                variant='outline'
-                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
-                onClick={() => setShowChangePasswordDialog(true)}>
-                <KeyRound className='size-4' />
-                {t`Change password`}
-              </Button>
-            }
-          />
-        </SettingsSection>
-
-        {import.meta.env.DEV && (
-          <SettingsSection
-            id='api-keys'
-            icon={KeyRound}
-            title={
-              <>
-                {t`API keys`}
-                <Badge
-                  variant='outline'
-                  className='border-amber-600/40 bg-amber-500/10 text-amber-700 dark:border-amber-400/40 dark:bg-amber-400/10 dark:text-amber-300'>
-                  {t`dev only`}
-                </Badge>
-              </>
-            }
-            description={t`Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production.`}>
+          <section
+            id='danger-zone'
+            aria-label={t`Danger zone`}
+            className='mt-7 border-t border-destructive/40'>
             <SettingsRow
-              title={t`Manage API keys`}
-              description={t`Create, list, and revoke the keys the CLI uses to call the API on your behalf.`}
+              title={<span className='text-destructive'>{t`Danger zone`}</span>}
+              description={t`Permanently delete your account and remove your active sessions.`}
+              stackOnMobile
               action={
                 <Button
                   type='button'
-                  variant='outline'
-                  className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
-                  onClick={() => setShowApiKeysDialog((o) => !o)}>
-                  <KeyRound className='size-4' />
-                  {t`Manage`}
+                  variant='ghost'
+                  className='min-h-11 text-destructive hover:bg-destructive/10 hover:text-destructive sm:min-h-9 pointer-coarse:min-h-11'
+                  onClick={() => setShowDeleteAccountDialog(true)}>
+                  <Trash2 />
+                  {t`Delete account`}
                 </Button>
               }
             />
-          </SettingsSection>
-        )}
-
-        <SettingsSection
-          id='danger-zone'
-          icon={Trash2}
-          title={t`Danger zone`}
-          description={t`Permanent account actions.`}>
-          <SettingsRow
-            title={t`Delete account`}
-            description={t`Permanently delete your account and remove your active sessions.`}
-            action={
-              <Button
-                type='button'
-                variant='destructive'
-                className='min-h-11 w-full sm:min-h-9 sm:w-auto pointer-coarse:min-h-11'
-                onClick={() => setShowDeleteAccountDialog(true)}>
-                <Trash2 className='size-4' />
-                {t`Delete account`}
-              </Button>
-            }
-          />
-        </SettingsSection>
+          </section>
+        </div>
       </div>
 
       <UpdatePictureDialog
@@ -289,7 +298,7 @@ function RouteComponent() {
         setOpen={setShowUpdateNameDialog}
       />
       <UpdateUsernameDialog
-        username={me.displayUsername ?? me.username}
+        username={username}
         open={showUpdateUsernameDialog}
         setOpen={setShowUpdateUsernameDialog}
       />

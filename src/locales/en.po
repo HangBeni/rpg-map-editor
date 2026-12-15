@@ -2029,6 +2029,9 @@ msgstr "No tokens on the map yet."
 msgid "No user found with that name, username, or email"
 msgstr "No user found with that name, username, or email"
 
+msgid "No username set"
+msgstr "No username set"
+
 msgid "Non-player characters"
 msgstr "Non-player characters"
 
@@ -2946,6 +2949,9 @@ msgstr "Show GM notes"
 
 msgid "Show name"
 msgstr "Show name"
+
+msgid "Show name beside username"
+msgstr "Show name beside username"
 
 msgid "Show or hide map tiles"
 msgstr "Show or hide map tiles"
