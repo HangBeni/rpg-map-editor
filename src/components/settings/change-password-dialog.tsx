@@ -69,7 +69,7 @@ export function ChangePasswordDialog({
         <DialogHeader>
           <DialogTitle>{t`Change password`}</DialogTitle>
           <DialogDescription>
-            {t`Change your password for future sign-ins.`}
+            {t`Choose a password you don’t use anywhere else.`}
           </DialogDescription>
         </DialogHeader>
         <form

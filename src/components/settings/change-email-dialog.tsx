@@ -51,7 +51,8 @@ function EmailForm({ email }: { email: string }) {
           .trim()
           .pipe(z.email({ error: () => t`Enter a valid email address.` }))
           .refine((value) => value.toLowerCase() !== email.toLowerCase(), {
-            error: () => t`Enter a different email address.`,
+            error: () =>
+              t`That’s your current email address. Enter the new one instead.`,
           }),
       }),
     },
@@ -72,11 +73,13 @@ function EmailForm({ email }: { email: string }) {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{t`Change email`}</DialogTitle>
+        <DialogTitle>
+          {status === 'sent' ? t`Check your inbox` : t`Change email`}
+        </DialogTitle>
         <DialogDescription className='wrap-anywhere'>
           {status === 'sent'
-            ? t`If the new address is available, check ${email} for an approval link. Then verify the new address to finish.`
-            : t`Approve the change in your current inbox, then verify your new address.`}
+            ? t`Check ${email} first. Once you approve the change, we’ll send a second link to your new address.`
+            : t`You’ll need access to both inboxes. We’ll send the first link to your current address.`}
         </DialogDescription>
       </DialogHeader>
       {status === 'sent' ? (
@@ -98,7 +101,7 @@ function EmailForm({ email }: { email: string }) {
               {({ TextField }) => (
                 <TextField
                   type='email'
-                  label={t`New email`}
+                  label={t`New email address`}
                   autoComplete='email'
                   autoCapitalize='none'
                   spellCheck={false}
@@ -108,13 +111,13 @@ function EmailForm({ email }: { email: string }) {
             {status === 'error' && (
               <p
                 role='alert'
-                className='text-sm text-destructive'>{t`Could not request an email change. Please try again.`}</p>
+                className='text-sm text-destructive'>{t`We couldn’t send the link. Please try again.`}</p>
             )}
             <DialogFooter>
               <DialogClose asChild>
                 <Button type='button' variant='secondary'>{t`Close`}</Button>
               </DialogClose>
-              <form.SubmitButton>{t`Send confirmation`}</form.SubmitButton>
+              <form.SubmitButton>{t`Send me the link`}</form.SubmitButton>
             </DialogFooter>
           </form.AppForm>
         </form>

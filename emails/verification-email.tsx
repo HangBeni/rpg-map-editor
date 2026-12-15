@@ -19,8 +19,8 @@ export const sendVerificationEmail = async (
   const i18n = getI18n(undefined, { override: locale });
   const year = new Date().getFullYear();
   const subject = data.newEmail
-    ? i18n.t(msg`Confirm your email change`)
-    : i18n.t(msg`Verify your email address`);
+    ? i18n.t(msg`Did you ask to change your email?`)
+    : i18n.t(msg`Confirm your email address`);
   const html = await render(
     <VerificationEmail
       data={data}
@@ -61,21 +61,27 @@ export default function VerificationEmail({
         <Text style={bodyText}>
           {data.newEmail
             ? i18n.t(
-                msg`Approve the change to ${data.newEmail}. Then check that inbox for a second link to finish the change.`
+                msg`Want to use ${data.newEmail} for Realm Forge? Approve the change below, then open the link we send to that address.`
               )
             : i18n.t(
-                msg`We received a request to verify your email address. Use the link below to verify.`
+                msg`One last step. Confirm this address to use it for your Realm Forge account.`
               )}
         </Text>
         <Section style={linkBox}>
-          <Text style={linkLabel}>{i18n.t(msg`Your verification link:`)}</Text>
           <Button href={data.url} style={button}>
-            {i18n.t(msg`Click here`)}
+            {data.newEmail
+              ? i18n.t(msg`Approve change`)
+              : i18n.t(msg`Confirm my email`)}
           </Button>
+          <Text style={linkLabel}>
+            {i18n.t(
+              msg`If the button doesn’t work, copy this link into your browser.`
+            )}
+          </Text>
           <Text style={rawUrl}>{data.url}</Text>
         </Section>
         <Text style={note}>
-          {i18n.t(msg`If you did not request this, ignore this email.`)}
+          {i18n.t(msg`If this wasn’t you, you can ignore this email.`)}
         </Text>
       </Section>
     </Email>
@@ -106,7 +112,7 @@ const linkLabel: CSSProperties = {
   color: '#64748b',
   fontSize: '14px',
   fontWeight: '500',
-  margin: '0 0 16px',
+  margin: '20px 0 0',
 };
 
 const button: CSSProperties = {
@@ -122,7 +128,7 @@ const button: CSSProperties = {
 const rawUrl: CSSProperties = {
   color: '#94a3b8',
   fontSize: '13px',
-  margin: '16px 0 0',
+  margin: '4px 0 0',
   wordBreak: 'break-all',
 };
 

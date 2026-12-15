@@ -226,12 +226,12 @@ function RouteComponent() {
               />
               {params.has('emailChange') && params.has('error') && (
                 <p role='alert' className='py-3 text-sm text-destructive'>
-                  {t`This email change link could not be verified. Request a new link.`}
+                  {t`This link didn’t work. Choose “Change email” to get a new one.`}
                 </p>
               )}
               <SettingsRow
                 title={t`Password`}
-                description={t`Change your password for future sign-ins.`}
+                description={t`Choose a password you don’t use anywhere else.`}
                 stackOnMobile
                 action={
                   <Button
@@ -257,7 +257,7 @@ function RouteComponent() {
                       </Badge>
                     </span>
                   }
-                  description={t`Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production.`}
+                  description={t`Use these keys to test ocli and the API during development.`}
                   stackOnMobile
                   action={
                     <Button
@@ -280,7 +280,7 @@ function RouteComponent() {
             className='mt-7 border-t border-destructive/40'>
             <SettingsRow
               title={<span className='text-destructive'>{t`Danger zone`}</span>}
-              description={t`Permanently delete your account and remove your active sessions.`}
+              description={t`Deleting your account signs you out everywhere. You can’t undo this.`}
               stackOnMobile
               action={
                 <Button
