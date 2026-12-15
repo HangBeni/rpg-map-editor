@@ -327,6 +327,22 @@ msgstr "Megjelenés, szerep és háttértörténet…"
 msgid "Apply to all included boxes"
 msgstr "Alkalmazás minden beszámított téglatestre"
 
+msgid "Approve change"
+msgstr "Jóváhagyom"
+
+msgid "Check your inbox"
+msgstr "Nézd meg a leveleidet"
+
+msgid "Confirm my email"
+msgstr "Megerősítem az e-mail-címem"
+
+msgid "You’ll need access to both inboxes. We’ll send the first link to your current address."
+msgstr "Mindkét postafiókodra szükséged lesz. Az első linket a jelenlegi címedre küldjük."
+
+#. placeholder {0}: data.newEmail
+msgid "Want to use {0} for Realm Forge? Approve the change below, then open the link we send to that address."
+msgstr "Ha ezentúl a {0} címmel szeretnél belépni, kattints a gombra. Ezután nyisd meg az új címedre küldött linket is."
+
 msgid "Are you sure you want to proceed?"
 msgstr "Biztosan folytatod?"
 
@@ -487,6 +503,9 @@ msgstr "Cella: {0}, {1}"
 msgid "cells"
 msgstr "cella"
 
+msgid "Change email"
+msgstr "E-mail-cím módosítása"
+
 msgid "Change {pendingLabel}'s role?"
 msgstr "{pendingLabel} szerepének módosítása?"
 
@@ -506,8 +525,8 @@ msgstr "{0} szerepkörének módosítása"
 msgid "Change username"
 msgstr "Felhasználónév módosítása"
 
-msgid "Change your password for future sign-ins."
-msgstr "Írd át a jelszavad a későbbi bejelentkezésekhez."
+msgid "Choose a password you don’t use anywhere else."
+msgstr "Olyan jelszót válassz, amit máshol nem használsz."
 
 msgid "Changes apply to this map token. The template stays unchanged."
 msgstr "A módosítások erre a térképen lévő tokenre vonatkoznak. A sablon nem változik."
@@ -657,6 +676,9 @@ msgstr "Egy 1 × 1-es tokenhez képest"
 msgid "Complex tile manager"
 msgstr "Összetett csempék szerkesztője"
 
+msgid "Did you ask to change your email?"
+msgstr "Te szeretnéd módosítani az e-mail-címedet?"
+
 msgid "Connecting live updates…"
 msgstr "Csatlakozás az élő frissítésekhez…"
 
@@ -789,6 +811,9 @@ msgstr "Nem sikerült eltávolítani a felhasználót"
 
 msgid "Could not rename the asset"
 msgstr "Nem sikerült átnevezni az eszközt"
+
+msgid "We couldn’t send the link. Please try again."
+msgstr "Nem sikerült elküldenünk a linket. Próbáld újra."
 
 msgid "Could not reset password"
 msgstr "Nem sikerült visszaállítani a jelszót"
@@ -1083,6 +1108,12 @@ msgstr "Munkamenet hangjának engedélyezése"
 
 msgid "English"
 msgstr "Angol"
+
+msgid "That’s your current email address. Enter the new one instead."
+msgstr "Ez a jelenlegi e-mail-címed. Add meg az újat."
+
+msgid "Enter a valid email address."
+msgstr "Adj meg érvényes e-mail-címet."
 
 msgid "Enter a valid JSON object"
 msgstr "Adj meg egy érvényes JSON-objektumot"
@@ -1429,6 +1460,12 @@ msgstr "Ikonkép"
 msgid "Identity"
 msgstr "Azonosítás"
 
+msgid "Check {email} first. Once you approve the change, we’ll send a second link to your new address."
+msgstr "Először a {email} címre érkező levélben kattints a linkre. Ezután az új címedre is küldünk egy linket."
+
+msgid "If this wasn’t you, you can ignore this email."
+msgstr "Ha nem te kérted, nincs teendőd."
+
 msgid "If you didn't create an account, you can safely ignore this email."
 msgstr "Ha nem te hoztál létre fiókot, bátran ignorálhatod ezt az e-mailt."
 
@@ -1546,8 +1583,8 @@ msgstr "JSON-fájl"
 msgid "Key is required"
 msgstr "Szükséges megadni a kulcsot"
 
-msgid "Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production."
-msgstr "Kulcsok az ocli parancssori eszköz és a OpenAPI végpontok számára. Csak fejlesztéshez, soha ne használd őket éles környezetben."
+msgid "Use these keys to test ocli and the API during development."
+msgstr "Ezekkel a kulcsokkal fejlesztés közben kipróbálhatod az ocli-t és az API-t."
 
 msgid "Language"
 msgstr "Nyelv"
@@ -1839,6 +1876,9 @@ msgstr "Soha nem jár le"
 msgid "New"
 msgstr "Új"
 
+msgid "New email address"
+msgstr "Új e-mail-cím"
+
 msgid "New group"
 msgstr "Új csoport"
 
@@ -2012,6 +2052,9 @@ msgstr "Még nincsenek tokenek a térképen."
 
 msgid "No user found with that name, username, or email"
 msgstr "Nincs ilyen nevű, felhasználónevű vagy e-mail-című felhasználó"
+
+msgid "No username set"
+msgstr "Nincs beállítva felhasználónév"
 
 msgid "Non-player characters"
 msgstr "Nem játékos karakterek"
@@ -2221,8 +2264,8 @@ msgstr "Kerület: {0} cm"
 msgid "Permanent account actions."
 msgstr "Végleges fiók műveletek."
 
-msgid "Permanently delete your account and remove your active sessions."
-msgstr "Töröld végleg a fiókodat, és szüntesd meg az aktív munkameneteidet."
+msgid "Deleting your account signs you out everywhere. You can’t undo this."
+msgstr "Ha törlöd a fiókodat, minden eszközről kijelentkeztetünk. A törlést nem lehet visszavonni."
 
 msgid "Personality, history, and session notes."
 msgstr "Személyiség, háttértörténet és játékjegyzetek."
@@ -2811,6 +2854,9 @@ msgstr "A kiválasztott felhasználók láthatják és használhatják ezt a cse
 msgid "Send backward"
 msgstr "Hátrébb küldés"
 
+msgid "Send me the link"
+msgstr "Link küldése"
+
 msgid "Send note"
 msgstr "Megjegyzés küldése"
 
@@ -2930,6 +2976,9 @@ msgstr "GM segédjegyzetek megjelenítése"
 
 msgid "Show name"
 msgstr "Név megjelenítése"
+
+msgid "Show name beside username"
+msgstr "Név megjelenítése a felhasználónév mellett"
 
 msgid "Show or hide map tiles"
 msgstr "Térképcsempék megjelenítése vagy elrejtése"
@@ -3163,6 +3212,9 @@ msgstr "Ez az eszköz nem szöveges jegyzet"
 
 msgid "This asset is not stored in object storage"
 msgstr "Ez az eszköz nem objektumtárolóban van"
+
+msgid "This link didn’t work. Choose “Change email” to get a new one."
+msgstr "Ez a link nem működik. Az „E-mail-cím módosítása” gombbal kérhetsz újat."
 
 msgid "This email was sent automatically. Do not reply to this address."
 msgstr "Ez az e-mail automatikusan küldött. Ne válaszolj erre a címre."
@@ -3464,8 +3516,8 @@ msgstr "Érték"
 msgid "Value is required"
 msgstr "Érték megadása kötelező"
 
-msgid "Verify your email address"
-msgstr "Ellenőrizd e-mail-címed"
+msgid "Confirm your email address"
+msgstr "Erősítsd meg az e-mail-címedet"
 
 msgid "Version"
 msgstr "Verzió"
@@ -3512,8 +3564,8 @@ msgstr "Víz"
 msgid "We received a request to reset your password. Use the link below to reset it."
 msgstr "Egy jelszó-visszaállítási kérést kaptunk. Használd az alábbi linket a visszaállításhoz."
 
-msgid "We received a request to verify your email address. Use the link below to verify."
-msgstr "Egy e-mail-ellenőrzési kérést kaptunk. Használd az alábbi linket az ellenőrzéshez."
+msgid "One last step. Confirm this address to use it for your Realm Forge account."
+msgstr "Már csak egy lépés van hátra. Erősítsd meg, hogy ezt a címet szeretnéd használni a Realm Forge-ban."
 
 msgid "Welcome to TTRPG map editor"
 msgstr "Üdvözöljük a TTRPG térképszerkesztőben"
@@ -3596,8 +3648,8 @@ msgstr "Saját sablonjaid"
 msgid "Your username is the unique handle you sign in with."
 msgstr "A felhasználónéved az egyedi azonosító, amellyel bejelentkezel."
 
-msgid "Your verification link:"
-msgstr "Az ellenőrzési linked:"
+msgid "If the button doesn’t work, copy this link into your browser."
+msgstr "Ha a gomb nem működik, másold be ezt a linket a böngésződbe."
 
 msgid "Your view"
 msgstr "Saját nézet"

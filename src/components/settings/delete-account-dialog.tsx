@@ -73,7 +73,7 @@ export function DeleteAccountDialog({
         <DialogHeader>
           <DialogTitle>{t`Delete account`}</DialogTitle>
           <DialogDescription>
-            {t`Permanently delete your account and remove your active sessions.`}
+            {t`Deleting your account signs you out everywhere. You can’t undo this.`}
           </DialogDescription>
         </DialogHeader>
         <form

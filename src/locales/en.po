@@ -343,6 +343,22 @@ msgstr "Appearance, role, and background…"
 msgid "Apply to all included boxes"
 msgstr "Apply to all included boxes"
 
+msgid "Approve change"
+msgstr "Approve change"
+
+msgid "Check your inbox"
+msgstr "Check your inbox"
+
+msgid "Confirm my email"
+msgstr "Confirm my email"
+
+msgid "You’ll need access to both inboxes. We’ll send the first link to your current address."
+msgstr "You’ll need access to both inboxes. We’ll send the first link to your current address."
+
+#. placeholder {0}: data.newEmail
+msgid "Want to use {0} for Realm Forge? Approve the change below, then open the link we send to that address."
+msgstr "Want to use {0} for Realm Forge? Approve the change below, then open the link we send to that address."
+
 msgid "Are you sure you want to proceed?"
 msgstr "Are you sure you want to proceed?"
 
@@ -503,6 +519,9 @@ msgstr "Cell {0}, {1}"
 msgid "cells"
 msgstr "cells"
 
+msgid "Change email"
+msgstr "Change email"
+
 msgid "Change {pendingLabel}'s role?"
 msgstr "Change {pendingLabel}'s role?"
 
@@ -522,8 +541,8 @@ msgstr "Change role for {0}"
 msgid "Change username"
 msgstr "Change username"
 
-msgid "Change your password for future sign-ins."
-msgstr "Change your password for future sign-ins."
+msgid "Choose a password you don’t use anywhere else."
+msgstr "Choose a password you don’t use anywhere else."
 
 msgid "Changes apply to this map token. The template stays unchanged."
 msgstr "Changes apply to this map token. The template stays unchanged."
@@ -673,6 +692,9 @@ msgstr "Compared with a 1 × 1 token"
 msgid "Complex tile manager"
 msgstr "Complex tile manager"
 
+msgid "Did you ask to change your email?"
+msgstr "Did you ask to change your email?"
+
 msgid "Connecting live updates…"
 msgstr "Connecting live updates…"
 
@@ -805,6 +827,9 @@ msgstr "Could not remove user"
 
 msgid "Could not rename the asset"
 msgstr "Could not rename the asset"
+
+msgid "We couldn’t send the link. Please try again."
+msgstr "We couldn’t send the link. Please try again."
 
 msgid "Could not reset password"
 msgstr "Could not reset password"
@@ -1099,6 +1124,12 @@ msgstr "Enable session audio"
 
 msgid "English"
 msgstr "English"
+
+msgid "That’s your current email address. Enter the new one instead."
+msgstr "That’s your current email address. Enter the new one instead."
+
+msgid "Enter a valid email address."
+msgstr "Enter a valid email address."
 
 msgid "Enter a valid JSON object"
 msgstr "Enter a valid JSON object"
@@ -1445,6 +1476,12 @@ msgstr "Icon image"
 msgid "Identity"
 msgstr "Identity"
 
+msgid "Check {email} first. Once you approve the change, we’ll send a second link to your new address."
+msgstr "Check {email} first. Once you approve the change, we’ll send a second link to your new address."
+
+msgid "If this wasn’t you, you can ignore this email."
+msgstr "If this wasn’t you, you can ignore this email."
+
 msgid "If you didn't create an account, you can safely ignore this email."
 msgstr "If you didn't create an account, you can safely ignore this email."
 
@@ -1562,8 +1599,8 @@ msgstr "JSON file"
 msgid "Key is required"
 msgstr "Key is required"
 
-msgid "Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production."
-msgstr "Keys for the ocli command line tool and the OpenAPI endpoints. Development only, never use them in production."
+msgid "Use these keys to test ocli and the API during development."
+msgstr "Use these keys to test ocli and the API during development."
 
 msgid "Language"
 msgstr "Language"
@@ -1855,6 +1892,9 @@ msgstr "Never expires"
 msgid "New"
 msgstr "New"
 
+msgid "New email address"
+msgstr "New email address"
+
 msgid "New group"
 msgstr "New group"
 
@@ -2028,6 +2068,9 @@ msgstr "No tokens on the map yet."
 
 msgid "No user found with that name, username, or email"
 msgstr "No user found with that name, username, or email"
+
+msgid "No username set"
+msgstr "No username set"
 
 msgid "Non-player characters"
 msgstr "Non-player characters"
@@ -2237,8 +2280,8 @@ msgstr "Perimeter: {0} cm"
 msgid "Permanent account actions."
 msgstr "Permanent account actions."
 
-msgid "Permanently delete your account and remove your active sessions."
-msgstr "Permanently delete your account and remove your active sessions."
+msgid "Deleting your account signs you out everywhere. You can’t undo this."
+msgstr "Deleting your account signs you out everywhere. You can’t undo this."
 
 msgid "Personality, history, and session notes."
 msgstr "Personality, history, and session notes."
@@ -2827,6 +2870,9 @@ msgstr "Selected users can see and use this tile. Only you can edit, delete, or 
 msgid "Send backward"
 msgstr "Send backward"
 
+msgid "Send me the link"
+msgstr "Send me the link"
+
 msgid "Send note"
 msgstr "Send note"
 
@@ -2946,6 +2992,9 @@ msgstr "Show GM notes"
 
 msgid "Show name"
 msgstr "Show name"
+
+msgid "Show name beside username"
+msgstr "Show name beside username"
 
 msgid "Show or hide map tiles"
 msgstr "Show or hide map tiles"
@@ -3179,6 +3228,9 @@ msgstr "This asset is not a text note"
 
 msgid "This asset is not stored in object storage"
 msgstr "This asset is not stored in object storage"
+
+msgid "This link didn’t work. Choose “Change email” to get a new one."
+msgstr "This link didn’t work. Choose “Change email” to get a new one."
 
 msgid "This email was sent automatically. Do not reply to this address."
 msgstr "This email was sent automatically. Do not reply to this address."
@@ -3480,8 +3532,8 @@ msgstr "Value"
 msgid "Value is required"
 msgstr "Value is required"
 
-msgid "Verify your email address"
-msgstr "Verify your email address"
+msgid "Confirm your email address"
+msgstr "Confirm your email address"
 
 msgid "Version"
 msgstr "Version"
@@ -3528,8 +3580,8 @@ msgstr "Water"
 msgid "We received a request to reset your password. Use the link below to reset it."
 msgstr "We received a request to reset your password. Use the link below to reset it."
 
-msgid "We received a request to verify your email address. Use the link below to verify."
-msgstr "We received a request to verify your email address. Use the link below to verify."
+msgid "One last step. Confirm this address to use it for your Realm Forge account."
+msgstr "One last step. Confirm this address to use it for your Realm Forge account."
 
 msgid "Welcome to TTRPG map editor"
 msgstr "Welcome to TTRPG map editor"
@@ -3612,8 +3664,8 @@ msgstr "Your template library"
 msgid "Your username is the unique handle you sign in with."
 msgstr "Your username is the unique handle you sign in with."
 
-msgid "Your verification link:"
-msgstr "Your verification link:"
+msgid "If the button doesn’t work, copy this link into your browser."
+msgstr "If the button doesn’t work, copy this link into your browser."
 
 msgid "Your view"
 msgstr "Your view"
