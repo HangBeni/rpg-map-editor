@@ -201,6 +201,9 @@ msgstr "10 × 10 workspace"
 msgid "5e catalog"
 msgstr "5e catalog"
 
+msgid "3–30 characters"
+msgstr "3–30 characters"
+
 msgid "A piece references a missing or invalid model asset"
 msgstr "A piece references a missing or invalid model asset"
 
@@ -384,6 +387,9 @@ msgstr "Asset not found"
 msgid "Assets"
 msgstr "Assets"
 
+msgid "At least 8 characters"
+msgstr "At least 8 characters"
+
 msgid "At least one token field must be changed"
 msgstr "At least one token field must be changed"
 
@@ -558,6 +564,12 @@ msgstr "Check the highlighted fields"
 
 msgid "Check this section"
 msgstr "Check this section"
+
+msgid "Check your email address and try again."
+msgstr "Check your email address and try again."
+
+msgid "Check your email to finish setting up your account."
+msgstr "Check your email to finish setting up your account."
 
 msgid "Checking availability…"
 msgstr "Checking availability…"
@@ -879,6 +891,9 @@ msgstr "Create a tile to start painting this map."
 msgid "Create a token template or change filters"
 msgstr "Create a token template or change filters"
 
+msgid "Create account"
+msgstr "Create account"
+
 msgid "Create and manage the API keys the ocli command line tool uses to call the API. They only work in development."
 msgstr "Create and manage the API keys the ocli command line tool uses to call the API. They only work in development."
 
@@ -1139,6 +1154,9 @@ msgstr "Enter a whole quantity between 0 and 100,000."
 
 msgid "Enter or blur to apply."
 msgstr "Enter or blur to apply."
+
+msgid "Enter your name."
+msgstr "Enter your name."
 
 msgid "Enter your username, full name, or email to find your account"
 msgstr "Enter your username, full name, or email to find your account"
@@ -3478,6 +3496,9 @@ msgstr "Use a saved note"
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 
+msgid "Use at least 8 characters for your password."
+msgstr "Use at least 8 characters for your password."
+
 msgid "Use linked portrait"
 msgstr "Use linked portrait"
 
@@ -3636,6 +3657,9 @@ msgstr "You must be signed in to update your profile picture"
 
 msgid "You must be signed in to upload assets"
 msgstr "You must be signed in to upload assets"
+
+msgid "Your account is ready. You can log in now."
+msgstr "Your account is ready. You can log in now."
 
 msgid "Your assets"
 msgstr "Your assets"
