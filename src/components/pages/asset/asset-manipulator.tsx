@@ -14,7 +14,6 @@ import BlockerDialog from '@/components/blocker-dialog';
 import { Button } from '@/components/ui/button';
 import type { TokenTemplateForm } from '@/db/schemas/token-template/validation';
 import { manipulateAsset } from '@/server/manipulate-asset';
-import { manipulateAvatar } from '@/server/manipulate-avatar';
 import { useAppForm } from '@/utils/form';
 
 type Rotation = 0 | 90 | 180 | 270;
@@ -23,11 +22,10 @@ type CropRect = { h: number; w: number; x: number; y: number };
 
 /**
  * Asset/token/template targets create a new asset, optionally attaching it
- * as an icon. Avatar edits replace the user's image URL without an asset row.
+ * as an icon.
  */
 export type ManipulatorTarget =
   | { assetId: string; type: 'asset' }
-  | { type: 'avatar' }
   | {
       assetId: string;
       token: {
@@ -76,14 +74,6 @@ export function AssetManipulator({
               width: Math.max(1, Math.round(crop.w * rotW)),
             }
           : undefined;
-      if (target.type === 'avatar') {
-        return manipulateAvatar({
-          data: {
-            crop: cropPixels,
-            rotation: String(rotation),
-          },
-        });
-      }
       const { id: newAssetId } = await manipulateAsset({
         data: {
           assetId: target.assetId,
@@ -110,14 +100,7 @@ export function AssetManipulator({
     onSuccess: async () => {
       toast.success(t`Manipulated image saved`);
       form.reset();
-      if (target.type === 'avatar') {
-        await Promise.all([
-          queryClient.invalidateQueries({
-            queryKey: trpc.user.me.queryKey(),
-          }),
-          queryClient.invalidateQueries({ queryKey: ['user'] }),
-        ]);
-      } else if (target.type === 'token') {
+      if (target.type === 'token') {
         await Promise.all([
           queryClient.invalidateQueries({
             queryKey: trpc.token.getForMap.queryKey({
