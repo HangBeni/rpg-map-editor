@@ -416,6 +416,9 @@ msgstr "Ellenőrzésre vár"
 msgid "Back to dashboard"
 msgstr "Vissza az irányítópultra"
 
+msgid "Back to settings"
+msgstr "Vissza a beállításokhoz"
+
 msgid "Background"
 msgstr "Háttér"
 
@@ -1026,6 +1029,12 @@ msgstr "Dupla kattintással kiválaszthatod a terület csoportját."
 msgid "Download"
 msgstr "Letöltés"
 
+msgid "Drag the picture into place."
+msgstr "Húzd a képet a helyére."
+
+msgid "Drag the picture or use the arrow keys to move it."
+msgstr "Húzd a képet a helyére, vagy mozgasd a nyílbillentyűkkel."
+
 msgid "Drag {name}"
 msgstr "Húzd {name}"
 
@@ -1058,6 +1067,9 @@ msgstr "Minden térkép saját méretet, hátteret és csempeadatokat őrzi. Kez
 
 msgid "Edit"
 msgstr "Szerkesztés"
+
+msgid "Edit profile picture"
+msgstr "Profilkép szerkesztése"
 
 #. placeholder {0}: group.name
 #. placeholder {0}: selectedTile.name
@@ -2393,6 +2405,9 @@ msgstr "A képeknek az importált bejegyzésekhez kell tartozniuk."
 msgid "Position"
 msgstr "Pozíció"
 
+msgid "Position your picture"
+msgstr "A kép mozgatása"
+
 msgid "Preparing print view…"
 msgstr "Nyomtatási nézet előkészítése…"
 
@@ -2745,6 +2760,9 @@ msgstr "mentett kép"
 
 msgid "Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint."
 msgstr "Mentéskor a rétegek egyetlen képpé egyesülnek. Válaszd ki a csempetárban, majd kattints a térképre az elhelyezéshez. A visszavonás a teljes elfoglalt területet helyreállítja."
+
+msgid "Saving replaces your current profile picture."
+msgstr "Mentéskor lecseréled a profilképed."
 
 msgid "Saving…"
 msgstr "Mentés…"
@@ -3579,6 +3597,12 @@ msgstr "Várakozás a hallgatókra"
 msgid "Warrior token"
 msgstr "Harcos token"
 
+msgid "We couldn’t load your picture. Go back to Settings and choose another one."
+msgstr "Nem sikerült betölteni a képet. Válassz másikat a beállításokban."
+
+msgid "We couldn’t save your picture. Try again."
+msgstr "Nem sikerült menteni a képet. Próbáld újra."
+
 msgid "Water"
 msgstr "Víz"
 
@@ -3666,6 +3690,9 @@ msgstr "Itt kezdődik a következő kalandod"
 msgid "Your password reset link:"
 msgstr "A jelszó-visszaállítási linked:"
 
+msgid "Your profile picture will stay as it is."
+msgstr "A profilképed nem változik."
+
 msgid "Your template library"
 msgstr "Saját sablonjaid"
 
@@ -3695,6 +3722,9 @@ msgstr "Nagyítás"
 
 msgid "Zoom in to inspect the portrait before it is used on the grid."
 msgstr "Nagyíts rá a portréra, hogy megvizsgáld, mielőtt a rácson használnád."
+
+msgid "Zoom in to move the picture."
+msgstr "Nagyítás után mozgathatod a képet."
 
 msgid "Zoom out"
 msgstr "Kicsinyítés"

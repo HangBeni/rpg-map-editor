@@ -432,6 +432,9 @@ msgstr "Awaiting review"
 msgid "Back to dashboard"
 msgstr "Back to dashboard"
 
+msgid "Back to settings"
+msgstr "Back to settings"
+
 msgid "Background"
 msgstr "Background"
 
@@ -1042,6 +1045,12 @@ msgstr "Double-click a region to select its group."
 msgid "Download"
 msgstr "Download"
 
+msgid "Drag the picture into place."
+msgstr "Drag the picture into place."
+
+msgid "Drag the picture or use the arrow keys to move it."
+msgstr "Drag the picture or use the arrow keys to move it."
+
 msgid "Drag {name}"
 msgstr "Drag {name}"
 
@@ -1074,6 +1083,9 @@ msgstr "Each map keeps its own size, background and tile data. Start from a blan
 
 msgid "Edit"
 msgstr "Edit"
+
+msgid "Edit profile picture"
+msgstr "Edit profile picture"
 
 #. placeholder {0}: group.name
 #. placeholder {0}: selectedTile.name
@@ -2409,6 +2421,9 @@ msgstr "Portraits must match the imported entries."
 msgid "Position"
 msgstr "Position"
 
+msgid "Position your picture"
+msgstr "Position your picture"
+
 msgid "Preparing print view…"
 msgstr "Preparing print view…"
 
@@ -2761,6 +2776,9 @@ msgstr "saved pictures"
 
 msgid "Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint."
 msgstr "Saving merges the layers into one image. Select it in the tile library, then click the map to place it. Undo restores the entire footprint."
+
+msgid "Saving replaces your current profile picture."
+msgstr "Saving replaces your current profile picture."
 
 msgid "Saving…"
 msgstr "Saving…"
@@ -3595,6 +3613,12 @@ msgstr "Waiting for listeners"
 msgid "Warrior token"
 msgstr "Warrior token"
 
+msgid "We couldn’t load your picture. Go back to Settings and choose another one."
+msgstr "We couldn’t load your picture. Go back to Settings and choose another one."
+
+msgid "We couldn’t save your picture. Try again."
+msgstr "We couldn’t save your picture. Try again."
+
 msgid "Water"
 msgstr "Water"
 
@@ -3682,6 +3706,9 @@ msgstr "Your next adventure starts here"
 msgid "Your password reset link:"
 msgstr "Your password reset link:"
 
+msgid "Your profile picture will stay as it is."
+msgstr "Your profile picture will stay as it is."
+
 msgid "Your template library"
 msgstr "Your template library"
 
@@ -3711,6 +3738,9 @@ msgstr "Zoom in"
 
 msgid "Zoom in to inspect the portrait before it is used on the grid."
 msgstr "Zoom in to inspect the portrait before it is used on the grid."
+
+msgid "Zoom in to move the picture."
+msgstr "Zoom in to move the picture."
 
 msgid "Zoom out"
 msgstr "Zoom out"
