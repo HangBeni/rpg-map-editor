@@ -198,6 +198,9 @@ msgstr "1 cell edge"
 msgid "10 × 10 workspace"
 msgstr "10 × 10 workspace"
 
+msgid "8 characters or more"
+msgstr "8 characters or more"
+
 msgid "5e catalog"
 msgstr "5e catalog"
 
@@ -809,6 +812,9 @@ msgstr "Could not rename the asset"
 msgid "Could not reset password"
 msgstr "Could not reset password"
 
+msgid "We couldn’t change your password. Check your account details and try again."
+msgstr "We couldn’t change your password. Check your account details and try again."
+
 msgid "Could not revoke user"
 msgstr "Could not revoke user"
 
@@ -1112,6 +1118,9 @@ msgstr "Enter or blur to apply."
 msgid "Enter your username, full name, or email to find your account"
 msgstr "Enter your username, full name, or email to find your account"
 
+msgid "Enter your email, username, or full name."
+msgstr "Enter your email, username, or full name."
+
 msgid "Equipment"
 msgstr "Equipment"
 
@@ -1244,8 +1253,8 @@ msgstr "Filter by tags"
 msgid "Filters"
 msgstr "Filters"
 
-msgid "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
-msgstr "Find your account with your username, full name, or email, then set a new password. Your existing sessions will be signed out."
+msgid "Changing your password signs you out on all devices."
+msgstr "Changing your password signs you out on all devices."
 
 msgid "Fit map"
 msgstr "Fit map"
@@ -2474,8 +2483,8 @@ msgstr "Rejoin"
 msgid "Reload sheet"
 msgstr "Reload sheet"
 
-msgid "Remembered it after all?"
-msgstr "Remembered it after all?"
+msgid "Back to login"
+msgstr "Back to login"
 
 msgid "Remove"
 msgstr "Remove"
@@ -3147,8 +3156,8 @@ msgstr "The JSON file can be at most {maxFileSizeMiB} MiB."
 msgid "The JSON file is too large to import."
 msgstr "The JSON file is too large to import."
 
-msgid "The new password must be at least 8 characters"
-msgstr "The new password must be at least 8 characters"
+msgid "Your new password needs at least 8 characters."
+msgstr "Your new password needs at least 8 characters."
 
 msgid "The saved import no longer matches these portraits. Open the saved templates before importing again."
 msgstr "The saved import no longer matches these portraits. Open the saved templates before importing again."
@@ -3468,8 +3477,8 @@ msgstr "Username must be at most 30 characters"
 msgid "Username updated"
 msgstr "Username updated"
 
-msgid "Username, full name, or email"
-msgstr "Username, full name, or email"
+msgid "Email, username, or full name"
+msgstr "Email, username, or full name"
 
 msgid "Users shared on the source map were invited. Add or remove users before starting."
 msgstr "Users shared on the source map were invited. Add or remove users before starting."
