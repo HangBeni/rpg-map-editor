@@ -185,6 +185,9 @@ msgstr "10 × 10-es munkaterület"
 msgid "5e catalog"
 msgstr "5e-katalógus"
 
+msgid "3–30 characters"
+msgstr "3–30 karakter"
+
 msgid "A piece references a missing or invalid model asset"
 msgstr "Egy elem hiányzó vagy érvénytelen modellre hivatkozik"
 
@@ -351,6 +354,9 @@ msgstr "Az eszköz nem található"
 
 msgid "Assets"
 msgstr "Eszközök"
+
+msgid "At least 8 characters"
+msgstr "Legalább 8 karakter"
 
 msgid "At least one token field must be changed"
 msgstr "Legalább egy token mezőt módosítani kell"
@@ -523,6 +529,12 @@ msgstr "Ellenőrizd a megjelölt mezőket"
 
 msgid "Check this section"
 msgstr "Ellenőrizd ezt a részt"
+
+msgid "Check your email address and try again."
+msgstr "Ellenőrizd az e-mail-címedet, és próbáld újra."
+
+msgid "Check your email to finish setting up your account."
+msgstr "A regisztráció befejezéséhez nyisd meg a levélben kapott linket."
 
 msgid "Checking availability…"
 msgstr "Elérhetőség ellenőrzése…"
@@ -838,6 +850,9 @@ msgstr "Hozz létre egy lapkát, hogy rajzolhass erre a térképre."
 msgid "Create a token template or change filters"
 msgstr "Hozz létre egy token sablont vagy módosítsd a szűrőket"
 
+msgid "Create account"
+msgstr "Fiók létrehozása"
+
 msgid "Create and manage the API keys the ocli command line tool uses to call the API. They only work in development."
 msgstr "Készíts és kezeld az API kulcsokat, amelyeket az ocli parancssori eszköz az API hívásához használ. Csak fejlesztés közben működnek."
 
@@ -857,7 +872,7 @@ msgid "Create tile"
 msgstr "Csempe létrehozása"
 
 msgid "Create your account"
-msgstr "Készítsd el a fiókodat"
+msgstr "Hozd létre a fiókod"
 
 msgid "Create, list, and revoke the keys the CLI uses to call the API on your behalf."
 msgstr "Készíts, listázz és vonj vissza a kulcsokat, amelyeket a parancssori eszköz a nevedben használ az API hívásához."
@@ -1092,6 +1107,9 @@ msgstr "Adj meg egy egész darabszámot 0 és 100 000 között."
 
 msgid "Enter or blur to apply."
 msgstr "Alkalmazás: Enter vagy kilépés a mezőből."
+
+msgid "Enter your name."
+msgstr "Add meg a neved."
 
 msgid "Enter your username, full name, or email to find your account"
 msgstr "Írd be a felhasználóneved, teljes neved vagy e-mail-címed a fiókod megtalálásához"
@@ -3105,7 +3123,7 @@ msgid "That note is too long (max 50,000 characters)."
 msgstr "A jegyzet túl hosszú (legfeljebb 50 000 karakter)."
 
 msgid "That username is already taken"
-msgstr "Ezt a felhasználónevet már foglalták"
+msgstr "Ez a felhasználónév már foglalt."
 
 msgid "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
 msgstr "A vezérlőpult a központod: minden térképed, tokensablonod és munkameneted egy helyen. Kereséssel, rendezéssel és láthatóság szerinti szűréssel gyorsan megtalálod, amin dolgozol, és bármelyiket közvetlenül megnyithatod a szerkesztőben vagy egy munkamenetben."
@@ -3410,11 +3428,14 @@ msgstr "Mentett jegyzet használata"
 msgid "Use a static JPEG, PNG, or WebP image up to 4096 × 4096 pixels"
 msgstr "Legfeljebb 4096 × 4096 képpontos, álló JPEG-, PNG- vagy WebP-képet használj"
 
+msgid "Use at least 8 characters for your password."
+msgstr "A jelszavad legalább 8 karakterből álljon."
+
 msgid "Use linked portrait"
 msgstr "Hivatkozott kép használata"
 
 msgid "Use only letters, numbers, dots and underscores"
-msgstr "Csak betűket, számokat, pontokat és alvonaleket használj"
+msgstr "Csak angol betűket, számokat, pontot és aláhúzást használhatsz."
 
 msgid "Use saved"
 msgstr "Mentett használata"
@@ -3568,6 +3589,9 @@ msgstr "A profilkép frissítéséhez be kell jelentkezned"
 
 msgid "You must be signed in to upload assets"
 msgstr "A feltöltéshez be kell jelentkezned"
+
+msgid "Your account is ready. You can log in now."
+msgstr "Elkészült a fiókod. Most már bejelentkezhetsz."
 
 msgid "Your assets"
 msgstr "Eszközeid"
