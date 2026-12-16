@@ -342,6 +342,27 @@ msgstr "Nézd meg a leveleidet"
 msgid "Confirm my email"
 msgstr "Megerősítem az e-mail-címem"
 
+msgid "Email or username"
+msgstr "E-mail-cím vagy felhasználónév"
+
+msgid "Enter your email or username."
+msgstr "Add meg az e-mail-címed vagy a felhasználóneved."
+
+msgid "Enter your password."
+msgstr "Add meg a jelszavad."
+
+msgid "Hide password"
+msgstr "Jelszó elrejtése"
+
+msgid "Show password"
+msgstr "Jelszó megjelenítése"
+
+msgid "Welcome back"
+msgstr "Jó újra látni!"
+
+msgid "you@example.com or NightOwl"
+msgstr "nev@pelda.hu vagy Bagoly"
+
 msgid "You’ll need access to both inboxes. We’ll send the first link to your current address."
 msgstr "Mindkét postafiókodra szükséged lesz. Az első linket a jelenlegi címedre küldjük."
 
@@ -642,9 +663,6 @@ msgstr "Válassz eszköztárból"
 
 msgid "Choose saved pictures"
 msgstr "Válassz mentett képeket"
-
-msgid "Choose your preferred sign-in method"
-msgstr "Válassza ki a kívánt bejelentkezési módot"
 
 msgid "Clear"
 msgstr "Törlés"
@@ -1130,9 +1148,6 @@ msgstr "Az e-mail-cím már használatban van"
 msgid "Email not verified"
 msgstr "Az e-mail-cím nincs megerősítve"
 
-msgid "Email or Username"
-msgstr "E-mail-cím vagy felhasználónév"
-
 msgid "Employee"
 msgstr "Alkalmazott"
 
@@ -1577,8 +1592,8 @@ msgstr "Érvénytelen e-mail-cím vagy jelszó"
 msgid "Invalid password"
 msgstr "Érvénytelen jelszó"
 
-msgid "Invalid username or password. Usernames are case-sensitive; use the exact capitalization shown in settings."
-msgstr "Hibás felhasználónév vagy jelszó. A felhasználónév kis- és nagybetűérzékeny; pontosan a beállításokban látható írásmódot használd."
+msgid "Check your username and password. Capital letters matter."
+msgstr "Ellenőrizd a felhasználóneved és a jelszavad. A kis- és nagybetűk is számítanak."
 
 msgid "Inventory"
 msgstr "Felszerelés"
@@ -3049,14 +3064,8 @@ msgstr "Az első {RESULT_LIMIT} találat látható. A további találatokhoz pon
 msgid "Sign in"
 msgstr "Bejelentkezés"
 
-msgid "Sign In"
-msgstr "Bejelentkezés"
-
 msgid "Sign in to open the dashboard and start editing your first map."
 msgstr "Jelentkezz be, nyisd meg a vezérlőpultot, és kezdj el szerkeszteni az első térképed."
-
-msgid "Sign in to your account"
-msgstr "Jelentkezz be a fiókodba"
 
 msgid "Sign out"
 msgstr "Kijelentkezés"
@@ -3134,9 +3143,6 @@ msgstr "Tárolt textúrák"
 msgid "Structures"
 msgstr "Építmények"
 
-msgid "Successfully signed in! Redirecting..."
-msgstr "Sikeresen bejelentkezve! Átirányítás..."
-
 msgid "Suggest regions"
 msgstr "Területjavaslatok"
 
@@ -3203,9 +3209,6 @@ msgstr "Ez a felhasználónév már foglalt."
 
 msgid "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
 msgstr "A vezérlőpult a központod: minden térképed, tokensablonod és munkameneted egy helyen. Kereséssel, rendezéssel és láthatóság szerinti szűréssel gyorsan megtalálod, amin dolgozol, és bármelyiket közvetlenül megnyithatod a szerkesztőben vagy egy munkamenetben."
-
-msgid "The email or username is required in order to sign in"
-msgstr "A bejelentkezéshez e-mail cím vagy felhasználónév megadása szükséges"
 
 msgid "The file contains too many tokens to import at once."
 msgstr "A fájl túl sok tokent tartalmaz az egyszeri importáláshoz."
@@ -3620,9 +3623,6 @@ msgstr "Egy jelszó-visszaállítási kérést kaptunk. Használd az alábbi lin
 
 msgid "One last step. Confirm this address to use it for your Realm Forge account."
 msgstr "Már csak egy lépés van hátra. Erősítsd meg, hogy ezt a címet szeretnéd használni a Realm Forge-ban."
-
-msgid "Welcome to TTRPG map editor"
-msgstr "Üdvözöljük a TTRPG térképszerkesztőben"
 
 msgid "What is Realm Forge?"
 msgstr "Mi az a Realm Forge?"

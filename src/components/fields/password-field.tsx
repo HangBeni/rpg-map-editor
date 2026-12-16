@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { LucideEye, LucideEyeOff } from 'lucide-react';
 import { type ComponentProps, useState } from 'react';
 
@@ -20,6 +21,7 @@ export function PasswordField({
   id: providedId,
   ...props
 }: PasswordFieldProps) {
+  const { t } = useLingui();
   const field = useFieldContext<string | null>();
   const error = getFieldErrorMessage(field);
   const id = providedId ?? `${field.form.formId}-${field.name}`;
@@ -52,9 +54,8 @@ export function PasswordField({
           variant='ghost'
           size='icon'
           className='absolute top-0 right-0'
-          tabIndex={-1}
           onClick={() => setShowPassword(!showPassword)}
-          aria-label={showPassword ? 'Hide' : 'Show'}>
+          aria-label={showPassword ? t`Hide password` : t`Show password`}>
           {showPassword ? (
             <LucideEyeOff className='size-4' />
           ) : (
