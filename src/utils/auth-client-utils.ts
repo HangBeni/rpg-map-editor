@@ -17,7 +17,7 @@ export const errorCodes = {
   INVALID_EMAIL_OR_PASSWORD: { getMessage: () => t`Invalid email or password` },
   INVALID_USERNAME_OR_PASSWORD: {
     getMessage: () =>
-      t`Invalid username or password. Usernames are case-sensitive; use the exact capitalization shown in settings.`,
+      t`Check your username and password. Capital letters matter.`,
   },
   INVALID_USERNAME: {
     getMessage: () => t`Use only letters, numbers, dots and underscores`,

@@ -358,6 +358,27 @@ msgstr "Check your inbox"
 msgid "Confirm my email"
 msgstr "Confirm my email"
 
+msgid "Email or username"
+msgstr "Email or username"
+
+msgid "Enter your email or username."
+msgstr "Enter your email or username."
+
+msgid "Enter your password."
+msgstr "Enter your password."
+
+msgid "Hide password"
+msgstr "Hide password"
+
+msgid "Show password"
+msgstr "Show password"
+
+msgid "Welcome back"
+msgstr "Welcome back"
+
+msgid "you@example.com or NightOwl"
+msgstr "you@example.com or NightOwl"
+
 msgid "You’ll need access to both inboxes. We’ll send the first link to your current address."
 msgstr "You’ll need access to both inboxes. We’ll send the first link to your current address."
 
@@ -658,9 +679,6 @@ msgstr "Choose from library"
 
 msgid "Choose saved pictures"
 msgstr "Choose saved pictures"
-
-msgid "Choose your preferred sign-in method"
-msgstr "Choose your preferred sign-in method"
 
 msgid "Clear"
 msgstr "Clear"
@@ -1146,9 +1164,6 @@ msgstr "Email already in use"
 msgid "Email not verified"
 msgstr "Email not verified"
 
-msgid "Email or Username"
-msgstr "Email or Username"
-
 msgid "Employee"
 msgstr "Employee"
 
@@ -1593,8 +1608,8 @@ msgstr "Invalid email or password"
 msgid "Invalid password"
 msgstr "Invalid password"
 
-msgid "Invalid username or password. Usernames are case-sensitive; use the exact capitalization shown in settings."
-msgstr "Invalid username or password. Usernames are case-sensitive; use the exact capitalization shown in settings."
+msgid "Check your username and password. Capital letters matter."
+msgstr "Check your username and password. Capital letters matter."
 
 msgid "Inventory"
 msgstr "Inventory"
@@ -3065,14 +3080,8 @@ msgstr "Showing the first {RESULT_LIMIT} matches. Refine your search to see more
 msgid "Sign in"
 msgstr "Sign in"
 
-msgid "Sign In"
-msgstr "Sign In"
-
 msgid "Sign in to open the dashboard and start editing your first map."
 msgstr "Sign in to open the dashboard and start editing your first map."
-
-msgid "Sign in to your account"
-msgstr "Sign in to your account"
 
 msgid "Sign out"
 msgstr "Sign out"
@@ -3150,9 +3159,6 @@ msgstr "Stored textures"
 msgid "Structures"
 msgstr "Structures"
 
-msgid "Successfully signed in! Redirecting..."
-msgstr "Successfully signed in! Redirecting..."
-
 msgid "Suggest regions"
 msgstr "Suggest regions"
 
@@ -3219,9 +3225,6 @@ msgstr "That username is already taken"
 
 msgid "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
 msgstr "The dashboard is your overview: all of your maps, token templates and sessions in one place. Search, sort and filter by visibility to find what you are working on, and open any of them directly into the editor or a session."
-
-msgid "The email or username is required in order to sign in"
-msgstr "The email or username is required in order to sign in"
 
 msgid "The file contains too many tokens to import at once."
 msgstr "The file contains too many tokens to import at once."
@@ -3636,9 +3639,6 @@ msgstr "We received a request to reset your password. Use the link below to rese
 
 msgid "One last step. Confirm this address to use it for your Realm Forge account."
 msgstr "One last step. Confirm this address to use it for your Realm Forge account."
-
-msgid "Welcome to TTRPG map editor"
-msgstr "Welcome to TTRPG map editor"
 
 msgid "What is Realm Forge?"
 msgstr "What is Realm Forge?"
