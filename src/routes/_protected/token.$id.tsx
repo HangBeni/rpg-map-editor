@@ -13,11 +13,7 @@ import BlockerDialog from '@/components/blocker-dialog';
 import TagFilter from '@/components/pages/token-template/tag-filter';
 import {
   NewTemplateLink,
-  TemplateRailItem,
-  TemplateRailLoadMoreItem,
-  TemplateRailLoadingItem,
-  type TemplateRailListItem,
-  VirtualRailList,
+  TemplateRailList,
 } from '@/components/pages/token-template/template-rail';
 import { TokenImportDialog } from '@/components/pages/token-template/token-import-dialog';
 import TokenSheet from '@/components/pages/token-template/token-sheet';
@@ -34,10 +30,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/components/ui/sidebar';
-import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
-import type { TokenTemplateWithAccess } from '@/db/schemas/token-template/validation';
 import { useDebounce } from '@/hooks/use-debounce';
-import { useIsMobile } from '@/hooks/use-mobile';
 import type { TokenTableSortColumn } from '@/utils/schemas/browsing';
 import { tokenTemplateListInfiniteQueryConfig } from '@/utils/trpc';
 import '@/styles/token-sheet.css';
@@ -51,64 +44,55 @@ const tokenTemplateRailQueryInput = {
     },
   ],
 };
+
 export const Route = createFileRoute('/_protected/token/$id')({
   loader: async ({ context: { queryClient, trpc }, params: { id } }) => {
-    if (id === '_new') {
-      return {
-        id,
-        newToken: true,
-      };
-    }
+    if (id === '_new') return;
     const token = await queryClient.query(
-      trpc.tokenTemplate.getById.queryOptions({
-        id,
-      })
+      trpc.tokenTemplate.getById.queryOptions({ id })
     );
-    if (!token) {
-      throw notFound();
-    }
-    return {
-      id,
-      newToken: false,
-    };
+    if (!token) throw notFound();
   },
   component: RouteComponent,
 });
+
 function RouteComponent() {
-  const { id, newToken } = Route.useLoaderData();
-  if (newToken) {
-    return <TokenEditorShell activeId={id} isNew />;
-  }
-  return <ExistingTokenEditor activeId={id} />;
-}
-function ExistingTokenEditor({ activeId }: { activeId: string }) {
-  const { trpc } = Route.useRouteContext();
-  const { data: token } = useSuspenseQuery(
-    trpc.tokenTemplate.getById.queryOptions({
-      id: activeId,
-    })
+  const { id } = Route.useParams();
+  return (
+    <SidebarProvider
+      defaultOpen
+      style={{ '--sidebar-width': '18rem' } as CSSProperties}
+      className='min-h-[calc(100svh-3.5rem)]'>
+      <TemplateSidebar activeId={id} />
+      <SidebarInset className='min-w-0 bg-muted'>
+        {id === '_new' ? (
+          <TokenSheet />
+        ) : (
+          <ExistingTokenSheet key={id} id={id} />
+        )}
+      </SidebarInset>
+    </SidebarProvider>
   );
-  return <TokenEditorShell activeId={activeId} tokenTemplate={token} />;
 }
-function TokenEditorShell({
-  activeId,
-  isNew = false,
-  tokenTemplate,
-}: {
-  activeId: string;
-  isNew?: boolean;
-  tokenTemplate?: TokenTemplateWithAccess;
-}) {
+
+function ExistingTokenSheet({ id }: { id: string }) {
+  const { trpc } = Route.useRouteContext();
+  const { data } = useSuspenseQuery(
+    trpc.tokenTemplate.getById.queryOptions({ id })
+  );
+  return <TokenSheet tokenTemplate={data} />;
+}
+
+function TemplateSidebar({ activeId }: { activeId: string }) {
   const { t } = useLingui();
   const navigate = Route.useNavigate();
   const { auth, trpc, queryClient } = Route.useRouteContext();
-  const [search, setSearch] = useState<string | undefined>(undefined);
+  const [search, setSearch] = useState<string>();
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [pendingDeletion, setPendingDeletion] = useState<{
     id: string;
     name: string;
   } | null>(null);
-  const isMobile = useIsMobile();
   const debouncedSearch = useDebounce(search, 300);
   const queryInput = useMemo(
     () => ({
@@ -194,67 +178,8 @@ function TokenEditorShell({
         value: tag,
       }));
   }, [data, selectedTags]);
-  const railItems = useMemo<TemplateRailListItem[]>(() => {
-    const templateItems = templates.map((template) => ({
-      type: 'template' as const,
-      template,
-    }));
-    return isNew
-      ? [
-          {
-            type: 'new',
-          },
-          ...templateItems,
-        ]
-      : templateItems;
-  }, [isNew, templates]);
-  const showInitialLoadingRows = isLoading && templates.length === 0 && !isNew;
-  const renderRailItem = (
-    railItem: TemplateRailListItem,
-    style?: CSSProperties
-  ) => {
-    if (railItem.type === 'new') {
-      return (
-        <TemplateRailItem
-          active
-          description={t`Unsaved sheet`}
-          iconAssetUrl={undefined}
-          key='_new'
-          name={t`New Template`}
-          stepCount={null}
-          style={style}
-          to='_new'
-          type='character'
-        />
-      );
-    }
-    const { template } = railItem;
-    const metadata = normalizeTokenTemplateMetadata(template.metadata);
-    return (
-      <TemplateRailItem
-        active={activeId === template.id}
-        description={template.description ?? ''}
-        iconAssetUrl={template.iconAsset?.url ?? metadata.iconPreset}
-        key={template.id}
-        name={template.name}
-        stepCount={metadata.stepCount}
-        movementUnit={metadata.movementUnit}
-        style={style}
-        to={template.id}
-        type={metadata.type}
-        onDelete={
-          template.createdBy === auth?.user.id
-            ? () => setPendingDeletion({ id: template.id, name: template.name })
-            : undefined
-        }
-      />
-    );
-  };
   return (
-    <SidebarProvider
-      defaultOpen
-      style={{ '--sidebar-width': '18rem' } as CSSProperties}
-      className='min-h-[calc(100svh-3.5rem)]'>
+    <>
       <Sidebar
         collapsible='offcanvas'
         className='top-14 h-[calc(100svh-3.5rem)]'>
@@ -316,7 +241,7 @@ function TokenEditorShell({
                       onClick={() => refetch()}>{t`Retry`}</Button>
                   </div>
                 </div>
-              ) : !isLoading && !railItems.length ? (
+              ) : !isLoading && !templates.length && activeId !== '_new' ? (
                 <p
                   className='p-4 text-center text-sm text-muted-foreground'
                   role='status'>
@@ -324,53 +249,22 @@ function TokenEditorShell({
                     ? t`No matching entries.`
                     : t`No tokens found.`}
                 </p>
-              ) : isMobile ? (
-                <div className='h-full overflow-y-auto pr-1'>
-                  <SidebarMenu className='gap-1'>
-                    {showInitialLoadingRows ? (
-                      Array.from({
-                        length: 3,
-                      }).map((_, index) => (
-                        <TemplateRailLoadingItem key={index} />
-                      ))
-                    ) : (
-                      <>
-                        {railItems.map((railItem) => renderRailItem(railItem))}
-                        {hasNextPage && (
-                          <TemplateRailLoadMoreItem
-                            disabled={isFetchingNextPage}
-                            loading={isFetchingNextPage}
-                            onLoadMore={async () => {
-                              await fetchNextPage();
-                            }}
-                          />
-                        )}
-                      </>
-                    )}
-                  </SidebarMenu>
-                </div>
               ) : (
-                <VirtualRailList
+                <TemplateRailList
+                  activeId={activeId}
+                  userId={auth?.user.id}
+                  templates={templates}
+                  loading={isLoading}
                   hasNextPage={hasNextPage}
                   isFetchingNextPage={isFetchingNextPage}
-                  onLoadMore={async () => {
-                    await fetchNextPage();
-                  }}
-                  railItems={railItems}
-                  renderItem={renderRailItem}
-                  showInitialLoadingRows={showInitialLoadingRows}
+                  onLoadMore={() => fetchNextPage()}
+                  onDelete={setPendingDeletion}
                 />
               )}
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset className='min-w-0 bg-muted'>
-        <TokenSheet
-          key={activeId}
-          tokenTemplate={isNew ? undefined : tokenTemplate}
-        />
-      </SidebarInset>
       <BlockerDialog
         open={!!pendingDeletion}
         title={pendingDeletion && t`Delete ${pendingDeletion.name}?`}
@@ -383,6 +277,6 @@ function TokenEditorShell({
           if (pendingDeletion) deleteTemplate({ id: pendingDeletion.id });
         }}
       />
-    </SidebarProvider>
+    </>
   );
 }
