@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/sidebar';
 import {
   getMovementLabel,
+  normalizeTokenTemplateMetadata,
   getTokenTemplateLabel,
   type TokenTemplateMetadata,
 } from '@/db/schemas/token-template/metadata/validation';
@@ -24,44 +25,103 @@ import { iconPresets } from '@/utils/token-template';
 
 export const TOKEN_TEMPLATE_RAIL_ROW_HEIGHT = 86;
 
-export type TemplateRailListItem =
-  | { type: 'new' }
-  | { type: 'template'; template: TokenTemplateWithAsset };
-
-function getVirtualRailItemStyle({
-  size,
-  start,
-}: {
-  size: number;
-  start: number;
-}): CSSProperties {
-  return { height: size, transform: `translateY(${start}px)` };
-}
-
-export function VirtualRailList({
+export function TemplateRailList({
+  activeId,
+  userId,
+  templates,
+  loading,
   hasNextPage,
   isFetchingNextPage,
   onLoadMore,
-  railItems,
-  renderItem,
-  showInitialLoadingRows,
+  onDelete,
 }: {
+  activeId: string;
+  userId?: string;
+  templates: TokenTemplateWithAsset[];
+  loading: boolean;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   onLoadMore: () => void;
-  railItems: TemplateRailListItem[];
-  renderItem: (
-    railItem: TemplateRailListItem,
-    style?: CSSProperties
-  ) => ReactNode;
-  showInitialLoadingRows: boolean;
+  onDelete: (template: { id: string; name: string }) => void;
+}) {
+  const { t } = useLingui();
+  const { isMobile } = useSidebar();
+  const isNew = activeId === '_new';
+  const showSkeletons = loading && !templates.length && !isNew;
+  const count = showSkeletons
+    ? 3
+    : templates.length + Number(isNew) + Number(hasNextPage);
+
+  function renderRow(index: number, style?: CSSProperties) {
+    if (showSkeletons)
+      return <TemplateRailLoadingItem key={index} style={style} />;
+    if (isNew && index === 0) {
+      return (
+        <TemplateRailItem
+          active
+          description={t`Unsaved sheet`}
+          key='_new'
+          name={t`New Template`}
+          stepCount={null}
+          style={style}
+          to='_new'
+          type='character'
+        />
+      );
+    }
+    const template = templates[isNew ? index - 1 : index];
+    if (!template) {
+      return (
+        <TemplateRailLoadMoreItem
+          key='load-more'
+          loading={isFetchingNextPage}
+          onLoadMore={onLoadMore}
+          style={style}
+        />
+      );
+    }
+    const { id, name, description, iconAsset, createdBy } = template;
+    const metadata = normalizeTokenTemplateMetadata(template.metadata);
+    return (
+      <TemplateRailItem
+        active={activeId === id}
+        description={description ?? ''}
+        iconAssetUrl={iconAsset?.url ?? metadata.iconPreset}
+        key={id}
+        name={name}
+        stepCount={metadata.stepCount}
+        movementUnit={metadata.movementUnit}
+        style={style}
+        to={id}
+        type={metadata.type}
+        onDelete={
+          createdBy === userId ? () => onDelete({ id, name }) : undefined
+        }
+      />
+    );
+  }
+
+  if (!isMobile) return <VirtualRailList count={count} renderRow={renderRow} />;
+  return (
+    <div className='h-full overflow-y-auto pr-1'>
+      <SidebarMenu className='gap-1'>
+        {Array.from({ length: count }, (_, index) => renderRow(index))}
+      </SidebarMenu>
+    </div>
+  );
+}
+
+function VirtualRailList({
+  count,
+  renderRow,
+}: {
+  count: number;
+  renderRow: (index: number, style?: CSSProperties) => ReactNode;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   // oxlint-disable-next-line react/incompatible-library
   const virtualizer = useVirtualizer({
-    count: showInitialLoadingRows
-      ? 3
-      : railItems.length + (hasNextPage ? 1 : 0),
+    count,
     estimateSize: () => TOKEN_TEMPLATE_RAIL_ROW_HEIGHT,
     getScrollElement: () => scrollRef.current,
     overscan: 5,
@@ -71,37 +131,24 @@ export function VirtualRailList({
       <SidebarMenu
         className='relative block'
         style={{ height: virtualizer.getTotalSize() }}>
-        {virtualizer.getVirtualItems().map((virtualItem) => {
-          const style = getVirtualRailItemStyle(virtualItem);
-          if (showInitialLoadingRows)
-            return (
-              <TemplateRailLoadingItem key={virtualItem.key} style={style} />
-            );
-          const railItem = railItems[virtualItem.index];
-          if (!railItem)
-            return (
-              <TemplateRailLoadMoreItem
-                disabled={isFetchingNextPage}
-                key={virtualItem.key}
-                loading={isFetchingNextPage}
-                onLoadMore={onLoadMore}
-                style={style}
-              />
-            );
-          return renderItem(railItem, style);
-        })}
+        {virtualizer
+          .getVirtualItems()
+          .map(({ index, size, start }) =>
+            renderRow(index, {
+              height: size,
+              transform: `translateY(${start}px)`,
+            })
+          )}
       </SidebarMenu>
     </div>
   );
 }
 
-export function TemplateRailLoadMoreItem({
-  disabled,
+function TemplateRailLoadMoreItem({
   loading,
   onLoadMore,
   style,
 }: {
-  disabled: boolean;
   loading: boolean;
   onLoadMore: () => void;
   style?: CSSProperties;
@@ -116,7 +163,7 @@ export function TemplateRailLoadMoreItem({
       style={style}>
       <Button
         className='h-12 w-full'
-        disabled={disabled}
+        disabled={loading}
         onClick={onLoadMore}
         type='button'
         variant='outline'
@@ -127,7 +174,7 @@ export function TemplateRailLoadMoreItem({
   );
 }
 
-export function TemplateRailLoadingItem({ style }: { style?: CSSProperties }) {
+function TemplateRailLoadingItem({ style }: { style?: CSSProperties }) {
   return (
     <SidebarMenuItem
       className={cn('w-full min-w-0 pb-1', style && 'absolute top-0 left-0')}
@@ -169,7 +216,7 @@ export function NewTemplateLink() {
   );
 }
 
-export function TemplateRailItem({
+function TemplateRailItem({
   active,
   description,
   name,

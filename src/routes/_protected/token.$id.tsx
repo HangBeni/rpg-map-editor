@@ -13,11 +13,7 @@ import BlockerDialog from '@/components/blocker-dialog';
 import TagFilter from '@/components/pages/token-template/tag-filter';
 import {
   NewTemplateLink,
-  TemplateRailItem,
-  TemplateRailLoadMoreItem,
-  TemplateRailLoadingItem,
-  type TemplateRailListItem,
-  VirtualRailList,
+  TemplateRailList,
 } from '@/components/pages/token-template/template-rail';
 import { TokenImportDialog } from '@/components/pages/token-template/token-import-dialog';
 import TokenSheet from '@/components/pages/token-template/token-sheet';
@@ -34,9 +30,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/components/ui/sidebar';
-import { normalizeTokenTemplateMetadata } from '@/db/schemas/token-template/metadata/validation';
 import { useDebounce } from '@/hooks/use-debounce';
-import { useIsMobile } from '@/hooks/use-mobile';
 import type { TokenTableSortColumn } from '@/utils/schemas/browsing';
 import { tokenTemplateListInfiniteQueryConfig } from '@/utils/trpc';
 import '@/styles/token-sheet.css';
@@ -99,8 +93,6 @@ function TemplateSidebar({ activeId }: { activeId: string }) {
     id: string;
     name: string;
   } | null>(null);
-  const isNew = activeId === '_new';
-  const isMobile = useIsMobile();
   const debouncedSearch = useDebounce(search, 300);
   const queryInput = useMemo(
     () => ({
@@ -186,62 +178,6 @@ function TemplateSidebar({ activeId }: { activeId: string }) {
         value: tag,
       }));
   }, [data, selectedTags]);
-  const railItems = useMemo<TemplateRailListItem[]>(() => {
-    const templateItems = templates.map((template) => ({
-      type: 'template' as const,
-      template,
-    }));
-    return isNew
-      ? [
-          {
-            type: 'new',
-          },
-          ...templateItems,
-        ]
-      : templateItems;
-  }, [isNew, templates]);
-  const showInitialLoadingRows = isLoading && templates.length === 0 && !isNew;
-  const renderRailItem = (
-    railItem: TemplateRailListItem,
-    style?: CSSProperties
-  ) => {
-    if (railItem.type === 'new') {
-      return (
-        <TemplateRailItem
-          active
-          description={t`Unsaved sheet`}
-          iconAssetUrl={undefined}
-          key='_new'
-          name={t`New Template`}
-          stepCount={null}
-          style={style}
-          to='_new'
-          type='character'
-        />
-      );
-    }
-    const { template } = railItem;
-    const metadata = normalizeTokenTemplateMetadata(template.metadata);
-    return (
-      <TemplateRailItem
-        active={activeId === template.id}
-        description={template.description ?? ''}
-        iconAssetUrl={template.iconAsset?.url ?? metadata.iconPreset}
-        key={template.id}
-        name={template.name}
-        stepCount={metadata.stepCount}
-        movementUnit={metadata.movementUnit}
-        style={style}
-        to={template.id}
-        type={metadata.type}
-        onDelete={
-          template.createdBy === auth?.user.id
-            ? () => setPendingDeletion({ id: template.id, name: template.name })
-            : undefined
-        }
-      />
-    );
-  };
   return (
     <>
       <Sidebar
@@ -305,7 +241,7 @@ function TemplateSidebar({ activeId }: { activeId: string }) {
                       onClick={() => refetch()}>{t`Retry`}</Button>
                   </div>
                 </div>
-              ) : !isLoading && !railItems.length ? (
+              ) : !isLoading && !templates.length && activeId !== '_new' ? (
                 <p
                   className='p-4 text-center text-sm text-muted-foreground'
                   role='status'>
@@ -313,41 +249,16 @@ function TemplateSidebar({ activeId }: { activeId: string }) {
                     ? t`No matching entries.`
                     : t`No tokens found.`}
                 </p>
-              ) : isMobile ? (
-                <div className='h-full overflow-y-auto pr-1'>
-                  <SidebarMenu className='gap-1'>
-                    {showInitialLoadingRows ? (
-                      Array.from({
-                        length: 3,
-                      }).map((_, index) => (
-                        <TemplateRailLoadingItem key={index} />
-                      ))
-                    ) : (
-                      <>
-                        {railItems.map((railItem) => renderRailItem(railItem))}
-                        {hasNextPage && (
-                          <TemplateRailLoadMoreItem
-                            disabled={isFetchingNextPage}
-                            loading={isFetchingNextPage}
-                            onLoadMore={async () => {
-                              await fetchNextPage();
-                            }}
-                          />
-                        )}
-                      </>
-                    )}
-                  </SidebarMenu>
-                </div>
               ) : (
-                <VirtualRailList
+                <TemplateRailList
+                  activeId={activeId}
+                  userId={auth?.user.id}
+                  templates={templates}
+                  loading={isLoading}
                   hasNextPage={hasNextPage}
                   isFetchingNextPage={isFetchingNextPage}
-                  onLoadMore={async () => {
-                    await fetchNextPage();
-                  }}
-                  railItems={railItems}
-                  renderItem={renderRailItem}
-                  showInitialLoadingRows={showInitialLoadingRows}
+                  onLoadMore={() => fetchNextPage()}
+                  onDelete={setPendingDeletion}
                 />
               )}
             </SidebarGroupContent>
