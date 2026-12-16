@@ -92,7 +92,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
       onDynamic: tokenTemplateFormSchema,
     },
     onSubmit: async ({ value }) => {
-      if ((value.id && (form.state.isDefaultValue || locked)) || uploading)
+      if ((value.id && (form.state.isDefaultValue || saveBlocked)) || uploading)
         return;
       try {
         const saved = await upsertTemplate({
@@ -156,7 +156,8 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
     [peers, userId]
   );
   const editors = otherPeers.filter((peer) => peer.editing);
-  const locked = editors.length > 0 || sync.conflicted || sync.acquiringLock;
+  const locked = editors.length > 0 || sync.conflicted;
+  const saveBlocked = locked || sync.acquiringLock;
   // A cloned sheet (no id yet) will be owned by the current user, so it is
   // editable even when the source template is read-only for them.
   const readOnly = tokenTemplate?.accessRole === 'viewer' && !!templateId;
@@ -179,8 +180,6 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
   const lockMessage = (() => {
     if (sync.conflicted)
       return t`This sheet changed or another user is editing it. Reload it to discard your unsaved changes before editing again.`;
-    if (sync.acquiringLock && !editors.length)
-      return t`Securing editing access…`;
     if (!showNames)
       return t`Someone is editing this sheet. Changes are locked.`;
     const editor = editors[0];
@@ -393,7 +392,9 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                                     ? t`Unsaved sheet`
                                     : unchanged
                                       ? t`All changes saved`
-                                      : t`Unsaved changes`}
+                                      : sync.acquiringLock && !locked
+                                        ? t`Securing editing access…`
+                                        : t`Unsaved changes`}
                         </p>
                         {!readOnly && (
                           <div className='flex shrink-0 items-center gap-2'>
@@ -413,7 +414,7 @@ export default function TokenSheet({ tokenTemplate }: TokenSheetProps) {
                                 (!!id && unchanged) ||
                                 saving ||
                                 uploading ||
-                                locked
+                                saveBlocked
                               }>
                               <Save className='@max-[22rem]:hidden' />
                               {t`Save sheet`}
